@@ -1,0 +1,12 @@
+/*
+
+class PostHotelCheckoutUseCase(){
+    
+execute(){
+
+}
+
+}
+
+
+*/
