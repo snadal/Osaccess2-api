@@ -1,0 +1,1 @@
+// In the future to GET spaces/:spaceId/sub-spaces

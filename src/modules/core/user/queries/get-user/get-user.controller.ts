@@ -1,0 +1,46 @@
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
+import { GetUserDto } from './get-user.dto';
+import { GetUserUseCase } from './get-user.use-case';
+import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+
+@Controller('users')
+export class GetUserController {
+  constructor(private readonly getUserUseCase: GetUserUseCase) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get('self')
+  async getSelf(
+    @Request() req: any,
+    @Query() getUserDto: GetUserDto,
+  ): Promise<any> {
+    getUserDto.id = req.user.id;
+    return await this.getUserUseCase.execute(getUserDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('email/:email')
+  async getUserByEmail(
+    @Param('email') email: string,
+    @Query() getUserDto: GetUserDto,
+  ): Promise<any> {
+    getUserDto.email = email;
+    return await this.getUserUseCase.execute(getUserDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get(':id')
+  async getUserById(
+    @Param('id') id: string,
+    @Query() getUserDto: GetUserDto,
+  ): Promise<any> {
+    getUserDto.id = id;
+    return await this.getUserUseCase.execute(getUserDto);
+  }
+}

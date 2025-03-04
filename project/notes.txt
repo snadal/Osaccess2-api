@@ -1,0 +1,13 @@
+PREGUNTAS:
+-   El autoLockTime se refleja en el Lock al inicializar. Pero se manejara a nivel de habitacion como en OSA1 o a nivel de Slot o a nivel de Configuracion?
+
+- En el sistema de tipos de Sub-space, el automatico es "main" o "default", otro tipo especial seria "bed".
+
+
+
+IDEAS:
+-   Tener en Upkey un modo avanzado al inicializar cerradura, que cargue los datos del Slot y permita ver todos los parametros que entraran en la cerradura.
+
+
+PREMISAS:
+-   Siempre se crea un metodo igual al permiso o al menos se fuerza lo mas parecido.

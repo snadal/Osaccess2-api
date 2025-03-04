@@ -1,0 +1,56 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from './auth/auth.module';
+import { BlockModule } from './block/block.module';
+import { GatewayModule } from './gateway/gateway.module';
+import { GatewaySlotModule } from './gateway-slot/gateway-slot.module';
+import { LockModule } from './lock/lock.module';
+import { LockSlotModule } from './lock-slot/lock-slot.module';
+import { LogModule } from './log/log.module';
+import { MethodModule } from './method/method.module';
+import { PermissionModule } from './permission/permission.module';
+import { SpaceModule } from './space/space.module';
+import { SpaceTagModule } from './space-tag/space-tag.module';
+import { SubSpaceModule } from './sub-space/sub-space.module';
+import { TenantModule } from './tenant/tenant.module';
+import { UserModule } from './user/user.module';
+import { KeyModule } from './key/key.module';
+
+@Module({
+  imports: [
+    AuthModule,
+    BlockModule,
+    GatewayModule,
+    GatewaySlotModule,
+    LockModule,
+    LockSlotModule,
+    LogModule,
+    MethodModule,
+    KeyModule,
+    PermissionModule,
+    SpaceModule,
+    SpaceTagModule,
+    SubSpaceModule,
+    TenantModule,
+    UserModule,
+  ],
+  controllers: [],
+  providers: [],
+  exports: [
+    AuthModule,
+    BlockModule,
+    GatewayModule,
+    GatewaySlotModule,
+    LockModule,
+    LockSlotModule,
+    LogModule,
+    MethodModule,
+    KeyModule,
+    PermissionModule,
+    SpaceModule,
+    SpaceTagModule,
+    SubSpaceModule,
+    TenantModule,
+    UserModule,
+  ],
+})
+export class CoreModule {}

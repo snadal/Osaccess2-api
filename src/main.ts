@@ -1,0 +1,33 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
+import { swaggerConfig, swaggerDocumentOptions } from './config';
+import { SwaggerModule } from '@nestjs/swagger';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  // Pipes.
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true, // Transform input payload into class instances.
+      whitelist: true, // Remove unknown fields from the DTO.
+      forbidNonWhitelisted: true, // Throw an error if there are unallowed fields.
+      validationError: { target: false }, // Do not include the validated object in errors.
+    }),
+  );
+
+  // Swagger.
+  const document = SwaggerModule.createDocument(
+    app,
+    swaggerConfig,
+    swaggerDocumentOptions,
+  );
+  SwaggerModule.setup('api/docs', app, document);
+
+  // App listen.
+  await app.listen(7000, () =>
+    console.log('NestJS server running at http://localhost:7000'),
+  );
+}
+bootstrap();
