@@ -1,51 +1,22 @@
 import { Transform } from 'class-transformer';
-import {
-  IsString,
-  IsNotEmpty,
-  IsOptional,
-  IsEnum,
-  IsNumber,
-} from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsNumber } from 'class-validator';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostLockDto {
+  /** ID of the Lock Slot */
   @IsNotEmpty()
-  @Transform(({ value }) => {
-    const num = Number(value);
-    return isNaN(num) ? value : num;
-  })
+  @Transform(({ value }) => CTU.transformToNumber(value))
   @IsNumber()
-  externalId: number;
+  lockSlotId: number;
 
+  /** Data associated with the lock */
+  @IsNotEmpty()
   @IsString()
-  @IsNotEmpty()
-  @IsEnum(['slim', 'smartpass', 'locker'])
-  type: string;
-
-  @IsString()
-  @IsNotEmpty()
-  alias: string;
-
-  @IsNotEmpty()
-  @Transform(({ value }) => {
-    const num = Number(value);
-    return isNaN(num) ? value : num;
-  })
-  @IsNumber()
-  buildNo: number;
-
-  @IsNotEmpty()
-  @Transform(({ value }) => {
-    const num = Number(value);
-    return isNaN(num) ? value : num;
-  })
-  @IsNumber()
-  floorNo: number;
-
-  @IsString()
-  @IsNotEmpty()
   data: string;
 
-  @IsString()
-  @IsNotEmpty()
-  lockSlotId: string;
+  /** Optional External ID */
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  externalId?: number;
 }

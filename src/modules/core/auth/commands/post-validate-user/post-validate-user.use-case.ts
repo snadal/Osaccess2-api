@@ -17,7 +17,7 @@ export class PostValidateUserUseCase {
     // Fetch user by email with the password field for validation.
     const user = await this.getUserUseCase.execute({
       email: postLoginDto.email,
-      fields: 'password,name,email,role', // Must include the password field.
+      fields: ['password', 'name', 'email', 'role'], // Must include the password field.
     });
 
     if (!user) {

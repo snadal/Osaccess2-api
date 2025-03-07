@@ -10,7 +10,7 @@ export class GetLockSlotController {
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getLockSlotById(
-    @Param('id') id: string,
+    @Param('id') id: number,
     @Query() getLockSlotDto: GetLockSlotDto,
   ): Promise<any> {
     getLockSlotDto.id = id;

@@ -1,13 +1,13 @@
 // ENTITY ENUMS.
 
-// COMMON ENTITY ENUMS.
+// === COMMON ENTITY ===
 
 export enum COMMON_ENTITY_STATUS_ENUM {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
 }
 
-// USER ENTITY ENUMS.
+// === USER ENTITY ===
 
 export enum USER_ENTITY_ROLE_ENUM {
   ADMIN = 'admin', // Total control.
@@ -17,11 +17,23 @@ export enum USER_ENTITY_ROLE_ENUM {
   GUEST = 'guest', // No access to any data.
 }
 
-// BLOCK ENTITY ENUMS.
+// === BLOCK ENTITY ===
 
 export enum BLOCK_ENTITY_TYPE_ENUM {
   ZONE = 'zone',
   FLOOR = 'floor',
+}
+
+export enum BLOCK_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  STATUS = 'status',
+  TYPE = 'type',
+  NAME = 'name',
+  INDEX = 'index',
+  DESCRIPTION = 'description',
+  BLOCK_NO = 'blockNo',
 }
 
 export enum BLOCK_ENTITY_INCLUDE_ENUM {
@@ -33,23 +45,163 @@ export enum BLOCK_ENTITY_INCLUDE_ENUM {
   ACCESS = 'access',
 }
 
-// SPACE ENTITY ENUMS.
+// === SPACE ENTITY ===
 
 export enum SPACE_ENTITY_TYPE_ENUM {
   ROOM = 'room',
   COMMON_AREA = 'common-area',
 }
 
-// METHOD ENTITY ENUMS.
+export enum SPACE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  STATUS = 'status',
+  TYPE = 'type',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+}
 
-// PERMISSION ENTITY ENUMS.
+export enum SPACE_ENTITY_INCLUDE_ENUM {
+  ZONE = 'zone',
+  FLOOR = 'floor',
+  SUB_SPACES = 'sub-spaces',
+  SPACE_TAGS = 'space-tags',
+  PERMISSIONS = 'permissions',
+  METHODS = 'methods',
+}
+
+// === SUB SPACE ENTITY ===
+
+export enum SUB_SPACE_ENTITY_TYPE_ENUM {
+  DEFAULT = 'default',
+  ADJACENT = 'adjacent',
+}
+
+export enum SUB_SPACE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  STATUS = 'status',
+  TYPE = 'type',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+}
+
+export enum SUB_SPACE_ENTITY_INCLUDE_ENUM {
+  SPACE = 'space',
+  LOCK_SLOTS = 'lock-slots',
+  PERMISSIONS = 'permissions',
+  METHODS = 'methods',
+}
+
+// === LOCK SLOT ENTITY ===
+
+export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  STATUS = 'status',
+  NAME = 'name',
+}
+
+export enum LOCK_SLOT_ENTITY_INCLUDE_ENUM {
+  SUB_SPACE = 'sub-space',
+  LOCK = 'lock',
+  KEYS = 'keys',
+}
+
+// === PERMISSION ENTITY ===
 
 export enum PERMISSION_ENTITY_TYPE_ENUM {
   ACCESS = 'access',
   RESERVATION = 'reservation',
 }
 
-// GET LIST ENUMS.
+// === LOCK ENTITY ===
+
+export enum LOCK_ENTITY_STATUS_ENUM {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+}
+
+export enum LOCK_ENTITY_TYPE_ENUM {
+  SLIM = 'slim',
+  SMARTPASS = 'smartpass',
+  LOCKER = 'locker',
+}
+
+export enum LOCK_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  STATUS = 'status',
+  EXTERNAL_ID = 'externalId',
+  TYPE = 'type',
+  NAME = 'name',
+  ALIAS = 'alias',
+  BUILD_NO = 'buildNo',
+  FLOOR_NO = 'floorNo',
+  MAC_ADDRESS = 'macAddress',
+  FEATURE_VALUE = 'featureValue',
+  SPECIAL_VALUE = 'specialValue',
+  AUTO_LOCK_TIME = 'autoLockTime',
+  FIRMWARE_REVISION = 'firmwareRevision',
+  DATA = 'data',
+  B_HAS_CARD_READER = 'bHasCardReader',
+  B_HAS_KEYBOARD = 'bHasKeyboard',
+  B_HAS_SOUND = 'bHasSound',
+  TIMEZONE_OFFSET = 'timezoneOffset',
+}
+
+export enum LOCK_ENTITY_INCLUDE_ENUM {
+  LOCK_SLOT = 'lock-slot',
+}
+
+// === METHOD ENTITY ===
+
+export enum METHOD_ENTITY_TYPE_ENUM {
+  DATA_CARD = 'data-card',
+  UID_CARD = 'uid-card',
+  PASSCODE = 'passcode',
+  E_KEY = 'e-key',
+}
+
+export enum METHOD_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  STATUS = 'status',
+  TYPE = 'type',
+  START_AT = 'startAt',
+  END_AT = 'endAt',
+}
+
+export enum METHOD_ENTITY_INCLUDE_ENUM {
+  USER_CREATOR = 'user-creator',
+  USER_OWNER = 'user-owner',
+  BLOCKS = 'blocks',
+  SPACES = 'spaces',
+  SUB_SPACES = 'sub-spaces',
+  KEYS = 'keys',
+}
+
+// === KEY ENTITY ===
+
+export enum KEY_ENTITY_STATUS_ENUM {
+  PENDING = 'pending',
+  COMPLETED = 'completed',
+  FAILED = 'failed',
+  CANCELLED = 'cancelled',
+}
+
+export enum KEY_ENTITY_COMMAND_ENUM {
+  ADD = 'add',
+  UPDATE = 'update',
+  DELETE = 'delete',
+}
+
+// === GET ENTITY ===
 
 export enum COMMON_GET_LIST_STATUS_ENUM {
   ACTIVE = 'active',
@@ -68,42 +220,4 @@ export enum COMMON_GET_LIST_SORT_ENUM {
 export enum COMMON_GET_LIST_ORDER_ENUM {
   ASC = 'asc',
   DESC = 'desc',
-}
-
-//
-
-export enum LOCK_ENTITY_STATUS_ENUM {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}
-
-export enum LOCK_ENTITY_TYPE_ENUM {
-  SLIM = 'slim',
-  SMARTPASS = 'smartpass',
-  LOCKER = 'locker',
-}
-
-export enum METHOD_ENTITY_TYPE_ENUM {
-  DATA_CARD = 'data-card',
-  UID_CARD = 'uid-card',
-  PASSCODE = 'passcode',
-  E_KEY = 'e-key',
-}
-
-export enum SUB_SPACE_ENTITY_TYPE_ENUM {
-  DEFAULT = 'default',
-  ADJACENT = 'adjacent',
-}
-
-export enum KEY_ENTITY_STATUS_ENUM {
-  PENDING = 'pending',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-  CANCELLED = 'cancelled',
-}
-
-export enum KEY_ENTITY_COMMAND_ENUM {
-  ADD = 'add',
-  UPDATE = 'update',
-  DELETE = 'delete',
 }

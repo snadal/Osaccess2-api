@@ -102,8 +102,8 @@ export class GetBlockUseCase {
         }
 
         if (include.includes(BLOCK_ENTITY_INCLUDE_ENUM.SPACES)) {
-          queryBuilder.leftJoinAndSelect('Block.blockASpaces', 'blockASpaces');
-          queryBuilder.leftJoinAndSelect('Block.blockBSpaces', 'blockBSpaces');
+          queryBuilder.leftJoinAndSelect('Block.zoneSpaces', 'zoneSpaces');
+          queryBuilder.leftJoinAndSelect('Block.floorSpaces', 'floorSpaces');
         }
         // sub-spaces
         // permissions

@@ -24,9 +24,9 @@ export class GetBlockListUseCase {
       //console.log('GetBlockListUseCase with getBlockListDto:', getBlockListDto);
 
       const {
-        id,
-        type,
-        index,
+        ids,
+        types,
+        indexes,
         status,
         search,
         startDate,
@@ -52,18 +52,18 @@ export class GetBlockListUseCase {
       // FILTERS.
 
       // ID filter.
-      if (id && id.length > 0) {
-        queryBuilder.andWhere('Block.id IN (:...id)', { id });
+      if (ids && ids.length > 0) {
+        queryBuilder.andWhere('Block.id IN (:...ids)', { ids });
       }
 
       // Type filter.
-      if (type && type.length > 0) {
-        queryBuilder.andWhere('Block.type IN (:...type)', { type });
+      if (types && types.length > 0) {
+        queryBuilder.andWhere('Block.type IN (:...types)', { types });
       }
 
       // Index filter.
-      if (index && index.length > 0) {
-        queryBuilder.andWhere('Block.index IN (:...index)', { index });
+      if (indexes && indexes.length > 0) {
+        queryBuilder.andWhere('Block.index IN (:...indexes)', { indexes });
       }
 
       // Status filter.
@@ -181,9 +181,9 @@ export class GetBlockListUseCase {
       }
 
       // ID validation.
-      if (id && id.length > 0) {
+      if (ids && ids.length > 0) {
         const foundIds = new Set(blockLists.map(block => block.id));
-        const missingIds = id
+        const missingIds = ids
           .map(Number)
           .filter(requestedId => !foundIds.has(requestedId));
 

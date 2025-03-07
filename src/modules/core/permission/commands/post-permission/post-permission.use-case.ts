@@ -90,8 +90,10 @@ export class PostPermissionUseCase {
 
       // SPACE AND SUBSPACE.
 
+      return null;
+
       // Ensure spaceList and subSpaceList are valid strings.
-      const spaceListCleaned = spaceList || ''; // If undefined, initialize as an empty string.
+      /* const spaceListCleaned = spaceList || ''; // If undefined, initialize as an empty string.
       const subSpaceListCleaned = subSpaceList || ''; // Same here.
 
       // Convert spaceList to an array, cleaning up unwanted characters.
@@ -102,9 +104,9 @@ export class PostPermissionUseCase {
 
       // Validate the spaceList array.
       if (!spaceListArray || spaceListArray.length === 0) {
-        /* throw new BadRequestException(
+         throw new BadRequestException(
           'The spaceList must have at least one valid ID.',
-        ); */
+        ); 
         // Do nothing.
       }
 
@@ -129,9 +131,9 @@ export class PostPermissionUseCase {
 
       // Validate the subSpaceList array.
       if (!subSpaceListArray || subSpaceListArray.length === 0) {
-        /* throw new BadRequestException(
+         throw new BadRequestException(
           'The subSpaceList must have at least one valid ID.',
-        ); */
+        ); 
         // Do nothing.
       }
 
@@ -148,7 +150,7 @@ export class PostPermissionUseCase {
             `SubSpace with id ${subSpaceId} not found.`,
           );
         }
-      }
+      } */
 
       // REPOSITORY.
 
@@ -160,12 +162,12 @@ export class PostPermissionUseCase {
       const createdPermission = PermissionRepository.create(postPermissionDto);
 
       // Set User Creator and User Owner.
-      createdPermission.userCreator = userCreator;
-      createdPermission.userOwner = userOwner;
+      //createdPermission.userCreator = userCreator;
+      //createdPermission.userOwner = userOwner;
 
       // Set Infrastructure fields.
-      createdPermission.spaces = spaceListEntities;
-      createdPermission.subSpaces = subSpaceListEntities;
+      //createdPermission.spaces = spaceListEntities;
+      //createdPermission.subSpaces = subSpaceListEntities;
 
       // Save the Permission.
       const savedPermission =

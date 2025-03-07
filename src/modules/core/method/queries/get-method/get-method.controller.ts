@@ -10,7 +10,7 @@ export class GetMethodController {
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getMethodById(
-    @Param('id') id: string,
+    @Param('id') id: number,
     @Query() getMethodDto: GetMethodDto,
   ): Promise<any> {
     getMethodDto.id = id;

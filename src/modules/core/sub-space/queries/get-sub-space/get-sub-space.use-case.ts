@@ -7,7 +7,6 @@ import {
 import { Repository } from 'typeorm';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { GetSubSpaceDto } from './get-sub-space.dto';
-
 import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -18,86 +17,87 @@ export class GetSubSpaceUseCase {
 
   async execute(getSubSpaceDto: GetSubSpaceDto): Promise<SubSpace> {
     try {
-      //console.log('GetSubSpaceUseCase with getSubSpaceDto:', getSubSpaceDto);
-
-      // Descructure DTO fields.
+      // Destructure DTO fields
       const { id, type, name, fields, include, status } = getSubSpaceDto;
 
-      // Retrieve the SubSpace repository dynamically.
-      const SubSpaceRepository: Repository<SubSpace> =
-        await this.tenantRepositoryService.getRepository(SubSpace);
-
-      // Create a QueryBuilder from the repository.
-      const queryBuilder = SubSpaceRepository.createQueryBuilder('SubSpace');
-
-      // Apply filters for identifier (id, name, or type and index).
-      if (id) {
-        queryBuilder.where('SubSpace.id = :id', { id });
-      } else if (name) {
-        queryBuilder.where(' SubSpace.name = :name', { name });
-      } else if (type && name) {
-        queryBuilder.where('SubSpace.type = :type AND SubSpace.name = :name', {
-          type,
-          name,
-        });
-      } else {
+      // Validate identifier
+      if (!id && !name && !(type && name)) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide either id, name, or type and index.',
+          'No identifier was provided. Please provide either id, name, or type and name.',
         );
       }
 
-      // Filter by status (default to 'active' if not provided).
-      if (status && status.length > 0) {
-        const statuses = status.split(',');
-        queryBuilder.andWhere('SubSpace.status IN (:...statuses)', {
-          statuses,
+      // Retrieve the SubSpace repository dynamically
+      const subSpaceRepository: Repository<SubSpace> =
+        await this.tenantRepositoryService.getRepository(SubSpace);
+
+      // Create a QueryBuilder from the repository
+      const queryBuilder = subSpaceRepository.createQueryBuilder('subSpace');
+
+      // Apply filters for identifier (id, name, or type + name)
+      if (id) {
+        queryBuilder.where('subSpace.id = :id', { id });
+      }
+      if (name) {
+        queryBuilder.orWhere('subSpace.name = :name', { name });
+      }
+      if (type && name) {
+        queryBuilder.orWhere(
+          'subSpace.type = :type AND subSpace.name = :name',
+          {
+            type,
+            name,
+          },
+        );
+      }
+
+      // Filter by status (default to 'active' if not provided)
+      if (status?.length) {
+        queryBuilder.andWhere('subSpace.status IN (:...statuses)', {
+          statuses: status,
         });
       } else {
-        queryBuilder.andWhere('SubSpace.status = :status', {
+        queryBuilder.andWhere('subSpace.status = :status', {
           status: 'active',
         });
       }
 
-      // Select specific fields (if specified).
-      if (fields && fields.length > 0) {
-        const selectedFields = fields
-          .split(',')
-          .map(field => `SubSpace.${field}`);
+      // Select specific fields (if specified)
+      if (fields?.length) {
+        const selectedFields = fields.map(field => `subSpace.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure id are always included.
-        if (!selectedFields.includes('SubSpace.id')) {
-          queryBuilder.addSelect('SubSpace.id');
+        // Ensure 'id' is always included
+        if (!selectedFields.includes('subSpace.id')) {
+          queryBuilder.addSelect('subSpace.id');
         }
       } else {
-        queryBuilder.select('SubSpace');
+        queryBuilder.select('subSpace');
       }
 
-      // Include relations (if specified).
-      if (include && include.length > 0) {
-        const includedRelations = include.split(',');
+      // Include relations dynamically
+      const validRelations = ['space', 'lockSlots'];
 
-        // Handle relations with leftJoinAndSelect or similar if needed.
-        if (includedRelations.includes('space')) {
-          queryBuilder.leftJoinAndSelect('SubSpace.space', 'space');
-        }
-        if (includedRelations.includes('lock-slots')) {
-          queryBuilder.leftJoinAndSelect('SubSpace.lockSlots', 'lockSlots');
-        }
+      if (include?.length) {
+        include.forEach(relation => {
+          if (validRelations.includes(relation)) {
+            queryBuilder.leftJoinAndSelect(`subSpace.${relation}`, relation);
+          }
+        });
       }
 
-      // Execute the query and retrieve the Subspace.
-      const subspace = await queryBuilder.getOne();
+      // Execute the query and retrieve the SubSpace
+      const subSpace = await queryBuilder.getOne();
 
-      // Check if the Subspace was found.
-      if (!subspace) {
+      // Check if the SubSpace was found
+      if (!subSpace) {
         throw new NotFoundException(
           `SubSpace not found. Please provide a valid identifier.`,
         );
       }
 
-      // Return the Subspace.
-      return subspace;
+      // Return the SubSpace
+      return subSpace;
     } catch (error) {
       throw error;
     }

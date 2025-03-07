@@ -5,11 +5,17 @@ import { PostSpaceUseCase } from './commands/post-space/post-space.use-case';
 import { GetSpaceUseCase } from './queries/get-space/get-space.use-case';
 import { TenantModule } from '../tenant/tenant.module';
 import { BlockModule } from '../block/block.module';
+import { GetSpaceListController } from './queries/get-space-list/get-space-list.controller';
+import { GetSpaceListUseCase } from './queries/get-space-list/get-space-list.use-case';
 
 @Module({
   imports: [TenantModule, BlockModule],
-  controllers: [PostSpaceController, GetSpaceController],
-  providers: [PostSpaceUseCase, GetSpaceUseCase],
-  exports: [PostSpaceUseCase, GetSpaceUseCase],
+  controllers: [
+    PostSpaceController,
+    GetSpaceController,
+    GetSpaceListController,
+  ],
+  providers: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase],
+  exports: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase],
 })
 export class SpaceModule {}

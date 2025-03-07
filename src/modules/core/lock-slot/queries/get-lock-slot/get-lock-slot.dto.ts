@@ -1,23 +1,50 @@
-import { IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsArray,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import {
+  COMMON_GET_LIST_STATUS_ENUM,
+  LOCK_SLOT_ENTITY_FIELDS_ENUM,
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetLockSlotDto {
-  @IsString()
-  @IsOptional()
-  id?: string;
+  // === FILTERS ===
 
+  /** Filter by lockSlot ID */
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  id?: number;
+
+  /** Filter by lockSlot status */
+  @IsOptional()
+  @IsEnum(COMMON_GET_LIST_STATUS_ENUM)
+  status?: COMMON_GET_LIST_STATUS_ENUM;
+
+  /** Filter by lockSlot name */
   @IsOptional()
   @IsString()
   name?: string;
 
-  @IsString()
-  @IsOptional()
-  fields?: string;
+  // === OPTIONS ===
 
-  @IsString()
+  /** Specify fields to include in the response */
   @IsOptional()
-  include?: string;
+  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @IsArray()
+  @IsEnum(LOCK_SLOT_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: LOCK_SLOT_ENTITY_FIELDS_ENUM[];
 
-  @IsString()
+  /** Include related entities */
   @IsOptional()
-  status?: string;
+  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @IsArray()
+  @IsEnum(LOCK_SLOT_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: LOCK_SLOT_ENTITY_INCLUDE_ENUM[];
 }

@@ -1,37 +1,61 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsArray,
+} from 'class-validator';
+import {
+  LOCK_ENTITY_FIELDS_ENUM,
+  LOCK_ENTITY_INCLUDE_ENUM,
+  LOCK_ENTITY_TYPE_ENUM,
+} from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetLockDto {
+  // === FILTERS ===
+
+  /** Filter by Lock ID */
   @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumber(value))
   @IsNumber()
   id?: number;
 
+  /** Filter by External ID */
   @IsOptional()
-  @Transform(({ value }) => {
-    const num = Number(value);
-    return isNaN(num) ? value : num;
-  })
+  @Transform(({ value }) => CTU.transformToNumber(value))
   @IsNumber()
   externalId?: number;
 
-  @IsString()
+  /** Filter by Lock Status */
   @IsOptional()
-  @IsEnum(['slim', 'smartpass', 'locker'])
-  type?: string;
+  @IsString()
+  status?: string;
 
+  /** Filter by Lock Type */
+  @IsOptional()
+  @IsEnum(LOCK_ENTITY_TYPE_ENUM)
+  type?: LOCK_ENTITY_TYPE_ENUM;
+
+  /** Filter by Alias */
   @IsOptional()
   @IsString()
   alias?: string;
 
-  @IsString()
-  @IsOptional()
-  fields?: string;
+  // === OPTIONS ===
 
-  @IsString()
+  /** Specify fields to include in the response */
   @IsOptional()
-  include?: string;
+  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @IsArray()
+  @IsEnum(LOCK_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: LOCK_ENTITY_FIELDS_ENUM[];
 
-  @IsString()
+  /** Include related entities */
   @IsOptional()
-  status?: string;
+  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @IsArray()
+  @IsEnum(LOCK_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: LOCK_ENTITY_INCLUDE_ENUM[];
 }

@@ -12,7 +12,7 @@ export class GetSubSpaceController {
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getSubSpaceById(
-    @Param('id') id: string,
+    @Param('id') id: number,
     @Query() getSubSpaceDto: GetSubSpaceDto,
   ): Promise<any> {
     getSubSpaceDto.id = id;

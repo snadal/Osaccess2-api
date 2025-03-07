@@ -38,20 +38,20 @@ export class Lock {
   @Column({ nullable: false, default: 0 })
   externalId: number;
 
-  @Column({ nullable: false, default: 'slim' })
+  @Column({ nullable: true, default: 'slim' })
   @IsEnum(['slim', 'smartpass', 'locker'])
   type: string;
 
-  @Column({ nullable: false, default: '0' })
+  @Column({ nullable: true, default: '0' })
   name: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   alias: string; // Space - Subspace name.
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   buildNo: number; // Block index type zone.
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   floorNo: number; // Block index type floor.
 
   @Column({ nullable: true, default: '0' })
@@ -63,24 +63,24 @@ export class Lock {
   @Column({ nullable: true, default: '0' })
   specialValue: string;
 
-  @Column({ nullable: false, default: '5' })
+  @Column({ nullable: true, default: '5' })
   autoLockTime: string;
 
   @Column({ nullable: true, default: '0' })
   firmwareRevision: string;
 
-  @Column({ nullable: true, default: '0' })
-  data: string;
+  @Column({ type: 'json', nullable: true, default: '0', select: false }) // Select false to hide the data field
+  data: any;
 
-  @Column({ nullable: false, default: false })
+  @Column({ nullable: true, default: false })
   bHasCardReader: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ nullable: true, default: false })
   bHasKeyboard: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ nullable: true, default: false })
   bHasSound: boolean;
 
-  @Column({ nullable: false, default: '0' })
+  @Column({ nullable: true, default: '0' })
   timezoneOffset: string;
 }

@@ -1,40 +1,39 @@
 import { Transform } from 'class-transformer';
 import {
-  IsString,
   IsNotEmpty,
   IsOptional,
   IsEnum,
   IsNumber,
+  IsString,
 } from 'class-validator';
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostSpaceDto {
-  @IsString()
+  /** Zone ID (must be a number) */
+  @IsNotEmpty()
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  zoneId: number;
+
+  /** Floor ID (must be a number) */
+  @IsNotEmpty()
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  floorId: number;
+
+  /** Space type  */
   @IsNotEmpty()
   @IsEnum(SPACE_ENTITY_TYPE_ENUM)
   type: SPACE_ENTITY_TYPE_ENUM;
 
-  @IsString()
+  /** Name of the space */
   @IsNotEmpty()
+  @IsString()
   name: string;
 
-  @IsString()
+  /** Optional space description */
   @IsOptional()
+  @IsString()
   description?: string;
-
-  @Transform(({ value }) => {
-    const num = Number(value);
-    return isNaN(num) ? value : num;
-  })
-  @IsNumber()
-  @IsNotEmpty()
-  zoneId: number;
-
-  @Transform(({ value }) => {
-    const num = Number(value);
-    return isNaN(num) ? value : num;
-  })
-  @IsNumber()
-  @IsNotEmpty()
-  floorId: number;
 }

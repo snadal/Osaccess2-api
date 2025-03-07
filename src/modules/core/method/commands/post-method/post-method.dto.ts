@@ -1,14 +1,25 @@
-import { IsString, IsNotEmpty, IsEnum, IsOptional } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsString,
+  IsNotEmpty,
+  IsEnum,
+  IsOptional,
+  IsArray,
+  IsNumber,
+} from 'class-validator';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostMethodDto {
-  @IsString()
   @IsOptional()
-  userCreatorId: string;
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  userCreatorId: number;
 
-  @IsString()
   @IsNotEmpty()
-  userOwnerId: string;
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  userOwnerId: number;
 
   @IsString()
   @IsNotEmpty()
@@ -19,15 +30,20 @@ export class PostMethodDto {
   @IsNotEmpty()
   startAt: string;
 
-  @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => CTU.transformToDate(value))
+  @IsString()
   endAt: string;
 
-  @IsString()
   @IsOptional()
-  spaceList?: string;
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsArray()
+  @IsNumber({}, { each: true })
+  spaceList?: number[];
 
-  @IsString()
   @IsOptional()
-  subSpaceList?: string;
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsArray()
+  @IsNumber({}, { each: true })
+  subSpaceList?: number[];
 }

@@ -34,7 +34,7 @@ export class PostSubSpaceUseCase {
         );
       }
 
-      // Set the SubSpace name to default if not provided. 
+      // Set the SubSpace name to default if not provided.
       // Default is the default value.
       let { name } = rest;
 

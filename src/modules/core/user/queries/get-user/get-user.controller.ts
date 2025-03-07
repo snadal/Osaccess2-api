@@ -37,7 +37,7 @@ export class GetUserController {
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getUserById(
-    @Param('id') id: string,
+    @Param('id') id: number,
     @Query() getUserDto: GetUserDto,
   ): Promise<any> {
     getUserDto.id = id;

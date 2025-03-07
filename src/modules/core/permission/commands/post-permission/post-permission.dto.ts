@@ -1,33 +1,39 @@
-import { IsString, IsNotEmpty, IsEnum, IsOptional } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsEnum,
+  IsOptional,
+  IsNumber,
+} from 'class-validator';
 import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PostPermissionDto {
-  @IsString()
   @IsOptional()
-  userCreatorId: string;
+  @IsNumber()
+  userCreatorId: number;
 
-  @IsString()
   @IsNotEmpty()
-  userOwnerId: string;
+  @IsNumber()
+  userOwnerId: number;
 
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   @IsEnum(PERMISSION_ENTITY_TYPE_ENUM)
   type: PERMISSION_ENTITY_TYPE_ENUM;
 
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   startAt: string;
 
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   endAt: string;
 
-  @IsString()
   @IsOptional()
-  spaceList?: string;
+  @IsString()
+  spaceList?: number[];
 
-  @IsString()
   @IsOptional()
-  subSpaceList?: string;
+  @IsString()
+  subSpaceList?: number[];
 }

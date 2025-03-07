@@ -14,6 +14,7 @@ import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { GetBlockUseCase } from 'src/modules/core/block/queries/get-block/get-block.use-case';
 import { Block } from 'src/modules/core/block/entities/block.entity';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockUseCase {
@@ -29,27 +30,10 @@ export class PostLockUseCase {
       //console.log('PostLockUseCase with postLockDto:', postLockDto);
 
       // Descructure DTO fields.
-      const {
-        externalId,
-        type,
-        alias,
-        buildNo,
-        floorNo,
-        data,
-        lockSlotId,
-        ...rest
-      } = postLockDto;
+      const { lockSlotId, data, externalId, ...rest } = postLockDto;
 
       // Validate the required fields.
-      if (
-        !externalId ||
-        !type ||
-        !alias ||
-        !buildNo ||
-        !floorNo ||
-        !data ||
-        !lockSlotId
-      ) {
+      if (!lockSlotId || !data || !externalId) {
         throw new NotFoundException(
           'Missing required fields. Please provide all required fields.',
         );
@@ -81,7 +65,7 @@ export class PostLockUseCase {
       try {
         lockSlot = await this.getLockSlotUseCase.execute({
           id: lockSlotId,
-          include: 'lock', // Must include the lock to check if it is already assigned.
+          include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK], // Must include the lock to check if it is already assigned.
         });
       } catch (error) {
         throw new NotFoundException(`LockSlot with id ${lockSlot} not found.`);
@@ -107,7 +91,7 @@ export class PostLockUseCase {
         );
       }
 
-      // Check if the building and floor exist.
+      /*       // Check if the building and floor exist.
       let building: Block = null;
       let floor: Block = null;
 
@@ -136,7 +120,7 @@ export class PostLockUseCase {
 
       if (floor.status !== 'active') {
         throw new ConflictException(`Floor with id ${floorNo} is not active.`);
-      }
+      } */
 
       // Decode the data field.
       let decodedData: any = null;

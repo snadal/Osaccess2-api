@@ -3,6 +3,7 @@ import { GetOmnilockLockListDto } from './get-omnilock-lock-list.dto';
 import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
+import { OMNILOCK_SERVICE_URL } from 'src/config';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockListUseCase {
@@ -23,7 +24,7 @@ export class GetOmnilockLockListUseCase {
     }
 
     // Construct the URL.
-    const url = `https://api.rentandpass.com/api/lock/list?clientId=${clientId}&token=${token}`;
+    const url = `${OMNILOCK_SERVICE_URL}/api/lock/list?clientId=${clientId}&token=${token}`;
 
     const queryObject = new URL(url).searchParams;
     const query = {};

@@ -10,7 +10,7 @@ dotenv.config();
 export const {
   TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_URL = 'http://localhost:6000',
-  RENT_AND_PASS_SERVICE_URL = 'http://192.168.77.132:3009',
+  OMNILOCK_SERVICE_URL = 'http://192.168.77.132:3009',
   API_KEY = 'your_api_key',
   JWT_SECRET = 'your_jwt_secret',
   JWT_EXPIRES_IN = '30d',

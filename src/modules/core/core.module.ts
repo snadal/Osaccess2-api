@@ -14,6 +14,7 @@ import { SubSpaceModule } from './sub-space/sub-space.module';
 import { TenantModule } from './tenant/tenant.module';
 import { UserModule } from './user/user.module';
 import { KeyModule } from './key/key.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { KeyModule } from './key/key.module';
     BlockModule,
     GatewayModule,
     GatewaySlotModule,
+    HealthModule,
     LockModule,
     LockSlotModule,
     LogModule,
@@ -40,6 +42,7 @@ import { KeyModule } from './key/key.module';
     BlockModule,
     GatewayModule,
     GatewaySlotModule,
+    HealthModule,
     LockModule,
     LockSlotModule,
     LogModule,

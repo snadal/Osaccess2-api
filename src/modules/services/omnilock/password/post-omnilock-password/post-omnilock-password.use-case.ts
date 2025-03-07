@@ -2,7 +2,7 @@ import { Injectable, Scope, NotFoundException } from '@nestjs/common';
 
 import { PostOmnilockPasswordDto } from './post-omnilock-password.dto';
 import axios from 'axios';
-import { RENT_AND_PASS_SERVICE_URL } from 'src/config';
+import { OMNILOCK_SERVICE_URL } from 'src/config';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockPasswordUseCase {
@@ -46,7 +46,7 @@ export class PostOmnilockPasswordUseCase {
       }
 
       // Construct the URL.
-      const url = `${RENT_AND_PASS_SERVICE_URL}/api/password`;
+      const url = `${OMNILOCK_SERVICE_URL}/api/password`;
 
       // Make the request.
       const response = await axios.post(url, postOmnilockPasswordDto, {

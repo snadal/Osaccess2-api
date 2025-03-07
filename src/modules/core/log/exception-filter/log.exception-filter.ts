@@ -89,6 +89,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       const postLogDto: PostLogDto = {
         direction: 'incoming',
         source: source,
+        //userOrigin: user?.origin ?? null, //TODO: Implement origin for cross token from OSAdmin. eg. 'osadmin', 'osaccess'.
         userId: user?.id ?? null,
         userRole: user?.role ?? null,
         userName: user?.name ?? null,

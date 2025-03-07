@@ -9,6 +9,7 @@ import { PostMethodUseCase } from './commands/post-method/post-method.use-case';
 import { SubSpaceModule } from '../sub-space/sub-space.module';
 import { SpaceModule } from '../space/space.module';
 import { KeyModule } from '../key/key.module';
+import { LockSlotModule } from '../lock-slot/lock-slot.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { KeyModule } from '../key/key.module';
     SpaceModule,
     SubSpaceModule,
     KeyModule,
+    LockSlotModule,
   ],
   controllers: [PostMethodController, GetMethodController],
   providers: [PostMethodUseCase, GetMethodUseCase],

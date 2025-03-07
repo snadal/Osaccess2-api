@@ -5,7 +5,6 @@ import { UserModule } from '../user/user.module';
 import { PostLoginController } from './commands/post-login/post-login.controller';
 import { PostLoginUseCase } from './commands/post-login/post-login.use-case';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { LocalStrategy } from './strategies/local.strategy';
 import { PostValidateUserUseCase } from './commands/post-validate-user/post-validate-user.use-case';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
@@ -29,7 +28,6 @@ import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
   controllers: [PostLoginController],
   providers: [
     JwtStrategy,
-    LocalStrategy,
     PostLoginUseCase,
     PostValidateUserUseCase,
     JwtAuthGuard,

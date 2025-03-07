@@ -69,3 +69,32 @@ export class Block {
   @Column({ nullable: true })
   blockNo: number; // Used for BuildNo and FloorNo on Lock Entity internally. Range from 1 to 255. May start at 100 (for 0 index) to handle negative numbers.
 }
+
+/*
+  EXAMPLES:
+  Front:
+  - Floor
+    Index: P1           // UI domain index.
+    Name: First floor   // UI domain name.
+    blockNo: 1          // 100 + 1 = 101 // 100 is the origin.  // Always blockNo is corresponding to the index in floors.
+
+  - Floor
+    Index: P2
+    Name: Second floor
+    blockNo: 2          // 100 + 2 = 102 // 100 is the origin.
+
+  - Floor
+    Index: BP
+    Name: Basement
+    blockNo: 0          // 100 + 0 = 100 // 100 is the origin.
+
+  - Floor
+    Index: S3
+    Name: Sotano 3
+    blockNo: 97         // 100 - 3  = 97 // 100 is the origin.
+
+  - Zone
+    Index: 1            // Incremental id for each zone.
+    Name: Pool area
+    blockNo: 1          // 1  // 0 is the origin. // If zone are deleted the blockNo will be reused to null. if active the blockNo will be reused to the next available number.
+*/

@@ -1,19 +1,56 @@
-import { IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsArray,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import {
+  COMMON_GET_LIST_STATUS_ENUM,
+  METHOD_ENTITY_FIELDS_ENUM,
+  METHOD_ENTITY_INCLUDE_ENUM,
+  METHOD_ENTITY_TYPE_ENUM,
+} from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetMethodDto {
-  @IsString()
-  @IsOptional()
-  id?: string;
+  // === FILTERS ===
 
-  @IsString()
+  /** Filter by method ID */
   @IsOptional()
-  fields?: string;
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  id?: number;
 
-  @IsString()
+  /** Filter by method status */
   @IsOptional()
-  include?: string;
+  @IsEnum(COMMON_GET_LIST_STATUS_ENUM)
+  status?: COMMON_GET_LIST_STATUS_ENUM;
 
-  @IsString()
+  /** Filter by method type */
   @IsOptional()
-  status?: string;
+  @IsEnum(METHOD_ENTITY_TYPE_ENUM)
+  type?: METHOD_ENTITY_TYPE_ENUM;
+
+  /** Filter by method name */
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  // === OPTIONS ===
+
+  /** Specify fields to include in the response */
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @IsArray()
+  @IsEnum(METHOD_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: METHOD_ENTITY_FIELDS_ENUM[];
+
+  /** Include related entities */
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @IsArray()
+  @IsEnum(METHOD_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: METHOD_ENTITY_INCLUDE_ENUM[];
 }

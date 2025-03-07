@@ -18,6 +18,12 @@ import { Space } from 'src/modules/core/space/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
 import { PostKeyUseCase } from 'src/modules/core/key/commands/post-key/post-method-task.use-case';
+import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
+import {
+  METHOD_ENTITY_INCLUDE_ENUM,
+  SPACE_ENTITY_INCLUDE_ENUM,
+  SUB_SPACE_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostMethodUseCase {
@@ -27,6 +33,7 @@ export class PostMethodUseCase {
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
     private readonly getUserUseCase: GetUserUseCase,
+    private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
     private readonly postKeyUseCase: PostKeyUseCase,
   ) {}
 
@@ -34,7 +41,7 @@ export class PostMethodUseCase {
     try {
       // DTO VALIDATION.
 
-      //console.log('PostMethodUseCase with postMethodDto:', postMethodDto);
+      console.log('PostMethodUseCase with postMethodDto:', postMethodDto);
 
       // Descructure DTO fields.
       const {
@@ -91,70 +98,6 @@ export class PostMethodUseCase {
 
       // SPACE AND SUBSPACE.
 
-      // Ensure spaceList and subSpaceList are valid strings.
-      const spaceListCleaned = spaceList || ''; // If undefined, initialize as an empty string.
-      const subSpaceListCleaned = subSpaceList || ''; // Same here.
-
-      // Convert spaceList to an array, cleaning up unwanted characters.
-      const spaceListArray = spaceListCleaned
-        .replace(/[\[\]\s]/g, '') // Remove brackets and whitespace.
-        .split(',')
-        .filter(id => id); // Filter out empty IDs.
-
-      // Validate the spaceList array.
-      if (!spaceListArray || spaceListArray.length === 0) {
-        /* throw new BadRequestException(
-          'The spaceList must have at least one valid ID.',
-        ); */
-        // Do nothing.
-      }
-
-      // Fetch Spaces.
-      const spaceListEntities: Space[] = [];
-      for (const spaceId of spaceListArray) {
-        try {
-          const space = await this.getSpaceUseCase.execute({
-            id: spaceId,
-            include: 'locks',
-          });
-          console.log('Space:', space);
-          spaceListEntities.push(space);
-        } catch (error) {
-          throw new NotFoundException(`Space with id ${spaceId} not found.`);
-        }
-      }
-
-      // Convert subSpaceList to an array, cleaning up unwanted characters.
-      const subSpaceListArray = subSpaceListCleaned
-        .replace(/[\[\]\s]/g, '') // Remove brackets and whitespace.
-        .split(',')
-        .filter(id => id); // Filter out empty IDs.
-
-      // Validate the subSpaceList array.
-      if (!subSpaceListArray || subSpaceListArray.length === 0) {
-        /* throw new BadRequestException(
-          'The subSpaceList must have at least one valid ID.',
-        ); */
-        // Do nothing.
-      }
-
-      // Fetch SubSpaces.
-      const subSpaceListEntities: SubSpace[] = [];
-      for (const subSpaceId of subSpaceListArray) {
-        try {
-          const subSpace = await this.getSubSpaceUseCase.execute({
-            id: subSpaceId,
-            include: 'lockSlots',
-          });
-          console.log('SubSpace:', subSpace);
-          subSpaceListEntities.push(subSpace);
-        } catch (error) {
-          throw new NotFoundException(
-            `SubSpace with id ${subSpaceId} not found.`,
-          );
-        }
-      }
-
       // REPOSITORY.
 
       // Retrieve the Method repository dynamically.
@@ -169,13 +112,22 @@ export class PostMethodUseCase {
       createdMethod.userOwner = userOwner;
 
       // Assign Infrastructure fields.
-      createdMethod.spaces = spaceListEntities;
-      createdMethod.subSpaces = subSpaceListEntities;
+      //createdMethod.spaces = spaceListEntities;
+      //createdMethod.subSpaces = subSpaceListEntities;
 
       // Save the Method.
       const savedMethod = await MethodRepository.save(createdMethod);
 
-      // CREATE METHOD TASKS.
+      // CREATE KEYS. -----------------------------------------------------------
+      return null;
+      // Get LockSlots from Blocks, Spaces and SubSpaces.
+      /*  const LockSlots =
+        await this.getLockSlotListByInfrastructureUseCase.execute({
+          spaceIds: spaceListArray,
+          subSpaceIds: subSpaceListArray,
+        }); */
+
+      // For each LockSlot, create a Key.
 
       // Return the saved Method.
       return savedMethod;

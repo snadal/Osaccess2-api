@@ -10,7 +10,7 @@ export class GetSpaceController {
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getSpaceById(
-    @Param('id') id: string,
+    @Param('id') id: number,
     @Query() getSpaceDto: GetSpaceDto,
   ): Promise<any> {
     getSpaceDto.id = id;

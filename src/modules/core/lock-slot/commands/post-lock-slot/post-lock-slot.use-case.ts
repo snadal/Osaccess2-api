@@ -12,6 +12,7 @@ import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
+import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotUseCase {
@@ -29,30 +30,32 @@ export class PostLockSlotUseCase {
       const { name, subSpaceId, ...rest } = postLockSlotDto;
 
       // Validate the required fields.
-      if (!name || !subSpaceId) {
+      if (!subSpaceId) {
         throw new NotFoundException(
-          'Missing required fields. Please provide name, spaceId.',
+          'Missing required fields. Please provide spaceId.',
         );
       }
 
-      // Check if the requested LockSlot conflicts with existing LockSlots.
-      let existingLockSlot: LockSlot | null = null;
+      if (name) {
+        // Check if the requested LockSlot conflicts with existing LockSlots.
+        let existingLockSlot: LockSlot | null = null;
 
-      // Check if a LockSlot with the same name already exists.
-      try {
-        existingLockSlot = await this.getLockSlotUseCase.execute({
-          name,
-        });
-      } catch (error) {
-        if (!(error instanceof NotFoundException)) {
-          throw error;
+        // Check if a LockSlot with the same name already exists.
+        try {
+          existingLockSlot = await this.getLockSlotUseCase.execute({
+            name,
+          });
+        } catch (error) {
+          if (!(error instanceof NotFoundException)) {
+            throw error;
+          }
         }
-      }
 
-      if (existingLockSlot) {
-        throw new ConflictException(
-          `LockSlot with name ${name} already exists.`,
-        );
+        if (existingLockSlot) {
+          throw new ConflictException(
+            `LockSlot with name ${name} already exists.`,
+          );
+        }
       }
 
       // Get Building and Floor Blocks.
@@ -62,6 +65,10 @@ export class PostLockSlotUseCase {
       try {
         subSpace = await this.getSubSpaceUseCase.execute({
           id: subSpaceId,
+          include: [
+            SUB_SPACE_ENTITY_INCLUDE_ENUM.SPACE,
+            SUB_SPACE_ENTITY_INCLUDE_ENUM.LOCK_SLOTS,
+          ],
         });
       } catch (error) {
         throw new NotFoundException(
@@ -72,6 +79,18 @@ export class PostLockSlotUseCase {
       // Check if the building and floor blocks have been found.
       if (!subSpace) {
         throw new NotFoundException('Space are required to create a LockSlot.');
+      }
+
+      let lockSlotIncrement = 1;
+
+      // Check if the LockSlot name is not provided.
+      if (subSpace.lockSlots && subSpace.lockSlots.length > 0) {
+        // Obtener el ultimo incremento de LockSlot.
+        lockSlotIncrement = subSpace.lockSlots.length + 1;
+      }
+
+      if (!name) {
+        postLockSlotDto.name = `${subSpace.space.type} ${subSpace.space.name} ${subSpace.name} - ${lockSlotIncrement}`;
       }
 
       // Retrieve the LockSlot repository dynamically.
