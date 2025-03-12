@@ -1,4 +1,4 @@
-export const OMNILOCK_CLIENT_SECRET = [
+export const OMNILOCK_KEYS = [
   {
     id: 0,
     clientId: '',

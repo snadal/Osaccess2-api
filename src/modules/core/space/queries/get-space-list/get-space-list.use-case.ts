@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { GetSpaceListDto } from './get-space-list.dto';
 import { Space } from '../../entities/space.entity';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceListUseCase {

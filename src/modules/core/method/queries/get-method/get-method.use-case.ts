@@ -7,7 +7,7 @@ import {
 import { Repository } from 'typeorm';
 import { Method } from '../../entities/method.entity';
 import { GetMethodDto } from './get-method.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetMethodUseCase {

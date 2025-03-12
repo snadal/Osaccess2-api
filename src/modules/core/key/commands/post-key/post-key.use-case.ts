@@ -2,12 +2,16 @@ import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { PostKeyDto } from './post-key.dto';
 import { DeepPartial, Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
-
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { Method } from 'src/modules/core/method/entities/method.entity';
+import { PostOmnilockPasswordUseCase } from 'src/modules/services/omnilock/password/post-omnilock-password/post-omnilock-password.use-case';
+import {
+  KEY_ENTITY_STATUS_ENUM,
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostKeyUseCase {
@@ -15,6 +19,7 @@ export class PostKeyUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
   ) {}
 
   async execute(postKeyDto: PostKeyDto): Promise<any> {
@@ -49,7 +54,10 @@ export class PostKeyUseCase {
       }
 
       try {
-        lockSlot = await this.getLockSlotUseCase.execute({ id: lockSlotId });
+        lockSlot = await this.getLockSlotUseCase.execute({
+          id: lockSlotId,
+          include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+        });
       } catch (error) {
         throw new BadRequestException('Invalid lockSlotId.');
       }
@@ -64,7 +72,7 @@ export class PostKeyUseCase {
       const keyRepository: Repository<Key> =
         await this.tenantRepositoryService.getRepository(Key);
 
-      // Create a new Method Task.
+      // Create a new Key.
       const key = keyRepository.create(postKeyDto as DeepPartial<Key>);
 
       // Assign the method and lock slot.
@@ -74,11 +82,36 @@ export class PostKeyUseCase {
       key.startAt = method.startAt;
       key.endAt = method.endAt;
 
-      // Save the Method Task.
-      const result = await keyRepository.save(key);
+      // Save the Key.
+      let savedKey = await keyRepository.save(key);
+
+      // Send Key to Omnilock. - HARD PASSCODE.
+      const passcode = Math.floor(1000 + Math.random() * 9000).toString();
+      try {
+        // Call passcode!!!
+        const omnilockResult = await this.postOmnilockPasswordUseCase.execute({
+          ID: lockSlot.lock.externalId.toString(),
+          startDate: method.startAt,
+          endDate: method.endAt,
+          password: passcode,
+        });
+        //console.log('omnilockResult', omnilockResult);
+
+        // Add passcode to a result.
+        omnilockResult.passcode = passcode;
+
+        // Add result to a Key.
+        savedKey.status = KEY_ENTITY_STATUS_ENUM.COMPLETED;
+        savedKey.result = omnilockResult;
+        savedKey = await keyRepository.save(savedKey);
+      } catch (error) {
+        //console.log('PostKeyUseCase send key result failed.', error);
+        savedKey.status = KEY_ENTITY_STATUS_ENUM.FAILED;
+        savedKey = await keyRepository.save(savedKey);
+      }
 
       // Return the result.
-      return result;
+      return savedKey;
     } catch (error) {
       throw error;
     }

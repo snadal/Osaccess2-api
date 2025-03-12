@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostPermissionDto } from './post-permission.dto';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';

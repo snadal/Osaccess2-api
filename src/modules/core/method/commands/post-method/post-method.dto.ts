@@ -21,29 +21,30 @@ export class PostMethodDto {
   @IsNumber()
   userOwnerId: number;
 
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   @IsEnum(METHOD_ENTITY_TYPE_ENUM)
   type: METHOD_ENTITY_TYPE_ENUM;
 
-  @IsString()
   @IsNotEmpty()
-  startAt: string;
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  startAt: number;
 
   @IsNotEmpty()
-  @Transform(({ value }) => CTU.transformToDate(value))
-  @IsString()
-  endAt: string;
+  @Transform(({ value }) => CTU.transformToNumber(value))
+  @IsNumber()
+  endAt: number;
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsArray()
   @IsNumber({}, { each: true })
-  spaceList?: number[];
+  spaceIds?: number[];
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsArray()
   @IsNumber({}, { each: true })
-  subSpaceList?: number[];
+  subSpaceIds?: number[];
 }

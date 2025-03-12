@@ -41,7 +41,7 @@ export class Tenant {
   masterUserPassword: string;
 
   @Column({ nullable: true })
-  omnilockId: string;
+  omnilockId: number;
 
   @Column({ nullable: true })
   omnilockUsername: string;
@@ -65,10 +65,16 @@ export class Tenant {
   country: string;
 
   @Column({ nullable: false })
+  city: string;
+
+  @Column({ nullable: false })
   address: string;
 
   @Column({ nullable: false })
   zipCode: string;
+
+  @Column({ nullable: false })
+  timeZone: string;
 
   @Column({ nullable: false })
   preferredLanguage: string;

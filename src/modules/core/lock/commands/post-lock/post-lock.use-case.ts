@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostLockDto } from './post-lock.dto';
 import { Lock } from '../../entities/lock.entity';
 import { GetLockUseCase } from '../../queries/get-lock/get-lock.use-case';

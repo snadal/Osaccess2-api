@@ -7,12 +7,17 @@ import {
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostSpaceDto } from './post-space.dto';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
 import { GetBlockUseCase } from 'src/modules/core/block/queries/get-block/get-block.use-case';
 import { Block } from 'src/modules/core/block/entities/block.entity';
+import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSpaceUseCase {
@@ -20,6 +25,8 @@ export class PostSpaceUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getBlockUseCase: GetBlockUseCase,
+    private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
+    private readonly postLockSlotUseCase: PostLockSlotUseCase,
   ) {}
 
   async execute(postSpaceDto: PostSpaceDto): Promise<any> {
@@ -95,18 +102,46 @@ export class PostSpaceUseCase {
       }
 
       // Retrieve the Space repository dynamically.
-      const SpaceRepository: Repository<Space> =
+      const spaceRepository: Repository<Space> =
         await this.tenantRepositoryService.getRepository(Space);
 
       // Create the new Space.
-      const createdSpace = SpaceRepository.create(postSpaceDto);
+      const createdSpace = spaceRepository.create(postSpaceDto);
 
       // Set the zone and Floor Blocks to Space.
       createdSpace.zone = zoneBlock;
       createdSpace.floor = floorBlock;
 
       // Save the Space.
-      const savedSpace = await SpaceRepository.save(createdSpace);
+      const savedSpace = await spaceRepository.save(createdSpace);
+
+      // Create and associate a SubSpace.
+      let savedSubSpace: SubSpace = null;
+
+      try {
+        savedSubSpace = await this.postSubSpaceUseCase.execute({
+          type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+          spaceId: savedSpace.id,
+        });
+      } catch (error) {
+        console.log('ERROR: Subspace no created.', error);
+        // Do nothing...
+      }
+
+      // Create and associate a LockSlor.
+      let savedLockSlot: LockSlot = null;
+
+      if (savedSubSpace) {
+        try {
+          savedLockSlot = await this.postLockSlotUseCase.execute({
+            subSpaceId: savedSubSpace.id,
+            name: 'Main Door',
+          });
+        } catch (error) {
+          console.log('ERROR: Subspace no created.', error);
+          // Do nothing...
+        }
+      }
 
       // Return the saved Space.
       return savedSpace;

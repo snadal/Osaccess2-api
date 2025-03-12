@@ -4,80 +4,96 @@ import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { OMNILOCK_SERVICE_URL } from 'src/config';
+import { GetOmnilockCredentialsUseCase } from '../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockListUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
+    private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
     private readonly postLogUseCase: PostLogUseCase,
   ) {}
 
   async execute(getOmnilockLockListDto: GetOmnilockLockListDto): Promise<any> {
-    const now = Date.now();
-
-    // Destructuring DTO fields.
-    const { clientId, token } = getOmnilockLockListDto;
-
-    // Validate required fields.
-    if (!clientId || !token) {
-      throw new BadRequestException('Missing clientId or token');
-    }
-
-    // Construct the URL.
-    const url = `${OMNILOCK_SERVICE_URL}/api/lock/list?clientId=${clientId}&token=${token}`;
-
-    const queryObject = new URL(url).searchParams;
-    const query = {};
-    queryObject.forEach((value, key) => {
-      query[key] = value;
-    });
-
     try {
-      // Make the request to Omnilock API.
-      const response = await axios.get(url);
+      const now = Date.now();
 
-      // Save success log.
-      await this.postLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: response.config.method.toUpperCase(),
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: response.data,
-        exception: null,
-        responseTime: (Date.now() - now).toString() + 'ms',
-      });
+      // Destructuring DTO fields.
+      let { clientId, token } = getOmnilockLockListDto;
 
-      // Return the response data.
-      return response.data;
-    } catch (error) {
-      // Extract relevant error information
-      const statusCode = error.response?.status || 500;
-      const responseData = error.response?.data || error.message;
-      const exceptionMessage = error.response?.statusText || error.message;
+      // Auto-login if clientId or token is missing
+      if (!clientId || !token) {
+        const omnilockCredentials =
+          await this.getOmnilockCredentialsUsecase.execute({ doLogin: true });
 
-      // Save error log.
-      await this.postLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'GET',
-        url: url.split('?')[0],
-        statusCode,
-        message: responseData.error.message,
-        query,
-        body: this.request.body,
-        response: responseData,
-        exception: exceptionMessage,
-        responseTime: (Date.now() - now).toString() + 'ms',
-      });
-
-      // Propagate the error.
-      if (statusCode === 401) {
-        throw new BadRequestException(responseData.error.message);
+        if (
+          omnilockCredentials?.clientId &&
+          omnilockCredentials?.access_token
+        ) {
+          clientId = omnilockCredentials.clientId;
+          token = omnilockCredentials.access_token;
+        } else {
+          throw new BadRequestException(
+            'Failed to retrieve Omnilock credentials.',
+          );
+        }
       }
 
+      // Construct the request URL
+      const url = `${OMNILOCK_SERVICE_URL}/api/lock/list?clientId=${clientId}&token=${token}`;
+      const query = Object.fromEntries(new URL(url).searchParams.entries());
+
+      try {
+        // Send request to Omnilock API
+        const response = await axios.get(url);
+
+        // Log successful request
+        await this.postLogUseCase.execute({
+          direction: 'outgoing',
+          source: 'omnilock',
+          method: response.config.method?.toUpperCase() || 'GET',
+          url: url.split('?')[0],
+          statusCode: response.status,
+          query,
+          body: this.request.body,
+          response: response.data,
+          exception: null,
+          responseTime: `${Date.now() - now}ms`,
+        });
+
+        return response.data;
+      } catch (error) {
+        // Extract error details
+        const statusCode = error.response?.status || 500;
+        const responseData = error.response?.data || {};
+        const exceptionMessage =
+          error.response?.statusText || error.message || 'Unknown error';
+
+        // Log error details
+        await this.postLogUseCase.execute({
+          direction: 'outgoing',
+          source: 'omnilock',
+          method: 'GET',
+          url: url.split('?')[0],
+          statusCode,
+          message: responseData?.error?.message || exceptionMessage,
+          query,
+          body: this.request.body,
+          response: responseData,
+          exception: exceptionMessage,
+          responseTime: `${Date.now() - now}ms`,
+        });
+
+        // Throw appropriate error
+        if (statusCode === 401) {
+          throw new BadRequestException(
+            responseData?.error?.message || 'Unauthorized access.',
+          );
+        }
+
+        throw new BadRequestException(exceptionMessage);
+      }
+    } catch (error) {
       throw error;
     }
   }

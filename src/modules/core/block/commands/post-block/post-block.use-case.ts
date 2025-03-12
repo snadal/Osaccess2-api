@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostBlockDto } from './post-block.dto';
 import { Block } from '../../entities/block.entity';
 import { GetBlockUseCase } from '../../queries/get-block/get-block.use-case';
@@ -79,14 +79,14 @@ export class PostBlockUseCase {
       // REPOSITORY.
 
       // Retrieve the Block repository dynamically.
-      const BlockRepository: Repository<Block> =
+      const blockRepository: Repository<Block> =
         await this.tenantRepositoryService.getRepository(Block);
 
       // Create the new Block.
-      const createdBlock = BlockRepository.create(postBlockDto);
+      const createdBlock = blockRepository.create(postBlockDto);
 
       // Save the new Block.
-      const savedBlock = await BlockRepository.save(createdBlock);
+      const savedBlock = await blockRepository.save(createdBlock);
 
       // RESPONSE.
 

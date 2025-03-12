@@ -10,7 +10,7 @@ import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostUserUseCase {

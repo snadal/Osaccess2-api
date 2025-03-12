@@ -7,7 +7,7 @@ import {
 import { Repository } from 'typeorm';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceDto } from './get-space.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceUseCase {

@@ -1,5 +1,5 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { TenantRepositoryService } from '../../interceptor/tenant-repository.service';
+import { TenantRepositoryService } from '../../repository/tenant-repository.service';
 import { Block } from 'src/modules/core/block/entities/block.entity';
 import { Repository } from 'typeorm';
 import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';

@@ -3,10 +3,16 @@ import { TenantModule } from '../tenant/tenant.module';
 import { MethodModule } from '../method/method.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
 import { PostKeyController } from './commands/post-key/post-key.controller';
-import { PostKeyUseCase } from './commands/post-key/post-method-task.use-case';
+import { PostKeyUseCase } from './commands/post-key/post-key.use-case';
+import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
 
 @Module({
-  imports: [TenantModule, forwardRef(() => MethodModule), LockSlotModule],
+  imports: [
+    TenantModule,
+    forwardRef(() => MethodModule),
+    LockSlotModule,
+    OmnilockModule,
+  ],
   controllers: [PostKeyController],
   providers: [PostKeyUseCase],
   exports: [PostKeyUseCase],

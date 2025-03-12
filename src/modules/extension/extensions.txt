@@ -1,0 +1,13 @@
+EXTENSIONS:
+- Passcode Method
+- IC Card Method
+- Ekey Method
+- Email Notification
+- Whatsapp Notification
+- SMS Notification
+- Custom Email Templates
+- Hotel Managment
+- Staff Managment
+- Office Managment
+- Mews Integration
+- CloudBeds Integration

@@ -17,6 +17,13 @@ export enum USER_ENTITY_ROLE_ENUM {
   GUEST = 'guest', // No access to any data.
 }
 
+export enum USER_ENTITY_INCLUDE_ENUM {
+  CREATED_PERMISSIONS = 'createdPermissions',
+  OWN_PERMISSIONS = 'ownPermissions',
+  CREATED_METHODS = 'createdMethods',
+  OWN_METHODS = 'ownMethods',
+}
+
 // === BLOCK ENTITY ===
 
 export enum BLOCK_ENTITY_TYPE_ENUM {
@@ -180,7 +187,8 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
 export enum METHOD_ENTITY_INCLUDE_ENUM {
   USER_CREATOR = 'user-creator',
   USER_OWNER = 'user-owner',
-  BLOCKS = 'blocks',
+  ZONES = 'zones',
+  FLOORS = 'floors',
   SPACES = 'spaces',
   SUB_SPACES = 'sub-spaces',
   KEYS = 'keys',

@@ -8,7 +8,7 @@ import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionDto } from './get-permission.dto';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionUseCase {

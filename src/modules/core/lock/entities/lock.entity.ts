@@ -69,8 +69,8 @@ export class Lock {
   @Column({ nullable: true, default: '0' })
   firmwareRevision: string;
 
-  @Column({ type: 'json', nullable: true, default: '0', select: false }) // Select false to hide the data field
-  data: any;
+  @Column({ nullable: true, default: '0', select: false }) // Select false to hide the data field.
+  data: string;
 
   @Column({ nullable: true, default: false })
   bHasCardReader: boolean;

@@ -55,5 +55,5 @@ export class Key {
   endAt: Date;
 
   @Column({ type: 'json', nullable: true })
-  result: string;
+  result: object;
 }

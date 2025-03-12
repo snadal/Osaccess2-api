@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostSubSpaceDto } from './post-sub-space.dto';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { GetSubSpaceUseCase } from '../../queries/get-sub-space/get-sub-space.use-case';
@@ -43,7 +43,7 @@ export class PostSubSpaceUseCase {
       }
 
       // Check if the requested SubSpace conflicts with existing SubSpaces.
-      let existingSubSpace: SubSpace | null = null;
+      /* let existingSubSpace: SubSpace | null = null;
 
       // Check if a SubSpace with the same name already exists.
       try {
@@ -61,7 +61,7 @@ export class PostSubSpaceUseCase {
         throw new ConflictException(
           `SubSpace with name ${name} already exists.`,
         );
-      }
+      } */
 
       // Get Building and Floor Blocks.
       let space: Space = null;

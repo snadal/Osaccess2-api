@@ -93,6 +93,12 @@ export class Block {
     Name: Sotano 3
     blockNo: 97         // 100 - 3  = 97 // 100 is the origin.
 
+    IDEA 2.
+    Other option, is manage index as defined array of options in dropdown with unique values selected ["-1", "0", "1", "2"]
+    And name auto fill based in language from UI, so in db do not needed. Or deleted.
+    And description for custom block name. Eg. index: 1, name: first floor (autofill), description: Hall - Reception.
+    blockNo is calculed from index. 
+
   - Zone
     Index: 1            // Incremental id for each zone.
     Name: Pool area

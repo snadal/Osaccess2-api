@@ -1,11 +1,13 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional } from 'class-validator';
+
+// If no parameter is provided, the Omnilock manager obtains the credentials from the database.
 
 export class GetOmnilockLockListDto {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   clientId: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   token: string;
 }

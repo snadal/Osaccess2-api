@@ -57,6 +57,6 @@ export class User {
   @Column()
   email: string;
 
-  @Column()
+  @Column({ select: false }) // Select false to hide the data field.
   password: string;
 }

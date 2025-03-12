@@ -1,11 +1,15 @@
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
-export class PostOmnilockPasswordDto {
-  @IsNumber()
-  clientId: number;
+// If no parameter is provided, the Omnilock manager obtains the credentials from the database.
 
+export class PostOmnilockPasswordDto {
+  @IsOptional()
   @IsString()
-  token: string;
+  clientId?: string;
+
+  @IsOptional()
+  @IsString()
+  token?: string;
 
   // Number used to identify the lock.
   @IsString()
@@ -16,9 +20,9 @@ export class PostOmnilockPasswordDto {
   password: string;
 
   // Password name.
-  @IsString()
   @IsOptional()
-  name: string;
+  @IsString()
+  name?: string;
 
   @IsString()
   startDate: Date;
@@ -27,11 +31,12 @@ export class PostOmnilockPasswordDto {
   endDate: Date;
 
   // 1.Adding via bluetooth (default). 2.Adding via gateway.
+  @IsOptional()
   @IsString()
-  type: string;
+  type?: string;
 
   // Code to identify the passcode, this code is used to identify the pass between services.
   @IsString()
   @IsOptional()
-  reference: string;
+  reference?: string;
 }

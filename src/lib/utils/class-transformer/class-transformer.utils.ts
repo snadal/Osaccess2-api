@@ -14,12 +14,15 @@ export class ClassTransformerUtils {
    */
   static transformToNumberArray(value: any): number[] {
     if (!value) return [];
-    return Array.isArray(value)
-      ? value
-      : value
-          .split(',')
-          .map((val: string) => Number(val.trim()))
-          .filter((val: number) => !isNaN(val));
+    if (Array.isArray(value)) {
+      return value.map(val => Number(val)).filter(val => !isNaN(val));
+    }
+    return value
+      .toString()
+      .replace(/[\[\]]/g, '')
+      .split(',')
+      .map((val: string) => Number(val.trim()))
+      .filter((val: number) => !isNaN(val));
   }
 
   /**
@@ -51,10 +54,27 @@ export class ClassTransformerUtils {
    * Accepts strings in ISO 8601 format.
    */
   static transformToDate(value: any): string | null {
-    if (!value || typeof value !== 'string') return null;
+    if (!value) return null;
 
-    const date = new Date(value);
-    return isNaN(date.getTime()) ? null : value; // Return original string if valid, otherwise null
+    // Asegurarse de que el valor sea un número (o un string numérico)
+    const epoch = Number(value);
+    if (isNaN(epoch) || epoch <= 0) return null; // Validar que sea un número positivo
+
+    // Convertir de epoch (segundos) a milisegundos y crear la fecha
+    const date = new Date(epoch * 1000);
+
+    // Verificar que la fecha es válida
+    return isNaN(date.getTime()) ? null : date.toISOString();
+  }
+
+  static convertEpochToISO(value: any): string | null {
+    if (!value) return null;
+
+    const epoch = Number(value);
+    if (isNaN(epoch) || epoch <= 0) return null;
+
+    const date = new Date(epoch * 1000);
+    return isNaN(date.getTime()) ? null : date.toISOString();
   }
 }
 

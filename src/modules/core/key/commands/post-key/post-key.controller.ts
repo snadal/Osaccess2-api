@@ -1,7 +1,7 @@
 import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { PostKeyDto } from './post-key.dto';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { PostKeyUseCase } from './post-method-task.use-case';
+import { PostKeyUseCase } from './post-key.use-case';
 
 @Controller('key')
 export class PostKeyController {

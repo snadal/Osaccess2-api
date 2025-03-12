@@ -8,7 +8,7 @@ import { Repository } from 'typeorm';
 import { Block } from '../../entities/block.entity';
 import { GetBlockListDto } from './get-block-list.dto';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { BLOCK_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })

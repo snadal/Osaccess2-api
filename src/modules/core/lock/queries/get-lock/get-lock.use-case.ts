@@ -7,7 +7,7 @@ import {
 import { Repository } from 'typeorm';
 import { Lock } from '../../entities/lock.entity';
 import { GetLockDto } from './get-lock.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockUseCase {

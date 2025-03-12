@@ -6,7 +6,10 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { COMMON_ENTITY_STATUS_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  COMMON_ENTITY_STATUS_ENUM,
+  USER_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetUserDto {
@@ -41,6 +44,6 @@ export class GetUserDto {
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
   @IsArray()
-  @IsString({ each: true })
-  include?: string[];
+  @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: USER_ENTITY_INCLUDE_ENUM[];
 }

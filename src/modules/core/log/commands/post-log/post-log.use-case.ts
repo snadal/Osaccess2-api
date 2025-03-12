@@ -3,7 +3,7 @@ import { PostLogDto } from './post-log.dto';
 import { Repository } from 'typeorm';
 import { Log } from '../../entities/log.entity';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/interceptor/tenant-repository.service';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLogUseCase {
