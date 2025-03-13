@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
+import { SESModule } from './ses/ses.module';
 
 @Module({
-  imports: [],
+  imports: [SESModule],
   controllers: [],
   providers: [],
-  exports: [],
+  exports: [SESModule],
 })
 export class AWSModule {}

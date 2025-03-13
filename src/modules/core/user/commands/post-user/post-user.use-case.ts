@@ -11,6 +11,7 @@ import { User } from '../../entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostUserUseCase {
@@ -24,10 +25,10 @@ export class PostUserUseCase {
       //console.log('PostUserUseCase with postUserDto:', postUserDto);
 
       // Descructure DTO fields.
-      const { email, password, ...rest } = postUserDto;
+      const { role, email, password, ...rest } = postUserDto;
 
-      // Validate the required fields.
-      if (!email || !password) {
+      // Validate the required fields.  // If Guest, dont need email and password.
+      if ((!email || !password) && role != USER_ENTITY_ROLE_ENUM.GUEST) {
         throw new BadRequestException(
           'Missing required fields. Please provide email and password.',
         );

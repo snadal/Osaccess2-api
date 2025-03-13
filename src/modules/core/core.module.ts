@@ -15,11 +15,13 @@ import { TenantModule } from './tenant/tenant.module';
 import { UserModule } from './user/user.module';
 import { KeyModule } from './key/key.module';
 import { HealthModule } from './health/health.module';
+import { EmailTemplateModule } from './email-template/email-template.module';
 
 @Module({
   imports: [
     AuthModule,
     BlockModule,
+    EmailTemplateModule,
     GatewayModule,
     GatewaySlotModule,
     HealthModule,
@@ -40,6 +42,7 @@ import { HealthModule } from './health/health.module';
   exports: [
     AuthModule,
     BlockModule,
+    EmailTemplateModule,
     GatewayModule,
     GatewaySlotModule,
     HealthModule,

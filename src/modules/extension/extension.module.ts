@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { HotelManagmentModule } from './hotel-managment/hotel-managment.module';
+import { HotelManagementModule } from './hotel-management/hotel-management.module';
 import { PasscodeMethodModule } from './passcode-method/passcode-method.module';
 
 @Module({
-  imports: [HotelManagmentModule, PasscodeMethodModule],
+  imports: [HotelManagementModule, PasscodeMethodModule],
   controllers: [],
   providers: [],
-  exports: [HotelManagmentModule, PasscodeMethodModule],
+  exports: [HotelManagementModule, PasscodeMethodModule],
 })
 export class ExtensionModule {}

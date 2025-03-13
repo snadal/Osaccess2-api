@@ -5,6 +5,7 @@ import { LockSlotModule } from '../lock-slot/lock-slot.module';
 import { PostKeyController } from './commands/post-key/post-key.controller';
 import { PostKeyUseCase } from './commands/post-key/post-key.use-case';
 import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
+import { AWSModule } from 'src/modules/services/aws/aws.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
     forwardRef(() => MethodModule),
     LockSlotModule,
     OmnilockModule,
+    AWSModule,
   ],
   controllers: [PostKeyController],
   providers: [PostKeyUseCase],

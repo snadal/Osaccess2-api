@@ -16,7 +16,10 @@ import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-s
 import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
 import { PostKeyUseCase } from 'src/modules/core/key/commands/post-key/post-key.use-case';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
-import { KEY_ENTITY_COMMAND_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  KEY_ENTITY_COMMAND_ENUM,
+  METHOD_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { Space } from 'src/modules/core/space/entities/space.entity';
@@ -173,7 +176,7 @@ export class PostMethodUseCase {
         );
       }
 
-      // Reconsult the Method before returning it to the client.
+      // Reconsult the Method before returning it to the client.  // Replace with GetMethodUseCase.
       const updatedMethod = await MethodRepository.findOne({
         where: { id: savedMethod.id },
         relations: ['userCreator', 'userOwner', 'keys', 'spaces', 'subSpaces'],

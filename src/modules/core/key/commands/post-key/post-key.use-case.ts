@@ -104,6 +104,8 @@ export class PostKeyUseCase {
         savedKey.status = KEY_ENTITY_STATUS_ENUM.COMPLETED;
         savedKey.result = omnilockResult;
         savedKey = await keyRepository.save(savedKey);
+
+        // Send Email. - HARD EMAIL.
       } catch (error) {
         //console.log('PostKeyUseCase send key result failed.', error);
         savedKey.status = KEY_ENTITY_STATUS_ENUM.FAILED;

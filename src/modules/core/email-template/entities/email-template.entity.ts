@@ -30,6 +30,9 @@ export class EmailTemplate {
 
   /* PROPERTIES */
 
+  @Column({ nullable: false, unique: true })
+  reference: string;
+
   @Column({ nullable: false, default: 'active' })
   @IsEnum(['active', 'inactive'])
   status: string;
