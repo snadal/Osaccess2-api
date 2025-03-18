@@ -85,7 +85,11 @@ export class PostKeyUseCase {
       // Save the Key.
       let savedKey = await keyRepository.save(key);
 
-      // Send Key to Omnilock. - HARD PASSCODE.
+      // SEND TO OMNILOCK.
+
+      // Here need a Switch Statement for method or methods.
+
+      // Send Key to Omnilock. - HARD PASSCODE. In future change to Passcode Method Module.
       const passcode = Math.floor(1000 + Math.random() * 9000).toString();
       try {
         // Call passcode!!!
@@ -105,7 +109,7 @@ export class PostKeyUseCase {
         savedKey.result = omnilockResult;
         savedKey = await keyRepository.save(savedKey);
 
-        // Send Email. - HARD EMAIL.
+        // Send Email. - HARD EMAIL. In future change to Email Template Module. Need Email or some User data.
       } catch (error) {
         //console.log('PostKeyUseCase send key result failed.', error);
         savedKey.status = KEY_ENTITY_STATUS_ENUM.FAILED;
