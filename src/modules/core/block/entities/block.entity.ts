@@ -45,13 +45,13 @@ export class Block {
 
   // Key
 
-  // Access
+  // LockActivity
 
   /* PROPERTIES */
 
   @Column({ nullable: false, default: COMMON_ENTITY_STATUS_ENUM.ACTIVE })
   @IsEnum(COMMON_ENTITY_STATUS_ENUM)
-  status: COMMON_ENTITY_STATUS_ENUM;
+  status: COMMON_ENTITY_STATUS_ENUM;  // Cambiar Status por isActive
 
   @Column({ nullable: false })
   @IsEnum(BLOCK_ENTITY_TYPE_ENUM)
@@ -76,17 +76,17 @@ export class Block {
   - Floor
     Index: P1           // UI domain index.
     Name: First floor   // UI domain name.
-    blockNo: 1          // 100 + 1 = 101 // 100 is the origin.  // Always blockNo is corresponding to the index in floors.
+    blockNo: 101          // 100 + 1 = 101 // 100 is the origin.  // Always blockNo is corresponding to the index in floors.
 
   - Floor
     Index: P2
     Name: Second floor
-    blockNo: 2          // 100 + 2 = 102 // 100 is the origin.
+    blockNo: 102          // 100 + 2 = 102 // 100 is the origin.
 
   - Floor
     Index: BP
     Name: Basement
-    blockNo: 0          // 100 + 0 = 100 // 100 is the origin.
+    blockNo: 100          // 100 + 0 = 100 // 100 is the origin.
 
   - Floor
     Index: S3

@@ -38,3 +38,15 @@ DESARROLLANDO:
 
 - Services/Omnilock
      X- manager/get-omnilock-credentials
+
+
+NUEVO:
+- Lock sera OneToMany con LockSlot para mantener historial de inicializaciones, pero solo un lock puede tener activo.
+     permitir desde Upkey sobreescrivir un nuevo Lock, invalidando el anterior para un mismo lockSlot.
+- Method ahora decendera de un Permission siempre, pudiendo ser hasta el maximo del Permission.
+- Paguinacion en al respuesta de Get List.
+- Falta analizar tablas Tenant entre OSAdmin y OSAcces, evitar duplicado.
+- Para Huespedes en Upkey los usuarios generados tendran una matricula inicial asociada a un TenantId, de tal forma que
+     OSAccess pueda pedir credenciales de Tenant tambien por matricula, se debe permitir en OSAdmin solicitar Tenant
+     por Matricula. Los usuarios de Upkey que entren con correo, consultaran primero a OSAdmin la relacion con uno o varios
+     Tenants.

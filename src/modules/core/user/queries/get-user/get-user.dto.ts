@@ -8,6 +8,7 @@ import {
 } from 'class-validator';
 import {
   COMMON_ENTITY_STATUS_ENUM,
+  USER_ENTITY_FIELDS_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
@@ -37,8 +38,8 @@ export class GetUserDto {
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
   @IsArray()
-  @IsString({ each: true })
-  fields?: string[];
+  @IsEnum(USER_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: USER_ENTITY_FIELDS_ENUM[];
 
   /** Include related entities */
   @IsOptional()

@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserDto } from './get-user.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserUseCase {
@@ -81,7 +82,7 @@ export class GetUserUseCase {
       }
 
       // Remove password field if not explicitly requested
-      if (!fields || !fields.includes('password')) {
+      if (!fields || !fields.includes(USER_ENTITY_FIELDS_ENUM.PASSWORD)) {
         Reflect.deleteProperty(user, 'password');
       }
 

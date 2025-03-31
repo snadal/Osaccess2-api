@@ -11,6 +11,7 @@ export class GetHealthUseCase {
       status: 'ok',
       database: 'status unkwown',
       timestamp: new Date().toISOString(),
+      releaseVersion: "" // Vesion del release.
     };
   }
 }

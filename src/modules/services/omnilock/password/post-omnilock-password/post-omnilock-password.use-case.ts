@@ -94,6 +94,18 @@ export class PostOmnilockPasswordUseCase {
             Accept: 'application/json',
           },
         });
+        
+        // Switch on error.
+        if (response && response.data) {
+          switch (response.data.errcode) {
+            case -3007:
+              throw new ConflictException('Password already exist on Lock.');
+            case 20009:
+              throw new NotFoundException('Invalid lockid');
+            default:
+              return response.data;
+          }
+        }
 
         // Log successful request
         await this.postLogUseCase.execute({
@@ -108,17 +120,6 @@ export class PostOmnilockPasswordUseCase {
           exception: null,
           responseTime: `${Date.now() - now}ms`,
         });
-
-        // Switch on error.
-        if (response && response.data) {
-          switch (response.data.errcode) {
-            case -3007:
-              throw new ConflictException('Password already exist on Lock.');
-
-            default:
-              return response.data;
-          }
-        }
       } catch (error) {
         // Extract error details
         const statusCode = error.response?.status || 500;

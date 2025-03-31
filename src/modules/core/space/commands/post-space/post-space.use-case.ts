@@ -128,7 +128,7 @@ export class PostSpaceUseCase {
         // Do nothing...
       }
 
-      // Create and associate a LockSlor.
+      // Create and associate a LockSlor. PASARLO A SUBSPACE.
       let savedLockSlot: LockSlot = null;
 
       if (savedSubSpace) {

@@ -6,7 +6,7 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
+import { IsEnum, IsNotEmpty } from 'class-validator';
 import { Permission } from '../../permission/entities/permission.entity';
 import { Method } from '../../method/entities/method.entity';
 import {
@@ -45,7 +45,7 @@ export class User {
 
   @Column({ default: COMMON_ENTITY_STATUS_ENUM.ACTIVE })
   @IsEnum(COMMON_ENTITY_STATUS_ENUM)
-  status: COMMON_ENTITY_STATUS_ENUM;
+  status: COMMON_ENTITY_STATUS_ENUM;    // Cambiar a isActive boolean
 
   @Column({ default: USER_ENTITY_ROLE_ENUM.ASSOCIATE })
   @IsEnum(USER_ENTITY_ROLE_ENUM)
@@ -54,7 +54,7 @@ export class User {
   @Column()
   name: string;
 
-  @Column()
+  @Column() // Deberia ser unico... En los activos.
   email: string;
 
   @Column({ select: false }) // Select false to hide the data field.

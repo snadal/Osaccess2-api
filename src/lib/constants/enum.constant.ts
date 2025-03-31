@@ -17,6 +17,14 @@ export enum USER_ENTITY_ROLE_ENUM {
   GUEST = 'guest', // No access to any data.
 }
 
+export enum USER_ENTITY_FIELDS_ENUM {
+  STATUS = 'status',
+  ROLE = 'role',
+  NAME = 'name',
+  EMAIL = 'email',
+  PASSWORD = 'password',
+}
+
 export enum USER_ENTITY_INCLUDE_ENUM {
   CREATED_PERMISSIONS = 'createdPermissions',
   OWN_PERMISSIONS = 'ownPermissions',
@@ -56,7 +64,7 @@ export enum BLOCK_ENTITY_INCLUDE_ENUM {
 
 export enum SPACE_ENTITY_TYPE_ENUM {
   ROOM = 'room',
-  COMMON_AREA = 'common-area',
+  COMMON_AREA = 'common-area',  //commonArea
 }
 
 export enum SPACE_ENTITY_FIELDS_ENUM {
@@ -82,7 +90,7 @@ export enum SPACE_ENTITY_INCLUDE_ENUM {
 
 export enum SUB_SPACE_ENTITY_TYPE_ENUM {
   DEFAULT = 'default',
-  ADJACENT = 'adjacent',
+  ADJACENT = 'adjacent',  // Complementary
 }
 
 export enum SUB_SPACE_ENTITY_FIELDS_ENUM {
@@ -185,12 +193,12 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
 }
 
 export enum METHOD_ENTITY_INCLUDE_ENUM {
-  USER_CREATOR = 'user-creator',
-  USER_OWNER = 'user-owner',
+  USER_CREATOR = 'userCreator',
+  USER_OWNER = 'userOwner',
   ZONES = 'zones',
   FLOORS = 'floors',
   SPACES = 'spaces',
-  SUB_SPACES = 'sub-spaces',
+  SUB_SPACES = 'subSpaces',
   KEYS = 'keys',
 }
 

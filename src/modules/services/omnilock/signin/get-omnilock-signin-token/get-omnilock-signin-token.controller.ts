@@ -14,10 +14,6 @@ export class GetOmnilockSigninTokenController {
   async getSigninToken(
     @Query() getOmnilockSigninTokenUseDto: GetOmnilockSigninTokenDto,
   ): Promise<any> {
-    /* console.log(
-      'GetOmnilockSigninTokenController with getOmnilockSigninTokenUseDto:',
-      getOmnilockSigninTokenUseDto,
-    ); */
     return this.getOmnilockSigninTokenUseCase.execute(
       getOmnilockSigninTokenUseDto,
     );

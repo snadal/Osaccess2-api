@@ -13,7 +13,7 @@ export class PostLoginController {
     @Request() req: any,
   ): Promise<any> {
     authLoginDto.ip =
-      req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.ip;
+      req.headers['x-forwarded-for'] || req.connection.remoteAddress || req.ip; // Revisar: ya no se usa IP aqui.
     return this.postLoginUseCase.execute(authLoginDto);
   }
 }

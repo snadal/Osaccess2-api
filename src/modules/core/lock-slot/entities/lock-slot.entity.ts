@@ -34,7 +34,7 @@ export class LockSlot {
   })
   subSpace: SubSpace;
 
-  @OneToOne(() => Lock, lock => lock.lockSlot, {
+  @OneToOne(() => Lock, lock => lock.lockSlot, {  // OneToMany donde solo hay uno activo.
     nullable: true,
   })
   @JoinColumn()

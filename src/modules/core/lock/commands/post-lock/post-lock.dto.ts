@@ -14,9 +14,11 @@ export class PostLockDto {
   @IsString()
   data: string;
 
-  /** Optional External ID */
+  /** Optional External ID */ // PARAS A USECASE LLAMANDO LOCK INITIALIZE PERO DEJAR POR SI SE METE MANUALMENTE.
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumber(value))
   @IsNumber()
-  externalId?: number;
+  externalId?: number;  // Omnilock LockId.
+
+  //shouldOverride?: boolean; // NEED to be ONE TO MANY with LockSlot.
 }

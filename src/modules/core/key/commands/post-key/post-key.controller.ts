@@ -3,7 +3,7 @@ import { PostKeyDto } from './post-key.dto';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { PostKeyUseCase } from './post-key.use-case';
 
-@Controller('key')
+@Controller('keys')
 export class PostKeyController {
   constructor(private readonly postKeyUseCase: PostKeyUseCase) {}
 

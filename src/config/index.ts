@@ -32,7 +32,7 @@ export const corsOptions: CorsOptions = {
 
 // Swagger configuration.
 export const swaggerConfig = new DocumentBuilder()
-  .setTitle('OSAcess API Documentation')
+  .setTitle('OSAccess API Documentation')
   .setDescription('The API description')
   .setVersion('1.0')
   .build();
