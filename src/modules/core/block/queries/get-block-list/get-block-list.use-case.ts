@@ -42,12 +42,12 @@ export class GetBlockListUseCase {
 
       // REPOSITORY.
 
-      const BlockListRepository: Repository<Block> =
+      const blockListRepository: Repository<Block> =
         await this.tenantRepositoryService.getRepository(Block);
 
       // QUERY BUILDER.
 
-      const queryBuilder = BlockListRepository.createQueryBuilder('Block');
+      const queryBuilder = blockListRepository.createQueryBuilder('Block');
 
       // FILTERS.
 

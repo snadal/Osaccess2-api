@@ -1,6 +1,7 @@
 import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
-export class GetUserListDto {
+export class GetUserListDto extends CommonGetListExtendDto{
   @IsOptional()
   @IsEnum(['active', 'inactive', 'all'])
   status?: 'active' | 'inactive';
@@ -24,28 +25,4 @@ export class GetUserListDto {
   @IsOptional()
   @IsString()
   search?: string;
-
-  @IsOptional()
-  @IsString()
-  page?: string;
-
-  @IsOptional()
-  @IsString()
-  limit?: string;
-
-  @IsOptional()
-  @IsEnum(['createdAt', 'updatedAt', 'status'])
-  sort?: 'createdAt' | 'updatedAt' | 'status';
-
-  @IsOptional()
-  @IsEnum(['ASC', 'DESC'])
-  order?: 'ASC' | 'DESC';
-
-  @IsOptional()
-  @IsString()
-  startDate?: string;
-
-  @IsOptional()
-  @IsString()
-  endDate?: string;
 }

@@ -21,6 +21,7 @@ export class GetUserListUseCase {
         role,
         fields,
         include,
+        // usarlo dentro normamente porque se ha extendido.
         page,
         limit,
         sort,
@@ -28,6 +29,8 @@ export class GetUserListUseCase {
         startDate,
         endDate,
       } = getUserListDto;
+
+
 
       // Retrieve the User repository dynamically.
       const userRepository: Repository<User> =
@@ -100,8 +103,8 @@ export class GetUserListUseCase {
 
       // Pagination (if provided).
       if (limit) {
-        const pageToUse = page ? parseInt(page, 10) : 1;
-        const limitToUse = parseInt(limit, 10);
+        const pageToUse = page ?? 1;
+        const limitToUse = limit ?? 10;
 
         queryBuilder.skip((pageToUse - 1) * limitToUse);
         queryBuilder.take(limitToUse);

@@ -1,0 +1,18 @@
+TAREAS DIARIAS QUE VOY COMPLENTADO EN EL CODIGO 
+
+###################  OSAdmin #########################
+
+USER 
+- Crear get user list en admin 
+- Paginar Get admin
+
+
+USAR DTO UNICO Y GENERAL 
+    1. Extender el dto dentro que se usara 
+    2. Usar solo un decorador @Query()
+
+
+
+
+
+###################  OSAccess #########################
