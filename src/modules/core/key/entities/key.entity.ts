@@ -58,15 +58,15 @@ export class Key {
 
   // if success: Uid, Passcode or eKey value.
   @Column({ nullable: true })
-  keyValue: string;
-
-  // Raw response.
-  @Column({ type: 'json' })
-  raw: object;
+  value: string;
 
   // If it fails, catch the last error.
   @Column({ nullable: true })
   error: string;
+
+  // Raw response.
+  @Column({ type: 'json', nullable: true, select: false })
+  raw: object;
 
   // Number of retries.
   @Column({ default: 0 })

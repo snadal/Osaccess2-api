@@ -1,5 +1,12 @@
-import { IsString, IsEnum, IsOptional, IsNumber } from 'class-validator';
-import { Type } from 'class-transformer';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsNumber,
+  IsDate,
+} from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PostPermissionDto {
@@ -15,11 +22,15 @@ export class PostPermissionDto {
   @IsEnum(PERMISSION_ENTITY_TYPE_ENUM)
   type: PERMISSION_ENTITY_TYPE_ENUM;
 
-  @IsString()
-  startAt: string;
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToDate(value))
+  @IsDate()
+  validFrom: Date;
 
-  @IsString()
-  endAt: string;
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToDate(value))
+  @IsDate()
+  validTo: Date;
 
   @IsOptional()
   @IsString()

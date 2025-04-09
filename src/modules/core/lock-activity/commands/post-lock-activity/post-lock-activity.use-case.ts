@@ -9,12 +9,15 @@ import {
 } from 'src/lib/constants/enum.constant';
 import { GetLockUseCase } from 'src/modules/core/lock/queries/get-lock/get-lock.use-case';
 import { Lock } from 'src/modules/core/lock/entities/lock.entity';
+import { Key } from 'src/modules/core/key/entities/key.entity';
+import { GetKeyUseCase } from 'src/modules/core/key/queries/get-key/get-key.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockActivityUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
     private readonly getLockUseCase: GetLockUseCase,
+    private readonly getKeyUseCase: GetKeyUseCase,
   ) {}
 
   async execute(postLockActivityDto: PostLockActivityDto): Promise<any> {
@@ -35,25 +38,56 @@ export class PostLockActivityUseCase {
         );
       } */
 
-      let lockActivityType = 'UNKOWN';
-      let lockActivitykeyType = METHOD_ENTITY_TYPE_ENUM.DATA_CARD;
+      let lockActivityType = null;
+      let lockActivitykeyType = null;
 
       switch (postLockActivityDto.recordType) {
+        case 4:
+          lockActivityType = 'PASSCODE_UNLOCK';
+          lockActivitykeyType = METHOD_ENTITY_TYPE_ENUM.PASSCODE;
+          break;
+
         case 7:
           lockActivityType = 'IC_CARD_UNLOCK';
           lockActivitykeyType = METHOD_ENTITY_TYPE_ENUM.UID_CARD;
+          break;
+
+        default:
+          break;
       }
 
       // Get LockSlot by Lock, Lock by externalId.
       let lock: Lock | null = null;
 
-      lock = await this.getLockUseCase.execute({
-        externalId: postLockActivityDto.lockId,
-        include: [LOCK_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
-      });
+      try {
+        lock = await this.getLockUseCase.execute({
+          externalId: postLockActivityDto.lockId,
+          include: [LOCK_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
+        });
+      } catch (error) {
+        //console.log(error);
+        // Nothing.
+      }
 
       if (!lock) {
         //throw new NotFoundException('Lock not founded.');
+      }
+
+      // Get Method by Key, Key by keyValue.
+      let key: Key | null = null;
+
+      try {
+        key = await this.getKeyUseCase.execute({
+          type: lockActivitykeyType,
+          value: postLockActivityDto.keyboardPwd,
+        });
+      } catch (error) {
+        //console.log(error);
+        // Nothing.
+      }
+
+      if (!key) {
+        //throw new NotFoundException('Key not founded.');
       }
 
       // Retrieve the LockActivity repository dynamically.
@@ -72,6 +106,7 @@ export class PostLockActivityUseCase {
       createdLockActivity.raw = postLockActivityDto;
 
       createdLockActivity.lockSlot = lock.lockSlot;
+      createdLockActivity.key = key;
 
       // Save the LockActivity.
       const savedLockActivity =

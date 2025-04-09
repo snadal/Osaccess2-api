@@ -10,8 +10,9 @@ import { ApiTags } from '@nestjs/swagger';
 export class GetBlockController {
   constructor(private readonly getBlockUseCase: GetBlockUseCase) {}
 
+  // Could merge /:type/:index.
   @UseGuards(JwtAuthGuard)
-  @Get('zones/:index')
+  @Get('type/zones/index/:index')
   async getZoneBlockByIndex(
     @Param('index') index: number,
     @Query() getBlockDto: GetBlockDto,
@@ -22,7 +23,7 @@ export class GetBlockController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('floors/:index')
+  @Get('type/floors/index/:index')
   async getFloorBlockByIndex(
     @Param('index') index: number,
     @Query() getBlockDto: GetBlockDto,

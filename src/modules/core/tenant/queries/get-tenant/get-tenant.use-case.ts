@@ -24,7 +24,7 @@ export class GetTenantUseCase {
       tenantList = await tenantRepository.find();
 
       if (tenantList && tenantList.length == 0) {
-        throw new NotFoundException('Tenant not found.');
+        throw new NotFoundException('Tenant not found on OSAccess database.');
       }
 
       const tenant = tenantList[0];

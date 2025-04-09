@@ -41,24 +41,24 @@ export class PostPermissionUseCase {
         userCreatorId,
         userOwnerId,
         type,
-        startAt,
-        endAt,
+        validFrom,
+        validTo,
         spaceList,
         subSpaceList,
         ...rest
       } = postPermissionDto;
 
       // Validate the required fields.
-      if (!userCreatorId || !userOwnerId || !type || !startAt || !endAt) {
+      if (!userCreatorId || !userOwnerId || !type || !validFrom || !validTo) {
         throw new BadRequestException(
           'Missing required fields. Please provide required fields.',
         );
       }
 
-      // Check if startAt is before endAt.
-      if (startAt >= endAt) {
+      // Check if validFrom is before validTo.
+      if (validFrom >= validTo) {
         throw new BadRequestException(
-          'The startAt date must be before the endAt date.',
+          'The validFrom date must be before the validTo date.',
         );
       }
 

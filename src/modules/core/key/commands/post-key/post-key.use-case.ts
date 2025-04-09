@@ -9,8 +9,8 @@ import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-
 import { Method } from 'src/modules/core/method/entities/method.entity';
 import { PostOmnilockPasswordUseCase } from 'src/modules/services/omnilock/password/post-omnilock-password/post-omnilock-password.use-case';
 import {
-  KEY_ENTITY_STATUS_ENUM,
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -29,10 +29,10 @@ export class PostKeyUseCase {
       //console.Key('PostKeyUseCase with postKeyDto: ', postKeyDto);
 
       // Descructure DTO fields.
-      const { methodId, lockSlotId, command, ...rest } = postKeyDto;
+      const { methodId, lockSlotId, ...rest } = postKeyDto;
 
       // Validate the required fields.
-      if (!methodId || !lockSlotId || !command) {
+      if (!methodId || !lockSlotId) {
         throw new BadRequestException(
           'Missing required fields. Please provide required fields.',
         );
@@ -81,6 +81,7 @@ export class PostKeyUseCase {
       key.type = method.type;
       key.validFrom = method.validFrom;
       key.validTo = method.validTo;
+      key.attempts = 1;
 
       // Save the Key.
       let savedKey = await keyRepository.save(key);
@@ -92,6 +93,7 @@ export class PostKeyUseCase {
       // Send Key to Omnilock. - HARD PASSCODE. In future change to Passcode Method Module.
       const passcode = Math.floor(1000 + Math.random() * 9000).toString();
       try {
+        console.log('PASSCODE');
         // Call passcode!!!
         const omnilockResult = await this.postOmnilockPasswordUseCase.execute({
           ID: lockSlot.lock.externalId.toString(),
@@ -105,14 +107,19 @@ export class PostKeyUseCase {
         omnilockResult.passcode = passcode;
 
         // Add result to a Key.
-        //savedKey.status = KEY_ENTITY_STATUS_ENUM.COMPLETED;
+        if (savedKey.type == METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+          savedKey.value = omnilockResult.passcode;
+        }
+
+        savedKey.isOperative = true;
         savedKey.raw = omnilockResult;
         savedKey = await keyRepository.save(savedKey);
 
         // Send Email. - HARD EMAIL. In future change to Email Template Module. Need Email or some User data.
       } catch (error) {
         //console.log('PostKeyUseCase send key result failed.', error);
-        //savedKey.status = KEY_ENTITY_STATUS_ENUM.FAILED;
+        savedKey.error = error.message;
+        savedKey.raw = error;
         savedKey = await keyRepository.save(savedKey);
       }
 

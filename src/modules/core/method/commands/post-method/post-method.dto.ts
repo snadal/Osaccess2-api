@@ -3,6 +3,7 @@ import {
   IsEnum,
   IsOptional,
   IsNumber,
+  IsDate,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
@@ -22,13 +23,15 @@ export class PostMethodDto {
   @IsEnum(METHOD_ENTITY_TYPE_ENUM)
   type: METHOD_ENTITY_TYPE_ENUM;
 
-  @Type(() => Number)
-  @IsNumber()
-  startAt: number;
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToDate(value))
+  @IsDate()
+  validFrom: Date;
 
-  @Type(() => Number)
-  @IsNumber()
-  endAt: number;
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToDate(value))
+  @IsDate()
+  validTo: Date;
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))

@@ -36,7 +36,7 @@ export class Method {
   /* RELATIONS */
 
   @ManyToOne(() => Permission, permission => permission.methods, {
-    nullable: false,
+    nullable: true, // For testing only.
   })
   permission: Permission;
 

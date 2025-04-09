@@ -6,6 +6,10 @@ import { PostKeyController } from './commands/post-key/post-key.controller';
 import { PostKeyUseCase } from './commands/post-key/post-key.use-case';
 import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
 import { AWSModule } from 'src/modules/services/aws/aws.module';
+import { GetKeyController } from './queries/get-key/get-key.controller';
+import { GetKeyUseCase } from './queries/get-key/get-key.use-case';
+import { GetKeyListController } from './queries/get-key-list/get-key-list.controller';
+import { GetKeyListUseCase } from './queries/get-key-list/get-key-list.use-case';
 
 @Module({
   imports: [
@@ -15,8 +19,8 @@ import { AWSModule } from 'src/modules/services/aws/aws.module';
     OmnilockModule,
     AWSModule,
   ],
-  controllers: [PostKeyController],
-  providers: [PostKeyUseCase],
-  exports: [PostKeyUseCase],
+  controllers: [PostKeyController, GetKeyController, GetKeyListController],
+  providers: [PostKeyUseCase, GetKeyUseCase, GetKeyListUseCase],
+  exports: [PostKeyUseCase, GetKeyUseCase, GetKeyListUseCase],
 })
 export class KeyModule {}

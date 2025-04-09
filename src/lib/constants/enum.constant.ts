@@ -1,12 +1,5 @@
 // ENTITY ENUMS.
 
-// === COMMON ENTITY ===
-
-export enum COMMON_ENTITY_STATUS_ENUM {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}
-
 // === USER ENTITY ===
 
 export enum USER_ENTITY_ROLE_ENUM {
@@ -136,11 +129,6 @@ export enum PERMISSION_ENTITY_TYPE_ENUM {
 
 // === LOCK ENTITY ===
 
-export enum LOCK_ENTITY_STATUS_ENUM {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}
-
 export enum LOCK_ENTITY_TYPE_ENUM {
   SLIM = 'slim',
   SMARTPASS = 'smartpass',
@@ -205,27 +193,13 @@ export enum METHOD_ENTITY_INCLUDE_ENUM {
 
 // === KEY ENTITY ===
 
-export enum KEY_ENTITY_STATUS_ENUM {
-  PENDING = 'pending',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-  CANCELLED = 'cancelled',
-}
+export enum KEY_ENTITY_FIELDS_ENUM {}
 
-export enum KEY_ENTITY_COMMAND_ENUM {
-  ADD = 'add',
-  UPDATE = 'update',
-  DELETE = 'delete',
+export enum KEY_ENTITY_INCLUDE_ENUM {
+  LOCK_ACTIVITY = 'lockActivity',
 }
 
 // === GET ENTITY ===
-
-export enum COMMON_GET_LIST_STATUS_ENUM {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  ALL = 'all',
-  includes = 'includes',
-}
 
 export enum COMMON_GET_LIST_SORT_ENUM {
   ID = 'id',

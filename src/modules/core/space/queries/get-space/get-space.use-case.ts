@@ -32,17 +32,17 @@ export class GetSpaceUseCase {
         await this.tenantRepositoryService.getRepository(Space);
 
       // Create a QueryBuilder from the repository
-      const queryBuilder = spaceRepository.createQueryBuilder('space');
+      const queryBuilder = spaceRepository.createQueryBuilder('Space');
 
       // Apply filters for identifier (id, name, or type + name)
       if (id) {
-        queryBuilder.where('space.id = :id', { id });
+        queryBuilder.where('Space.id = :id', { id });
       }
       if (name) {
-        queryBuilder.orWhere('space.name = :name', { name });
+        queryBuilder.orWhere('Space.name = :name', { name });
       }
       if (type && name) {
-        queryBuilder.orWhere('space.type = :type AND space.name = :name', {
+        queryBuilder.orWhere('Space.type = :type AND Space.name = :name', {
           type,
           name,
         });
@@ -52,15 +52,15 @@ export class GetSpaceUseCase {
 
       // Select specific fields (if specified)
       if (fields?.length) {
-        const selectedFields = fields.map(field => `space.${field}`);
+        const selectedFields = fields.map(field => `Space.${field}`);
         queryBuilder.select(selectedFields);
 
         // Ensure 'id' is always included
-        if (!selectedFields.includes('space.id')) {
-          queryBuilder.addSelect('space.id');
+        if (!selectedFields.includes('Space.id')) {
+          queryBuilder.addSelect('Space.id');
         }
       } else {
-        queryBuilder.select('space');
+        queryBuilder.select('Space');
       }
 
       // Include relations dynamically
@@ -69,7 +69,7 @@ export class GetSpaceUseCase {
       if (include?.length) {
         include.forEach(relation => {
           if (validRelations.includes(relation)) {
-            queryBuilder.leftJoinAndSelect(`space.${relation}`, relation);
+            queryBuilder.leftJoinAndSelect(`Space.${relation}`, relation);
           }
         });
       }
