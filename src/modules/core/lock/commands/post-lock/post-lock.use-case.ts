@@ -5,7 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostLockDto } from './post-lock.dto';
 import { Lock } from '../../entities/lock.entity';
@@ -13,7 +12,6 @@ import { GetLockUseCase } from '../../queries/get-lock/get-lock.use-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { GetBlockUseCase } from 'src/modules/core/block/queries/get-block/get-block.use-case';
-import { Block } from 'src/modules/core/block/entities/block.entity';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -85,11 +83,11 @@ export class PostLockUseCase {
       }
 
       // Check if the LockSlot is active.
-      if (lockSlot.status !== 'active') {
+      /* if (lockSlot.status !== 'active') {
         throw new ConflictException(
           `LockSlot with id ${lockSlotId} is not active.`,
         );
-      }
+      } */
 
       /*       // Check if the building and floor exist.
       let building: Block = null;

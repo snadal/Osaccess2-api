@@ -1,4 +1,3 @@
-import { IsEnum } from 'class-validator';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -14,10 +13,7 @@ import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { SpaceTag } from '../../space-tag/entities/space-tag.entity';
 import { Method } from '../../method/entities/method.entity';
 import { Permission } from '../../permission/entities/permission.entity';
-import {
-  COMMON_ENTITY_STATUS_ENUM,
-  SPACE_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/enum.constant';
+import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class Space {
@@ -32,6 +28,9 @@ export class Space {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @ManyToOne(() => Block, block => block.zoneSpaces, { nullable: false })
@@ -39,9 +38,6 @@ export class Space {
 
   @ManyToOne(() => Block, block => block.floorSpaces, { nullable: false })
   floor: Block;
-
-  @OneToMany(() => SubSpace, subSpace => subSpace.space)
-  subSpaces: SubSpace[];
 
   @ManyToMany(() => SpaceTag, spaceTag => spaceTag.spaces)
   spaceTags: SpaceTag[];
@@ -52,17 +48,15 @@ export class Space {
   @ManyToMany(() => Method, method => method.spaces)
   methods: Method[];
 
+  @OneToMany(() => SubSpace, subSpace => subSpace.space)
+  subSpaces: SubSpace[];
+
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: COMMON_ENTITY_STATUS_ENUM.ACTIVE })
-  @IsEnum(COMMON_ENTITY_STATUS_ENUM)
-  status: COMMON_ENTITY_STATUS_ENUM;
-
-  @Column({ nullable: false })
-  @IsEnum(SPACE_ENTITY_TYPE_ENUM)
+  @Column()
   type: SPACE_ENTITY_TYPE_ENUM;
 
-  @Column({ nullable: false })
+  @Column()
   name: string;
 
   @Column({ nullable: true })

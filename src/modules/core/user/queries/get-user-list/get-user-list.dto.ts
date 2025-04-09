@@ -2,10 +2,6 @@ import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 export class GetUserListDto {
   @IsOptional()
-  @IsEnum(['active', 'inactive', 'all'])
-  status?: 'active' | 'inactive';
-
-  @IsOptional()
   @IsString()
   role?: string;
 

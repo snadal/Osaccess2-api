@@ -3,10 +3,9 @@ import { GetBlockDto } from './get-block.dto';
 import { GetBlockUseCase } from './get-block.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('Core')
-@ApiBearerAuth()
+@ApiTags('Core - Blocks')
 @Controller('blocks')
 export class GetBlockController {
   constructor(private readonly getBlockUseCase: GetBlockUseCase) {}

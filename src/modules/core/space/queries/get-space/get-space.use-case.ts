@@ -18,7 +18,7 @@ export class GetSpaceUseCase {
   async execute(getSpaceDto: GetSpaceDto): Promise<Space> {
     try {
       // Destructure DTO fields
-      const { id, type, name, fields, include, status } = getSpaceDto;
+      const { id, type, name, fields, include } = getSpaceDto;
 
       // Validate identifier
       if (!id && !name && !(type && name)) {
@@ -48,14 +48,7 @@ export class GetSpaceUseCase {
         });
       }
 
-      // Filter by status (default to 'active' if not provided)
-      if (status?.length) {
-        queryBuilder.andWhere('space.status IN (:...statuses)', {
-          statuses: status,
-        });
-      } else {
-        queryBuilder.andWhere('space.status = :status', { status: 'active' });
-      }
+      // Filter by isActive (default to 'active' if not provided)
 
       // Select specific fields (if specified)
       if (fields?.length) {

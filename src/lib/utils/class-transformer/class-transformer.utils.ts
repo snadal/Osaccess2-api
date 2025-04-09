@@ -4,9 +4,12 @@ export class ClassTransformerUtils {
    */
   static transformToStringArray(value: any): string[] {
     if (!value) return [];
-    return Array.isArray(value)
-      ? value
-      : value.split(',').map((v: string) => v.trim());
+    if (Array.isArray(value)) {
+      return value.map(v => String(v).trim());
+    }
+    return String(value)
+      .split(',')
+      .map((v: string) => v.trim());
   }
 
   /**
@@ -51,30 +54,22 @@ export class ClassTransformerUtils {
 
   /**
    * Validate and transform a date input.
-   * Accepts strings in ISO 8601 format.
+   * Accepts strings in ISO 8601 format and Epoch.
    */
-  static transformToDate(value: any): string | null {
+  static transformToDate(value: any): Date | null {
     if (!value) return null;
 
-    // Asegurarse de que el valor sea un número (o un string numérico)
-    const epoch = Number(value);
-    if (isNaN(epoch) || epoch <= 0) return null; // Validar que sea un número positivo
+    const isNumeric = !isNaN(value) && !isNaN(parseFloat(value));
+    if (isNumeric) {
+      const timestamp = Number(value);
+      if (timestamp <= 0) return null;
 
-    // Convertir de epoch (segundos) a milisegundos y crear la fecha
-    const date = new Date(epoch * 1000);
+      const dateFromTimestamp = new Date(timestamp);
+      return isNaN(dateFromTimestamp.getTime()) ? null : dateFromTimestamp;
+    }
 
-    // Verificar que la fecha es válida
-    return isNaN(date.getTime()) ? null : date.toISOString();
-  }
-
-  static convertEpochToISO(value: any): string | null {
-    if (!value) return null;
-
-    const epoch = Number(value);
-    if (isNaN(epoch) || epoch <= 0) return null;
-
-    const date = new Date(epoch * 1000);
-    return isNaN(date.getTime()) ? null : date.toISOString();
+    const parsedDate = new Date(value);
+    return isNaN(parsedDate.getTime()) ? null : parsedDate;
   }
 }
 
@@ -86,4 +81,13 @@ Accepted Values for Each Transformation
   transformToNumber	        "1", 1	                                    "abc", null, objects
   transformToBoolean	      true, false, "true", "false", 1, 0          "yes", "no", objects
   transformToDate	          "2021-01-01T00:00:00.000Z", "2024-03-07"	  "07-03-2024", "invalid-date"
-  */
+
+
+  transformToDate
+  Entrada	Salida (tipo Date)
+  1712685600	✅ Date('2024-04-09T00:00:00.000Z')
+  "1712685600"	✅ Date('2024-04-09T00:00:00.000Z')
+  "2024-04-09"	ISO (sin hora)	✅ Date("2024-04-09T00:00:00Z")
+  "2024-04-09T14:30"	ISO (con hora)	✅ Date(...)
+  "April 9, 2024"	Fecha legible	✅ Date(...)
+*/

@@ -5,19 +5,9 @@ import { CardOSAccessModule } from './card-os-access/card-os-access.module';
 import { OSAdminModule } from './os-admin/os-admin.module';
 
 @Module({
-  imports: [
-    OSAdminModule,
-    AWSModule,
-    OmnilockModule,
-    CardOSAccessModule,
-  ],
+  imports: [OSAdminModule, AWSModule, OmnilockModule, CardOSAccessModule],
   controllers: [],
   providers: [],
-  exports: [
-    OSAdminModule,
-    AWSModule,
-    OmnilockModule,
-    CardOSAccessModule,
-  ],
+  exports: [OSAdminModule, AWSModule, OmnilockModule, CardOSAccessModule],
 })
 export class ServicesModule {}

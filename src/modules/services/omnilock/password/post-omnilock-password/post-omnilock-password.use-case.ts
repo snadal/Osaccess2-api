@@ -94,7 +94,7 @@ export class PostOmnilockPasswordUseCase {
             Accept: 'application/json',
           },
         });
-        
+
         // Switch on error.
         if (response && response.data) {
           switch (response.data.errcode) {

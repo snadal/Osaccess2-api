@@ -9,10 +9,10 @@ import {
   ManyToMany,
 } from 'typeorm';
 import { Space } from '../../space/entities/space.entity';
-import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
-import { IsEnum } from 'class-validator';
-import { Method } from '../../method/entities/method.entity';
 import { Permission } from '../../permission/entities/permission.entity';
+import { Method } from '../../method/entities/method.entity';
+import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class SubSpace {
@@ -27,13 +27,13 @@ export class SubSpace {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @ManyToOne(() => Space, space => space.subSpaces, { nullable: false })
   space: Space;
-
-  @OneToMany(() => LockSlot, lockSlot => lockSlot.subSpace)
-  lockSlots: LockSlot[];
 
   @ManyToMany(() => Permission, permission => permission.subSpaces)
   permissions: Permission[];
@@ -41,17 +41,15 @@ export class SubSpace {
   @ManyToMany(() => Method, method => method.subSpaces)
   methods: Method[];
 
+  @OneToMany(() => LockSlot, lockSlot => lockSlot.subSpace)
+  lockSlots: LockSlot[];
+
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
+  @Column()
+  type: SUB_SPACE_ENTITY_TYPE_ENUM;
 
-  @Column({ nullable: false })
-  @IsEnum(['default', 'adjacent'])
-  type: string;
-
-  @Column({ nullable: false })
+  @Column()
   name: string;
 
   @Column({ nullable: true })

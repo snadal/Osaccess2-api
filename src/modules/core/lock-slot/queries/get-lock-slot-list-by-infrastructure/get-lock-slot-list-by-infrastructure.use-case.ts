@@ -91,7 +91,7 @@ export class GetLockSlotListByInfrastructureUseCase {
         // Build the query
         const queryBuilder = lockSlotRepository
           .createQueryBuilder('LockSlot')
-          .select(['LockSlot.id', 'LockSlot.status', 'LockSlot.name'])
+          .select(['LockSlot.id', 'LockSlot.name'])
           .where('LockSlot.id IN (:...lockSlotIdList)', { lockSlotIdList })
           .leftJoin('LockSlot.lock', 'lock')
           .addSelect(['lock.id', 'lock.externalId']);

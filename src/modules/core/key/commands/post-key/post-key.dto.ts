@@ -1,26 +1,16 @@
-import { Transform } from 'class-transformer';
-import {
-  IsString,
-  IsNotEmpty,
-  IsOptional,
-  IsNumber,
-  IsEnum,
-} from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsEnum } from 'class-validator';
+import { Type } from 'class-transformer';
 import { KEY_ENTITY_COMMAND_ENUM } from 'src/lib/constants/enum.constant';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostKeyDto {
-  @IsNotEmpty()
-  @Transform(({ value }) => CTU.transformToNumber(value))
+  @Type(() => Number)
   @IsNumber()
   methodId: number;
 
-  @IsNotEmpty()
-  @Transform(({ value }) => CTU.transformToNumber(value))
+  @Type(() => Number)
   @IsNumber()
   lockSlotId: number;
 
-  @IsNotEmpty()
   @IsEnum(KEY_ENTITY_COMMAND_ENUM)
   command: KEY_ENTITY_COMMAND_ENUM;
 

@@ -79,8 +79,8 @@ export class PostKeyUseCase {
       key.method = method;
       key.lockSlot = lockSlot;
       key.type = method.type;
-      key.startAt = method.startAt;
-      key.endAt = method.endAt;
+      key.validFrom = method.validFrom;
+      key.validTo = method.validTo;
 
       // Save the Key.
       let savedKey = await keyRepository.save(key);
@@ -95,8 +95,8 @@ export class PostKeyUseCase {
         // Call passcode!!!
         const omnilockResult = await this.postOmnilockPasswordUseCase.execute({
           ID: lockSlot.lock.externalId.toString(),
-          startDate: method.startAt,
-          endDate: method.endAt,
+          startDate: method.validFrom,
+          endDate: method.validTo,
           password: passcode,
         });
         //console.log('omnilockResult', omnilockResult);
@@ -105,14 +105,14 @@ export class PostKeyUseCase {
         omnilockResult.passcode = passcode;
 
         // Add result to a Key.
-        savedKey.status = KEY_ENTITY_STATUS_ENUM.COMPLETED;
-        savedKey.result = omnilockResult;
+        //savedKey.status = KEY_ENTITY_STATUS_ENUM.COMPLETED;
+        savedKey.raw = omnilockResult;
         savedKey = await keyRepository.save(savedKey);
 
         // Send Email. - HARD EMAIL. In future change to Email Template Module. Need Email or some User data.
       } catch (error) {
         //console.log('PostKeyUseCase send key result failed.', error);
-        savedKey.status = KEY_ENTITY_STATUS_ENUM.FAILED;
+        //savedKey.status = KEY_ENTITY_STATUS_ENUM.FAILED;
         savedKey = await keyRepository.save(savedKey);
       }
 

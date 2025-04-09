@@ -8,13 +8,9 @@ import {
   ManyToMany,
 } from 'typeorm';
 import { Space } from '../../space/entities/space.entity';
-import { IsEnum } from 'class-validator';
-import {
-  BLOCK_ENTITY_TYPE_ENUM,
-  COMMON_ENTITY_STATUS_ENUM,
-} from 'src/lib/constants/enum.constant';
 import { Permission } from '../../permission/entities/permission.entity';
 import { Method } from '../../method/entities/method.entity';
+import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class Block {
@@ -28,6 +24,9 @@ export class Block {
 
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
+
+  @Column({ default: true })
+  isActive: boolean;
 
   /* RELATIONS */
 
@@ -49,24 +48,19 @@ export class Block {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: COMMON_ENTITY_STATUS_ENUM.ACTIVE })
-  @IsEnum(COMMON_ENTITY_STATUS_ENUM)
-  status: COMMON_ENTITY_STATUS_ENUM;  // Cambiar Status por isActive
-
-  @Column({ nullable: false })
-  @IsEnum(BLOCK_ENTITY_TYPE_ENUM)
+  @Column()
   type: BLOCK_ENTITY_TYPE_ENUM;
 
-  @Column({ nullable: false })
+  @Column()
   index: number; // Abbreviation for a human-readable id number filter. GET /blocks/{type}/{index}. For example, GET /blocks/floor/1. Starts from 1 for each type.
 
-  @Column({ nullable: false })
+  @Column()
   name: string; // Custom name for the block. For example, 'First floor'; "Pool area".  If is keyworkd the Frontend will translate it to the correct language.
 
   @Column({ nullable: true })
   description: string;
 
-  @Column({ nullable: true })
+  @Column({ generated: 'increment' })
   blockNo: number; // Used for BuildNo and FloorNo on Lock Entity internally. Range from 1 to 255. May start at 100 (for 0 index) to handle negative numbers.
 }
 

@@ -23,6 +23,9 @@ export class SpaceTag {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @ManyToMany(() => Space, space => space.spaceTags)
@@ -34,10 +37,6 @@ export class SpaceTag {
   spaces: Space[];
 
   /* PROPERTIES */
-
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
 
   @Column({ nullable: false })
   name: string;

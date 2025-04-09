@@ -3,7 +3,6 @@ import { IsArray, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   COMMON_GET_LIST_ORDER_ENUM,
   COMMON_GET_LIST_SORT_ENUM,
-  COMMON_GET_LIST_STATUS_ENUM,
   SPACE_ENTITY_FIELDS_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
   SPACE_ENTITY_TYPE_ENUM,
@@ -19,11 +18,6 @@ export class GetSpaceListDto {
   @IsArray()
   @IsNumber({}, { each: true })
   ids?: number[];
-
-  /** Filter by space status */
-  @IsOptional()
-  @IsEnum(COMMON_GET_LIST_STATUS_ENUM)
-  status?: COMMON_GET_LIST_STATUS_ENUM;
 
   /** Filter by space types */
   @IsOptional()

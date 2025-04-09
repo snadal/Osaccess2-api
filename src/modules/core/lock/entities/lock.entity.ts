@@ -6,7 +6,6 @@ import {
   UpdateDateColumn,
   OneToOne,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
 import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 
 @Entity()
@@ -22,6 +21,9 @@ export class Lock {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @OneToOne(() => LockSlot, lockSlot => lockSlot.lock, {
@@ -31,18 +33,13 @@ export class Lock {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
-
   @Column({ nullable: false, default: 0 })
   externalId: number;
 
-  @Column({ nullable: true, default: 'slim' })
-  @IsEnum(['slim', 'smartpass', 'locker'])
+  @Column({ nullable: true })
   type: string;
 
-  @Column({ nullable: true, default: '0' })
+  @Column({ nullable: true })
   name: string;
 
   @Column({ nullable: true })
@@ -54,22 +51,22 @@ export class Lock {
   @Column({ nullable: true })
   floorNo: number; // Block index type floor.
 
-  @Column({ nullable: true, default: '0' })
+  @Column({ nullable: true })
   macAddress: string;
 
-  @Column({ nullable: true, default: '0' })
+  @Column({ nullable: true })
   featureValue: string;
 
-  @Column({ nullable: true, default: '0' })
+  @Column({ nullable: true })
   specialValue: string;
 
-  @Column({ nullable: true, default: '5' })
+  @Column({ nullable: true })
   autoLockTime: string;
 
-  @Column({ nullable: true, default: '0' })
+  @Column({ nullable: true })
   firmwareRevision: string;
 
-  @Column({ nullable: true, default: '0', select: false }) // Select false to hide the data field.
+  @Column({ nullable: true, select: false }) // Select false to hide the data field.
   data: string;
 
   @Column({ nullable: true, default: false })
@@ -81,6 +78,6 @@ export class Lock {
   @Column({ nullable: true, default: false })
   bHasSound: boolean;
 
-  @Column({ nullable: true, default: '0' })
+  @Column({ nullable: true })
   timezoneOffset: string;
 }

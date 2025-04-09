@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsString } from 'class-validator';
 
 export class PostLoginDto {
   @IsString()
@@ -6,14 +6,6 @@ export class PostLoginDto {
 
   @IsString()
   password: string;
-
-  @IsOptional()
-  @IsString()
-  userId?: string;
-
-  @IsOptional()
-  @IsString()
-  ip?: string;
 }
 
 export class PostLoginPayloadDto {

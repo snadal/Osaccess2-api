@@ -18,7 +18,7 @@ export class GetSubSpaceUseCase {
   async execute(getSubSpaceDto: GetSubSpaceDto): Promise<SubSpace> {
     try {
       // Destructure DTO fields
-      const { id, type, name, fields, include, status } = getSubSpaceDto;
+      const { id, type, name, fields, include } = getSubSpaceDto;
 
       // Validate identifier
       if (!id && !name && !(type && name)) {
@@ -51,16 +51,7 @@ export class GetSubSpaceUseCase {
         );
       }
 
-      // Filter by status (default to 'active' if not provided)
-      if (status?.length) {
-        queryBuilder.andWhere('subSpace.status IN (:...statuses)', {
-          statuses: status,
-        });
-      } else {
-        queryBuilder.andWhere('subSpace.status = :status', {
-          status: 'active',
-        });
-      }
+      // Filter by isActive (default to 'active' if not provided)
 
       // Select specific fields (if specified)
       if (fields?.length) {

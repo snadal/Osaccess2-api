@@ -5,7 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostLockSlotDto } from './post-lock-slot.dto';
 import { LockSlot } from '../../entities/lock-slot.entity';

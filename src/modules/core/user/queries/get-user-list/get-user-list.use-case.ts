@@ -17,7 +17,6 @@ export class GetUserListUseCase {
 
       // Descructure DTO fields.
       const {
-        status,
         role,
         fields,
         include,
@@ -36,29 +35,7 @@ export class GetUserListUseCase {
       // Build the query using TypeORM query builder.
       const queryBuilder = userRepository.createQueryBuilder('User');
 
-      // Filter by status (default to 'active' if not provided).
-      if (status && status.length > 0) {
-        const statuses = status.split(',');
-        if (statuses.includes('all')) {
-          queryBuilder.andWhere('User.status IN (:...statuses)', {
-            statuses: ['active', 'inactive'],
-          });
-        }
-        if (statuses.includes('active')) {
-          queryBuilder.andWhere('User.status = :status', {
-            status: 'active',
-          });
-        }
-        if (statuses.includes('inactive')) {
-          queryBuilder.andWhere('User.status = :status', {
-            status: 'inactive',
-          });
-        }
-      } else {
-        queryBuilder.andWhere('User.status = :status', {
-          status: 'active',
-        });
-      }
+      // Filter by isActive (default to 'active' if not provided).
 
       // Filter by User role.
       if (role) {

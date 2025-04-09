@@ -27,7 +27,6 @@ export class GetBlockListUseCase {
         ids,
         types,
         indexes,
-        status,
         search,
         startDate,
         endDate,
@@ -66,23 +65,7 @@ export class GetBlockListUseCase {
         queryBuilder.andWhere('Block.index IN (:...indexes)', { indexes });
       }
 
-      // Status filter.
-      if (status && status.length > 0) {
-        const statuses = status.split(',').map(s => s.trim().toLowerCase());
-        const validStatuses = ['all', 'active', 'inactive'];
-
-        if (statuses.some(s => !validStatuses.includes(s))) {
-          throw new BadRequestException(
-            "Invalid status provided. Allowed values are 'all', 'active', or 'inactive'.",
-          );
-        }
-
-        if (!statuses.includes('all')) {
-          queryBuilder.andWhere('Block.status IN (:...statuses)', { statuses });
-        }
-      } else {
-        queryBuilder.andWhere('Block.status = :status', { status: 'active' });
-      }
+      // isActive filter.
 
       // Search filter.
       if (search) {

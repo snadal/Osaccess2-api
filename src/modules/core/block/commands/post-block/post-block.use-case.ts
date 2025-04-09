@@ -5,12 +5,11 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostBlockDto } from './post-block.dto';
 import { Block } from '../../entities/block.entity';
 import { GetBlockUseCase } from '../../queries/get-block/get-block.use-case';
+import { Repository } from 'typeorm';
 import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })

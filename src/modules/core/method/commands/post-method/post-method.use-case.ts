@@ -131,14 +131,14 @@ export class PostMethodUseCase {
       // REPOSITORY.
 
       // Retrieve the Method repository dynamically.
-      const MethodRepository: Repository<Method> =
+      const methodRepository: Repository<Method> =
         await this.tenantRepositoryService.getRepository(Method);
 
       // Create the new Method.
-      const createdMethod = MethodRepository.create({
+      const createdMethod = methodRepository.create({
         ...postMethodDto,
-        startAt: CTU.convertEpochToISO(startAt),
-        endAt: CTU.convertEpochToISO(endAt),
+        validFrom: startAt,
+        validTo: endAt,
       });
 
       // Assign User Creator and User Owner.
@@ -150,7 +150,7 @@ export class PostMethodUseCase {
       createdMethod.subSpaces = subSpaceListEntities;
 
       // Save the Method.
-      const savedMethod = await MethodRepository.save(createdMethod);
+      const savedMethod = await methodRepository.save(createdMethod);
 
       // CREATE KEYS. -----------------------------------------------------------
 
@@ -177,7 +177,7 @@ export class PostMethodUseCase {
       }
 
       // Reconsult the Method before returning it to the client.  // Replace with GetMethodUseCase.
-      const updatedMethod = await MethodRepository.findOne({
+      const updatedMethod = await methodRepository.findOne({
         where: { id: savedMethod.id },
         relations: ['userCreator', 'userOwner', 'keys', 'spaces', 'subSpaces'],
       });

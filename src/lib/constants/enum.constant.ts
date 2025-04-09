@@ -53,7 +53,7 @@ export enum BLOCK_ENTITY_FIELDS_ENUM {
 
 export enum BLOCK_ENTITY_INCLUDE_ENUM {
   SPACES = 'spaces',
-  SUB_SPACES = 'sub-spaces',
+  SUB_SPACES = 'subSpaces',
   PERMISSIONS = 'permissions',
   METHODS = 'methods',
   KEYS = 'keys',
@@ -64,7 +64,7 @@ export enum BLOCK_ENTITY_INCLUDE_ENUM {
 
 export enum SPACE_ENTITY_TYPE_ENUM {
   ROOM = 'room',
-  COMMON_AREA = 'common-area',  //commonArea
+  COMMON_AREA = 'commonArea',
 }
 
 export enum SPACE_ENTITY_FIELDS_ENUM {
@@ -80,8 +80,8 @@ export enum SPACE_ENTITY_FIELDS_ENUM {
 export enum SPACE_ENTITY_INCLUDE_ENUM {
   ZONE = 'zone',
   FLOOR = 'floor',
-  SUB_SPACES = 'sub-spaces',
-  SPACE_TAGS = 'space-tags',
+  SUB_SPACES = 'subSpaces',
+  SPACE_TAGS = 'spaceTags',
   PERMISSIONS = 'permissions',
   METHODS = 'methods',
 }
@@ -90,7 +90,7 @@ export enum SPACE_ENTITY_INCLUDE_ENUM {
 
 export enum SUB_SPACE_ENTITY_TYPE_ENUM {
   DEFAULT = 'default',
-  ADJACENT = 'adjacent',  // Complementary
+  ADJACENT = 'complementary',
 }
 
 export enum SUB_SPACE_ENTITY_FIELDS_ENUM {
@@ -105,7 +105,7 @@ export enum SUB_SPACE_ENTITY_FIELDS_ENUM {
 
 export enum SUB_SPACE_ENTITY_INCLUDE_ENUM {
   SPACE = 'space',
-  LOCK_SLOTS = 'lock-slots',
+  LOCK_SLOTS = 'lockSlots',
   PERMISSIONS = 'permissions',
   METHODS = 'methods',
 }
@@ -121,9 +121,10 @@ export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
 }
 
 export enum LOCK_SLOT_ENTITY_INCLUDE_ENUM {
-  SUB_SPACE = 'sub-space',
+  SUB_SPACE = 'subSpace',
   LOCK = 'lock',
   KEYS = 'keys',
+  LOCK_ACTIVITY = 'lockActivity',
 }
 
 // === PERMISSION ENTITY ===
@@ -170,16 +171,16 @@ export enum LOCK_ENTITY_FIELDS_ENUM {
 }
 
 export enum LOCK_ENTITY_INCLUDE_ENUM {
-  LOCK_SLOT = 'lock-slot',
+  LOCK_SLOT = 'lockSlot',
 }
 
 // === METHOD ENTITY ===
 
 export enum METHOD_ENTITY_TYPE_ENUM {
-  DATA_CARD = 'data-card',
-  UID_CARD = 'uid-card',
+  DATA_CARD = 'dataCard',
+  UID_CARD = 'uidCard',
   PASSCODE = 'passcode',
-  E_KEY = 'e-key',
+  E_KEY = 'eKey',
 }
 
 export enum METHOD_ENTITY_FIELDS_ENUM {

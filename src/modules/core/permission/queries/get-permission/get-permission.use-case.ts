@@ -23,7 +23,7 @@ export class GetPermissionUseCase {
       //console.log('GetPermissionUseCase with getPermissionDto:', getPermissionDto);
 
       // Descructure DTO fields.
-      const { id, fields, include, status } = getPermissionDto;
+      const { id, fields, include } = getPermissionDto;
 
       // Retrieve the Permission repository dynamically.
       const PermissionRepository: Repository<Permission> =
@@ -42,17 +42,7 @@ export class GetPermissionUseCase {
         );
       }
 
-      // Filter by status (default to 'active' if not provided).
-      if (status && status.length > 0) {
-        const statuses = status.split(',');
-        queryBuilder.andWhere('Permission.status IN (:...statuses)', {
-          statuses,
-        });
-      } else {
-        queryBuilder.andWhere('Permission.status = :status', {
-          status: 'active',
-        });
-      }
+      // Filter by isActive (default to 'active' if not provided).
 
       // Select specific fields (if specified).
       if (fields && fields.length > 0) {
