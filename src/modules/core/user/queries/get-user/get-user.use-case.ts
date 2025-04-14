@@ -64,11 +64,11 @@ export class GetUserUseCase {
       }
 
       // Include relations (if specified)
-      if (include?.length) {
-        include.forEach(relation => {
-          queryBuilder.leftJoinAndSelect(`user.${relation}`, relation);
-        });
-      }
+      // if (include?.length) {
+      //   include.forEach(relation => {
+      //     queryBuilder.leftJoinAndSelect(`user.${relation}`, relation);
+      //   });
+      // }
 
       // Execute the query and retrieve the User
       const user = await queryBuilder.getOne();

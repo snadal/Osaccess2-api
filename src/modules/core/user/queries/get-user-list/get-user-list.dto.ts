@@ -21,8 +21,4 @@ export class GetUserListDto extends CommonGetListExtendDto{
   @IsOptional()
   @IsString()
   include?: string;
-
-  @IsOptional()
-  @IsString()
-  search?: string;
 }
