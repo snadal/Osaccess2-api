@@ -17,7 +17,15 @@ export class GetBlockListUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
-  async execute(getBlockListDto: GetBlockListDto): Promise<Block[]> {
+  async execute(getBlockListDto: GetBlockListDto): Promise<{
+    data: Block[];
+    pagination: {
+      total: number;
+      page: number;
+      limit: number;
+      lastPage: number;
+    };
+  }> {
     try {
       // DTO VALIDATION.
 
@@ -32,6 +40,7 @@ export class GetBlockListUseCase {
         startDate,
         endDate,
         fields,
+        avoidNull,
         include,
         sort = 'id',
         order = 'asc',
@@ -162,27 +171,34 @@ export class GetBlockListUseCase {
       const validOrder = order.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
       queryBuilder.orderBy(`Block.${sort}`, validOrder);
 
-      // Pagination.
-      const pageSize = Math.max(1, Number(limit));
-      const pageNumber = Math.max(1, Number(page));
+      // -- Paginación
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
 
-      queryBuilder.skip((pageNumber - 1) * pageSize).take(pageSize);
+      // -- Ejecutar consulta paginada
+      const [blockList, total] = await queryBuilder.getManyAndCount();
 
-      // QUERY EXECUTION.
+      // -- Evitar campos nulos
+      if (avoidNull) {
+        blockList.forEach(block => {
+          Object.keys(block).forEach(key => {
+            if (block[key] === null) {
+              delete block[key];
+            }
+          });
+        });
+      }
 
-      const blockLists = await queryBuilder.getMany();
-
-      // RESPONSE.
-
-      if (!blockLists.length) {
+      // Validación de existencia
+      if (!blockList.length) {
         throw new NotFoundException(
-          `No blocks found matching the given criteria.`,
+          'No blocks found matching the given criteria.',
         );
       }
 
-      // ID validation.
+      // Validación de IDs (si aplica)
       if (ids && ids.length > 0) {
-        const foundIds = new Set(blockLists.map(block => block.id));
+        const foundIds = new Set(blockList.map(block => block.id));
         const missingIds = ids
           .map(Number)
           .filter(requestedId => !foundIds.has(requestedId));
@@ -194,7 +210,18 @@ export class GetBlockListUseCase {
         }
       }
 
-      return blockLists;
+      // -- Retorno con paginación
+      return {
+        data: blockList,
+        pagination: {
+          total,
+          page,
+          limit,
+          lastPage: Math.ceil(total / limit),
+        },
+      };
+
+      // return blockLists;
     } catch (error) {
       throw error;
     }

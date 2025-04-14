@@ -31,7 +31,7 @@ export class GetUserListUseCase {
         endDate,
       } = getUserListDto;
 
-      // --  NO NUMEROS NEGATIVOSS
+      // --  NO NUMEROS NEGATIVOS
       if (page < 1 || limit < 1) {
         throw new BadRequestException(
           'La paginación no puede tener valores negativos o cero.',
@@ -75,7 +75,7 @@ export class GetUserListUseCase {
         queryBuilder.andWhere('User.role = :role', { role });
       }
 
-      // -- Hemos Quitado campos especificos (fields)
+      // -- Hemos quitado campos especificos (fields)
         
     if (fields && fields.length > 0) {
       const selectedFields = fields.split(',').map(f => `user.${f}`);
@@ -146,129 +146,3 @@ export class GetUserListUseCase {
       }
     }
 }
-
-//############### BORRAR DESPUES --- Es para referencia ################
-
-// // Filter by status (default to 'active' if not provided).
-// if (status && status.length > 0) {
-//   const statuses = status.split(',');
-//   if (statuses.includes('all')) {
-//     queryBuilder.andWhere('User.status IN (:...statuses)', {
-//       statuses: ['active', 'inactive'],
-//     });
-//   }
-//   if (statuses.includes('active')) {
-//     queryBuilder.andWhere('User.status = :status', {
-//       status: 'active',
-//     });
-//   }
-//   if (statuses.includes('inactive')) {
-//     queryBuilder.andWhere('User.status = :status', {
-//       status: 'inactive',
-//     });
-//   }
-// } else {
-//   queryBuilder.andWhere('User.status = :status', {
-//     status: 'active',
-//   });
-// }
-
-// // Filter by User role.
-// if (role) {
-//   queryBuilder.andWhere('User.role = :role', { role });
-// }
-
-// // Select specific fields (if specified).
-// if (fields && fields.length > 0) {
-//   const selectedFields = fields.split(',').map(field => `User.${field}`);
-//   queryBuilder.select(selectedFields);
-
-//   // Ensure id and others are always included.
-//   if (!selectedFields.includes('User.id')) {
-//     queryBuilder.addSelect('User.id');
-//   }
-//   if (!selectedFields.includes('User.role')) {
-//     queryBuilder.addSelect('User.role');
-//   }
-//   if (!selectedFields.includes('User.email')) {
-//     queryBuilder.addSelect('User.email');
-//   }
-//   if (!selectedFields.includes('User.name')) {
-//     queryBuilder.addSelect('User.name');
-//   }
-// } else {
-//   // Select all fields by default.
-//   queryBuilder.select('User');
-// }
-
-// // Include relations (if specified).
-// if (include && include.length > 0) {
-//   const includedRelations = include.split(',');
-//   // Handle relations with leftJoinAndSelect or similar if needed.
-//   // Example:
-//   // if (includedRelations.includes('profile')) {
-//   //   queryBuilder.leftJoinAndSelect('user.profile', 'profile');
-//   // }
-// }
-
-// // Pagination (if provided).
-// if (limit) {
-//   const pageToUse = page ?? 1;
-//   const limitToUse = limit ?? 10;
-
-//   queryBuilder.skip((pageToUse - 1) * limitToUse);
-//   queryBuilder.take(limitToUse);
-// }
-
-// // Sorting (if provided).
-// if (sort) {
-//   queryBuilder.orderBy(
-//     `User.${sort}`,
-//     order ? (order.toUpperCase() as 'ASC' | 'DESC') : 'ASC', // Default to 'ASC' if no order is provided.
-//   );
-// } else if (order && order.toUpperCase() === 'DESC') {
-//   // If there is an order but no sort, order by createdAt DESC by default.
-//   queryBuilder.orderBy('User.createdAt', 'DESC');
-// } else {
-//   // Default sorting: createdAt ASC.
-//   queryBuilder.orderBy('User.createdAt', 'ASC');
-// }
-
-// // Date range filter (if provided).
-// if (startDate && endDate) {
-//   queryBuilder.andWhere(
-//     'User.createdAt BETWEEN :startDate AND :endDate',
-//     {
-//       startDate,
-//       endDate,
-//     },
-//   );
-// }
-
-// // Execute the query and retrieve the userList.
-// const userList: User[] = await queryBuilder.getMany();
-
-// // If the 'password' field is not requested in 'fields', remove it.
-// if (!fields || (fields && !fields.includes('password'))) {
-//   userList.forEach(User => {
-//     delete User.password;
-//   });
-// }
-
-// // Avoid null fields (if specified).
-// if (getUserListDto.avoidNull) {
-//   userList.forEach(User => {
-//     Object.keys(User).forEach(key => {
-//       if (User[key] === null) {
-//         delete User[key];
-//       }
-//     });
-//   });
-// }
-
-// if (avoidNull) {
-//   userList.forEach(user => {
-//     Object.keys(user).forEach(key => {
-//       if (user[key] === null) delete user[key];
-//     });
-//   });
