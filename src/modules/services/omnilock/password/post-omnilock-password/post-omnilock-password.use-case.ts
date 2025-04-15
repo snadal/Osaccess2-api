@@ -13,7 +13,7 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
 import { REQUEST } from '@nestjs/core';
-
+import { Request } from 'express';
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockPasswordUseCase {
   constructor(
