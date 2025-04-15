@@ -10,11 +10,11 @@ export class GetSpaceListUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
-  async execute(getSpaceListDto: GetSpaceListDto): Promise<Space[]> {
+  async execute(getSpaceListDto: GetSpaceListDto): Promise<any> {
     try {
       // DTO VALIDATION.
 
-      const { ids, types } = getSpaceListDto;
+      const { ids, types, page = 1, limit = 10 } = getSpaceListDto;
 
       // REPOSITORY.
 
@@ -44,18 +44,28 @@ export class GetSpaceListUseCase {
 
       // QUERY EXECUTION.
 
-      const spaceLists = await queryBuilder.getMany();
+      // -- Paginación
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
 
-      // RESPONSE.
+      // QUERY EXECUTION.
+      const [data, total] = await queryBuilder.getManyAndCount();
 
-      if (!spaceLists.length) {
+      if (!data.length) {
         throw new NotFoundException(
           `No blocks found matching the given criteria.`,
         );
       }
 
-      // Return.
-      return spaceLists;
+      return {
+        data,
+        pagination: {
+          total,
+          page,
+          limit,
+          lastPage: Math.ceil(total / limit),
+        },
+      };
     } catch (error) {
       throw error;
     }

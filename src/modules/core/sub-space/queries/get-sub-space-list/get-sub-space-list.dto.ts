@@ -9,8 +9,9 @@ import {
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
-export class GetSubSpaceListDto {
+export class GetSubSpaceListDto extends CommonGetListExtendDto {
   // === FILTERS ===
 
   /** Filter by subSpace IDs */
@@ -48,25 +49,4 @@ export class GetSubSpaceListDto {
   @IsEnum(SUB_SPACE_ENTITY_INCLUDE_ENUM, { each: true })
   include?: SUB_SPACE_ENTITY_INCLUDE_ENUM[];
 
-  /** Sorting field */
-  @IsOptional()
-  @IsEnum(COMMON_GET_LIST_SORT_ENUM)
-  sort?: COMMON_GET_LIST_SORT_ENUM;
-
-  /** Sorting order (ascending/descending) */
-  @IsOptional()
-  @IsEnum(COMMON_GET_LIST_ORDER_ENUM)
-  order?: COMMON_GET_LIST_ORDER_ENUM;
-
-  /** Limit results per page (default: 10) */
-  @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumber(value))
-  @IsNumber()
-  limit?: number;
-
-  /** Page number for pagination (default: 1) */
-  @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumber(value))
-  @IsNumber()
-  page?: number;
 }

@@ -10,11 +10,11 @@ export class GetSubSpaceListUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
-  async execute(getSubSpaceListDto: GetSubSpaceListDto): Promise<SubSpace[]> {
+  async execute(getSubSpaceListDto: GetSubSpaceListDto): Promise<any> {
     try {
       // DTO VALIDATION.
 
-      const { ids, types } = getSubSpaceListDto;
+      const { ids, types, page = 1, limit = 10 } = getSubSpaceListDto;
 
       // REPOSITORY.
 
@@ -40,23 +40,31 @@ export class GetSubSpaceListUseCase {
 
       // OPTIONS. // Need to implement by DTO.
 
-      // Include lockSlots.
+      // Include lockSlots. // -- Relaciones
       queryBuilder.leftJoinAndSelect('SubSpace.lockSlots', 'lockSlots');
 
-      // QUERY EXECUTION.
+      // -- Paginación
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
 
-      const subSpaceLists = await queryBuilder.getMany();
+      const [data, total] = await queryBuilder.getManyAndCount();
 
-      // RESPONSE.
-
-      if (!subSpaceLists.length) {
+      if (!data.length) {
         throw new NotFoundException(
           `No blocks found matching the given criteria.`,
         );
       }
 
-      // Return.
-      return subSpaceLists;
+      return {
+        data,
+        pagination: {
+          total,
+          page,
+          limit,
+          lastPage: Math.ceil(total / limit),
+        },
+      };
+
     } catch (error) {
       throw error;
     }

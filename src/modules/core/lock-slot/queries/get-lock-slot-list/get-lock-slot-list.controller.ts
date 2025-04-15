@@ -1,0 +1,15 @@
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { GetLockSlotListDto } from './get-lock-slot-list.dto';
+import { GetLockSlotListUseCase } from './get-lock-slot-list.use-case';
+
+@Controller('lock-slots')
+export class GetLockSlotController {
+  constructor(private readonly getLockSlotListUseCase: GetLockSlotListUseCase) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  async getLockSlotList(@Query() getLockSlotListDto: GetLockSlotListDto) {
+    return this.getLockSlotListUseCase.execute(getLockSlotListDto);
+  }
+}

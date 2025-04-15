@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToOne,
+  OneToMany,
 } from 'typeorm';
 import { IsEnum } from 'class-validator';
 import { GatewaySlot } from '../../gateway-slot/entities/gateway-slot.entity';
@@ -49,4 +50,9 @@ export class Gateway {
 
   @Column({ nullable: false })
   version: string;
+
+
+  // -- 
+  @OneToMany(() => GatewaySlot, slot => slot.gateway)
+  gatewaySlots: GatewaySlot[];
 }
