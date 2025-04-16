@@ -1,0 +1,43 @@
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { GetKeyListDto } from './get-key-list.dto';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { Repository } from 'typeorm';
+import { Key } from '../../entities/key.entity';
+
+@Injectable({ scope: Scope.REQUEST })
+export class GetKeyListUseCase {
+  constructor(
+    private readonly tenantRepositoryService: TenantRepositoryService,
+  ) {}
+
+  async execute(getKeyListDto: GetKeyListDto): Promise<any> {
+    const { page = 1, limit = 10 } = getKeyListDto;
+
+    const repository: Repository<Key> =
+      await this.tenantRepositoryService.getRepository(Key);
+
+    const queryBuilder = repository.createQueryBuilder('key');
+
+
+
+    // Paginación
+    const skip = (page - 1) * limit;
+    queryBuilder.skip(skip).take(limit);
+
+    const [data, total] = await queryBuilder.getManyAndCount();
+
+    if (!data.length) {
+      throw new NotFoundException(`No keys found with the provided filters.`);
+    }
+
+    return {
+      data,
+      pagination: {
+        total,
+        page,
+        limit,
+        lastPage: Math.ceil(total / limit),
+      },
+    };
+  }
+}
