@@ -22,8 +22,7 @@ export class GetBlockUseCase {
 
       //console.log('GetBlockUseCase with getBlockDto:', getBlockDto);
 
-      const { id, type, index, name, fields, include, status, ...rest } =
-        getBlockDto;
+      const { id, type, index, name, fields, include, ...rest } = getBlockDto;
 
       // REPOSITORY.
 
@@ -52,23 +51,7 @@ export class GetBlockUseCase {
         );
       }
 
-      // Status filter.
-      if (status && status.length > 0) {
-        const statuses = status.split(',').map(s => s.trim().toLowerCase());
-        const validStatuses = ['all', 'active', 'inactive'];
-
-        if (statuses.some(s => !validStatuses.includes(s))) {
-          throw new BadRequestException(
-            "Invalid status provided. Allowed values are 'all', 'active', or 'inactive'.",
-          );
-        }
-
-        if (!statuses.includes('all')) {
-          queryBuilder.andWhere('Block.status IN (:...statuses)', { statuses });
-        }
-      } else {
-        queryBuilder.andWhere('Block.status = :status', { status: 'active' });
-      }
+      // isActive filter.
 
       // OPTIONS.
 

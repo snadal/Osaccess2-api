@@ -7,16 +7,14 @@ import {
   ManyToOne,
   ManyToMany,
   JoinTable,
+  OneToMany,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
+import { Method } from '../../method/entities/method.entity';
 import { User } from '../../user/entities/user.entity';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { Space } from '../../space/entities/space.entity';
 import { Block } from '../../block/entities/block.entity';
-import {
-  COMMON_ENTITY_STATUS_ENUM,
-  PERMISSION_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/enum.constant';
+import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class Permission {
@@ -31,7 +29,13 @@ export class Permission {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
+
+  @OneToMany(() => Method, method => method.permission)
+  methods: Method[];
 
   @ManyToOne(() => User, user => user.createdPermissions, { nullable: false })
   userCreator: User;
@@ -65,17 +69,14 @@ export class Permission {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: COMMON_ENTITY_STATUS_ENUM.ACTIVE })
-  @IsEnum(COMMON_ENTITY_STATUS_ENUM)
-  status: COMMON_ENTITY_STATUS_ENUM;
-
-  @Column({ nullable: false })
-  @IsEnum(PERMISSION_ENTITY_TYPE_ENUM)
+  @Column()
   type: PERMISSION_ENTITY_TYPE_ENUM;
 
-  @Column({ nullable: false })
-  startAt: Date;
+  // Key expiration date from.
+  @Column()
+  validFrom: Date;
 
-  @Column({ nullable: false })
-  endAt: Date;
+  // Key expiration date to.
+  @Column()
+  validTo: Date;
 }

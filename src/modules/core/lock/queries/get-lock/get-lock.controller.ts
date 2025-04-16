@@ -2,7 +2,9 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetLockDto } from './get-lock.dto';
 import { GetLockUseCase } from './get-lock.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Core - Locks')
 @Controller('locks')
 export class GetLockController {
   constructor(private readonly getLockUseCase: GetLockUseCase) {}

@@ -27,9 +27,9 @@ import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
   ],
   controllers: [PostLoginController],
   providers: [
-    JwtStrategy,
     PostLoginUseCase,
     PostValidateUserUseCase,
+    JwtStrategy,
     JwtAuthGuard,
   ],
   exports: [],

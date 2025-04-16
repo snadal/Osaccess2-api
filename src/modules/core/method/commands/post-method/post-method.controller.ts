@@ -2,7 +2,9 @@ import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { PostMethodDto } from './post-method.dto';
 import { PostMethodUseCase } from './post-method.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Core - Methods')
 @Controller('methods')
 export class PostMethodController {
   constructor(private readonly postMethodUseCase: PostMethodUseCase) {}

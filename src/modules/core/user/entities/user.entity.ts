@@ -6,13 +6,9 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { IsEnum, IsNotEmpty } from 'class-validator';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { Permission } from '../../permission/entities/permission.entity';
 import { Method } from '../../method/entities/method.entity';
-import {
-  COMMON_ENTITY_STATUS_ENUM,
-  USER_ENTITY_ROLE_ENUM,
-} from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class User {
@@ -26,6 +22,9 @@ export class User {
 
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
+
+  @Column({ default: true })
+  isActive: boolean;
 
   /* RELATIONS */
 
@@ -43,20 +42,18 @@ export class User {
 
   /* PROPERTIES */
 
-  @Column({ default: COMMON_ENTITY_STATUS_ENUM.ACTIVE })
-  @IsEnum(COMMON_ENTITY_STATUS_ENUM)
-  status: COMMON_ENTITY_STATUS_ENUM;    // Cambiar a isActive boolean
-
-  @Column({ default: USER_ENTITY_ROLE_ENUM.ASSOCIATE })
-  @IsEnum(USER_ENTITY_ROLE_ENUM)
+  @Column({ default: USER_ENTITY_ROLE_ENUM.GUEST })
   role: USER_ENTITY_ROLE_ENUM;
 
+  // The name is auto-generated for guests.
   @Column()
   name: string;
 
-  @Column() // Deberia ser unico... En los activos.
+  // Email is not required for guests using card methods.
+  @Column({ nullable: true })
   email: string;
 
-  @Column({ select: false }) // Select false to hide the data field.
+  // Select false to hide the data field.
+  @Column({ select: false })
   password: string;
 }

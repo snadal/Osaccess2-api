@@ -1,11 +1,10 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { GetTenantInfrastructureUseCase } from './get-tenant-infrastructure.use-case';
 import { GetTenantInfrastructureDto } from './get-tenant-infrastructure.dto';
+import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('Core')
-@ApiBearerAuth()
+@ApiTags('Core - Tenants')
 @Controller('tenant/infrastructure')
 export class GetTenantInfrastructureController {
   constructor(

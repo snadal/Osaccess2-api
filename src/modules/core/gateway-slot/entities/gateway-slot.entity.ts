@@ -7,7 +7,6 @@ import {
   OneToOne,
   JoinColumn,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
 import { Gateway } from '../../gateway/entities/gateway.entity';
 
 @Entity()
@@ -23,6 +22,9 @@ export class GatewaySlot {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @OneToOne(() => Gateway, gateway => gateway.gatewaySlot, {
@@ -33,11 +35,7 @@ export class GatewaySlot {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
-
-  @Column({ nullable: false })
+  @Column()
   name: string;
 
   @Column({ nullable: true })

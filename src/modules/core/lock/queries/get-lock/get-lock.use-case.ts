@@ -18,8 +18,7 @@ export class GetLockUseCase {
   async execute(getLockDto: GetLockDto): Promise<Lock> {
     try {
       // Destructure DTO fields
-      const { id, type, alias, externalId, fields, include, status } =
-        getLockDto;
+      const { id, type, alias, externalId, fields, include } = getLockDto;
 
       // Validate identifier
       if (!id && !alias && !externalId) {
@@ -46,14 +45,7 @@ export class GetLockUseCase {
         queryBuilder.orWhere('lock.externalId = :externalId', { externalId });
       }
 
-      // Filter by status (default to 'active' if not provided)
-      if (status?.length) {
-        queryBuilder.andWhere('lock.status IN (:...statuses)', {
-          statuses: status,
-        });
-      } else {
-        queryBuilder.andWhere('lock.status = :status', { status: 'active' });
-      }
+      // Filter by isActive (default to 'active' if not provided)
 
       // Select specific fields (if specified)
       if (fields?.length) {

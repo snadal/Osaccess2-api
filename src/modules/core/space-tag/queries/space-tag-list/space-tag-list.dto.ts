@@ -1,7 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsArray, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import {
-  COMMON_GET_LIST_STATUS_ENUM,
   SPACE_ENTITY_FIELDS_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
   SPACE_ENTITY_TYPE_ENUM,
@@ -19,9 +18,10 @@ export class GetSpaceTagListDto extends CommonGetListExtendDto {
   id?: number;
 
   /** Filter by space status */
+ 
   @IsOptional()
-  @IsEnum(COMMON_GET_LIST_STATUS_ENUM)
-  status?: COMMON_GET_LIST_STATUS_ENUM;
+  @IsEnum(['active', 'inactive', 'all'])
+  status?: 'active' | 'inactive';
 
   /** Filter by space type */
   @IsOptional()

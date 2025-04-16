@@ -29,6 +29,8 @@ export class GetMethodDto extends CommonGetListExtendDto {
   @IsEnum(COMMON_GET_LIST_STATUS_ENUM)
   status?: COMMON_GET_LIST_STATUS_ENUM;
 
+  
+
   /** Filter by method type */
   @IsOptional()
   @IsEnum(METHOD_ENTITY_TYPE_ENUM)

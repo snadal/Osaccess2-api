@@ -4,6 +4,8 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
 import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { Request } from 'express';
+
 
 @Injectable()
 export class GetOmnilockSigninTokenUseCase {

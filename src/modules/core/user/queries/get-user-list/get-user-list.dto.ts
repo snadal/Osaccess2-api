@@ -3,10 +3,6 @@ import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/commo
 
 export class GetUserListDto extends CommonGetListExtendDto{
   @IsOptional()
-  @IsEnum(['active', 'inactive', 'all'])
-  status?: 'active' | 'inactive';
-
-  @IsOptional()
   @IsString()
   role?: string;
 

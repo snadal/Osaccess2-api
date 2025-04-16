@@ -7,7 +7,7 @@ import {
   AWS_SECRET_ACCESS_KEY,
 } from 'src/config';
 import { REQUEST } from '@nestjs/core';
-// import Request from 'express'
+import { Request } from 'express';
 
 @Injectable()
 export class PostSESSendEmailUseCase {

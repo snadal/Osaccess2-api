@@ -1,4 +1,3 @@
-import { IsEnum } from 'class-validator';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -20,13 +19,12 @@ export class Tenant {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   /* PROPERTIES */
-
-  @Column({ nullable: false, default: 'pending' })
-  @IsEnum(['pending', 'approved', 'active', 'inactive'])
-  status: string;
 
   @Column({ nullable: false })
   name: string;

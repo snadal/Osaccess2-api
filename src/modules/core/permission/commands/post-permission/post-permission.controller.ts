@@ -2,7 +2,9 @@ import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { PostPermissionDto } from './post-permission.dto';
 import { PostPermissionUseCase } from './post-permission.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Core - Permissions')
 @Controller('permissions')
 export class PostPermissionController {
   constructor(private readonly postPermissionUseCase: PostPermissionUseCase) {}

@@ -16,12 +16,7 @@ import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-s
 import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
 import { PostKeyUseCase } from 'src/modules/core/key/commands/post-key/post-key.use-case';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
-import {
-  KEY_ENTITY_COMMAND_ENUM,
-  METHOD_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 
@@ -48,15 +43,15 @@ export class PostMethodUseCase {
         userCreatorId,
         userOwnerId,
         type,
-        startAt,
-        endAt,
+        validFrom,
+        validTo,
         spaceIds,
         subSpaceIds,
         ...rest
       } = postMethodDto;
 
       // Validate the required fields.
-      if (!userCreatorId || !userOwnerId || !type || !startAt || !endAt) {
+      if (!userCreatorId || !userOwnerId || !type || !validFrom || !validTo) {
         throw new BadRequestException(
           'Missing required fields. Please provide required fields.',
         );
@@ -71,10 +66,10 @@ export class PostMethodUseCase {
         );
       }
 
-      if (startAt >= endAt) {
-        // Check if startAt is before endAt.
+      if (validFrom >= validTo) {
+        // Check if validFrom is before validTo.
         throw new BadRequestException(
-          'The startAt date must be before the endAt date.',
+          'The validFrom date must be before the validTo date.',
         );
       }
 
@@ -131,14 +126,14 @@ export class PostMethodUseCase {
       // REPOSITORY.
 
       // Retrieve the Method repository dynamically.
-      const MethodRepository: Repository<Method> =
+      const methodRepository: Repository<Method> =
         await this.tenantRepositoryService.getRepository(Method);
 
       // Create the new Method.
-      const createdMethod = MethodRepository.create({
+      const createdMethod = methodRepository.create({
         ...postMethodDto,
-        startAt: CTU.convertEpochToISO(startAt),
-        endAt: CTU.convertEpochToISO(endAt),
+        validFrom: validFrom,
+        validTo: validTo,
       });
 
       // Assign User Creator and User Owner.
@@ -150,7 +145,7 @@ export class PostMethodUseCase {
       createdMethod.subSpaces = subSpaceListEntities;
 
       // Save the Method.
-      const savedMethod = await MethodRepository.save(createdMethod);
+      const savedMethod = await methodRepository.save(createdMethod);
 
       // CREATE KEYS. -----------------------------------------------------------
 
@@ -161,7 +156,6 @@ export class PostMethodUseCase {
             const key = await this.postKeyUseCase.execute({
               methodId: savedMethod.id,
               lockSlotId: lockSlot.id,
-              command: KEY_ENTITY_COMMAND_ENUM.ADD,
             });
           } catch (error) {
             console.error(
@@ -177,9 +171,9 @@ export class PostMethodUseCase {
       }
 
       // Reconsult the Method before returning it to the client.  // Replace with GetMethodUseCase.
-      const updatedMethod = await MethodRepository.findOne({
+      const updatedMethod = await methodRepository.findOne({
         where: { id: savedMethod.id },
-        relations: ['userCreator', 'userOwner', 'keys', 'spaces', 'subSpaces'],
+        relations: ['userCreator', 'userOwner', 'keys', 'spaces', 'subSpaces'], // Replace with enum METHOD_ENTITY_INCLUDE_ENUM.
       });
 
       if (!updatedMethod) {

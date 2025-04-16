@@ -16,6 +16,7 @@ import { UserModule } from './user/user.module';
 import { KeyModule } from './key/key.module';
 import { HealthModule } from './health/health.module';
 import { EmailTemplateModule } from './email-template/email-template.module';
+import { LockActivityModule } from './lock-activity/lock-activity.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { EmailTemplateModule } from './email-template/email-template.module';
     GatewaySlotModule,
     HealthModule,
     LockModule,
+    LockActivityModule,
     LockSlotModule,
     LogModule,
     MethodModule,
@@ -47,6 +49,7 @@ import { EmailTemplateModule } from './email-template/email-template.module';
     GatewaySlotModule,
     HealthModule,
     LockModule,
+    LockActivityModule,
     LockSlotModule,
     LogModule,
     MethodModule,

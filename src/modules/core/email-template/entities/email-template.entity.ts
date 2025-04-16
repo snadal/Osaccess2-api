@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
 
 /*
   In future can download the email template from the server and store it in the database.
@@ -26,16 +25,15 @@ export class EmailTemplate {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   /* PROPERTIES */
 
   @Column({ nullable: false, unique: true })
   reference: string;
-
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
 
   @Column({ nullable: false, default: true })
   isDefault: boolean;

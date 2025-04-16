@@ -1,4 +1,3 @@
-import { Transform } from 'class-transformer';
 import {
   IsArray,
   IsEnum,
@@ -6,8 +5,8 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
 import {
-  COMMON_GET_LIST_STATUS_ENUM,
   SPACE_ENTITY_FIELDS_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
   SPACE_ENTITY_TYPE_ENUM,
@@ -15,39 +14,25 @@ import {
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetSpaceDto {
-  // === FILTERS ===
-
-  /** Filter by space ID */
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumber(value))
+  @Type(() => Number)
   @IsNumber()
   id?: number;
 
-  /** Filter by space status */
-  @IsOptional()
-  @IsEnum(COMMON_GET_LIST_STATUS_ENUM)
-  status?: COMMON_GET_LIST_STATUS_ENUM;
-
-  /** Filter by space type */
   @IsOptional()
   @IsEnum(SPACE_ENTITY_TYPE_ENUM)
   type?: SPACE_ENTITY_TYPE_ENUM;
 
-  /** Filter by space name */
   @IsOptional()
   @IsString()
   name?: string;
 
-  // === OPTIONS ===
-
-  /** Specify fields to include in the response */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
   @IsArray()
   @IsEnum(SPACE_ENTITY_FIELDS_ENUM, { each: true })
   fields?: SPACE_ENTITY_FIELDS_ENUM[];
 
-  /** Include related entities */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
   @IsArray()

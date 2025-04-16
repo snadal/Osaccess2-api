@@ -1,24 +1,24 @@
-import { Transform } from 'class-transformer';
-import { IsString, IsNotEmpty, IsOptional, IsNumber } from 'class-validator';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { Type } from 'class-transformer';
+import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
 
 export class PostLockDto {
-  /** ID of the Lock Slot */
-  @IsNotEmpty()
-  @Transform(({ value }) => CTU.transformToNumber(value))
+  @Type(() => Number)
   @IsNumber()
   lockSlotId: number;
 
-  /** Data associated with the lock */
-  @IsNotEmpty()
+  // LockData from mobile SDK.
   @IsString()
   data: string;
 
-  /** Optional External ID */ // PARAS A USECASE LLAMANDO LOCK INITIALIZE PERO DEJAR POR SI SE METE MANUALMENTE.
+  // Omnilock id written manually for testing.
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumber(value))
+  @Type(() => Number)
   @IsNumber()
-  externalId?: number;  // Omnilock LockId.
+  externalId?: number;
 
-  //shouldOverride?: boolean; // NEED to be ONE TO MANY with LockSlot.
+  // Overwrites the Lock of a Lock Slot.
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  shouldOverride?: boolean;
 }

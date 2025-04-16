@@ -50,3 +50,4 @@ NUEVO:
      OSAccess pueda pedir credenciales de Tenant tambien por matricula, se debe permitir en OSAdmin solicitar Tenant
      por Matricula. Los usuarios de Upkey que entren con correo, consultaran primero a OSAdmin la relacion con uno o varios
      Tenants.
+- Relacion nueva de Space con Space: Many to Many para areas comunes por defecto, o selecciones por defecto.

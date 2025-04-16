@@ -10,9 +10,9 @@ import {
   OneToMany,
 } from 'typeorm';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
-import { IsEnum } from 'class-validator';
 import { Lock } from '../../lock/entities/lock.entity';
 import { Key } from '../../key/entities/key.entity';
+import { LockActivity } from '../../lock-activity/entities/lock-activity.entity';
 
 @Entity()
 export class LockSlot {
@@ -27,6 +27,9 @@ export class LockSlot {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @ManyToOne(() => SubSpace, subSpace => subSpace.lockSlots, {
@@ -39,21 +42,20 @@ export class LockSlot {
     nullable: true,
   })
   // @JoinColumn()
-  // lock: Lock;
+  lock: Lock; // lino : si no lo activas no funciona
 
   @OneToMany(() => Key, key => key.lockSlot)
   keys: Key[];
 
+  @OneToMany(() => LockActivity, lockActivity => lockActivity.lockSlot)
+  lockActivity: LockActivity[];
+
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
-
-  @Column({ nullable: false })
+  @Column()
   name: string;
 
-  @ManyToOne(() => Lock, lock => lock.lockSlot)
-  lock: Lock;
-
+  // Counts Lock initializations in this lockSlot.
+  @Column({ default: 0 })
+  initializationCounter: number;
 }

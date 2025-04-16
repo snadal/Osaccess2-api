@@ -1,9 +1,8 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsArray, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   COMMON_GET_LIST_ORDER_ENUM,
   COMMON_GET_LIST_SORT_ENUM,
-  COMMON_GET_LIST_STATUS_ENUM,
   SUB_SPACE_ENTITY_FIELDS_ENUM,
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
@@ -21,11 +20,6 @@ export class GetSubSpaceListDto extends CommonGetListExtendDto {
   @IsNumber({}, { each: true })
   ids?: number[];
 
-  /** Filter by subSpace status */
-  @IsOptional()
-  @IsEnum(COMMON_GET_LIST_STATUS_ENUM)
-  status?: COMMON_GET_LIST_STATUS_ENUM;
-
   /** Filter by subSpace types */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
@@ -35,14 +29,12 @@ export class GetSubSpaceListDto extends CommonGetListExtendDto {
 
   // === OPTIONS ===
 
-  /** Specify fields to include in the response */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
   @IsArray()
   @IsEnum(SUB_SPACE_ENTITY_FIELDS_ENUM, { each: true })
   fields?: SUB_SPACE_ENTITY_FIELDS_ENUM[];
 
-  /** Include related entities */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
   @IsArray()

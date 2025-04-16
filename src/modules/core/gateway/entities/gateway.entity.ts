@@ -7,7 +7,6 @@ import {
   OneToOne,
   OneToMany,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
 import { GatewaySlot } from '../../gateway-slot/entities/gateway-slot.entity';
 
 @Entity()
@@ -23,6 +22,9 @@ export class Gateway {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @OneToOne(() => GatewaySlot, gatewaySlot => gatewaySlot.gateway, {
@@ -32,16 +34,15 @@ export class Gateway {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
-
-  @Column({ nullable: false })
+  // OmnilockId.
+  @Column()
   externalId: number;
 
+  // Lock factory name.
   @Column({ nullable: true })
   name: string;
 
+  // Associated GatewaySlot name.
   @Column({ nullable: false })
   alias: string;
 

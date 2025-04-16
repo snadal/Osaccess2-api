@@ -12,8 +12,4 @@ export class GetPermissionDto {
   @IsString()
   @IsOptional()
   include?: string;
-
-  @IsString()
-  @IsOptional()
-  status?: string;
 }

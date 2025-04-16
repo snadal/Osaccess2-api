@@ -18,7 +18,7 @@ export class GetMethodUseCase {
   async execute(getMethodDto: GetMethodDto): Promise<Method> {
     try {
       // Destructure DTO fields
-      const { id, fields, include, status } = getMethodDto;
+      const { id, fields, include } = getMethodDto;
 
       // Validate identifier
       if (!id) {
@@ -37,14 +37,7 @@ export class GetMethodUseCase {
       // Apply filter by ID
       queryBuilder.where('method.id = :id', { id });
 
-      // Filter by status (default to 'active' if not provided)
-      if (status?.length) {
-        queryBuilder.andWhere('method.status IN (:...statuses)', {
-          statuses: status,
-        });
-      } else {
-        queryBuilder.andWhere('method.status = :status', { status: 'active' });
-      }
+      // Filter by isActive (default to 'active' if not provided)
 
       // Select specific fields (if specified)
       if (fields?.length) {

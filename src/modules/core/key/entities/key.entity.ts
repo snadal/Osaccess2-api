@@ -5,10 +5,12 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
+  OneToMany,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
-import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 import { Method } from '../../method/entities/method.entity';
+import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { LockActivity } from '../../lock-activity/entities/lock-activity.entity';
 
 @Entity()
 export class Key {
@@ -23,6 +25,9 @@ export class Key {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
 
   @ManyToOne(() => Method, method => method.keys)
@@ -31,29 +36,39 @@ export class Key {
   @ManyToOne(() => LockSlot, lockSlot => lockSlot.keys)
   lockSlot: LockSlot;
 
+  @OneToMany(() => LockActivity, lockActivity => lockActivity.key)
+  lockActivity: LockActivity[];
+
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 'pending' })
-  @IsEnum(['pending', 'completed', 'failed', 'cancelled'])
-  status: string;
+  // It has been recorded successfully.
+  @Column({ default: false })
+  isOperative: boolean;
 
-  @Column({ nullable: false })
-  @IsEnum(['data-card', 'uid-card', 'passcode', 'e-key'])
-  type: string;
+  @Column()
+  type: METHOD_ENTITY_TYPE_ENUM;
 
-  @Column({ nullable: false })
-  @IsEnum(['add', 'update', 'delete'])
-  command: string;
+  // Key expiration date from.
+  @Column()
+  validFrom: Date;
 
-  @Column({ type: 'json', nullable: true })
-  payload: string;
+  // Key expiration date to.
+  @Column()
+  validTo: Date;
 
-  @Column({ nullable: false })
-  startAt: Date;
+  // if success: Uid, Passcode or eKey value.
+  @Column({ nullable: true })
+  value: string;
 
-  @Column({ nullable: false })
-  endAt: Date;
+  // If it fails, catch the last error.
+  @Column({ nullable: true })
+  error: string;
 
-  @Column({ type: 'json', nullable: true })
-  result: object;
+  // Raw response.
+  @Column({ type: 'json', nullable: true, select: false })
+  raw: object;
+
+  // Number of retries.
+  @Column({ default: 0 })
+  attempts: number;
 }

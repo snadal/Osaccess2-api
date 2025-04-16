@@ -8,14 +8,17 @@ import {
   ManyToMany,
   JoinTable,
   OneToMany,
+  JoinColumn,
+  OneToOne,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
+import { Permission } from '../../permission/entities/permission.entity';
 import { User } from '../../user/entities/user.entity';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { Space } from '../../space/entities/space.entity';
 import { Key } from '../../key/entities/key.entity';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { Block } from '../../block/entities/block.entity';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 
 @Entity()
 export class Method {
@@ -30,7 +33,15 @@ export class Method {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   /* RELATIONS */
+
+  @ManyToOne(() => Permission, permission => permission.methods, {
+    nullable: true, // For testing only.
+  })
+  permission: Permission;
 
   @ManyToOne(() => User, user => user.createdMethods, { nullable: false })
   userCreator: User;
@@ -45,6 +56,8 @@ export class Method {
     inverseJoinColumn: { name: 'block_id', referencedColumnName: 'id' },
   })
   blocks: Block[];
+
+
 
   @ManyToMany(() => Space, space => space.methods)
   @JoinTable({
@@ -67,17 +80,14 @@ export class Method {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 'active' })
-  @IsEnum(['active', 'inactive'])
-  status: string;
+  @Column()
+  type: METHOD_ENTITY_TYPE_ENUM;
 
-  @Column({ nullable: false })
-  @IsEnum(METHOD_ENTITY_TYPE_ENUM)
-  type: string;
+  // Method expiration date from.
+  @Column()
+  validFrom: Date;
 
-  @Column({ nullable: false })
-  startAt: Date;
-
-  @Column({ nullable: false })
-  endAt: Date;
+  // Method expiration date to.
+  @Column()
+  validTo: Date;
 }

@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotDto } from './get-lock-slot.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotUseCase {
@@ -18,7 +19,7 @@ export class GetLockSlotUseCase {
   async execute(getLockSlotDto: GetLockSlotDto): Promise<LockSlot> {
     try {
       // Destructure DTO fields
-      const { id, name, fields, include, status } = getLockSlotDto;
+      const { id, name, fields, include } = getLockSlotDto;
 
       // Validate identifier
       if (!id && !name) {
@@ -42,16 +43,7 @@ export class GetLockSlotUseCase {
         queryBuilder.orWhere('lockSlot.name = :name', { name });
       }
 
-      // Filter by status (default to 'active' if not provided)
-      if (status?.length) {
-        queryBuilder.andWhere('lockSlot.status IN (:...statuses)', {
-          statuses: status,
-        });
-      } else {
-        queryBuilder.andWhere('lockSlot.status = :status', {
-          status: 'active',
-        });
-      }
+      // Filter by isActive (default to 'active' if not provided)
 
       // Select specific fields (if specified)
       if (fields?.length) {
@@ -67,11 +59,11 @@ export class GetLockSlotUseCase {
       }
 
       // Include relations dynamically
-      const validRelations = ['subSpace', 'lock'];
+      const validRelations = LOCK_SLOT_ENTITY_INCLUDE_ENUM;
 
       if (include?.length) {
         include.forEach(relation => {
-          if (validRelations.includes(relation)) {
+          if (Object.values(validRelations).includes(relation)) {
             queryBuilder.leftJoinAndSelect(`lockSlot.${relation}`, relation);
           }
         });

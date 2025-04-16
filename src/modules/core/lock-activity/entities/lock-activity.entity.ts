@@ -1,0 +1,64 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  ManyToOne,
+} from 'typeorm';
+import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
+import { Key } from '../../key/entities/key.entity';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+
+@Entity()
+export class LockActivity {
+  /* PRIMARY COLUMNS */
+
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  createdAt: Date;
+
+  /* RELATIONS */
+
+  @ManyToOne(() => LockSlot, lockSlot => lockSlot.lockActivity, {
+    nullable: true,
+  })
+  lockSlot: LockSlot;
+
+  @ManyToOne(() => Key, key => key.lockActivity, {
+    nullable: true,
+  })
+  key: Key;
+
+  /* PROPERTIES */
+
+  @Column({ nullable: false, default: 0 })
+  externalId: number;
+
+  @Column({ type: 'timestamp' })
+  serverDate: Date;
+
+  @Column({ type: 'timestamp' })
+  lockDate: Date;
+
+  @Column({ nullable: false, default: 0 })
+  lockExternalId: number;
+
+  @Column({ default: 'Unknown' })
+  type: string;
+
+  @Column({ default: false })
+  isSuccess: boolean;
+
+  // Uid, Passcode or eKey.
+  @Column({ nullable: true })
+  keyType: METHOD_ENTITY_TYPE_ENUM;
+
+  // Uid, Passcode or eKey value.
+  @Column({ nullable: true })
+  keyValue: string;
+
+  @Column({ type: 'json', select: false })
+  raw: object;
+}
