@@ -8,11 +8,13 @@ import { PostPermissionUseCase } from './commands/post-permission/post-permissio
 import { BlockModule } from '../block/block.module';
 import { SpaceModule } from '../space/space.module';
 import { SubSpaceModule } from '../sub-space/sub-space.module';
+import { GetPermissionListController } from './queries/get-permission-list/get-permission-list.controller';
+import { GetPermissionListUseCase } from './queries/get-permission-list/get-permission-list.use-case';
 
 @Module({
   imports: [TenantModule, UserModule, BlockModule, SpaceModule, SubSpaceModule],
-  controllers: [PostPermissionController, GetPermissionController],
-  providers: [PostPermissionUseCase, GetPermissionUseCase],
-  exports: [PostPermissionUseCase, GetPermissionUseCase],
+  controllers: [PostPermissionController, GetPermissionController,GetPermissionListController ],
+  providers: [PostPermissionUseCase, GetPermissionUseCase, GetPermissionListUseCase],
+  exports: [PostPermissionUseCase, GetPermissionUseCase,GetPermissionListUseCase],
 })
 export class PermissionModule {}

@@ -26,8 +26,8 @@ export class GetUserListUseCase {
         limit = 10,
         sort,
         order,
-        startDate,
-        endDate,
+        createdAtStart,
+        createdAtEnd,
       } = getUserListDto;
 
       // --  NO NUMEROS NEGATIVOS
@@ -68,12 +68,12 @@ export class GetUserListUseCase {
         }
 
         // -- Filtro por fechas
-        if (startDate && endDate) {
+        if (createdAtStart && createdAtEnd) {
           queryBuilder.andWhere(
-            'User.createdAt BETWEEN :startDate AND :endDate',
+            'User.createdAt BETWEEN :createdAtStart AND :endDate',
             {
-              startDate,
-              endDate,
+              createdAtStart,
+              createdAtEnd,
             },
           );
         }
@@ -109,8 +109,8 @@ export class GetUserListUseCase {
 
         // -- Return the data y paginacion
         return {
-          Data: userList,
-          Pagination: {
+          data: userList,
+          pagination: {
             total,
             page,
             limit,

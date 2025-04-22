@@ -1,24 +1,25 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+
 import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
-import { GetGatewaySlotListDto } from './get-gateway.dto';
+import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotListUseCase {
   constructor(
-    @InjectRepository(GatewaySlot)
-    private readonly gatewaySlotRepository: Repository<GatewaySlot>,
+    private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
   async execute(getGatewaySlotListDto: GetGatewaySlotListDto): Promise<any> {
-    const { status, name, gatewayId, page = 1, limit = 10 } = getGatewaySlotListDto;
+    const { name, gatewayId, page = 1, limit = 10 } = getGatewaySlotListDto;
 
-    const queryBuilder = this.gatewaySlotRepository.createQueryBuilder('gateway_slot');
-
-    if (status) {
-      queryBuilder.andWhere('gateway_slot.status = :status', { status });
-    }
+    // REPOSITORY
+    const gatewaySlotListRepository: Repository<GatewaySlot> =
+      await this.tenantRepositoryService.getRepository(GatewaySlot);
+    // CREAT EL QUERY BUILDER
+    const queryBuilder =
+      gatewaySlotListRepository.createQueryBuilder('gateway_slot');
 
     if (name) {
       queryBuilder.andWhere('LOWER(gateway_slot.name) LIKE LOWER(:name)', {
@@ -27,7 +28,9 @@ export class GetGatewaySlotListUseCase {
     }
 
     if (gatewayId) {
-      queryBuilder.andWhere('gateway_slot.gatewayId = :gatewayId', { gatewayId });
+      queryBuilder.andWhere('gateway_slot.gatewayId = :gatewayId', {
+        gatewayId,
+      });
     }
 
     // Join con gateway si quieres obtener datos del padre

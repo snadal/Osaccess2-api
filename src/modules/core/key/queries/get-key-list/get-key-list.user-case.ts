@@ -14,10 +14,10 @@ export class GetKeyListUseCase {
   async execute(getKeyListDto: GetKeyListDto): Promise<any> {
     const { page = 1, limit = 10 } = getKeyListDto;
 
-    const repository: Repository<Key> =
+    const keyRepository: Repository<Key> =
       await this.tenantRepositoryService.getRepository(Key);
 
-    const queryBuilder = repository.createQueryBuilder('key');
+    const queryBuilder = keyRepository.createQueryBuilder('key');
 
 
 

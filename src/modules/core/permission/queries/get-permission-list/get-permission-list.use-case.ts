@@ -7,15 +7,15 @@ import {
 import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { GetPermissionDto } from './get-permission-list.dto';
+import { GetPermissionListDto } from './get-permission-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetPermissionUseCase {
+export class GetPermissionListUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
-  async execute(getPermissionDto: GetPermissionDto): Promise<any> {
+  async execute(getPermissionListDto: GetPermissionListDto): Promise<any> {
     try {
       // DTO VALIDATION.
 
@@ -23,13 +23,12 @@ export class GetPermissionUseCase {
 
       // Descructure DTO fields.
       const {
-        id,
+        ids,
         fields,
         include,
-        status,
         page = 1,
         limit = 10,
-      } = getPermissionDto;
+      } = getPermissionListDto;
 
       const repository: Repository<Permission> =
         await this.tenantRepositoryService.getRepository(Permission);

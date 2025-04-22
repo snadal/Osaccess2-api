@@ -36,10 +36,9 @@ export class GetBlockListUseCase {
         types,
         indexes,
         search,
-        startDate,
-        endDate,
+        createdAtStart, 
+        createdAtEnd,
         fields,
-        avoidNull,
         include,
         sort = 'id',
         order = 'asc',
@@ -85,11 +84,11 @@ export class GetBlockListUseCase {
       }
 
       // Date range filter.
-      if (startDate) {
-        queryBuilder.andWhere('Block.createdAt >= :startDate', { startDate });
+      if (createdAtStart) {
+        queryBuilder.andWhere('Block.createdAt >= :createdAtStart', { createdAtStart });
       }
-      if (endDate) {
-        queryBuilder.andWhere('Block.createdAt <= :endDate', { endDate });
+      if (createdAtEnd) {
+        queryBuilder.andWhere('Block.createdAt <= :createdAtEnd', { createdAtEnd });
       }
 
       // OPTIONS.
@@ -161,37 +160,7 @@ export class GetBlockListUseCase {
       // -- Ejecutar consulta paginada
       const [blockList, total] = await queryBuilder.getManyAndCount();
 
-      // -- Evitar campos nulos
-      if (avoidNull) {
-        blockList.forEach(block => {
-          Object.keys(block).forEach(key => {
-            if (block[key] === null) {
-              delete block[key];
-            }
-          });
-        });
-      }
 
-      // Validación de existencia
-      if (!blockList.length) {
-        throw new NotFoundException(
-          'No blocks found matching the given criteria.',
-        );
-      }
-
-      // Validación de IDs (si aplica)
-      if (ids && ids.length > 0) {
-        const foundIds = new Set(blockList.map(block => block.id));
-        const missingIds = ids
-          .map(Number)
-          .filter(requestedId => !foundIds.has(requestedId));
-
-        if (missingIds.length > 0) {
-          throw new NotFoundException(
-            `Some Blocks were not found. Missing IDs: ${missingIds.join(', ')}`,
-          );
-        }
-      }
 
       // -- Retorno con paginación
       return {

@@ -16,13 +16,11 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
 export class GetLockListDto extends CommonGetListExtendDto {
-  @IsOptional()
-  @IsString()
-  status?: string;
+
 
   @IsOptional()
   @IsEnum(LOCK_ENTITY_TYPE_ENUM)
-  type?: LOCK_ENTITY_TYPE_ENUM;
+  types?: LOCK_ENTITY_TYPE_ENUM;
 
   @IsOptional()
   @IsString()

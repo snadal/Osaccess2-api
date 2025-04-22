@@ -12,9 +12,9 @@ export class GetLockSlotListUseCase {
 
   async execute(getLockSlotListDto: GetLockSlotListDto): Promise<any> {
     const {
-      lockId,
+      ids,
+      lockIds,
       subSpaceId,
-      status,
       name,
       page = 1,
       limit = 10,
@@ -25,10 +25,7 @@ export class GetLockSlotListUseCase {
 
     const queryBuilder = repository.createQueryBuilder('lockSlot');
 
-    // Filtros
-    if (status) {
-      queryBuilder.andWhere('lockSlot.status = :status', { status });
-    }
+
 
     if (name) {
       queryBuilder.andWhere('LOWER(lockSlot.name) LIKE LOWER(:name)', {
@@ -36,9 +33,7 @@ export class GetLockSlotListUseCase {
       });
     }
 
-    if (lockId) {
-      queryBuilder.andWhere('lockSlot.lockId = :lockId', { lockId });
-    }
+
 
     if (subSpaceId) {
       queryBuilder.andWhere('lockSlot.subSpaceId = :subSpaceId', {

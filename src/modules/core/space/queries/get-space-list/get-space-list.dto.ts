@@ -13,12 +13,7 @@ import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/commo
 export class GetSpaceListDto extends CommonGetListExtendDto {
   // === FILTERS ===
 
-  /** Filter by space IDs */
-  @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
-  @IsArray()
-  @IsNumber({}, { each: true })
-  ids?: number[];
+
 
   /** Filter by space types */
   @IsOptional()

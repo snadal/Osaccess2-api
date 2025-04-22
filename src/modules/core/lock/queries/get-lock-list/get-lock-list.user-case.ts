@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { GetLockListDto } from './get-lock-list.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { Lock } from '../../../entities/lock.entity';
+import { Lock } from '../../entities/lock.entity';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockListUseCase {
@@ -12,9 +12,8 @@ export class GetLockListUseCase {
 
   async execute(getLockListDto: GetLockListDto): Promise<any> {
     const {
-      type,
+      types,
       alias,
-      status,
       fields,
       include,
       page = 1,
@@ -27,20 +26,12 @@ export class GetLockListUseCase {
     const queryBuilder = lockRepository.createQueryBuilder('lock');
 
     // -- Filtros
-    if (type) {
-      queryBuilder.andWhere('lock.type = :type', { type });
+    if (types) {
+      queryBuilder.andWhere('lock.type = :type', { types });
     }
 
     if (alias) {
       queryBuilder.andWhere('lock.alias = :alias', { alias });
-    }
-
-    if (status?.length) {
-      queryBuilder.andWhere('lock.status IN (:...statuses)', {
-        statuses: status.split(','),
-      });
-    } else {
-      queryBuilder.andWhere('lock.status = :status', { status: 'active' });
     }
 
     // -- Campos seleccionados

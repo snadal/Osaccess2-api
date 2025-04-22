@@ -8,10 +8,6 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
 export class GetKeyListDto extends CommonGetListExtendDto {
-  @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
-  @IsNumber({}, { each: true })
-  ids?: number[];
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))

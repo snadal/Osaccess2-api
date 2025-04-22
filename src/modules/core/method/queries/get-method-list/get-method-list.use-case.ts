@@ -8,21 +8,21 @@ import { Repository } from 'typeorm';
 import { Method } from '../../entities/method.entity';
 
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { GetMethodDto } from './get-method-list.dto';
+import { GetMethodListDto } from './get-method-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetMethodUseCase {
+export class GetMethodListUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
-  async execute(getMethodDto: GetMethodDto): Promise<any> {
+  async execute(getMethodListDto: GetMethodListDto): Promise<any> {
     try {
       // Destructure DTO fields
-      const { id, fields, include, status,page = 1, limit = 1  } = getMethodDto;
+      const { ids, fields, include,page = 1, limit = 1  } = getMethodListDto;
 
       // Validate identifier
-      if (!id) {
+      if (!ids) {
         throw new BadRequestException(
           'No identifier was provided. Please provide a valid identifier.',
         );

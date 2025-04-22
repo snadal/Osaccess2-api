@@ -5,7 +5,7 @@ import { GetSpaceTagListDto } from './space-tag-list.dto';
 
 
 @Controller('space-tags')
-export class SpaceTagController {
+export class SpaceTagListController {
   constructor(private readonly getSpaceTagListUseCase: GetSpaceTagListUseCase) {}
 
   @UseGuards(JwtAuthGuard) 

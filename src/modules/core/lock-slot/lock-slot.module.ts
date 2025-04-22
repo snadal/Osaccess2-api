@@ -9,21 +9,26 @@ import { GetLockSlotListByInfrastructureController } from './queries/get-lock-sl
 import { GetLockSlotListByInfrastructureUseCase } from './queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { SpaceModule } from '../space/space.module';
 import { BlockModule } from '../block/block.module';
+import { GetLockSlotListController } from './queries/get-lock-slot-list/get-lock-slot-list.controller';
+import { GetLockSlotListUseCase } from './queries/get-lock-slot-list/get-lock-slot-list.use-case';
 
 @Module({
   imports: [TenantModule, BlockModule, SpaceModule, SubSpaceModule],
   controllers: [
     PostLockSlotController,
+    GetLockSlotListController,
     GetLockSlotListByInfrastructureController,
     GetLockSlotController,
   ],
   providers: [
     PostLockSlotUseCase,
+    GetLockSlotListUseCase,
     GetLockSlotListByInfrastructureUseCase,
     GetLockSlotUseCase,
   ],
   exports: [
     PostLockSlotUseCase,
+    GetLockSlotListUseCase,
     GetLockSlotListByInfrastructureUseCase,
     GetLockSlotUseCase,
   ],

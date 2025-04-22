@@ -10,6 +10,8 @@ import { SubSpaceModule } from '../sub-space/sub-space.module';
 import { SpaceModule } from '../space/space.module';
 import { KeyModule } from '../key/key.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
+import { GetMethodListController } from './queries/get-method-list/get-method-list.controller';
+import { GetMethodListUseCase } from './queries/get-method-list/get-method-list.use-case';
 
 @Module({
   imports: [
@@ -21,8 +23,8 @@ import { LockSlotModule } from '../lock-slot/lock-slot.module';
     KeyModule,
     LockSlotModule,
   ],
-  controllers: [PostMethodController, GetMethodController],
-  providers: [PostMethodUseCase, GetMethodUseCase],
-  exports: [PostMethodUseCase, GetMethodUseCase],
+  controllers: [PostMethodController, GetMethodController, GetMethodListController],
+  providers: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
+  exports: [PostMethodUseCase, GetMethodUseCase,GetMethodListUseCase],
 })
 export class MethodModule {}

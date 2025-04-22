@@ -41,8 +41,5 @@ export class GetBlockListDto extends CommonGetListExtendDto {
   @IsEnum(BLOCK_ENTITY_INCLUDE_ENUM, { each: true })
   include?: BLOCK_ENTITY_INCLUDE_ENUM[];
 
-  @IsOptional()
-  @IsEnum(['true', 'false'])
-  avoidNull?: 'true' | 'false';
 
 }

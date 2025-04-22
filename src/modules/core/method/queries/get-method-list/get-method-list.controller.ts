@@ -1,16 +1,17 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-
-import { GetMethodUseCase } from './get-method-list.use-case';
+import { GetMethodListUseCase } from './get-method-list.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { GetMethodDto } from './get-method-list.dto';
+import { GetMethodListDto } from './get-method-list.dto';
 
 @Controller('methods')
-export class GetMethodController {
-  constructor(private readonly getMethodUseCase: GetMethodUseCase) {}
+export class GetMethodListController {
+  constructor(private readonly getMethodListUseCase: GetMethodListUseCase) {}
 
   @UseGuards(JwtAuthGuard)
   @Get()
-  async getMethodList(@Query() getMethodDto: GetMethodDto): Promise<any> {
-    return await this.getMethodUseCase.execute(getMethodDto);
+  async getMethodList(
+    @Query() getMethodListDto: GetMethodListDto,
+  ): Promise<any> {
+    return await this.getMethodListUseCase.execute(getMethodListDto);
   }
 }

@@ -11,22 +11,10 @@ import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/commo
 export class GetSpaceTagListDto extends CommonGetListExtendDto {
   // === FILTERS ===
 
-  /** Filter by space ID */
-  @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumber(value))
-  @IsNumber()
-  id?: number;
-
-  /** Filter by space status */
- 
-  @IsOptional()
-  @IsEnum(['active', 'inactive', 'all'])
-  status?: 'active' | 'inactive';
-
   /** Filter by space type */
   @IsOptional()
   @IsEnum(SPACE_ENTITY_TYPE_ENUM)
-  type?: SPACE_ENTITY_TYPE_ENUM;
+  types?: SPACE_ENTITY_TYPE_ENUM;
 
   /** Filter by space name */
   @IsOptional()

@@ -6,11 +6,13 @@ import { GetLockUseCase } from './queries/get-lock/get-lock.use-case';
 import { PostLockController } from './commands/post-lock/post-lock.controller';
 import { PostLockUseCase } from './commands/post-lock/post-lock.use-case';
 import { BlockModule } from '../block/block.module';
+import { GetLockListController } from './queries/get-lock-list/get-lock-list.controller';
+import { GetLockListUseCase } from './queries/get-lock-list/get-lock-list.user-case';
 
 @Module({
   imports: [TenantModule, BlockModule, LockSlotModule],
-  controllers: [PostLockController, GetLockController],
-  providers: [PostLockUseCase, GetLockUseCase],
-  exports: [PostLockUseCase, GetLockUseCase],
+  controllers: [PostLockController, GetLockController, GetLockListController],
+  providers: [PostLockUseCase, GetLockUseCase, GetLockListUseCase],
+  exports: [PostLockUseCase, GetLockUseCase, GetLockListUseCase],
 })
 export class LockModule {}

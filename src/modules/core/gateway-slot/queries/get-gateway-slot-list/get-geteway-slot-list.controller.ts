@@ -1,10 +1,11 @@
 import { Controller, Get, Injectable, Query, UseGuards } from '@nestjs/common';
-import { GetGatewaySlotListUseCase } from './get-gateway-list.user-case';
-import { GetGatewaySlotListDto } from './get-gateway.dto';
+
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { GetGatewaySlotListUseCase } from './get-gateway-slot-list.user-case';
+import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';
 
 @Controller('gateway-slot')
-export class GatewaySlotService {
+export class GetGatewaySlotListController {
   constructor(
     private readonly getGatewaySlotListUseCase: GetGatewaySlotListUseCase,
   ) {}

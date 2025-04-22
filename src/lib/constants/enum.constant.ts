@@ -212,9 +212,3 @@ export enum COMMON_GET_LIST_ORDER_ENUM {
   ASC = 'asc',
   DESC = 'desc',
 }
-
-export enum COMMON_GET_LIST_STATUS_ENUM {
-  ALL = 'all',
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}

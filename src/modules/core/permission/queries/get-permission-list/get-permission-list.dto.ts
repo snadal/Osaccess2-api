@@ -1,11 +1,8 @@
 import { IsOptional, IsString } from 'class-validator';
 import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
-export class GetPermissionDto extends CommonGetListExtendDto {
-  @IsString()
-  @IsOptional()
-  id?: string;
-
+export class GetPermissionListDto extends CommonGetListExtendDto {
+  
   @IsString()
   @IsOptional()
   fields?: string;
@@ -13,8 +10,4 @@ export class GetPermissionDto extends CommonGetListExtendDto {
   @IsString()
   @IsOptional()
   include?: string;
-
-  @IsString()
-  @IsOptional()
-  status?: string;
 }

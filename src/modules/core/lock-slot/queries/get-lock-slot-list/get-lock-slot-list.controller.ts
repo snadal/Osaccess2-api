@@ -4,7 +4,7 @@ import { GetLockSlotListDto } from './get-lock-slot-list.dto';
 import { GetLockSlotListUseCase } from './get-lock-slot-list.use-case';
 
 @Controller('lock-slots')
-export class GetLockSlotController {
+export class GetLockSlotListController {
   constructor(private readonly getLockSlotListUseCase: GetLockSlotListUseCase) {}
 
   @UseGuards(JwtAuthGuard)

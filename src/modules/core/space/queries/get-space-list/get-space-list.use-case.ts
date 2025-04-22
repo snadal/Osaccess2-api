@@ -51,12 +51,6 @@ export class GetSpaceListUseCase {
       // QUERY EXECUTION.
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      if (!data.length) {
-        throw new NotFoundException(
-          `No blocks found matching the given criteria.`,
-        );
-      }
-
       return {
         data,
         pagination: {

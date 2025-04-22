@@ -14,10 +14,10 @@ export class GetSpaceTagListUseCase {
   async execute(getSpaceTagListDto: GetSpaceTagListDto): Promise<any> {
     const { page = 1, limit = 10 } = getSpaceTagListDto;
 
-    const repository: Repository<SpaceTag> =
+    const spaceTagRepository: Repository<SpaceTag> =
       await this.tenantRepositoryService.getRepository(SpaceTag);
 
-    const queryBuilder = repository.createQueryBuilder('spaceTag');
+    const queryBuilder = spaceTagRepository.createQueryBuilder('spaceTag');
 
     queryBuilder.leftJoinAndSelect('spaceTag.spaces', 'spaces');
 

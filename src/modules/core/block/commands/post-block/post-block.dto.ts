@@ -18,10 +18,4 @@ export class PostBlockDto {
   @IsOptional()
   @IsString()
   description?: string;
-
-  // Delete then, this is calculated.
-  /*  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  blockNo: number; */
 }
