@@ -33,6 +33,7 @@ export class GetSpaceTagListUseCase {
     return {
       data,
       pagination: {
+        resource: 'space tag',
         total,
         page,
         limit,

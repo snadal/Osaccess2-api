@@ -72,7 +72,7 @@ export class GetTenantInfrastructureUseCase {
       let blockFoorList: Block[] = [];
 
       if (!type || type === BLOCK_ENTITY_TYPE_ENUM.ZONE) {
-        blockZoneList = await queryBuilderBlockZoneList.getMany();
+        // blockZoneList = await queryBuilderBlockZoneList.getMany();
       }
 
       if (!type || type === BLOCK_ENTITY_TYPE_ENUM.FLOOR) {

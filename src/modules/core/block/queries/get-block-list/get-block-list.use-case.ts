@@ -20,6 +20,7 @@ export class GetBlockListUseCase {
   async execute(getBlockListDto: GetBlockListDto): Promise<{
     data: Block[];
     pagination: {
+      resource: 'block',
       total: number;
       page: number;
       limit: number;
@@ -166,6 +167,7 @@ export class GetBlockListUseCase {
       return {
         data: blockList,
         pagination: {
+          resource: 'block',
           total,
           page,
           limit,

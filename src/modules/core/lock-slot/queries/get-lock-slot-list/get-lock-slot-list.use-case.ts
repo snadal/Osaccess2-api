@@ -61,6 +61,7 @@ export class GetLockSlotListUseCase {
     return {
       data,
       pagination: {
+        resource: 'lockslot',
         total,
         page,
         limit,

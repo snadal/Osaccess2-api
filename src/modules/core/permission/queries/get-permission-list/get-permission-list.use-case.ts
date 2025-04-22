@@ -48,6 +48,7 @@ export class GetPermissionListUseCase {
       return {
         data,
         pagination: {
+          resource: 'permission',
           total,
           page,
           limit,

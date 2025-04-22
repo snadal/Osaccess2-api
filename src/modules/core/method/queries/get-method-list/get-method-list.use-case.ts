@@ -51,6 +51,7 @@ export class GetMethodListUseCase {
       return {
         data,
         pagination: {
+          resource: 'method',
           total,
           page,
           limit,

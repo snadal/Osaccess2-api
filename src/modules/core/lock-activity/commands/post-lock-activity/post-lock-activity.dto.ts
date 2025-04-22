@@ -6,7 +6,7 @@ export class PostLockActivityDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  lockId: number;
+  lockId: number;   //externalId es lo que es el realidad de lock.
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToDate(value))

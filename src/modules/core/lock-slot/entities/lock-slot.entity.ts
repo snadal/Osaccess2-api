@@ -41,7 +41,7 @@ export class LockSlot {
     // OneToMany donde solo hay uno activo.
     nullable: true,
   })
-  // @JoinColumn()
+  @JoinColumn()
   lock: Lock; // lino : si no lo activas no funciona
 
   @OneToMany(() => Key, key => key.lockSlot)

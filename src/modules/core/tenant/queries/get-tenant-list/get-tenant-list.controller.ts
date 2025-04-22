@@ -5,7 +5,7 @@ import { GetTenantListDto } from "./get-tenant.list.dto";
 import { GetTenantListUserCase } from "./get-tenant-list.user-case";
 
 
-@Controller('tenant')
+@Controller('tenants')
 export class GetTenantListController {
     constructor(private readonly getTenantListUserCase: GetTenantListUserCase){}
 

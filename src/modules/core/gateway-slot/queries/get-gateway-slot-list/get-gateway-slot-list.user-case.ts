@@ -45,6 +45,7 @@ export class GetGatewaySlotListUseCase {
     return {
       data,
       pagination: {
+        resource: 'gateway slot',
         total,
         page,
         limit,

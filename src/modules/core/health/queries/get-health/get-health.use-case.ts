@@ -9,6 +9,7 @@ export class GetHealthUseCase {
 
   execute() {
     return {
+      resource: 'health',
       status: 'ok',
       database: 'status unkwown',
       timestamp: new Date().toISOString(),

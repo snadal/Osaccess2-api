@@ -34,6 +34,7 @@ export class GetKeyListUseCase {
     return {
       data,
       pagination: {
+        resource: 'key',
         total,
         page,
         limit,

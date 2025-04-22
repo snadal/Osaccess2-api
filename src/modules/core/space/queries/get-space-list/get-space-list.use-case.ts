@@ -54,6 +54,7 @@ export class GetSpaceListUseCase {
       return {
         data,
         pagination: {
+          resource: 'space',
           total,
           page,
           limit,

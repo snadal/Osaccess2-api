@@ -20,6 +20,13 @@ export class GetSubSpaceListDto extends CommonGetListExtendDto {
   @IsNumber({}, { each: true })
   ids?: number[];
 
+  /* SpaceIds */ 
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsArray()
+  @IsNumber({}, { each: true })
+  spaceIds?: number[];
+
   /** Filter by subSpace types */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))

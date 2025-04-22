@@ -111,6 +111,7 @@ export class GetUserListUseCase {
         return {
           data: userList,
           pagination: {
+            resource: 'user',
             total,
             page,
             limit,

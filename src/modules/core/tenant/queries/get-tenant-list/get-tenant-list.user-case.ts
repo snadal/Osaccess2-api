@@ -50,6 +50,7 @@ export class GetTenantListUserCase {
       return {
         Data: tenants,
         Pagination: {
+          resource: 'Tenant',
           total,
           page,
           limit,

@@ -65,6 +65,7 @@ export class GetLockListUseCase {
     return {
       data,
       pagination: {
+        resource: 'lock',
         total,
         page,
         limit,

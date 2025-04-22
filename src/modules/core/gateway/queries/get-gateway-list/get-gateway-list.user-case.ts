@@ -43,6 +43,7 @@ export class GetGatewayListUseCase {
       return {
         data,
         pagination: {
+          resource: 'gateway',
           total,
           page,
           limit,

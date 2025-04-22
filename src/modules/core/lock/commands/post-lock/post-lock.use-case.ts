@@ -25,13 +25,13 @@ export class PostLockUseCase {
 
   async execute(postLockDto: PostLockDto): Promise<any> {
     try {
-      //console.log('PostLockUseCase with postLockDto:', postLockDto);
+      console.log('PostLockUseCase with postLockDto:', postLockDto);
 
       // Descructure DTO fields.
       const { lockSlotId, data, externalId, ...rest } = postLockDto;
 
       // Validate the required fields.
-      if (!lockSlotId || !data || !externalId) {
+      if (!lockSlotId || !data ) {
         throw new NotFoundException(
           'Missing required fields. Please provide all required fields.',
         );
@@ -41,24 +41,26 @@ export class PostLockUseCase {
       let existingLock: Lock | null = null;
 
       // Check if a Lock with the same externalId already exists.
-      try {
-        existingLock = await this.getLockUseCase.execute({
-          externalId: externalId,
-        });
-      } catch (error) {
-        if (!(error instanceof NotFoundException)) {
-          throw error;
-        }
-      }
+      // try {
+      //   existingLock = await this.getLockUseCase.execute({
+      //     externalId: externalId,
+      //   });
+      // } catch (error) {
+      //   if (!(error instanceof NotFoundException)) {
+      //     throw error;
+      //   }
+      // }
 
-      if (existingLock) {
-        throw new ConflictException(
-          `Lock with externalId ${externalId} already exists.`,
-        );
-      }
+      // if (existingLock) {
+      //   throw new ConflictException(
+      //     `Lock with externalId ${externalId} already exists.`,
+      //   );
+      // }
 
       // Get LockSlot if exists.
       let lockSlot: LockSlot = null;
+
+      console.log(lockSlotId)
 
       try {
         lockSlot = await this.getLockSlotUseCase.execute({

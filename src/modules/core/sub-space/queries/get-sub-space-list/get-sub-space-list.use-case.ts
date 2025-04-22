@@ -14,7 +14,7 @@ export class GetSubSpaceListUseCase {
     try {
       // DTO VALIDATION.
 
-      const { ids, types, page = 1, limit = 10 } = getSubSpaceListDto;
+      const { ids, spaceIds, types, page = 1, limit = 10 } = getSubSpaceListDto;
 
       // REPOSITORY.
 
@@ -31,6 +31,10 @@ export class GetSubSpaceListUseCase {
       // ID filter.
       if (ids && ids.length > 0) {
         queryBuilder.andWhere('SubSpace.id IN (:...ids)', { ids });
+      }
+
+      if (spaceIds && spaceIds.length > 0) {
+        queryBuilder.andWhere('SubSpace.spaceId IN (:...spaceIds)', { spaceIds });
       }
 
       // Type filter.
@@ -58,13 +62,13 @@ export class GetSubSpaceListUseCase {
       return {
         data,
         pagination: {
+          resource: 'sub-space',
           total,
           page,
           limit,
           lastPage: Math.ceil(total / limit),
         },
       };
-
     } catch (error) {
       throw error;
     }
