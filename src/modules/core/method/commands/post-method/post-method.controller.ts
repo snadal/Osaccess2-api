@@ -5,12 +5,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Methods')
-@Controller('methods')
+@Controller()
 export class PostMethodController {
   constructor(private readonly postMethodUseCase: PostMethodUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post()
+  @Post('methods')
   async postMethod(
     @Request() req: any,
     @Body() postMethodDto: PostMethodDto,

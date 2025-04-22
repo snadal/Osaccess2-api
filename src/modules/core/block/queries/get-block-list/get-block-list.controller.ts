@@ -5,15 +5,13 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Blocks')
-@Controller('blocks')
+@Controller()
 export class GetBlockListController {
   constructor(private readonly getBlockListUseCase: GetBlockListUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get()
-  async getBlockListById(
-    @Query() getBlockListDto: GetBlockListDto,
-  ): Promise<any> {
+  @Get('blocks')
+  async getBlockList(@Query() getBlockListDto: GetBlockListDto): Promise<any> {
     return await this.getBlockListUseCase.execute(getBlockListDto);
   }
 }

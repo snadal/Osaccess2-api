@@ -1,5 +1,12 @@
 import { Type, Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsNumber, IsDate, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsNumber,
+  IsDate,
+  Min,
+  IsString,
+} from 'class-validator';
 import {
   COMMON_GET_LIST_ORDER_ENUM,
   COMMON_GET_LIST_SORT_ENUM,
@@ -7,7 +14,6 @@ import {
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class CommonGetListExtendDto {
-
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })
@@ -24,6 +30,10 @@ export class CommonGetListExtendDto {
   @Min(1)
   @IsNumber()
   limit?: number;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
 
   @IsOptional()
   @IsEnum(COMMON_GET_LIST_SORT_ENUM)

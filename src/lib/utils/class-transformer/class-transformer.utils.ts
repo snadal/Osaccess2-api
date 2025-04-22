@@ -16,24 +16,34 @@ export class ClassTransformerUtils {
    * Convert a comma-separated string into an array of numbers.
    */
   static transformToNumberArray(value: any): number[] {
-    if (!value) return [];
+    if (value === undefined || value === null || value === '') return [];
+
     if (Array.isArray(value)) {
-      return value.map(val => Number(val)).filter(val => !isNaN(val));
+      return value
+        .map(val => Number(val))
+        .filter(val => typeof val === 'number' && !isNaN(val));
     }
-    return value
-      .toString()
-      .replace(/[\[\]]/g, '')
-      .split(',')
-      .map((val: string) => Number(val.trim()))
-      .filter((val: number) => !isNaN(val));
+
+    if (typeof value === 'string' || typeof value === 'number') {
+      return value
+        .toString()
+        .replace(/[\[\]]/g, '')
+        .split(',')
+        .map(val => Number(val.trim()))
+        .filter(val => typeof val === 'number' && !isNaN(val));
+    }
+
+    return [];
   }
 
   /**
-   * Convert a value into a number, returning `null` if invalid.
+   * Convert a value into a number, returning `undefined` if invalid.
    */
-  static transformToNumber(value: any): number | null {
+  static transformToNumber(value: any): number | undefined {
+    if (value === undefined || value === null || value === '') return undefined;
+
     const num = Number(value);
-    return isNaN(num) ? null : num;
+    return isNaN(num) ? undefined : num;
   }
 
   /**

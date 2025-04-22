@@ -4,15 +4,18 @@ import { GetSpaceListUseCase } from './get-space-list.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
-// In the future add GET block/:blockId/spaces
+/**
+ * Future mixed endpoint routes:
+ * GET blocks/:blockId/spaces
+ */
 
 @ApiTags('Core - Spaces')
-@Controller('spaces')
+@Controller()
 export class GetSpaceListController {
   constructor(private readonly getSpaceListUseCase: GetSpaceListUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get()
+  @Get('spaces')
   async getSpaceList(@Query() getSpaceListDto: GetSpaceListDto): Promise<any> {
     return await this.getSpaceListUseCase.execute(getSpaceListDto);
   }

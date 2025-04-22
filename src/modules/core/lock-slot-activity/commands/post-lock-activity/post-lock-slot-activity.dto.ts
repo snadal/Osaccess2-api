@@ -2,11 +2,11 @@ import { Transform, Type } from 'class-transformer';
 import { IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
-export class PostLockActivityDto {
+export class PostLockSlotActivityDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  lockId: number;   //externalId es lo que es el realidad de lock.
+  lockId: number; // externalId from Lock.
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToDate(value))

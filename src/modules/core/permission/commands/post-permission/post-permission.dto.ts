@@ -34,9 +34,13 @@ export class PostPermissionDto {
 
   @IsOptional()
   @IsString()
-  spaceList?: number[];
+  blockIds?: number[];
 
   @IsOptional()
   @IsString()
-  subSpaceList?: number[];
+  spaceIds?: number[];
+
+  @IsOptional()
+  @IsString()
+  subSpaceIds?: number[];
 }

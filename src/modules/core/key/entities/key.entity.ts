@@ -10,7 +10,7 @@ import {
 import { Method } from '../../method/entities/method.entity';
 import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { LockActivity } from '../../lock-activity/entities/lock-activity.entity';
+import { LockSlotActivity } from '../../lock-slot-activity/entities/lock-slot-activity.entity';
 
 @Entity()
 export class Key {
@@ -36,8 +36,8 @@ export class Key {
   @ManyToOne(() => LockSlot, lockSlot => lockSlot.keys)
   lockSlot: LockSlot;
 
-  @OneToMany(() => LockActivity, lockActivity => lockActivity.key)
-  lockActivity: LockActivity[];
+  @OneToMany(() => LockSlotActivity, lockSlotActivity => lockSlotActivity.key)
+  lockSlotActivity: LockSlotActivity[];
 
   /* PROPERTIES */
 

@@ -12,12 +12,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Users')
-@Controller('users')
+@Controller()
 export class GetUserController {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get('self')
+  @Get('users/self')
   async getSelf(
     @Request() req: any,
     @Query() getUserDto: GetUserDto,
@@ -27,7 +27,7 @@ export class GetUserController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('email/:email')
+  @Get('users/email/:email')
   async getUserByEmail(
     @Param('email') email: string,
     @Query() getUserDto: GetUserDto,
@@ -37,7 +37,7 @@ export class GetUserController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('users/:id')
   async getUserById(
     @Param('id') id: number,
     @Query() getUserDto: GetUserDto,

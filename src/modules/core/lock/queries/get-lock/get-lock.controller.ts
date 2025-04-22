@@ -4,13 +4,18 @@ import { GetLockUseCase } from './get-lock.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
+/**
+ * Future mixed endpoint routes:
+ * GET lock-slot/:lockSlotId/lock
+ */
+
 @ApiTags('Core - Locks')
-@Controller('locks')
+@Controller()
 export class GetLockController {
   constructor(private readonly getLockUseCase: GetLockUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get('externalId/:externalId')
+  @Get('locks/externalId/:externalId')
   async getLockByEmail(
     @Param('externalId') externalId: number,
     @Query() getLockDto: GetLockDto,
@@ -20,7 +25,7 @@ export class GetLockController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('locks/:id')
   async getLockById(
     @Param('id') id: number,
     @Query() getLockDto: GetLockDto,

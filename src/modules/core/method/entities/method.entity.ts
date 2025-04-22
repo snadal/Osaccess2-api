@@ -8,8 +8,6 @@ import {
   ManyToMany,
   JoinTable,
   OneToMany,
-  JoinColumn,
-  OneToOne,
 } from 'typeorm';
 import { Permission } from '../../permission/entities/permission.entity';
 import { User } from '../../user/entities/user.entity';
@@ -18,7 +16,6 @@ import { Space } from '../../space/entities/space.entity';
 import { Key } from '../../key/entities/key.entity';
 import { Block } from '../../block/entities/block.entity';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 
 @Entity()
 export class Method {
@@ -56,8 +53,6 @@ export class Method {
     inverseJoinColumn: { name: 'block_id', referencedColumnName: 'id' },
   })
   blocks: Block[];
-
-
 
   @ManyToMany(() => Space, space => space.methods)
   @JoinTable({

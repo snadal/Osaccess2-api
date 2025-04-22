@@ -20,7 +20,7 @@ export class GetBlockListUseCase {
   async execute(getBlockListDto: GetBlockListDto): Promise<{
     data: Block[];
     pagination: {
-      resource: 'block',
+      resource: 'block';
       total: number;
       page: number;
       limit: number;
@@ -36,8 +36,7 @@ export class GetBlockListUseCase {
         ids,
         types,
         indexes,
-        search,
-        createdAtStart, 
+        createdAtStart,
         createdAtEnd,
         fields,
         include,
@@ -76,20 +75,16 @@ export class GetBlockListUseCase {
 
       // isActive filter.
 
-      // Search filter.
-      if (search) {
-        queryBuilder.andWhere(
-          '(Block.name ILIKE  :search OR Block.description ILIKE  :search)',
-          { search: `%${search}%` },
-        );
-      }
-
       // Date range filter.
       if (createdAtStart) {
-        queryBuilder.andWhere('Block.createdAt >= :createdAtStart', { createdAtStart });
+        queryBuilder.andWhere('Block.createdAt >= :createdAtStart', {
+          createdAtStart,
+        });
       }
       if (createdAtEnd) {
-        queryBuilder.andWhere('Block.createdAt <= :createdAtEnd', { createdAtEnd });
+        queryBuilder.andWhere('Block.createdAt <= :createdAtEnd', {
+          createdAtEnd,
+        });
       }
 
       // OPTIONS.
@@ -160,8 +155,6 @@ export class GetBlockListUseCase {
 
       // -- Ejecutar consulta paginada
       const [blockList, total] = await queryBuilder.getManyAndCount();
-
-
 
       // -- Retorno con paginación
       return {

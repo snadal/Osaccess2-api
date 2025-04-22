@@ -5,12 +5,12 @@ import { ApiTags } from '@nestjs/swagger';
 import { GetKeyListUseCase } from './get-key-list.user-case';
 
 @ApiTags('Core - Keys')
-@Controller('keys')
+@Controller()
 export class GetKeyListController {
   constructor(private readonly getKeyListUseCase: GetKeyListUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get()
+  @Get('keys')
   async getKeyListById(@Query() getKeyListDto: GetKeyListDto): Promise<any> {
     return await this.getKeyListUseCase.execute(getKeyListDto);
   }

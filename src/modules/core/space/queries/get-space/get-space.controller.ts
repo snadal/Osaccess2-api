@@ -5,12 +5,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Spaces')
-@Controller('spaces')
+@Controller()
 export class GetSpaceController {
   constructor(private readonly getSpaceUseCase: GetSpaceUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('spaces/:id')
   async getSpaceById(
     @Param('id') id: number,
     @Query() getSpaceDto: GetSpaceDto,

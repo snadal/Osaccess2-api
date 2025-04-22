@@ -12,7 +12,7 @@ import {
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { Lock } from '../../lock/entities/lock.entity';
 import { Key } from '../../key/entities/key.entity';
-import { LockActivity } from '../../lock-activity/entities/lock-activity.entity';
+import { LockSlotActivity } from '../../lock-slot-activity/entities/lock-slot-activity.entity';
 
 @Entity()
 export class LockSlot {
@@ -38,17 +38,19 @@ export class LockSlot {
   subSpace: SubSpace;
 
   @OneToOne(() => Lock, lock => lock.lockSlot, {
-    // OneToMany donde solo hay uno activo.
     nullable: true,
   })
   @JoinColumn()
-  lock: Lock; // lino : si no lo activas no funciona
+  lock: Lock;
 
   @OneToMany(() => Key, key => key.lockSlot)
   keys: Key[];
 
-  @OneToMany(() => LockActivity, lockActivity => lockActivity.lockSlot)
-  lockActivity: LockActivity[];
+  @OneToMany(
+    () => LockSlotActivity,
+    lockSlotActivity => lockSlotActivity.lockSlot,
+  )
+  lockSlotActivity: LockSlotActivity[];
 
   /* PROPERTIES */
 

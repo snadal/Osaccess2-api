@@ -1,14 +1,20 @@
-// Filter by KeyIds array.
 // Filter by LockSlotIds array.
+// Filter by KeyIds array.
 // CreatedAtStart - CreatedAtEnd.
 // LockDateStart - LockDateEnd. // Important! NO use ServerDate. LockDate is UTC!
 
 import { Transform, Type } from 'class-transformer';
-import { IsArray, IsDate, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsArray,
+  IsDate,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
-export class GetLockActivityListDto extends CommonGetListExtendDto {
+export class GetLockSlotActivityListDto extends CommonGetListExtendDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
@@ -51,5 +57,4 @@ export class GetLockActivityListDto extends CommonGetListExtendDto {
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsArray()
   lockSlotIds?: number[];
-
 }

@@ -4,15 +4,18 @@ import { PostSubSpaceUseCase } from './post-sub-space.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
-// In future change to POST /spaces/:spaceId/sub-spaces
+/**
+ * Future mixed endpoint routes:
+ * POST spaces/:spaceId/sub-spaces
+ */
 
 @ApiTags('Core - SubSpaces')
-@Controller('sub-spaces')
+@Controller()
 export class PostSubSpaceController {
   constructor(private readonly postSubSpaceUseCase: PostSubSpaceUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post()
+  @Post('sub-spaces')
   async postSubSpace(@Body() postSubSpaceDto: PostSubSpaceDto): Promise<any> {
     return await this.postSubSpaceUseCase.execute(postSubSpaceDto);
   }

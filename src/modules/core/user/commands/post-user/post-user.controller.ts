@@ -5,12 +5,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Users')
-@Controller('users')
+@Controller()
 export class PostUserController {
   constructor(private readonly postUserUseCase: PostUserUseCase) {}
 
   //@UseGuards(JwtAuthGuard)
-  @Post()
+  @Post('users')
   async postUser(@Body() postUserDto: PostUserDto): Promise<any> {
     return await this.postUserUseCase.execute(postUserDto);
   }

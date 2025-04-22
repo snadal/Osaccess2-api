@@ -5,12 +5,12 @@ import { PostKeyUseCase } from './post-key.use-case';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Keys')
-@Controller('keys')
+@Controller()
 export class PostKeyController {
   constructor(private readonly postKeyUseCase: PostKeyUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post()
+  @Post('keys')
   async postKey(@Body() postKeyDto: PostKeyDto): Promise<any> {
     return await this.postKeyUseCase.execute(postKeyDto);
   }

@@ -162,6 +162,13 @@ export enum LOCK_ENTITY_INCLUDE_ENUM {
   LOCK_SLOT = 'lockSlot',
 }
 
+// === SPACE TAG ===
+export enum SPACE_TAG_ENTITY_TYPE_ENUM {}
+
+export enum SPACE_TAG_ENTITY_FIELDS_ENUM {}
+
+export enum SPACE_TAG_ENTITY_INCLUDE_ENUM {}
+
 // === METHOD ENTITY ===
 
 export enum METHOD_ENTITY_TYPE_ENUM {
@@ -197,6 +204,18 @@ export enum KEY_ENTITY_FIELDS_ENUM {}
 
 export enum KEY_ENTITY_INCLUDE_ENUM {
   LOCK_ACTIVITY = 'lockActivity',
+  LOCK_SLOT = 'lockSlot',
+}
+
+// === LOCK ACTIVITY ===
+
+export enum LOCK_ACTIVITY_ENTITY_TYPE_ENUM {}
+
+export enum LOCK_ACTIVITY_ENTITY_FIELDS_ENUM {}
+
+export enum LOCK_ACTIVITY_INCLUDE_ENUM {
+  LOCK_SLOT = 'lockSlot',
+  KEYS = 'keys',
 }
 
 // === GET ENTITY ===

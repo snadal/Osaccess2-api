@@ -11,7 +11,6 @@ import { GetKeyUseCase } from './queries/get-key/get-key.use-case';
 import { GetKeyListController } from './queries/get-key-list/get-key-list.controller';
 import { GetKeyListUseCase } from './queries/get-key-list/get-key-list.user-case';
 
-
 @Module({
   imports: [
     TenantModule,

@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { IsEnum, IsOptional } from 'class-validator';
 import {
   KEY_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
@@ -8,7 +8,6 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
 export class GetKeyListDto extends CommonGetListExtendDto {
-
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
   @IsEnum(METHOD_ENTITY_TYPE_ENUM, { each: true })

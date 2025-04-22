@@ -3,13 +3,14 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { GetSpaceTagListUseCase } from './space-tag-list.user-case';
 import { GetSpaceTagListDto } from './space-tag-list.dto';
 
-
-@Controller('space-tags')
+@Controller()
 export class SpaceTagListController {
-  constructor(private readonly getSpaceTagListUseCase: GetSpaceTagListUseCase) {}
+  constructor(
+    private readonly getSpaceTagListUseCase: GetSpaceTagListUseCase,
+  ) {}
 
-  @UseGuards(JwtAuthGuard) 
-  @Get()
+  @UseGuards(JwtAuthGuard)
+  @Get('space-tags')
   async getSpaceTagList(@Query() query: GetSpaceTagListDto) {
     return this.getSpaceTagListUseCase.execute(query);
   }

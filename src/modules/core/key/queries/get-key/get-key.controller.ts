@@ -6,12 +6,12 @@ import { ApiTags } from '@nestjs/swagger';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @ApiTags('Core - Keys')
-@Controller('keys')
+@Controller()
 export class GetKeyController {
   constructor(private readonly getKeyUseCase: GetKeyUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get('type/passcode/value/:value')
+  @Get('keys/type/passcode/value/:value')
   async getKeyByTypeAndValue(
     @Param('value') value: string,
     @Query() getKeyDto: GetKeyDto,
@@ -22,7 +22,7 @@ export class GetKeyController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('keys/:id')
   async getKeyById(
     @Param('id') id: number,
     @Query() getKeyDto: GetKeyDto,

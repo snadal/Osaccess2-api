@@ -4,15 +4,18 @@ import { GetSubSpaceUseCase } from './get-sub-space.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
-// In the future change to GET /spaces/:spaceId/sub-spaces/:subSpaceId
+/**
+ * Future mixed endpoint routes:
+ * GET spaces/:spaceId/sub-spaces/:subSpaceId
+ */
 
 @ApiTags('Core - SubSpaces')
-@Controller('sub-spaces')
+@Controller()
 export class GetSubSpaceController {
   constructor(private readonly getSubSpaceUseCase: GetSubSpaceUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('sub-spaces:id')
   async getSubSpaceById(
     @Param('id') id: number,
     @Query() getSubSpaceDto: GetSubSpaceDto,

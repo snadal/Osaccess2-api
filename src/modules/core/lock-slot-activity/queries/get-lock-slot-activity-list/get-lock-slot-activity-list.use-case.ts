@@ -1,18 +1,19 @@
 import { Injectable, Scope, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { LockActivity } from '../../entities/lock-activity.entity';
+import { LockSlotActivity } from '../../entities/lock-slot-activity.entity';
 
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { GetLockActivityListDto } from './get-lock-activity-list.dto';
-
+import { GetLockSlotActivityListDto } from './get-lock-slot-activity-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetLockActivityListUseCase {
+export class GetLockSlotActivityListUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
-  async execute(getLockActivityListDto: GetLockActivityListDto): Promise<any> {
+  async execute(
+    getLockSlotActivityListDto: GetLockSlotActivityListDto,
+  ): Promise<any> {
     const {
       lockIds,
       createdAtStart,
@@ -27,14 +28,12 @@ export class GetLockActivityListUseCase {
       lockSlotIds,
       page = 1,
       limit = 10,
-    } = getLockActivityListDto;
+    } = getLockSlotActivityListDto;
 
-    const repository: Repository<LockActivity> =
-      await this.tenantRepositoryService.getRepository(LockActivity);
+    const repository: Repository<LockSlotActivity> =
+      await this.tenantRepositoryService.getRepository(LockSlotActivity);
 
     const queryBuilder = repository.createQueryBuilder('activity');
-
-
 
     if (success !== undefined)
       queryBuilder.andWhere('activity.success = :success', { success });
@@ -49,8 +48,9 @@ export class GetLockActivityListUseCase {
       queryBuilder.andWhere('activity.keyId IN (:...keyIds)', { keyIds });
 
     if (lockSlotIds?.length)
-      queryBuilder.andWhere('activity.lockSlotId IN (:...lockSlotIds)', { lockSlotIds });
-
+      queryBuilder.andWhere('activity.lockSlotId IN (:...lockSlotIds)', {
+        lockSlotIds,
+      });
 
     // PAGINACION
 

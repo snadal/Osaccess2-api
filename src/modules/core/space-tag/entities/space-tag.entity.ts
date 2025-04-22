@@ -7,7 +7,6 @@ import {
   ManyToMany,
   JoinTable,
 } from 'typeorm';
-import { IsEnum } from 'class-validator';
 import { Space } from '../../space/entities/space.entity';
 
 @Entity()

@@ -10,7 +10,7 @@ import { Key } from '../../key/entities/key.entity';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
-export class LockActivity {
+export class LockSlotActivity {
   /* PRIMARY COLUMNS */
 
   @PrimaryGeneratedColumn()
@@ -21,20 +21,20 @@ export class LockActivity {
 
   /* RELATIONS */
 
-  @ManyToOne(() => LockSlot, lockSlot => lockSlot.lockActivity, {
+  @ManyToOne(() => LockSlot, lockSlot => lockSlot.lockSlotActivity, {
     nullable: true,
   })
   lockSlot: LockSlot;
 
-  @ManyToOne(() => Key, key => key.lockActivity, {
+  @ManyToOne(() => Key, key => key.lockSlotActivity, {
     nullable: true,
   })
   key: Key;
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 0 })
-  externalId: number;
+  @Column()
+  externalId: string;
 
   @Column({ type: 'timestamp' })
   serverDate: Date;
@@ -42,7 +42,7 @@ export class LockActivity {
   @Column({ type: 'timestamp' })
   lockDate: Date;
 
-  @Column({ nullable: false, default: 0 })
+  @Column({ default: 0 })
   lockExternalId: number;
 
   @Column({ default: 'Unknown' })
@@ -62,3 +62,11 @@ export class LockActivity {
   @Column({ type: 'json', select: false })
   raw: object;
 }
+
+/*
+externalId: [
+  scnReg.lockId,
+  scnReg.lockDate,
+  scnReg.recordType
+  ].join(":")
+*/

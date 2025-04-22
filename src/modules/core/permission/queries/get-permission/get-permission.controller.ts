@@ -5,12 +5,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Permissions')
-@Controller('permissions')
+@Controller()
 export class GetPermissionController {
   constructor(private readonly getPermissionUseCase: GetPermissionUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('permissions/:id')
   async getPermissionById(
     @Param('id') id: string,
     @Query() getPermissionDto: GetPermissionDto,

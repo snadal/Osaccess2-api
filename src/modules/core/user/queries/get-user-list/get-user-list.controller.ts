@@ -4,13 +4,18 @@ import { GetUserListDto } from './get-user-list.dto';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
+/**
+ * Future mixed endpoint routes:
+ * GET users/extension/hotel
+ */
+
 @ApiTags('Core - Users')
-@Controller('users')
+@Controller()
 export class GetUserListController {
   constructor(private readonly getUserListUseCase: GetUserListUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get()
+  @Get('users')
   async getUserList(@Query() getUserListDto: GetUserListDto) {
     return this.getUserListUseCase.execute(getUserListDto);
   }

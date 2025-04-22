@@ -5,12 +5,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Spaces')
-@Controller('spaces')
+@Controller()
 export class PostSpaceController {
   constructor(private readonly postSpaceUseCase: PostSpaceUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post()
+  @Post('spaces')
   async postSpace(@Body() postSpaceDto: PostSpaceDto): Promise<any> {
     return await this.postSpaceUseCase.execute(postSpaceDto);
   }

@@ -10,15 +10,15 @@ export class PostLockDto {
   @IsString()
   data: string;
 
-  // Omnilock id written manually for testing.
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  externalId?: number;
-
   // Overwrites the Lock of a Lock Slot.
   @IsOptional()
   @Type(() => Boolean)
   @IsBoolean()
   shouldOverride?: boolean;
+
+  // Omnilock id written manually for testing.
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  externalId?: number;
 }

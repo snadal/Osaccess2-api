@@ -135,7 +135,6 @@ export class PostSpaceUseCase {
         try {
           savedLockSlot = await this.postLockSlotUseCase.execute({
             subSpaceId: savedSubSpace.id,
-            name: 'Main Door',
           });
         } catch (error) {
           console.log('ERROR: Subspace no created.', error);

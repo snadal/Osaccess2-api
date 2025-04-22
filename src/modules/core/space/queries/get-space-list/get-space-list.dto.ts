@@ -1,8 +1,6 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
-  COMMON_GET_LIST_ORDER_ENUM,
-  COMMON_GET_LIST_SORT_ENUM,
   SPACE_ENTITY_FIELDS_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
   SPACE_ENTITY_TYPE_ENUM,
@@ -11,32 +9,23 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
 
 export class GetSpaceListDto extends CommonGetListExtendDto {
-  // === FILTERS ===
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  ids?: number[];
 
-
-
-  /** Filter by space types */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
-  @IsArray()
   @IsEnum(SPACE_ENTITY_TYPE_ENUM, { each: true })
   types?: SPACE_ENTITY_TYPE_ENUM[];
 
-  // === OPTIONS ===
-
-  /** Specify fields to include in the response */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
-  @IsArray()
   @IsEnum(SPACE_ENTITY_FIELDS_ENUM, { each: true })
   fields?: SPACE_ENTITY_FIELDS_ENUM[];
 
-  /** Include related entities */
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
-  @IsArray()
   @IsEnum(SPACE_ENTITY_INCLUDE_ENUM, { each: true })
   include?: SPACE_ENTITY_INCLUDE_ENUM[];
-
-
 }

@@ -5,14 +5,14 @@ import { GetTenantInfrastructureDto } from './get-tenant-infrastructure.dto';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Tenants')
-@Controller('tenant/infrastructure')
+@Controller()
 export class GetTenantInfrastructureController {
   constructor(
     private readonly getTenantInfrastructureUseCase: GetTenantInfrastructureUseCase,
   ) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get()
+  @Get('tenant/infrastructure')
   async getTenantInfrastructure(
     @Query() getTenantInfrastructureDto: GetTenantInfrastructureDto,
   ): Promise<any> {

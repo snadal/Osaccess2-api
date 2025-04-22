@@ -3,11 +3,11 @@ import { GetHealthUseCase } from './get-health.use-case';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Health')
-@Controller('health')
+@Controller()
 export class GetHealthController {
   constructor(private readonly getHealthUseCase: GetHealthUseCase) {}
 
-  @Get()
+  @Get('health')
   async getHealth() {
     return this.getHealthUseCase.execute();
   }

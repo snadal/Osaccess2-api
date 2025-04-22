@@ -5,7 +5,6 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostPermissionDto } from './post-permission.dto';
 import { Permission } from '../../entities/permission.entity';
@@ -43,8 +42,9 @@ export class PostPermissionUseCase {
         type,
         validFrom,
         validTo,
-        spaceList,
-        subSpaceList,
+        blockIds,
+        spaceIds,
+        subSpaceIds,
         ...rest
       } = postPermissionDto;
 

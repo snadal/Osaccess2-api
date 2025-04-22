@@ -5,12 +5,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Tenants')
-@Controller('tenant')
+@Controller()
 export class GetTenantController {
   constructor(private readonly getTenantUseCase: GetTenantUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get()
+  @Get('tenant')
   async getTenant(@Query() getTenantDto: GetTenantDto): Promise<any> {
     return await this.getTenantUseCase.execute(getTenantDto);
   }

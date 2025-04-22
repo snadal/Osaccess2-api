@@ -6,13 +6,13 @@ import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Blocks')
-@Controller('blocks')
+@Controller()
 export class GetBlockController {
   constructor(private readonly getBlockUseCase: GetBlockUseCase) {}
 
   // Could merge /:type/:index.
   @UseGuards(JwtAuthGuard)
-  @Get('type/zones/index/:index')
+  @Get('blocks/type/zones/index/:index')
   async getZoneBlockByIndex(
     @Param('index') index: number,
     @Query() getBlockDto: GetBlockDto,
@@ -23,7 +23,7 @@ export class GetBlockController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('type/floors/index/:index')
+  @Get('blocks/type/floors/index/:index')
   async getFloorBlockByIndex(
     @Param('index') index: number,
     @Query() getBlockDto: GetBlockDto,
@@ -34,7 +34,7 @@ export class GetBlockController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('blocks/:id')
   async getBlockById(
     @Param('id') id: number,
     @Query() getBlockDto: GetBlockDto,

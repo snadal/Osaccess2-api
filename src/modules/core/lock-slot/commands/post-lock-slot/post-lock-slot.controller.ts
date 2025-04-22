@@ -4,15 +4,18 @@ import { PostLockSlotUseCase } from './post-lock-slot.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
-// In the future to POST /sub-spaces/{subSpaceId}/lock-slots
+/**
+ * Future mixed endpoint routes:
+ * POST sub-spaces/:subSpaceId/lock-slots
+ */
 
 @ApiTags('Core - LockSlots')
-@Controller('lock-slots')
+@Controller()
 export class PostLockSlotController {
   constructor(private readonly postLockSlotUseCase: PostLockSlotUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post()
+  @Post('lock-slots')
   async postLockSlot(@Body() postLockSlotDto: PostLockSlotDto): Promise<any> {
     return await this.postLockSlotUseCase.execute(postLockSlotDto);
   }

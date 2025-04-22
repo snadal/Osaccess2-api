@@ -4,7 +4,10 @@ import { GetSubSpaceListUseCase } from './get-sub-space-list.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
-// In the future add GET Subspaces/:SubspaceId/sub-Subspaces
+/**
+ * Future mixed endpoint routes:
+ * GET spaces/:spaceId/sub-spaces
+ */
 
 @ApiTags('Core - SubSpaces')
 @Controller()

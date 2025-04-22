@@ -5,12 +5,12 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - LockSlots')
-@Controller('lock-slots')
+@Controller()
 export class GetLockSlotController {
   constructor(private readonly getLockSlotUseCase: GetLockSlotUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get(':id')
+  @Get('lock-slots/:id')
   async getLockSlotById(
     @Param('id') id: number,
     @Query() getLockSlotDto: GetLockSlotDto,

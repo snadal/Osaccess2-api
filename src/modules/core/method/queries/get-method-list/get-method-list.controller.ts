@@ -3,12 +3,12 @@ import { GetMethodListUseCase } from './get-method-list.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { GetMethodListDto } from './get-method-list.dto';
 
-@Controller('methods')
+@Controller()
 export class GetMethodListController {
   constructor(private readonly getMethodListUseCase: GetMethodListUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get()
+  @Get('methods')
   async getMethodList(
     @Query() getMethodListDto: GetMethodListDto,
   ): Promise<any> {
