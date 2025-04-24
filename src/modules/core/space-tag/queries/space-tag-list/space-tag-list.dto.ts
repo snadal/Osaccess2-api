@@ -1,14 +1,20 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import {
   SPACE_TAG_ENTITY_FIELDS_ENUM,
   SPACE_TAG_ENTITY_INCLUDE_ENUM,
   SPACE_TAG_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
-export class GetSpaceTagListDto extends CommonGetListExtendDto {
+export class GetSpaceTagListDto extends CommonPaginationDto {
+
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  ids?: number[];
+
   @IsOptional()
   @IsEnum(SPACE_TAG_ENTITY_TYPE_ENUM)
   types?: SPACE_TAG_ENTITY_TYPE_ENUM;

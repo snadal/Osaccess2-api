@@ -220,14 +220,14 @@ export enum LOCK_ACTIVITY_INCLUDE_ENUM {
 
 // === GET ENTITY ===
 
-export enum COMMON_GET_LIST_SORT_ENUM {
+export enum COMMON_PAGINATION_SORT_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   STATUS = 'status',
 }
 
-export enum COMMON_GET_LIST_ORDER_ENUM {
+export enum COMMON_PAGINATION_ORDER_ENUM {
   ASC = 'asc',
   DESC = 'desc',
 }
