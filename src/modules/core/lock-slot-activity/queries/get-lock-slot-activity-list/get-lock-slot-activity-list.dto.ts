@@ -12,9 +12,16 @@ import {
   IsString,
 } from 'class-validator';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
-export class GetLockSlotActivityListDto extends CommonGetListExtendDto {
+export class GetLockSlotActivityListDto extends CommonPaginationDto {
+
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  ids?: number[];
+
+  
   @IsOptional()
   @Type(() => Number)
   @IsNumber()

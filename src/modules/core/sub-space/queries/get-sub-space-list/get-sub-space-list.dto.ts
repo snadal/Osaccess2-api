@@ -6,9 +6,15 @@ import {
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
-export class GetSubSpaceListDto extends CommonGetListExtendDto {
+export class GetSubSpaceListDto extends CommonPaginationDto {
+
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  ids?: number[];
+
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })

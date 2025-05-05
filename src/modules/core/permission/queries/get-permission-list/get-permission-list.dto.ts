@@ -1,7 +1,14 @@
-import { IsOptional, IsString } from 'class-validator';
-import { CommonGetListExtendDto } from 'src/modules/core/common/dto-extend/common-get-list-extend.dto';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { Transform } from 'class-transformer';
 
-export class GetPermissionListDto extends CommonGetListExtendDto {
+export class GetPermissionListDto extends CommonPaginationDto {
+
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  ids?: number[];
   
   @IsString()
   @IsOptional()
