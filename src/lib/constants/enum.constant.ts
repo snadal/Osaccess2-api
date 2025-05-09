@@ -3,7 +3,8 @@
 // === USER ENTITY ===
 
 export enum USER_ENTITY_ROLE_ENUM {
-  ADMIN = 'admin', // Total control.
+  // Algo superior MASTER o similar.
+  ADMIN = 'admin', // Total control. A nivel de Cliente.
   DELEGATE = 'delegate', // Partial control.
   AUDITOR = 'auditor', // Only access to read data.
   ASSOCIATE = 'associate', // Only access to read own data.

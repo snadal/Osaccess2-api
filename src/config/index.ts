@@ -25,9 +25,9 @@ export const {
 
 // CORS options.
 export const corsOptions: CorsOptions = {
-  origin: ['*'],
+  origin: ['*', 'http://localhost:5173'],
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-  allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'x-tenant-id'],
   credentials: true,
 };
 
