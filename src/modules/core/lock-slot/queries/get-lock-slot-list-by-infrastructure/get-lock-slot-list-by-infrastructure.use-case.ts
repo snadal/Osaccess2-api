@@ -50,7 +50,7 @@ export class GetLockSlotListByInfrastructureUseCase {
           ids: spaceIds,
         });
         // Extract the IDs of subSpaces related to these spaces.
-        subSpaceIdsListToQuery = spaceList.flatMap(space =>
+        subSpaceIdsListToQuery = spaceList.data.flatMap(space =>
           space.subSpaces.map(subSpace => subSpace.id),
         );
       }
@@ -71,7 +71,7 @@ export class GetLockSlotListByInfrastructureUseCase {
         });
 
         // Extract LockSlot IDs from each subSpace.
-        let lockSlotIdList: number[] = subSpaceList.flatMap(subSpace =>
+        let lockSlotIdList: number[] = subSpaceList.data.flatMap(subSpace =>
           subSpace.lockSlots.map(lockSlot => lockSlot.id),
         );
 

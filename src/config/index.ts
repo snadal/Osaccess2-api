@@ -11,7 +11,7 @@ export const {
   API_VERSION = '0.0.1',
   TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_URL = 'http://localhost:6000',
-  OMNILOCK_SERVICE_URL = 'http://192.168.77.132:3009',
+  OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://192.168.77.132:3009',
   API_KEY = 'your_api_key',
   JWT_SECRET = 'your_jwt_secret',
   JWT_EXPIRES_IN = '30d',

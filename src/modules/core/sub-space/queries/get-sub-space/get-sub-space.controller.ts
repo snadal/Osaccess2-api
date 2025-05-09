@@ -15,7 +15,7 @@ export class GetSubSpaceController {
   constructor(private readonly getSubSpaceUseCase: GetSubSpaceUseCase) {}
 
   @UseGuards(JwtAuthGuard)
-  @Get('sub-spaces:id')
+  @Get('sub-spaces/:id')
   async getSubSpaceById(
     @Param('id') id: number,
     @Query() getSubSpaceDto: GetSubSpaceDto,

@@ -19,14 +19,18 @@ export class GetMethodListUseCase {
   async execute(getMethodListDto: GetMethodListDto): Promise<any> {
     try {
       // Destructure DTO fields
-      const { ids, fields, include,page = 1, limit = 1  } = getMethodListDto;
+      const { ids, fields, include, page = 1, limit = 1 } = getMethodListDto;
+
+      // ============================================================================
+      // REVISAR  PORQUE NO ME DEJA HACER  LA LLAMDA
+      // ============================================================================
 
       // Validate identifier
-      if (!ids) {
-        throw new BadRequestException(
-          'No identifier was provided. Please provide a valid identifier.',
-        );
-      }
+      // if (!ids) {
+      //   throw new BadRequestException(
+      //     'No identifier was provided. Please provide a valid identifier.',
+      //   );
+      // }
 
       // Retrieve the Method repository dynamically
       const methodRepository: Repository<Method> =
