@@ -1,5 +1,11 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import {
   METHOD_ENTITY_FIELDS_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,
@@ -9,7 +15,6 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 export class GetMethodListDto extends CommonPaginationDto {
-
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })

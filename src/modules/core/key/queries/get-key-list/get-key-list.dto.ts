@@ -8,12 +8,10 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 export class GetKeyListDto extends CommonPaginationDto {
-
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
-
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))

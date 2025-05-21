@@ -36,15 +36,15 @@ export class Method {
   /* RELATIONS */
 
   @ManyToOne(() => Permission, permission => permission.methods, {
-    nullable: true, // For testing only.
+    nullable: true, // For testing only. Change to false.
   })
   permission: Permission;
 
   @ManyToOne(() => User, user => user.createdMethods, { nullable: false })
-  userCreator: User;
+  userCreator: User; // Change to CreatedBy
 
   @ManyToOne(() => User, user => user.ownMethods, { nullable: false })
-  userOwner: User;
+  userOwner: User; // Change to Owner
 
   @ManyToMany(() => Block, block => block.methods)
   @JoinTable({

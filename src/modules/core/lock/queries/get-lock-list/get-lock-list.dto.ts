@@ -16,12 +16,10 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 export class GetLockListDto extends CommonPaginationDto {
-
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
-
 
   @IsOptional()
   @IsEnum(LOCK_ENTITY_TYPE_ENUM)
@@ -42,8 +40,4 @@ export class GetLockListDto extends CommonPaginationDto {
   @IsArray()
   @IsEnum(LOCK_ENTITY_INCLUDE_ENUM, { each: true })
   include?: LOCK_ENTITY_INCLUDE_ENUM[];
-
-
-
-
 }

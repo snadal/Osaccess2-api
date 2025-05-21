@@ -25,15 +25,11 @@ export class GetLockSlotListUseCase {
 
     const queryBuilder = repository.createQueryBuilder('lockSlot');
 
-
-
     if (name) {
       queryBuilder.andWhere('LOWER(lockSlot.name) LIKE LOWER(:name)', {
         name: `%${name}%`,
       });
     }
-
-
 
     if (subSpaceId) {
       queryBuilder.andWhere('lockSlot.subSpaceId = :subSpaceId', {

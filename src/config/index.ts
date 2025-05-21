@@ -36,6 +36,24 @@ export const swaggerConfig = new DocumentBuilder()
   .setTitle('OSAccess API Documentation')
   .setDescription('The API description')
   .setVersion('1.0')
+  .addBearerAuth(
+    {
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+      name: 'Authorization',
+      in: 'header',
+    },
+    'bearer',
+  )
+  .addApiKey(
+    {
+      type: 'apiKey',
+      name: 'x-tenant-id',
+      in: 'header',
+    },
+    'x-tenant-id',
+  )
   .build();
 
 export const swaggerDocumentOptions: SwaggerDocumentOptions = {

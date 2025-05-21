@@ -1,5 +1,6 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostLockDto {
   @Type(() => Number)
@@ -12,7 +13,7 @@ export class PostLockDto {
 
   // Overwrites the Lock of a Lock Slot.
   @IsOptional()
-  @Type(() => Boolean)
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   shouldOverride?: boolean;
 

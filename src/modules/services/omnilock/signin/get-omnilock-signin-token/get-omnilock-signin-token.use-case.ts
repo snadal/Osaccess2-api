@@ -6,7 +6,6 @@ import { REQUEST } from '@nestjs/core';
 import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
 import { Request } from 'express';
 
-
 @Injectable()
 export class GetOmnilockSigninTokenUseCase {
   constructor(

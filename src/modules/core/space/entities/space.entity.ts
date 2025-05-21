@@ -61,4 +61,7 @@ export class Space {
 
   @Column({ nullable: true })
   description: string;
+
+  @Column({ default: false })
+  isFavorite: boolean;
 }

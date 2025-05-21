@@ -3,8 +3,7 @@ import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-p
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { Transform } from 'class-transformer';
 
-export class GetUserListDto extends CommonPaginationDto{
-
+export class GetUserListDto extends CommonPaginationDto {
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })

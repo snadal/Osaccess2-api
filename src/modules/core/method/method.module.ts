@@ -23,8 +23,12 @@ import { GetMethodListUseCase } from './queries/get-method-list/get-method-list.
     KeyModule,
     LockSlotModule,
   ],
-  controllers: [PostMethodController, GetMethodController, GetMethodListController],
+  controllers: [
+    PostMethodController,
+    GetMethodController,
+    GetMethodListController,
+  ],
   providers: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
-  exports: [PostMethodUseCase, GetMethodUseCase,GetMethodListUseCase],
+  exports: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
 })
 export class MethodModule {}

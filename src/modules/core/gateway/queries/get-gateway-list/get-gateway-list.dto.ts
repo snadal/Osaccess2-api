@@ -8,7 +8,7 @@ export class GetGatewayListDto extends CommonPaginationDto {
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
-  
+
   @IsOptional()
   @IsString()
   name?: string;

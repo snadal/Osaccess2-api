@@ -4,20 +4,28 @@ import {
   IsOptional,
   IsNumber,
   IsDate,
+  IsBoolean,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import {
+  ClassTransformerUtils,
+  ClassTransformerUtils as CTU,
+} from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PostMethodDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  userCreatorId: number;
+  userCreatorId: number; // Change to CreatedBy
 
   @Type(() => Number)
   @IsNumber()
-  userOwnerId: number;
+  userOwnerId: number; // Change to Owner
+
+  @Type(() => Number)
+  @IsNumber()
+  permissionId: number;
 
   @IsString()
   @IsEnum(METHOD_ENTITY_TYPE_ENUM)
@@ -36,10 +44,20 @@ export class PostMethodDto {
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })
+  blockIds?: number[];
+
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
   spaceIds?: number[];
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   subSpaceIds?: number[];
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  invalidatePreviousMethods?: boolean;
 }

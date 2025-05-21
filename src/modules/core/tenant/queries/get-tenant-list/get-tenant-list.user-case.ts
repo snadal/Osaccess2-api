@@ -15,11 +15,10 @@ export class GetTenantListUserCase {
   async execute(getTenantDto: GetTenantListDto): Promise<any> {
     try {
       // Desestructurar
-      const { avoidNull, page = 1, limit = 1, include, } = getTenantDto;
+      const { avoidNull, page = 1, limit = 1, include } = getTenantDto;
 
       const queryBuilder = this.tenantRepository.createQueryBuilder('tenant');
 
-      
       // -- Relaciones // se puede extender despues
       if (include && include.length > 0) {
         const includeRelationes = include.split(',');

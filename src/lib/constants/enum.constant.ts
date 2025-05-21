@@ -204,7 +204,8 @@ export enum METHOD_ENTITY_INCLUDE_ENUM {
 export enum KEY_ENTITY_FIELDS_ENUM {}
 
 export enum KEY_ENTITY_INCLUDE_ENUM {
-  LOCK_ACTIVITY = 'lockActivity',
+  METHOD = 'method',
+  LOCK_ACTIVITY = 'lockSlotActivity',
   LOCK_SLOT = 'lockSlot',
 }
 

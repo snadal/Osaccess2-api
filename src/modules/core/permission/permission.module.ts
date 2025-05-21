@@ -13,8 +13,20 @@ import { GetPermissionListUseCase } from './queries/get-permission-list/get-perm
 
 @Module({
   imports: [TenantModule, UserModule, BlockModule, SpaceModule, SubSpaceModule],
-  controllers: [PostPermissionController, GetPermissionController,GetPermissionListController ],
-  providers: [PostPermissionUseCase, GetPermissionUseCase, GetPermissionListUseCase],
-  exports: [PostPermissionUseCase, GetPermissionUseCase,GetPermissionListUseCase],
+  controllers: [
+    PostPermissionController,
+    GetPermissionController,
+    GetPermissionListController,
+  ],
+  providers: [
+    PostPermissionUseCase,
+    GetPermissionUseCase,
+    GetPermissionListUseCase,
+  ],
+  exports: [
+    PostPermissionUseCase,
+    GetPermissionUseCase,
+    GetPermissionListUseCase,
+  ],
 })
 export class PermissionModule {}

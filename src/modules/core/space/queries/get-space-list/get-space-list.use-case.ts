@@ -28,12 +28,12 @@ export class GetSpaceListUseCase {
       // FILTERS.
 
       // ID filter.
-      if (ids && ids.length > 0) {
+      if (Array.isArray(ids) && ids.length > 0) {
         queryBuilder.andWhere('Space.id IN (:...ids)', { ids });
       }
 
       // Type filter.
-      if (types && types.length > 0) {
+      if (Array.isArray(types) && types.length > 0) {
         queryBuilder.andWhere('Space.type IN (:...types)', { types });
       }
 

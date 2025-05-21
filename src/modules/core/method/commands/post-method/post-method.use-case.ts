@@ -20,6 +20,18 @@ import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 
+// STEPS:
+// 1. Validate the required fields.
+// 2. Validate the permissionId. If not, throw an error.
+// 3. Validate the type? If not, throw an error.
+// 4. Validate the userCreatorId and userOwnerId. If not, throw an error.
+// 5. Validate the blockIds, spaceIds and subSpaceIds. If not, use the permissionId to get the blockIds, spaceIds and subSpaceIds.
+// 6. Validate the validFrom and validTo. If not, use the permission validFrom and validTo.
+// 7. Create the Method.
+// 8. Create the Keys.
+// 9. If invalidatePreviousMethods is true, invalidate the previous Methods of the permission.
+// 10. Return the Method.
+
 @Injectable({ scope: Scope.REQUEST })
 export class PostMethodUseCase {
   constructor(

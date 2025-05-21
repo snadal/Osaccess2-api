@@ -4,12 +4,11 @@ import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/cl
 import { Transform } from 'class-transformer';
 
 export class GetPermissionListDto extends CommonPaginationDto {
-
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
-  
+
   @IsString()
   @IsOptional()
   fields?: string;

@@ -31,7 +31,7 @@ export class PostLockUseCase {
       const { lockSlotId, data, externalId, ...rest } = postLockDto;
 
       // Validate the required fields.
-      if (!lockSlotId || !data ) {
+      if (!lockSlotId || !data) {
         throw new NotFoundException(
           'Missing required fields. Please provide all required fields.',
         );
@@ -60,7 +60,7 @@ export class PostLockUseCase {
       // Get LockSlot if exists.
       let lockSlot: LockSlot = null;
 
-      console.log(lockSlotId)
+      console.log(lockSlotId);
 
       try {
         lockSlot = await this.getLockSlotUseCase.execute({

@@ -19,8 +19,6 @@ export class GetKeyListUseCase {
 
     const queryBuilder = keyRepository.createQueryBuilder('key');
 
-
-
     // Paginación
     const skip = (page - 1) * limit;
     queryBuilder.skip(skip).take(limit);

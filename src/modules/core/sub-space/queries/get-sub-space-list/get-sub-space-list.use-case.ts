@@ -34,7 +34,9 @@ export class GetSubSpaceListUseCase {
       }
 
       if (spaceIds && spaceIds.length > 0) {
-        queryBuilder.andWhere('SubSpace.spaceId IN (:...spaceIds)', { spaceIds });
+        queryBuilder.andWhere('SubSpace.spaceId IN (:...spaceIds)', {
+          spaceIds,
+        });
       }
 
       // Type filter.

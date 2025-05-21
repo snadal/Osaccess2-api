@@ -18,5 +18,3 @@ export class GetGatewaySlotListDto extends CommonPaginationDto {
   @IsNumber({}, { each: true })
   ids?: number[];
 }
-
-

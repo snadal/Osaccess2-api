@@ -6,7 +6,9 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 
 @Controller('permissions')
 export class GetPermissionListController {
-  constructor(private readonly getPermissionListUseCase:GetPermissionListUseCase) {}
+  constructor(
+    private readonly getPermissionListUseCase: GetPermissionListUseCase,
+  ) {}
 
   @UseGuards(JwtAuthGuard)
   @Get()

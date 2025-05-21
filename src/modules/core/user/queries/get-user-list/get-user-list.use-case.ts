@@ -9,7 +9,7 @@ import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tena
 export class GetUserListUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
-  ) { }
+  ) {}
 
   async execute(getUserListDto: GetUserListDto): Promise<any> {
     try {
@@ -52,74 +52,74 @@ export class GetUserListUseCase {
       }
 
       // -- Hemos quitado campos especificos (fields)
-        
-    if (fields && fields.length > 0) {
-      const selectedFields = fields.split(',').map(f => `user.${f}`);
-      queryBuilder.select(selectedFields);
-  
-      if (!selectedFields.includes('user.id')) queryBuilder.addSelect('user.id');
-      if (!selectedFields.includes('user.email')) queryBuilder.addSelect('user.email');
-    }
 
+      if (fields && fields.length > 0) {
+        const selectedFields = fields.split(',').map(f => `user.${f}`);
+        queryBuilder.select(selectedFields);
 
-        // -- Relaciones
-        if (include && include.length > 0) {
-          const includeRelations = include.split(',');
-        }
-
-        // -- Filtro por fechas
-        if (createdAtStart && createdAtEnd) {
-          queryBuilder.andWhere(
-            'User.createdAt BETWEEN :createdAtStart AND :endDate',
-            {
-              createdAtStart,
-              createdAtEnd,
-            },
-          );
-        }
-
-        // -- Ordenación
-        if (sort) {
-          queryBuilder.orderBy(
-            `User.${sort}`,
-            (order?.toUpperCase() as 'ASC' | 'DESC') || 'ASC',
-          );
-        } else {
-          queryBuilder.orderBy(
-            'User.createdAt',
-            order?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC',
-          );
-        }
-
-        // -- Paginacion
-        queryBuilder.skip((page - 1) * limit).take(limit);
-
-        // Ejecutar consulta
-        const [userList, total] = await queryBuilder.getManyAndCount();
-
-
-        // -- Evitar nulos
-        if (avoidNull) {
-          userList.forEach(user => {
-            Object.keys(user).forEach(key => {
-              if (user[key] === null) delete user[key];
-            });
-          });
-        }
-
-        // -- Return the data y paginacion
-        return {
-          data: userList,
-          pagination: {
-            resource: 'user',
-            total,
-            page,
-            limit,
-            lastPage: Math.ceil(total / limit),
-          },
-        };
-      } catch (error) {
-        throw error;
+        if (!selectedFields.includes('user.id'))
+          queryBuilder.addSelect('user.id');
+        if (!selectedFields.includes('user.email'))
+          queryBuilder.addSelect('user.email');
       }
+
+      // -- Relaciones
+      if (include && include.length > 0) {
+        const includeRelations = include.split(',');
+      }
+
+      // -- Filtro por fechas
+      if (createdAtStart && createdAtEnd) {
+        queryBuilder.andWhere(
+          'User.createdAt BETWEEN :createdAtStart AND :endDate',
+          {
+            createdAtStart,
+            createdAtEnd,
+          },
+        );
+      }
+
+      // -- Ordenación
+      if (sort) {
+        queryBuilder.orderBy(
+          `User.${sort}`,
+          (order?.toUpperCase() as 'ASC' | 'DESC') || 'ASC',
+        );
+      } else {
+        queryBuilder.orderBy(
+          'User.createdAt',
+          order?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC',
+        );
+      }
+
+      // -- Paginacion
+      queryBuilder.skip((page - 1) * limit).take(limit);
+
+      // Ejecutar consulta
+      const [userList, total] = await queryBuilder.getManyAndCount();
+
+      // -- Evitar nulos
+      if (avoidNull) {
+        userList.forEach(user => {
+          Object.keys(user).forEach(key => {
+            if (user[key] === null) delete user[key];
+          });
+        });
+      }
+
+      // -- Return the data y paginacion
+      return {
+        data: userList,
+        pagination: {
+          resource: 'user',
+          total,
+          page,
+          limit,
+          lastPage: Math.ceil(total / limit),
+        },
+      };
+    } catch (error) {
+      throw error;
     }
+  }
 }
