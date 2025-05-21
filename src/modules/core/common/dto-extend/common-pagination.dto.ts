@@ -14,11 +14,6 @@ import {
 import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class CommonPaginationDto {
-  // @IsOptional()
-  // @Transform(({ value }) => CTU.transformToNumberArray(value))
-  // @IsNumber({}, { each: true })
-  // ids?: number[];
-
   @IsOptional()
   @Type(() => Number)
   @Min(1)
