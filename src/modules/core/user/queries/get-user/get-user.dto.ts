@@ -1,14 +1,20 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import {
   USER_ENTITY_FIELDS_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetUserDto {
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumber(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
   id?: number;
 
@@ -17,12 +23,17 @@ export class GetUserDto {
   email?: string;
 
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(USER_ENTITY_FIELDS_ENUM, { each: true })
   fields?: USER_ENTITY_FIELDS_ENUM[];
 
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToStringArray(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })
   include?: USER_ENTITY_INCLUDE_ENUM[];
 }

@@ -19,7 +19,7 @@ export class GetUserUseCase {
   async execute(getUserDto: GetUserDto): Promise<User> {
     try {
       // Destructure DTO fields
-      const { id, email, include, fields } = getUserDto;
+      const { id, email, isActive = true, include, fields } = getUserDto;
 
       // Retrieve the User repository dynamically
       const userRepository: Repository<User> =
@@ -39,7 +39,9 @@ export class GetUserUseCase {
         );
       }
 
-      // Filter by isActive (default to 'active' if not provided)
+      if (isActive) {
+        queryBuilder.andWhere('user.isActive = :isActive', { isActive });
+      }
 
       // Select specific fields (if specified)
       if (fields?.length) {

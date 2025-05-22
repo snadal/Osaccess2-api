@@ -1,7 +1,7 @@
 import {
-  BadRequestException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PostLoginDto } from '../post-login/post-login.dto';
@@ -37,7 +37,7 @@ export class PostValidateUserUseCase {
     );
 
     if (!isPasswordValid) {
-      throw new BadRequestException('Incorrect password.');
+      throw new UnauthorizedException('Incorrect password.');
     }
 
     // Exclude password from the returned user object.

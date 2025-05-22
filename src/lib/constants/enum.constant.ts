@@ -1,4 +1,22 @@
-// ENTITY ENUMS.
+/**
+ * ENUM CONSTANTS.
+ * Need to be sync with the enum.constant.ts in the web project.
+ */
+
+export enum THEME_ENUM {
+  SYSTEM = 'system',
+  LIGHT = 'light',
+  DARK = 'dark',
+}
+
+export enum LANG_ENUM {
+  EN = 'en',
+  ES = 'es',
+  IT = 'it',
+  FR = 'fr',
+  DE = 'de',
+  ZH = 'zh',
+}
 
 // === USER ENTITY ===
 
