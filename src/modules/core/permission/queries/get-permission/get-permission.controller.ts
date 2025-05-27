@@ -2,9 +2,9 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetPermissionDto } from './get-permission.dto';
 import { GetPermissionUseCase } from './get-permission.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Permissions')
+@SwaggerDecorator('Core - Permissions')
 @Controller()
 export class GetPermissionController {
   constructor(private readonly getPermissionUseCase: GetPermissionUseCase) {}
@@ -15,7 +15,7 @@ export class GetPermissionController {
     @Param('id') id: string,
     @Query() getPermissionDto: GetPermissionDto,
   ): Promise<any> {
-    getPermissionDto.id = id;
+    getPermissionDto.id = parseInt(id);
     return await this.getPermissionUseCase.execute(getPermissionDto);
   }
 }

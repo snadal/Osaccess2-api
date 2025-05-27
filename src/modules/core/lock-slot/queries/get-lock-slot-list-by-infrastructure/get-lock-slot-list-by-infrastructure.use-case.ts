@@ -10,6 +10,9 @@ import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-li
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
 import { Repository } from 'typeorm';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotListByInfrastructureUseCase {
@@ -17,20 +20,23 @@ export class GetLockSlotListByInfrastructureUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
+    private readonly logger: AppLoggerUseCase,
   ) {}
 
   async execute(
     getLockSlotListByInfrastructureDto: GetLockSlotListByInfrastructureDto,
   ): Promise<any> {
     try {
-      // Extract filters with default values.
+      // INPUT DESTRUCTURE
+
       const {
-        blockIds = [], // To implement.
+        blockIds = [],
         spaceIds = [],
         subSpaceIds = [],
       } = getLockSlotListByInfrastructureDto;
 
-      // Validate that at least one of the arrays has elements.
+      // INPUT VALIDATION
+
       if (
         blockIds.length === 0 &&
         spaceIds.length === 0 &&
@@ -41,76 +47,100 @@ export class GetLockSlotListByInfrastructureUseCase {
         );
       }
 
-      let lockSlotList: LockSlot[] = [];
+      // GET SUBSPACE IDs FROM SPACES IF PROVIDED
+
       let subSpaceIdsListToQuery: number[] = [];
 
-      // Only if spaceIds array is not empty, query spaces.
-      if (spaceIds.length > 0) {
+      if (spaceIds?.length > 0) {
         const spaceList = await this.getSpaceListUseCase.execute({
           ids: spaceIds,
+          include: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
         });
-        // Extract the IDs of subSpaces related to these spaces.
-        subSpaceIdsListToQuery = spaceList.data.flatMap(space =>
-          space.subSpaces.map(subSpace => subSpace.id),
+
+        subSpaceIdsListToQuery = spaceList.data.flatMap(
+          space => space?.subSpaces?.map(subSpace => subSpace.id) || [],
         );
       }
 
-      // Merge provided subSpaceIds with the ones obtained from spaces.
-      if (subSpaceIds.length > 0) {
+      // MERGE WITH PROVIDED SUBSPACE IDS
+
+      if (subSpaceIds?.length > 0) {
         subSpaceIdsListToQuery = [...subSpaceIdsListToQuery, ...subSpaceIds];
       }
 
-      // Eliminar IDs duplicados utilizando un Set.
+      // REMOVE DUPLICATES
+
       subSpaceIdsListToQuery = [...new Set(subSpaceIdsListToQuery)];
 
-      // If there are subSpace IDs to query.
-      if (subSpaceIdsListToQuery.length > 0) {
-        // Get subSpaces by the merged IDs.
-        const subSpaceList = await this.getSubSpaceListUseCase.execute({
-          ids: subSpaceIdsListToQuery,
-        });
-
-        // Extract LockSlot IDs from each subSpace.
-        let lockSlotIdList: number[] = subSpaceList.data.flatMap(subSpace =>
-          subSpace.lockSlots.map(lockSlot => lockSlot.id),
-        );
-
-        // Eliminar IDs duplicados en la lista de LockSlot IDs.
-        lockSlotIdList = [...new Set(lockSlotIdList)];
-
-        if (lockSlotIdList.length === 0) {
-          throw new NotFoundException(
-            'No lock slots found for the given criteria.',
-          );
-        }
-
-        // Get the LockSlot repository.
-        const lockSlotRepository: Repository<LockSlot> =
-          await this.tenantRepositoryService.getRepository(LockSlot);
-
-        // Build the query
-        const queryBuilder = lockSlotRepository
-          .createQueryBuilder('LockSlot')
-          .select(['LockSlot.id', 'LockSlot.name'])
-          .where('LockSlot.id IN (:...lockSlotIdList)', { lockSlotIdList })
-          .leftJoin('LockSlot.lock', 'lock')
-          .addSelect(['lock.id', 'lock.externalId']);
-
-        // Execute the query
-        lockSlotList = await queryBuilder.getMany();
-
-        if (!lockSlotList.length) {
-          throw new NotFoundException(
-            'No lock slots found matching the given criteria.',
-          );
-        }
-      } else {
-        // If there are no subSpace IDs to query, return an empty array.
-        lockSlotList = [];
+      if (subSpaceIdsListToQuery.length === 0) {
+        return [];
       }
 
-      return lockSlotList;
+      // GET SUBSPACES WITH THEIR LOCKSLOTS
+
+      const subSpaceList = await this.getSubSpaceListUseCase.execute({
+        ids: subSpaceIdsListToQuery,
+        include: [SUB_SPACE_ENTITY_INCLUDE_ENUM.LOCK_SLOTS],
+      });
+
+      // EXTRACT UNIQUE LOCKSLOT IDs
+
+      const lockSlotIdList = [
+        ...new Set(
+          subSpaceList.data.flatMap(
+            subSpace => subSpace.lockSlots?.map(lockSlot => lockSlot.id) || [],
+          ),
+        ),
+      ];
+
+      if (lockSlotIdList.length === 0) {
+        throw new NotFoundException(
+          'No lock slots found for the given criteria.',
+        );
+      }
+
+      // GET LOCKSLOTS WITH THEIR LOCKS
+
+      const lockSlotRepository: Repository<LockSlot> =
+        await this.tenantRepositoryService.getRepository(LockSlot);
+
+      const lockSlotList = await lockSlotRepository
+        .createQueryBuilder('LockSlot')
+        .select(['LockSlot.id', 'LockSlot.name'])
+        .where('LockSlot.id IN (:...lockSlotIdList)', { lockSlotIdList })
+        .leftJoinAndSelect('LockSlot.lock', 'lock')
+        .getMany();
+
+      if (!lockSlotList.length) {
+        throw new NotFoundException(
+          'No lock slots found matching the given criteria.',
+        );
+      }
+
+      // TRANSFORM RESPONSE
+
+      return lockSlotList.map(lockSlot => ({
+        id: lockSlot.id,
+        name: lockSlot.name,
+        lock: lockSlot.lock
+          ? {
+              id: lockSlot.lock.id,
+              externalId: lockSlot.lock.externalId,
+            }
+          : undefined,
+      }));
     } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
+        throw error;
+      }
+      this.logger.error(
+        'Error getting lock slots by infrastructure',
+        'GetLockSlotListByInfrastructureUseCase',
+        error,
+      );
       throw error;
     }
   }

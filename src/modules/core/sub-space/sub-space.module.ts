@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { GetSubSpaceController } from './queries/get-sub-space/get-sub-space.controller';
 import { GetSubSpaceUseCase } from './queries/get-sub-space/get-sub-space.use-case';
 import { TenantModule } from '../tenant/tenant.module';
@@ -7,9 +7,16 @@ import { PostSubSpaceUseCase } from './commands/post-sub-space/post-sub-space.us
 import { SpaceModule } from '../space/space.module';
 import { GetSubSpaceListController } from './queries/get-sub-space-list/get-sub-space-list.controller';
 import { GetSubSpaceListUseCase } from './queries/get-sub-space-list/get-sub-space-list.use-case';
+import { LogModule } from '../log/log.module';
+import { LockSlotModule } from '../lock-slot/lock-slot.module';
 
 @Module({
-  imports: [TenantModule, SpaceModule],
+  imports: [
+    TenantModule,
+    forwardRef(() => SpaceModule),
+    forwardRef(() => LockSlotModule),
+    LogModule,
+  ],
   controllers: [
     PostSubSpaceController,
     GetSubSpaceController,

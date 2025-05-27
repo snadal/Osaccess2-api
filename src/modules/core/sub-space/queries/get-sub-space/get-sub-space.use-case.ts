@@ -4,10 +4,10 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Repository } from 'typeorm';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { GetSubSpaceDto } from './get-sub-space.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSubSpaceUseCase {
@@ -17,33 +17,45 @@ export class GetSubSpaceUseCase {
 
   async execute(getSubSpaceDto: GetSubSpaceDto): Promise<SubSpace> {
     try {
-      // Destructure DTO fields
-      const { id, type, name, fields, include } = getSubSpaceDto;
+      // INPUT DESTRUCTURE
 
-      // Validate identifier
+      const {
+        id,
+        type,
+        name,
+        isActive = true,
+        fields,
+        include,
+      } = getSubSpaceDto;
+
+      // INPUT VALIDATION
+
       if (!id && !name && !(type && name)) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id, name, or type and name.',
         );
       }
 
-      // Retrieve the SubSpace repository dynamically
+      // REPOSITORY
+
       const subSpaceRepository: Repository<SubSpace> =
         await this.tenantRepositoryService.getRepository(SubSpace);
 
-      // Create a QueryBuilder from the repository
-      const queryBuilder = subSpaceRepository.createQueryBuilder('subSpace');
+      // QUERY BUILDER
 
-      // Apply filters for identifier (id, name, or type + name)
+      const queryBuilder = subSpaceRepository.createQueryBuilder('SubSpace');
+
+      // FILTERS
+
       if (id) {
-        queryBuilder.where('subSpace.id = :id', { id });
+        queryBuilder.where('SubSpace.id = :id', { id });
       }
       if (name) {
-        queryBuilder.orWhere('subSpace.name = :name', { name });
+        queryBuilder.orWhere('SubSpace.name = :name', { name });
       }
       if (type && name) {
         queryBuilder.orWhere(
-          'subSpace.type = :type AND subSpace.name = :name',
+          'SubSpace.type = :type AND SubSpace.name = :name',
           {
             type,
             name,
@@ -51,43 +63,43 @@ export class GetSubSpaceUseCase {
         );
       }
 
-      // Filter by isActive (default to 'active' if not provided)
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('SubSpace.isActive = :isActive', { isActive });
+      }
 
-      // Select specific fields (if specified)
+      // FIELDS
+
       if (fields?.length) {
-        const selectedFields = fields.map(field => `subSpace.${field}`);
+        const selectedFields = fields.map(field => `SubSpace.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included
-        if (!selectedFields.includes('subSpace.id')) {
-          queryBuilder.addSelect('subSpace.id');
+        if (!selectedFields.includes('SubSpace.id')) {
+          queryBuilder.addSelect('SubSpace.id');
         }
       } else {
-        queryBuilder.select('subSpace');
+        queryBuilder.select('SubSpace');
       }
 
-      // Include relations dynamically
-      const validRelations = ['space', 'lockSlots'];
+      // RELATIONS
 
-      if (include?.length) {
-        include.forEach(relation => {
-          if (validRelations.includes(relation)) {
-            queryBuilder.leftJoinAndSelect(`subSpace.${relation}`, relation);
-          }
-        });
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`SubSpace.${relation}`, relation);
+        }
       }
 
-      // Execute the query and retrieve the SubSpace
+      // QUERY EXECUTION
+
       const subSpace = await queryBuilder.getOne();
 
-      // Check if the SubSpace was found
       if (!subSpace) {
         throw new NotFoundException(
           `SubSpace not found. Please provide a valid identifier.`,
         );
       }
 
-      // Return the SubSpace
+      // RESPONSE
+
       return subSpace;
     } catch (error) {
       throw error;

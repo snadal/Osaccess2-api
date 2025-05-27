@@ -8,14 +8,14 @@ import { BlockModule } from '../block/block.module';
 import { GetSpaceListController } from './queries/get-space-list/get-space-list.controller';
 import { GetSpaceListUseCase } from './queries/get-space-list/get-space-list.use-case';
 import { SubSpaceModule } from '../sub-space/sub-space.module';
-import { LockSlotModule } from '../lock-slot/lock-slot.module';
+import { LogModule } from '../log/log.module';
 
 @Module({
   imports: [
     TenantModule,
     BlockModule,
     forwardRef(() => SubSpaceModule),
-    forwardRef(() => LockSlotModule),
+    LogModule,
   ],
   controllers: [
     PostSpaceController,

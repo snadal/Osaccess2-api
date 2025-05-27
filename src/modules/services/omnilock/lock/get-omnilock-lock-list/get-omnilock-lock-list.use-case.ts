@@ -7,7 +7,6 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { Request } from 'express';
 
-
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockListUseCase {
   constructor(

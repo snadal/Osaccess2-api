@@ -52,8 +52,7 @@ export class Gateway {
   @Column({ nullable: false })
   version: string;
 
-
-  // -- 
+  // --
   @OneToMany(() => GatewaySlot, slot => slot.gateway)
   gatewaySlots: GatewaySlot[];
 }

@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -22,16 +23,30 @@ export class GetUserDto {
   @IsString()
   email?: string;
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   isActive?: boolean;
 
+  @ApiProperty({
+    enum: USER_ENTITY_FIELDS_ENUM,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(USER_ENTITY_FIELDS_ENUM, { each: true })
   fields?: USER_ENTITY_FIELDS_ENUM[];
 
+  @ApiProperty({
+    enum: USER_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })

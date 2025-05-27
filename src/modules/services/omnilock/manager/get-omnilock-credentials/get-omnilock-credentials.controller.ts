@@ -2,9 +2,9 @@ import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { GetOmnilockCredentialsDto } from './get-omnilock-credentials.dto';
 import { GetOmnilockCredentialsUseCase } from './get-omnilock-credentials.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Services - Omnilock')
+@SwaggerDecorator('Services - Omnilock - Manager')
 @Controller('services/omnilock/credentials')
 export class GetOmnilockCredentialsController {
   constructor(

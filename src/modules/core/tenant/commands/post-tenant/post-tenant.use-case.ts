@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -18,11 +19,21 @@ export class PostTenantUseCase {
   ) {}
   async execute(postTenantDto: PostTenantDto): Promise<Tenant> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      // console.log('PostTenantUseCase with PostTenantDto:', postTenantDto);
+      const { name, subdomain, masterUserEmail, masterUserPassword } =
+        postTenantDto;
 
-      // Get existing tenant in this db. If exist, trhow conflict error.
+      // INPUT VALIDATION
+
+      if (!name || !subdomain || !masterUserEmail || !masterUserPassword) {
+        throw new BadRequestException(
+          'Missing required fields: name, subdomain, masterUserEmail, masterUserPassword.',
+        );
+      }
+
+      // CONFLICT VALIDATION
+
       let tenant: Tenant = null;
 
       try {
@@ -37,21 +48,21 @@ export class PostTenantUseCase {
         throw new ConflictException('Tenant already exist.');
       }
 
-      // REPOSITORY.
+      // REPOSITORY
 
-      // Retrieve the repository dynamically.
       const tenantRepository: Repository<Tenant> =
         await this.tenantRepositoryService.getRepository(Tenant);
 
-      // Create the new Tenant.
-      const createdTenant = tenantRepository.create(postTenantDto);
+      // CREATE MODEL
 
-      // Save the new Tenant.
-      const savedTenant = await tenantRepository.save(createdTenant);
+      const createdTenantModel = tenantRepository.create(postTenantDto);
+
+      // SAVE MODEL TO DATABASE
+
+      const savedTenant = await tenantRepository.save(createdTenantModel);
 
       // RESPONSE.
 
-      // Return the saved Tenant.
       return savedTenant;
     } catch (error) {
       throw error;

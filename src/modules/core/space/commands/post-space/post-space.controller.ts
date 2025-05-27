@@ -2,9 +2,9 @@ import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { PostSpaceDto } from './post-space.dto';
 import { PostSpaceUseCase } from './post-space.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Spaces')
+@SwaggerDecorator('Core - Spaces')
 @Controller()
 export class PostSpaceController {
   constructor(private readonly postSpaceUseCase: PostSpaceUseCase) {}

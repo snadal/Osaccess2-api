@@ -11,15 +11,26 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CommonPaginationDto {
+  @ApiProperty({
+    type: Number,
+    required: false,
+    example: 1,
+  })
   @IsOptional()
   @Type(() => Number)
   @Min(1)
   @IsNumber()
   page?: number;
 
+  @ApiProperty({
+    type: Number,
+    required: false,
+    example: 10,
+  })
   @IsOptional()
   @Type(() => Number)
   @Min(1)
@@ -28,23 +39,41 @@ export class CommonPaginationDto {
 
   @IsOptional()
   @IsString()
-  search?: string;
+  search?: string; // Not implemented yet.
 
+  @ApiProperty({
+    type: String,
+    required: false,
+    example: COMMON_PAGINATION_SORT_ENUM.ID,
+  })
   @IsOptional()
   @IsEnum(COMMON_PAGINATION_SORT_ENUM)
   sort?: COMMON_PAGINATION_SORT_ENUM;
 
+  @ApiProperty({
+    enum: COMMON_PAGINATION_ORDER_ENUM,
+    required: false,
+    example: COMMON_PAGINATION_ORDER_ENUM.ASC,
+  })
   @IsOptional()
   @IsEnum(COMMON_PAGINATION_ORDER_ENUM)
   order?: COMMON_PAGINATION_ORDER_ENUM;
 
+  @ApiProperty({
+    type: Date,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToDate(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
   createdAtStart?: Date;
 
+  @ApiProperty({
+    type: Date,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToDate(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
   createdAtEnd?: Date;
 }

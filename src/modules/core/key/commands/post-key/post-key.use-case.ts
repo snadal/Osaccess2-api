@@ -10,8 +10,10 @@ import { Method } from 'src/modules/core/method/entities/method.entity';
 import { PostOmnilockPasswordUseCase } from 'src/modules/services/omnilock/password/post-omnilock-password/post-omnilock-password.use-case';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  METHOD_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
+import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostKeyUseCase {
@@ -20,110 +22,152 @@ export class PostKeyUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
+    private readonly logger: AppLoggerUseCase,
   ) {}
 
   async execute(postKeyDto: PostKeyDto): Promise<any> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      //console.Key('PostKeyUseCase with postKeyDto: ', postKeyDto);
+      const { methodId, lockSlotId } = postKeyDto;
 
-      // Descructure DTO fields.
-      const { methodId, lockSlotId, ...rest } = postKeyDto;
+      // INPUT VALIDATION
 
-      // Validate the required fields.
       if (!methodId || !lockSlotId) {
         throw new BadRequestException(
           'Missing required fields. Please provide required fields.',
         );
       }
 
-      // METOHD AND LOCK SLOT VALIDATION.
+      // RELATIONS VALIDATION
 
       let method: Method = null;
       let lockSlot: LockSlot = null;
 
       try {
-        method = await this.getMethodUseCase.execute({ id: methodId });
-      } catch (error) {
-        throw new BadRequestException('Invalid methodId.');
-      }
-
-      if (!method) {
-        throw new BadRequestException('Invalid methodId.');
-      }
-
-      try {
+        method = await this.getMethodUseCase.execute({
+          id: methodId,
+          include: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
+        });
         lockSlot = await this.getLockSlotUseCase.execute({
           id: lockSlotId,
           include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
         });
       } catch (error) {
-        throw new BadRequestException('Invalid lockSlotId.');
+        this.logger.error('POST /keys', error.message, error.stack);
       }
 
-      if (!lockSlot) {
-        throw new BadRequestException('Invalid lockSlotId.');
+      if (!method || !lockSlot) {
+        throw new BadRequestException('Invalid methodId or lockSlotId.');
       }
 
-      // REPOSITORY.
+      if (
+        !method.isActive ||
+        !method.permission.isActive ||
+        !lockSlot.isActive ||
+        !lockSlot.lock.isActive ||
+        !lockSlot.lock.externalId
+      ) {
+        throw new BadRequestException(
+          'Permission, method, lockSlot or lock are not valid.',
+        );
+      }
 
-      // Retrieve the Method Task repository dynamically.
+      // REPOSITORY
+
       const keyRepository: Repository<Key> =
         await this.tenantRepositoryService.getRepository(Key);
 
-      // Create a new Key.
-      const key = keyRepository.create(postKeyDto as DeepPartial<Key>);
+      // CREATE MODEL
 
-      // Assign the method and lock slot.
-      key.method = method;
-      key.lockSlot = lockSlot;
-      key.type = method.type;
-      key.validFrom = method.validFrom;
-      key.validTo = method.validTo;
-      key.attempts = 1;
+      const createdKeyModel = keyRepository.create({
+        ...postKeyDto,
+        method,
+        lockSlot,
+        type: method.type,
+        validFrom: method.validFrom,
+        validTo: method.validTo,
+        attempts: 1,
+      });
 
-      // Save the Key.
-      let savedKey = await keyRepository.save(key);
+      // SAVE MODEL TO DATABASE
 
-      // SEND TO OMNILOCK.
+      let savedKey = await keyRepository.save(createdKeyModel);
 
-      // Here need a Switch Statement for method or methods.
+      // SEND TO OMNILOCK - HERE NEED A SWITCH STATEMENT FOR METHOD OR METHODS.
 
-      // Send Key to Omnilock. - HARD PASSCODE. In future change to Passcode Method Module.
-      const passcode = Math.floor(1000 + Math.random() * 9000).toString();
-      try {
-        console.log('PASSCODE');
-        // Call passcode!!!
-        const omnilockResult = await this.postOmnilockPasswordUseCase.execute({
-          ID: lockSlot.lock.externalId.toString(),
-          startDate: method.validFrom,
-          endDate: method.validTo,
-          password: passcode,
-        });
-        //console.log('omnilockResult', omnilockResult);
+      let keyResult: any = null;
 
-        // Add passcode to a result.
-        omnilockResult.passcode = passcode;
+      if (method.type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+        const passcode = Math.floor(1000 + Math.random() * 9000).toString();
+        try {
+          this.logger.debug(
+            'POST /keys',
+            `Sending passcode to Omnilock for lock ${lockSlot.lock.externalId}`,
+          );
 
-        // Add result to a Key.
-        if (savedKey.type == METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
-          savedKey.value = omnilockResult.passcode;
+          const omnilockResult = await this.postOmnilockPasswordUseCase.execute(
+            {
+              ID: lockSlot.lock.externalId.toString(),
+              startDate: method.validFrom,
+              endDate: method.validTo,
+              password: passcode,
+            },
+          );
+
+          /*
+          {"keyboardPwdId": 2788969}
+          */
+
+          this.logger.debug(
+            'POST /keys',
+            `Omnilock result: ${JSON.stringify(omnilockResult)}`,
+          );
+
+          if (omnilockResult.keyboardPwdId) {
+            keyResult = {
+              isOperative: true,
+              value: passcode,
+              raw: omnilockResult,
+              error: null,
+            };
+          } else {
+            // Usually this is not going to happen.
+            this.logger.error(
+              'POST /keys',
+              'Omnilock error sending passcode to lock',
+              omnilockResult,
+            );
+          }
+        } catch (error) {
+          // This is the real error.
+          this.logger.warn(
+            'POST /keys',
+            `Error sending passcode to Omnilock: ${error.message}`,
+          );
+          keyResult = {
+            isOperative: false,
+            value: null,
+            raw: error,
+            error: error.message,
+          };
         }
+      } else {
+        throw new BadRequestException(
+          `Method type ${method.type} not supported.`,
+        );
+      }
 
-        savedKey.isOperative = true;
-        savedKey.raw = omnilockResult;
-        savedKey = await keyRepository.save(savedKey);
-
-        // Send Email. - HARD EMAIL. In future change to Email Template Module. Need Email or some User data.
-      } catch (error) {
-        //console.log('PostKeyUseCase send key result failed.', error);
-        savedKey.error = error.message;
-        savedKey.raw = error;
+      if (keyResult) {
+        savedKey.value = keyResult.value;
+        savedKey.isOperative = keyResult.isOperative;
+        savedKey.raw = keyResult.raw;
+        savedKey.error = keyResult.error;
         savedKey = await keyRepository.save(savedKey);
       }
 
-      // Return the result.
+      // RESPONSE
+
       return savedKey;
     } catch (error) {
       throw error;

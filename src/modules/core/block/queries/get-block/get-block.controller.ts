@@ -3,16 +3,25 @@ import { GetBlockDto } from './get-block.dto';
 import { GetBlockUseCase } from './get-block.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Blocks')
+@SwaggerDecorator('Core - Blocks')
 @Controller()
 export class GetBlockController {
   constructor(private readonly getBlockUseCase: GetBlockUseCase) {}
 
-  // Could merge /:type/:index.
   @UseGuards(JwtAuthGuard)
-  @Get('blocks/type/zones/index/:index')
+  @Get('blocks/name/:name')
+  async getZoneBlockByName(
+    @Param('name') name: string,
+    @Query() getBlockDto: GetBlockDto,
+  ): Promise<any> {
+    getBlockDto.name = name;
+    return await this.getBlockUseCase.execute(getBlockDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('blocks/zones/:index')
   async getZoneBlockByIndex(
     @Param('index') index: number,
     @Query() getBlockDto: GetBlockDto,
@@ -23,7 +32,7 @@ export class GetBlockController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('blocks/type/floors/index/:index')
+  @Get('blocks/floors/:index')
   async getFloorBlockByIndex(
     @Param('index') index: number,
     @Query() getBlockDto: GetBlockDto,

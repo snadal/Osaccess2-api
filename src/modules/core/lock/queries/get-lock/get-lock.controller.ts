@@ -2,14 +2,14 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetLockDto } from './get-lock.dto';
 import { GetLockUseCase } from './get-lock.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 /**
  * Future mixed endpoint routes:
  * GET lock-slot/:lockSlotId/lock
  */
 
-@ApiTags('Core - Locks')
+@SwaggerDecorator('Core - Locks')
 @Controller()
 export class GetLockController {
   constructor(private readonly getLockUseCase: GetLockUseCase) {}

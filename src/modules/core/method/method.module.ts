@@ -12,6 +12,8 @@ import { KeyModule } from '../key/key.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
 import { GetMethodListController } from './queries/get-method-list/get-method-list.controller';
 import { GetMethodListUseCase } from './queries/get-method-list/get-method-list.use-case';
+import { PermissionModule } from '../permission/permission.module';
+import { LogModule } from '../log/log.module';
 
 @Module({
   imports: [
@@ -22,9 +24,15 @@ import { GetMethodListUseCase } from './queries/get-method-list/get-method-list.
     SubSpaceModule,
     KeyModule,
     LockSlotModule,
+    PermissionModule,
+    LogModule,
   ],
-  controllers: [PostMethodController, GetMethodController, GetMethodListController],
+  controllers: [
+    PostMethodController,
+    GetMethodController,
+    GetMethodListController,
+  ],
   providers: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
-  exports: [PostMethodUseCase, GetMethodUseCase,GetMethodListUseCase],
+  exports: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
 })
 export class MethodModule {}

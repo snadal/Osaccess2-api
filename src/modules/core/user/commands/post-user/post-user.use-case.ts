@@ -22,53 +22,55 @@ export class PostUserUseCase {
 
   async execute(postUserDto: PostUserDto): Promise<any> {
     try {
-      //console.log('PostUserUseCase with postUserDto:', postUserDto);
+      // INPUT DESTRUCTURE
 
-      // Descructure DTO fields.
       const { role, email, password, ...rest } = postUserDto;
 
-      // Validate the required fields.  // If Guest, dont need email and password.
+      // INPUT VALIDATION
+
+      // If Guest, dont need email and password.
       if ((!email || !password) && role != USER_ENTITY_ROLE_ENUM.GUEST) {
         throw new BadRequestException(
           'Missing required fields. Please provide email and password.',
         );
       }
 
-      // Check if the requested User conflicts with existing users.
-      let existingUser: User | null = null;
+      // CONFLICT VALIDATION
 
-      // Check if the email is already registered.
       try {
-        existingUser = await this.getUserUseCase.execute({ email });
+        await this.getUserUseCase.execute({ email });
+        throw new ConflictException(`User with email ${email} already exists.`);
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           throw error;
         }
       }
 
-      if (existingUser) {
-        throw new ConflictException(`User with email ${email} already exists.`);
-      }
+      // ENCRYPTION
 
-      // Hash the User's password.
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      // Retrieve the User repository dynamically.
+      // REPOSITORY
+
       const userRepository: Repository<User> =
         await this.tenantRepositoryService.getRepository(User);
 
-      // Create and save the new User.
-      const createdUser = userRepository.create({
+      // CREATE MODEL
+
+      const createdUserModel = userRepository.create({
         ...rest,
         email,
         password: hashedPassword,
       });
-      const savedUser = await userRepository.save(createdUser);
 
-      // Remove the password from the response.
+      // SAVE MODEL
+
+      const savedUser = await userRepository.save(createdUserModel);
+
+      // RESPONSE
+
       delete savedUser.password;
 
-      // Return the saved User.
       return savedUser;
     } catch (error) {
       throw error;

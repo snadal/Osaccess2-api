@@ -1,8 +1,10 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { GetMethodListUseCase } from './get-method-list.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { GetMethodListDto } from './get-method-list.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
+@SwaggerDecorator('Core - Methods')
 @Controller()
 export class GetMethodListController {
   constructor(private readonly getMethodListUseCase: GetMethodListUseCase) {}

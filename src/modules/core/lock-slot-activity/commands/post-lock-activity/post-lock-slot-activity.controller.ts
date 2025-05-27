@@ -2,9 +2,9 @@ import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { PostLockSlotActivityDto } from './post-lock-slot-activity.dto';
 import { PostLockSlotActivityUseCase } from './post-lock-slot-activity.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - LockSlotActivity')
+@SwaggerDecorator('Core - LockSlotActivity')
 @Controller()
 export class PostLockSlotActivityController {
   constructor(

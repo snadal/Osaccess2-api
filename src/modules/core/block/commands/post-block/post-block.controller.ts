@@ -2,9 +2,9 @@ import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { PostBlockDto } from './post-block.dto';
 import { PostBlockUseCase } from './post-block.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Blocks')
+@SwaggerDecorator('Core - Blocks')
 @Controller()
 export class PostBlockController {
   constructor(private readonly postBlockUseCase: PostBlockUseCase) {}

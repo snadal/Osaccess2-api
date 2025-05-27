@@ -2,9 +2,9 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetMethodDto } from './get-method.dto';
 import { GetMethodUseCase } from './get-method.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Methods')
+@SwaggerDecorator('Core - Methods')
 @Controller()
 export class GetMethodController {
   constructor(private readonly getMethodUseCase: GetMethodUseCase) {}

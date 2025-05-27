@@ -2,9 +2,9 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetLockSlotDto } from './get-lock-slot.dto';
 import { GetLockSlotUseCase } from './get-lock-slot.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - LockSlots')
+@SwaggerDecorator('Core - LockSlots')
 @Controller()
 export class GetLockSlotController {
   constructor(private readonly getLockSlotUseCase: GetLockSlotUseCase) {}

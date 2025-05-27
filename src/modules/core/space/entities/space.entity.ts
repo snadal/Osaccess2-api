@@ -7,6 +7,7 @@ import {
   ManyToOne,
   OneToMany,
   ManyToMany,
+  RelationId,
 } from 'typeorm';
 import { Block } from '../../block/entities/block.entity';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
@@ -36,8 +37,14 @@ export class Space {
   @ManyToOne(() => Block, block => block.zoneSpaces, { nullable: false })
   zone: Block;
 
+  @RelationId((space: Space) => space.zone)
+  zoneId: number;
+
   @ManyToOne(() => Block, block => block.floorSpaces, { nullable: false })
   floor: Block;
+
+  @RelationId((space: Space) => space.floor)
+  floorId: number;
 
   @ManyToMany(() => SpaceTag, spaceTag => spaceTag.spaces)
   spaceTags: SpaceTag[];
@@ -61,4 +68,7 @@ export class Space {
 
   @Column({ nullable: true })
   description: string;
+
+  @Column({ default: false })
+  isFavorite: boolean;
 }

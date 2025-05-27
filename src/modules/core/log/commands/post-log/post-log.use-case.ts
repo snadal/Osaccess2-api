@@ -13,16 +13,22 @@ export class PostLogUseCase {
 
   async execute(postLogDto: PostLogDto): Promise<any> {
     try {
-      //console.log('PostLogUseCase with postLogDto: ', postLogDto);
+      // REPOSITORY
 
       const logRepository: Repository<Log> =
         await this.tenantRepositoryService.getRepository(Log);
 
+      // CREATE MODEL
+
       const log = logRepository.create(postLogDto);
 
-      const result = await logRepository.save(log);
+      // SAVE MODEL TO DATABASE
 
-      return result;
+      const savedLog = await logRepository.save(log);
+
+      // RESPONSE
+
+      return savedLog;
     } catch (error) {
       throw error;
     }

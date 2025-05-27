@@ -18,7 +18,7 @@ export enum LANG_ENUM {
   ZH = 'zh',
 }
 
-// === USER ENTITY ===
+// USER ENTITY
 
 export enum USER_ENTITY_ROLE_ENUM {
   // Algo superior MASTER o similar.
@@ -30,7 +30,10 @@ export enum USER_ENTITY_ROLE_ENUM {
 }
 
 export enum USER_ENTITY_FIELDS_ENUM {
-  STATUS = 'status',
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
   ROLE = 'role',
   NAME = 'name',
   EMAIL = 'email',
@@ -41,10 +44,9 @@ export enum USER_ENTITY_INCLUDE_ENUM {
   CREATED_PERMISSIONS = 'createdPermissions',
   OWN_PERMISSIONS = 'ownPermissions',
   CREATED_METHODS = 'createdMethods',
-  OWN_METHODS = 'ownMethods',
 }
 
-// === BLOCK ENTITY ===
+// BLOCK ENTITY
 
 export enum BLOCK_ENTITY_TYPE_ENUM {
   ZONE = 'zone',
@@ -55,7 +57,7 @@ export enum BLOCK_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
-  STATUS = 'status',
+  IS_ACTIVE = 'isActive',
   TYPE = 'type',
   NAME = 'name',
   INDEX = 'index',
@@ -64,15 +66,14 @@ export enum BLOCK_ENTITY_FIELDS_ENUM {
 }
 
 export enum BLOCK_ENTITY_INCLUDE_ENUM {
-  SPACES = 'spaces',
-  SUB_SPACES = 'subSpaces',
+  ZONE_SPACES = 'zoneSpaces',
+  FLOOR_SPACES = 'floorSpaces',
   PERMISSIONS = 'permissions',
   METHODS = 'methods',
-  KEYS = 'keys',
-  ACCESS = 'access',
+  //KEYS = 'keys', // Not implemented yet.
 }
 
-// === SPACE ENTITY ===
+// SPACE ENTITY
 
 export enum SPACE_ENTITY_TYPE_ENUM {
   ROOM = 'room',
@@ -83,7 +84,7 @@ export enum SPACE_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
-  STATUS = 'status',
+  IS_ACTIVE = 'isActive',
   TYPE = 'type',
   NAME = 'name',
   DESCRIPTION = 'description',
@@ -98,18 +99,18 @@ export enum SPACE_ENTITY_INCLUDE_ENUM {
   METHODS = 'methods',
 }
 
-// === SUB SPACE ENTITY ===
+// SUB SPACE ENTITY
 
 export enum SUB_SPACE_ENTITY_TYPE_ENUM {
   DEFAULT = 'default',
-  ADJACENT = 'complementary',
+  COMPLEMENTARY = 'complementary',
 }
 
 export enum SUB_SPACE_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
-  STATUS = 'status',
+  IS_ACTIVE = 'isActive',
   TYPE = 'type',
   NAME = 'name',
   DESCRIPTION = 'description',
@@ -122,13 +123,13 @@ export enum SUB_SPACE_ENTITY_INCLUDE_ENUM {
   METHODS = 'methods',
 }
 
-// === LOCK SLOT ENTITY ===
+// LOCK SLOT ENTITY
 
 export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
-  STATUS = 'status',
+  IS_ACTIVE = 'isActive',
   NAME = 'name',
 }
 
@@ -136,17 +137,10 @@ export enum LOCK_SLOT_ENTITY_INCLUDE_ENUM {
   SUB_SPACE = 'subSpace',
   LOCK = 'lock',
   KEYS = 'keys',
-  LOCK_ACTIVITY = 'lockActivity',
+  LOCK_SLOT_ACTIVITY = 'lockSlotActivity',
 }
 
-// === PERMISSION ENTITY ===
-
-export enum PERMISSION_ENTITY_TYPE_ENUM {
-  ACCESS = 'access',
-  RESERVATION = 'reservation',
-}
-
-// === LOCK ENTITY ===
+// LOCK ENTITY
 
 export enum LOCK_ENTITY_TYPE_ENUM {
   SLIM = 'slim',
@@ -158,7 +152,7 @@ export enum LOCK_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
-  STATUS = 'status',
+  IS_ACTIVE = 'isActive',
   EXTERNAL_ID = 'externalId',
   TYPE = 'type',
   NAME = 'name',
@@ -181,72 +175,111 @@ export enum LOCK_ENTITY_INCLUDE_ENUM {
   LOCK_SLOT = 'lockSlot',
 }
 
-// === SPACE TAG ===
+// SPACE TAG
+
 export enum SPACE_TAG_ENTITY_TYPE_ENUM {}
 
 export enum SPACE_TAG_ENTITY_FIELDS_ENUM {}
 
 export enum SPACE_TAG_ENTITY_INCLUDE_ENUM {}
 
-// === METHOD ENTITY ===
+// PERMISSION ENTITY
+
+export enum PERMISSION_ENTITY_TYPE_ENUM {
+  ACCESS = 'access',
+  RESERVATION = 'reservation',
+}
+
+export enum PERMISSION_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  TYPE = 'type',
+  VALID_FROM = 'validFrom',
+  VALID_TO = 'validTo',
+}
+
+export enum PERMISSION_ENTITY_INCLUDE_ENUM {
+  USER_CREATOR = 'userCreator',
+  USER_OWNER = 'userOwner',
+  METHODS = 'methods',
+  BLOCKS = 'blocks',
+  SPACES = 'spaces',
+  SUB_SPACES = 'subSpaces',
+}
+
+// METHOD ENTITY
 
 export enum METHOD_ENTITY_TYPE_ENUM {
-  DATA_CARD = 'dataCard',
-  UID_CARD = 'uidCard',
+  MIFARE_CLASSIC = 'mifareClassic',
+  MIFARE_DESFIRE = 'mifareDesfire',
   PASSCODE = 'passcode',
   E_KEY = 'eKey',
+  WALLET = 'wallet',
 }
 
 export enum METHOD_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
-  STATUS = 'status',
+  IS_ACTIVE = 'isActive',
   TYPE = 'type',
-  START_AT = 'startAt',
-  END_AT = 'endAt',
+  VALID_FROM = 'startAt',
+  VALID_TO = 'endAt',
 }
 
 export enum METHOD_ENTITY_INCLUDE_ENUM {
   USER_CREATOR = 'userCreator',
-  USER_OWNER = 'userOwner',
-  ZONES = 'zones',
-  FLOORS = 'floors',
+  PERMISSION = 'permission',
+  BLOCKS = 'blocks',
   SPACES = 'spaces',
   SUB_SPACES = 'subSpaces',
   KEYS = 'keys',
 }
 
-// === KEY ENTITY ===
+// KEY ENTITY
 
-export enum KEY_ENTITY_FIELDS_ENUM {}
+export enum KEY_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+}
 
 export enum KEY_ENTITY_INCLUDE_ENUM {
-  LOCK_ACTIVITY = 'lockActivity',
+  METHOD = 'method',
+  LOCK_SLOT_ACTIVITY = 'lockSlotActivity',
   LOCK_SLOT = 'lockSlot',
 }
 
-// === LOCK ACTIVITY ===
+// LOCK SLOT ACTIVITY
 
-export enum LOCK_ACTIVITY_ENTITY_TYPE_ENUM {}
+export enum LOCK_SLOT_ACTIVITY_ENTITY_TYPE_ENUM {}
 
-export enum LOCK_ACTIVITY_ENTITY_FIELDS_ENUM {}
+export enum LOCK_SLOT_ACTIVITY_ENTITY_RECORD_TYPE_ENUM {}
 
-export enum LOCK_ACTIVITY_INCLUDE_ENUM {
-  LOCK_SLOT = 'lockSlot',
-  KEYS = 'keys',
+export enum LOCK_SLOT_ACTIVITY_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
 }
 
-// === GET ENTITY ===
+export enum LOCK_SLOT_ACTIVITY_ENTITY_INCLUDE_ENUM {
+  LOCK_SLOT = 'lockSlot',
+  KEY = 'key',
+}
+
+// COMMON GET ENTITY
 
 export enum COMMON_PAGINATION_SORT_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
-  STATUS = 'status',
 }
 
 export enum COMMON_PAGINATION_ORDER_ENUM {
-  ASC = 'asc',
-  DESC = 'desc',
+  ASC = 'ASC',
+  DESC = 'DESC',
 }

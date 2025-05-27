@@ -4,7 +4,6 @@ import { SpaceTag } from '../../entities/space-tag.entity';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { GetSpaceTagListDto } from './space-tag-list.dto';
 
-
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceTagListUseCase {
   constructor(

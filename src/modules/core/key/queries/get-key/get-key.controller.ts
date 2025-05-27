@@ -2,10 +2,10 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetKeyDto } from './get-key.dto';
 import { GetKeyUseCase } from './get-key.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Keys')
+@SwaggerDecorator('Core - Keys')
 @Controller()
 export class GetKeyController {
   constructor(private readonly getKeyUseCase: GetKeyUseCase) {}

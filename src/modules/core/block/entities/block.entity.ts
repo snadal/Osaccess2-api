@@ -42,9 +42,7 @@ export class Block {
   @ManyToMany(() => Method, method => method.blocks)
   methods: Method[];
 
-  // Key
-
-  // LockActivity
+  // Key // Not implemented yet.
 
   /* PROPERTIES */
 

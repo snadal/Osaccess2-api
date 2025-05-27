@@ -8,6 +8,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { PostValidateUserUseCase } from './commands/post-validate-user/post-validate-user.use-case';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
+import { LogModule } from '../log/log.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
         },
       }),
     }),
+    LogModule,
   ],
   controllers: [PostLoginController],
   providers: [

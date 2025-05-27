@@ -8,6 +8,7 @@ import {
   ManyToMany,
   JoinTable,
   OneToMany,
+  RelationId,
 } from 'typeorm';
 import { Method } from '../../method/entities/method.entity';
 import { User } from '../../user/entities/user.entity';
@@ -38,10 +39,16 @@ export class Permission {
   methods: Method[];
 
   @ManyToOne(() => User, user => user.createdPermissions, { nullable: false })
-  userCreator: User;
+  userCreator: User; // Change to CreatedBy
+
+  @RelationId((permission: Permission) => permission.userCreator)
+  userCreatorId: number;
 
   @ManyToOne(() => User, user => user.ownPermissions, { nullable: false })
-  userOwner: User;
+  userOwner: User; // Change to Owner
+
+  @RelationId((permission: Permission) => permission.userOwner)
+  userOwnerId: number;
 
   @ManyToMany(() => Block, block => block.permissions)
   @JoinTable({
