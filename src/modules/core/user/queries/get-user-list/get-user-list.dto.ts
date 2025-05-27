@@ -1,27 +1,61 @@
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { Transform } from 'class-transformer';
+import {
+  USER_ENTITY_FIELDS_ENUM,
+  USER_ENTITY_INCLUDE_ENUM,
+  USER_ENTITY_ROLE_ENUM,
+} from 'src/lib/constants/enum.constant';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class GetUserListDto extends CommonPaginationDto {
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
 
+  @ApiProperty({
+    enum: USER_ENTITY_ROLE_ENUM,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  @IsString()
-  role?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_ROLE_ENUM, { each: true })
+  roles?: USER_ENTITY_ROLE_ENUM[];
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
   @IsOptional()
-  @IsString()
-  fields?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isActive?: boolean;
 
+  @ApiProperty({
+    enum: USER_ENTITY_FIELDS_ENUM,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  @IsEnum(['true', 'false'])
-  avoidNull?: 'true' | 'false';
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: USER_ENTITY_FIELDS_ENUM[];
 
+  @ApiProperty({
+    enum: USER_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  @IsString()
-  include?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: USER_ENTITY_INCLUDE_ENUM[];
 }

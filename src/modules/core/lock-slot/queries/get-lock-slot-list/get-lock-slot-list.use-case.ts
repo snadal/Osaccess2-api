@@ -1,8 +1,10 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { GetLockSlotListDto } from './get-lock-slot-list.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
+import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotListUseCase {
@@ -11,58 +13,122 @@ export class GetLockSlotListUseCase {
   ) {}
 
   async execute(getLockSlotListDto: GetLockSlotListDto): Promise<any> {
-    const {
-      ids,
-      lockIds,
-      subSpaceId,
-      name,
-      page = 1,
-      limit = 10,
-    } = getLockSlotListDto;
+    try {
+      // INPUT DESTRUCTURE
 
-    const repository: Repository<LockSlot> =
-      await this.tenantRepositoryService.getRepository(LockSlot);
-
-    const queryBuilder = repository.createQueryBuilder('lockSlot');
-
-    if (name) {
-      queryBuilder.andWhere('LOWER(lockSlot.name) LIKE LOWER(:name)', {
-        name: `%${name}%`,
-      });
-    }
-
-    if (subSpaceId) {
-      queryBuilder.andWhere('lockSlot.subSpaceId = :subSpaceId', {
+      const {
+        ids,
+        lockIds,
         subSpaceId,
-      });
+        isActive = true,
+        fields,
+        include,
+        createdAtStart,
+        createdAtEnd,
+        sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+        order = COMMON_PAGINATION_ORDER_ENUM.ASC,
+        limit = 10,
+        page = 1,
+      } = getLockSlotListDto;
+
+      // REPOSITORY
+
+      const lockSlotListRepository: Repository<LockSlot> =
+        await this.tenantRepositoryService.getRepository(LockSlot);
+
+      // QUERY BUILDER
+
+      const queryBuilder =
+        lockSlotListRepository.createQueryBuilder('LockSlot');
+
+      // FILTERS
+
+      if (ids?.length > 0) {
+        queryBuilder.andWhere('LockSlot.id IN (:...ids)', { ids });
+      }
+
+      if (lockIds?.length > 0) {
+        queryBuilder.andWhere('LockSlot.lockId IN (:...lockIds)', { lockIds });
+      }
+
+      if (subSpaceId) {
+        queryBuilder.andWhere('LockSlot.subSpaceId = :subSpaceId', {
+          subSpaceId,
+        });
+      }
+
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('LockSlot.isActive = :isActive', { isActive });
+      }
+
+      // DATE RANGE FILTER
+
+      if (createdAtStart) {
+        queryBuilder.andWhere('LockSlot.createdAt >= :createdAtStart', {
+          createdAtStart,
+        });
+      }
+      if (createdAtEnd) {
+        queryBuilder.andWhere('LockSlot.createdAt <= :createdAtEnd', {
+          createdAtEnd,
+        });
+      }
+
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `LockSlot.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('LockSlot.id')) {
+          queryBuilder.addSelect('LockSlot.id');
+        }
+
+        if (
+          !selectedFields.includes(`LockSlot.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`LockSlot.${sort}`);
+        }
+      } else {
+        queryBuilder.select('LockSlot');
+      }
+
+      // RELATIONS
+
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`LockSlot.${relation}`, relation);
+        }
+      }
+
+      // SORTING
+
+      queryBuilder.orderBy(`LockSlot.${sort}`, order);
+
+      // PAGINATION
+
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
+
+      // QUERY EXECUTION
+
+      const [data, total] = await queryBuilder.getManyAndCount();
+
+      // RESPONSE
+
+      return {
+        data,
+        pagination: {
+          resource: 'lockSlot',
+          total,
+          page,
+          limit,
+          lastPage: Math.ceil(total / limit),
+        },
+      };
+    } catch (error) {
+      throw error;
     }
-
-    // Relaciones
-    queryBuilder
-      .leftJoinAndSelect('lockSlot.lock', 'lock')
-      .leftJoinAndSelect('lockSlot.subSpace', 'subSpace');
-
-    // Paginación
-    const skip = (page - 1) * limit;
-    queryBuilder.skip(skip).take(limit);
-
-    const [data, total] = await queryBuilder.getManyAndCount();
-
-    if (!data.length) {
-      throw new NotFoundException(
-        `No lock slots found with the provided filters.`,
-      );
-    }
-
-    return {
-      data,
-      pagination: {
-        resource: 'lockslot',
-        total,
-        page,
-        limit,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
   }
 }

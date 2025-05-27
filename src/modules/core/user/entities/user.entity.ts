@@ -37,9 +37,6 @@ export class User {
   @OneToMany(() => Method, method => method.userCreator)
   createdMethods: Method[];
 
-  @OneToMany(() => Method, method => method.userOwner)
-  ownMethods: Method[];
-
   /* PROPERTIES */
 
   @Column({ default: USER_ENTITY_ROLE_ENUM.GUEST })

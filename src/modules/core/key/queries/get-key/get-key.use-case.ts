@@ -18,47 +18,49 @@ export class GetKeyUseCase {
 
   async execute(getKeyDto: GetKeyDto): Promise<Key> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      //console.log('GetKeyUseCase with getKeyDto:', getKeyDto);
+      const { id, type, isActive = true, value, fields, include } = getKeyDto;
 
-      const { id, type, value, fields, include, ...rest } = getKeyDto;
+      // INPUT VALIDATION
 
-      // REPOSITORY.
-
-      const keyRepository: Repository<Key> =
-        await this.tenantRepositoryService.getRepository(Key);
-
-      // QUERY BUILDER.
-
-      const queryBuilder = keyRepository.createQueryBuilder('Key');
-
-      // FILTERS.
-
-      // Apply filters for identifier (id, name, or type and index).
-      if (id) {
-        queryBuilder.where('Key.id = :id', { id });
-      } else if (type && value) {
-        queryBuilder.where('Key.type = :type AND Key.value = :value', {
-          type,
-          value,
-        });
-      } else {
+      if (!id && !type && !value) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id, or type and value.',
         );
       }
 
-      // isActive filter.
+      // REPOSITORY
 
-      // OPTIONS.
+      const keyRepository: Repository<Key> =
+        await this.tenantRepositoryService.getRepository(Key);
 
-      // Select fields.
-      if (fields && fields.length > 0) {
+      // QUERY BUILDER
+
+      const queryBuilder = keyRepository.createQueryBuilder('Key');
+
+      // FILTERS
+
+      if (id) {
+        queryBuilder.where('Key.id = :id', { id });
+      }
+      if (type && value) {
+        queryBuilder.orWhere('Key.type = :type AND Key.value = :value', {
+          type,
+          value,
+        });
+      }
+
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Key.isActive = :isActive', { isActive });
+      }
+
+      // FIELDS
+
+      if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Key.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included.
         if (!selectedFields.includes('Key.id')) {
           queryBuilder.addSelect('Key.id');
         }
@@ -66,47 +68,19 @@ export class GetKeyUseCase {
         queryBuilder.select('Key');
       }
 
-      // Include related entities.
-      if (include && include.length > 0) {
-        /* if (
-          !include.includes(KEY_ENTITY_INCLUDE_ENUM.SPACES) &&
-          !include.includes(KEY_ENTITY_INCLUDE_ENUM.SUB_SPACES) &&
-          !include.includes(KEY_ENTITY_INCLUDE_ENUM.PERMISSIONS) &&
-          !include.includes(KEY_ENTITY_INCLUDE_ENUM.METHODS) &&
-          !include.includes(KEY_ENTITY_INCLUDE_ENUM.KEYS) &&
-          !include.includes(KEY_ENTITY_INCLUDE_ENUM.ACCESS)
-        ) {
-          throw new BadRequestException(
-            `Invalid include field. Allowed values are 'spaces', 'sub-spaces', 'permissions', 'methods', 'key', or 'access'.`,
-          );
-        } */
-        /* if (include.includes(KEY_ENTITY_INCLUDE_ENUM.SPACES)) {
-          queryBuilder.leftJoinAndSelect('Key.zoneSpaces', 'zoneSpaces');
-          queryBuilder.leftJoinAndSelect('Key.floorSpaces', 'floorSpaces');
-        } */
-        // sub-spaces
-        // permissions
-        // methods
-        // key
-        // access
+      // RELATIONS
+
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Key.${relation}`, relation);
+        }
       }
 
-      // Include relations dynamically
-      const validRelations = Object.values(KEY_ENTITY_INCLUDE_ENUM);
-
-      if (include?.length) {
-        include.forEach(relation => {
-          if (validRelations.includes(relation)) {
-            queryBuilder.leftJoinAndSelect(`Key.${relation}`, relation);
-          }
-        });
-      }
-
-      // QUERY EXECUTION.
+      // QUERY EXECUTION
 
       const key = await queryBuilder.getOne();
 
-      // RESPONSE.
+      // RESPONSE
 
       if (!key) {
         throw new NotFoundException(

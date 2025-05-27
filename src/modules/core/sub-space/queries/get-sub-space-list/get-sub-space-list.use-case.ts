@@ -1,8 +1,10 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { GetSubSpaceListDto } from './get-sub-space-list.dto';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { Repository } from 'typeorm';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSubSpaceListUseCase {
@@ -12,59 +14,113 @@ export class GetSubSpaceListUseCase {
 
   async execute(getSubSpaceListDto: GetSubSpaceListDto): Promise<any> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      const { ids, spaceIds, types, page = 1, limit = 10 } = getSubSpaceListDto;
+      const {
+        ids,
+        spaceIds,
+        types,
+        isActive = true,
+        fields,
+        include,
+        createdAtStart,
+        createdAtEnd,
+        sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+        order = COMMON_PAGINATION_ORDER_ENUM.ASC,
+        limit = 10,
+        page = 1,
+      } = getSubSpaceListDto;
 
-      // REPOSITORY.
+      // REPOSITORY
 
-      const SubSpaceListRepository: Repository<SubSpace> =
+      const subSpaceListRepository: Repository<SubSpace> =
         await this.tenantRepositoryService.getRepository(SubSpace);
 
-      // QUERY BUILDER.
+      // QUERY BUILDER
 
       const queryBuilder =
-        SubSpaceListRepository.createQueryBuilder('SubSpace');
+        subSpaceListRepository.createQueryBuilder('SubSpace');
 
-      // FILTERS.
+      // FILTERS
 
-      // ID filter.
-      if (ids && ids.length > 0) {
+      if (ids?.length > 0) {
         queryBuilder.andWhere('SubSpace.id IN (:...ids)', { ids });
       }
 
-      if (spaceIds && spaceIds.length > 0) {
+      if (spaceIds?.length > 0) {
         queryBuilder.andWhere('SubSpace.spaceId IN (:...spaceIds)', {
           spaceIds,
         });
       }
 
-      // Type filter.
-      if (types && types.length > 0) {
+      if (types?.length > 0) {
         queryBuilder.andWhere('SubSpace.type IN (:...types)', { types });
       }
 
-      // OPTIONS. // Need to implement by DTO.
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('SubSpace.isActive = :isActive', { isActive });
+      }
 
-      // Include lockSlots. // -- Relaciones
-      queryBuilder.leftJoinAndSelect('SubSpace.lockSlots', 'lockSlots');
+      // DATE RANGE FILTER
 
-      // -- Paginación
+      if (createdAtStart) {
+        queryBuilder.andWhere('SubSpace.createdAt >= :createdAtStart', {
+          createdAtStart,
+        });
+      }
+      if (createdAtEnd) {
+        queryBuilder.andWhere('SubSpace.createdAt <= :createdAtEnd', {
+          createdAtEnd,
+        });
+      }
+
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `SubSpace.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('SubSpace.id')) {
+          queryBuilder.addSelect('SubSpace.id');
+        }
+
+        if (
+          !selectedFields.includes(`SubSpace.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`SubSpace.${sort}`);
+        }
+      } else {
+        queryBuilder.select('SubSpace');
+      }
+
+      // RELATIONS
+
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`SubSpace.${relation}`, relation);
+        }
+      }
+
+      // SORTING
+
+      queryBuilder.orderBy(`SubSpace.${sort}`, order);
+
+      // PAGINATION
+
       const skip = (page - 1) * limit;
       queryBuilder.skip(skip).take(limit);
 
+      // QUERY EXECUTION
+
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      if (!data.length) {
-        throw new NotFoundException(
-          `No blocks found matching the given criteria.`,
-        );
-      }
+      // RESPONSE
 
       return {
         data,
         pagination: {
-          resource: 'sub-space',
+          resource: 'subSpace',
           total,
           page,
           limit,

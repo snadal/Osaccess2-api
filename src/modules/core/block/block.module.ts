@@ -6,9 +6,10 @@ import { GetBlockUseCase } from './queries/get-block/get-block.use-case';
 import { TenantModule } from '../tenant/tenant.module';
 import { GetBlockListController } from './queries/get-block-list/get-block-list.controller';
 import { GetBlockListUseCase } from './queries/get-block-list/get-block-list.use-case';
+import { LogModule } from '../log/log.module';
 
 @Module({
-  imports: [TenantModule],
+  imports: [TenantModule, LogModule],
   controllers: [
     PostBlockController,
     GetBlockController,

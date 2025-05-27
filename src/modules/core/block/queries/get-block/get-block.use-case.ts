@@ -8,7 +8,7 @@ import { Repository } from 'typeorm';
 import { Block } from '../../entities/block.entity';
 import { GetBlockDto } from './get-block.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { BLOCK_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetBlockUseCase {
@@ -18,49 +18,66 @@ export class GetBlockUseCase {
 
   async execute(getBlockDto: GetBlockDto): Promise<Block> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      //console.log('GetBlockUseCase with getBlockDto:', getBlockDto);
+      const {
+        id,
+        type,
+        index,
+        name,
+        isActive = true,
+        fields,
+        include,
+      } = getBlockDto;
 
-      const { id, type, index, name, fields, include, ...rest } = getBlockDto;
+      // INPUT VALIDATION
 
-      // REPOSITORY.
-
-      const blockRepository: Repository<Block> =
-        await this.tenantRepositoryService.getRepository(Block);
-
-      // QUERY BUILDER.
-
-      const queryBuilder = blockRepository.createQueryBuilder('Block');
-
-      // FILTERS.
-
-      // Apply filters for identifier (id, name, or type and index).
-      if (id) {
-        queryBuilder.where('Block.id = :id', { id });
-      } else if (name) {
-        queryBuilder.where(' Block.name = :name', { name });
-      } else if (type && index) {
-        queryBuilder.where('Block.type = :type AND Block.index = :index', {
-          type,
-          index,
-        });
-      } else {
+      if (!id && !name && !type && !index) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id, name, or type and index.',
         );
       }
 
-      // isActive filter.
+      if (type === BLOCK_ENTITY_TYPE_ENUM.FLOOR && !index) {
+        throw new BadRequestException(
+          'Missing required field. Please provide index for floor type.',
+        );
+      }
 
-      // OPTIONS.
+      // REPOSITORY
 
-      // Select fields.
-      if (fields && fields.length > 0) {
+      const blockRepository: Repository<Block> =
+        await this.tenantRepositoryService.getRepository(Block);
+
+      // QUERY BUILDER
+
+      const queryBuilder = blockRepository.createQueryBuilder('Block');
+
+      // FILTERS
+
+      if (id) {
+        queryBuilder.where('Block.id = :id', { id });
+      }
+      if (name) {
+        queryBuilder.orWhere('Block.name = :name', { name });
+      }
+      if (type && index) {
+        queryBuilder.orWhere('Block.type = :type AND Block.index = :index', {
+          type,
+          index,
+        });
+      }
+
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Block.isActive = :isActive', { isActive });
+      }
+
+      // FIELDS
+
+      if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Block.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included.
         if (!selectedFields.includes('Block.id')) {
           queryBuilder.addSelect('Block.id');
         }
@@ -68,43 +85,25 @@ export class GetBlockUseCase {
         queryBuilder.select('Block');
       }
 
-      // Include related entities.
-      if (include && include.length > 0) {
-        if (
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.SPACES) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.SUB_SPACES) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.PERMISSIONS) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.METHODS) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.KEYS) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.ACCESS)
-        ) {
-          throw new BadRequestException(
-            `Invalid include field. Allowed values are 'spaces', 'sub-spaces', 'permissions', 'methods', 'key', or 'access'.`,
-          );
-        }
+      // RELATIONS
 
-        if (include.includes(BLOCK_ENTITY_INCLUDE_ENUM.SPACES)) {
-          queryBuilder.leftJoinAndSelect('Block.zoneSpaces', 'zoneSpaces');
-          queryBuilder.leftJoinAndSelect('Block.floorSpaces', 'floorSpaces');
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Block.${relation}`, relation);
         }
-        // sub-spaces
-        // permissions
-        // methods
-        // key
-        // access
       }
 
-      // QUERY EXECUTION.
+      // QUERY EXECUTION
 
       const block = await queryBuilder.getOne();
-
-      // RESPONSE.
 
       if (!block) {
         throw new NotFoundException(
           `Block not found. Please provide a valid identifier.`,
         );
       }
+
+      // RESPONSE
 
       return block;
     } catch (error) {

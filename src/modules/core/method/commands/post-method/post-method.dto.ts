@@ -1,17 +1,16 @@
 import {
-  IsString,
   IsEnum,
   IsOptional,
   IsNumber,
   IsDate,
   IsBoolean,
+  IsEmail,
+  IsString,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
-import {
-  ClassTransformerUtils,
-  ClassTransformerUtils as CTU,
-} from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class PostMethodDto {
   @IsOptional()
@@ -19,43 +18,66 @@ export class PostMethodDto {
   @IsNumber()
   userCreatorId: number; // Change to CreatedBy
 
-  @Type(() => Number)
-  @IsNumber()
-  userOwnerId: number; // Change to Owner
-
+  @ApiProperty({
+    type: Number,
+    example: 1,
+  })
   @Type(() => Number)
   @IsNumber()
   permissionId: number;
 
-  @IsString()
+  @ApiProperty({
+    enum: METHOD_ENTITY_TYPE_ENUM,
+  })
   @IsEnum(METHOD_ENTITY_TYPE_ENUM)
   type: METHOD_ENTITY_TYPE_ENUM;
 
+  @ApiProperty({
+    type: String,
+    example: 'test@test.com',
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToDate(value))
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({
+    type: String,
+    example: '+31612345678',
+  })
+  @IsOptional()
+  @IsString()
+  phoneNumber: string;
+
+  // TODO: Implement this.
+  /* @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
   validFrom: Date;
 
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToDate(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
   validTo: Date;
 
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   blockIds?: number[];
 
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   spaceIds?: number[];
 
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
-  subSpaceIds?: number[];
+  subSpaceIds?: number[]; */
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()

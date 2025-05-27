@@ -10,9 +10,19 @@ import { SpaceModule } from '../space/space.module';
 import { SubSpaceModule } from '../sub-space/sub-space.module';
 import { GetPermissionListController } from './queries/get-permission-list/get-permission-list.controller';
 import { GetPermissionListUseCase } from './queries/get-permission-list/get-permission-list.use-case';
+import { LogModule } from '../log/log.module';
+import { LockSlotModule } from '../lock-slot/lock-slot.module';
 
 @Module({
-  imports: [TenantModule, UserModule, BlockModule, SpaceModule, SubSpaceModule],
+  imports: [
+    TenantModule,
+    UserModule,
+    BlockModule,
+    SpaceModule,
+    SubSpaceModule,
+    LockSlotModule,
+    LogModule,
+  ],
   controllers: [
     PostPermissionController,
     GetPermissionController,

@@ -2,14 +2,14 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetSubSpaceDto } from './get-sub-space.dto';
 import { GetSubSpaceUseCase } from './get-sub-space.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 /**
  * Future mixed endpoint routes:
  * GET spaces/:spaceId/sub-spaces/:subSpaceId
  */
 
-@ApiTags('Core - SubSpaces')
+@SwaggerDecorator('Core - SubSpaces')
 @Controller()
 export class GetSubSpaceController {
   constructor(private readonly getSubSpaceUseCase: GetSubSpaceUseCase) {}

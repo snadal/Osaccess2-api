@@ -12,4 +12,9 @@ export class GetGatewayListDto extends CommonPaginationDto {
   @IsOptional()
   @IsString()
   name?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToStringArray(value))
+  //@IsEnum(GATEWAY_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: string[];
 }

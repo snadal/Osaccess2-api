@@ -4,6 +4,8 @@ import {
   Column,
   CreateDateColumn,
   ManyToOne,
+  RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
 import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 import { Key } from '../../key/entities/key.entity';
@@ -19,6 +21,9 @@ export class LockSlotActivity {
   @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
+  @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  updatedAt: Date;
+
   /* RELATIONS */
 
   @ManyToOne(() => LockSlot, lockSlot => lockSlot.lockSlotActivity, {
@@ -26,10 +31,16 @@ export class LockSlotActivity {
   })
   lockSlot: LockSlot;
 
+  @RelationId((lockSlotActivity: LockSlotActivity) => lockSlotActivity.lockSlot)
+  lockSlotId: number;
+
   @ManyToOne(() => Key, key => key.lockSlotActivity, {
     nullable: true,
   })
   key: Key;
+
+  @RelationId((lockSlotActivity: LockSlotActivity) => lockSlotActivity.key)
+  keyId: number;
 
   /* PROPERTIES */
 

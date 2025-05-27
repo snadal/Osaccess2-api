@@ -1,10 +1,18 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { GetKeyListDto } from './get-key-list.dto';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
 import { GetKeyListUseCase } from './get-key-list.user-case';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Keys')
+/**
+ * To implement:
+ * GET /users/:userId/keys
+ * GET /spaces/:spaceId/keys
+ * GET /sub-spaces/:subSpaceId/keys
+ * GET /lock-slots/:lockSlotId/keys
+ */
+
+@SwaggerDecorator('Core - Keys')
 @Controller()
 export class GetKeyListController {
   constructor(private readonly getKeyListUseCase: GetKeyListUseCase) {}

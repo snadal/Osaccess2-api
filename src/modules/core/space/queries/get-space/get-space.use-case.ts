@@ -17,24 +17,29 @@ export class GetSpaceUseCase {
 
   async execute(getSpaceDto: GetSpaceDto): Promise<Space> {
     try {
-      // Destructure DTO fields
-      const { id, type, name, fields, include } = getSpaceDto;
+      // INPUT DESTRUCTURE
 
-      // Validate identifier
+      const { id, type, name, isActive = true, fields, include } = getSpaceDto;
+
+      // INPUT VALIDATION
+
       if (!id && !name && !(type && name)) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id, name, or type and name.',
         );
       }
 
-      // Retrieve the Space repository dynamically
+      // REPOSITORY
+
       const spaceRepository: Repository<Space> =
         await this.tenantRepositoryService.getRepository(Space);
 
-      // Create a QueryBuilder from the repository
+      // QUERY BUILDER
+
       const queryBuilder = spaceRepository.createQueryBuilder('Space');
 
-      // Apply filters for identifier (id, name, or type + name)
+      // FILTERS
+
       if (id) {
         queryBuilder.where('Space.id = :id', { id });
       }
@@ -48,14 +53,16 @@ export class GetSpaceUseCase {
         });
       }
 
-      // Filter by isActive (default to 'active' if not provided)
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Space.isActive = :isActive', { isActive });
+      }
 
-      // Select specific fields (if specified)
-      if (fields?.length) {
+      // FIELDS
+
+      if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Space.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included
         if (!selectedFields.includes('Space.id')) {
           queryBuilder.addSelect('Space.id');
         }
@@ -63,28 +70,26 @@ export class GetSpaceUseCase {
         queryBuilder.select('Space');
       }
 
-      // Include relations dynamically
-      const validRelations = ['zone', 'floor', 'subSpaces'];
+      // RELATIONS
 
-      if (include?.length) {
-        include.forEach(relation => {
-          if (validRelations.includes(relation)) {
-            queryBuilder.leftJoinAndSelect(`Space.${relation}`, relation);
-          }
-        });
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Space.${relation}`, relation);
+        }
       }
 
-      // Execute the query and retrieve the Space
+      // QUERY EXECUTION
+
       const space = await queryBuilder.getOne();
 
-      // Check if the Space was found
       if (!space) {
         throw new NotFoundException(
           `Space not found. Please provide a valid identifier.`,
         );
       }
 
-      // Return the Space
+      // RESPONSE
+
       return space;
     } catch (error) {
       throw error;

@@ -2,32 +2,46 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PostLoginDto } from '../post-login/post-login.dto';
 import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
+import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { User } from 'src/modules/core/user/entities/user.entity';
 
 @Injectable()
 export class PostValidateUserUseCase {
-  constructor(private readonly getUserUseCase: GetUserUseCase) {}
+  constructor(
+    private readonly getUserUseCase: GetUserUseCase,
+    private readonly logger: AppLoggerUseCase,
+  ) {}
 
   async execute(postLoginDto: PostLoginDto): Promise<any> {
-    //console.log('PostValidateUserUseCase with postLoginDto: ', postLoginDto);
-
     // Fetch user by email with the password field for validation.
-    const user = await this.getUserUseCase.execute({
-      email: postLoginDto.email,
-      fields: [
-        USER_ENTITY_FIELDS_ENUM.EMAIL,
-        USER_ENTITY_FIELDS_ENUM.PASSWORD,
-        USER_ENTITY_FIELDS_ENUM.NAME,
-        USER_ENTITY_FIELDS_ENUM.ROLE,
-      ], // Must include the password field.
-    });
+    let user: User = null;
+
+    try {
+      user = await this.getUserUseCase.execute({
+        email: postLoginDto.email,
+        fields: [
+          USER_ENTITY_FIELDS_ENUM.EMAIL,
+          USER_ENTITY_FIELDS_ENUM.PASSWORD,
+          USER_ENTITY_FIELDS_ENUM.NAME,
+          USER_ENTITY_FIELDS_ENUM.ROLE,
+        ], // Must include the password field.
+      });
+    } catch (error) {
+      if (!(error instanceof NotFoundException)) {
+        this.logger.warn('POST /auth/login', error.message);
+      }
+    }
 
     if (!user) {
-      throw new NotFoundException('User not found.');
+      throw new UnprocessableEntityException(
+        'The user credentials provided are not valid.',
+      );
     }
 
     // Verify the password.

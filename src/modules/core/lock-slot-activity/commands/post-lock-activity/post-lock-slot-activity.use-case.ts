@@ -30,17 +30,6 @@ export class PostLockSlotActivityUseCase {
         postLockSlotActivityDto,
       ); */
 
-      // Descructure DTO fields.
-      /* const {  ...rest } =
-        postLockSlotActivityDto;
-
-      // Validate the required fields.
-      if (! || ! || !) {
-        throw new NotFoundException(
-          'Missing required fields. Please provide all required fields.',
-        );
-      } */
-
       let lockSlotActivityType = null;
       let lockSlotActivitykeyType = null;
 
@@ -52,7 +41,7 @@ export class PostLockSlotActivityUseCase {
 
         case 7:
           lockSlotActivityType = LOCK_ACTIVITY_TYPE[7];
-          lockSlotActivitykeyType = METHOD_ENTITY_TYPE_ENUM.UID_CARD;
+          lockSlotActivitykeyType = METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC;
           break;
 
         default:

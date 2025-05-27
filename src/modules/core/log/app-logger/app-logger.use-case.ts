@@ -19,7 +19,7 @@ export class AppLoggerUseCase {
     const tenantId = this.getTenantId() || 'unknown-tenant';
     const logger = new Logger(tenantId);
 
-    let formattedMessage = `[${origin}] ${message}`;
+    let formattedMessage = `[INTERNAL] [${origin}] ${message}`;
 
     if (origin === '') {
       formattedMessage = message;

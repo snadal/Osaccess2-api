@@ -4,11 +4,10 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionDto } from './get-permission.dto';
-
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionUseCase {
@@ -18,40 +17,44 @@ export class GetPermissionUseCase {
 
   async execute(getPermissionDto: GetPermissionDto): Promise<Permission> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      //console.log('GetPermissionUseCase with getPermissionDto:', getPermissionDto);
+      const { id, isActive = true, fields, include } = getPermissionDto;
 
-      // Descructure DTO fields.
-      const { id, fields, include } = getPermissionDto;
+      // INPUT VALIDATION
 
-      // Retrieve the Permission repository dynamically.
-      const PermissionRepository: Repository<Permission> =
-        await this.tenantRepositoryService.getRepository(Permission);
-
-      // Create a QueryBuilder from the repository.
-      const queryBuilder =
-        PermissionRepository.createQueryBuilder('Permission');
-
-      // Apply filters for identifier (id).
-      if (id) {
-        queryBuilder.where('Permission.id = :id', { id });
-      } else {
+      if (!id) {
         throw new BadRequestException(
           'No identifier was provided. Please provide a valid identifier.',
         );
       }
 
-      // Filter by isActive (default to 'active' if not provided).
+      // REPOSITORY
 
-      // Select specific fields (if specified).
-      if (fields && fields.length > 0) {
-        const selectedFields = fields
-          .split(',')
-          .map(field => `Permission.${field}`);
+      const permissionRepository: Repository<Permission> =
+        await this.tenantRepositoryService.getRepository(Permission);
+
+      // QUERY BUILDER
+
+      const queryBuilder =
+        permissionRepository.createQueryBuilder('Permission');
+
+      // FILTERS
+
+      if (id) {
+        queryBuilder.where('Permission.id = :id', { id });
+      }
+
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Permission.isActive = :isActive', { isActive });
+      }
+
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `Permission.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure id are always included.
         if (!selectedFields.includes('Permission.id')) {
           queryBuilder.addSelect('Permission.id');
         }
@@ -59,45 +62,26 @@ export class GetPermissionUseCase {
         queryBuilder.select('Permission');
       }
 
-      // Include relations (if specified).
-      if (include && include.length > 0) {
-        const includedRelations = include.split(',');
+      // RELATIONS
 
-        // Handle relations with leftJoinAndSelect or similar if needed.
-        if (includedRelations.includes('user-creator')) {
-          queryBuilder.leftJoinAndSelect(
-            'Permission.userCreator',
-            'userCreator',
-          );
-        }
-        if (includedRelations.includes('user-owner')) {
-          queryBuilder.leftJoinAndSelect('Permission.userOwner', 'userOwner');
-        }
-        /* if (includedRelations.includes('building')) {
-          queryBuilder.leftJoinAndSelect('Permission.building', 'building');
-        }
-        if (includedRelations.includes('floor')) {
-            queryBuilder.leftJoinAndSelect('Permission.floor', 'floor');
-        }*/
-        if (includedRelations.includes('spaces')) {
-          queryBuilder.leftJoinAndSelect('Permission.spaces', 'spaces');
-        }
-        if (includedRelations.includes('sub-spaces')) {
-          queryBuilder.leftJoinAndSelect('Permission.subSpaces', 'subSpaces');
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Permission.${relation}`, relation);
         }
       }
 
-      // Execute the query and retrieve the Permission.
+      // QUERY EXECUTION
+
       const permission = await queryBuilder.getOne();
 
-      // Check if the Permission was found.
       if (!permission) {
         throw new NotFoundException(
           `Permission not found. Please provide a valid identifier.`,
         );
       }
 
-      // Return the Permission.
+      // RESPONSE
+
       return permission;
     } catch (error) {
       throw error;

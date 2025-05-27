@@ -3,39 +3,42 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostPermissionDto } from './post-permission.dto';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
-import { GetBlockUseCase } from 'src/modules/core/block/queries/get-block/get-block.use-case';
 import { Block } from 'src/modules/core/block/entities/block.entity';
 import { User } from 'src/modules/core/user/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
-import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
-import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
+import { GetBlockListUseCase } from 'src/modules/core/block/queries/get-block-list/get-block-list.use-case';
+import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
+import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
+import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostPermissionUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
-    private readonly getBlockUseCase: GetBlockUseCase,
-    private readonly getSpaceUseCase: GetSpaceUseCase,
-    private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
     private readonly getUserUseCase: GetUserUseCase,
+    private readonly getBlockListUseCase: GetBlockListUseCase,
+    private readonly getSpaceListUseCase: GetSpaceListUseCase,
+    private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
+    private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
+    private readonly logger: AppLoggerUseCase,
   ) {}
 
   async execute(postPermissionDto: PostPermissionDto): Promise<any> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      //console.log('PostPermissionUseCase with postPermissionDto:', postPermissionDto);
-
-      // Descructure DTO fields.
       const {
         userCreatorId,
         userOwnerId,
@@ -45,135 +48,163 @@ export class PostPermissionUseCase {
         blockIds,
         spaceIds,
         subSpaceIds,
-        ...rest
+        invalidatePreviousPermissions = false,
       } = postPermissionDto;
 
-      // Validate the required fields.
+      // INPUT VALIDATION
+
       if (!userCreatorId || !userOwnerId || !type || !validFrom || !validTo) {
         throw new BadRequestException(
           'Missing required fields. Please provide required fields.',
         );
       }
 
-      // Check if validFrom is before validTo.
-      if (validFrom >= validTo) {
+      if (
+        blockIds?.length === 0 &&
+        spaceIds?.length === 0 &&
+        subSpaceIds?.length === 0
+      ) {
         throw new BadRequestException(
+          'At least one of the following fields must be provided: blockIds, spaceIds, subSpaceIds.',
+        );
+      }
+
+      if (validFrom >= validTo) {
+        throw new UnprocessableEntityException(
           'The validFrom date must be before the validTo date.',
         );
       }
 
-      // USER CREATOR AND USER OWNER.
+      // RELATIONS VALIDATION
 
       let userCreator: User = null;
       let userOwner: User = null;
 
       try {
         userCreator = await this.getUserUseCase.execute({ id: userCreatorId });
-      } catch (error) {
-        throw new NotFoundException(
-          `User Creator with id ${userCreatorId} not found.`,
-        );
-      }
-
-      try {
         userOwner = await this.getUserUseCase.execute({ id: userOwnerId });
       } catch (error) {
-        throw new NotFoundException(
-          `User Owner with id ${userOwnerId} not found.`,
+        if (!(error instanceof NotFoundException)) {
+          this.logger.warn('POST /permissions', error.message);
+        }
+      }
+
+      if (!userCreator || !userOwner) {
+        throw new UnprocessableEntityException(
+          'User Creator or User Owner provided are not valid.',
         );
       }
 
-      // BUILDING AND FLOOR.
+      let blocks: Block[] = [];
+      let spaces: Space[] = [];
+      let subSpaces: SubSpace[] = [];
 
-      let block: Block = null;
-      //TODO.
-
-      // SPACE AND SUBSPACE.
-
-      return null;
-
-      // Ensure spaceList and subSpaceList are valid strings.
-      /* const spaceListCleaned = spaceList || ''; // If undefined, initialize as an empty string.
-      const subSpaceListCleaned = subSpaceList || ''; // Same here.
-
-      // Convert spaceList to an array, cleaning up unwanted characters.
-      const spaceListArray = spaceListCleaned
-        .replace(/[\[\]\s]/g, '') // Remove brackets and whitespace.
-        .split(',')
-        .filter(id => id); // Filter out empty IDs.
-
-      // Validate the spaceList array.
-      if (!spaceListArray || spaceListArray.length === 0) {
-         throw new BadRequestException(
-          'The spaceList must have at least one valid ID.',
-        ); 
-        // Do nothing.
-      }
-
-      // Fetch Spaces.
-      const spaceListEntities: Space[] = [];
-      for (const spaceId of spaceListArray) {
-        try {
-          const space = await this.getSpaceUseCase.execute({
-            id: spaceId,
+      try {
+        if (blockIds?.length > 0) {
+          const blocksQuery = await this.getBlockListUseCase.execute({
+            ids: blockIds,
           });
-          spaceListEntities.push(space);
-        } catch (error) {
-          throw new NotFoundException(`Space with id ${spaceId} not found.`);
+          blocks = blocksQuery.data;
+        }
+
+        if (spaceIds?.length > 0) {
+          const spacesQuery = await this.getSpaceListUseCase.execute({
+            ids: spaceIds,
+          });
+          spaces = spacesQuery.data;
+        }
+
+        if (subSpaceIds?.length > 0) {
+          const subSpacesQuery = await this.getSubSpaceListUseCase.execute({
+            ids: subSpaceIds,
+          });
+          subSpaces = subSpacesQuery.data;
+        }
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          this.logger.warn('POST /permissions', error.message);
         }
       }
 
-      // Convert subSpaceList to an array, cleaning up unwanted characters.
-      const subSpaceListArray = subSpaceListCleaned
-        .replace(/[\[\]\s]/g, '') // Remove brackets and whitespace.
-        .split(',')
-        .filter(id => id); // Filter out empty IDs.
-
-      // Validate the subSpaceList array.
-      if (!subSpaceListArray || subSpaceListArray.length === 0) {
-         throw new BadRequestException(
-          'The subSpaceList must have at least one valid ID.',
-        ); 
-        // Do nothing.
+      if (
+        blocks.length === 0 &&
+        spaces.length === 0 &&
+        subSpaces.length === 0
+      ) {
+        throw new UnprocessableEntityException(
+          'Blocks, Spaces or SubSpaces provided are not valid.',
+        );
       }
 
-      // Fetch SubSpaces.
-      const subSpaceListEntities: SubSpace[] = [];
-      for (const subSpaceId of subSpaceListArray) {
-        try {
-          const subSpace = await this.getSubSpaceUseCase.execute({
-            id: subSpaceId,
-          });
-          subSpaceListEntities.push(subSpace);
-        } catch (error) {
-          throw new NotFoundException(
-            `SubSpace with id ${subSpaceId} not found.`,
-          );
-        }
-      } */
+      // GET LOCKSLOTS / LOCKS - IN FUTURE, CAN RETURN AN ERROR "Some LockSlots do not have Lock."
 
-      // REPOSITORY.
+      let lockSlots: LockSlot[] = [];
 
-      // Retrieve the Permission repository dynamically.
-      const PermissionRepository: Repository<Permission> =
+      try {
+        lockSlots = await this.getLockSlotListByInfrastructureUseCase.execute({
+          blockIds,
+          spaceIds,
+          subSpaceIds,
+        });
+      } catch (error) {
+        this.logger.warn('POST /permissions', error.message);
+      }
+
+      if (!lockSlots || lockSlots.length === 0) {
+        throw new UnprocessableEntityException(
+          'There is no one LockSlot with Lock to send a key.',
+        );
+      }
+
+      const lockSlotsWithLock = lockSlots.filter(item => item.lock !== null);
+
+      if (lockSlotsWithLock.length === 0) {
+        throw new UnprocessableEntityException(
+          'There is no one LockSlot with Lock to send a key.',
+        );
+      }
+
+      // CONFLICT VALIDATION
+
+      /* In future, check if block, space or subSpace is already associated with an active permission for the same date range. 
+      A warning should be logged, and the permission should not be created, need to pass a flag to the use case to allow or 
+      not the creation of the permission. After that, the permission should be created, and the previous permission 
+      should be deactivated. */
+
+      // INVALIDATE PREVIOUS PERMISSIONS
+
+      if (invalidatePreviousPermissions) {
+        // TODO: Implement this.
+        this.logger.debug(
+          'POST /permissions',
+          `Invalidating previous permissions`,
+        );
+      }
+
+      // REPOSITORY
+
+      const permissionRepository: Repository<Permission> =
         await this.tenantRepositoryService.getRepository(Permission);
 
-      // Create the new Permission.
-      const createdPermission = PermissionRepository.create(postPermissionDto);
+      // CREATE MODEL
 
-      // Set User Creator and User Owner.
-      //createdPermission.userCreator = userCreator;
-      //createdPermission.userOwner = userOwner;
+      const createdPermissionModel =
+        permissionRepository.create(postPermissionDto);
 
-      // Set Infrastructure fields.
-      //createdPermission.spaces = spaceListEntities;
-      //createdPermission.subSpaces = subSpaceListEntities;
+      createdPermissionModel.userCreator = userCreator;
+      createdPermissionModel.userOwner = userOwner;
+      createdPermissionModel.blocks = blocks;
+      createdPermissionModel.spaces = spaces;
+      createdPermissionModel.subSpaces = subSpaces;
 
-      // Save the Permission.
-      const savedPermission =
-        await PermissionRepository.save(createdPermission);
+      // SAVE MODEL TO DATABASE
 
-      // Return the saved Permission.
+      const savedPermission = await permissionRepository.save(
+        createdPermissionModel,
+      );
+
+      // RESPONSE
+
       return savedPermission;
     } catch (error) {
       throw error;

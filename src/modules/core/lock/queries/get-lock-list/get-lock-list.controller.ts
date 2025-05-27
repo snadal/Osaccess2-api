@@ -1,10 +1,10 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-
 import { GetLockListDto } from './get-lock-list.dto';
-import { GetLockUseCase } from '../get-lock/get-lock.use-case';
 import { GetLockListUseCase } from './get-lock-list.user-case';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
+@SwaggerDecorator('Core - Locks')
 @Controller('locks')
 export class GetLockListController {
   constructor(private readonly getLockListUseCase: GetLockListUseCase) {}

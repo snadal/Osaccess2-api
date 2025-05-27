@@ -2,9 +2,9 @@ import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { PostOmnilockPasswordDto } from './post-omnilock-password.dto';
 import { PostOmnilockPasswordUseCase } from './post-omnilock-password.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Services - Omnilock')
+@SwaggerDecorator('Services - Omnilock - Password')
 @Controller('services/omnilock/password')
 export class PostOmnilockPasswordController {
   constructor(

@@ -1,19 +1,50 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { Transform } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  PERMISSION_ENTITY_FIELDS_ENUM,
+  PERMISSION_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 export class GetPermissionListDto extends CommonPaginationDto {
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
 
-  @IsString()
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
   @IsOptional()
-  fields?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isActive?: boolean;
 
-  @IsString()
+  @ApiProperty({
+    enum: PERMISSION_ENTITY_FIELDS_ENUM,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  include?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(PERMISSION_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: PERMISSION_ENTITY_FIELDS_ENUM[];
+
+  @ApiProperty({
+    enum: PERMISSION_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(PERMISSION_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: PERMISSION_ENTITY_INCLUDE_ENUM[];
 }

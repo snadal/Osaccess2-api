@@ -8,6 +8,7 @@ import {
   OneToOne,
   JoinColumn,
   OneToMany,
+  RelationId,
 } from 'typeorm';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { Lock } from '../../lock/entities/lock.entity';
@@ -37,11 +38,17 @@ export class LockSlot {
   })
   subSpace: SubSpace;
 
+  @RelationId((lockSlot: LockSlot) => lockSlot.subSpace)
+  subSpaceId: number;
+
   @OneToOne(() => Lock, lock => lock.lockSlot, {
     nullable: true,
   })
   @JoinColumn()
   lock: Lock;
+
+  @RelationId((lockSlot: LockSlot) => lockSlot.lock)
+  lockId: number;
 
   @OneToMany(() => Key, key => key.lockSlot)
   keys: Key[];

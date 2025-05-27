@@ -2,11 +2,11 @@ import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { GetLockSlotListByInfrastructureDto } from './get-lock-slot-list-by-infrastructure.dto';
 import { GetLockSlotListByInfrastructureUseCase } from './get-lock-slot-list-by-infrastructure.use-case';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 // Rename class o refactor endpoint to get-lock-slot-list-by-infrastructure.
 
-@ApiTags('Core - LockSlots')
+@SwaggerDecorator('Core - LockSlots')
 @Controller('lock-slots/infrastructure')
 export class GetLockSlotListByInfrastructureController {
   constructor(

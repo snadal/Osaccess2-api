@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
   ManyToOne,
   OneToMany,
+  RelationId,
 } from 'typeorm';
 import { Method } from '../../method/entities/method.entity';
 import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
@@ -33,8 +34,14 @@ export class Key {
   @ManyToOne(() => Method, method => method.keys)
   method: Method;
 
+  @RelationId((key: Key) => key.method)
+  methodId: number;
+
   @ManyToOne(() => LockSlot, lockSlot => lockSlot.keys)
   lockSlot: LockSlot;
+
+  @RelationId((key: Key) => key.lockSlot)
+  lockSlotId: number;
 
   @OneToMany(() => LockSlotActivity, lockSlotActivity => lockSlotActivity.key)
   lockSlotActivity: LockSlotActivity[];

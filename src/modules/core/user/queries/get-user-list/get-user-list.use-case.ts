@@ -1,9 +1,12 @@
-import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-
+import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserListDto } from './get-user-list.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserListUseCase {
@@ -13,103 +16,103 @@ export class GetUserListUseCase {
 
   async execute(getUserListDto: GetUserListDto): Promise<any> {
     try {
-      console.log('Fetching User list with query:', getUserListDto);
+      // INPUT DESTRUCTURE
 
-      // Destructure DTO fields.
       const {
-        role,
+        ids,
+        roles,
+        isActive = true,
         fields,
-        avoidNull,
         include,
-        //LINO:  usarlo dentro normamente porque se ha extendido.
-        page = 1,
-        limit = 10,
-        sort,
-        order,
         createdAtStart,
         createdAtEnd,
+        sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+        order = COMMON_PAGINATION_ORDER_ENUM.ASC,
+        limit = 10,
+        page = 1,
       } = getUserListDto;
 
-      // --  NO NUMEROS NEGATIVOS
-      if (page < 1 || limit < 1) {
-        throw new BadRequestException(
-          'La paginación no puede tener valores negativos o cero.',
-        );
-      }
+      // REPOSITORY
 
-      // Retrieve the User repository dynamically.
       const userRepository: Repository<User> =
         await this.tenantRepositoryService.getRepository(User);
 
-      // Build the query using TypeORM query builder.
+      // QUERY BUILDER
+
       const queryBuilder = userRepository.createQueryBuilder('User');
 
-      // Filter by isActive (default to 'active' if not provided).
+      // FILTERS
 
-      //---  filtro por role
-      if (role) {
-        queryBuilder.andWhere('User.role = :role', { role });
+      if (ids?.length > 0) {
+        queryBuilder.andWhere('User.id IN (:...ids)', { ids });
       }
 
-      // -- Hemos quitado campos especificos (fields)
-
-      if (fields && fields.length > 0) {
-        const selectedFields = fields.split(',').map(f => `user.${f}`);
-        queryBuilder.select(selectedFields);
-
-        if (!selectedFields.includes('user.id'))
-          queryBuilder.addSelect('user.id');
-        if (!selectedFields.includes('user.email'))
-          queryBuilder.addSelect('user.email');
+      if (roles?.length > 0) {
+        queryBuilder.andWhere('User.role IN (:...roles)', { roles });
       }
 
-      // -- Relaciones
-      if (include && include.length > 0) {
-        const includeRelations = include.split(',');
+      if (isActive) {
+        queryBuilder.andWhere('User.isActive = :isActive', { isActive });
       }
 
-      // -- Filtro por fechas
-      if (createdAtStart && createdAtEnd) {
-        queryBuilder.andWhere(
-          'User.createdAt BETWEEN :createdAtStart AND :endDate',
-          {
-            createdAtStart,
-            createdAtEnd,
-          },
-        );
+      // DATE RANGE FILTER
+
+      if (createdAtStart) {
+        queryBuilder.andWhere('User.createdAt >= :createdAtStart', {
+          createdAtStart,
+        });
       }
-
-      // -- Ordenación
-      if (sort) {
-        queryBuilder.orderBy(
-          `User.${sort}`,
-          (order?.toUpperCase() as 'ASC' | 'DESC') || 'ASC',
-        );
-      } else {
-        queryBuilder.orderBy(
-          'User.createdAt',
-          order?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC',
-        );
-      }
-
-      // -- Paginacion
-      queryBuilder.skip((page - 1) * limit).take(limit);
-
-      // Ejecutar consulta
-      const [userList, total] = await queryBuilder.getManyAndCount();
-
-      // -- Evitar nulos
-      if (avoidNull) {
-        userList.forEach(user => {
-          Object.keys(user).forEach(key => {
-            if (user[key] === null) delete user[key];
-          });
+      if (createdAtEnd) {
+        queryBuilder.andWhere('User.createdAt <= :createdAtEnd', {
+          createdAtEnd,
         });
       }
 
-      // -- Return the data y paginacion
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `User.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('User.id')) {
+          queryBuilder.addSelect('User.id');
+        }
+
+        if (
+          !selectedFields.includes(`User.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`User.${sort}`);
+        }
+      } else {
+        queryBuilder.select('User');
+      }
+
+      // RELATIONS
+
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`User.${relation}`, relation);
+        }
+      }
+
+      // SORTING
+
+      queryBuilder.orderBy(`User.${sort}`, order);
+
+      // PAGINATION
+
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
+
+      // QUERY EXECUTION
+
+      const [data, total] = await queryBuilder.getManyAndCount();
+
+      // RESPONSE
+
       return {
-        data: userList,
+        data: data,
         pagination: {
           resource: 'user',
           total,

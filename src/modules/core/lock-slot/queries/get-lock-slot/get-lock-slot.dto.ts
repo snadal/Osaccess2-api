@@ -1,5 +1,5 @@
 import {
-  IsArray,
+  IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -10,7 +10,8 @@ import {
   LOCK_SLOT_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class GetLockSlotDto {
   @IsOptional()
@@ -18,19 +19,40 @@ export class GetLockSlotDto {
   @IsNumber()
   id?: number;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsOptional()
   @IsString()
   name?: string;
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToStringArray(value))
-  @IsArray()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiProperty({
+    enum: LOCK_SLOT_ENTITY_FIELDS_ENUM,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(LOCK_SLOT_ENTITY_FIELDS_ENUM, { each: true })
   fields?: LOCK_SLOT_ENTITY_FIELDS_ENUM[];
 
+  @ApiProperty({
+    enum: LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToStringArray(value))
-  @IsArray()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(LOCK_SLOT_ENTITY_INCLUDE_ENUM, { each: true })
   include?: LOCK_SLOT_ENTITY_INCLUDE_ENUM[];
 }
