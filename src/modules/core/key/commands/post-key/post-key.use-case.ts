@@ -7,7 +7,7 @@ import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { PostOmnilockPasswordUseCase } from 'src/modules/services/omnilock/password/post-omnilock-password/post-omnilock-password.use-case';
+import { PostOmnilockPasswordUseCase } from 'src/modules/services/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,

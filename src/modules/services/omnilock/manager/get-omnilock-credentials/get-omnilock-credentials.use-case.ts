@@ -6,7 +6,7 @@ import {
 import { OMNILOCK_KEYS } from 'src/lib/constants/omnilock-keys.constant';
 import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { GetOmnilockSigninTokenUseCase } from '../../signin/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
+import { GetOmnilockSigninTokenUseCase } from '../../signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockCredentialsUseCase {

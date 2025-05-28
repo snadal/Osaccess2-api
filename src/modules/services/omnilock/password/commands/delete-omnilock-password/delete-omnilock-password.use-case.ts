@@ -1,0 +1,123 @@
+import {
+  Injectable,
+  Scope,
+  NotFoundException,
+  BadRequestException,
+  Inject,
+  ConflictException,
+} from '@nestjs/common';
+
+import { DeleteOmnilockPasswordDto } from './delete-omnilock-password.dto';
+import axios from 'axios';
+import { OMNILOCK_SERVICE_URL } from 'src/config';
+import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+
+@Injectable({ scope: Scope.REQUEST })
+export class DeleteOmnilockPasswordUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
+    private readonly postLogUseCase: PostLogUseCase,
+  ) {}
+
+  async execute(
+    deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,
+  ): Promise<any> {
+    const now = Date.now();
+
+    let { ID, passID, reference, clientId, token, type } =
+      deleteOmnilockPasswordDto;
+
+    if (!type) {
+      type = '2';
+    }
+
+    if (!clientId || !token) {
+      const omnilockCredentials =
+        await this.getOmnilockCredentialsUsecase.execute({ doLogin: true });
+
+      if (
+        omnilockCredentials?.clientId &&
+        omnilockCredentials?.access_token
+      ) {
+        clientId = omnilockCredentials.clientId;
+        token = omnilockCredentials.access_token;
+      } else {
+        throw new BadRequestException(
+          'Failed to retrieve Omnilock credentials.',
+        );
+      }
+    }
+
+    const body = new URLSearchParams({
+      ID,
+      passID,
+      reference: reference || '',
+      type,
+      clientId,
+      token,
+    });
+
+    const url = `${OMNILOCK_SERVICE_URL}/api/password`;
+
+    try {
+      const response = await axios.delete(url, {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json',
+        },
+        data: body.toString(),
+      });
+
+      if (response?.data) {
+        switch (response.data.errcode) {
+          case -3007:
+            throw new ConflictException('Password already exists on Lock.');
+          case 20009:
+            throw new NotFoundException('Invalid lockid');
+          default:
+            return response.data;
+        }
+      }
+
+      await this.postLogUseCase.execute({
+        direction: 'outgoing',
+        source: 'omnilock',
+        method: 'DELETE',
+        url,
+        statusCode: response.status,
+        query: {}, // No query in DELETE
+        body: this.request.body,
+        response: response.data,
+        exception: null,
+        responseTime: `${Date.now() - now}ms`,
+      });
+
+      return response.data;
+    } catch (error) {
+      const statusCode = error.response?.status || 500;
+      const responseData = error.response?.data || {};
+      const exceptionMessage =
+        error.response?.statusText || error.message || 'Unknown error';
+
+      await this.postLogUseCase.execute({
+        direction: 'outgoing',
+        source: 'omnilock',
+        method: 'DELETE',
+        url,
+        statusCode,
+        message: responseData?.error?.message || exceptionMessage,
+        query: {},
+        body: this.request.body,
+        response: responseData,
+        exception: exceptionMessage,
+        responseTime: `${Date.now() - now}ms`,
+      });
+
+      throw new BadRequestException(exceptionMessage);
+    }
+  }
+}
