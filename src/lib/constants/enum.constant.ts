@@ -25,6 +25,14 @@ export enum USER_ENTITY_INCLUDE_ENUM {
   OWN_METHODS = 'ownMethods',
 }
 
+export enum API_USER_ROLE_ENUM {
+  ADMIN = 'admin', // Total control. Not needed because they have all the permissions by default.
+  USER = 'user',
+  MODERATOR = 'moderator',
+  ANY = 'any', // 👈 explicitly permissive role
+}
+
+
 // === BLOCK ENTITY ===
 
 export enum BLOCK_ENTITY_TYPE_ENUM {

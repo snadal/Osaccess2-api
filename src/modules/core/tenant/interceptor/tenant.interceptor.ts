@@ -13,11 +13,23 @@ import { TENANT_HEADER } from 'src/config';
 export class TenantInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request: Request = context.switchToHttp().getRequest();
-    const tenantId = request.headers[TENANT_HEADER] as string;
+    
+    // Try to get tenantId from header first
+    let tenantId = request.headers[TENANT_HEADER] as string;
+
+    // If not in header, try body
+    if (!tenantId && request.body) {
+      tenantId = request.body.tenantId;
+    }
+
+    // If not in body, try query params
+    if (!tenantId && request.query) {
+      tenantId = request.query.tenantId as string;
+    }
 
     if (!tenantId) {
       throw new BadRequestException(
-        `Tenant header '${TENANT_HEADER}' is missing.`,
+        `Tenant ID not found in header '${TENANT_HEADER}', request body, or query parameters.`,
       );
     }
 

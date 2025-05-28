@@ -2,13 +2,14 @@ import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 
 import { GetPermissionListUseCase } from './get-permission-list.use-case';
 import { GetPermissionListDto } from './get-permission-list.dto';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Controller('permissions')
 export class GetPermissionListController {
   constructor(private readonly getPermissionListUseCase:GetPermissionListUseCase) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get()
   async getPermissionList(@Query() getPermissionListDto: GetPermissionListDto) {
     return await this.getPermissionListUseCase.execute(getPermissionListDto);

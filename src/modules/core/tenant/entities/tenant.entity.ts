@@ -76,4 +76,7 @@ export class Tenant {
 
   @Column({ nullable: false })
   preferredLanguage: string;
+
+  @Column({ nullable: false })
+  apiKey: string;
 }

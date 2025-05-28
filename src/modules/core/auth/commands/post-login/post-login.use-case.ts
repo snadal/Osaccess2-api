@@ -1,7 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { PostLoginDto, PostLoginPayloadDto } from './post-login.dto';
+import { PostLoginDto } from './post-login.dto';
 import { PostValidateUserUseCase } from '../post-validate-user/post-validate-user.use-case';
+import { AuthPayloadDto } from '../../dtos/auth-payload.dto';
 
 @Injectable()
 export class PostLoginUseCase {
@@ -22,8 +23,8 @@ export class PostLoginUseCase {
       }
 
       // Generate JWT token.
-      const payload: PostLoginPayloadDto = {
-        sub: user.id,
+      const payload: AuthPayloadDto = {
+        id: user.id,
         role: user.role,
         name: user.name,
         email: user.email,

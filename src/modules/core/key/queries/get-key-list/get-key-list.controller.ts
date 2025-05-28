@@ -1,6 +1,7 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { GetKeyListDto } from './get-key-list.dto';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 import { GetKeyListUseCase } from './get-key-list.user-case';
 
@@ -9,7 +10,7 @@ import { GetKeyListUseCase } from './get-key-list.user-case';
 export class GetKeyListController {
   constructor(private readonly getKeyListUseCase: GetKeyListUseCase) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('keys')
   async getKeyListById(@Query() getKeyListDto: GetKeyListDto): Promise<any> {
     return await this.getKeyListUseCase.execute(getKeyListDto);

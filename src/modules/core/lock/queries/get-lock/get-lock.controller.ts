@@ -1,7 +1,8 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetLockDto } from './get-lock.dto';
 import { GetLockUseCase } from './get-lock.use-case';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 
 /**
@@ -14,7 +15,7 @@ import { ApiTags } from '@nestjs/swagger';
 export class GetLockController {
   constructor(private readonly getLockUseCase: GetLockUseCase) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('locks/externalId/:externalId')
   async getLockByEmail(
     @Param('externalId') externalId: number,
@@ -24,7 +25,7 @@ export class GetLockController {
     return await this.getLockUseCase.execute(getLockDto);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('locks/:id')
   async getLockById(
     @Param('id') id: number,

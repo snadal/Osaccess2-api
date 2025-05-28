@@ -1,7 +1,8 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { GetLockSlotActivityListDto } from './get-lock-slot-activity-list.dto';
 import { GetLockSlotActivityListUseCase } from './get-lock-slot-activity-list.use-case';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 
 // In the future add GET key/:key/lock-activity
@@ -14,7 +15,7 @@ export class GetLockSlotActivityListController {
     private readonly getLockSlotActivityListUseCase: GetLockSlotActivityListUseCase,
   ) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('lock-slot-activity')
   async getLockSlotActivityList(
     @Query() getLockSlotActivityListDto: GetLockSlotActivityListDto,

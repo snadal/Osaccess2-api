@@ -1,5 +1,6 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetSpaceTagListUseCase } from './space-tag-list.user-case';
 import { GetSpaceTagListDto } from './space-tag-list.dto';
 
@@ -9,7 +10,7 @@ export class SpaceTagListController {
     private readonly getSpaceTagListUseCase: GetSpaceTagListUseCase,
   ) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('space-tags')
   async getSpaceTagList(@Query() query: GetSpaceTagListDto) {
     return this.getSpaceTagListUseCase.execute(query);

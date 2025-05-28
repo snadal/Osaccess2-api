@@ -1,7 +1,8 @@
 import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { PostLockDto } from './post-lock.dto';
 import { PostLockUseCase } from './post-lock.use-case';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Locks')
@@ -9,7 +10,7 @@ import { ApiTags } from '@nestjs/swagger';
 export class PostLockController {
   constructor(private readonly postLockUseCase: PostLockUseCase) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Post('locks')
   async postLock(@Body() postLockDto: PostLockDto): Promise<any> {
     return await this.postLockUseCase.execute(postLockDto);

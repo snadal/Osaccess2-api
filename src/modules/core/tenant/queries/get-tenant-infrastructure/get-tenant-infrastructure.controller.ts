@@ -1,5 +1,6 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetTenantInfrastructureUseCase } from './get-tenant-infrastructure.use-case';
 import { GetTenantInfrastructureDto } from './get-tenant-infrastructure.dto';
 import { ApiTags } from '@nestjs/swagger';
@@ -11,7 +12,7 @@ export class GetTenantInfrastructureController {
     private readonly getTenantInfrastructureUseCase: GetTenantInfrastructureUseCase,
   ) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('tenant/infrastructure')
   async getTenantInfrastructure(
     @Query() getTenantInfrastructureDto: GetTenantInfrastructureDto,

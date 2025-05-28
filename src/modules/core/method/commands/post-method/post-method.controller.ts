@@ -1,7 +1,8 @@
 import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { PostMethodDto } from './post-method.dto';
 import { PostMethodUseCase } from './post-method.use-case';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Core - Methods')
@@ -9,7 +10,7 @@ import { ApiTags } from '@nestjs/swagger';
 export class PostMethodController {
   constructor(private readonly postMethodUseCase: PostMethodUseCase) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Post('methods')
   async postMethod(
     @Request() req: any,

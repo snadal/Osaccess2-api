@@ -1,7 +1,8 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetKeyDto } from './get-key.dto';
 import { GetKeyUseCase } from './get-key.use-case';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
@@ -10,7 +11,7 @@ import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 export class GetKeyController {
   constructor(private readonly getKeyUseCase: GetKeyUseCase) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('keys/type/passcode/value/:value')
   async getKeyByTypeAndValue(
     @Param('value') value: string,
@@ -21,7 +22,7 @@ export class GetKeyController {
     return await this.getKeyUseCase.execute(getKeyDto);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(API_USER_ROLE_ENUM.ANY)
   @Get('keys/:id')
   async getKeyById(
     @Param('id') id: number,

@@ -1,15 +1,18 @@
 import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { PostUserUseCase } from './post-user.use-case';
 import { PostUserDto } from './post-user.dto';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
+import { ApiKey } from 'src/modules/core/auth/decorators/api-key.decorator';
 
 @ApiTags('Core - Users')
 @Controller()
 export class PostUserController {
   constructor(private readonly postUserUseCase: PostUserUseCase) {}
 
-  //@UseGuards(JwtAuthGuard)
+
+  @ApiKey()
   @Post('users')
   async postUser(@Body() postUserDto: PostUserDto): Promise<any> {
     return await this.postUserUseCase.execute(postUserDto);

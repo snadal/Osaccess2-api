@@ -1,16 +1,10 @@
-import { IsString } from 'class-validator';
+import { IsEmail, IsString } from 'class-validator';
 
 export class PostLoginDto {
-  @IsString()
+  @IsEmail()
   email: string;
 
   @IsString()
   password: string;
 }
 
-export class PostLoginPayloadDto {
-  sub: number;
-  name: string;
-  email: string;
-  role: string;
-}

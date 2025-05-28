@@ -8,14 +8,17 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { PostValidateUserUseCase } from './commands/post-validate-user/post-validate-user.use-case';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
+import { ApiKeyAuthGuard } from './guards/api-key-auth.guard';
+import { ApiKeyStrategy } from './strategies/api-key.strategy';
+import { TenantModule } from '../tenant/tenant.module';
 
 @Module({
   imports: [
+    TenantModule,
     PassportModule.register({
       defaultStrategy: 'jwt',
     }),
     UserModule,
-    PassportModule,
     JwtModule.registerAsync({
       useFactory: () => ({
         secret: JWT_SECRET,
@@ -30,8 +33,11 @@ import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
     PostLoginUseCase,
     PostValidateUserUseCase,
     JwtStrategy,
+    ApiKeyStrategy,
     JwtAuthGuard,
+    ApiKeyAuthGuard,
   ],
-  exports: [],
+  exports: [
+    JwtAuthGuard, ApiKeyAuthGuard ],
 })
 export class AuthModule {}
