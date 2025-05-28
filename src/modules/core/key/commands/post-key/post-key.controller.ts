@@ -3,9 +3,9 @@ import { PostKeyDto } from './post-key.dto';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PostKeyUseCase } from './post-key.use-case';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Keys')
+@SwaggerDecorator('Core - Keys')
 @Controller()
 export class PostKeyController {
   constructor(private readonly postKeyUseCase: PostKeyUseCase) {}

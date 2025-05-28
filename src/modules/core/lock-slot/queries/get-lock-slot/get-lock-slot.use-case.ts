@@ -4,11 +4,10 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotDto } from './get-lock-slot.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotUseCase {
@@ -18,24 +17,29 @@ export class GetLockSlotUseCase {
 
   async execute(getLockSlotDto: GetLockSlotDto): Promise<LockSlot> {
     try {
-      // Destructure DTO fields
-      const { id, name, fields, include } = getLockSlotDto;
+      // INPUT DESTRUCTURE
 
-      // Validate identifier
+      const { id, name, isActive = true, fields, include } = getLockSlotDto;
+
+      // INPUT VALIDATION
+
       if (!id && !name) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id or name.',
         );
       }
 
-      // Retrieve the LockSlot repository dynamically
+      // REPOSITORY
+
       const lockSlotRepository: Repository<LockSlot> =
         await this.tenantRepositoryService.getRepository(LockSlot);
 
-      // Create a QueryBuilder from the repository
+      // QUERY BUILDER
+
       const queryBuilder = lockSlotRepository.createQueryBuilder('lockSlot');
 
-      // Apply filters for identifier (id or name)
+      // FILTERS
+
       if (id) {
         queryBuilder.where('lockSlot.id = :id', { id });
       }
@@ -43,14 +47,16 @@ export class GetLockSlotUseCase {
         queryBuilder.orWhere('lockSlot.name = :name', { name });
       }
 
-      // Filter by isActive (default to 'active' if not provided)
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('lockSlot.isActive = :isActive', { isActive });
+      }
 
-      // Select specific fields (if specified)
+      // FIELDS
+
       if (fields?.length) {
         const selectedFields = fields.map(field => `lockSlot.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included
         if (!selectedFields.includes('lockSlot.id')) {
           queryBuilder.addSelect('lockSlot.id');
         }
@@ -58,28 +64,26 @@ export class GetLockSlotUseCase {
         queryBuilder.select('lockSlot');
       }
 
-      // Include relations dynamically
-      const validRelations = LOCK_SLOT_ENTITY_INCLUDE_ENUM;
+      // RELATIONS
 
-      if (include?.length) {
-        include.forEach(relation => {
-          if (Object.values(validRelations).includes(relation)) {
-            queryBuilder.leftJoinAndSelect(`lockSlot.${relation}`, relation);
-          }
-        });
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`lockSlot.${relation}`, relation);
+        }
       }
 
-      // Execute the query and retrieve the LockSlot
+      // QUERY EXECUTION
+
       const lockSlot = await queryBuilder.getOne();
 
-      // Check if the LockSlot was found
       if (!lockSlot) {
         throw new NotFoundException(
           `LockSlot not found. Please provide a valid identifier.`,
         );
       }
 
-      // Return the LockSlot
+      // RESPONSE
+
       return lockSlot;
     } catch (error) {
       throw error;

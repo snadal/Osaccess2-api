@@ -10,6 +10,7 @@ import { GetKeyController } from './queries/get-key/get-key.controller';
 import { GetKeyUseCase } from './queries/get-key/get-key.use-case';
 import { GetKeyListController } from './queries/get-key-list/get-key-list.controller';
 import { GetKeyListUseCase } from './queries/get-key-list/get-key-list.user-case';
+import { LogModule } from '../log/log.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { GetKeyListUseCase } from './queries/get-key-list/get-key-list.user-case
     LockSlotModule,
     OmnilockModule,
     AWSModule,
+    LogModule,
   ],
   controllers: [PostKeyController, GetKeyController, GetKeyListController],
   providers: [PostKeyUseCase, GetKeyUseCase, GetKeyListUseCase],

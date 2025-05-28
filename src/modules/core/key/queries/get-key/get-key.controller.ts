@@ -3,10 +3,10 @@ import { GetKeyDto } from './get-key.dto';
 import { GetKeyUseCase } from './get-key.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Keys')
+@SwaggerDecorator('Core - Keys')
 @Controller()
 export class GetKeyController {
   constructor(private readonly getKeyUseCase: GetKeyUseCase) {}

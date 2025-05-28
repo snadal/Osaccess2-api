@@ -4,8 +4,10 @@ import { PostPermissionUseCase } from './post-permission.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Permissions')
+@SwaggerDecorator('Core - Permissions')
 @Controller('permissions')
 export class PostPermissionController {
   constructor(private readonly postPermissionUseCase: PostPermissionUseCase) {}

@@ -1,0 +1,88 @@
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { GetOmnilockSigninTokenDto } from './get-omnilock-signin-token.dto';
+import { OMNILOCK_SERVICE_URL } from 'src/config';
+import axios from 'axios';
+import { REQUEST } from '@nestjs/core';
+import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { Request } from 'express';
+
+@Injectable()
+export class GetOmnilockSigninTokenUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly postLogUseCase: PostLogUseCase,
+  ) {}
+  async execute(
+    getOmnilockSigninTokenDto: GetOmnilockSigninTokenDto,
+  ): Promise<any> {
+    const now = Date.now();
+
+    // Descructure DTO fields.
+    const { clientId, clientSecret, username, password } =
+      getOmnilockSigninTokenDto;
+
+    // Validate the required fields.
+    if (!clientId || !clientSecret || !username || !password) {
+      throw new Error('Missing required fields');
+    }
+
+    // Construct the URL.
+    const url = `${OMNILOCK_SERVICE_URL}/api/signin/token?clientId=${clientId}&clientSecret=${clientSecret}&username=${username}&password=${password}`;
+
+    const queryObject = new URL(url).searchParams;
+    const query = {};
+    queryObject.forEach((value, key) => {
+      query[key] = value;
+    });
+
+    // Make the request.
+    try {
+      // Make the request to Omnilock API.
+      const response = await axios.get(url);
+
+      // Save success log.
+      await this.postLogUseCase.execute({
+        direction: 'outgoing',
+        source: 'omnilock',
+        method: response.config.method.toUpperCase(),
+        url: url.split('?')[0],
+        statusCode: response.status,
+        query,
+        body: this.request.body,
+        response: response.data,
+        exception: null,
+        responseTime: (Date.now() - now).toString() + 'ms',
+      });
+
+      // Return the response data.
+      return response.data;
+    } catch (error) {
+      // Extract relevant error information
+      const statusCode = error.response?.status || 500;
+      const responseData = error.response?.data || error.message;
+      const exceptionMessage = error.response?.statusText || error.message;
+
+      // Save error log.
+      await this.postLogUseCase.execute({
+        direction: 'outgoing',
+        source: 'omnilock',
+        method: 'GET',
+        url: url.split('?')[0],
+        statusCode,
+        message: responseData.error.message,
+        query,
+        body: this.request.body,
+        response: responseData,
+        exception: exceptionMessage,
+        responseTime: (Date.now() - now).toString() + 'ms',
+      });
+
+      // Propagate the error.
+      if (statusCode === 401) {
+        throw new BadRequestException(responseData.error.message);
+      }
+
+      throw error;
+    }
+  }
+}

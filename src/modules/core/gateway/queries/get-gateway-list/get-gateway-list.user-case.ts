@@ -13,26 +13,27 @@ export class GetGatewayListUseCase {
 
   async execute(getGatewayListDto: GetGatewayListDto): Promise<any> {
     try {
-      const { name, page = 1, limit = 10 } = getGatewayListDto;
+      const { name, page = 1, limit = 10, include } = getGatewayListDto;
 
       // REPOSITORY
       const gatewayListRepository: Repository<Gateway> =
         await this.tenantRepositoryService.getRepository(Gateway);
 
       // QUERY BUILDER
-      const queryBuilder = gatewayListRepository.createQueryBuilder('gateway');
-
-      // Build the query using TypeORM query builder.
-      // this.gatewayListRepository.createQueryBuilder('gateway');
+      const queryBuilder = gatewayListRepository.createQueryBuilder('Gateway');
 
       if (name) {
-        queryBuilder.andWhere('LOWER(gateway.name) LIKE LOWER(:name)', {
+        queryBuilder.andWhere('LOWER(Gateway.name) LIKE LOWER(:name)', {
           name: `%${name}%`,
         });
       }
 
-      // Relaciones (opcional: slots)
-      queryBuilder.leftJoinAndSelect('gateway.gatewaySlots', 'gatewaySlots');
+      // Relations
+      if (include && include.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Gateway.${relation}`, relation);
+        }
+      }
 
       // Paginación
       const skip = (page - 1) * limit;

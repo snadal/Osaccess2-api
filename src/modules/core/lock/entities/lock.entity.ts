@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToOne,
+  RelationId,
 } from 'typeorm';
 import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 
@@ -31,9 +32,12 @@ export class Lock {
   })
   lockSlot: LockSlot;
 
+  @RelationId((lock: Lock) => lock.lockSlot)
+  lockSlotId: number;
+
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: 0 })
+  @Column({ nullable: true })
   externalId: number;
 
   @Column({ nullable: true })
@@ -42,14 +46,17 @@ export class Lock {
   @Column({ nullable: true })
   name: string;
 
+  // [Space.type] [Space.name] - [SubSpace.name] - [LockSlot.name] - [optional counter]
   @Column({ nullable: true })
-  alias: string; // Space - Subspace name.
+  alias: string;
 
+  // Block index type zone.
   @Column({ nullable: true })
-  buildNo: number; // Block index type zone.
+  buildNo: number;
 
+  // Block index type floor.
   @Column({ nullable: true })
-  floorNo: number; // Block index type floor.
+  floorNo: number;
 
   @Column({ nullable: true })
   macAddress: string;
@@ -66,7 +73,8 @@ export class Lock {
   @Column({ nullable: true })
   firmwareRevision: string;
 
-  @Column({ nullable: true, select: false }) // Select false to hide the data field.
+  // Select false to hide the data field.
+  @Column({ nullable: true, select: false })
   data: string;
 
   @Column({ nullable: true, default: false })

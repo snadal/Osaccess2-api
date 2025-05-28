@@ -3,9 +3,9 @@ import { PostLockDto } from './post-lock.dto';
 import { PostLockUseCase } from './post-lock.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Locks')
+@SwaggerDecorator('Core - Locks')
 @Controller()
 export class PostLockController {
   constructor(private readonly postLockUseCase: PostLockUseCase) {}

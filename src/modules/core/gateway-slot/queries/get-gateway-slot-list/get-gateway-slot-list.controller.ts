@@ -3,7 +3,9 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetGatewaySlotListUseCase } from './get-gateway-slot-list.user-case';
 import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
+@SwaggerDecorator('Core - GatewaySlots')
 @Controller()
 export class GetGatewaySlotListController {
   constructor(

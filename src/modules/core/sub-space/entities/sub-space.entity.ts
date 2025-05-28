@@ -7,6 +7,7 @@ import {
   ManyToOne,
   OneToMany,
   ManyToMany,
+  RelationId,
 } from 'typeorm';
 import { Space } from '../../space/entities/space.entity';
 import { Permission } from '../../permission/entities/permission.entity';
@@ -34,6 +35,9 @@ export class SubSpace {
 
   @ManyToOne(() => Space, space => space.subSpaces, { nullable: false })
   space: Space;
+
+  @RelationId((subSpace: SubSpace) => subSpace.space)
+  spaceId: number;
 
   @ManyToMany(() => Permission, permission => permission.subSpaces)
   permissions: Permission[];

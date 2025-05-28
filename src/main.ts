@@ -1,11 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
-import { swaggerConfig, swaggerDocumentOptions } from './config';
+import { corsOptions, swaggerConfig, swaggerDocumentOptions } from './config';
 import { SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Enable CORS with the configured options.
+  app.enableCors(corsOptions);
 
   // Pipes.
   app.useGlobalPipes(

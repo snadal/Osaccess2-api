@@ -3,9 +3,9 @@ import { PostBlockDto } from './post-block.dto';
 import { PostBlockUseCase } from './post-block.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Blocks')
+@SwaggerDecorator('Core - Blocks')
 @Controller()
 export class PostBlockController {
   constructor(private readonly postBlockUseCase: PostBlockUseCase) {}

@@ -4,10 +4,10 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserDto } from './get-user.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -18,68 +18,77 @@ export class GetUserUseCase {
 
   async execute(getUserDto: GetUserDto): Promise<User> {
     try {
-      // Destructure DTO fields
-      const { id, email, include, fields } = getUserDto;
+      // INPUT DESTRUCTURE
 
-      // Retrieve the User repository dynamically
-      const userRepository: Repository<User> =
-        await this.tenantRepositoryService.getRepository(User);
+      const { id, email, isActive = true, fields, include } = getUserDto;
 
-      // Create a QueryBuilder from the repository
-      const queryBuilder = userRepository.createQueryBuilder('user');
+      // INPUT VALIDATION
 
-      // Apply filters for identifier (id or email)
-      if (id) {
-        queryBuilder.where('user.id = :id', { id });
-      } else if (email) {
-        queryBuilder.where('user.email = :email', { email });
-      } else {
+      if (!id && !email) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id or email.',
         );
       }
 
-      // Filter by isActive (default to 'active' if not provided)
+      // REPOSITORY
 
-      // Select specific fields (if specified)
-      if (fields?.length) {
-        const selectedFields = fields.map(field => `user.${field}`);
-        queryBuilder.select(selectedFields);
+      const userRepository: Repository<User> =
+        await this.tenantRepositoryService.getRepository(User);
 
-        // Ensure required fields are always included
-        ['id', 'name', 'email', 'role'].forEach(requiredField => {
-          if (!selectedFields.includes(`user.${requiredField}`)) {
-            queryBuilder.addSelect(`user.${requiredField}`);
-          }
-        });
-      } else {
-        queryBuilder.select('user');
+      // QUERY BUILDER
+
+      const queryBuilder = userRepository.createQueryBuilder('User');
+
+      // FILTERS
+
+      if (id) {
+        queryBuilder.where('User.id = :id', { id });
+      }
+      if (email) {
+        queryBuilder.where('User.email = :email', { email });
       }
 
-      // Include relations (if specified)
-      // if (include?.length) {
-      //   include.forEach(relation => {
-      //     queryBuilder.leftJoinAndSelect(`user.${relation}`, relation);
-      //   });
-      // }
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('User.isActive = :isActive', { isActive });
+      }
 
-      // Execute the query and retrieve the User
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `User.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('User.id')) {
+          queryBuilder.addSelect('User.id');
+        }
+      } else {
+        queryBuilder.select('User');
+      }
+
+      // RELATIONS
+
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`User.${relation}`, relation);
+        }
+      }
+
+      // QUERY EXECUTION
+
       const user = await queryBuilder.getOne();
 
-      // Check if the user was found
       if (!user) {
-        const identifierValue = id || email;
         throw new NotFoundException(
-          `User not found with the provided identifier: ${identifierValue}`,
+          `User not found. Please provide a valid identifier.`,
         );
       }
 
-      // Remove password field if not explicitly requested
+      // RESPONSE
+
       if (!fields || !fields.includes(USER_ENTITY_FIELDS_ENUM.PASSWORD)) {
         Reflect.deleteProperty(user, 'password');
       }
 
-      // Return the user
       return user;
     } catch (error) {
       throw error;

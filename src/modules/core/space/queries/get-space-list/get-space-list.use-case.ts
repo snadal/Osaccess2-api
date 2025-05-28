@@ -1,8 +1,12 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { GetSpaceListDto } from './get-space-list.dto';
-import { Space } from '../../entities/space.entity';
+import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { Space } from '../../entities/space.entity';
+import { GetSpaceListDto } from './get-space-list.dto';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceListUseCase {
@@ -12,44 +16,100 @@ export class GetSpaceListUseCase {
 
   async execute(getSpaceListDto: GetSpaceListDto): Promise<any> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      const { ids, types, page = 1, limit = 10 } = getSpaceListDto;
+      const {
+        ids,
+        types,
+        isActive = true,
+        fields,
+        include,
+        createdAtStart,
+        createdAtEnd,
+        sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+        order = COMMON_PAGINATION_ORDER_ENUM.ASC,
+        limit = 10,
+        page = 1,
+      } = getSpaceListDto;
 
-      // REPOSITORY.
+      // REPOSITORY
 
       const SpaceListRepository: Repository<Space> =
         await this.tenantRepositoryService.getRepository(Space);
 
-      // QUERY BUILDER.
+      // QUERY BUILDER
 
       const queryBuilder = SpaceListRepository.createQueryBuilder('Space');
 
-      // FILTERS.
+      // FILTERS
 
-      // ID filter.
-      if (ids && ids.length > 0) {
+      if (ids?.length > 0) {
         queryBuilder.andWhere('Space.id IN (:...ids)', { ids });
       }
 
-      // Type filter.
-      if (types && types.length > 0) {
+      if (types?.length > 0) {
         queryBuilder.andWhere('Space.type IN (:...types)', { types });
       }
 
-      // OPTIONS. // Need to implement by DTO.
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Space.isActive = :isActive', { isActive });
+      }
 
-      // Include subSpaces.
-      queryBuilder.leftJoinAndSelect('Space.subSpaces', 'subSpaces');
+      // DATE RANGE FILTER
 
-      // QUERY EXECUTION.
+      if (createdAtStart) {
+        queryBuilder.andWhere('Space.createdAt >= :createdAtStart', {
+          createdAtStart,
+        });
+      }
+      if (createdAtEnd) {
+        queryBuilder.andWhere('Space.createdAt <= :createdAtEnd', {
+          createdAtEnd,
+        });
+      }
 
-      // -- Paginación
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `Space.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('Space.id')) {
+          queryBuilder.addSelect('Space.id');
+        }
+
+        if (
+          !selectedFields.includes(`Space.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`Space.${sort}`);
+        }
+      } else {
+        queryBuilder.select('Space');
+      }
+
+      // RELATIONS
+
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Space.${relation}`, relation);
+        }
+      }
+
+      // SORTING
+
+      queryBuilder.orderBy(`Space.${sort}`, order);
+
+      // PAGINATION
+
       const skip = (page - 1) * limit;
       queryBuilder.skip(skip).take(limit);
 
-      // QUERY EXECUTION.
+      // QUERY EXECUTION
+
       const [data, total] = await queryBuilder.getManyAndCount();
+
+      // RESPONSE
 
       return {
         data,

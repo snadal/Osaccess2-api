@@ -17,69 +17,70 @@ export class GetMethodUseCase {
 
   async execute(getMethodDto: GetMethodDto): Promise<Method> {
     try {
-      // Destructure DTO fields
-      const { id, fields, include } = getMethodDto;
+      // INPUT DESTRUCTURE
 
-      // Validate identifier
+      const { id, isActive = true, fields, include } = getMethodDto;
+
+      // INPUT VALIDATION
+
       if (!id) {
         throw new BadRequestException(
           'No identifier was provided. Please provide a valid identifier.',
         );
       }
 
-      // Retrieve the Method repository dynamically
+      // REPOSITORY
+
       const methodRepository: Repository<Method> =
         await this.tenantRepositoryService.getRepository(Method);
 
-      // Create a QueryBuilder from the repository
-      const queryBuilder = methodRepository.createQueryBuilder('method');
+      // QUERY BUILDER
 
-      // Apply filter by ID
-      queryBuilder.where('method.id = :id', { id });
+      const queryBuilder = methodRepository.createQueryBuilder('Method');
 
-      // Filter by isActive (default to 'active' if not provided)
+      // FILTERS
 
-      // Select specific fields (if specified)
-      if (fields?.length) {
-        const selectedFields = fields.map(field => `method.${field}`);
+      if (id) {
+        queryBuilder.where('Method.id = :id', { id });
+      }
+
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Method.isActive = :isActive', { isActive });
+      }
+
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `Method.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included
-        if (!selectedFields.includes('method.id')) {
-          queryBuilder.addSelect('method.id');
+        if (!selectedFields.includes('Method.id')) {
+          queryBuilder.addSelect('Method.id');
         }
       } else {
-        queryBuilder.select('method');
+        queryBuilder.select('Method');
       }
 
-      // Include relations dynamically
-      const validRelations = [
-        'userCreator',
-        'userOwner',
-        'spaces',
-        'subSpaces',
-        'keys',
-      ];
+      // RELATIONS
 
-      if (include?.length) {
-        include.forEach(relation => {
-          if (validRelations.includes(relation)) {
-            queryBuilder.leftJoinAndSelect(`method.${relation}`, relation);
-          }
-        });
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Method.${relation}`, relation);
+        }
       }
 
-      // Execute the query and retrieve the Method
+      // QUERY EXECUTION
+
       const method = await queryBuilder.getOne();
 
-      // Check if the Method was found
       if (!method) {
         throw new NotFoundException(
           `Method not found. Please provide a valid identifier.`,
         );
       }
 
-      // Return the Method
+      // RESPONSE
+
       return method;
     } catch (error) {
       throw error;

@@ -1,9 +1,9 @@
 import {
+  IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
   IsString,
-  IsArray,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -11,7 +11,8 @@ import {
   LOCK_ENTITY_INCLUDE_ENUM,
   LOCK_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class GetLockDto {
   @IsOptional()
@@ -24,23 +25,46 @@ export class GetLockDto {
   @IsNumber()
   externalId?: number;
 
+  @ApiProperty({
+    enum: LOCK_ENTITY_TYPE_ENUM,
+    required: false,
+  })
   @IsOptional()
   @IsEnum(LOCK_ENTITY_TYPE_ENUM)
   type?: LOCK_ENTITY_TYPE_ENUM;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsOptional()
   @IsString()
   alias?: string;
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToStringArray(value))
-  @IsArray()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiProperty({
+    enum: LOCK_ENTITY_FIELDS_ENUM,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(LOCK_ENTITY_FIELDS_ENUM, { each: true })
   fields?: LOCK_ENTITY_FIELDS_ENUM[];
 
+  @ApiProperty({
+    enum: LOCK_ENTITY_INCLUDE_ENUM,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToStringArray(value))
-  @IsArray()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(LOCK_ENTITY_INCLUDE_ENUM, { each: true })
   include?: LOCK_ENTITY_INCLUDE_ENUM[];
 }

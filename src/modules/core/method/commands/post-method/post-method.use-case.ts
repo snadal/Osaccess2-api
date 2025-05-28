@@ -3,184 +3,227 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostMethodDto } from './post-method.dto';
 import { Method } from '../../entities/method.entity';
-import { GetBlockUseCase } from 'src/modules/core/block/queries/get-block/get-block.use-case';
-import { Block } from 'src/modules/core/block/entities/block.entity';
 import { User } from 'src/modules/core/user/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
-import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
-import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
 import { PostKeyUseCase } from 'src/modules/core/key/commands/post-key/post-key.use-case';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { Space } from 'src/modules/core/space/entities/space.entity';
-import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
+import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { GetPermissionUseCase } from 'src/modules/core/permission/queries/get-permission/get-permission.use-case';
+import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import {
+  METHOD_ENTITY_INCLUDE_ENUM,
+  METHOD_ENTITY_TYPE_ENUM,
+  PERMISSION_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
+import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
+
+// STEPS:
+// 1. Validate the required fields.
+// 2. Validate the permissionId. If not, throw an error.
+// 3. Validate the type. If not, throw an error.
+// 4. Validate the userCreatorId and permissionId. If not, throw an error.
+// 5. Validate the validFrom and validTo. If not, use the permission validFrom and validTo.
+// 6. Validate the blockIds, spaceIds and subSpaceIds. If not, use the permissionId.
+// 7. Get LockSlots by blockIds, spaceIds and subSpaceIds.
+// 8. Create and save the Method.
+// 9. Create the Keys.
+// 10. Get the updated Method with the keys.
+// 11. Send email or sms.
+// 12. Invalidate the previous Methods of the permission.
+// 13. Return the Method updated with the keys.
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostMethodUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly getBlockUseCase: GetBlockUseCase,
-    private readonly getSpaceUseCase: GetSpaceUseCase,
-    private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
     private readonly getUserUseCase: GetUserUseCase,
+    private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
     private readonly postKeyUseCase: PostKeyUseCase,
+    private readonly getMethodUseCase: GetMethodUseCase,
+    private readonly logger: AppLoggerUseCase,
   ) {}
 
   async execute(postMethodDto: PostMethodDto): Promise<any> {
     try {
-      // DTO VALIDATION.
+      // INPUT DESTRUCTURE
 
-      //console.log('PostMethodUseCase with postMethodDto:', postMethodDto);
-
-      // Descructure DTO fields.
       const {
         userCreatorId,
-        userOwnerId,
+        permissionId,
         type,
-        validFrom,
-        validTo,
-        spaceIds,
-        subSpaceIds,
-        ...rest
+        email,
+        phoneNumber,
+        invalidatePreviousMethods = false,
       } = postMethodDto;
 
-      // Validate the required fields.
-      if (!userCreatorId || !userOwnerId || !type || !validFrom || !validTo) {
+      // INPUT VALIDATION
+
+      if (!userCreatorId || !permissionId) {
         throw new BadRequestException(
-          'Missing required fields. Please provide required fields.',
+          'User Creator Id and Permission Id are required.',
         );
       }
 
-      if (
-        (!Array.isArray(spaceIds) || spaceIds.length === 0) &&
-        (!Array.isArray(subSpaceIds) || subSpaceIds.length === 0)
-      ) {
-        throw new BadRequestException(
-          'Missing required fields. Please provide at least one spaceId or subSpaceId.',
-        );
+      if (type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+        throw new BadRequestException('Type not supported.');
       }
 
-      if (validFrom >= validTo) {
-        // Check if validFrom is before validTo.
-        throw new BadRequestException(
-          'The validFrom date must be before the validTo date.',
-        );
-      }
-
-      // USER CREATOR AND USER OWNER.
+      // RELATIONS VALIDATION
 
       let userCreator: User = null;
-      let userOwner: User = null;
+      let permission: Permission = null;
 
       try {
         userCreator = await this.getUserUseCase.execute({ id: userCreatorId });
+        permission = await this.getPermissionUseCase.execute({
+          id: permissionId,
+          include: [
+            PERMISSION_ENTITY_INCLUDE_ENUM.BLOCKS,
+            PERMISSION_ENTITY_INCLUDE_ENUM.SPACES,
+            PERMISSION_ENTITY_INCLUDE_ENUM.SUB_SPACES,
+          ],
+        });
       } catch (error) {
-        throw new NotFoundException(
-          `User Creator with id ${userCreatorId} not found.`,
+        if (!(error instanceof NotFoundException)) {
+          this.logger.warn('POST /methods', error.message);
+        }
+      }
+
+      if (!userCreator || !permission) {
+        throw new UnprocessableEntityException(
+          'User Creator or Permission not found.',
         );
       }
 
-      try {
-        userOwner = await this.getUserUseCase.execute({ id: userOwnerId });
-      } catch (error) {
-        throw new NotFoundException(
-          `User Owner with id ${userOwnerId} not found.`,
-        );
+      // VALIDATE VALID FROM AND VALID TO
+
+      if (permission.validFrom && permission.validTo) {
+        if (permission.validFrom > permission.validTo) {
+          throw new BadRequestException('Valid From must be before Valid To.');
+        }
       }
 
-      // LOCK SLOTS BY INFRASTRUCRE.
+      // GET LOCKSLOTS / LOCKS - IN FUTURE, CAN RETURN AN ERROR "Some LockSlots do not have Lock."
 
-      // Get LockSlots from Blocks, Spaces and SubSpaces.
       let lockSlots: LockSlot[] = [];
 
-      lockSlots = await this.getLockSlotListByInfrastructureUseCase.execute({
-        spaceIds: spaceIds,
-        subSpaceIds: subSpaceIds,
-      });
-
-      // Filter LockSlots with Lock. IN FUTURE, can return an error "Some LockSlots do not have Lock."
-      const filteredLocks = lockSlots.filter(item => item.lock !== null);
-
-      //console.log('filteredLocks', filteredLocks.length, filteredLocks);
-
-      // BUILDING AND FLOOR.
-
-      let building: Block = null;
-      let floor: Block = null;
-      //TODO.
-
-      // SPACE AND SUBSPACE.
-
-      let spaceListEntities: Space[] = [];
-      let subSpaceListEntities: SubSpace[] = [];
-
-      // Get entities.
-      //Todo.
-
-      // REPOSITORY.
-
-      // Retrieve the Method repository dynamically.
-      const methodRepository: Repository<Method> =
-        await this.tenantRepositoryService.getRepository(Method);
-
-      // Create the new Method.
-      const createdMethod = methodRepository.create({
-        ...postMethodDto,
-        validFrom: validFrom,
-        validTo: validTo,
-      });
-
-      // Assign User Creator and User Owner.
-      createdMethod.userCreator = userCreator;
-      createdMethod.userOwner = userOwner;
-
-      // Assign Infrastructure fields.
-      createdMethod.spaces = spaceListEntities;
-      createdMethod.subSpaces = subSpaceListEntities;
-
-      // Save the Method.
-      const savedMethod = await methodRepository.save(createdMethod);
-
-      // CREATE KEYS. -----------------------------------------------------------
-
-      // For each LockSlot, create a Key.
-      if (filteredLocks && filteredLocks.length > 0) {
-        for (const lockSlot of filteredLocks) {
-          try {
-            const key = await this.postKeyUseCase.execute({
-              methodId: savedMethod.id,
-              lockSlotId: lockSlot.id,
-            });
-          } catch (error) {
-            console.error(
-              `Error creating key for lockSlot ${lockSlot.id}:`,
-              error,
-            );
-          }
+      try {
+        lockSlots = await this.getLockSlotListByInfrastructureUseCase.execute({
+          spaceIds: permission.spaces.map(space => space.id),
+          subSpaceIds: permission.subSpaces.map(subSpace => subSpace.id),
+        });
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          this.logger.warn('POST /methods', error.message);
         }
-      } else {
-        throw new BadRequestException(
+      }
+
+      if (!lockSlots || lockSlots.length === 0) {
+        throw new UnprocessableEntityException(
           'There is no one LockSlot with Lock to send a key.',
         );
       }
 
-      // Reconsult the Method before returning it to the client.  // Replace with GetMethodUseCase.
-      const updatedMethod = await methodRepository.findOne({
-        where: { id: savedMethod.id },
-        relations: ['userCreator', 'userOwner', 'keys', 'spaces', 'subSpaces'], // Replace with enum METHOD_ENTITY_INCLUDE_ENUM.
+      const lockSlotsWithLock = lockSlots.filter(item => item.lock !== null);
+      //console.log('lockSlotsWithLock', lockSlotsWithLock.length, lockSlotsWithLock);
+
+      if (lockSlotsWithLock.length === 0) {
+        throw new UnprocessableEntityException(
+          'There is no one LockSlot with Lock to send a key.',
+        );
+      }
+
+      // REPOSITORY
+
+      const methodRepository: Repository<Method> =
+        await this.tenantRepositoryService.getRepository(Method);
+
+      // CREATE MODEL
+
+      const createdMethodModel = methodRepository.create({
+        ...postMethodDto,
+        permission: permission,
+        validFrom: permission.validFrom,
+        validTo: permission.validTo,
+      });
+
+      createdMethodModel.userCreator = userCreator;
+      createdMethodModel.spaces = permission.spaces;
+      createdMethodModel.subSpaces = permission.subSpaces;
+
+      // SAVE MODEL TO DATABASE
+
+      const savedMethod = await methodRepository.save(createdMethodModel);
+
+      // CREATE KEYS
+
+      for (const lockSlot of lockSlotsWithLock) {
+        try {
+          await this.postKeyUseCase.execute({
+            methodId: savedMethod.id,
+            lockSlotId: lockSlot.id,
+          });
+        } catch (error) {
+          this.logger.warn('POST /methods', error.message);
+        }
+      }
+
+      // QUERY TO GET THE UPDATED METHOD
+
+      const updatedMethod = await this.getMethodUseCase.execute({
+        id: savedMethod.id,
+        include: [
+          METHOD_ENTITY_INCLUDE_ENUM.USER_CREATOR,
+          METHOD_ENTITY_INCLUDE_ENUM.PERMISSION,
+          METHOD_ENTITY_INCLUDE_ENUM.KEYS,
+          METHOD_ENTITY_INCLUDE_ENUM.SPACES,
+          METHOD_ENTITY_INCLUDE_ENUM.SUB_SPACES,
+        ],
       });
 
       if (!updatedMethod) {
-        throw new NotFoundException(
-          `Method with id ${savedMethod.id} not found.`,
+        throw new UnprocessableEntityException(
+          `Method updated with id ${savedMethod.id} not found.`,
         );
       }
+
+      // SEND EMAIL OR SMS
+
+      if (email) {
+        // TODO: Implement this.
+        this.logger.debug(
+          'POST /methods',
+          `Sending email to ${email} for method ${updatedMethod.id}`,
+        );
+      }
+
+      if (phoneNumber) {
+        // TODO: Implement this.
+        this.logger.debug(
+          'POST /methods',
+          `Sending sms to ${phoneNumber} for method ${updatedMethod.id}`,
+        );
+      }
+
+      // INVALIDATE PREVIOUS METHODS
+
+      if (invalidatePreviousMethods) {
+        // TODO: Implement this.
+        this.logger.debug(
+          'POST /methods',
+          `Invalidating previous methods for permission ${permission.id}`,
+        );
+      }
+
+      // RESPONSE
 
       return updatedMethod;
     } catch (error) {

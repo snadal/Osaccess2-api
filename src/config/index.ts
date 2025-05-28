@@ -11,7 +11,7 @@ export const {
   API_VERSION = '0.0.1',
   TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_URL = 'http://localhost:6000',
-  OMNILOCK_SERVICE_URL = 'http://192.168.77.132:3009',
+  OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://192.168.77.132:3009',
   API_KEY = 'your_api_key',
   JWT_SECRET = 'your_jwt_secret',
   JWT_EXPIRES_IN = '30d',
@@ -25,9 +25,9 @@ export const {
 
 // CORS options.
 export const corsOptions: CorsOptions = {
-  origin: ['*'],
+  origin: ['*', 'http://localhost:5173'],
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-  allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'x-tenant-id'],
   credentials: true,
 };
 
@@ -36,6 +36,24 @@ export const swaggerConfig = new DocumentBuilder()
   .setTitle('OSAccess API Documentation')
   .setDescription('The API description')
   .setVersion('1.0')
+  .addBearerAuth(
+    {
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+      name: 'Authorization',
+      in: 'header',
+    },
+    'bearer',
+  )
+  .addApiKey(
+    {
+      type: 'apiKey',
+      name: 'x-tenant-id',
+      in: 'header',
+    },
+    'x-tenant-id',
+  )
   .build();
 
 export const swaggerDocumentOptions: SwaggerDocumentOptions = {

@@ -4,9 +4,9 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { PostSpaceDto } from './post-space.dto';
 import { Space } from '../../entities/space.entity';
@@ -15,9 +15,7 @@ import { GetBlockUseCase } from 'src/modules/core/block/queries/get-block/get-bl
 import { Block } from 'src/modules/core/block/entities/block.entity';
 import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
+import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSpaceUseCase {
@@ -26,123 +24,115 @@ export class PostSpaceUseCase {
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getBlockUseCase: GetBlockUseCase,
     private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
-    private readonly postLockSlotUseCase: PostLockSlotUseCase,
+    private readonly logger: AppLoggerUseCase,
   ) {}
 
   async execute(postSpaceDto: PostSpaceDto): Promise<any> {
     try {
-      //console.log('PostSpaceUseCase with postSpaceDto:', postSpaceDto);
+      // INPUT DESTRUCTURE
 
-      // Descructure DTO fields.
-      const { type, name, zoneId, floorId, ...rest } = postSpaceDto;
+      const {
+        type,
+        name,
+        zoneId,
+        floorId,
+        createDefaultSubSpace = true,
+      } = postSpaceDto;
 
-      // Validate the required fields.
+      // INPUT VALIDATION
+
       if (!type || !name || !zoneId || !floorId) {
         throw new BadRequestException(
           'Missing required fields. Please provide type, name, zoneId, and floorId.',
         );
       }
 
-      // Check if the requested Space conflicts with existing Spaces.
-      let existingSpace: Space | null = null;
+      // CONFLICT VALIDATION
 
-      // Check if a Space with the same name already exists.
       try {
-        existingSpace = await this.getSpaceUseCase.execute({ type, name });
+        await this.getSpaceUseCase.execute({ type, name });
+        throw new ConflictException(
+          `Space with type ${type} and name ${name} already exists.`,
+        );
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
-          throw error;
+          this.logger.warn('POST /spaces', error.message);
+          throw new UnprocessableEntityException(
+            `Space with type ${type} and name ${name} already exists.`,
+          );
         }
       }
 
-      if (existingSpace) {
-        throw new ConflictException(`Space with name ${name} already exists.`);
-      }
+      // RELATIONS VALIDATION
 
-      // Get zone and Floor Blocks.
       let zoneBlock: Block = null;
       let floorBlock: Block = null;
 
-      // Get zone Block.
       try {
-        zoneBlock = await this.getBlockUseCase.execute({
-          id: zoneId,
-        });
+        zoneBlock = await this.getBlockUseCase.execute({ id: zoneId });
+
+        if (zoneBlock.type !== 'zone') {
+          throw new UnprocessableEntityException(
+            `Invalid block type: Block with ID ${zoneId} must be a zone, but found type "${zoneBlock.type}"`,
+          );
+        }
       } catch (error) {
-        throw new NotFoundException(`zone with id ${zoneId} not found.`);
-      }
-
-      // Get Floor Block.
-      try {
-        floorBlock = await this.getBlockUseCase.execute({
-          id: floorId,
-        });
-      } catch (error) {
-        throw new NotFoundException(`Floor with id ${floorId} not found.`);
-      }
-
-      // Check if the zone and floor blocks have been found.
-      if (!zoneBlock || !floorBlock) {
-        throw new NotFoundException(
-          'Zone and Floor Blocks are required to create a Space.',
-        );
-      }
-
-      // Check if the zone and floor blocks are of the correct type.
-      if (zoneBlock.type !== 'zone') {
-        throw new NotFoundException(
-          'The provided zoneId are not of type "zone".',
-        );
-      }
-
-      if (floorBlock.type !== 'floor') {
-        throw new NotFoundException(
-          'The provided floorId are not of type "floor".',
-        );
-      }
-
-      // Retrieve the Space repository dynamically.
-      const spaceRepository: Repository<Space> =
-        await this.tenantRepositoryService.getRepository(Space);
-
-      // Create the new Space.
-      const createdSpace = spaceRepository.create(postSpaceDto);
-
-      // Set the zone and Floor Blocks to Space.
-      createdSpace.zone = zoneBlock;
-      createdSpace.floor = floorBlock;
-
-      // Save the Space.
-      const savedSpace = await spaceRepository.save(createdSpace);
-
-      // Create and associate a SubSpace.
-      let savedSubSpace: SubSpace = null;
-
-      try {
-        savedSubSpace = await this.postSubSpaceUseCase.execute({
-          type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-          spaceId: savedSpace.id,
-        });
-      } catch (error) {
-        console.log('ERROR: Subspace no created.', error);
-        // Do nothing...
-      }
-
-      // Create and associate a LockSlor. PASARLO A SUBSPACE.
-      let savedLockSlot: LockSlot = null;
-
-      if (savedSubSpace) {
-        try {
-          savedLockSlot = await this.postLockSlotUseCase.execute({
-            subSpaceId: savedSubSpace.id,
-          });
-        } catch (error) {
-          console.log('ERROR: Subspace no created.', error);
-          // Do nothing...
+        if (error instanceof BadRequestException) {
+          this.logger.warn('POST /spaces', error.message);
         }
       }
 
-      // Return the saved Space.
+      try {
+        floorBlock = await this.getBlockUseCase.execute({ id: floorId });
+
+        if (floorBlock.type !== 'floor') {
+          throw new UnprocessableEntityException(
+            `Invalid block type: Block with ID ${floorId} must be a floor, but found type "${floorBlock.type}"`,
+          );
+        }
+      } catch (error) {
+        if (error instanceof BadRequestException) {
+          this.logger.warn('POST /spaces', error.message);
+        }
+      }
+
+      if (!zoneBlock || !floorBlock) {
+        throw new UnprocessableEntityException(
+          'The provided zone and floor blocks must exist and be of the correct type.',
+        );
+      }
+
+      // REPOSITORY
+
+      const spaceRepository: Repository<Space> =
+        await this.tenantRepositoryService.getRepository(Space);
+
+      // CREATE MODEL
+
+      const createdSpaceModel = spaceRepository.create(postSpaceDto);
+
+      createdSpaceModel.zone = zoneBlock;
+      createdSpaceModel.floor = floorBlock;
+
+      // SAVE MODEL TO DATABASE
+
+      const savedSpace = await spaceRepository.save(createdSpaceModel);
+
+      // CREATE AND ASSOCIATE A SUBSPACE IF CREATE DEFAULT SUBSPACE IS TRUE.
+
+      if (createDefaultSubSpace) {
+        try {
+          await this.postSubSpaceUseCase.execute({
+            type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+            spaceId: savedSpace.id,
+          });
+        } catch (error) {
+          this.logger.warn('POST /spaces', error.message);
+        }
+      }
+
+      // RESPONSE
+
       return savedSpace;
     } catch (error) {
       throw error;

@@ -3,14 +3,14 @@ import { GetLockDto } from './get-lock.dto';
 import { GetLockUseCase } from './get-lock.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 /**
  * Future mixed endpoint routes:
  * GET lock-slot/:lockSlotId/lock
  */
 
-@ApiTags('Core - Locks')
+@SwaggerDecorator('Core - Locks')
 @Controller()
 export class GetLockController {
   constructor(private readonly getLockUseCase: GetLockUseCase) {}

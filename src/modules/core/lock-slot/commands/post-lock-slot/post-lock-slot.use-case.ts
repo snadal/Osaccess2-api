@@ -3,6 +3,7 @@ import {
   ConflictException,
   Scope,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
@@ -12,6 +13,7 @@ import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.us
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotUseCase {
@@ -19,48 +21,45 @@ export class PostLockSlotUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
+    private readonly logger: AppLoggerUseCase,
   ) {}
 
   async execute(postLockSlotDto: PostLockSlotDto): Promise<any> {
     try {
-      //console.log('PostLockSlotUseCase with postLockSlotDto:', postLockSlotDto);
+      // INPUT DESTRUCTURE
 
-      // Descructure DTO fields.
-      const { name, subSpaceId, ...rest } = postLockSlotDto;
+      const { subSpaceId, name } = postLockSlotDto;
 
-      // Validate the required fields.
+      // INPUT VALIDATION
+
       if (!subSpaceId) {
         throw new NotFoundException(
-          'Missing required fields. Please provide spaceId.',
+          'Missing required fields. Please provide subSpaceId.',
         );
       }
 
+      // CONFLICT VALIDATION
+
       if (name) {
-        // Check if the requested LockSlot conflicts with existing LockSlots.
-        let existingLockSlot: LockSlot | null = null;
-
-        // Check if a LockSlot with the same name already exists.
         try {
-          existingLockSlot = await this.getLockSlotUseCase.execute({
-            name,
-          });
-        } catch (error) {
-          if (!(error instanceof NotFoundException)) {
-            throw error;
-          }
-        }
-
-        if (existingLockSlot) {
+          await this.getLockSlotUseCase.execute({ name });
           throw new ConflictException(
             `LockSlot with name ${name} already exists.`,
           );
+        } catch (error) {
+          if (!(error instanceof NotFoundException)) {
+            this.logger.warn('POST /lock-slots', error.message);
+            throw new UnprocessableEntityException(
+              `LockSlot with name ${name} already exists.`,
+            );
+          }
         }
       }
 
-      // Get Building and Floor Blocks.
+      // RELATIONS VALIDATION
+
       let subSpace: SubSpace = null;
 
-      // Get Building Block.
       try {
         subSpace = await this.getSubSpaceUseCase.execute({
           id: subSpaceId,
@@ -70,42 +69,48 @@ export class PostLockSlotUseCase {
           ],
         });
       } catch (error) {
-        throw new NotFoundException(
-          `SubSpace with id ${subSpaceId} not found.`,
+        if (error instanceof NotFoundException) {
+          throw new NotFoundException(
+            `SubSpace with id ${subSpaceId} not found.`,
+          );
+        }
+        this.logger.warn('POST /lock-slots', error.message);
+      }
+
+      if (!subSpace) {
+        throw new UnprocessableEntityException(
+          'The SubSpace provided is not valid.',
         );
       }
 
-      // Check if the building and floor blocks have been found.
-      if (!subSpace) {
-        throw new NotFoundException('Space are required to create a LockSlot.');
-      }
-
-      let lockSlotIncrement = 1;
-
-      // Check if the LockSlot name is not provided.
-      if (subSpace.lockSlots && subSpace.lockSlots.length > 0) {
-        // Obtener el ultimo incremento de LockSlot.
-        lockSlotIncrement = subSpace.lockSlots.length + 1;
-      }
+      // NAMING
 
       if (!name) {
-        postLockSlotDto.name = `${subSpace.space.type} ${subSpace.space.name} ${subSpace.name} - ${lockSlotIncrement}`;
+        let lockSlotIncrement = 1;
+
+        if (subSpace.lockSlots && subSpace.lockSlots.length > 0) {
+          lockSlotIncrement = subSpace.lockSlots.length + 1;
+        }
+        postLockSlotDto.name = `Entrance ${lockSlotIncrement}`;
       }
 
-      // Retrieve the LockSlot repository dynamically.
-      const LockSlotRepository: Repository<LockSlot> =
+      // REPOSITORY
+
+      const lockSlotRepository: Repository<LockSlot> =
         await this.tenantRepositoryService.getRepository(LockSlot);
 
-      // Create the new LockSlot.
-      const createdLockSlot = LockSlotRepository.create(postLockSlotDto);
+      // CREATE MODEL
 
-      // Set the Building and Floor Blocks to LockSlot.
-      createdLockSlot.subSpace = subSpace;
+      const createdLockSlotModel = lockSlotRepository.create(postLockSlotDto);
 
-      // Save the LockSlot.
-      const savedLockSlot = await LockSlotRepository.save(createdLockSlot);
+      createdLockSlotModel.subSpace = subSpace;
 
-      // Return the saved LockSlot.
+      // SAVE MODEL TO DATABASE
+
+      const savedLockSlot = await lockSlotRepository.save(createdLockSlotModel);
+
+      // RESPONSE
+
       return savedLockSlot;
     } catch (error) {
       throw error;

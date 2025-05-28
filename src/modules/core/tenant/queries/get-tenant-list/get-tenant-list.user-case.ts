@@ -15,17 +15,18 @@ export class GetTenantListUserCase {
   async execute(getTenantDto: GetTenantListDto): Promise<any> {
     try {
       // Desestructurar
-      const { avoidNull, page = 1, limit = 1, include, } = getTenantDto;
+      const { page = 1, limit = 1, include } = getTenantDto;
 
-      const queryBuilder = this.tenantRepository.createQueryBuilder('tenant');
+      const queryBuilder = this.tenantRepository.createQueryBuilder('Tenant');
 
-      
-      // -- Relaciones // se puede extender despues
+      // Relations
       if (include && include.length > 0) {
-        const includeRelationes = include.split(',');
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Tenant.${relation}`, relation);
+        }
       }
 
-      // -- Paginacion  // skip = siguiente
+      // Pagination
       const skip = (page - 1) * limit;
       queryBuilder.skip(skip).take(limit);
 
@@ -36,17 +37,6 @@ export class GetTenantListUserCase {
         throw new NotFoundException('Tenants No Encontrado');
       }
 
-      // -- Elimiar caampos nulos si se solicita
-      if (avoidNull) {
-        tenants.forEach(tenant => {
-          Object.keys(tenant).forEach(key => {
-            if (tenant[key] == null) {
-              delete tenant[key];
-            }
-          });
-        });
-      }
-      // -- Retornar datos + Paginacion
       return {
         Data: tenants,
         Pagination: {

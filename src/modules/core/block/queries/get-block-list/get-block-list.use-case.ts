@@ -1,15 +1,12 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Block } from '../../entities/block.entity';
 import { GetBlockListDto } from './get-block-list.dto';
-
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { BLOCK_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetBlockListUseCase {
@@ -17,65 +14,54 @@ export class GetBlockListUseCase {
     private readonly tenantRepositoryService: TenantRepositoryService,
   ) {}
 
-  async execute(getBlockListDto: GetBlockListDto): Promise<{
-    data: Block[];
-    pagination: {
-      resource: 'block';
-      total: number;
-      page: number;
-      limit: number;
-      lastPage: number;
-    };
-  }> {
+  async execute(getBlockListDto: GetBlockListDto): Promise<any> {
     try {
-      // DTO VALIDATION.
-
-      //console.log('GetBlockListUseCase with getBlockListDto:', getBlockListDto);
+      // INPUT DESTRUCTURE
 
       const {
         ids,
         types,
         indexes,
-        createdAtStart,
-        createdAtEnd,
+        isActive = true,
         fields,
         include,
-        sort = 'id',
-        order = 'asc',
+        createdAtStart,
+        createdAtEnd,
+        sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+        order = COMMON_PAGINATION_ORDER_ENUM.ASC,
         limit = 10,
         page = 1,
-        ...rest
       } = getBlockListDto;
 
-      // REPOSITORY.
+      // REPOSITORY
 
       const blockListRepository: Repository<Block> =
         await this.tenantRepositoryService.getRepository(Block);
 
-      // QUERY BUILDER.
+      // QUERY BUILDER
 
       const queryBuilder = blockListRepository.createQueryBuilder('Block');
 
-      // FILTERS.
+      // FILTERS
 
-      // ID filter.
-      if (ids && ids.length > 0) {
+      if (ids?.length > 0) {
         queryBuilder.andWhere('Block.id IN (:...ids)', { ids });
       }
 
-      // Type filter.
-      if (types && types.length > 0) {
+      if (types?.length > 0) {
         queryBuilder.andWhere('Block.type IN (:...types)', { types });
       }
 
-      // Index filter.
-      if (indexes && indexes.length > 0) {
+      if (indexes?.length > 0) {
         queryBuilder.andWhere('Block.index IN (:...indexes)', { indexes });
       }
 
-      // isActive filter.
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Block.isActive = :isActive', { isActive });
+      }
 
-      // Date range filter.
+      // DATE RANGE FILTER
+
       if (createdAtStart) {
         queryBuilder.andWhere('Block.createdAt >= :createdAtStart', {
           createdAtStart,
@@ -87,78 +73,51 @@ export class GetBlockListUseCase {
         });
       }
 
-      // OPTIONS.
+      // FIELDS
 
-      // Select fields.
-      if (fields && fields.length > 0) {
+      if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Block.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included.
         if (!selectedFields.includes('Block.id')) {
           queryBuilder.addSelect('Block.id');
         }
 
-        // Always include the type column (if not already included).
-        if (!selectedFields.includes('Block.type')) {
-          queryBuilder.addSelect('Block.type');
-        }
-
-        // Always include the sort column (if not already included).
-        if (!selectedFields.includes(`Block.${sort}`)) {
+        if (
+          !selectedFields.includes(`Block.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
           queryBuilder.addSelect(`Block.${sort}`);
         }
       } else {
         queryBuilder.select('Block');
       }
 
-      // Include related entities.
-      if (include && include.length > 0) {
-        if (
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.SPACES) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.SUB_SPACES) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.PERMISSIONS) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.METHODS) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.KEYS) &&
-          !include.includes(BLOCK_ENTITY_INCLUDE_ENUM.ACCESS)
-        ) {
-          throw new BadRequestException(
-            `Invalid include field. Allowed values are 'spaces', 'sub-paces', 'permissions', 'methods', 'key', or 'access'.`,
-          );
-        }
+      // RELATIONS
 
-        if (include.includes(BLOCK_ENTITY_INCLUDE_ENUM.SPACES)) {
-          queryBuilder.leftJoinAndSelect('Block.zoneSpaces', 'zoneSpaces');
-          queryBuilder.leftJoinAndSelect('Block.floorSpaces', 'floorSpaces');
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Block.${relation}`, relation);
         }
-        // sub-spaces
-        // permissions
-        // methods
-        // key
-        // access
       }
 
-      // Sorting.
-      const validSortFields = ['id', 'name', 'createdAt', 'updatedAt'];
-      if (!validSortFields.includes(sort)) {
-        throw new BadRequestException(
-          `Invalid sort field. Allowed values are ${validSortFields.join(', ')}`,
-        );
-      }
+      // SORTING
 
-      const validOrder = order.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
-      queryBuilder.orderBy(`Block.${sort}`, validOrder);
+      queryBuilder.orderBy(`Block.${sort}`, order);
 
-      // -- Paginación
+      // PAGINATION
+
       const skip = (page - 1) * limit;
       queryBuilder.skip(skip).take(limit);
 
-      // -- Ejecutar consulta paginada
-      const [blockList, total] = await queryBuilder.getManyAndCount();
+      // QUERY EXECUTION
 
-      // -- Retorno con paginación
+      const [data, total] = await queryBuilder.getManyAndCount();
+
+      // RESPONSE
+
       return {
-        data: blockList,
+        data,
         pagination: {
           resource: 'block',
           total,
@@ -167,8 +126,6 @@ export class GetBlockListUseCase {
           lastPage: Math.ceil(total / limit),
         },
       };
-
-      // return blockLists;
     } catch (error) {
       throw error;
     }

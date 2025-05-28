@@ -12,29 +12,39 @@ export class GetGatewaySlotListUseCase {
   ) {}
 
   async execute(getGatewaySlotListDto: GetGatewaySlotListDto): Promise<any> {
-    const { name, gatewayId, page = 1, limit = 10 } = getGatewaySlotListDto;
+    const {
+      name,
+      gatewayId,
+      page = 1,
+      limit = 10,
+      include,
+    } = getGatewaySlotListDto;
 
     // REPOSITORY
     const gatewaySlotListRepository: Repository<GatewaySlot> =
       await this.tenantRepositoryService.getRepository(GatewaySlot);
     // CREAT EL QUERY BUILDER
     const queryBuilder =
-      gatewaySlotListRepository.createQueryBuilder('gateway_slot');
+      gatewaySlotListRepository.createQueryBuilder('GatewaySlot');
 
     if (name) {
-      queryBuilder.andWhere('LOWER(gateway_slot.name) LIKE LOWER(:name)', {
+      queryBuilder.andWhere('LOWER(GatewaySlot.name) LIKE LOWER(:name)', {
         name: `%${name}%`,
       });
     }
 
     if (gatewayId) {
-      queryBuilder.andWhere('gateway_slot.gatewayId = :gatewayId', {
+      queryBuilder.andWhere('GatewaySlot.gatewayId = :gatewayId', {
         gatewayId,
       });
     }
 
-    // Join con gateway si quieres obtener datos del padre
-    queryBuilder.leftJoinAndSelect('gateway_slot.gateway', 'gateway');
+    // Relations
+    if (include && include.length > 0) {
+      for (const relation of include) {
+        queryBuilder.leftJoinAndSelect(`GatewaySlot.${relation}`, relation);
+      }
+    }
 
     // Paginación
     const skip = (page - 1) * limit;

@@ -3,6 +3,8 @@ import { Repository } from 'typeorm';
 import { GetLockListDto } from './get-lock-list.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Lock } from '../../entities/lock.entity';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockListUseCase {
@@ -11,66 +13,114 @@ export class GetLockListUseCase {
   ) {}
 
   async execute(getLockListDto: GetLockListDto): Promise<any> {
-    const {
-      types,
-      alias,
-      fields,
-      include,
-      page = 1,
-      limit = 10,
-    } = getLockListDto;
+    try {
+      // INPUT DESTRUCTURE
 
-    const lockRepository: Repository<Lock> =
-      await this.tenantRepositoryService.getRepository(Lock);
+      const {
+        ids,
+        types,
+        isActive = true,
+        fields,
+        include,
+        createdAtStart,
+        createdAtEnd,
+        sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+        order = COMMON_PAGINATION_ORDER_ENUM.ASC,
+        limit = 10,
+        page = 1,
+      } = getLockListDto;
 
-    const queryBuilder = lockRepository.createQueryBuilder('lock');
+      // REPOSITORY
 
-    // -- Filtros
-    if (types) {
-      queryBuilder.andWhere('lock.type = :type', { types });
-    }
+      const lockRepository: Repository<Lock> =
+        await this.tenantRepositoryService.getRepository(Lock);
 
-    if (alias) {
-      queryBuilder.andWhere('lock.alias = :alias', { alias });
-    }
+      // QUERY BUILDER
 
-    // -- Campos seleccionados
-    if (fields?.length) {
-      const selectedFields = fields.map(field => `lock.${field}`);
-      queryBuilder.select(selectedFields);
-      if (!selectedFields.includes('lock.id'))
-        queryBuilder.addSelect('lock.id');
-    }
+      const queryBuilder = lockRepository.createQueryBuilder('Lock');
 
-    // -- Relaciones dinámicas
-    const validRelations = ['lockSlot'];
-    if (include?.length) {
-      include.forEach(relation => {
-        if (validRelations.includes(relation)) {
-          queryBuilder.leftJoinAndSelect(`lock.${relation}`, relation);
+      // FILTERS
+
+      if (ids?.length > 0) {
+        queryBuilder.andWhere('Lock.id IN (:...ids)', { ids });
+      }
+
+      if (types?.length > 0) {
+        queryBuilder.andWhere('Lock.type IN (:...types)', { types });
+      }
+
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Lock.isActive = :isActive', { isActive });
+      }
+
+      // DATE RANGE FILTER
+
+      if (createdAtStart) {
+        queryBuilder.andWhere('Lock.createdAt >= :createdAtStart', {
+          createdAtStart,
+        });
+      }
+      if (createdAtEnd) {
+        queryBuilder.andWhere('Lock.createdAt <= :createdAtEnd', {
+          createdAtEnd,
+        });
+      }
+
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `Lock.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('Lock.id')) {
+          queryBuilder.addSelect('Lock.id');
         }
-      });
+
+        if (
+          !selectedFields.includes(`Lock.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`Lock.${sort}`);
+        }
+      } else {
+        queryBuilder.select('Lock');
+      }
+
+      // RELATIONS
+
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Lock.${relation}`, relation);
+        }
+      }
+
+      // SORTING
+
+      queryBuilder.orderBy(`Lock.${sort}`, order);
+
+      // PAGINATION
+
+      const skip = (page - 1) * limit;
+      queryBuilder.skip(skip).take(limit);
+
+      // QUERY EXECUTION
+
+      const [data, total] = await queryBuilder.getManyAndCount();
+
+      // RESPONSE
+
+      return {
+        data,
+        pagination: {
+          resource: 'lock',
+          total,
+          page,
+          limit,
+          lastPage: Math.ceil(total / limit),
+        },
+      };
+    } catch (error) {
+      throw error;
     }
-
-    // -- Paginación
-    const skip = (page - 1) * limit;
-    queryBuilder.skip(skip).take(limit);
-
-    const [data, total] = await queryBuilder.getManyAndCount();
-
-    if (!data.length) {
-      throw new NotFoundException(`No locks found with the given filters.`);
-    }
-
-    return {
-      data,
-      pagination: {
-        resource: 'lock',
-        total,
-        page,
-        limit,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
   }
 }

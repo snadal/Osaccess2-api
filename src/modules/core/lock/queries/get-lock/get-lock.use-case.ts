@@ -17,71 +17,83 @@ export class GetLockUseCase {
 
   async execute(getLockDto: GetLockDto): Promise<Lock> {
     try {
-      // Destructure DTO fields
-      const { id, type, alias, externalId, fields, include } = getLockDto;
+      // INPUT DESTRUCTURE
 
-      // Validate identifier
+      const {
+        id,
+        //type,
+        alias,
+        externalId,
+        isActive = true,
+        fields,
+        include,
+      } = getLockDto;
+
+      // INPUT VALIDATION
+
       if (!id && !alias && !externalId) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id, alias, or externalId.',
         );
       }
 
-      // Retrieve the Lock repository dynamically
+      // REPOSITORY
+
       const lockRepository: Repository<Lock> =
         await this.tenantRepositoryService.getRepository(Lock);
 
-      // Create a QueryBuilder from the repository
-      const queryBuilder = lockRepository.createQueryBuilder('lock');
+      // QUERY BUILDER
 
-      // Apply filters for identifier (id, alias, or externalId)
+      const queryBuilder = lockRepository.createQueryBuilder('Lock');
+
+      // FILTERS
+
       if (id) {
-        queryBuilder.where('lock.id = :id', { id });
+        queryBuilder.where('Lock.id = :id', { id });
       }
       if (alias) {
-        queryBuilder.orWhere('lock.alias = :alias', { alias });
+        queryBuilder.orWhere('Lock.alias = :alias', { alias });
       }
       if (externalId) {
-        queryBuilder.orWhere('lock.externalId = :externalId', { externalId });
+        queryBuilder.orWhere('Lock.externalId = :externalId', { externalId });
       }
 
-      // Filter by isActive (default to 'active' if not provided)
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('Lock.isActive = :isActive', { isActive });
+      }
 
-      // Select specific fields (if specified)
-      if (fields?.length) {
-        const selectedFields = fields.map(field => `lock.${field}`);
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `Lock.${field}`);
         queryBuilder.select(selectedFields);
 
-        // Ensure 'id' is always included
-        if (!selectedFields.includes('lock.id')) {
-          queryBuilder.addSelect('lock.id');
+        if (!selectedFields.includes('Lock.id')) {
+          queryBuilder.addSelect('Lock.id');
         }
       } else {
-        queryBuilder.select('lock');
+        queryBuilder.select('Lock');
       }
 
-      // Include relations dynamically
-      const validRelations = ['lockSlot'];
+      // RELATIONS
 
-      if (include?.length) {
-        include.forEach(relation => {
-          if (validRelations.includes(relation)) {
-            queryBuilder.leftJoinAndSelect(`lock.${relation}`, relation);
-          }
-        });
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`Lock.${relation}`, relation);
+        }
       }
 
-      // Execute the query and retrieve the Lock
+      // QUERY EXECUTION
       const lock = await queryBuilder.getOne();
 
-      // Check if the Lock was found
       if (!lock) {
         throw new NotFoundException(
           `Lock not found. Please provide a valid identifier.`,
         );
       }
 
-      // Return the Lock
+      // RESPONSE
+
       return lock;
     } catch (error) {
       throw error;

@@ -3,9 +3,9 @@ import { GetBlockListDto } from './get-block-list.dto';
 import { GetBlockListUseCase } from './get-block-list.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Blocks')
+@SwaggerDecorator('Core - Blocks')
 @Controller()
 export class GetBlockListController {
   constructor(private readonly getBlockListUseCase: GetBlockListUseCase) {}
