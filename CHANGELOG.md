@@ -1,0 +1,17 @@
+# CHANGELOG
+
+## [0.2.0] 28/05/2025
+
+### Added
+
+- feature/16. Agregar casos de uso de Omnilock a DOSAccessService.
+
+## [0.1.0] 27/05/2025
+
+### Added
+
+- feature/18. Mejora del Swagger.
+- feature/17. Desarrollar código de los modulos Permission, Method, Key.
+- feature/21. Añadir constantes únicas de Omnilock a la entidad de Tenant en DOSAccessService.
+- feature/23. Añadir a los DTO y UseCase la implementacion de isActive a todos los modulos que lo requieran en DOSAccessService.
+- feature/22. Implementar modulo API de integración Auth en DOSAccessWeb.
