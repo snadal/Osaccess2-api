@@ -58,9 +58,6 @@ export class GetOmnilockCardListUseCase {
         firstPage,
       };
 
-      console.log(body);
-
-
       try {
         // Send request to Omnilock API
         const response = await axios.get(url);

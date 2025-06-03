@@ -6,6 +6,7 @@ import { GetSpaceListDto } from './get-space-list.dto';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
+  SPACE_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -24,6 +25,7 @@ export class GetSpaceListUseCase {
         isActive = true,
         fields,
         include,
+        includeNestedChildren,
         createdAtStart,
         createdAtEnd,
         sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
@@ -94,6 +96,14 @@ export class GetSpaceListUseCase {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`Space.${relation}`, relation);
         }
+      }
+
+      if (
+        includeNestedChildren &&
+        include?.includes(SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES)
+      ) {
+        queryBuilder.leftJoinAndSelect('subSpaces.lockSlots', 'lockSlots');
+        queryBuilder.leftJoinAndSelect('lockSlots.keys', 'keys');
       }
 
       // SORTING

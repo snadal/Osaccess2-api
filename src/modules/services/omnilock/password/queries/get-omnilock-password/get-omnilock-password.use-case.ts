@@ -22,9 +22,7 @@ export class GetOmnilockPasswordUseCase {
     private readonly postLogUseCase: PostLogUseCase,
   ) {}
 
-  async execute(
-    getOmnilockPasswordDto: GetOmnilockPasswordDto,
-  ): Promise<any> {
+  async execute(getOmnilockPasswordDto: GetOmnilockPasswordDto): Promise<any> {
     try {
       const now = Date.now();
 
@@ -87,7 +85,7 @@ export class GetOmnilockPasswordUseCase {
 
       try {
         // Make the request.
-        const response = await axios.get(url,  {
+        const response = await axios.get(url, {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Accept: 'application/json',

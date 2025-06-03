@@ -54,10 +54,6 @@ export class DeleteOmnilockCardDeleteUseCase {
         type,
       };
 
-      //=========================================
-
-      //=========================================
-
       try {
         // Send request to Omnilock API
 

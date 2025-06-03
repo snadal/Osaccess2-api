@@ -61,6 +61,7 @@ export class PostMethodUseCase {
         type,
         email,
         phoneNumber,
+        value,
         invalidatePreviousMethods = false,
       } = postMethodDto;
 
@@ -165,14 +166,16 @@ export class PostMethodUseCase {
 
       // CREATE KEYS
 
-      for (const lockSlot of lockSlotsWithLock) {
-        try {
-          await this.postKeyUseCase.execute({
-            methodId: savedMethod.id,
-            lockSlotId: lockSlot.id,
-          });
-        } catch (error) {
-          this.logger.warn('POST /methods', error.message);
+      if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+        for (const lockSlot of lockSlotsWithLock) {
+          try {
+            await this.postKeyUseCase.execute({
+              methodId: savedMethod.id,
+              lockSlotId: lockSlot.id,
+            });
+          } catch (error) {
+            this.logger.warn('POST /methods', error.message);
+          }
         }
       }
 

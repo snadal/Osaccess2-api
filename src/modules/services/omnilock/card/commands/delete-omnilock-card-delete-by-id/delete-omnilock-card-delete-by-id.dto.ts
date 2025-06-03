@@ -16,6 +16,4 @@ export class DeleteOmnilockCardDeleteByUidDto {
   @IsOptional()
   @IsString()
   cardNumber: string;
-
-
 }

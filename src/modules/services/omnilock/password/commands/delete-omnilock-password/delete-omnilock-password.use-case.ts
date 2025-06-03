@@ -39,10 +39,7 @@ export class DeleteOmnilockPasswordUseCase {
       const omnilockCredentials =
         await this.getOmnilockCredentialsUsecase.execute({ doLogin: true });
 
-      if (
-        omnilockCredentials?.clientId &&
-        omnilockCredentials?.access_token
-      ) {
+      if (omnilockCredentials?.clientId && omnilockCredentials?.access_token) {
         clientId = omnilockCredentials.clientId;
         token = omnilockCredentials.access_token;
       } else {

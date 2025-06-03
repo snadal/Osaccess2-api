@@ -17,7 +17,8 @@ export class GetOmnilockGatewayListController {
   async getGatewayList(
     @Query() getOmnilockGatewayListDto: GetOmnilockGatewayListDto,
   ): Promise<any> {
-    return this.getOmnilockGatewayListUseCase.execute(getOmnilockGatewayListDto)
-
+    return this.getOmnilockGatewayListUseCase.execute(
+      getOmnilockGatewayListDto,
+    );
   }
 }

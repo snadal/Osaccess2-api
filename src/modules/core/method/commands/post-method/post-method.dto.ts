@@ -75,6 +75,17 @@ export class PostMethodDto {
   subSpaceIds?: number[]; */
 
   @ApiProperty({
+    description:
+      'The value of the method. If type Card, this is the card UID. If type Passcode, this is the passcode. Etc.',
+    type: Number,
+    example: 2905437911,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  value?: number;
+
+  @ApiProperty({
     type: Boolean,
     required: false,
   })

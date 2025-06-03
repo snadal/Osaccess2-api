@@ -8,7 +8,7 @@ dotenv.config();
 
 // Load environment variables.
 export const {
-  API_VERSION = '0.0.1',
+  API_VERSION = '0.2.0',
   TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_URL = 'http://localhost:6000',
   OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://192.168.77.132:3009',
@@ -25,7 +25,7 @@ export const {
 
 // CORS options.
 export const corsOptions: CorsOptions = {
-  origin: ['*', 'http://localhost:5173'],
+  origin: ['*', 'http://localhost:5173', 'http://localhost:7010'],
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'x-tenant-id'],
   credentials: true,

@@ -59,4 +59,13 @@ export class GetSpaceListDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(SPACE_ENTITY_INCLUDE_ENUM, { each: true })
   include?: SPACE_ENTITY_INCLUDE_ENUM[];
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeNestedChildren?: boolean;
 }

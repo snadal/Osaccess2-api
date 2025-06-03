@@ -64,7 +64,6 @@ export class PostOmnilockCardUseCase {
         type,
       };
 
-
       try {
         // Send request to Omnilock API
         const response = await axios.post(url, body, {

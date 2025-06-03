@@ -8,8 +8,7 @@ export class GetOmnilockLockDetailDto {
   @IsString()
   token: string;
 
-  @IsOptional() 
+  @IsOptional()
   @IsString()
   ID: string;
 }
-

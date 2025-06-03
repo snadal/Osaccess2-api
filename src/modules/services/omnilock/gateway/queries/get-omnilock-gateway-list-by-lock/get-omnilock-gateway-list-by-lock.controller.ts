@@ -5,7 +5,6 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { GetOmnilockGatewayListByLockUseCase } from './get-omnilock-gateway-list-by-lock.use-case';
 import { GetOmnilockGatewayListByLockDto } from './get-omnilock-gateway-list-by-lock.dto';
 
-
 @ApiTags('service - Omnilock')
 @Controller('services/omnilock/gateway/list-by-lock')
 export class GetOmnilockGatewayListByLockController {
@@ -18,7 +17,8 @@ export class GetOmnilockGatewayListByLockController {
   async getGatewayByLock(
     @Query() getOmnilockGatewayListByLockDto: GetOmnilockGatewayListByLockDto,
   ): Promise<any> {
-    return this.getOmnilockGatewayListByLockUseCase.execute(getOmnilockGatewayListByLockDto)
-
+    return this.getOmnilockGatewayListByLockUseCase.execute(
+      getOmnilockGatewayListByLockDto,
+    );
   }
 }

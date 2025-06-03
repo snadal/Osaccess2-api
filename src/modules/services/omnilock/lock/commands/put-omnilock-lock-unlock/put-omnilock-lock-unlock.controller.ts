@@ -5,14 +5,14 @@ import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { PutOmnilockLockUnlockDto } from './put-omnilock-lock-unlock.dto';
 
 @ApiTags('Service - Omnilock')
-@Controller('services/omnilock/lock/unlock')
+@Controller('services/omnilock/lock')
 export class PutOmnilockLockUnlockController {
   constructor(
     private readonly PutOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
   ) {}
 
   @UseGuards(JwtAuthGuard)
-  @Put()
+  @Put('unlock')
   async putOmnilockLockUnlock(
     @Body() putOmnilockLockUnlockDto: PutOmnilockLockUnlockDto,
   ): Promise<any> {

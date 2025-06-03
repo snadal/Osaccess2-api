@@ -86,4 +86,16 @@ export class Method {
   // Method expiration date to.
   @Column()
   validTo: Date;
+
+  // If true, the previous method will be invalidated.
+  @Column({ nullable: true })
+  invalidatePreviousMethods?: boolean;
+
+  // Method value. If type Card, this is the card UID. If type Passcode, this is the passcode. Etc.
+  @Column({ nullable: true })
+  value?: number;
+
+  // In type Card, this is CardOSAccess JSON.
+  @Column({ nullable: true })
+  keyResult?: string;
 }

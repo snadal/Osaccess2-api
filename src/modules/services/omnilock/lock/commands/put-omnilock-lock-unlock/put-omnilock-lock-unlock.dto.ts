@@ -12,6 +12,4 @@ export class PutOmnilockLockUnlockDto {
   @IsOptional()
   @IsString()
   ID: string;
-
-  
 }

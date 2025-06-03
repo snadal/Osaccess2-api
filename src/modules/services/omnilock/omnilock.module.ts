@@ -6,9 +6,21 @@ import { OmnilockCardModule } from './card/omnilock-card.module';
 import { OmnilockGatewayModule } from './gateway/omnilock-gateway.module';
 
 @Module({
-  imports: [OmnilockSigninModule,OmnilockCardModule, OmnilockLockModule, OmnilockPasswordModule, OmnilockGatewayModule],
+  imports: [
+    OmnilockSigninModule,
+    OmnilockCardModule,
+    OmnilockLockModule,
+    OmnilockPasswordModule,
+    OmnilockGatewayModule,
+  ],
   controllers: [],
   providers: [],
-  exports: [OmnilockSigninModule, OmnilockLockModule, OmnilockPasswordModule, OmnilockCardModule, OmnilockGatewayModule],
+  exports: [
+    OmnilockSigninModule,
+    OmnilockLockModule,
+    OmnilockPasswordModule,
+    OmnilockCardModule,
+    OmnilockGatewayModule,
+  ],
 })
 export class OmnilockModule {}

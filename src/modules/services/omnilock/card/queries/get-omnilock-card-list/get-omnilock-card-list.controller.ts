@@ -17,7 +17,6 @@ export class GetOmnilockCardListController {
   async getCardList(
     @Query() getOmnilockCardListDto: GetOmnilockCardListDto,
   ): Promise<any> {
-    return this.getOmnilockCardListUseCase.execute(getOmnilockCardListDto)
-
+    return this.getOmnilockCardListUseCase.execute(getOmnilockCardListDto);
   }
 }

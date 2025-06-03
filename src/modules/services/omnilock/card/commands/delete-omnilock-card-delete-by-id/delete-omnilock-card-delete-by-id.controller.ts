@@ -1,4 +1,4 @@
-import { Body, Controller, Delete,  UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 
@@ -17,6 +17,8 @@ export class DeleteOmnilockCardDeleteByUidController {
   async deleteOmnilocCardDelete(
     @Body() deleteOmnilockCardDeleteByUidDto: DeleteOmnilockCardDeleteByUidDto,
   ): Promise<any> {
-    return this.deleteOmnilockCardDeleteByUidUseCase.execute(deleteOmnilockCardDeleteByUidDto);
+    return this.deleteOmnilockCardDeleteByUidUseCase.execute(
+      deleteOmnilockCardDeleteByUidDto,
+    );
   }
 }

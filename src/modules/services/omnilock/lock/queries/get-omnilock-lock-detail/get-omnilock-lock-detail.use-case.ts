@@ -56,7 +56,7 @@ export class GetOmnilockLockDetailUseCase {
 
       const url = `${OMNILOCK_SERVICE_URL}/api/lock/detail?clientId=${clientId}&token=${token}&ID=${ID}`;
       const query = Object.fromEntries(new URL(url).searchParams.entries());
-      console.log(body, "GET OMNILOCK DETAILS ");
+      console.log(body, 'GET OMNILOCK DETAILS ');
       try {
         // Enviar Solicitud a Omnilock API
         const response = await axios.get(url);

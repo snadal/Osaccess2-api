@@ -56,7 +56,6 @@ export class PutOmnilockLockUnlockUseCase {
     const url = `${OMNILOCK_SERVICE_URL}/api/lock/unlock`;
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 
-
     try {
       const response = await axios.put(url, body, {
         headers: {
@@ -67,7 +66,7 @@ export class PutOmnilockLockUnlockUseCase {
 
       if (response.data?.errcode && response.data.errocode !== 0) {
         throw new BadRequestException(
-          response.data.errmsg || 'Unknown Omnilock error'
+          response.data.errmsg || 'Unknown Omnilock error',
         );
       }
 
@@ -86,24 +85,23 @@ export class PutOmnilockLockUnlockUseCase {
 
       return response.data;
     } catch (error) {
-      
-      const statusCode = error.response?.status || 500; 
+      const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage = responseData?.errmsg || error.message;
-      
+
       await this.postLogUseCase.execute({
-        direction: 'outgoing', 
-        source: 'omnilock', 
-        method: 'PUT', 
-        url: url.split('?')[0], 
-        statusCode, 
-        message: exceptionMessage, 
-        query, 
-        body: this.request.body, 
-        response: responseData, 
-        exception: exceptionMessage, 
-        responseTime: `${Date.now() - now}`, 
-      })
+        direction: 'outgoing',
+        source: 'omnilock',
+        method: 'PUT',
+        url: url.split('?')[0],
+        statusCode,
+        message: exceptionMessage,
+        query,
+        body: this.request.body,
+        response: responseData,
+        exception: exceptionMessage,
+        responseTime: `${Date.now() - now}`,
+      });
 
       throw new BadRequestException(exceptionMessage);
     }

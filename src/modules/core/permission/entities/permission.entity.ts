@@ -86,4 +86,8 @@ export class Permission {
   // Key expiration date to.
   @Column()
   validTo: Date;
+
+  // If true, the previous permission will be invalidated.
+  @Column({ nullable: true })
+  invalidatePreviousPermissions?: boolean;
 }

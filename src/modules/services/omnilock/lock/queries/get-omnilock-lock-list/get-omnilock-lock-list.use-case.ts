@@ -20,7 +20,12 @@ export class GetOmnilockLockListUseCase {
       const now = Date.now();
 
       // Destructuring DTO fields.
-      let { clientId, token, itemsPerPage = 20, firstPage = 1  } = getOmnilockLockListDto;
+      let {
+        clientId,
+        token,
+        itemsPerPage = 20,
+        firstPage = 1,
+      } = getOmnilockLockListDto;
 
       // Auto-login if clientId or token is missing
       if (!clientId || !token) {

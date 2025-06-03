@@ -22,7 +22,7 @@ export class GetOmnilockGatewayListByLockUseCase {
     try {
       const now = Date.now();
       // Destructuring DTO fields.
-      let { clientId, token, ID  } = getOmnilockGatewayListByLockDto;
+      let { clientId, token, ID } = getOmnilockGatewayListByLockDto;
 
       if (!clientId || !token) {
         const omnilockCredentials =
@@ -51,8 +51,6 @@ export class GetOmnilockGatewayListByLockUseCase {
         token,
         ID,
       };
-      console.log(body);
-      // ---------
 
       try {
         // Send request to Omnilock API

@@ -12,8 +12,23 @@ import { DeleteOmnilockPasswordUseCase } from './commands/delete-omnilock-passwo
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],
-  controllers: [PostOmnilockPasswordController, GetOmnilockPasswordController, PutOmnilockPasswordController, DeleteOmnilockPasswordController],
-  providers: [PostOmnilockPasswordUseCase, GetOmnilockPasswordUseCase, PutOmnilockPasswordUseCase, DeleteOmnilockPasswordUseCase],
-  exports: [PostOmnilockPasswordUseCase, GetOmnilockPasswordUseCase, PutOmnilockPasswordUseCase, DeleteOmnilockPasswordUseCase],
+  controllers: [
+    PostOmnilockPasswordController,
+    GetOmnilockPasswordController,
+    PutOmnilockPasswordController,
+    DeleteOmnilockPasswordController,
+  ],
+  providers: [
+    PostOmnilockPasswordUseCase,
+    GetOmnilockPasswordUseCase,
+    PutOmnilockPasswordUseCase,
+    DeleteOmnilockPasswordUseCase,
+  ],
+  exports: [
+    PostOmnilockPasswordUseCase,
+    GetOmnilockPasswordUseCase,
+    PutOmnilockPasswordUseCase,
+    DeleteOmnilockPasswordUseCase,
+  ],
 })
 export class OmnilockPasswordModule {}

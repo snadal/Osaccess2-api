@@ -1,6 +1,6 @@
 {
   "name": "DOSAccessService",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "",
   "author": "",
   "private": true,
@@ -36,6 +36,7 @@
     "class-validator": "^0.14.1",
     "express": "^5.1.0",
     "passport": "^0.7.0",
+    "passport-custom": "^1.1.1",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
     "pg": "^8.13.1",

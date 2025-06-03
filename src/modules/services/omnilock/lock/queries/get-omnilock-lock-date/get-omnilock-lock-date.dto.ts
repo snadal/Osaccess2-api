@@ -1,7 +1,6 @@
-import { IsOptional, IsString } from "class-validator";
+import { IsOptional, IsString } from 'class-validator';
 
 export class GetOmnilockLockDateDto {
-
   @IsOptional()
   @IsString()
   clientId?: string;
@@ -13,7 +12,4 @@ export class GetOmnilockLockDateDto {
   @IsOptional()
   @IsString()
   ID?: string;
-
-
-  
 }

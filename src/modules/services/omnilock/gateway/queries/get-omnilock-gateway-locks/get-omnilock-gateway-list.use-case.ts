@@ -9,7 +9,7 @@ import { REQUEST } from '@nestjs/core';
 import { GetOmnilockGatewayLockDto } from './get-omnilock-gateway-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetOmnilockGatewayLockUseCase{
+export class GetOmnilockGatewayLockUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
@@ -22,11 +22,7 @@ export class GetOmnilockGatewayLockUseCase{
     try {
       const now = Date.now();
       // Destructuring DTO fields.
-      let {
-        clientId,
-        token,
-        gateway
-      } = getOmnilockGatewayLockDto;
+      let { clientId, token, gateway } = getOmnilockGatewayLockDto;
 
       if (!clientId || !token) {
         const omnilockCredentials =
@@ -52,8 +48,8 @@ export class GetOmnilockGatewayLockUseCase{
 
       const body = {
         clientId,
-        token, 
-        gateway
+        token,
+        gateway,
       };
       console.log(body);
       // ---------

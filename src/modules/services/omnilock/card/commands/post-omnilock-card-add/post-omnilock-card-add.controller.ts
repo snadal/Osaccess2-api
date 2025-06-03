@@ -17,7 +17,6 @@ export class PostOmnilockCardController {
   async postOmnilockCard(
     @Body() postOmnilockCardDto: PostOmnilockCardDto,
   ): Promise<any> {
-    return this.postOmnilockCardUseCase.execute(postOmnilockCardDto)
-
+    return this.postOmnilockCardUseCase.execute(postOmnilockCardDto);
   }
 }

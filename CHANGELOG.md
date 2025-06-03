@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.3.0] 28/05/2025
+
+- feature/29. Extender entidad y consultas a Method y Permission en DOSAccessService.
+
+### Added
+
 ## [0.2.0] 28/05/2025
 
 ### Added

@@ -27,7 +27,6 @@ import { PostOmnilockLockInitializeController } from './commands/post-omnilock-l
     PutOmnilockLockUnlockUseCase,
     GetOmnilockLockDateUseCase,
     PostOmnilockLockInitializeUseCase,
-
   ],
   exports: [
     GetOmnilockLockListUseCase,
@@ -35,7 +34,6 @@ import { PostOmnilockLockInitializeController } from './commands/post-omnilock-l
     PutOmnilockLockUnlockUseCase,
     GetOmnilockLockDateUseCase,
     PostOmnilockLockInitializeUseCase,
-
   ],
 })
 export class OmnilockLockModule {}
