@@ -6,6 +6,7 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 import * as request from 'supertest';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockGatewayListUseCase {

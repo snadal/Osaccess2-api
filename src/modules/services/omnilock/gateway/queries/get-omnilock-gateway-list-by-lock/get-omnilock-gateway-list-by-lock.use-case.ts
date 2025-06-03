@@ -7,6 +7,7 @@ import * as request from 'supertest';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
 import { GetOmnilockGatewayListByLockDto } from './get-omnilock-gateway-list-by-lock.dto';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockGatewayListByLockUseCase {

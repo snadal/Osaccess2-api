@@ -6,6 +6,7 @@ import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { GetOmnilockLockDetailDto } from './get-omnilock-lock-detail.dto';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockDetailUseCase {

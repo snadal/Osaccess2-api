@@ -7,6 +7,7 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
 import { DeleteOmnilockCardDeleteByUidDto } from './delete-omnilock-card-delete-by-id.dto';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteOmnilockCardDeleteByUidUseCase {

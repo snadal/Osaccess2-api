@@ -7,6 +7,7 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
 import { PostOmnilockCardDto } from './post-omnilock-card-add.dto';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockCardUseCase {

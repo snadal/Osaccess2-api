@@ -12,6 +12,7 @@ import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { GetOmnilockLockDateDto } from './get-omnilock-lock-date.dto';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockDateUseCase {

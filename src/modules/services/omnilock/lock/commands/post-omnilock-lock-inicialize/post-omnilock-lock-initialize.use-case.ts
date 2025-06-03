@@ -12,6 +12,7 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
 import { PostOmnilockLockInitializeDto } from './post-omnilock-lock-initialize.dto';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockLockInitializeUseCase {
