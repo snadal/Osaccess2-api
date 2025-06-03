@@ -7,4 +7,3 @@ export class PostLoginDto {
   @IsString()
   password: string;
 }
-

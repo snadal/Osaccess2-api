@@ -145,7 +145,7 @@ export class Tenant {
 
   @Column({ nullable: true, default: false })
   showFullCardUid: boolean;
-  
+
   @Column({ nullable: true })
   apiKey: string;
 }

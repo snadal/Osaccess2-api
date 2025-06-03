@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
 import { PostBlockDto } from './post-block.dto';
 import { PostBlockUseCase } from './post-block.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';

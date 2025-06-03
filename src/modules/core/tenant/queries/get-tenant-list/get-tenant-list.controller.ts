@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 
 import { GetTenantListDto } from './get-tenant.list.dto';
 import { GetTenantListUserCase } from './get-tenant-list.user-case';

@@ -1,11 +1,11 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
 import { PostTenantDto } from './post-tenant.dto';
 import { PostTenantUseCase } from './post-tenant.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Tenants')
+@SwaggerDecorator('Core - Tenants')
 @Controller()
 export class PostTenantController {
   constructor(private readonly postTenantUseCase: PostTenantUseCase) {}

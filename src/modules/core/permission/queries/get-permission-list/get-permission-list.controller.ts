@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { GetPermissionListUseCase } from './get-permission-list.use-case';
 import { GetPermissionListDto } from './get-permission-list.dto';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';

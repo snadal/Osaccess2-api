@@ -1,9 +1,7 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { GetKeyListDto } from './get-key-list.dto';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { GetKeyListUseCase } from './get-key-list.user-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 

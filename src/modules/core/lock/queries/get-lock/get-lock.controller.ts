@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { GetLockDto } from './get-lock.dto';
 import { GetLockUseCase } from './get-lock.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';

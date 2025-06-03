@@ -1,11 +1,11 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetTenantInfrastructureUseCase } from './get-tenant-infrastructure.use-case';
 import { GetTenantInfrastructureDto } from './get-tenant-infrastructure.dto';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Tenants')
+@SwaggerDecorator('Core - Tenants')
 @Controller()
 export class GetTenantInfrastructureController {
   constructor(

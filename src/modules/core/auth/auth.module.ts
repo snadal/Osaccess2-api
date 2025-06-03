@@ -39,7 +39,6 @@ import { LogModule } from '../log/log.module';
     JwtAuthGuard,
     ApiKeyAuthGuard,
   ],
-  exports: [
-    JwtAuthGuard, ApiKeyAuthGuard ],
+  exports: [JwtAuthGuard, ApiKeyAuthGuard],
 })
 export class AuthModule {}

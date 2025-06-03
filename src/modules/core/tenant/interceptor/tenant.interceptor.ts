@@ -13,7 +13,7 @@ import { TENANT_HEADER } from 'src/config';
 export class TenantInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request: Request = context.switchToHttp().getRequest();
-    
+
     // Try to get tenantId from header first
     let tenantId = request.headers[TENANT_HEADER] as string;
 

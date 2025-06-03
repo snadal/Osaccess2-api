@@ -1,18 +1,19 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
 import { GetOmnilockLockDetailDto } from './get-omnilock-lock-detail.dto';
 import { GetOmnilockLockDetailUseCase } from './get-omnilock-lock-detail.use-case';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 
-@ApiTags('Services - Omnilock')
+@SwaggerDecorator('Services - Omnilock')
 @Controller('services/omnilock/lock/detail')
 export class GetOmnilockLockDetailController {
   constructor(
     private readonly getOmnilockLockUseCase: GetOmnilockLockDetailUseCase,
   ) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get()
   async getLockDetail(
     @Query() getOmnilockLockDto: GetOmnilockLockDetailDto,

@@ -4,22 +4,21 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { CustomRequest } from '../dtos/custom-request.interface';
 
-
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private reflector: Reflector) { }
+  constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this.reflector.getAllAndOverride<USER_ENTITY_ROLE_ENUM[]>(ROLES_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const requiredRoles = this.reflector.getAllAndOverride<
+      USER_ENTITY_ROLE_ENUM[]
+    >(ROLES_KEY, [context.getHandler(), context.getClass()]);
 
-    const { user, skipRolesGuard } = context.switchToHttp().getRequest<CustomRequest>();
+    const { user, skipRolesGuard } = context
+      .switchToHttp()
+      .getRequest<CustomRequest>();
 
     // Skip role check if it's an API key request or is public
     if (skipRolesGuard) return true;
-
 
     // Global Admin access: always allowed
     if (user && user.role === USER_ENTITY_ROLE_ENUM.ADMIN) {
@@ -40,4 +39,3 @@ export class RolesGuard implements CanActivate {
     return user && requiredRoles.includes(user.role);
   }
 }
- 

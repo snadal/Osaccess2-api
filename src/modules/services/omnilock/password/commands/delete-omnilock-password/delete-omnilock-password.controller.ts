@@ -1,18 +1,18 @@
-import { Controller, Body, UseGuards, Delete } from '@nestjs/common';
+import { Controller, Body, Delete } from '@nestjs/common';
 import { DeleteOmnilockPasswordDto } from './delete-omnilock-password.dto';
-
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
 import { DeleteOmnilockPasswordUseCase } from './delete-omnilock-password.use-case';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 
-@ApiTags('Services - Omnilock')
+@SwaggerDecorator('Services - Omnilock')
 @Controller('services/omnilock/password')
 export class DeleteOmnilockPasswordController {
   constructor(
     private readonly deleteOmnilockPasswordUseCase: DeleteOmnilockPasswordUseCase,
   ) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete()
   async deleteOmnilockPassword(
     @Body() deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,

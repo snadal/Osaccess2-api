@@ -1,14 +1,13 @@
 import { Controller, Post, Body, HttpCode } from '@nestjs/common';
 import { PostLoginUseCase } from './post-login.use-case';
 import { PostLoginDto } from './post-login.dto';
-import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../../decorators/public.decorator';
-@ApiTags('Core - Auth')
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+@SwaggerDecorator('Core - Auth')
 @Controller()
 export class PostLoginController {
   constructor(private readonly postLoginUseCase: PostLoginUseCase) {}
 
-  
   @Public()
   @HttpCode(200)
   @Post('auth/login')

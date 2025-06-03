@@ -1,11 +1,11 @@
-import { Controller, Body, UseGuards, Put } from '@nestjs/common';
+import { Controller, Body, Put } from '@nestjs/common';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PutTenantPullSyncDto } from './put-tenant-pull-sync.dto';
 import { PutTenantPullSyncUseCase } from './put-tenant-pull-sync.use-case';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Core - Tenants')
+@SwaggerDecorator('Core - Tenants')
 @Controller('tenant')
 export class PutTenantPullSyncController {
   constructor(

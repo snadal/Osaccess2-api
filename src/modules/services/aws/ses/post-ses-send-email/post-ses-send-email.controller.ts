@@ -1,11 +1,11 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
 import { PostSESSendEmailDto } from './post-ses-send-email.dto';
 import { PostSESSendEmailUseCase } from './post-ses-send-email.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiTags } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@ApiTags('Services - AWS - SES')
+@SwaggerDecorator('Services - AWS - SES')
 @Controller('ses/send-email')
 export class PostSESSendEmailController {
   constructor(

@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { GetOmnilockCredentialsDto } from './get-omnilock-credentials.dto';
 import { GetOmnilockCredentialsUseCase } from './get-omnilock-credentials.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
@@ -22,4 +22,3 @@ export class GetOmnilockCredentialsController {
     );
   }
 }
-
