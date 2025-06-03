@@ -7,7 +7,7 @@ import { GetOmnilockGatewayListByLockController } from './queries/get-omnilock-g
 import { GetOmnilockGatewayListByLockUseCase } from './queries/get-omnilock-gateway-list-by-lock/get-omnilock-gateway-list-by-lock.use-case';
 import { GetOmnilockGatewayLockUseCase } from './queries/get-omnilock-gateway-locks/get-omnilock-gateway-list.use-case';
 import { GetOmnilockGatewayLockController } from './queries/get-omnilock-gateway-locks/get-omnilock-gateway-list.controller';
-import { GetOmnilockGatewayInitializedController } from './queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initializer.controller';
+import { GetOmnilockGatewayInitializedController } from './queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initialized.controller';
 import { GetOmnilockGatewayInitializedUseCase } from './queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initialized.use-case';
 
 @Module({

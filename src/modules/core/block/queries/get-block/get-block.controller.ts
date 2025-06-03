@@ -2,7 +2,7 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetBlockDto } from './get-block.dto';
 import { GetBlockUseCase } from './get-block.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
@@ -11,7 +11,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 export class GetBlockController {
   constructor(private readonly getBlockUseCase: GetBlockUseCase) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('blocks/name/:name')
   async getZoneBlockByName(
     @Param('name') name: string,
@@ -21,7 +21,7 @@ export class GetBlockController {
     return await this.getBlockUseCase.execute(getBlockDto);
   }
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('blocks/zones/:index')
   async getZoneBlockByIndex(
     @Param('index') index: number,
@@ -32,7 +32,7 @@ export class GetBlockController {
     return await this.getBlockUseCase.execute(getBlockDto);
   }
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('blocks/floors/:index')
   async getFloorBlockByIndex(
     @Param('index') index: number,
@@ -43,7 +43,7 @@ export class GetBlockController {
     return await this.getBlockUseCase.execute(getBlockDto);
   }
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('blocks/:id')
   async getBlockById(
     @Param('id') id: number,

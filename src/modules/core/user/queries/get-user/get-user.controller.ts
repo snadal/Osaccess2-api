@@ -9,7 +9,7 @@ import {
 import { GetUserDto } from './get-user.dto';
 import { GetUserUseCase } from './get-user.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
@@ -19,7 +19,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 export class GetUserController {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/self')
   async getSelf(
     @Request() req: any,
@@ -29,7 +29,7 @@ export class GetUserController {
     return await this.getUserUseCase.execute(getUserDto);
   }
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/email/:email')
   async getUserByEmail(
     @Param('email') email: string,
@@ -39,7 +39,7 @@ export class GetUserController {
     return await this.getUserUseCase.execute(getUserDto);
   }
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/:id')
   async getUserById(
     @Param('id') id: number,

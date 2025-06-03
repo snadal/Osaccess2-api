@@ -2,7 +2,7 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetKeyDto } from './get-key.dto';
 import { GetKeyUseCase } from './get-key.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
@@ -11,7 +11,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 export class GetKeyController {
   constructor(private readonly getKeyUseCase: GetKeyUseCase) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('keys/type/passcode/value/:value')
   async getKeyByTypeAndValue(
     @Param('value') value: string,
@@ -22,7 +22,7 @@ export class GetKeyController {
     return await this.getKeyUseCase.execute(getKeyDto);
   }
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('keys/:id')
   async getKeyById(
     @Param('id') id: number,

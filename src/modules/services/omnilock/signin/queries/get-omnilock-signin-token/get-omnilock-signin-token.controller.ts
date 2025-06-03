@@ -2,7 +2,7 @@ import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { GetOmnilockSigninTokenDto } from './get-omnilock-signin-token.dto';
 import { GetOmnilockSigninTokenUseCase } from './get-omnilock-signin-token.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
@@ -14,7 +14,7 @@ export class GetOmnilockSigninTokenController {
     private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
   ) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get()
   async getSigninToken(
     @Query() getOmnilockSigninTokenUseDto: GetOmnilockSigninTokenDto,

@@ -6,7 +6,7 @@ import { OMNILOCK_SERVICE_URL } from 'src/config';
 
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
-import { GetOmnilockGatewayInitializedDto } from './get-omnilock-gateway-initializer.dto';
+import { GetOmnilockGatewayInitializedDto } from './get-omnilock-gateway-initialized.dto';
 import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })

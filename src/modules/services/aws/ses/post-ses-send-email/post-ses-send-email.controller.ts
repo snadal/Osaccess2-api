@@ -2,7 +2,7 @@ import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { PostSESSendEmailDto } from './post-ses-send-email.dto';
 import { PostSESSendEmailUseCase } from './post-ses-send-email.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Services - AWS - SES')
@@ -12,7 +12,7 @@ export class PostSESSendEmailController {
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
   ) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post()
   async postSESSendEmail(
     @Body() postSESSendEmailDto: PostSESSendEmailDto,

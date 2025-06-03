@@ -2,7 +2,7 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetPermissionDto } from './get-permission.dto';
 import { GetPermissionUseCase } from './get-permission.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
@@ -12,7 +12,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 export class GetPermissionController {
   constructor(private readonly getPermissionUseCase: GetPermissionUseCase) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('permissions/:id')
   async getPermissionById(
     @Param('id') id: string,

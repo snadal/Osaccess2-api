@@ -20,6 +20,7 @@ export enum LANG_ENUM {
 
 // USER ENTITY
 
+// ACTUALMENTE ESTA EN USO DE USER.
 export enum USER_ENTITY_ROLE_ENUM {
   // Algo superior MASTER o similar.
   ADMIN = 'admin', // Total control. A nivel de Cliente.
@@ -27,6 +28,7 @@ export enum USER_ENTITY_ROLE_ENUM {
   AUDITOR = 'auditor', // Only access to read data.
   ASSOCIATE = 'associate', // Only access to read own data.
   GUEST = 'guest', // No access to any data.
+  ANY = 'any', // 👈 explicitly permissive role
 }
 
 export enum USER_ENTITY_FIELDS_ENUM {
@@ -45,14 +47,6 @@ export enum USER_ENTITY_INCLUDE_ENUM {
   OWN_PERMISSIONS = 'ownPermissions',
   CREATED_METHODS = 'createdMethods',
 }
-
-export enum API_USER_ROLE_ENUM {
-  ADMIN = 'admin', // Total control. Not needed because they have all the permissions by default.
-  USER = 'user',
-  MODERATOR = 'moderator',
-  ANY = 'any', // 👈 explicitly permissive role
-}
-
 
 // BLOCK ENTITY
 

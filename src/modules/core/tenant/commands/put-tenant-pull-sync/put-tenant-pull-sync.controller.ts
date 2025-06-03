@@ -1,6 +1,6 @@
 import { Controller, Body, UseGuards, Put } from '@nestjs/common';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PutTenantPullSyncDto } from './put-tenant-pull-sync.dto';
 import { PutTenantPullSyncUseCase } from './put-tenant-pull-sync.use-case';
 import { ApiTags } from '@nestjs/swagger';
@@ -12,7 +12,7 @@ export class PutTenantPullSyncController {
     private readonly putTenantPullSyncUseCase: PutTenantPullSyncUseCase,
   ) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('pull/sync')
   async putTenantPullSync(
     @Body() putTenantPullSyncDto: PutTenantPullSyncDto,

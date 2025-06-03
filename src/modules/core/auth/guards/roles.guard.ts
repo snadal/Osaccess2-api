@@ -1,6 +1,6 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { CustomRequest } from '../dtos/custom-request.interface';
 
@@ -10,7 +10,7 @@ export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) { }
 
   canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this.reflector.getAllAndOverride<API_USER_ROLE_ENUM[]>(ROLES_KEY, [
+    const requiredRoles = this.reflector.getAllAndOverride<USER_ENTITY_ROLE_ENUM[]>(ROLES_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
@@ -22,7 +22,7 @@ export class RolesGuard implements CanActivate {
 
 
     // Global Admin access: always allowed
-    if (user && user.role === API_USER_ROLE_ENUM.ADMIN) {
+    if (user && user.role === USER_ENTITY_ROLE_ENUM.ADMIN) {
       return true;
     }
 
@@ -32,7 +32,7 @@ export class RolesGuard implements CanActivate {
     }
 
     // Allow if the "Any" role is set explicitly
-    if (requiredRoles.includes(API_USER_ROLE_ENUM.ANY)) {
+    if (requiredRoles.includes(USER_ENTITY_ROLE_ENUM.ANY)) {
       return true; // allows anyone authenticated
     }
 

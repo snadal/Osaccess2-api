@@ -2,7 +2,7 @@ import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { GetSubSpaceListDto } from './get-sub-space-list.dto';
 import { GetSubSpaceListUseCase } from './get-sub-space-list.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-import { API_USER_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
@@ -19,7 +19,7 @@ export class GetSubSpaceListController {
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
   ) {}
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('spaces/:id/sub-spaces')
   async getSubSpaceListBySpace(
     @Param('id') spaceId: number,
@@ -29,7 +29,7 @@ export class GetSubSpaceListController {
     return await this.getSubSpaceListUseCase.execute(getSubSpaceListDto);
   }
 
-  @Roles(API_USER_ROLE_ENUM.ANY)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('sub-spaces')
   async getSubSpaceList(
     @Query() getSubSpaceListDto: GetSubSpaceListDto,

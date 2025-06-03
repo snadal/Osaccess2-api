@@ -1,17 +1,17 @@
-import { Body, Controller, Put, UseGuards } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Put } from '@nestjs/common';
 import { PutOmnilockLockUnlockUseCase } from './put-omnilock-lock-unlock.use-case';
-import { JwtAuthGuard } from 'src/modules/core/auth/guards/jwt-auth.guard';
 import { PutOmnilockLockUnlockDto } from './put-omnilock-lock-unlock.dto';
-
-@ApiTags('Service - Omnilock')
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+@SwaggerDecorator('Service - Omnilock - Lock')
 @Controller('services/omnilock/lock')
 export class PutOmnilockLockUnlockController {
   constructor(
     private readonly PutOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
   ) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('unlock')
   async putOmnilockLockUnlock(
     @Body() putOmnilockLockUnlockDto: PutOmnilockLockUnlockDto,
