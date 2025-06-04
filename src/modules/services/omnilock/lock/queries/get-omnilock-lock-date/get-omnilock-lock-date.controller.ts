@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get,  Query } from '@nestjs/common';
 
 import { GetOmnilockLockDateUseCase } from './get-omnilock-lock-date.use-case';
 import { GetOmnilockLockDateDto } from './get-omnilock-lock-date.dto';

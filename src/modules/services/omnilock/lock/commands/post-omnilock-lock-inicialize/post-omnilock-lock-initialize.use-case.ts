@@ -52,19 +52,13 @@ export class PostOmnilockLockInitializeUseCase {
       }
     }
 
-    const body = {
-      data,
-      alias,
-      clientId,
-      token,
-    };
 
     const url = `${OMNILOCK_SERVICE_URL}/api/lock/initialize`;
     const query = Object.fromEntries(new URL(url).searchParams.entries());
-    console.log(body, 'GET OMNILOCK INITIALIZE');
+
 
     try {
-      const response = await axios.post(url, body, {
+      const response = await axios.post(url, {
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',
           Accept: 'application/json',

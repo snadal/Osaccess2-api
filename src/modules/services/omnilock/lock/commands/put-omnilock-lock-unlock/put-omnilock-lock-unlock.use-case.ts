@@ -48,17 +48,12 @@ export class PutOmnilockLockUnlockUseCase {
       }
     }
 
-    const body = {
-      ID,
-      clientId,
-      token,
-    };
 
     const url = `${OMNILOCK_SERVICE_URL}/api/lock/unlock`;
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 
     try {
-      const response = await axios.put(url, body, {
+      const response = await axios.put(url, {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Accept: 'application/json',

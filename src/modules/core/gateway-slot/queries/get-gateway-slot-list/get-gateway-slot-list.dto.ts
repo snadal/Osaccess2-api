@@ -20,6 +20,5 @@ export class GetGatewaySlotListDto extends CommonPaginationDto {
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToStringArray(value))
-  //@IsEnum(GATEWAY_SLOT_ENTITY_INCLUDE_ENUM, { each: true })
   include?: string[];
 }

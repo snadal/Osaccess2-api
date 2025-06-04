@@ -16,10 +16,6 @@ import {
   LOCK_SLOT_ACTIVITY_ENTITY_RECORD_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 
-// Filter by LockSlotIds array.
-// Filter by KeyIds array.
-// CreatedAtStart - CreatedAtEnd.
-// LockDateStart - LockDateEnd. // Important! NO use ServerDate. LockDate is UTC!
 
 export class GetLockSlotActivityListDto extends CommonPaginationDto {
   @ApiProperty({
