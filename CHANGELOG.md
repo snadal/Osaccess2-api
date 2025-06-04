@@ -1,10 +1,16 @@
 # CHANGELOG
 
-## [0.3.0] 28/05/2025
-
-- feature/29. Extender entidad y consultas a Method y Permission en DOSAccessService.
+## [0.4.0] 04/06/2025
 
 ### Added
+
+- bugfix/30. Modificar ApiTags y UseGuards por SwaggerDecorator y Roles en DOSAccessService y DOSAccessWeb
+
+## [0.3.0] 28/05/2025
+
+### Added
+
+- feature/29. Extender entidad y consultas a Method y Permission en DOSAccessService.
 
 ## [0.2.0] 28/05/2025
 
