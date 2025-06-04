@@ -26,7 +26,6 @@ export class GetOmnilockPasswordUseCase {
     try {
       const now = Date.now();
 
-
       // Descructure DTO fields.
       const { ID, name, startDate, endDate, reference } =
         getOmnilockPasswordDto;
@@ -62,7 +61,6 @@ export class GetOmnilockPasswordUseCase {
           );
         }
       }
-
 
       // Construct the URL.
       const url = `${OMNILOCK_SERVICE_URL}/api/password?clientId=${clientId}&token=${token}&ID=${ID}&type=${type}&name=${name}&startDate=${startDate}&endDate=${endDate}`;

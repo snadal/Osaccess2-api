@@ -48,7 +48,6 @@ export class PutOmnilockLockUnlockUseCase {
       }
     }
 
-
     const url = `${OMNILOCK_SERVICE_URL}/api/lock/unlock`;
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 

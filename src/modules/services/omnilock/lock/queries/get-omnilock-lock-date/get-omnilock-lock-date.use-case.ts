@@ -47,11 +47,9 @@ export class GetOmnilockLockDateUseCase {
       }
     }
 
-
     const url = `${OMNILOCK_SERVICE_URL}/api/lock/date?clientId=${clientId}&token=${token}&ID=${ID}`;
 
     const query = Object.fromEntries(new URL(url).searchParams.entries());
-
 
     try {
       // Enviar Solicitud a Omnilock API

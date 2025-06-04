@@ -16,7 +16,6 @@ import {
   LOCK_SLOT_ACTIVITY_ENTITY_RECORD_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 
-
 export class GetLockSlotActivityListDto extends CommonPaginationDto {
   @ApiProperty({
     type: Number,

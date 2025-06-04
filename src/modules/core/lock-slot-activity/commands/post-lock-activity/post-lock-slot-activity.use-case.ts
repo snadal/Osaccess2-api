@@ -25,8 +25,6 @@ export class PostLockSlotActivityUseCase {
     postLockSlotActivityDto: PostLockSlotActivityDto,
   ): Promise<any> {
     try {
-      
-
       let lockSlotActivityType = null;
       let lockSlotActivitykeyType = null;
 
@@ -53,15 +51,12 @@ export class PostLockSlotActivityUseCase {
           externalId: postLockSlotActivityDto.lockId,
           include: [LOCK_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
         });
-      } catch (error) {
-        
-      }
+      } catch (error) {}
 
       if (!lock) {
         //throw new NotFoundException('Lock not founded.');
       }
 
-      
       let key: Key | null = null;
 
       try {

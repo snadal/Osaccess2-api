@@ -52,10 +52,8 @@ export class PostOmnilockLockInitializeUseCase {
       }
     }
 
-
     const url = `${OMNILOCK_SERVICE_URL}/api/lock/initialize`;
     const query = Object.fromEntries(new URL(url).searchParams.entries());
-
 
     try {
       const response = await axios.post(url, {
