@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.5.0] 09/06/2025
+
+### Added
+
+- feature/31. Solucionar implementación de API KEY en DOSAccessService. Añadir Tenant al request.
+
 ## [0.4.0] 04/06/2025
 
 ### Added
