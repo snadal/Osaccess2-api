@@ -1,4 +1,10 @@
-import { Module, ValidationPipe, Scope } from '@nestjs/common';
+import {
+  Module,
+  ValidationPipe,
+  Scope,
+  MiddlewareConsumer,
+  RequestMethod,
+} from '@nestjs/common';
 import { CoreModule } from './modules/core/core.module';
 import { ServicesModule } from './modules/services/services.module';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
@@ -7,6 +13,7 @@ import { LoggingInterceptor } from './modules/core/log/interceptor/log.intercept
 import { ExtensionModule } from './modules/extension/extension.module';
 import { RolesGuard } from './modules/core/auth/guards/roles.guard';
 import { ApiKeyOrJwtGuard } from './modules/core/auth/guards/api-key-or-jwt.guard';
+import { TenantMiddleware } from './modules/core/tenant/middleware/tenant.middleware';
 
 @Module({
   imports: [CoreModule, ExtensionModule, ServicesModule],
@@ -41,4 +48,10 @@ import { ApiKeyOrJwtGuard } from './modules/core/auth/guards/api-key-or-jwt.guar
     },
   ],
 })
-export class AppModule {}
+export class AppModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(TenantMiddleware)
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
+  }
+}

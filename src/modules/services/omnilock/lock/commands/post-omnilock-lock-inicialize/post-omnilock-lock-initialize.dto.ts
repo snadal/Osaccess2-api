@@ -3,17 +3,15 @@ import { IsOptional, IsString } from 'class-validator';
 export class PostOmnilockLockInitializeDto {
   @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
 
-  @IsOptional()
   @IsString()
   data: string;
 
-  @IsOptional()
   @IsString()
   alias: string;
 }

@@ -5,17 +5,17 @@ import { IsString, IsOptional } from 'class-validator';
 export class GetOmnilockLockListDto {
   @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
 
   @IsOptional()
   @IsString()
-  firstPage: string;
+  firstPage?: string;
 
   @IsOptional()
   @IsString()
-  itemsPerPage: string;
+  itemsPerPage?: string;
 }

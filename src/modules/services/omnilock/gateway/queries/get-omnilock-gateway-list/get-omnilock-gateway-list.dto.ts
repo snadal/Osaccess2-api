@@ -3,17 +3,17 @@ import { IsOptional, IsString } from 'class-validator';
 export class GetOmnilockGatewayListDto {
   @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
 
   @IsOptional()
   @IsString()
-  firstPage: string;
+  firstPage?: string;
 
   @IsOptional()
   @IsString()
-  itemsPerPage: string;
+  itemsPerPage?: string;
 }

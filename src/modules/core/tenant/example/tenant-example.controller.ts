@@ -1,0 +1,15 @@
+import { Controller, Get, Req } from '@nestjs/common';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { TenantExampleUseCase } from './tenant-example.use-case';
+
+@Controller()
+export class TenantExampleController {
+  constructor(private readonly tenantExampleUseCase: TenantExampleUseCase) {}
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Get('tenant-example')
+  async getTenantInfoWithUseCase() {
+    return await this.tenantExampleUseCase.execute();
+  }
+}

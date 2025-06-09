@@ -25,7 +25,28 @@ export const {
 
 // CORS options.
 export const corsOptions: CorsOptions = {
-  origin: ['*', 'http://localhost:5173', 'http://localhost:7010'],
+  origin: (origin, callback) => {
+    // Allow localhost and specific domains
+    const allowedOrigins = [
+      'http://localhost:5173',
+      'http://localhost:7010',
+      'http://osaccess-web-2.s3-website.eu-south-2.amazonaws.com',
+    ];
+
+    // Validate domains ending in .osaccess.cloud
+    if (origin && origin.endsWith('.osaccess.cloud')) {
+      callback(null, true);
+      return;
+    }
+
+    // Validate other allowed origins
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+
+    callback(null, false);
+  },
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'x-tenant-id'],
   credentials: true,

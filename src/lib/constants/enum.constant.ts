@@ -23,6 +23,7 @@ export enum LANG_ENUM {
 // ACTUALMENTE ESTA EN USO DE USER.
 export enum USER_ENTITY_ROLE_ENUM {
   // Algo superior MASTER o similar.
+  API_KEY_USER = 'apikeyuser', // 👈 api key user role.
   ADMIN = 'admin', // Total control. A nivel de Cliente.
   DELEGATE = 'delegate', // Partial control.
   AUDITOR = 'auditor', // Only access to read data.

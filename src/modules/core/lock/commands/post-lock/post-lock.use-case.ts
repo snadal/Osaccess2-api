@@ -14,12 +14,14 @@ import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { PostOmnilockLockInitializeUseCase } from 'src/modules/services/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly postOmnilockLockInitializeUseCase: PostOmnilockLockInitializeUseCase,
     private readonly logger: AppLoggerUseCase,
   ) {}
 
@@ -70,6 +72,27 @@ export class PostLockUseCase {
 
       let decodedData: any = null;
 
+      // POST OMNILLOCK LOCK INITIALIZE
+
+      let externalId = null;
+
+      try {
+        const response = await this.postOmnilockLockInitializeUseCase.execute({
+          data,
+          alias: lockSlot.name,
+        });
+
+        externalId = response.id;
+      } catch (error) {
+        this.logger.warn('POST /locks', error.message);
+      }
+
+      if (!externalId) {
+        throw new UnprocessableEntityException(
+          'Failed to initialize lock on Omnilock.',
+        );
+      }
+
       // REPOSITORY
 
       const lockRepository: Repository<Lock> =
@@ -80,6 +103,8 @@ export class PostLockUseCase {
       const createdLockModel = lockRepository.create(postLockDto);
 
       createdLockModel.lockSlot = lockSlot;
+      createdLockModel.externalId = externalId;
+      // All decoded data is stored in the lock. Or call the omnilock lock details.
 
       // SAVE MODEL TO DATABASE
 

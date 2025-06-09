@@ -9,7 +9,6 @@ export class PutOmnilockLockUnlockDto {
   @IsString()
   token?: string;
 
-  @IsOptional()
   @IsString()
   ID: string;
 }

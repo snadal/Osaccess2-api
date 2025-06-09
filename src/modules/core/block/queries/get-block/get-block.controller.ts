@@ -5,6 +5,7 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { ApiKey } from 'src/modules/core/auth/decorators/api-key.decorator';
 
 @SwaggerDecorator('Core - Blocks')
 @Controller()
@@ -43,6 +44,7 @@ export class GetBlockController {
     return await this.getBlockUseCase.execute(getBlockDto);
   }
 
+  @ApiKey()
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('blocks/:id')
   async getBlockById(

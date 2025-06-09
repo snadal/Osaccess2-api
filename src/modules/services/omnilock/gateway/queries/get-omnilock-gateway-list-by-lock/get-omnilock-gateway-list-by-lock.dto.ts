@@ -3,13 +3,12 @@ import { IsOptional, IsString } from 'class-validator';
 export class GetOmnilockGatewayListByLockDto {
   @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
 
-  @IsOptional()
   @IsString()
   ID: string;
 }

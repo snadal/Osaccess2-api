@@ -9,7 +9,6 @@ export class GetOmnilockLockDateDto {
   @IsString()
   token?: string;
 
-  @IsOptional()
   @IsString()
-  ID?: string;
+  ID: string;
 }
