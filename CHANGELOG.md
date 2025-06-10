@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.5.1] 10/06/2025
+
+### Fixed
+
+- bugfix/35. Bugfix de feature/31
+
 ## [0.5.0] 09/06/2025
 
 ### Added

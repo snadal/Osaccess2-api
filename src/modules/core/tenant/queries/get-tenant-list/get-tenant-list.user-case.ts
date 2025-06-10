@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Tenant } from '../../entities/tenant.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { GetTenantListDto } from './get-tenant.list.dto';
+import { GetTenantListDto } from './get-tenant-list.dto';
 
 // -- lino
 @Injectable()

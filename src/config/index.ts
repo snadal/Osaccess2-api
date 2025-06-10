@@ -8,7 +8,7 @@ dotenv.config();
 
 // Load environment variables.
 export const {
-  API_VERSION = '0.5.0',
+  API_VERSION = '0.5.1',
   TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_URL = 'http://localhost:6000',
   OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://192.168.77.132:3009',
@@ -31,6 +31,7 @@ export const corsOptions: CorsOptions = {
       'http://localhost:5173',
       'http://localhost:7010',
       'http://osaccess-web-2.s3-website.eu-south-2.amazonaws.com',
+      'https://d8xu27di2wrb6.cloudfront.net',
     ];
 
     // Validate domains ending in .osaccess.cloud

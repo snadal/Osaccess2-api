@@ -6,14 +6,14 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 @SwaggerDecorator('Services - Omnilock - Password')
-@Controller('services/omnilock/password')
+@Controller()
 export class PostOmnilockPasswordController {
   constructor(
     private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post()
+  @Post('services/omnilock/password')
   async postOmnilockPassword(
     @Body() postOmnilockPasswordDto: PostOmnilockPasswordDto,
   ): Promise<any> {

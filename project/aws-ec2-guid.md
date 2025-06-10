@@ -1,0 +1,53 @@
+## Preparar Amazon Linux 2023
+
+Actualizar el sistema
+
+```
+sudo dnf update -y
+```
+
+## Instalar Node.js y npm
+
+Amazon Linux 2023 no incluye Node.js por defecto, así que debes instalarlo desde nvm para mayor flexibilidad:
+
+```
+# Instala NVM (Node Version Manager)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+source ~/.bashrc
+
+# Instala Node.js (versión LTS)
+nvm install --lts
+nvm use --lts
+
+# Verifica versiones
+node -v
+npm -v
+```
+
+## Desplegar app NestJS
+
+```
+git clone https://github.com/Omnitec-Systems/DOSAccessService
+```
+
+Autenticar, luego:
+
+```
+cd DOSAccessService
+git checkout production
+npm install
+npm run build
+```
+
+Recordar que Git no tiene el dist.
+
+## Ejecutar con PM2
+
+```
+npm install -g pm2
+pm2 start dist/main.js --name osaccess-service-2
+pm2 save
+pm2 startup
+```
+
+Esto mantiene el proceso vivo tras reinicios.

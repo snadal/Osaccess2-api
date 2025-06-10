@@ -9,6 +9,7 @@ import { BlockModule } from '../block/block.module';
 import { GetLockListController } from './queries/get-lock-list/get-lock-list.controller';
 import { GetLockListUseCase } from './queries/get-lock-list/get-lock-list.user-case';
 import { LogModule } from '../log/log.module';
+import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { LogModule } from '../log/log.module';
     forwardRef(() => BlockModule),
     forwardRef(() => LockSlotModule),
     LogModule,
+    OmnilockModule,
   ],
   controllers: [PostLockController, GetLockController, GetLockListController],
   providers: [PostLockUseCase, GetLockUseCase, GetLockListUseCase],

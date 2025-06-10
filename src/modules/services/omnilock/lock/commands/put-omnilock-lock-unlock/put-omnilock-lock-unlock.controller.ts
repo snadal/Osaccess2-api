@@ -4,15 +4,16 @@ import { PutOmnilockLockUnlockDto } from './put-omnilock-lock-unlock.dto';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
-@SwaggerDecorator('Service - Omnilock - Lock')
-@Controller('services/omnilock/lock')
+
+@SwaggerDecorator('Services - Omnilock - Lock')
+@Controller()
 export class PutOmnilockLockUnlockController {
   constructor(
     private readonly PutOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Put('unlock')
+  @Put('services/omnilock/lock/unlock')
   async putOmnilockLockUnlock(
     @Body() putOmnilockLockUnlockDto: PutOmnilockLockUnlockDto,
   ): Promise<any> {

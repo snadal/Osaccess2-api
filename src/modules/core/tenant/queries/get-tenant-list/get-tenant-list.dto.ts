@@ -13,10 +13,6 @@ export class GetTenantListDto extends CommonPaginationDto {
   fields?: string;
 
   @IsOptional()
-  @IsEnum([['true', 'false']])
-  avoidNull?: 'true' | 'false';
-
-  @IsOptional()
   @IsString()
   include?: string;
 }
