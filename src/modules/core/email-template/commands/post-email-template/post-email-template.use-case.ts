@@ -1,0 +1,51 @@
+import {
+  Injectable,
+  Scope,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { PostEmailTemplateDto } from './post-email-template.dto';
+import { EmailTemplate } from '../../entities/email-template.entity';
+import { Repository } from 'typeorm';
+
+@Injectable({ scope: Scope.REQUEST })
+export class PostEmailTemplateUseCase {
+  constructor(
+    private readonly tenantRepositoryService: TenantRepositoryService,
+  ) {}
+
+  async execute(postEmailTemplateDto: PostEmailTemplateDto): Promise<any> {
+    try {
+      const { reference, version, name, subject, body } = postEmailTemplateDto;
+
+      if (!reference || !name || !version) {
+        throw new BadRequestException(
+          'Missing required fields. Please provide reference, name and version.',
+        );
+      }
+
+      // REPOSITORY
+
+      const emailRepository: Repository<EmailTemplate> =
+        await this.tenantRepositoryService.getRepository(EmailTemplate);
+
+      // CREATE MODEL
+
+      const createsEmailTemplateModel =
+        emailRepository.create(postEmailTemplateDto);
+
+      // SAVE MODEL TO DATABASE
+
+      const savedEmailTemplate = await emailRepository.save(
+        createsEmailTemplateModel,
+      );
+
+      // RESPONSE
+
+      return savedEmailTemplate;
+    } catch (error) {
+      throw error;
+    }
+  }
+}
