@@ -24,6 +24,13 @@ node -v
 npm -v
 ```
 
+# Instalar Git
+
+```
+sudo dnf install git -y
+git --version
+```
+
 ## Desplegar app NestJS
 
 ```
@@ -34,12 +41,20 @@ Autenticar, luego:
 
 ```
 cd DOSAccessService
+git fetch
 git checkout production
 npm install
 npm run build
 ```
 
 Recordar que Git no tiene el dist.
+
+## ENV
+
+```
+touch .env
+nano .env
+```
 
 ## Ejecutar con PM2
 
@@ -51,3 +66,11 @@ pm2 startup
 ```
 
 Esto mantiene el proceso vivo tras reinicios.
+
+Otros comandos
+
+```
+pm2 list
+pm2 stop
+pm2 delete [#]
+```
