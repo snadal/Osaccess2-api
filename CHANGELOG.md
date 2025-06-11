@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.6.0] 11/06/2025
+
+### Added
+
+- feature/24. Crear CRUD en modulo core/email-template de DOSAccessService.
+
 ## [0.5.1] 10/06/2025
 
 ### Fixed

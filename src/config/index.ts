@@ -8,7 +8,7 @@ dotenv.config();
 
 // Load environment variables.
 export const {
-  API_VERSION = '0.5.1',
+  API_VERSION = '0.6.0',
   TENANT_HEADER = 'x-tenant-id', // TODO: Esto no es variable.
   OSADMIN_SERVICE_URL = 'http://localhost:6000',
   OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://192.168.77.132:3009',
