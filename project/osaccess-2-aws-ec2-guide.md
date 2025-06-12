@@ -74,3 +74,25 @@ pm2 list
 pm2 stop
 pm2 delete [#]
 ```
+
+## Actualizar repo y lanzar manualmente
+
+```
+cd DOSAccessService
+git fetch
+git checkout production
+git pull
+npm install
+npm run build
+pm2 stop 0
+pm2 delete 0
+pm2 start dist/main.js --name osaccess-service-2
+```
+
+## Reinicio con cambios de .env
+
+```
+pm2 stop 0
+pm2 delete 0
+pm2 start dist/main.js --name osaccess-service-2
+```

@@ -20,10 +20,6 @@ export class GetEmailTemplateListUseCase {
     try {
       // DESTRUCTURING DTO
       const {
-        id,
-        name,
-        type,
-        index,
         isActive = true,
         createdAtStart,
         createdAtEnd,
@@ -44,24 +40,6 @@ export class GetEmailTemplateListUseCase {
         emailTemplateRepository.createQueryBuilder('EmailTemplate');
 
       // FILTROS
-
-      if (type) {
-        queryBuilder.andWhere('EmailTemplate.type = :type', { type });
-      }
-
-      if (typeof index === 'number') {
-        queryBuilder.andWhere('EmailTemplate.index = :index', { index });
-      }
-
-      if (id) {
-        queryBuilder.andWhere('EmailTemplate.id = :id', { id });
-      }
-
-      if (name) {
-        queryBuilder.andWhere('EmailTemplate.name ILIKE :name', {
-          name: `%${name}%`,
-        });
-      }
 
       if (isActive !== undefined) {
         queryBuilder.andWhere('EmailTemplate.isActive = :isActive', {
