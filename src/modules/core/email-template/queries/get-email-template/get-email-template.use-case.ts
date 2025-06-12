@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { GetEmailTemplateDto } from './get-email-template.dto';
 import { Repository } from 'typeorm';
@@ -12,7 +17,11 @@ export class GetEmailTemplateUseCase {
 
   async execute(getEmailTemplateDto: GetEmailTemplateDto): Promise<any> {
     try {
-      const { id } = getEmailTemplateDto;
+      // INPUT DESTRUCTURE
+
+      const { id, fields, include } = getEmailTemplateDto;
+
+      // INPUT VALIDATION
 
       if (!id) {
         throw new BadRequestException(
@@ -20,15 +29,48 @@ export class GetEmailTemplateUseCase {
         );
       }
 
+      // REPOSITORY
+
       const emailTemplateRepository: Repository<EmailTemplate> =
         await this.tenantRepositoryService.getRepository(EmailTemplate);
 
-      const queryBuilder = emailTemplateRepository.findOneBy({ id });
-      if (!id) {
-        throw new BadRequestException('Not found. Please provide a valid  id.');
+      // QUERY BUILDER
+
+      const queryBuilder =
+        emailTemplateRepository.createQueryBuilder('EmailTemplate');
+
+      // FILTERS
+
+      if (id) {
+        queryBuilder.where('EmailTemplate.id = :id', { id });
       }
 
-      return queryBuilder;
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `EmailTemplate.${field}`);
+        queryBuilder.select(selectedFields);
+      }
+
+      // RELATIONS
+
+      /* if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`EmailTemplate.${relation}`, relation);
+        }
+      } */
+
+      // QUERY EXECUTION
+
+      const emailTemplate = await queryBuilder.getOne();
+
+      if (!emailTemplate) {
+        throw new NotFoundException('Email template not found.');
+      }
+
+      // RESPONSE
+
+      return emailTemplate;
     } catch (error) {
       throw error;
     }

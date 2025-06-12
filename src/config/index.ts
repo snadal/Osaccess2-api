@@ -17,6 +17,7 @@ export const {
   JWT_EXPIRES_IN = '30d',
   B_DATA_SOURCE_SYNCRONIZE = 'false',
   B_DATA_SOURCE_LOGGING = 'false',
+  B_DATA_SOURCE_SSL = 'false',
   B_HANDLE_EXCEPTION_LOGGING = 'false',
   AWS_ACCESS_KEY_ID = '************',
   AWS_SECRET_ACCESS_KEY = '********************************',

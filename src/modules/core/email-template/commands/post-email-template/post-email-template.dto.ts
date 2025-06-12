@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import {
   CreateDateColumn,
   PrimaryGeneratedColumn,
@@ -15,35 +15,30 @@ export class PostEmailTemplateDto {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @IsString()
-  @IsNotEmpty()
-  reference: string;
-
   @IsBoolean()
   @IsOptional()
-  isDefault?: boolean = true;
+  isActive?: boolean;
 
   @IsString()
-  @IsNotEmpty()
-  name?: string;
+  reference: string;
 
-  @IsString()
   @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
+
+  @IsString()
+  name: string;
+
+  @IsOptional()
+  @IsString()
   description?: string;
 
   @IsString()
-  @IsNotEmpty()
-  subject?: string;
+  subject: string;
 
   @IsString()
-  @IsNotEmpty()
-  body?: string;
+  body: string;
 
   @IsString()
-  @IsNotEmpty()
-  version?: string;
-
-  @IsBoolean()
-  @IsOptional()
-  isActive?: boolean = true;
+  version: string;
 }

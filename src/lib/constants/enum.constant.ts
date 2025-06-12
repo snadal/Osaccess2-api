@@ -286,3 +286,23 @@ export enum COMMON_PAGINATION_ORDER_ENUM {
   ASC = 'ASC',
   DESC = 'DESC',
 }
+
+// EMAIL TEMPLATE ENTITY
+
+export enum EMAIL_TEMPLATE_ENTITY_TYPE_ENUM {
+  RESERVATION = 'reservation',
+  STAFF = 'staff',
+  OFFICE = 'office',
+  OTHER = 'other',
+}
+
+export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  TYPE = 'type',
+}
+
+// No includes for now.
+export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}

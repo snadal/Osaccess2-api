@@ -32,24 +32,24 @@ export class EmailTemplate {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, unique: true })
+  @Column({ nullable: true, unique: true })
   reference: string;
 
   @Column({ nullable: false, default: true })
   isDefault: boolean;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   name: string;
 
   @Column({ nullable: true })
   desripction: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   subject: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   body: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   version: string;
 }

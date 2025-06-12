@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import {
   B_DATA_SOURCE_LOGGING,
+  B_DATA_SOURCE_SSL,
   B_DATA_SOURCE_SYNCRONIZE,
   OSADMIN_SERVICE_URL,
   TENANT_HEADER,
@@ -79,6 +80,8 @@ export class TenantService {
         entities: [__dirname + '/../../../../**/*.entity{.ts,.js}'],
         synchronize: B_DATA_SOURCE_SYNCRONIZE === 'true', // Set to false in production.
         logging: B_DATA_SOURCE_LOGGING === 'true',
+        ssl:
+          B_DATA_SOURCE_SSL === 'true' ? { rejectUnauthorized: false } : false,
       };
 
       TenantService.logger.log(

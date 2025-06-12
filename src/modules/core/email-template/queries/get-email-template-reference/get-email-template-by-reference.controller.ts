@@ -4,9 +4,8 @@ import { GetEmailTemplateByReferenceDto } from './get-email-template-by-referenc
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { EmailTemplate } from '../../entities/email-template.entity';
 
-@SwaggerDecorator('Core - Email Template')
+@SwaggerDecorator('Core - Email Templates')
 @Controller()
 export class GetEmailTemplateByReferenceController {
   constructor(

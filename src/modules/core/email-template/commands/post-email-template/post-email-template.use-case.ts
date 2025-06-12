@@ -17,9 +17,13 @@ export class PostEmailTemplateUseCase {
 
   async execute(postEmailTemplateDto: PostEmailTemplateDto): Promise<any> {
     try {
+      // INPUT DESTRUCTURE
+
       const { reference, version, name, subject, body } = postEmailTemplateDto;
 
-      if (!reference || !name || !version) {
+      // INPUT VALIDATION
+
+      if (!reference || !name || !version || !subject || !body) {
         throw new BadRequestException(
           'Missing required fields. Please provide reference, name and version.',
         );

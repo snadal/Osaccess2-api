@@ -6,15 +6,15 @@ import { GetEmailTemplateListDto } from './get-email-template-list.dto';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { ApiOperation, ApiQuery } from '@nestjs/swagger';
 
-@SwaggerDecorator('Core - Email Template')
-@Controller('email-template')
+@SwaggerDecorator('Core - Email Templates')
+@Controller()
 export class GetEmailTemplateListController {
   constructor(
     private readonly getEmailTemplateListUseCase: GetEmailTemplateListUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get()
+  @Get('email-templates')
   async getEmailTemplateList(
     @Query() getEmailTemplateListDto: GetEmailTemplateListDto,
   ) {

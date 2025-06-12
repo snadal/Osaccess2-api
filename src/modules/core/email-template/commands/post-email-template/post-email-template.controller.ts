@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PostEmailTemplateDto } from './post-email-template.dto';
 
-@SwaggerDecorator('Core - Email Template')
+@SwaggerDecorator('Core - Email Templates')
 @Controller()
 export class PostEmailTemplateController {
   constructor(
@@ -13,7 +13,7 @@ export class PostEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('email-template')
+  @Post('email-templates')
   async postEmailTemplate(
     @Body() postEmailTemplateDto: PostEmailTemplateDto,
   ): Promise<any> {

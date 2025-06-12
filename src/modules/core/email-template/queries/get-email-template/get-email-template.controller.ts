@@ -7,7 +7,7 @@ import { EmailTemplate } from '../../entities/email-template.entity';
 import { GetEmailTemplateUseCase } from './get-email-template.use-case';
 import { GetEmailTemplateDto } from './get-email-template.dto';
 
-@SwaggerDecorator('Core - Email Template')
+@SwaggerDecorator('Core - Email Templates')
 @Controller()
 export class GetEmailTemplateController {
   constructor(
@@ -15,9 +15,9 @@ export class GetEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('email-template/:id')
+  @Get('email-templates/:id')
   async getEmailTemplate(
-    @Param('id') id: number, // eliminado aqui el dto porque solo ha un dto : id
+    @Param('id') id: number,
     @Query() getEmailTemplateDto: GetEmailTemplateDto,
   ): Promise<EmailTemplate> {
     getEmailTemplateDto.id = id;
