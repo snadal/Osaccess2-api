@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.7.0] 12/06/2025
+
+### Added
+
+- feature/37. Conexion SSL en producción en DOSAccessService.
+
 ## [0.6.0] 11/06/2025
 
 ### Added
