@@ -33,13 +33,17 @@ export class TenantMiddleware implements NestMiddleware {
         );
       }
 
-      // Get the complete tenant object using the use case
+      // API KEY - No puede llamarse a obtener el tenant como si fuese la config. 
+      // No va para creacion de tenant porque llama al tenant. !!!!!!!!!!!!!!!
+      // Considerar tabla extra para settings y el apikey.
+
+      /* // Get the complete tenant object using the use case
       const getTenantDto = new GetTenantDto();
       const tenant = await this.getTenantUseCase.execute(getTenantDto);
 
       // Attach both tenantId and the complete tenant object to the request
       (req as any).tenantId = tenantId;
-      (req as any).tenant = tenant;
+      (req as any).tenant = tenant; */
 
       next();
     } catch (error) {
