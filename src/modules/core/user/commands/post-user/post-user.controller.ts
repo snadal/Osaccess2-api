@@ -12,6 +12,7 @@ export class PostUserController {
   constructor(private readonly postUserUseCase: PostUserUseCase) {}
 
   @ApiKey()
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('users')
   async postUser(@Body() postUserDto: PostUserDto): Promise<any> {
     return await this.postUserUseCase.execute(postUserDto);
