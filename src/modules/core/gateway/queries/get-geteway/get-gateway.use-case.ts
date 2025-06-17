@@ -1,0 +1,86 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
+import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { Repository } from 'typeorm';
+import { Gateway } from '../../entities/gateway.entity';
+import { GetGatewayDto } from './get-gateway.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class GetGatewayUseCase {
+  constructor(
+    private readonly tenantRepositoryService: TenantRepositoryService,
+  ) {}
+
+  async execute(getGatewayDto: GetGatewayDto): Promise<Gateway> {
+    try {
+      // INPUT DESTRUCTURE
+      const { id, macAddress, name, isActive = true, fields, include } = getGatewayDto;
+
+      // INPUT VALIDATION
+      if (!id && !macAddress && !name) {
+        throw new BadRequestException(
+          'No identifier was provided. Please provide either id, macAddress, or name.',
+        );
+      }
+
+      // REPOSITORY
+      const gatewayRepository: Repository<Gateway> =
+        await this.tenantRepositoryService.getRepository(Gateway);
+
+      // QUERY BUILDER
+      const queryBuilder = gatewayRepository.createQueryBuilder('gateway');
+
+      // FILTERS
+      if (id) {
+        queryBuilder.where('gateway.id = :id', { id });
+      }
+      if (macAddress) {
+        queryBuilder.orWhere('gateway.macAddress = :macAddress', { macAddress });
+      }
+      if (name) {
+        queryBuilder.orWhere('gateway.name = :name', { name });
+      }
+
+      if (isActive !== undefined) {
+        queryBuilder.andWhere('gateway.isActive = :isActive', { isActive });
+      }
+
+      // FIELDS
+      if (fields?.length) {
+        const selectedFields = fields.map(field => `gateway.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('gateway.id')) {
+          queryBuilder.addSelect('gateway.id');
+        }
+      } else {
+        queryBuilder.select('gateway');
+      }
+
+      // RELATIONS
+      if (include?.length > 0) {
+        for (const relation of include) {
+          queryBuilder.leftJoinAndSelect(`gateway.${relation}`, relation);
+        }
+      }
+
+      // QUERY EXECUTION
+      const gateway = await queryBuilder.getOne();
+
+      if (!gateway) {
+        throw new NotFoundException(
+          `Gateway not found. Please provide a valid identifier.`,
+        );
+      }
+
+      // RESPONSE
+      return gateway;
+    } catch (error) {
+      throw error;
+    }
+  }
+} 

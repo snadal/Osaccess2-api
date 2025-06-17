@@ -28,7 +28,7 @@ export class GatewaySlot {
   /* RELATIONS */
 
   @OneToOne(() => Gateway, gateway => gateway.gatewaySlot, {
-    nullable: false,
+    nullable: true,
   })
   @JoinColumn()
   gateway: Gateway;
