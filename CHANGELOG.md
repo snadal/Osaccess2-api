@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.8.0] 19/06/2025
+
+### Added
+
+- feature/48. Auditorias avanzadas en DOSAccessService.
+- feature/44. Actualización general de código en DOSAdminService para igualar a DOSAccessService.
+- feature/43. Limpieza de ENV y otras variables en DOSAccessService y DOSAdminService. + Puertos en todos.
+- feature/25. Crear CRUD en modulo core/gateway y core/gateway-slot de DOSAccessService.
+
 ## [0.7.0] 12/06/2025
 
 ### Added
