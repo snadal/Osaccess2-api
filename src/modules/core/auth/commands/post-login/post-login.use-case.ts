@@ -13,8 +13,6 @@ export class PostLoginUseCase {
 
   async execute(postLoginDto: PostLoginDto): Promise<any> {
     try {
-      //console.log('PostLoginUseCase with postLoginDto:', postLoginDto);
-
       // Validate the user credentials.
       const user = await this.postValidateUserUseCase.execute(postLoginDto);
 
@@ -25,9 +23,9 @@ export class PostLoginUseCase {
       // Generate JWT token.
       const payload: AuthPayloadDto = {
         id: user.id,
-        role: user.role,
         name: user.name,
         email: user.email,
+        role: user.role,
       };
 
       // Sign the payload and return the access token.

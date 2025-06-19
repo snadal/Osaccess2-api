@@ -9,10 +9,11 @@ dotenv.config();
 // Load environment variables.
 export const {
   API_VERSION = '0.7.0',
-  TENANT_HEADER = 'x-tenant-id', // TODO: Esto no es variable.
-  OSADMIN_SERVICE_URL = 'http://localhost:6000',
-  OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://192.168.77.132:3009',
-  API_KEY = 'your_api_key', // TODO: Esto no sirve.
+  NODE_ENV = 'development',
+  PORT = 56220,
+  TENANT_HEADER = 'x-tenant-id',
+  OSADMIN_SERVICE_URL = 'http://localhost:56210/api',
+  OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://localhost:3009',
   JWT_SECRET = 'your_jwt_secret',
   JWT_EXPIRES_IN = '30d',
   B_DATA_SOURCE_SYNCRONIZE = 'false',
@@ -27,16 +28,15 @@ export const {
 // CORS options.
 export const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
-    // Allow localhost and specific domains
+    // Allow localhost and specific domains.
     const allowedOrigins = [
-      'http://localhost:5173',
-      'http://localhost:7010',
-      'http://osaccess-web-2.s3-website.eu-south-2.amazonaws.com',
       'https://d8xu27di2wrb6.cloudfront.net',
+      'http://osaccess-web-2.s3-website.eu-south-2.amazonaws.com',
+      'http://localhost:5173',
     ];
 
-    // Validate domains ending in .osaccess.cloud
-    if (origin && origin.endsWith('.localhost:7010')) {
+    // Validate domains ending in .localhost:56221
+    if (origin && origin.endsWith('.localhost:56221')) {
       callback(null, true);
       return;
     }
@@ -47,7 +47,7 @@ export const corsOptions: CorsOptions = {
       return;
     }
 
-    // Validate other allowed origins
+    // Validate other allowed origins.
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
       return;

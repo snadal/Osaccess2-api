@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-// Rename class o refactor endpoint to get-lock-slot-list-by-infrastructure.
+// En el futuro, sera absorvido por get-lock-slot-list.
 
 @SwaggerDecorator('Core - LockSlots')
 @Controller('lock-slots/infrastructure')

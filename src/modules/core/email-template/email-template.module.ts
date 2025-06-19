@@ -6,8 +6,6 @@ import { GetEmailTemplateListController } from './queries/get-email-template-lis
 import { GetEmailTemplateListUseCase } from './queries/get-email-template-list/get-email-template-list.use-case';
 import { GetEmailTemplateUseCase } from './queries/get-email-template/get-email-template.use-case';
 import { GetEmailTemplateController } from './queries/get-email-template/get-email-template.controller';
-import { GetEmailTemplateByReferenceController } from './queries/get-email-template-reference/get-email-template-by-reference.controller';
-import { GetEmailTemplateByReferenceUseCase } from './queries/get-email-template-reference/get-email-template-by-reference.use-case';
 import { PutEmailTemplateController } from './commands/put-email-template/put-email-template.controller';
 import { PutEmailTemplateUseCase } from './commands/put-email-template/put-email-template.use-case';
 
@@ -17,21 +15,18 @@ import { PutEmailTemplateUseCase } from './commands/put-email-template/put-email
     PostEmailTemplateController,
     GetEmailTemplateListController,
     GetEmailTemplateController,
-    GetEmailTemplateByReferenceController,
     PutEmailTemplateController,
   ],
   providers: [
     PostEmailTemplateUseCase,
     GetEmailTemplateListUseCase,
     GetEmailTemplateUseCase,
-    GetEmailTemplateByReferenceUseCase,
     PutEmailTemplateUseCase,
   ],
   exports: [
     PostEmailTemplateUseCase,
     GetEmailTemplateListUseCase,
     GetEmailTemplateUseCase,
-    GetEmailTemplateByReferenceUseCase,
     PutEmailTemplateUseCase,
   ],
 })

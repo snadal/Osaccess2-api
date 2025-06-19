@@ -15,6 +15,6 @@ export class PostUserController {
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('users')
   async postUser(@Body() postUserDto: PostUserDto): Promise<any> {
-    return await this.postUserUseCase.execute(postUserDto);
+    return this.postUserUseCase.execute(postUserDto);
   }
 }

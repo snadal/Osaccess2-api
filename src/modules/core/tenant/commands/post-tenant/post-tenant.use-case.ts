@@ -11,6 +11,13 @@ import { Tenant } from '../../entities/tenant.entity';
 import { PostTenantDto } from './post-tenant.dto';
 import { GetTenantUseCase } from '../../queries/get-tenant/get-tenant.use-case';
 
+/**
+ * This use case is used to create a new tenant from DOSAdminService.
+ * It is a public endpoint.
+ * In Future, it will be used to create the first user of the tenant.
+ * Also launch the seed.
+ */
+
 @Injectable({ scope: Scope.REQUEST })
 export class PostTenantUseCase {
   constructor(

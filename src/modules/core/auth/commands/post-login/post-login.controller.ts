@@ -3,6 +3,7 @@ import { PostLoginUseCase } from './post-login.use-case';
 import { PostLoginDto } from './post-login.dto';
 import { Public } from '../../decorators/public.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+
 @SwaggerDecorator('Core - Auth')
 @Controller()
 export class PostLoginController {

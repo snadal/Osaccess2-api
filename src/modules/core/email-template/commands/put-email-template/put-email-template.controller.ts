@@ -1,4 +1,4 @@
-import { Body, Controller, Put } from '@nestjs/common';
+import { Body, Controller, Param, Put } from '@nestjs/common';
 import { PutEmailTemplateUseCase } from './put-email-template.use-case';
 import { PutEmailTemplateDto } from './put-email-template.dto';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
@@ -13,8 +13,12 @@ export class PutEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Put('email-templates')
-  async putEmailTemplate(@Body() putEmailTemplateDto: PutEmailTemplateDto) {
+  @Put('email-templates/:id')
+  async putEmailTemplate(
+    @Param('id') id: string,
+    @Body() putEmailTemplateDto: PutEmailTemplateDto,
+  ) {
+    putEmailTemplateDto.id = parseInt(id);
     return this.putEmailTemplateUseCase.execute(putEmailTemplateDto);
   }
 }

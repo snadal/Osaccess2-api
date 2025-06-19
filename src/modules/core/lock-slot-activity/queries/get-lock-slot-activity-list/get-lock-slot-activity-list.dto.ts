@@ -1,4 +1,4 @@
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsDate,
@@ -80,12 +80,30 @@ export class GetLockSlotActivityListDto extends CommonPaginationDto {
 
   @ApiProperty({
     type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  userId?: number;
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  userIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  permissionIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  methodIds?: number[];
 
   @ApiProperty({
     type: Number,
@@ -95,6 +113,33 @@ export class GetLockSlotActivityListDto extends CommonPaginationDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   keyIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  zoneIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  spacesIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  subSpacesIds?: number[];
 
   @ApiProperty({
     type: Number,
@@ -133,4 +178,13 @@ export class GetLockSlotActivityListDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(LOCK_SLOT_ACTIVITY_ENTITY_INCLUDE_ENUM, { each: true })
   include?: LOCK_SLOT_ACTIVITY_ENTITY_INCLUDE_ENUM[];
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeNestedChildren?: boolean;
 }

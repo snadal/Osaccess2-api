@@ -15,6 +15,16 @@ export class GetEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Get('email-templates/reference/:reference')
+  async getEmailTemplateByReference(
+    @Param('reference') reference: string,
+    @Query() getEmailTemplateDto: GetEmailTemplateDto,
+  ): Promise<EmailTemplate> {
+    getEmailTemplateDto.reference = reference;
+    return this.getEmailTemplateUseCase.execute(getEmailTemplateDto);
+  }
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('email-templates/:id')
   async getEmailTemplate(
     @Param('id') id: number,

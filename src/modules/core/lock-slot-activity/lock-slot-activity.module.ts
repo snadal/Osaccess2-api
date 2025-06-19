@@ -6,9 +6,11 @@ import { LockModule } from '../lock/lock.module';
 import { KeyModule } from '../key/key.module';
 import { GetLockSlotActivityListUseCase } from './queries/get-lock-slot-activity-list/get-lock-slot-activity-list.use-case';
 import { GetLockSlotActivityListController } from './queries/get-lock-slot-activity-list/get-lock-slot-activity-list.controller';
+import { LogModule } from '../log/log.module';
+import { LockSlotModule } from '../lock-slot/lock-slot.module';
 
 @Module({
-  imports: [TenantModule, LockModule, KeyModule],
+  imports: [TenantModule, LockModule, LockSlotModule, KeyModule, LogModule],
   controllers: [
     PostLockSlotActivityController,
     GetLockSlotActivityListController,

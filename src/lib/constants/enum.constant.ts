@@ -20,7 +20,6 @@ export enum LANG_ENUM {
 
 // USER ENTITY
 
-// ACTUALMENTE ESTA EN USO DE USER.
 export enum USER_ENTITY_ROLE_ENUM {
   // Algo superior MASTER o similar.
   API_KEY_USER = 'apikeyuser', // 👈 api key user role.

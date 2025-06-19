@@ -19,7 +19,9 @@ export class GetLockSlotListUseCase {
       const {
         ids,
         lockIds,
-        subSpaceId,
+        zoneIds,
+        spacesIds,
+        subSpacesIds,
         isActive = true,
         fields,
         include,
@@ -51,9 +53,9 @@ export class GetLockSlotListUseCase {
         queryBuilder.andWhere('LockSlot.lockId IN (:...lockIds)', { lockIds });
       }
 
-      if (subSpaceId) {
-        queryBuilder.andWhere('LockSlot.subSpaceId = :subSpaceId', {
-          subSpaceId,
+      if (subSpacesIds?.length > 0) {
+        queryBuilder.andWhere('LockSlot.subSpaceId IN (:...subSpacesIds)', {
+          subSpacesIds,
         });
       }
 

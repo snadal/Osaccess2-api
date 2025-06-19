@@ -31,17 +31,17 @@ export class PostEmailTemplateUseCase {
 
       // REPOSITORY
 
-      const emailRepository: Repository<EmailTemplate> =
+      const emailTemplateRepository: Repository<EmailTemplate> =
         await this.tenantRepositoryService.getRepository(EmailTemplate);
 
       // CREATE MODEL
 
       const createsEmailTemplateModel =
-        emailRepository.create(postEmailTemplateDto);
+        emailTemplateRepository.create(postEmailTemplateDto);
 
       // SAVE MODEL TO DATABASE
 
-      const savedEmailTemplate = await emailRepository.save(
+      const savedEmailTemplate = await emailTemplateRepository.save(
         createsEmailTemplateModel,
       );
 

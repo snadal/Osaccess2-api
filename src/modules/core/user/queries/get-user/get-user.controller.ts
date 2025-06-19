@@ -17,7 +17,7 @@ export class GetUserController {
     @Query() getUserDto: GetUserDto,
   ): Promise<any> {
     getUserDto.id = req.user.id;
-    return await this.getUserUseCase.execute(getUserDto);
+    return this.getUserUseCase.execute(getUserDto);
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
@@ -27,7 +27,7 @@ export class GetUserController {
     @Query() getUserDto: GetUserDto,
   ): Promise<any> {
     getUserDto.email = email;
-    return await this.getUserUseCase.execute(getUserDto);
+    return this.getUserUseCase.execute(getUserDto);
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
@@ -37,6 +37,6 @@ export class GetUserController {
     @Query() getUserDto: GetUserDto,
   ): Promise<any> {
     getUserDto.id = id;
-    return await this.getUserUseCase.execute(getUserDto);
+    return this.getUserUseCase.execute(getUserDto);
   }
 }

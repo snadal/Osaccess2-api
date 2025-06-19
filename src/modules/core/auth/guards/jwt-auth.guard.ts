@@ -17,8 +17,9 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       context.getClass(),
     ]);
 
+    // Skip roles for public routes.
     if (isPublic) {
-      request.skipRolesGuard = true; // Skip roles for public routes
+      request.skipRolesGuard = true;
       return true;
     }
 

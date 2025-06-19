@@ -33,7 +33,7 @@ export class TenantMiddleware implements NestMiddleware {
         );
       }
 
-      // API KEY - No puede llamarse a obtener el tenant como si fuese la config. 
+      // API KEY - No puede llamarse a obtener el tenant como si fuese la config.
       // No va para creacion de tenant porque llama al tenant. !!!!!!!!!!!!!!!
       // Considerar tabla extra para settings y el apikey.
 

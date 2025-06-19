@@ -1,62 +1,77 @@
 import {
   Injectable,
-  NotFoundException,
   ConflictException,
   Scope,
+  BadRequestException,
 } from '@nestjs/common';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Repository } from 'typeorm';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import { PutEmailTemplateDto } from './put-email-template.dto';
+import { GetEmailTemplateUseCase } from '../../queries/get-email-template/get-email-template.use-case';
+import { GetEmailTemplateListUseCase } from '../../queries/get-email-template-list/get-email-template-list.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutEmailTemplateUseCase {
   constructor(
     private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
+    private readonly getEmailTemplateListUseCase: GetEmailTemplateListUseCase,
   ) {}
 
   async execute(
     putEmailTemplateDto: PutEmailTemplateDto,
   ): Promise<EmailTemplate> {
     try {
-      const emailTemplaterepository: Repository<EmailTemplate> =
-        await this.tenantRepositoryService.getRepository(EmailTemplate);
+      // INPUT DESTRUCTURE
 
-      const existingEmailTemplate = await emailTemplaterepository.findOneBy({
-        id: putEmailTemplateDto.id,
-      });
+      const { id, reference, ...rest } = putEmailTemplateDto;
 
-      if (!existingEmailTemplate) {
-        throw new NotFoundException(
-          `EmailTemplate with ID ${putEmailTemplateDto.id} not found.`,
+      // INPUT VALIDATION
+
+      if (!id && !reference) {
+        throw new BadRequestException(
+          'No identifier was provided. Please provide id or reference.',
         );
       }
 
-      // Validación de unicidad si cambian reference o version
-      if (
-        (putEmailTemplateDto.reference &&
-          putEmailTemplateDto.reference !== existingEmailTemplate.reference) ||
-        (putEmailTemplateDto.version &&
-          putEmailTemplateDto.version !== existingEmailTemplate.version)
-      ) {
-        const conflict = await emailTemplaterepository.findOneBy({
-          reference:
-            putEmailTemplateDto.reference ?? existingEmailTemplate.reference,
-          version: putEmailTemplateDto.version ?? existingEmailTemplate.version,
-        });
+      // GET EMAIL TEMPLATE
 
-        if (conflict && conflict.id !== putEmailTemplateDto.id) {
+      const existingEmailTemplate = await this.getEmailTemplateUseCase.execute({
+        id,
+        reference,
+      });
+
+      // CONFLICT VALIDATION
+
+      if (reference && reference !== existingEmailTemplate.reference) {
+        const existingEmailTemplateReference =
+          await this.getEmailTemplateListUseCase.execute({
+            reference,
+          });
+
+        if (existingEmailTemplateReference.data.length > 0) {
           throw new ConflictException(
-            `Another template with reference "${putEmailTemplateDto.reference}" and version "${putEmailTemplateDto.version}" already exists.`,
+            `Another template with reference "${reference}" already exists.`,
           );
         }
       }
 
-      const updated = emailTemplaterepository.merge(
-        existingEmailTemplate,
-        putEmailTemplateDto,
-      );
-      return await emailTemplaterepository.save(updated);
+      // REPOSITORY
+
+      const emailTemplateRepository: Repository<EmailTemplate> =
+        await this.tenantRepositoryService.getRepository(EmailTemplate);
+
+      // UPDATE
+
+      const updatedEmailTemplate = await emailTemplateRepository.save({
+        ...existingEmailTemplate,
+        ...rest,
+      });
+
+      // RESPONSE
+
+      return updatedEmailTemplate;
     } catch (error) {
       throw error;
     }

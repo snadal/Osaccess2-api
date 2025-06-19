@@ -43,21 +43,73 @@ export class GetKeyListDto extends CommonPaginationDto {
 
   @ApiProperty({
     type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  methodId?: number;
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  userIds?: number[];
 
   @ApiProperty({
     type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  lockSlotId?: number;
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  permissionIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  methodIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  blockIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  spacesIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  subSpacesIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  lockSlotIds?: number;
 
   @ApiProperty({
     enum: KEY_ENTITY_FIELDS_ENUM,

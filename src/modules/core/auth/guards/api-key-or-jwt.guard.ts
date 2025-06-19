@@ -25,18 +25,18 @@ export class ApiKeyOrJwtGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
-    // If the endpoint supports API key:
+    // If the endpoint supports API key.
     if (isApiKeyRoute) {
       const apiKeyOk = await this.tryGuard(this.apiKeyGuard, context);
       if (apiKeyOk) {
-        request.skipRolesGuard = true; // ✅ Skip roles for API key
+        request.skipRolesGuard = true; // Skip roles for API key.
         return true;
       }
 
-      // Fallback to JWT
+      // Fallback to JWT.
       const jwtOk = await this.tryGuard(this.jwtAuthGuard, context);
       if (jwtOk) {
-        return true; // ✅ Roles will apply later
+        return true; // Roles will apply later.
       }
 
       // Neither worked

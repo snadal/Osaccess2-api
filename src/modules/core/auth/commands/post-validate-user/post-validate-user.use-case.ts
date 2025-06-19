@@ -35,13 +35,12 @@ export class PostValidateUserUseCase {
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
         this.logger.warn('POST /auth/login', error.message);
+        throw error; // Service Unavailable.
       }
     }
 
     if (!user) {
-      throw new UnprocessableEntityException(
-        'The user credentials provided are not valid.',
-      );
+      throw new UnprocessableEntityException('Invalid credentials.');
     }
 
     // Verify the password.
@@ -51,7 +50,7 @@ export class PostValidateUserUseCase {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Incorrect password.');
+      throw new UnauthorizedException('Invalid credentials.');
     }
 
     // Exclude password from the returned user object.

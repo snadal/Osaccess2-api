@@ -19,13 +19,13 @@ export class GetEmailTemplateUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, fields, include } = getEmailTemplateDto;
+      const { id, reference, fields } = getEmailTemplateDto;
 
       // INPUT VALIDATION
 
-      if (!id) {
+      if (!id && !reference) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide id.',
+          'No identifier was provided. Please provide id or reference.',
         );
       }
 
@@ -44,6 +44,11 @@ export class GetEmailTemplateUseCase {
       if (id) {
         queryBuilder.where('EmailTemplate.id = :id', { id });
       }
+      if (reference) {
+        queryBuilder.orWhere('EmailTemplate.reference = :reference', {
+          reference,
+        });
+      }
 
       // FIELDS
 
@@ -51,14 +56,6 @@ export class GetEmailTemplateUseCase {
         const selectedFields = fields.map(field => `EmailTemplate.${field}`);
         queryBuilder.select(selectedFields);
       }
-
-      // RELATIONS
-
-      /* if (include?.length > 0) {
-        for (const relation of include) {
-          queryBuilder.leftJoinAndSelect(`EmailTemplate.${relation}`, relation);
-        }
-      } */
 
       // QUERY EXECUTION
 

@@ -8,8 +8,10 @@ import {
 
 /*
   In future can download the email template from the server and store it in the database.
-  Calling PUT /email-templates/{version} will update the email template in the database.
-  GET /email-templates/latest or GET /email-templates/{version} from OSAdmin.
+  Calling PUT /email-templates/{id}/{version} will update the email template in the database.
+  GET /email-templates/origin or GET /email-templates/{id}/origin from OSAdmin.
+
+  En Front, el lenguaje se selecciona por dentro del template.
 */
 
 @Entity()
@@ -32,17 +34,26 @@ export class EmailTemplate {
 
   /* PROPERTIES */
 
+  @Column({ nullable: false, default: false })
+  isCustom: boolean; // Es una plantilla personalizada
+
   @Column({ nullable: true, unique: true })
   reference: string;
 
-  @Column({ nullable: false, default: true })
-  isDefault: boolean;
+  @Column({ nullable: true })
+  category: string;
+
+  @Column({ nullable: true })
+  userType: string;
+
+  @Column({ nullable: true })
+  language: string;
 
   @Column({ nullable: true })
   name: string;
 
   @Column({ nullable: true })
-  desripction: string;
+  description: string;
 
   @Column({ nullable: true })
   subject: string;
@@ -52,4 +63,7 @@ export class EmailTemplate {
 
   @Column({ nullable: true })
   version: string;
+
+  @Column({ nullable: false, default: true })
+  isDefault: boolean; // Pasa a ser autoselecion por defecto.
 }

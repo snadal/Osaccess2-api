@@ -1,34 +1,57 @@
-import { Type } from 'class-transformer';
-import {
-  IsBoolean,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsNumber,
-} from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class PutEmailTemplateDto {
-  @Type(() => Number)
+  @IsOptional()
   @IsNumber()
-  @IsNotEmpty()
-  id: number;
+  id?: number;
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+    example: true,
+  })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsString()
   @IsOptional()
   reference?: string;
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+    example: true,
+  })
   @IsBoolean()
   @IsOptional()
   isDefault?: boolean;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsString()
   @IsOptional()
   name?: string;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsString()
   @IsOptional()
   description?: string;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsString()
   @IsOptional()
   subject?: string;
@@ -37,11 +60,11 @@ export class PutEmailTemplateDto {
   @IsOptional()
   body?: string;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsString()
   @IsOptional()
   version?: string;
-
-  @IsBoolean()
-  @IsOptional()
-  isActive?: boolean;
 }

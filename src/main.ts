@@ -1,7 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
-import { corsOptions, swaggerConfig, swaggerDocumentOptions } from './config';
+import {
+  corsOptions,
+  API_VERSION,
+  PORT,
+  swaggerConfig,
+  swaggerDocumentOptions,
+  NODE_ENV,
+} from './config';
 import { SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
@@ -28,9 +35,14 @@ async function bootstrap() {
   );
   SwaggerModule.setup('api/docs', app, document);
 
+  // Set the global prefix. // URL/api/v1/resourses
+  app.setGlobalPrefix('api');
+
   // App listen.
-  await app.listen(7000, () =>
-    console.log('NestJS server running at http://localhost:7000'),
+  await app.listen(PORT, () =>
+    console.log(
+      `DOSAccessService 2.0 with version ${API_VERSION} server running at http://localhost:${PORT} in ${NODE_ENV} mode`,
+    ),
   );
 }
 bootstrap();

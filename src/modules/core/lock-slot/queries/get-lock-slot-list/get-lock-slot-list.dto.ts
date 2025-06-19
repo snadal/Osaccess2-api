@@ -1,11 +1,5 @@
-import { Transform, Type } from 'class-transformer';
-import {
-  IsNumber,
-  IsOptional,
-  IsString,
-  IsEnum,
-  IsBoolean,
-} from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsNumber, IsOptional, IsEnum, IsBoolean } from 'class-validator';
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import {
@@ -37,12 +31,73 @@ export class GetLockSlotListDto extends CommonPaginationDto {
 
   @ApiProperty({
     type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  zoneIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  subSpaceId?: Number;
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  spacesIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  subSpacesIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  userIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  permissionIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  methodIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  keyIds?: number[];
 
   @ApiProperty({
     type: Boolean,

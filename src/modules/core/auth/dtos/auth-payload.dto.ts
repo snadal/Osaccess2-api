@@ -1,5 +1,5 @@
 export class AuthPayloadDto {
-  id: number; //TODO cambiar por id, este es el id de usuario
+  id: number;
   name: string;
   email: string;
   role: string;

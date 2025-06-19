@@ -18,34 +18,50 @@ export class GetEmailTemplateListUseCase {
     getEmailTemplateListDto: GetEmailTemplateListDto,
   ): Promise<any> {
     try {
-      // DESTRUCTURING DTO
+      // INPUT DESTRUCTURE
+
       const {
+        ids,
+        reference,
         isActive = true,
         createdAtStart,
         createdAtEnd,
+        fields,
         sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
         order = COMMON_PAGINATION_ORDER_ENUM.ASC,
         limit = 10,
         page = 1,
       } = getEmailTemplateListDto;
 
-      // REPOSITORIO
+      // REPOSITORY
+
       const emailTemplateRepository: Repository<EmailTemplate> =
         await this.tenantRepositoryService.getRepository(EmailTemplate);
 
-      // VALIDACIÓN BÁSICA
+      // QUERY BUILDER
 
-      // BUILDER
       const queryBuilder =
         emailTemplateRepository.createQueryBuilder('EmailTemplate');
 
-      // FILTROS
+      // FILTERS
+
+      if (ids?.length > 0) {
+        queryBuilder.andWhere('EmailTemplate.id IN (:...ids)', { ids });
+      }
+
+      if (reference) {
+        queryBuilder.orWhere('EmailTemplate.reference = :reference', {
+          reference,
+        });
+      }
 
       if (isActive !== undefined) {
         queryBuilder.andWhere('EmailTemplate.isActive = :isActive', {
           isActive,
         });
       }
+
+      // DATE RANGE FILTER
 
       if (createdAtStart) {
         queryBuilder.andWhere('EmailTemplate.createdAt >= :createdAtStart', {
@@ -59,21 +75,43 @@ export class GetEmailTemplateListUseCase {
         });
       }
 
-      // ORDEN
+      // FIELDS
+
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `EmailTemplate.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('EmailTemplate.id')) {
+          queryBuilder.addSelect('EmailTemplate.id');
+        }
+
+        if (
+          !selectedFields.includes(`EmailTemplate.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`EmailTemplate.${sort}`);
+        }
+      }
+
+      // SORTING
+
       queryBuilder.orderBy(`EmailTemplate.${sort}`, order);
 
-      // PAGINACIÓN
+      // PAGINATION
+
       const skip = (page - 1) * limit;
       queryBuilder.skip(skip).take(limit);
 
-      // EJECUCIÓN
+      // EXECUTION
+
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      // RESPUESTA
+      // RESPONSE
+
       return {
         data,
         pagination: {
-          resource: 'email-template',
+          resource: 'emailTemplate',
           total,
           page,
           limit,

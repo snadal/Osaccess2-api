@@ -17,22 +17,22 @@ export class RolesGuard implements CanActivate {
       .switchToHttp()
       .getRequest<CustomRequest>();
 
-    // Skip role check if it's an API key request or is public
+    // Skip role check if it's an API key request or is public.
     if (skipRolesGuard) return true;
 
-    // Global Admin access: always allowed
+    // Global Admin access: always allowed.
     if (user && user.role === USER_ENTITY_ROLE_ENUM.ADMIN) {
       return true;
     }
 
-    // Deny access if no explicit roles are set
+    // Deny access if no explicit roles are set.
     if (!requiredRoles || requiredRoles.length === 0) {
       return false;
     }
 
-    // Allow if the "Any" role is set explicitly
+    // Allow if the "Any" role is set explicitly.
     if (requiredRoles.includes(USER_ENTITY_ROLE_ENUM.ANY)) {
-      return true; // allows anyone authenticated
+      return true; // Allows anyone authenticated.
     }
 
     // Regular role checking
