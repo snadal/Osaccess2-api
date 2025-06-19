@@ -28,14 +28,14 @@ export class Gateway {
   /* RELATIONS */
 
   @OneToOne(() => GatewaySlot, gatewaySlot => gatewaySlot.gateway, {
-    nullable: false,
+    nullable: true,
   })
   gatewaySlot: GatewaySlot;
 
   /* PROPERTIES */
 
   // OmnilockId.
-  @Column()
+  @Column({ type: 'bigint' })
   externalId: number;
 
   // Lock factory name.
