@@ -34,14 +34,14 @@ export class PostGatewayUseCase {
       }
 
       // REPOSITORIES
-      const gatewayRepo: Repository<Gateway> =
+      const gatewayRepository: Repository<Gateway> =
         await this.tenantRepositoryService.getRepository(Gateway); 
 
-      const gatewaySlotRepo: Repository<GatewaySlot> =
+      const gatewaySlotRepository: Repository<GatewaySlot> =
         await this.tenantRepositoryService.getRepository(GatewaySlot); // NOTA : Eliminar  permanente.
 
       // VALIDATE GATEWAY SLOT EXISTS
-      const gatewaySlot = await gatewaySlotRepo.findOne({ // NOTA : usar el use case de get gatewayslot
+      const gatewaySlot = await gatewaySlotRepository.findOne({ // NOTA : usar el use case de get gatewayslot
         where: { id: gatewaySlotId },
       });
 
@@ -59,7 +59,7 @@ export class PostGatewayUseCase {
       }
 
       // CHECK IF MAC ADDRESS ALREADY EXISTS
-      const existingGateway = await gatewayRepo.findOne({ // NOTA : // NOTA : usar el use case de get gateway
+      const existingGateway = await gatewayRepository.findOne({ // NOTA : // NOTA : usar el use case de get gateway
         where: { macAddress },
       });
 
@@ -70,13 +70,13 @@ export class PostGatewayUseCase {
       }
 
       // CREATE GATEWAY MODEL
-      const newGateway = gatewayRepo.create({ // created geteway  model // NOTA : hacer createdGatewayModel
+      const createGatewayModel = gatewayRepository.create({ // created geteway  model // NOTA : hacer createdGatewayModel
         macAddress,
         gatewaySlot: gatewaySlot,
       });
 
       // SAVE TO DATABASE
-      const savedGateway = await gatewayRepo.save(newGateway);
+      const savedGateway = await gatewayRepository.save(createGatewayModel);
 
       // RESPONSE
       return savedGateway;

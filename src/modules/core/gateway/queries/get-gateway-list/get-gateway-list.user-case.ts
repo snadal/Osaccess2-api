@@ -1,9 +1,9 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { GetGatewayListDto } from './get-gateway-list.dto';
-
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayListUseCase {
@@ -13,7 +13,14 @@ export class GetGatewayListUseCase {
 
   async execute(getGatewayListDto: GetGatewayListDto): Promise<any> {
     try {
-      const { name, page = 1, limit = 10, include } = getGatewayListDto;
+      const { 
+        name, 
+        page = 1, 
+        limit = 10, 
+        include, 
+        fields,
+        sort = COMMON_PAGINATION_SORT_ENUM.ID 
+      } = getGatewayListDto;
 
       // REPOSITORY
       const gatewayListRepository: Repository<Gateway> =
@@ -26,6 +33,25 @@ export class GetGatewayListUseCase {
         queryBuilder.andWhere('LOWER(Gateway.name) LIKE LOWER(:name)', {
           name: `%${name}%`,
         });
+      }
+
+      // FIELDS
+      if (fields?.length > 0) {
+        const selectedFields = fields.map(field => `Gateway.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('Gateway.id')) {
+          queryBuilder.addSelect('Gateway.id');
+        }
+
+        if (
+          !selectedFields.includes(`Gateway.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`Gateway.${sort}`);
+        }
+      } else {
+        queryBuilder.select('Gateway');
       }
 
       // Relations

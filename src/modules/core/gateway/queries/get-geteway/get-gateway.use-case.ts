@@ -8,6 +8,7 @@ import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tena
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayDto } from './get-gateway.dto';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayUseCase {
@@ -18,7 +19,7 @@ export class GetGatewayUseCase {
   async execute(getGatewayDto: GetGatewayDto): Promise<Gateway> {
     try {
       // INPUT DESTRUCTURE
-      const { id, macAddress, name, isActive = true, fields, include } = getGatewayDto;
+      const { id, macAddress, name, isActive = true, fields, include, sort = COMMON_PAGINATION_SORT_ENUM.ID } = getGatewayDto;
 
       // INPUT VALIDATION
       if (!id && !macAddress && !name) {
@@ -50,12 +51,19 @@ export class GetGatewayUseCase {
       }
 
       // FIELDS
-      if (fields?.length) {
+      if (fields?.length > 0) {
         const selectedFields = fields.map(field => `gateway.${field}`);
         queryBuilder.select(selectedFields);
 
         if (!selectedFields.includes('gateway.id')) {
           queryBuilder.addSelect('gateway.id');
+        }
+
+        if (
+          !selectedFields.includes(`gateway.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`gateway.${sort}`);
         }
       } else {
         queryBuilder.select('gateway');

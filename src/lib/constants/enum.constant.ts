@@ -178,6 +178,38 @@ export enum LOCK_ENTITY_INCLUDE_ENUM {
   LOCK_SLOT = 'lockSlot',
 }
 
+// GATEWAY SLOT ENTITY
+
+export enum GATEWAY_SLOT_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  NAME = 'name',
+}
+
+export enum GATEWAY_SLOT_ENTITY_INCLUDE_ENUM {
+  GATATEWAY = 'gateway',
+}
+
+// GATEWAY ENTITY
+
+export enum GATEWAY_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  EXTERNAL_ID = 'externalId',
+  NAME = 'name',
+  ALIAS = 'alias',
+  MAC_ADDRESS = 'macAddress',
+  VERSION = 'version',
+}
+
+export enum GATEWAY_ENTITY_INCLUDE_ENUM {
+  GATATEWAY_SLOT = 'gatewaySlot',
+}
+
 // SPACE TAG
 
 export enum SPACE_TAG_ENTITY_TYPE_ENUM {}

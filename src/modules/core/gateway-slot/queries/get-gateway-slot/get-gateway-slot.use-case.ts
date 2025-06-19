@@ -8,6 +8,7 @@ import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tena
 import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotDto } from './get-gateway-slot.dto';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotUseCase {
@@ -18,7 +19,7 @@ export class GetGatewaySlotUseCase {
   async execute(getGatewaySlotDto: GetGatewaySlotDto): Promise<GatewaySlot> {
     try {
       // INPUT DESTRUCTURE
-      const { id, name, isActive = true, fields, include } = getGatewaySlotDto;
+      const { id, name, isActive = true, fields, include, sort = COMMON_PAGINATION_SORT_ENUM.ID } = getGatewaySlotDto;
 
       // INPUT VALIDATION
       if (!id && !name) {
@@ -47,12 +48,19 @@ export class GetGatewaySlotUseCase {
       }
 
       // FIELDS
-      if (fields?.length) {
+      if (fields?.length > 0) {
         const selectedFields = fields.map(field => `gatewaySlot.${field}`);
         queryBuilder.select(selectedFields);
 
         if (!selectedFields.includes('gatewaySlot.id')) {
           queryBuilder.addSelect('gatewaySlot.id');
+        }
+
+        if (
+          !selectedFields.includes(`gatewaySlot.${sort}`) &&
+          sort !== COMMON_PAGINATION_SORT_ENUM.ID
+        ) {
+          queryBuilder.addSelect(`gatewaySlot.${sort}`);
         }
       } else {
         queryBuilder.select('gatewaySlot');

@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';
 import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotListUseCase {
@@ -14,16 +15,18 @@ export class GetGatewaySlotListUseCase {
   async execute(getGatewaySlotListDto: GetGatewaySlotListDto): Promise<any> {
     const {
       name,
-      gatewayId,
       page = 1,
       limit = 10,
       include,
+      fields,
+      sort = COMMON_PAGINATION_SORT_ENUM.ID,
     } = getGatewaySlotListDto;
 
     // REPOSITORY
     const gatewaySlotListRepository: Repository<GatewaySlot> =
       await this.tenantRepositoryService.getRepository(GatewaySlot);
-    // CREAT EL QUERY BUILDER
+    
+    // CREATE THE QUERY BUILDER
     const queryBuilder =
       gatewaySlotListRepository.createQueryBuilder('GatewaySlot');
 
@@ -33,10 +36,23 @@ export class GetGatewaySlotListUseCase {
       });
     }
 
-    if (gatewayId) {
-      queryBuilder.andWhere('GatewaySlot.gatewayId = :gatewayId', {
-        gatewayId,
-      });
+    // FIELDS
+    if (fields?.length > 0) {
+      const selectedFields = fields.map(field => `GatewaySlot.${field}`);
+      queryBuilder.select(selectedFields);
+
+      if (!selectedFields.includes('GatewaySlot.id')) {
+        queryBuilder.addSelect('GatewaySlot.id');
+      }
+
+      if (
+        !selectedFields.includes(`GatewaySlot.${sort}`) &&
+        sort !== COMMON_PAGINATION_SORT_ENUM.ID
+      ) {
+        queryBuilder.addSelect(`GatewaySlot.${sort}`);
+      }
+    } else {
+      queryBuilder.select('GatewaySlot');
     }
 
     // Relations
