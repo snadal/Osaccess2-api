@@ -9,6 +9,8 @@ import { GetSpaceListController } from './queries/get-space-list/get-space-list.
 import { GetSpaceListUseCase } from './queries/get-space-list/get-space-list.use-case';
 import { SubSpaceModule } from '../sub-space/sub-space.module';
 import { LogModule } from '../log/log.module';
+import { DeleteSpaceController } from './command/delete-space/delete-space.controller';
+import { DeleteSpaceUseCase } from './command/delete-space/delete-space.use-case';
 
 @Module({
   imports: [
@@ -20,9 +22,9 @@ import { LogModule } from '../log/log.module';
   controllers: [
     PostSpaceController,
     GetSpaceController,
-    GetSpaceListController,
+    GetSpaceListController,DeleteSpaceController,
   ],
-  providers: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase],
-  exports: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase],
+  providers: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase,DeleteSpaceUseCase],
+  exports: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase,DeleteSpaceUseCase],
 })
 export class SpaceModule {}

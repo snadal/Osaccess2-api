@@ -9,6 +9,8 @@ import { GetSubSpaceListController } from './queries/get-sub-space-list/get-sub-
 import { GetSubSpaceListUseCase } from './queries/get-sub-space-list/get-sub-space-list.use-case';
 import { LogModule } from '../log/log.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
+import { DeleteSubSpaceController } from './command/delete-sub-space/delete-sub-space.controller';
+import { DeleteSubSpaceUseCase } from './command/delete-sub-space/delete-sub-space.use-case';
 
 @Module({
   imports: [
@@ -21,8 +23,19 @@ import { LockSlotModule } from '../lock-slot/lock-slot.module';
     PostSubSpaceController,
     GetSubSpaceController,
     GetSubSpaceListController,
+    DeleteSubSpaceController,
   ],
-  providers: [PostSubSpaceUseCase, GetSubSpaceUseCase, GetSubSpaceListUseCase],
-  exports: [PostSubSpaceUseCase, GetSubSpaceUseCase, GetSubSpaceListUseCase],
+  providers: [
+    PostSubSpaceUseCase,
+    GetSubSpaceUseCase,
+    GetSubSpaceListUseCase,
+    DeleteSubSpaceUseCase,
+  ],
+  exports: [
+    PostSubSpaceUseCase,
+    GetSubSpaceUseCase,
+    GetSubSpaceListUseCase,
+    DeleteSubSpaceUseCase,
+  ],
 })
 export class SubSpaceModule {}
