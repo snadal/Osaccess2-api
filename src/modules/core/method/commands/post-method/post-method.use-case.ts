@@ -6,7 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostMethodDto } from './post-method.dto';
 import { Method } from '../../entities/method.entity';
 import { User } from 'src/modules/core/user/entities/user.entity';
@@ -42,7 +42,7 @@ import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
 @Injectable({ scope: Scope.REQUEST })
 export class PostMethodUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
@@ -145,7 +145,7 @@ export class PostMethodUseCase {
       // REPOSITORY
 
       const methodRepository: Repository<Method> =
-        await this.tenantRepositoryService.getRepository(Method);
+        await this.repositoryService.getRepository(Method);
 
       // CREATE MODEL
 

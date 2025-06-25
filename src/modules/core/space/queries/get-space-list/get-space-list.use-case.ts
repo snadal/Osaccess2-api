@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceListDto } from './get-space-list.dto';
 import {
@@ -11,9 +11,7 @@ import {
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getSpaceListDto: GetSpaceListDto): Promise<any> {
     try {
@@ -37,7 +35,7 @@ export class GetSpaceListUseCase {
       // REPOSITORY
 
       const SpaceListRepository: Repository<Space> =
-        await this.tenantRepositoryService.getRepository(Space);
+        await this.repositoryService.getRepository(Space);
 
       // QUERY BUILDER
 

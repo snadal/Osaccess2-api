@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { OmnilockModule } from './omnilock/omnilock.module';
 import { AWSModule } from './aws/aws.module';
-import { CardOSAccessModule } from './card-os-access/card-os-access.module';
-import { OSAdminModule } from './os-admin/os-admin.module';
+import { CardOSAccessModule } from './cardosaccess/cardosaccess.module';
+import { OSAdminModule } from './osadmin/osadmin.module';
 
 @Module({
   imports: [OSAdminModule, AWSModule, OmnilockModule, CardOSAccessModule],

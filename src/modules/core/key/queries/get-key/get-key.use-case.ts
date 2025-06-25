@@ -7,14 +7,12 @@ import {
 import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { GetKeyDto } from './get-key.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { KEY_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetKeyUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getKeyDto: GetKeyDto): Promise<Key> {
     try {
@@ -33,7 +31,7 @@ export class GetKeyUseCase {
       // REPOSITORY
 
       const keyRepository: Repository<Key> =
-        await this.tenantRepositoryService.getRepository(Key);
+        await this.repositoryService.getRepository(Key);
 
       // QUERY BUILDER
 

@@ -4,7 +4,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotDto } from './get-gateway-slot.dto';
@@ -12,14 +12,19 @@ import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getGatewaySlotDto: GetGatewaySlotDto): Promise<GatewaySlot> {
     try {
       // INPUT DESTRUCTURE
-      const { id, name, isActive = true, fields, include, sort = COMMON_PAGINATION_SORT_ENUM.ID } = getGatewaySlotDto;
+      const {
+        id,
+        name,
+        isActive = true,
+        fields,
+        include,
+        sort = COMMON_PAGINATION_SORT_ENUM.ID,
+      } = getGatewaySlotDto;
 
       // INPUT VALIDATION
       if (!id && !name) {
@@ -30,10 +35,11 @@ export class GetGatewaySlotUseCase {
 
       // REPOSITORY
       const gatewaySlotRepository: Repository<GatewaySlot> =
-        await this.tenantRepositoryService.getRepository(GatewaySlot);
+        await this.repositoryService.getRepository(GatewaySlot);
 
       // QUERY BUILDER
-      const queryBuilder = gatewaySlotRepository.createQueryBuilder('gatewaySlot');
+      const queryBuilder =
+        gatewaySlotRepository.createQueryBuilder('gatewaySlot');
 
       // FILTERS
       if (id) {
@@ -88,4 +94,4 @@ export class GetGatewaySlotUseCase {
       throw error;
     }
   }
-} 
+}

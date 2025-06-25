@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Inject } from '@nestjs/common';
 import { Request } from 'express';
@@ -14,23 +14,17 @@ export class TenantExampleUseCase {
       const tenant: Tenant = (this.request as any).tenant;
       const tenantId: string = (this.request as any).tenantId;
 
+      if (!tenant) {
+        throw new NotFoundException('Tenant not found on OSAccess database.');
+      }
+
       // Process tenant information
       const tenantInfo = {
         id: tenant.id,
         name: tenant.name,
         subdomain: tenant.subdomain,
-        companyName: tenant.companyName,
-        contactInfo: {
-          name: tenant.contactName,
-          email: tenant.contactEmail,
-          phone: tenant.contactPhone,
-        },
-        location: {
-          country: tenant.country,
-          city: tenant.city,
-          address: tenant.address,
-          zipCode: tenant.zipCode,
-        },
+        omnilockId: tenant.omnilockId,
+        omnilockUsername: tenant.omnilockUsername,
         settings: {
           timeZone: tenant.timeZone,
           preferredLanguage: tenant.preferredLanguage,
@@ -70,12 +64,6 @@ export class TenantExampleUseCase {
           totalExtensions: Object.values(tenantInfo.extensions).filter(
             ext => ext,
           ).length,
-          hasContactInfo: !!(
-            tenantInfo.contactInfo.name || tenantInfo.contactInfo.email
-          ),
-          hasLocationInfo: !!(
-            tenantInfo.location.country || tenantInfo.location.city
-          ),
           hasMobileApps: !!(
             tenantInfo.mobileApps.iosUrl || tenantInfo.mobileApps.androidUrl
           ),

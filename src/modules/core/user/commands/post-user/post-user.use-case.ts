@@ -10,13 +10,13 @@ import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostUserUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
@@ -53,7 +53,7 @@ export class PostUserUseCase {
       // REPOSITORY
 
       const userRepository: Repository<User> =
-        await this.tenantRepositoryService.getRepository(User);
+        await this.repositoryService.getRepository(User);
 
       // CREATE MODEL
 

@@ -19,4 +19,4 @@ export class PostGatewayDto {
   @IsString()
   @IsNotEmpty()
   gatewaySlotId: string;
-} 
+}

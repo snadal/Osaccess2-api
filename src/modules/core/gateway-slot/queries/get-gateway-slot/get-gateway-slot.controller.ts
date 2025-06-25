@@ -20,4 +20,4 @@ export class GetGatewaySlotController {
     getGatewaySlotDto.id = id;
     return await this.getGatewaySlotUseCase.execute(getGatewaySlotDto);
   }
-} 
+}

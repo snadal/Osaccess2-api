@@ -10,12 +10,12 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
 import { ApiKeyAuthGuard } from './guards/api-key-auth.guard';
 import { ApiKeyStrategy } from './strategies/api-key.strategy';
-import { TenantModule } from '../tenant/tenant.module';
 import { LogModule } from '../log/log.module';
+import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
   imports: [
-    TenantModule,
+    RepositoryModule,
     PassportModule.register({
       defaultStrategy: 'jwt',
     }),

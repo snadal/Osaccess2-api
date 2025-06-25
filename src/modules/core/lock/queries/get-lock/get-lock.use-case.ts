@@ -7,13 +7,11 @@ import {
 import { Repository } from 'typeorm';
 import { Lock } from '../../entities/lock.entity';
 import { GetLockDto } from './get-lock.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getLockDto: GetLockDto): Promise<Lock> {
     try {
@@ -40,7 +38,7 @@ export class GetLockUseCase {
       // REPOSITORY
 
       const lockRepository: Repository<Lock> =
-        await this.tenantRepositoryService.getRepository(Lock);
+        await this.repositoryService.getRepository(Lock);
 
       // QUERY BUILDER
 

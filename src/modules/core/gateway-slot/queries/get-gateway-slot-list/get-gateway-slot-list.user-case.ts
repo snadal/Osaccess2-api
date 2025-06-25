@@ -3,14 +3,12 @@ import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getGatewaySlotListDto: GetGatewaySlotListDto): Promise<any> {
     const {
@@ -24,8 +22,8 @@ export class GetGatewaySlotListUseCase {
 
     // REPOSITORY
     const gatewaySlotListRepository: Repository<GatewaySlot> =
-      await this.tenantRepositoryService.getRepository(GatewaySlot);
-    
+      await this.repositoryService.getRepository(GatewaySlot);
+
     // CREATE THE QUERY BUILDER
     const queryBuilder =
       gatewaySlotListRepository.createQueryBuilder('GatewaySlot');

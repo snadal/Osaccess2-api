@@ -4,7 +4,7 @@ import {
   Scope,
   BadRequestException,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import { PutEmailTemplateDto } from './put-email-template.dto';
@@ -14,7 +14,7 @@ import { GetEmailTemplateListUseCase } from '../../queries/get-email-template-li
 @Injectable({ scope: Scope.REQUEST })
 export class PutEmailTemplateUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
     private readonly getEmailTemplateListUseCase: GetEmailTemplateListUseCase,
   ) {}
@@ -60,7 +60,7 @@ export class PutEmailTemplateUseCase {
       // REPOSITORY
 
       const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.tenantRepositoryService.getRepository(EmailTemplate);
+        await this.repositoryService.getRepository(EmailTemplate);
 
       // UPDATE
 

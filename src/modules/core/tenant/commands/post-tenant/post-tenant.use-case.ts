@@ -6,10 +6,11 @@ import {
   Scope,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Tenant } from '../../entities/tenant.entity';
 import { PostTenantDto } from './post-tenant.dto';
 import { GetTenantUseCase } from '../../queries/get-tenant/get-tenant.use-case';
+import { PostTenantSeedUseCase } from '../post-tenant-seed/post-tenant-seed.use-case';
 
 /**
  * This use case is used to create a new tenant from DOSAdminService.
@@ -21,21 +22,42 @@ import { GetTenantUseCase } from '../../queries/get-tenant/get-tenant.use-case';
 @Injectable({ scope: Scope.REQUEST })
 export class PostTenantUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,
+    private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
   ) {}
-  async execute(postTenantDto: PostTenantDto): Promise<Tenant> {
+  async execute(postTenantDto: PostTenantDto): Promise<any> {
     try {
       // INPUT DESTRUCTURE
 
-      const { name, subdomain, masterUserEmail, masterUserPassword } =
-        postTenantDto;
+      const {
+        name,
+        subdomain,
+        masterUserName,
+        masterUserEmail,
+        masterUserPassword,
+        adminUserEmail,
+        adminUserPassword,
+        adminUserName,
+      } = postTenantDto;
 
       // INPUT VALIDATION
 
-      if (!name || !subdomain || !masterUserEmail || !masterUserPassword) {
+      if (!name || !subdomain) {
         throw new BadRequestException(
-          'Missing required fields: name, subdomain, masterUserEmail, masterUserPassword.',
+          'Missing required fields: name, subdomain.',
+        );
+      }
+
+      if (!masterUserName || !masterUserEmail || !masterUserPassword) {
+        throw new BadRequestException(
+          'Missing required fields: masterUserName, masterUserEmail, masterUserPassword.',
+        );
+      }
+
+      if (!adminUserName || !adminUserEmail || !adminUserPassword) {
+        throw new BadRequestException(
+          'Missing required fields: adminUserName, adminUserEmail, adminUserPassword.',
         );
       }
 
@@ -58,7 +80,7 @@ export class PostTenantUseCase {
       // REPOSITORY
 
       const tenantRepository: Repository<Tenant> =
-        await this.tenantRepositoryService.getRepository(Tenant);
+        await this.repositoryService.getRepository(Tenant);
 
       // CREATE MODEL
 
@@ -68,9 +90,23 @@ export class PostTenantUseCase {
 
       const savedTenant = await tenantRepository.save(createdTenantModel);
 
+      // LAUNCH SEED.
+
+      const seedResponse = await this.postTenantSeedUseCase.execute({
+        masterUserName: postTenantDto.masterUserName,
+        masterUserEmail: postTenantDto.masterUserEmail,
+        masterUserPassword: postTenantDto.masterUserPassword,
+        adminUserName: postTenantDto.adminUserName,
+        adminUserEmail: postTenantDto.adminUserEmail,
+        adminUserPassword: postTenantDto.adminUserPassword,
+      });
+
       // RESPONSE.
 
-      return savedTenant;
+      return {
+        tenant: savedTenant,
+        seedResponse: seedResponse,
+      };
     } catch (error) {
       throw error;
     }

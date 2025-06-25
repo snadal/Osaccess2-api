@@ -1,5 +1,5 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { TenantRepositoryService } from '../../repository/tenant-repository.service';
+import { RepositoryService } from '../../../repository/repository.service';
 import { Block } from 'src/modules/core/block/entities/block.entity';
 import { Repository } from 'typeorm';
 import { BLOCK_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
@@ -7,9 +7,7 @@ import { GetTenantInfrastructureDto } from './get-tenant-infrastructure.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetTenantInfrastructureUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(
     getTenantInfrastructureDto: GetTenantInfrastructureDto,
@@ -22,10 +20,10 @@ export class GetTenantInfrastructureUseCase {
       // REPOSITORIEs.
 
       const BlockZoneListRepository: Repository<Block> =
-        await this.tenantRepositoryService.getRepository(Block);
+        await this.repositoryService.getRepository(Block);
 
       const BlockFloorListRepository: Repository<Block> =
-        await this.tenantRepositoryService.getRepository(Block);
+        await this.repositoryService.getRepository(Block);
 
       // ZONE BLOCKS QUERY BUILDER.
 

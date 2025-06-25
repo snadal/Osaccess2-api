@@ -1,13 +1,13 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { PutTenantPullSyncDto } from './put-tenant-pull-sync.dto';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Tenant } from '../../entities/tenant.entity';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutTenantPullSyncUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     // private readonly getTenantUseCase: GetTenantUseCase,
     // private readonly getOSAdminTenantUseCase: GetOSAdminTenantUseCase,
   ) {}
@@ -37,7 +37,7 @@ export class PutTenantPullSyncUseCase {
 
       // Retrieve the repository dynamically.
       const tenantRepository: Repository<Tenant> =
-        await this.tenantRepositoryService.getRepository(Tenant);
+        await this.repositoryService.getRepository(Tenant);
 
       // Overwrite tenant values with osAdminTenant
       const updatedTenant = { ...tenant, ...osAdminTenant };

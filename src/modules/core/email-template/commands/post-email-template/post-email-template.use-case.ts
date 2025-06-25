@@ -4,16 +4,14 @@ import {
   BadRequestException,
   ConflictException,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostEmailTemplateDto } from './post-email-template.dto';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(postEmailTemplateDto: PostEmailTemplateDto): Promise<any> {
     try {
@@ -32,7 +30,7 @@ export class PostEmailTemplateUseCase {
       // REPOSITORY
 
       const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.tenantRepositoryService.getRepository(EmailTemplate);
+        await this.repositoryService.getRepository(EmailTemplate);
 
       // CREATE MODEL
 

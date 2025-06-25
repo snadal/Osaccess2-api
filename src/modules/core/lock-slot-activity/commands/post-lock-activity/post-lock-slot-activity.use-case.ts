@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostLockSlotActivityDto } from './post-lock-slot-activity.dto';
 import { LockSlotActivity } from '../../entities/lock-slot-activity.entity';
 import {
@@ -16,7 +16,7 @@ import { LOCK_ACTIVITY_TYPE } from 'src/lib/constants/lock-activity-type.constan
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotActivityUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getLockUseCase: GetLockUseCase,
     private readonly getKeyUseCase: GetKeyUseCase,
   ) {}
@@ -75,7 +75,7 @@ export class PostLockSlotActivityUseCase {
 
       // Retrieve the LockSlotActivity repository dynamically.
       const lockSlotActivityRepository: Repository<LockSlotActivity> =
-        await this.tenantRepositoryService.getRepository(LockSlotActivity);
+        await this.repositoryService.getRepository(LockSlotActivity);
 
       // Create the new LockSlotActivity.
       const createdLockSlotActivity = lockSlotActivityRepository.create(

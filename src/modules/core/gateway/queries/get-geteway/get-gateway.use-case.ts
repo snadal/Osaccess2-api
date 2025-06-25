@@ -4,7 +4,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayDto } from './get-gateway.dto';
@@ -12,14 +12,20 @@ import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getGatewayDto: GetGatewayDto): Promise<Gateway> {
     try {
       // INPUT DESTRUCTURE
-      const { id, macAddress, name, isActive = true, fields, include, sort = COMMON_PAGINATION_SORT_ENUM.ID } = getGatewayDto;
+      const {
+        id,
+        macAddress,
+        name,
+        isActive = true,
+        fields,
+        include,
+        sort = COMMON_PAGINATION_SORT_ENUM.ID,
+      } = getGatewayDto;
 
       // INPUT VALIDATION
       if (!id && !macAddress && !name) {
@@ -30,7 +36,7 @@ export class GetGatewayUseCase {
 
       // REPOSITORY
       const gatewayRepository: Repository<Gateway> =
-        await this.tenantRepositoryService.getRepository(Gateway);
+        await this.repositoryService.getRepository(Gateway);
 
       // QUERY BUILDER
       const queryBuilder = gatewayRepository.createQueryBuilder('gateway');
@@ -40,7 +46,9 @@ export class GetGatewayUseCase {
         queryBuilder.where('gateway.id = :id', { id });
       }
       if (macAddress) {
-        queryBuilder.orWhere('gateway.macAddress = :macAddress', { macAddress });
+        queryBuilder.orWhere('gateway.macAddress = :macAddress', {
+          macAddress,
+        });
       }
       if (name) {
         queryBuilder.orWhere('gateway.name = :name', { name });
@@ -91,4 +99,4 @@ export class GetGatewayUseCase {
       throw error;
     }
   }
-} 
+}

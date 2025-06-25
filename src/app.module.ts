@@ -13,7 +13,7 @@ import { LoggingInterceptor } from './modules/core/log/interceptor/log.intercept
 import { ExtensionModule } from './modules/extension/extension.module';
 import { RolesGuard } from './modules/core/auth/guards/roles.guard';
 import { ApiKeyOrJwtGuard } from './modules/core/auth/guards/api-key-or-jwt.guard';
-import { TenantMiddleware } from './modules/core/tenant/middleware/tenant.middleware';
+import { TenantThroughRequestMiddleware } from './modules/core/tenant/middleware/tenant-through-request.middleware';
 
 @Module({
   imports: [CoreModule, ExtensionModule, ServicesModule],
@@ -49,9 +49,10 @@ import { TenantMiddleware } from './modules/core/tenant/middleware/tenant.middle
   ],
 })
 export class AppModule {
+  // Middleware for adding tenant to request. API-KEY.
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(TenantMiddleware)
+      .apply(TenantThroughRequestMiddleware)
       .forRoutes({ path: '*', method: RequestMethod.ALL });
   }
 }

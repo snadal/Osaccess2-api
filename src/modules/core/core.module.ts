@@ -17,9 +17,11 @@ import { KeyModule } from './key/key.module';
 import { HealthModule } from './health/health.module';
 import { EmailTemplateModule } from './email-template/email-template.module';
 import { LockSlotActivityModule } from './lock-slot-activity/lock-slot-activity.module';
+import { RepositoryModule } from './repository/repository.module';
 
 @Module({
   imports: [
+    RepositoryModule,
     AuthModule,
     BlockModule,
     EmailTemplateModule,
@@ -42,6 +44,7 @@ import { LockSlotActivityModule } from './lock-slot-activity/lock-slot-activity.
   controllers: [],
   providers: [],
   exports: [
+    RepositoryModule,
     AuthModule,
     BlockModule,
     EmailTemplateModule,

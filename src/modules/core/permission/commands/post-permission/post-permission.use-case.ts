@@ -6,7 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostPermissionDto } from './post-permission.dto';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
@@ -25,7 +25,7 @@ import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-sl
 @Injectable({ scope: Scope.REQUEST })
 export class PostPermissionUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getBlockListUseCase: GetBlockListUseCase,
@@ -184,7 +184,7 @@ export class PostPermissionUseCase {
       // REPOSITORY
 
       const permissionRepository: Repository<Permission> =
-        await this.tenantRepositoryService.getRepository(Permission);
+        await this.repositoryService.getRepository(Permission);
 
       // CREATE MODEL
 

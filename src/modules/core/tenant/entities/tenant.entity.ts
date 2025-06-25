@@ -26,66 +26,19 @@ export class Tenant {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   name: string;
 
   @Column({ unique: true, nullable: false })
   subdomain: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   masterUserEmail: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   masterUserPassword: string;
 
-  @Column({ nullable: true })
-  companyName: string;
-
-  @Column({ nullable: true })
-  contactName: string;
-
-  @Column({ nullable: true })
-  contactEmail: string;
-
-  @Column({ nullable: true })
-  contactPhone: string;
-
-  @Column({ nullable: true })
-  country: string;
-
-  @Column({ nullable: true })
-  city: string;
-
-  @Column({ nullable: true })
-  address: string;
-
-  @Column({ nullable: true })
-  zipCode: string;
-
-  // EXTENSIONS
-
-  @Column({ nullable: true, default: true })
-  hasStaffExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasHotelExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasOfficeExtension: boolean;
-
-  @Column({ nullable: true, default: true })
-  hasMifareClassicCardExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasMifareDesfireCardExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasEkeyExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasPasscodeExtension: boolean;
-
-  // SETTINGS
+  // OMNILOCK
 
   @Column({ nullable: true })
   omnilockId: number;
@@ -101,6 +54,42 @@ export class Tenant {
 
   @Column({ nullable: true, default: 'Europe/Madrid' })
   timeZone: string;
+
+  // CARDOSACCESS
+
+  @Column({ nullable: true, default: 'http://127.0.0.1:8080' })
+  cardOSAccessURL: string;
+
+  @Column({ nullable: true, default: true })
+  isCardOSAccessACR: boolean;
+
+  // EXTENSIONS
+
+  @Column({ nullable: true, default: true })
+  hasStaffExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasHotelExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasOfficeExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasMifareClassicCardExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasMifareDesfireCardExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasPasscodeExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasEkeyExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasWalletExtension: boolean;
+
+  // SETTINGS
 
   @Column({ nullable: true, default: 'en' })
   preferredLanguage: string;
@@ -119,7 +108,7 @@ export class Tenant {
   })
   movileAppAndroidURL: string;
 
-  @Column({ nullable: true, default: 7 })
+  @Column({ nullable: true, default: 2 })
   defaultReservationDays: number;
 
   @Column({ nullable: true, default: '8:00' })
@@ -127,9 +116,6 @@ export class Tenant {
 
   @Column({ nullable: true, default: '14:00' })
   defaultReservationCheckOutTime: string;
-
-  @Column({ nullable: true, default: 'http://localhost:8080' })
-  cardOSAccessURL: string;
 
   @Column({ nullable: true, default: 4 })
   digitsForRoomCode: number;
@@ -146,6 +132,6 @@ export class Tenant {
   @Column({ nullable: true, default: false })
   showFullCardUid: boolean;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, default: null })
   apiKey: string;
 }

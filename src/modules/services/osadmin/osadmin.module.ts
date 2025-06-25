@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { OSAdminTenantModule } from './tenant/os-admin-tenant.module';
+import { OSAdminTenantModule } from './tenant/osadmin-tenant.module';
 
 @Module({
   imports: [OSAdminTenantModule],

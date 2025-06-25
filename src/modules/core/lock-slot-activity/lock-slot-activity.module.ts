@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { TenantModule } from '../tenant/tenant.module';
 import { PostLockSlotActivityController } from './commands/post-lock-activity/post-lock-slot-activity.controller';
 import { PostLockSlotActivityUseCase } from './commands/post-lock-activity/post-lock-slot-activity.use-case';
 import { LockModule } from '../lock/lock.module';
@@ -8,9 +7,10 @@ import { GetLockSlotActivityListUseCase } from './queries/get-lock-slot-activity
 import { GetLockSlotActivityListController } from './queries/get-lock-slot-activity-list/get-lock-slot-activity-list.controller';
 import { LogModule } from '../log/log.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
+import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
-  imports: [TenantModule, LockModule, LockSlotModule, KeyModule, LogModule],
+  imports: [RepositoryModule, LockModule, LockSlotModule, KeyModule, LogModule],
   controllers: [
     PostLockSlotActivityController,
     GetLockSlotActivityListController,

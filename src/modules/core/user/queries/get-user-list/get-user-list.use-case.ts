@@ -2,17 +2,16 @@ import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserListDto } from './get-user-list.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
+  USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getUserListDto: GetUserListDto): Promise<any> {
     try {
@@ -35,7 +34,7 @@ export class GetUserListUseCase {
       // REPOSITORY
 
       const userRepository: Repository<User> =
-        await this.tenantRepositoryService.getRepository(User);
+        await this.repositoryService.getRepository(User);
 
       // QUERY BUILDER
 
@@ -107,7 +106,19 @@ export class GetUserListUseCase {
 
       // QUERY EXECUTION
 
-      const [data, total] = await queryBuilder.getManyAndCount();
+      let [data, total] = await queryBuilder.getManyAndCount();
+
+      // HIDE MASTER USERS
+
+      const masterUsers = data.filter(
+        user => user.role === USER_ENTITY_ROLE_ENUM.MASTER,
+      );
+
+      if (masterUsers.length > 0) {
+        const masterUserIds = masterUsers.map(user => user.id);
+        data = data.filter(user => !masterUserIds.includes(user.id));
+        total -= masterUsers.length;
+      }
 
       // RESPONSE
 

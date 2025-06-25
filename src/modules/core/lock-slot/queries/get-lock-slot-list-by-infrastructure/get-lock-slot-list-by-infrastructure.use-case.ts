@@ -9,7 +9,7 @@ import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
@@ -17,7 +17,7 @@ import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotListByInfrastructureUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
     private readonly logger: AppLoggerUseCase,
@@ -102,7 +102,7 @@ export class GetLockSlotListByInfrastructureUseCase {
       // GET LOCKSLOTS WITH THEIR LOCKS
 
       const lockSlotRepository: Repository<LockSlot> =
-        await this.tenantRepositoryService.getRepository(LockSlot);
+        await this.repositoryService.getRepository(LockSlot);
 
       const lockSlotList = await lockSlotRepository
         .createQueryBuilder('LockSlot')

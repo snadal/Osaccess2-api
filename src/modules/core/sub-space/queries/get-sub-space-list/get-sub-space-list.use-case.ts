@@ -2,15 +2,13 @@ import { Injectable, Scope } from '@nestjs/common';
 import { GetSubSpaceListDto } from './get-sub-space-list.dto';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSubSpaceListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getSubSpaceListDto: GetSubSpaceListDto): Promise<any> {
     try {
@@ -34,7 +32,7 @@ export class GetSubSpaceListUseCase {
       // REPOSITORY
 
       const subSpaceListRepository: Repository<SubSpace> =
-        await this.tenantRepositoryService.getRepository(SubSpace);
+        await this.repositoryService.getRepository(SubSpace);
 
       // QUERY BUILDER
 

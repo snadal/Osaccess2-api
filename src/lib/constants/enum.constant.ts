@@ -7,6 +7,8 @@ export enum THEME_ENUM {
   SYSTEM = 'system',
   LIGHT = 'light',
   DARK = 'dark',
+  CLASSIC = 'classic',
+  OMNITEC = 'omnitec',
 }
 
 export enum LANG_ENUM {
@@ -23,6 +25,7 @@ export enum LANG_ENUM {
 export enum USER_ENTITY_ROLE_ENUM {
   // Algo superior MASTER o similar.
   API_KEY_USER = 'apikeyuser', // 👈 api key user role.
+  MASTER = 'master', // 👈 master user role. Hidden users.
   ADMIN = 'admin', // Total control. A nivel de Cliente.
   DELEGATE = 'delegate', // Partial control.
   AUDITOR = 'auditor', // Only access to read data.

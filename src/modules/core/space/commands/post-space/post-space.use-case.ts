@@ -7,7 +7,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostSpaceDto } from './post-space.dto';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
@@ -20,7 +20,7 @@ import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use
 @Injectable({ scope: Scope.REQUEST })
 export class PostSpaceUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getBlockUseCase: GetBlockUseCase,
     private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
@@ -105,7 +105,7 @@ export class PostSpaceUseCase {
       // REPOSITORY
 
       const spaceRepository: Repository<Space> =
-        await this.tenantRepositoryService.getRepository(Space);
+        await this.repositoryService.getRepository(Space);
 
       // CREATE MODEL
 

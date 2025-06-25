@@ -6,7 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostLockSlotDto } from './post-lock-slot.dto';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';
@@ -18,7 +18,7 @@ import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
     private readonly logger: AppLoggerUseCase,
@@ -97,7 +97,7 @@ export class PostLockSlotUseCase {
       // REPOSITORY
 
       const lockSlotRepository: Repository<LockSlot> =
-        await this.tenantRepositoryService.getRepository(LockSlot);
+        await this.repositoryService.getRepository(LockSlot);
 
       // CREATE MODEL
 

@@ -1,20 +1,18 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { SpaceTag } from '../../entities/space-tag.entity';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetSpaceTagListDto } from './space-tag-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceTagListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getSpaceTagListDto: GetSpaceTagListDto): Promise<any> {
     const { page = 1, limit = 10 } = getSpaceTagListDto;
 
     const spaceTagRepository: Repository<SpaceTag> =
-      await this.tenantRepositoryService.getRepository(SpaceTag);
+      await this.repositoryService.getRepository(SpaceTag);
 
     const queryBuilder = spaceTagRepository.createQueryBuilder('spaceTag');
 

@@ -9,11 +9,15 @@ import { GatewaySlot } from '../../entities/gateway-slot.entity';
 @SwaggerDecorator('Core - GatewaySlots')
 @Controller()
 export class PostGatewaySlotController {
-  constructor(private readonly postGatewaySlotUseCase: PostGatewaySlotUseCase) {}
+  constructor(
+    private readonly postGatewaySlotUseCase: PostGatewaySlotUseCase,
+  ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('gateway-slots')
-  async postGatewaySlot(@Body() postGatewaySlotDto: PostGatewaySlotDto): Promise<GatewaySlot> {
+  async postGatewaySlot(
+    @Body() postGatewaySlotDto: PostGatewaySlotDto,
+  ): Promise<GatewaySlot> {
     return await this.postGatewaySlotUseCase.execute(postGatewaySlotDto);
   }
 }

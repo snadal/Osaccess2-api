@@ -1,30 +1,28 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { GetGatewayListDto } from './get-gateway-list.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getGatewayListDto: GetGatewayListDto): Promise<any> {
     try {
-      const { 
-        name, 
-        page = 1, 
-        limit = 10, 
-        include, 
+      const {
+        name,
+        page = 1,
+        limit = 10,
+        include,
         fields,
-        sort = COMMON_PAGINATION_SORT_ENUM.ID 
+        sort = COMMON_PAGINATION_SORT_ENUM.ID,
       } = getGatewayListDto;
 
       // REPOSITORY
       const gatewayListRepository: Repository<Gateway> =
-        await this.tenantRepositoryService.getRepository(Gateway);
+        await this.repositoryService.getRepository(Gateway);
 
       // QUERY BUILDER
       const queryBuilder = gatewayListRepository.createQueryBuilder('Gateway');

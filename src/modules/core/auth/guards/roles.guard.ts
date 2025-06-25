@@ -20,8 +20,12 @@ export class RolesGuard implements CanActivate {
     // Skip role check if it's an API key request or is public.
     if (skipRolesGuard) return true;
 
-    // Global Admin access: always allowed.
-    if (user && user.role === USER_ENTITY_ROLE_ENUM.ADMIN) {
+    // Global Master and Admin access: always allowed.
+    if (
+      user &&
+      (user.role === USER_ENTITY_ROLE_ENUM.MASTER ||
+        user.role === USER_ENTITY_ROLE_ENUM.ADMIN)
+    ) {
       return true;
     }
 

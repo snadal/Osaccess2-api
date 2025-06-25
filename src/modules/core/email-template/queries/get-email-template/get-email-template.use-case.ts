@@ -4,16 +4,14 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetEmailTemplateDto } from './get-email-template.dto';
 import { Repository } from 'typeorm';
 import { EmailTemplate } from '../../entities/email-template.entity';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetEmailTemplateUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getEmailTemplateDto: GetEmailTemplateDto): Promise<any> {
     try {
@@ -32,7 +30,7 @@ export class GetEmailTemplateUseCase {
       // REPOSITORY
 
       const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.tenantRepositoryService.getRepository(EmailTemplate);
+        await this.repositoryService.getRepository(EmailTemplate);
 
       // QUERY BUILDER
 

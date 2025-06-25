@@ -5,7 +5,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostBlockDto } from './post-block.dto';
 import { Block } from '../../entities/block.entity';
 import { GetBlockUseCase } from '../../queries/get-block/get-block.use-case';
@@ -16,7 +16,7 @@ import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use
 @Injectable({ scope: Scope.REQUEST })
 export class PostBlockUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getBlockUseCase: GetBlockUseCase,
     private readonly logger: AppLoggerUseCase,
   ) {}
@@ -70,7 +70,7 @@ export class PostBlockUseCase {
       // REPOSITORY
 
       const blockRepository: Repository<Block> =
-        await this.tenantRepositoryService.getRepository(Block);
+        await this.repositoryService.getRepository(Block);
 
       // CREATE MODEL
 

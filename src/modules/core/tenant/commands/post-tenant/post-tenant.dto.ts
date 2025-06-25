@@ -1,89 +1,160 @@
 import { Transform } from 'class-transformer';
-import {
-  IsString,
-  IsNotEmpty,
-  IsEmail,
-  IsDateString,
-  IsOptional,
-  IsNumber,
-} from 'class-validator';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostTenantDto {
   @IsString()
-  @IsNotEmpty()
   name: string;
 
   @IsString()
-  @IsNotEmpty()
   subdomain: string;
 
   @IsString()
-  @IsNotEmpty()
+  masterUserName: string;
+
+  @IsString()
   masterUserEmail: string;
 
   @IsString()
-  @IsNotEmpty()
   masterUserPassword: string;
 
-  @IsNotEmpty()
-  @Transform(({ value }) => CTU.transformToNumber(value))
-  @IsNumber()
-  omnilockId: number;
+  @IsString()
+  adminUserName: string;
 
   @IsString()
-  @IsOptional()
-  omnilockUsername: string;
+  adminUserEmail: string;
 
   @IsString()
-  @IsOptional()
-  omnilockPassword: string;
+  adminUserPassword: string;
 
   @IsString()
-  @IsOptional()
-  companyName: string;
-
-  @IsString()
-  @IsNotEmpty()
-  contactName: string;
-
-  @IsEmail()
-  @IsNotEmpty()
-  contactEmail: string;
-
-  @IsString()
-  @IsNotEmpty()
-  contactPhone: string;
-
-  @IsString()
-  @IsNotEmpty()
-  country: string;
-
-  @IsString()
-  @IsNotEmpty()
-  city: string;
-
-  @IsString()
-  @IsNotEmpty()
-  address: string;
-
-  @IsString()
-  @IsNotEmpty()
-  zipCode: string;
-
-  @IsString()
-  @IsNotEmpty()
   timeZone: string;
 
-  @IsString()
-  @IsNotEmpty()
-  preferredLanguage: string;
+  // OMNILOCK
 
-  @IsDateString()
-  @IsNotEmpty()
-  startDate: Date;
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  omnilockId?: number;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  comments: string;
+  omnilockUsername?: string;
+
+  @IsOptional()
+  @IsString()
+  omnilockPassword?: string;
+
+  @IsOptional()
+  @IsString()
+  omnilockHotelData?: string;
+
+  // CARDOSACCESS
+
+  @IsOptional()
+  @IsString()
+  cardOSAccessURL?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isCardOSAccessACR: boolean;
+
+  // EXTENSIONS
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasStaffExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasHotelExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasOfficeExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasMifareClassicCardExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasMifareDesfireCardExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasPasscodeExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasEkeyExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasWalletExtension?: boolean;
+
+  // SETTINGS
+
+  @IsOptional()
+  @IsString()
+  preferredLanguage?: string;
+
+  @IsOptional()
+  @IsString()
+  movileAppIOSURL?: string;
+
+  @IsOptional()
+  @IsString()
+  movileAppAndroidURL?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  defaultReservationDays?: number;
+
+  @IsOptional()
+  @IsString()
+  defaultReservationCheckInTime?: string;
+
+  @IsOptional()
+  @IsString()
+  defaultReservationCheckOutTime?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  digitsForRoomSpaceCodes?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  staffDigitsForCustomPasscodes?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  guestDigitsForCustomPasscodes?: number;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  showPasscodesAfterGenerate?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  showFullCardUid?: boolean;
+
+  @IsOptional()
+  @IsString()
+  apiKey?: string;
 }

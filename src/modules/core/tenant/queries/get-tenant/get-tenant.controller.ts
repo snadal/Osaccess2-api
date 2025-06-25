@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@SwaggerDecorator('Core - Tenants')
+@SwaggerDecorator('Core - Tenant')
 @Controller()
 export class GetTenantController {
   constructor(private readonly getTenantUseCase: GetTenantUseCase) {}

@@ -1,16 +1,14 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { GetLockListDto } from './get-lock-list.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Lock } from '../../entities/lock.entity';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getLockListDto: GetLockListDto): Promise<any> {
     try {
@@ -33,7 +31,7 @@ export class GetLockListUseCase {
       // REPOSITORY
 
       const lockRepository: Repository<Lock> =
-        await this.tenantRepositoryService.getRepository(Lock);
+        await this.repositoryService.getRepository(Lock);
 
       // QUERY BUILDER
 

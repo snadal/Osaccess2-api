@@ -4,7 +4,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserDto } from './get-user.dto';
@@ -12,9 +12,7 @@ import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getUserDto: GetUserDto): Promise<User> {
     try {
@@ -33,7 +31,7 @@ export class GetUserUseCase {
       // REPOSITORY
 
       const userRepository: Repository<User> =
-        await this.tenantRepositoryService.getRepository(User);
+        await this.repositoryService.getRepository(User);
 
       // QUERY BUILDER
 

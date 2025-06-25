@@ -7,13 +7,11 @@ import {
 import { Repository } from 'typeorm';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceDto } from './get-space.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getSpaceDto: GetSpaceDto): Promise<Space> {
     try {
@@ -32,7 +30,7 @@ export class GetSpaceUseCase {
       // REPOSITORY
 
       const spaceRepository: Repository<Space> =
-        await this.tenantRepositoryService.getRepository(Space);
+        await this.repositoryService.getRepository(Space);
 
       // QUERY BUILDER
 

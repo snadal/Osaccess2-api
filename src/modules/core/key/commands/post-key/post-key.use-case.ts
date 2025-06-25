@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { PostKeyDto } from './post-key.dto';
 import { DeepPartial, Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
@@ -18,7 +18,7 @@ import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use
 @Injectable({ scope: Scope.REQUEST })
 export class PostKeyUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
@@ -76,7 +76,7 @@ export class PostKeyUseCase {
       // REPOSITORY
 
       const keyRepository: Repository<Key> =
-        await this.tenantRepositoryService.getRepository(Key);
+        await this.repositoryService.getRepository(Key);
 
       // CREATE MODEL
 

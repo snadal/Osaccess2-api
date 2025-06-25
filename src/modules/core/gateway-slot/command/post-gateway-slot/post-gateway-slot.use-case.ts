@@ -5,7 +5,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostGatewaySlotDto } from './post-gateway-slot.dto';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
@@ -13,7 +13,7 @@ import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewaySlotUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly logger: AppLoggerUseCase,
   ) {}
 
@@ -31,7 +31,7 @@ export class PostGatewaySlotUseCase {
 
       // CONFLICT VALIDATION - Check if gateway slot with same name already exists
       const gatewaySlotRepository: Repository<GatewaySlot> =
-        await this.tenantRepositoryService.getRepository(GatewaySlot);
+        await this.repositoryService.getRepository(GatewaySlot);
 
       const existingGatewaySlot = await gatewaySlotRepository.findOne({
         where: { name },
@@ -50,7 +50,9 @@ export class PostGatewaySlotUseCase {
       });
 
       // SAVE MODEL TO DATABASE
-      const savedGatewaySlot = await gatewaySlotRepository.save(createdGatewaySlotModel);
+      const savedGatewaySlot = await gatewaySlotRepository.save(
+        createdGatewaySlotModel,
+      );
 
       // RESPONSE
       return savedGatewaySlot;

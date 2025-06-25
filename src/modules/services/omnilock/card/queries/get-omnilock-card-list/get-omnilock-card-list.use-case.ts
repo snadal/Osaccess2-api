@@ -1,13 +1,11 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostLogUseCase } from '../../../../../core/log/commands/post-log/post-log.use-case';
-
 import { OMNILOCK_SERVICE_URL } from 'src/config';
-
-import axios from 'axios';
-import { REQUEST } from '@nestjs/core';
 import { GetOmnilockCardListDto } from './get-omnilock-card-list.dto';
+import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import axios from 'axios';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockCardListUseCase {
@@ -112,7 +110,5 @@ export class GetOmnilockCardListUseCase {
     } catch (error) {
       throw error;
     }
-
-    // --
   }
 }

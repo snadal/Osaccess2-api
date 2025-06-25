@@ -5,7 +5,7 @@ import { GetTenantInfrastructureUseCase } from './get-tenant-infrastructure.use-
 import { GetTenantInfrastructureDto } from './get-tenant-infrastructure.dto';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@SwaggerDecorator('Core - Tenants')
+@SwaggerDecorator('Core - Tenant')
 @Controller()
 export class GetTenantInfrastructureController {
   constructor(

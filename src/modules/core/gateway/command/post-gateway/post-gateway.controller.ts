@@ -16,4 +16,4 @@ export class PostGatewayController {
   async postGateway(@Body() postGatewayDto: PostGatewayDto): Promise<Gateway> {
     return await this.postGatewayUseCase.execute(postGatewayDto);
   }
-} 
+}

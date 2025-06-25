@@ -5,7 +5,7 @@ import { PutTenantPullSyncDto } from './put-tenant-pull-sync.dto';
 import { PutTenantPullSyncUseCase } from './put-tenant-pull-sync.use-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@SwaggerDecorator('Core - Tenants')
+@SwaggerDecorator('Core - Tenant')
 @Controller('tenant')
 export class PutTenantPullSyncController {
   constructor(

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { TenantModule } from '../tenant/tenant.module';
 import { GetSpaceListController } from '../space/queries/get-space-list/get-space-list.controller';
 import { GetSpaceListUseCase } from '../space/queries/get-space-list/get-space-list.use-case';
+import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
-  imports: [TenantModule],
+  imports: [RepositoryModule],
   controllers: [GetSpaceListController],
   providers: [GetSpaceListUseCase],
   exports: [GetSpaceListUseCase],

@@ -1,16 +1,14 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Method } from '../../entities/method.entity';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetMethodListDto } from './get-method-list.dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetMethodListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getMethodListDto: GetMethodListDto): Promise<any> {
     try {
@@ -33,7 +31,7 @@ export class GetMethodListUseCase {
       // REPOSITORY
 
       const methodRepository: Repository<Method> =
-        await this.tenantRepositoryService.getRepository(Method);
+        await this.repositoryService.getRepository(Method);
 
       // QUERY BUILDER
 

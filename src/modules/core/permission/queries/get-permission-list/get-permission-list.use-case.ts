@@ -1,7 +1,7 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetPermissionListDto } from './get-permission-list.dto';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
@@ -10,9 +10,7 @@ import {
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getPermissionListDto: GetPermissionListDto): Promise<any> {
     try {
@@ -34,7 +32,7 @@ export class GetPermissionListUseCase {
       // REPOSITORY
 
       const permissionRepository: Repository<Permission> =
-        await this.tenantRepositoryService.getRepository(Permission);
+        await this.repositoryService.getRepository(Permission);
 
       // QUERY BUILDER
 

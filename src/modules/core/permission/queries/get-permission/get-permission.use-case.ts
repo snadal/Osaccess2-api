@@ -4,16 +4,14 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionDto } from './get-permission.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getPermissionDto: GetPermissionDto): Promise<Permission> {
     try {
@@ -32,7 +30,7 @@ export class GetPermissionUseCase {
       // REPOSITORY
 
       const permissionRepository: Repository<Permission> =
-        await this.tenantRepositoryService.getRepository(Permission);
+        await this.repositoryService.getRepository(Permission);
 
       // QUERY BUILDER
 

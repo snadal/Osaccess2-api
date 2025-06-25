@@ -7,13 +7,11 @@ import {
 import { Repository } from 'typeorm';
 import { Method } from '../../entities/method.entity';
 import { GetMethodDto } from './get-method.dto';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetMethodUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getMethodDto: GetMethodDto): Promise<Method> {
     try {
@@ -32,7 +30,7 @@ export class GetMethodUseCase {
       // REPOSITORY
 
       const methodRepository: Repository<Method> =
-        await this.tenantRepositoryService.getRepository(Method);
+        await this.repositoryService.getRepository(Method);
 
       // QUERY BUILDER
 

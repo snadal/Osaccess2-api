@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { GetPermissionController } from './queries/get-permission/get-permission.controller';
 import { GetPermissionUseCase } from './queries/get-permission/get-permission.use-case';
 import { UserModule } from '../user/user.module';
-import { TenantModule } from '../tenant/tenant.module';
 import { PostPermissionController } from './commands/post-permission/post-permission.controller';
 import { PostPermissionUseCase } from './commands/post-permission/post-permission.use-case';
 import { BlockModule } from '../block/block.module';
@@ -12,10 +11,11 @@ import { GetPermissionListController } from './queries/get-permission-list/get-p
 import { GetPermissionListUseCase } from './queries/get-permission-list/get-permission-list.use-case';
 import { LogModule } from '../log/log.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
+import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
   imports: [
-    TenantModule,
+    RepositoryModule,
     UserModule,
     BlockModule,
     SpaceModule,

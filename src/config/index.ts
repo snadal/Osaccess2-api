@@ -12,7 +12,9 @@ export const {
   NODE_ENV = 'development',
   PORT = 56220,
   TENANT_HEADER = 'x-tenant-id',
-  OSADMIN_SERVICE_URL = 'http://localhost:56210/api',
+  OSADMIN_SERVICE_ENV = 'production', // 'local' or 'production'
+  OSADMIN_SERVICE_URL_PRODUCTION = 'https://service.osadmin.cloud/api',
+  OSADMIN_SERVICE_URL_LOCAL = 'http://localhost:56210/api',
   OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://localhost:3009',
   JWT_SECRET = 'your_jwt_secret',
   JWT_EXPIRES_IN = '30d',
@@ -24,6 +26,12 @@ export const {
   AWS_SECRET_ACCESS_KEY = '********************************',
   AWS_REGION = 'us-east-1',
 } = process.env;
+
+// OSADMIN_SERVICE_URL.
+export const OSADMIN_SERVICE_URL =
+  OSADMIN_SERVICE_ENV === 'production'
+    ? OSADMIN_SERVICE_URL_PRODUCTION
+    : OSADMIN_SERVICE_URL_LOCAL;
 
 // CORS options.
 export const corsOptions: CorsOptions = {

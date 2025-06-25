@@ -3,20 +3,18 @@ import { PostLogDto } from './post-log.dto';
 import { Repository } from 'typeorm';
 import { Log } from '../../entities/log.entity';
 
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLogUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(postLogDto: PostLogDto): Promise<any> {
     try {
       // REPOSITORY
 
       const logRepository: Repository<Log> =
-        await this.tenantRepositoryService.getRepository(Log);
+        await this.repositoryService.getRepository(Log);
 
       // CREATE MODEL
 

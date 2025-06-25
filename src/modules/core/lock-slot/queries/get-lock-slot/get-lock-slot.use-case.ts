@@ -4,16 +4,14 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotDto } from './get-lock-slot.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getLockSlotDto: GetLockSlotDto): Promise<LockSlot> {
     try {
@@ -32,7 +30,7 @@ export class GetLockSlotUseCase {
       // REPOSITORY
 
       const lockSlotRepository: Repository<LockSlot> =
-        await this.tenantRepositoryService.getRepository(LockSlot);
+        await this.repositoryService.getRepository(LockSlot);
 
       // QUERY BUILDER
 

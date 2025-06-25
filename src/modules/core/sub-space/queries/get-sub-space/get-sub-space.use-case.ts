@@ -4,16 +4,14 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { GetSubSpaceDto } from './get-sub-space.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSubSpaceUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getSubSpaceDto: GetSubSpaceDto): Promise<SubSpace> {
     try {
@@ -39,7 +37,7 @@ export class GetSubSpaceUseCase {
       // REPOSITORY
 
       const subSpaceRepository: Repository<SubSpace> =
-        await this.tenantRepositoryService.getRepository(SubSpace);
+        await this.repositoryService.getRepository(SubSpace);
 
       // QUERY BUILDER
 

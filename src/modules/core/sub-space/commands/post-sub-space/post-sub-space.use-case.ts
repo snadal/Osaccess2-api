@@ -5,7 +5,7 @@ import {
   ConflictException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { PostSubSpaceDto } from './post-sub-space.dto';
 import { SubSpace } from '../../entities/sub-space.entity';
@@ -21,7 +21,7 @@ import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lo
 @Injectable({ scope: Scope.REQUEST })
 export class PostSubSpaceUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly postLockSlotUseCase: PostLockSlotUseCase,
     private readonly logger: AppLoggerUseCase,
@@ -83,7 +83,7 @@ export class PostSubSpaceUseCase {
       // REPOSITORY
 
       const subSpaceRepository: Repository<SubSpace> =
-        await this.tenantRepositoryService.getRepository(SubSpace);
+        await this.repositoryService.getRepository(SubSpace);
 
       // CREATE MODEL
 

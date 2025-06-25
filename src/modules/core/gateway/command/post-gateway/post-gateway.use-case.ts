@@ -6,7 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostGatewayDto } from './post-gateway.dto';
 import { Gateway } from '../../entities/gateway.entity';
 import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
@@ -15,7 +15,7 @@ import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewayUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
+    private readonly repositoryService: RepositoryService,
     private readonly logger: AppLoggerUseCase,
   ) {}
 
@@ -35,13 +35,14 @@ export class PostGatewayUseCase {
 
       // REPOSITORIES
       const gatewayRepository: Repository<Gateway> =
-        await this.tenantRepositoryService.getRepository(Gateway); 
+        await this.repositoryService.getRepository(Gateway);
 
       const gatewaySlotRepository: Repository<GatewaySlot> =
-        await this.tenantRepositoryService.getRepository(GatewaySlot); // NOTA : Eliminar  permanente.
+        await this.repositoryService.getRepository(GatewaySlot); // NOTA : Eliminar  permanente.
 
       // VALIDATE GATEWAY SLOT EXISTS
-      const gatewaySlot = await gatewaySlotRepository.findOne({ // NOTA : usar el use case de get gatewayslot
+      const gatewaySlot = await gatewaySlotRepository.findOne({
+        // NOTA : usar el use case de get gatewayslot
         where: { id: gatewaySlotId },
       });
 
@@ -59,7 +60,8 @@ export class PostGatewayUseCase {
       }
 
       // CHECK IF MAC ADDRESS ALREADY EXISTS
-      const existingGateway = await gatewayRepository.findOne({ // NOTA : // NOTA : usar el use case de get gateway
+      const existingGateway = await gatewayRepository.findOne({
+        // NOTA : // NOTA : usar el use case de get gateway
         where: { macAddress },
       });
 
@@ -70,7 +72,8 @@ export class PostGatewayUseCase {
       }
 
       // CREATE GATEWAY MODEL
-      const createGatewayModel = gatewayRepository.create({ // created geteway  model // NOTA : hacer createdGatewayModel
+      const createGatewayModel = gatewayRepository.create({
+        // created geteway  model // NOTA : hacer createdGatewayModel
         macAddress,
         gatewaySlot: gatewaySlot,
       });
@@ -85,4 +88,4 @@ export class PostGatewayUseCase {
       throw error;
     }
   }
-} 
+}

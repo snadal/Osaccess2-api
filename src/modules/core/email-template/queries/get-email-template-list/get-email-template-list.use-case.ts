@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import {
@@ -10,9 +10,7 @@ import { GetEmailTemplateListDto } from './get-email-template-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetEmailTemplateListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(
     getEmailTemplateListDto: GetEmailTemplateListDto,
@@ -36,7 +34,7 @@ export class GetEmailTemplateListUseCase {
       // REPOSITORY
 
       const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.tenantRepositoryService.getRepository(EmailTemplate);
+        await this.repositoryService.getRepository(EmailTemplate);
 
       // QUERY BUILDER
 

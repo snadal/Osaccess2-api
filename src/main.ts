@@ -41,7 +41,7 @@ async function bootstrap() {
   // App listen.
   await app.listen(PORT, () =>
     console.log(
-      `DOSAccessService 2.0 with version ${API_VERSION} server running at http://localhost:${PORT} in ${NODE_ENV} mode`,
+      `DOSAccessService 2.0 with version ${API_VERSION} server running at http://localhost:${PORT} in ${NODE_ENV} mode.`,
     ),
   );
 }

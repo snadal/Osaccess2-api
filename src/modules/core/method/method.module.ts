@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { GetMethodController } from './queries/get-method/get-method.controller';
 import { GetMethodUseCase } from './queries/get-method/get-method.use-case';
-import { TenantModule } from '../tenant/tenant.module';
 import { BlockModule } from '../block/block.module';
 import { UserModule } from '../user/user.module';
 import { PostMethodController } from './commands/post-method/post-method.controller';
@@ -14,10 +13,11 @@ import { GetMethodListController } from './queries/get-method-list/get-method-li
 import { GetMethodListUseCase } from './queries/get-method-list/get-method-list.use-case';
 import { PermissionModule } from '../permission/permission.module';
 import { LogModule } from '../log/log.module';
+import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
   imports: [
-    TenantModule,
+    RepositoryModule,
     UserModule,
     BlockModule,
     SpaceModule,

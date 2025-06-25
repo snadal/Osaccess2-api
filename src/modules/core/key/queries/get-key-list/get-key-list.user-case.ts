@@ -1,5 +1,5 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { GetKeyListDto } from './get-key-list.dto';
@@ -8,9 +8,7 @@ import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetKeyListUseCase {
-  constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getKeyListDto: GetKeyListDto): Promise<any> {
     try {
@@ -40,7 +38,7 @@ export class GetKeyListUseCase {
       // REPOSITORY
 
       const keyRepository: Repository<Key> =
-        await this.tenantRepositoryService.getRepository(Key);
+        await this.repositoryService.getRepository(Key);
 
       // QUERY BUILDER
 
