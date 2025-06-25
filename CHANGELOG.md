@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [0.9.0] 25/06/2025
+
+### Added
+
+- feature/51. Autodectar si es Nube o Local basado en URL para DOSAccessWeb y DOSAdminWeb. Ademas en los backend por ENV en DOSAccessService y DOSAdminService.
+- feature/39. Desarrollo del Seed para lanzar en la creacion del Tenant en POST /tenants + primeros usuarios admin para DOSAccessService.
+
+### Fixed
+
+- bugfix/49. Corregir bug de agregar el Tenant al Request cuando no existe Tenant da error en DOSAccessService.
+
 ## [0.8.0] 19/06/2025
 
 ### Added

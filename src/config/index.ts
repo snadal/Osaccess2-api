@@ -8,11 +8,11 @@ dotenv.config();
 
 // Load environment variables.
 export const {
-  API_VERSION = '0.8.0',
+  API_VERSION = '0.9.0',
   NODE_ENV = 'development',
   PORT = 56220,
   TENANT_HEADER = 'x-tenant-id',
-  OSADMIN_SERVICE_ENV = 'production', // 'local' or 'production'
+  OSADMIN_SERVICE_ENV = 'production', // 'local' or 'production' replace it with ENV.
   OSADMIN_SERVICE_URL_PRODUCTION = 'https://service.osadmin.cloud/api',
   OSADMIN_SERVICE_URL_LOCAL = 'http://localhost:56210/api',
   OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://localhost:3009',
