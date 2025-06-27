@@ -13,6 +13,8 @@ import { GetLockSlotListController } from './queries/get-lock-slot-list/get-lock
 import { GetLockSlotListUseCase } from './queries/get-lock-slot-list/get-lock-slot-list.use-case';
 import { LockModule } from '../lock/lock.module';
 import { LogModule } from '../log/log.module';
+import { DeleteLockSlotController } from './commands/delete-lock-slot/delete-lock-slot.controller';
+import { DeleteLockSlotUseCase } from './commands/delete-lock-slot/delete-lock-slot.use-case';
 
 @Module({
   imports: [
@@ -28,18 +30,21 @@ import { LogModule } from '../log/log.module';
     GetLockSlotListController,
     GetLockSlotListByInfrastructureController,
     GetLockSlotController,
+    DeleteLockSlotController,
   ],
   providers: [
     PostLockSlotUseCase,
     GetLockSlotListUseCase,
     GetLockSlotListByInfrastructureUseCase,
     GetLockSlotUseCase,
+    DeleteLockSlotUseCase,
   ],
   exports: [
     PostLockSlotUseCase,
     GetLockSlotListUseCase,
     GetLockSlotListByInfrastructureUseCase,
     GetLockSlotUseCase,
+    DeleteLockSlotUseCase,
   ],
 })
 export class LockSlotModule {}

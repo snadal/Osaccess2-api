@@ -8,10 +8,10 @@ import {
 import { Transform, Type } from 'class-transformer';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { ApiProperty } from '@nestjs/swagger';
-import { 
+import {
   GATEWAY_ENTITY_FIELDS_ENUM,
   GATEWAY_ENTITY_INCLUDE_ENUM,
-  COMMON_PAGINATION_SORT_ENUM 
+  COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/enum.constant';
 
 export class GetGatewayDto {
@@ -83,4 +83,4 @@ export class GetGatewayDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(GATEWAY_ENTITY_INCLUDE_ENUM, { each: true })
   include?: GATEWAY_ENTITY_INCLUDE_ENUM[];
-} 
+}

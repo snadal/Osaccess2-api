@@ -25,7 +25,7 @@ export class GetGatewaySlotListUseCase {
     // REPOSITORY
     const gatewaySlotListRepository: Repository<GatewaySlot> =
       await this.tenantRepositoryService.getRepository(GatewaySlot);
-    
+
     // CREATE THE QUERY BUILDER
     const queryBuilder =
       gatewaySlotListRepository.createQueryBuilder('GatewaySlot');

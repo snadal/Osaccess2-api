@@ -20,4 +20,4 @@ export class GetGatewayController {
     getGatewayDto.id = id;
     return await this.getGatewayUseCase.execute(getGatewayDto);
   }
-} 
+}

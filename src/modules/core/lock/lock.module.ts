@@ -10,6 +10,8 @@ import { GetLockListController } from './queries/get-lock-list/get-lock-list.con
 import { GetLockListUseCase } from './queries/get-lock-list/get-lock-list.user-case';
 import { LogModule } from '../log/log.module';
 import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
+import { DeleteLockController } from './commands/delete-lock/delete-lock.controller';
+import { DeleteLockUseCase } from './commands/delete-lock/delete-lock.use-case';
 
 @Module({
   imports: [
@@ -19,8 +21,23 @@ import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
     LogModule,
     OmnilockModule,
   ],
-  controllers: [PostLockController, GetLockController, GetLockListController],
-  providers: [PostLockUseCase, GetLockUseCase, GetLockListUseCase],
-  exports: [PostLockUseCase, GetLockUseCase, GetLockListUseCase],
+  controllers: [
+    PostLockController,
+    GetLockController,
+    GetLockListController,
+    DeleteLockController,
+  ],
+  providers: [
+    PostLockUseCase,
+    GetLockUseCase,
+    GetLockListUseCase,
+    DeleteLockUseCase,
+  ],
+  exports: [
+    PostLockUseCase,
+    GetLockUseCase,
+    GetLockListUseCase,
+    DeleteLockUseCase,
+  ],
 })
 export class LockModule {}

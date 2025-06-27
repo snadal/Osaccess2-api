@@ -13,13 +13,13 @@ export class GetGatewayListUseCase {
 
   async execute(getGatewayListDto: GetGatewayListDto): Promise<any> {
     try {
-      const { 
-        name, 
-        page = 1, 
-        limit = 10, 
-        include, 
+      const {
+        name,
+        page = 1,
+        limit = 10,
+        include,
         fields,
-        sort = COMMON_PAGINATION_SORT_ENUM.ID 
+        sort = COMMON_PAGINATION_SORT_ENUM.ID,
       } = getGatewayListDto;
 
       // REPOSITORY

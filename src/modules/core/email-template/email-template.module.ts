@@ -8,26 +8,32 @@ import { GetEmailTemplateUseCase } from './queries/get-email-template/get-email-
 import { GetEmailTemplateController } from './queries/get-email-template/get-email-template.controller';
 import { PutEmailTemplateController } from './commands/put-email-template/put-email-template.controller';
 import { PutEmailTemplateUseCase } from './commands/put-email-template/put-email-template.use-case';
+import { DeleteEmailTemplateController } from './commands/delete-email-template/delete-email-template.controller';
+import { DeleteEmailTemplateUseCase } from './commands/delete-email-template/delete-email-template.use-case';
+import { LogModule } from '../log/log.module';
 
 @Module({
-  imports: [TenantModule],
+  imports: [TenantModule, LogModule],
   controllers: [
     PostEmailTemplateController,
     GetEmailTemplateListController,
     GetEmailTemplateController,
     PutEmailTemplateController,
+    DeleteEmailTemplateController,
   ],
   providers: [
     PostEmailTemplateUseCase,
     GetEmailTemplateListUseCase,
     GetEmailTemplateUseCase,
     PutEmailTemplateUseCase,
+    DeleteEmailTemplateUseCase,
   ],
   exports: [
     PostEmailTemplateUseCase,
     GetEmailTemplateListUseCase,
     GetEmailTemplateUseCase,
     PutEmailTemplateUseCase,
+    DeleteEmailTemplateUseCase,
   ],
 })
 export class EmailTemplateModule {}

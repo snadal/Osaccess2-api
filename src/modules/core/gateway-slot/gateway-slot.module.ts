@@ -1,29 +1,34 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { GetGatewaySlotListController } from './queries/get-gateway-slot-list/get-gateway-slot-list.controller';
 import { GetGatewaySlotController } from './queries/get-gateway-slot/get-gateway-slot.controller';
-import { PostGatewaySlotController } from './command/post-gateway-slot/post-gateway-slot.controller';
+import { PostGatewaySlotController } from './commands/post-gateway-slot/post-gateway-slot.controller';
 import { TenantModule } from '../tenant/tenant.module';
 import { LogModule } from '../log/log.module';
 import { GetGatewaySlotListUseCase } from './queries/get-gateway-slot-list/get-gateway-slot-list.user-case';
 import { GetGatewaySlotUseCase } from './queries/get-gateway-slot/get-gateway-slot.use-case';
-import { PostGatewaySlotUseCase } from './command/post-gateway-slot/post-gateway-slot.use-case';
+import { PostGatewaySlotUseCase } from './commands/post-gateway-slot/post-gateway-slot.use-case';
+import { DeleteGatewaySlotController } from './commands/delete-gateway-slot/delete-gateway-slot.controller';
+import { DeleteGatewaySlotUseCase } from './commands/delete-gateway-slot/delete-gateway-slot.use-case';
 
 @Module({
   imports: [TenantModule, LogModule],
   controllers: [
-    GetGatewaySlotListController, 
-    GetGatewaySlotController, 
-    PostGatewaySlotController
+    GetGatewaySlotListController,
+    GetGatewaySlotController,
+    PostGatewaySlotController,
+    DeleteGatewaySlotController,
   ],
   providers: [
-    GetGatewaySlotListUseCase, 
-    GetGatewaySlotUseCase, 
-    PostGatewaySlotUseCase
+    GetGatewaySlotListUseCase,
+    GetGatewaySlotUseCase,
+    PostGatewaySlotUseCase,
+    DeleteGatewaySlotUseCase,
   ],
   exports: [
-    GetGatewaySlotListUseCase, 
-    GetGatewaySlotUseCase, 
-    PostGatewaySlotUseCase
+    GetGatewaySlotListUseCase,
+    GetGatewaySlotUseCase,
+    PostGatewaySlotUseCase,
+    DeleteGatewaySlotUseCase,
   ],
 })
 export class GatewaySlotModule {}

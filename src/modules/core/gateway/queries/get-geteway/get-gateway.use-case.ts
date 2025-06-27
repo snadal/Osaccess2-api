@@ -8,7 +8,10 @@ import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tena
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayDto } from './get-gateway.dto';
-import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  COMMON_PAGINATION_SORT_ENUM,
+  GATEWAY_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayUseCase {
@@ -19,7 +22,15 @@ export class GetGatewayUseCase {
   async execute(getGatewayDto: GetGatewayDto): Promise<Gateway> {
     try {
       // INPUT DESTRUCTURE
-      const { id, macAddress, name, isActive = true, fields, include, sort = COMMON_PAGINATION_SORT_ENUM.ID } = getGatewayDto;
+      const {
+        id,
+        macAddress,
+        name,
+        isActive = true,
+        fields,
+        include,
+        sort = COMMON_PAGINATION_SORT_ENUM.ID,
+      } = getGatewayDto;
 
       // INPUT VALIDATION
       if (!id && !macAddress && !name) {
@@ -40,7 +51,9 @@ export class GetGatewayUseCase {
         queryBuilder.where('gateway.id = :id', { id });
       }
       if (macAddress) {
-        queryBuilder.orWhere('gateway.macAddress = :macAddress', { macAddress });
+        queryBuilder.orWhere('gateway.macAddress = :macAddress', {
+          macAddress,
+        });
       }
       if (name) {
         queryBuilder.orWhere('gateway.name = :name', { name });
@@ -91,4 +104,4 @@ export class GetGatewayUseCase {
       throw error;
     }
   }
-} 
+}

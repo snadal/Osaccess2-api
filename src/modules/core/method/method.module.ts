@@ -14,6 +14,8 @@ import { GetMethodListController } from './queries/get-method-list/get-method-li
 import { GetMethodListUseCase } from './queries/get-method-list/get-method-list.use-case';
 import { PermissionModule } from '../permission/permission.module';
 import { LogModule } from '../log/log.module';
+import { DeleteMethodController } from './commands/delete-method/delete-method.controller';
+import { DeleteMethodUseCase } from './commands/delete-method/delete-method.use-case';
 
 @Module({
   imports: [
@@ -31,8 +33,19 @@ import { LogModule } from '../log/log.module';
     PostMethodController,
     GetMethodController,
     GetMethodListController,
+    DeleteMethodController,
   ],
-  providers: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
-  exports: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
+  providers: [
+    PostMethodUseCase,
+    GetMethodUseCase,
+    GetMethodListUseCase,
+    DeleteMethodUseCase,
+  ],
+  exports: [
+    PostMethodUseCase,
+    GetMethodUseCase,
+    GetMethodListUseCase,
+    DeleteMethodUseCase,
+  ],
 })
 export class MethodModule {}

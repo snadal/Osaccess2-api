@@ -19,7 +19,14 @@ export class GetGatewaySlotUseCase {
   async execute(getGatewaySlotDto: GetGatewaySlotDto): Promise<GatewaySlot> {
     try {
       // INPUT DESTRUCTURE
-      const { id, name, isActive = true, fields, include, sort = COMMON_PAGINATION_SORT_ENUM.ID } = getGatewaySlotDto;
+      const {
+        id,
+        name,
+        isActive = true,
+        fields,
+        include,
+        sort = COMMON_PAGINATION_SORT_ENUM.ID,
+      } = getGatewaySlotDto;
 
       // INPUT VALIDATION
       if (!id && !name) {
@@ -33,7 +40,8 @@ export class GetGatewaySlotUseCase {
         await this.tenantRepositoryService.getRepository(GatewaySlot);
 
       // QUERY BUILDER
-      const queryBuilder = gatewaySlotRepository.createQueryBuilder('gatewaySlot');
+      const queryBuilder =
+        gatewaySlotRepository.createQueryBuilder('gatewaySlot');
 
       // FILTERS
       if (id) {
@@ -88,4 +96,4 @@ export class GetGatewaySlotUseCase {
       throw error;
     }
   }
-} 
+}

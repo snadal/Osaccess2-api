@@ -8,10 +8,10 @@ import {
 import { Transform, Type } from 'class-transformer';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { ApiProperty } from '@nestjs/swagger';
-import { 
+import {
   GATEWAY_SLOT_ENTITY_INCLUDE_ENUM,
-  COMMON_PAGINATION_SORT_ENUM, 
-  GATEWAY_SLOT_ENTITY_FIELDS_ENUM
+  COMMON_PAGINATION_SORT_ENUM,
+  GATEWAY_SLOT_ENTITY_FIELDS_ENUM,
 } from 'src/lib/constants/enum.constant';
 
 export class GetGatewaySlotDto {
@@ -49,12 +49,10 @@ export class GetGatewaySlotDto {
     required: false,
     description: 'Fields to include in the response',
   })
-
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(GATEWAY_SLOT_ENTITY_FIELDS_ENUM, { each: true })
   fields?: GATEWAY_SLOT_ENTITY_FIELDS_ENUM[];
-
 
   @ApiProperty({
     enum: COMMON_PAGINATION_SORT_ENUM,
@@ -69,4 +67,4 @@ export class GetGatewaySlotDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(GATEWAY_SLOT_ENTITY_INCLUDE_ENUM, { each: true })
   include?: GATEWAY_SLOT_ENTITY_INCLUDE_ENUM[];
-} 
+}
