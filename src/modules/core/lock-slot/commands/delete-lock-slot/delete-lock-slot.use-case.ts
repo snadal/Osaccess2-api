@@ -5,20 +5,20 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteLockSlotDto } from './delete-lock-slot.dto';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { Lock } from 'src/modules/core/lock/entities/lock.entity';
 import { Key } from 'src/modules/core/key/entities/key.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteLockSlotUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
   ) {}
 
@@ -39,7 +39,7 @@ export class DeleteLockSlotUseCase {
       // REPOSITORIES
 
       const lockSlotRepository: Repository<LockSlot> =
-        await this.tenantRepositoryService.getRepository(LockSlot);
+        await this.repositoryService.getRepository(LockSlot);
 
       // VALIDATE LOCK SLOT EXISTS
 
@@ -69,7 +69,7 @@ export class DeleteLockSlotUseCase {
         // Soft delete the associated lock
         if (lockSlot.lock) {
           const lockRepository: Repository<Lock> =
-            await this.tenantRepositoryService.getRepository(Lock);
+            await this.repositoryService.getRepository(Lock);
 
           const lock = await lockRepository.findOne({
             where: { id: lockSlot.lock.id, isActive: true },
@@ -84,7 +84,7 @@ export class DeleteLockSlotUseCase {
         // Soft delete associated keys
         if (lockSlot.keys && lockSlot.keys.length > 0) {
           const keyRepository: Repository<Key> =
-            await this.tenantRepositoryService.getRepository(Key);
+            await this.repositoryService.getRepository(Key);
 
           for (const key of lockSlot.keys) {
             const keyEntity = await keyRepository.findOne({

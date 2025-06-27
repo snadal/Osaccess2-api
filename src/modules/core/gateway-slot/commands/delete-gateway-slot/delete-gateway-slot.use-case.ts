@@ -5,19 +5,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteGatewaySlotDto } from './delete-gateway-slot.dto';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { Gateway } from 'src/modules/core/gateway/entities/gateway.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { GetGatewaySlotUseCase } from '../../queries/get-gateway-slot/get-gateway-slot.use-case';
 import { GATEWAY_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteGatewaySlotUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getGatewaySlotUseCase: GetGatewaySlotUseCase,
   ) {}
 
@@ -38,10 +38,10 @@ export class DeleteGatewaySlotUseCase {
       // REPOSITORIES
 
       const gatewaySlotRepository: Repository<GatewaySlot> =
-        await this.tenantRepositoryService.getRepository(GatewaySlot);
+        await this.repositoryService.getRepository(GatewaySlot);
 
       const gatewayRepository: Repository<Gateway> =
-        await this.tenantRepositoryService.getRepository(Gateway);
+        await this.repositoryService.getRepository(Gateway);
 
       // VALIDATE GATEWAY SLOT EXISTS
 

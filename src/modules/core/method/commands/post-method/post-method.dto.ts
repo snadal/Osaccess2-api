@@ -16,11 +16,10 @@ export class PostMethodDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  userCreatorId: number; // Change to CreatedBy
+  userCreatorId: number;
 
   @ApiProperty({
     type: Number,
-    example: 1,
   })
   @Type(() => Number)
   @IsNumber()
@@ -34,7 +33,6 @@ export class PostMethodDto {
 
   @ApiProperty({
     type: String,
-    example: 'test@test.com',
   })
   @IsOptional()
   @IsEmail()
@@ -42,7 +40,6 @@ export class PostMethodDto {
 
   @ApiProperty({
     type: String,
-    example: '+31612345678',
   })
   @IsOptional()
   @IsString()
@@ -75,10 +72,7 @@ export class PostMethodDto {
   subSpaceIds?: number[]; */
 
   @ApiProperty({
-    description:
-      'The value of the method. If type Card, this is the card UID. If type Passcode, this is the passcode. Etc.',
     type: Number,
-    example: 2905437911,
   })
   @IsOptional()
   @Type(() => Number)

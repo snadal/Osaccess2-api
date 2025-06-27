@@ -5,19 +5,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteMethodDto } from './delete-method.dto';
 import { Method } from '../../entities/method.entity';
 import { Key } from 'src/modules/core/key/entities/key.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteMethodUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
   ) {}
 
@@ -38,7 +38,7 @@ export class DeleteMethodUseCase {
       // REPOSITORIES
 
       const methodRepository: Repository<Method> =
-        await this.tenantRepositoryService.getRepository(Method);
+        await this.repositoryService.getRepository(Method);
 
       // VALIDATE METHOD EXISTS
 
@@ -63,7 +63,7 @@ export class DeleteMethodUseCase {
       if (cascade && method.keys && method.keys.length > 0) {
         // Soft delete associated keys
         const keyRepository: Repository<Key> =
-          await this.tenantRepositoryService.getRepository(Key);
+          await this.repositoryService.getRepository(Key);
 
         for (const key of method.keys) {
           const keyEntity = await keyRepository.findOne({

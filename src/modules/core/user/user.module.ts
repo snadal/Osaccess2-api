@@ -5,16 +5,13 @@ import { PostUserUseCase } from './commands/post-user/post-user.use-case';
 import { GetUserUseCase } from './queries/get-user/get-user.use-case';
 import { GetUserListController } from './queries/get-user-list/get-user-list.controller';
 import { GetUserListUseCase } from './queries/get-user-list/get-user-list.use-case';
-import { DeleteUserController } from './commands/command/delete-user/delete-user.controller';
-import { DeleteUserUseCase } from './commands/command/delete-user/delete-user.use-case';
+import { DeleteUserController } from './commands/delete-user/delete-user.controller';
+import { DeleteUserUseCase } from './commands/delete-user/delete-user.use-case';
 import { LogModule } from '../log/log.module';
+import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
-  imports: [forwardRef(() => RepositoryModule)],
-  controllers: [PostUserController, GetUserController, GetUserListController],
-  providers: [PostUserUseCase, GetUserUseCase, GetUserListUseCase],
-  exports: [PostUserUseCase, GetUserUseCase, GetUserListUseCase],
-  imports: [TenantModule, LogModule],
+  imports: [forwardRef(() => RepositoryModule), LogModule],
   controllers: [
     PostUserController,
     GetUserController,

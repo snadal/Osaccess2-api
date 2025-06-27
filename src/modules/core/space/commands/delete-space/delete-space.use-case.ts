@@ -5,19 +5,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteSpaceDto } from './delete-space.dto';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { Space } from '../../entities/space.entity';
 import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteSpaceUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getSpaceUseCase: GetSpaceUseCase,
   ) {}
 
@@ -36,7 +36,7 @@ export class DeleteSpaceUseCase {
       // REPOSITORIES
 
       const spaceRepository: Repository<Space> =
-        await this.tenantRepositoryService.getRepository(Space);
+        await this.repositoryService.getRepository(Space);
 
       // VALIDATE SPACE EXISTS
 
@@ -61,7 +61,7 @@ export class DeleteSpaceUseCase {
       if (cascade && space.subSpaces && space.subSpaces.length > 0) {
         // Soft delete sub spaces
         const subSpaceRepository: Repository<SubSpace> =
-          await this.tenantRepositoryService.getRepository(SubSpace);
+          await this.repositoryService.getRepository(SubSpace);
 
         for (const subSpace of space.subSpaces) {
           if (subSpace.isActive) {

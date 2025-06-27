@@ -1,21 +1,16 @@
-import {
-  Injectable,
-  Scope,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, Scope, BadRequestException } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteEmailTemplateDto } from './delete-email-template.dto';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import { GetEmailTemplateUseCase } from '../../queries/get-email-template/get-email-template.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteEmailTemplateUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
   ) {}
 
@@ -25,7 +20,7 @@ export class DeleteEmailTemplateUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, cascade = true } = deleteEmailTemplateDto;
+      const { id } = deleteEmailTemplateDto;
 
       // INPUT VALIDATION
 
@@ -42,7 +37,7 @@ export class DeleteEmailTemplateUseCase {
       // REPOSITORY
 
       const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.tenantRepositoryService.getRepository(EmailTemplate);
+        await this.repositoryService.getRepository(EmailTemplate);
 
       // SOFT DELETE EMAIL TEMPLATE
 

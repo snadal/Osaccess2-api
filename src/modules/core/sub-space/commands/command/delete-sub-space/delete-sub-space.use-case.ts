@@ -5,19 +5,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteSubSpaceDto } from './delete-sub-space.dto';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { SubSpace } from '../../../entities/sub-space.entity';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetSubSpaceUseCase } from '../../../queries/get-sub-space/get-sub-space.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteSubSpaceUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
   ) {}
 
@@ -38,7 +38,7 @@ export class DeleteSubSpaceUseCase {
       // REPOSITORIES
 
       const subSpaceRepository: Repository<SubSpace> =
-        await this.tenantRepositoryService.getRepository(SubSpace);
+        await this.repositoryService.getRepository(SubSpace);
 
       // VALIDATE SUB SPACE EXISTS
 
@@ -63,7 +63,7 @@ export class DeleteSubSpaceUseCase {
       if (cascade && subSpace.lockSlots && subSpace.lockSlots.length > 0) {
         // Soft delete lock slots
         const lockSlotRepository: Repository<LockSlot> =
-          await this.tenantRepositoryService.getRepository(LockSlot);
+          await this.repositoryService.getRepository(LockSlot);
 
         for (const lockSlot of subSpace.lockSlots) {
           if (lockSlot.isActive) {

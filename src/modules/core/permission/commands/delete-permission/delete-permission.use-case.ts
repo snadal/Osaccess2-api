@@ -5,19 +5,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeletePermissionDto } from './delete-permission.dto';
 import { Permission } from '../../entities/permission.entity';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { PERMISSION_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeletePermissionUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
   ) {}
 
@@ -38,7 +38,7 @@ export class DeletePermissionUseCase {
       // REPOSITORIES
 
       const permissionRepository: Repository<Permission> =
-        await this.tenantRepositoryService.getRepository(Permission);
+        await this.repositoryService.getRepository(Permission);
 
       // VALIDATE PERMISSION EXISTS
 
@@ -63,7 +63,7 @@ export class DeletePermissionUseCase {
       if (cascade && permission.methods && permission.methods.length > 0) {
         // Soft delete associated methods
         const methodRepository: Repository<Method> =
-          await this.tenantRepositoryService.getRepository(Method);
+          await this.repositoryService.getRepository(Method);
 
         for (const method of permission.methods) {
           const methodEntity = await methodRepository.findOne({

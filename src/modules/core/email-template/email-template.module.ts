@@ -10,9 +10,10 @@ import { PutEmailTemplateUseCase } from './commands/put-email-template/put-email
 import { DeleteEmailTemplateController } from './commands/delete-email-template/delete-email-template.controller';
 import { DeleteEmailTemplateUseCase } from './commands/delete-email-template/delete-email-template.use-case';
 import { RepositoryModule } from '../repository/repository.module';
+import { LogModule } from '../log/log.module';
 
 @Module({
-  imports: [RepositoryModule],
+  imports: [RepositoryModule, LogModule],
   controllers: [
     PostEmailTemplateController,
     GetEmailTemplateListController,

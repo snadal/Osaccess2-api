@@ -5,20 +5,20 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteUserDto } from './delete-user.dto';
 import { Permission } from 'src/modules/core/permission/entities/permission.entity';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
-import { User } from '../../../entities/user.entity';
-import { GetUserUseCase } from '../../../queries/get-user/get-user.use-case';
+import { User } from '../../entities/user.entity';
+import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
 import { USER_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteUserUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
@@ -50,13 +50,13 @@ export class DeleteUserUseCase {
       // REPOSITORIES
 
       const userRepository: Repository<User> =
-        await this.tenantRepositoryService.getRepository(User);
+        await this.repositoryService.getRepository(User);
 
       const permissionRepository: Repository<Permission> =
-        await this.tenantRepositoryService.getRepository(Permission);
+        await this.repositoryService.getRepository(Permission);
 
       const methodRepository: Repository<Method> =
-        await this.tenantRepositoryService.getRepository(Method);
+        await this.repositoryService.getRepository(Method);
 
       // SOFT DELETE USER
 

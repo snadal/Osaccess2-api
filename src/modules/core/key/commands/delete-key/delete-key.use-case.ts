@@ -5,19 +5,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { KEY_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetKeyUseCase } from '../../queries/get-key/get-key.use-case';
 import { DeleteKeyDto } from './delete-key.dto';
 import { Key } from '../../entities/key.entity';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteKeyUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getKeyUseCase: GetKeyUseCase,
   ) {}
 
@@ -36,7 +36,7 @@ export class DeleteKeyUseCase {
       // REPOSITORIES
 
       const keyRepository: Repository<Key> =
-        await this.tenantRepositoryService.getRepository(Key);
+        await this.repositoryService.getRepository(Key);
 
       // VALIDATE KEY EXISTS
 
@@ -61,7 +61,7 @@ export class DeleteKeyUseCase {
       if (cascade && key.lockSlot) {
         // Soft delete the associated lock slot
         const lockSlotRepository: Repository<LockSlot> =
-          await this.tenantRepositoryService.getRepository(LockSlot);
+          await this.repositoryService.getRepository(LockSlot);
 
         const lockSlot = await lockSlotRepository.findOne({
           where: { id: key.lockSlot.id, isActive: true },

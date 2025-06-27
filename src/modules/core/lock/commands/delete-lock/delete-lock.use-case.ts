@@ -5,19 +5,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { TenantRepositoryService } from 'src/modules/core/tenant/repository/tenant-repository.service';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeleteLockDto } from './delete-lock.dto';
 import { Lock } from '../../entities/lock.entity';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
 import { LOCK_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetLockUseCase } from '../../queries/get-lock/get-lock.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteLockUseCase {
   constructor(
-    private readonly tenantRepositoryService: TenantRepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getLockUseCase: GetLockUseCase,
   ) {}
 
@@ -36,7 +36,7 @@ export class DeleteLockUseCase {
       // REPOSITORIES
 
       const lockRepository: Repository<Lock> =
-        await this.tenantRepositoryService.getRepository(Lock);
+        await this.repositoryService.getRepository(Lock);
 
       // VALIDATE LOCK EXISTS
 
@@ -61,7 +61,7 @@ export class DeleteLockUseCase {
       if (cascade && lock.lockSlot) {
         // Soft delete the associated lock slot
         const lockSlotRepository: Repository<LockSlot> =
-          await this.tenantRepositoryService.getRepository(LockSlot);
+          await this.repositoryService.getRepository(LockSlot);
 
         const lockSlot = await lockSlotRepository.findOne({
           where: { id: lock.lockSlot.id, isActive: true },
