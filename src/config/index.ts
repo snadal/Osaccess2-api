@@ -8,7 +8,7 @@ dotenv.config();
 
 // Load environment variables.
 export const {
-  API_VERSION = '0.9.0',
+  API_VERSION = '0.10.0',
   NODE_ENV = 'development',
   PORT = 56220,
   TENANT_HEADER = 'x-tenant-id',
