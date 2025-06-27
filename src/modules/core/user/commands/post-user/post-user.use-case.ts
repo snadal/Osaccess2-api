@@ -38,8 +38,10 @@ export class PostUserUseCase {
       // CONFLICT VALIDATION
 
       try {
-        await this.getUserUseCase.execute({ email });
-        throw new ConflictException(`User with email ${email} already exists.`);
+        const user = await this.getUserUseCase.execute({ email });
+
+        // If exist, return user.
+        return user;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           throw error;
@@ -59,6 +61,7 @@ export class PostUserUseCase {
 
       const createdUserModel = userRepository.create({
         ...rest,
+        role,
         email,
         password: hashedPassword,
       });

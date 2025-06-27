@@ -13,7 +13,7 @@ import {
   METHOD_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostKeyUseCase {
@@ -22,7 +22,7 @@ export class PostKeyUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postKeyDto: PostKeyDto): Promise<any> {

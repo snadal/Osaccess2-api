@@ -39,6 +39,7 @@ export class PostTenantUseCase {
         adminUserEmail,
         adminUserPassword,
         adminUserName,
+        timeZone,
       } = postTenantDto;
 
       // INPUT VALIDATION
@@ -59,6 +60,10 @@ export class PostTenantUseCase {
         throw new BadRequestException(
           'Missing required fields: adminUserName, adminUserEmail, adminUserPassword.',
         );
+      }
+
+      if (!timeZone) {
+        throw new BadRequestException('Missing required fields: timeZone.');
       }
 
       // CONFLICT VALIDATION

@@ -6,81 +6,102 @@ import {
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
+import { PostZoneUseCase } from 'src/modules/core/zone/commands/post-zone/post-zone.use-case';
+import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 /**
  * This use case is used to create a tenant seed.
- * 1. Create Master User and Admin User.
- * 2. Create Example Zone.
- * 3. Create Example Floor.
- * 4. Create Example Space Type Room.
- * 5. Create Example Space Type CommonArea.
+ * 1. Create Master User.
+ * 2. Create Admin User.
+ * 3. Create Example Zone.
+ * 4. Create Example Floor.
+ * 5. Create Example Space Type Room.
+ * 6. Create Example Space Type CommonArea.
  */
 
 @Injectable()
 export class PostTenantSeedUseCase {
   constructor(
     private readonly postUserUseCase: PostUserUseCase,
-    //private readonly postZoneUseCase: PostZoneUseCase,
-    //private readonly postFloorUseCase: PostFloorUseCase,
+    private readonly postZoneUseCase: PostZoneUseCase,
+    private readonly postFloorUseCase: PostFloorUseCase,
     private readonly postSpaceUseCase: PostSpaceUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postTenantSeedDto: PostTenantSeedDto): Promise<any> {
-    // 1. Create Master User and Admin User.
-    const masterUser = await this.postUserUseCase.execute({
-      name: postTenantSeedDto.masterUserName,
-      email: postTenantSeedDto.masterUserEmail,
-      password: postTenantSeedDto.masterUserPassword,
-      role: USER_ENTITY_ROLE_ENUM.MASTER,
-    });
-    const adminUser = await this.postUserUseCase.execute({
-      name: postTenantSeedDto.adminUserName,
-      email: postTenantSeedDto.adminUserEmail,
-      password: postTenantSeedDto.adminUserPassword,
-      role: USER_ENTITY_ROLE_ENUM.ADMIN,
-    });
+    try {
+      // 1. Create Master User.
 
-    // 2. Create Example Zone.
-    /* const exampleZone = await this.postZoneUseCase.execute({
-      name: 'Example Zone',
-      description: 'Example Zone',
-    }); */
+      const masterUser = await this.postUserUseCase.execute({
+        name: postTenantSeedDto.masterUserName,
+        email: postTenantSeedDto.masterUserEmail,
+        password: postTenantSeedDto.masterUserPassword,
+        role: USER_ENTITY_ROLE_ENUM.MASTER,
+      });
 
-    // 3. Create Example Floor.
-    /* const exampleFloor = await this.postFloorUseCase.execute({
-      name: 'Example Floor',
-      description: 'Example Floor',
-      zoneId: exampleZone.id,
-    }); */
+      // 2. Create Admin User.
 
-    // 4. Create Example Space Type Room.
-    /* const exampleSpaceTypeRoom = await this.postSpaceUseCase.execute({
-      type: SPACE_ENTITY_TYPE_ENUM.ROOM,
-      name: 'Example Room',
-      description: 'This is an example room',
-      floorId: exampleFloor.id,
-    }); */
+      const adminUser = await this.postUserUseCase.execute({
+        name: postTenantSeedDto.adminUserName,
+        email: postTenantSeedDto.adminUserEmail,
+        password: postTenantSeedDto.adminUserPassword,
+        role: USER_ENTITY_ROLE_ENUM.ADMIN,
+      });
 
-    // 5. Create Example Space Type CommonArea.
-    /* const exampleSpaceTypeCommonArea = await this.postSpaceUseCase.execute({
-      type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
-      name: 'Example Common Area',
-      description: 'This is an example common area',
-      floorId: exampleFloor.id,
-    }); */
+      // 3. Create Example Zone.
 
-    // RESPONSE
+      const exampleZone = await this.postZoneUseCase.execute({
+        name: 'Example Zone',
+        description: 'Example Zone',
+      });
 
-    return {
-      message: 'Tenant seed created',
-      data: {
-        masterUser: masterUser,
-        adminUser: adminUser,
-        //exampleZone: exampleZone,
-        //exampleFloor: exampleFloor,
-        //exampleSpaceTypeRoom: exampleSpaceTypeRoom,
-        //exampleSpaceTypeCommonArea: exampleSpaceTypeCommonArea,
-      },
-    };
+      // 4. Create Example Floor.
+
+      const exampleFloor = await this.postFloorUseCase.execute({
+        name: 'Example Floor',
+        description: 'Example Floor',
+        zoneId: exampleZone.id,
+      });
+
+      // 5. Create Example Space Type Room.
+
+      const exampleSpaceTypeRoom = await this.postSpaceUseCase.execute({
+        type: SPACE_ENTITY_TYPE_ENUM.ROOM,
+        code: 1,
+        description: 'This is an example room',
+        floorId: exampleFloor.id,
+      });
+
+      // 6. Create Example Space Type CommonArea.
+
+      const exampleSpaceTypeCommonArea = await this.postSpaceUseCase.execute({
+        type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
+        code: 1,
+        description: 'This is an example common area',
+        floorId: exampleFloor.id,
+      });
+
+      // RESPONSE
+
+      return {
+        message: 'Tenant seed created',
+        data: {
+          masterUser: masterUser,
+          adminUser: adminUser,
+          exampleZone: exampleZone,
+          exampleFloor: exampleFloor,
+          exampleSpaceTypeRoom: exampleSpaceTypeRoom,
+          exampleSpaceTypeCommonArea: exampleSpaceTypeCommonArea,
+        },
+      };
+    } catch (error) {
+      this.logger.error('Error creating tenant seed', error);
+      return {
+        message: 'Error creating tenant seed',
+        error: error.message,
+      };
+    }
   }
 }

@@ -38,7 +38,7 @@ export class Lock {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  externalId: number;
+  externalId: string;
 
   @Column({ nullable: true })
   type: string;

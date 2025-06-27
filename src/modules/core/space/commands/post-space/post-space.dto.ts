@@ -13,15 +13,6 @@ import { ApiProperty } from '@nestjs/swagger';
 export class PostSpaceDto {
   @ApiProperty({
     type: Number,
-    example: 1,
-  })
-  @Type(() => Number)
-  @IsNumber()
-  zoneId: number;
-
-  @ApiProperty({
-    type: Number,
-    example: 1,
   })
   @Type(() => Number)
   @IsNumber()
@@ -29,22 +20,20 @@ export class PostSpaceDto {
 
   @ApiProperty({
     enum: SPACE_ENTITY_TYPE_ENUM,
-    example: SPACE_ENTITY_TYPE_ENUM.ROOM,
   })
   @IsEnum(SPACE_ENTITY_TYPE_ENUM)
   type: SPACE_ENTITY_TYPE_ENUM;
 
   @ApiProperty({
-    type: String,
-    example: '201',
+    type: Number,
   })
-  @IsString()
-  name: string;
+  @Type(() => Number)
+  @IsNumber()
+  code: number;
 
   @ApiProperty({
     type: String,
     required: false,
-    example: 'Grand room',
   })
   @IsOptional()
   @IsString()
@@ -53,7 +42,6 @@ export class PostSpaceDto {
   @ApiProperty({
     type: Boolean,
     required: false,
-    example: true,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))

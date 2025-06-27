@@ -7,17 +7,19 @@ import { PostLockSlotController } from './commands/post-lock-slot/post-lock-slot
 import { GetLockSlotListByInfrastructureController } from './queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.controller';
 import { GetLockSlotListByInfrastructureUseCase } from './queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { SpaceModule } from '../space/space.module';
-import { BlockModule } from '../block/block.module';
 import { GetLockSlotListController } from './queries/get-lock-slot-list/get-lock-slot-list.controller';
 import { GetLockSlotListUseCase } from './queries/get-lock-slot-list/get-lock-slot-list.use-case';
 import { LockModule } from '../lock/lock.module';
 import { LogModule } from '../log/log.module';
 import { RepositoryModule } from '../repository/repository.module';
+import { FloorModule } from '../floor/floor.module';
+import { ZoneModule } from '../zone/zone.module';
 
 @Module({
   imports: [
     RepositoryModule,
-    BlockModule,
+    ZoneModule,
+    FloorModule,
     forwardRef(() => SpaceModule),
     forwardRef(() => SubSpaceModule),
     forwardRef(() => LockModule),

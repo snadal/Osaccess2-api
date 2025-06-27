@@ -11,20 +11,20 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { PostSpaceDto } from './post-space.dto';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
-import { GetBlockUseCase } from 'src/modules/core/block/queries/get-block/get-block.use-case';
-import { Block } from 'src/modules/core/block/entities/block.entity';
+import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
 import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSpaceUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
-    private readonly getBlockUseCase: GetBlockUseCase,
+    private readonly getFloorUseCase: GetFloorUseCase,
     private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postSpaceDto: PostSpaceDto): Promise<any> {
@@ -33,72 +33,50 @@ export class PostSpaceUseCase {
 
       const {
         type,
-        name,
-        zoneId,
+        code,
         floorId,
         createDefaultSubSpace = true,
       } = postSpaceDto;
 
       // INPUT VALIDATION
 
-      if (!type || !name || !zoneId || !floorId) {
+      if (!type || !code || !floorId) {
         throw new BadRequestException(
-          'Missing required fields. Please provide type, name, zoneId, and floorId.',
+          'Missing required fields. Please provide type, code, and floorId.',
         );
       }
 
       // CONFLICT VALIDATION
 
       try {
-        await this.getSpaceUseCase.execute({ type, name });
+        await this.getSpaceUseCase.execute({ type, code });
         throw new ConflictException(
-          `Space with type ${type} and name ${name} already exists.`,
+          `Space with type ${type} and code ${code} already exists.`,
         );
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /spaces', error.message);
           throw new UnprocessableEntityException(
-            `Space with type ${type} and name ${name} already exists.`,
+            `Space with type ${type} and code ${code} already exists.`,
           );
         }
       }
 
       // RELATIONS VALIDATION
 
-      let zoneBlock: Block = null;
-      let floorBlock: Block = null;
+      let floor: Floor = null;
 
       try {
-        zoneBlock = await this.getBlockUseCase.execute({ id: zoneId });
-
-        if (zoneBlock.type !== 'zone') {
-          throw new UnprocessableEntityException(
-            `Invalid block type: Block with ID ${zoneId} must be a zone, but found type "${zoneBlock.type}"`,
-          );
-        }
+        floor = await this.getFloorUseCase.execute({ id: floorId });
       } catch (error) {
         if (error instanceof BadRequestException) {
           this.logger.warn('POST /spaces', error.message);
         }
       }
 
-      try {
-        floorBlock = await this.getBlockUseCase.execute({ id: floorId });
-
-        if (floorBlock.type !== 'floor') {
-          throw new UnprocessableEntityException(
-            `Invalid block type: Block with ID ${floorId} must be a floor, but found type "${floorBlock.type}"`,
-          );
-        }
-      } catch (error) {
-        if (error instanceof BadRequestException) {
-          this.logger.warn('POST /spaces', error.message);
-        }
-      }
-
-      if (!zoneBlock || !floorBlock) {
+      if (!floor) {
         throw new UnprocessableEntityException(
-          'The provided zone and floor blocks must exist and be of the correct type.',
+          'The provided floor must exist and be of the correct type.',
         );
       }
 
@@ -111,8 +89,7 @@ export class PostSpaceUseCase {
 
       const createdSpaceModel = spaceRepository.create(postSpaceDto);
 
-      createdSpaceModel.zone = zoneBlock;
-      createdSpaceModel.floor = floorBlock;
+      createdSpaceModel.floor = floor;
 
       // SAVE MODEL TO DATABASE
 

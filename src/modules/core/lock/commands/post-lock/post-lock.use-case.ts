@@ -13,7 +13,7 @@ import { Lock } from '../../entities/lock.entity';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/services/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -22,14 +22,19 @@ export class PostLockUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockLockInitializeUseCase: PostOmnilockLockInitializeUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postLockDto: PostLockDto): Promise<any> {
     try {
       // INPUT DESTRUCTURE
 
-      const { lockSlotId, data, shouldOverride = false } = postLockDto;
+      const {
+        lockSlotId,
+        data,
+        shouldOverride = false,
+        manualExternalId,
+      } = postLockDto;
 
       // INPUT VALIDATION
 
@@ -76,15 +81,21 @@ export class PostLockUseCase {
 
       let externalId = null;
 
-      try {
-        const response = await this.postOmnilockLockInitializeUseCase.execute({
-          data,
-          alias: lockSlot.name,
-        });
+      if (manualExternalId) {
+        externalId = manualExternalId;
+      } else {
+        try {
+          const response = await this.postOmnilockLockInitializeUseCase.execute(
+            {
+              data,
+              alias: lockSlot.name,
+            },
+          );
 
-        externalId = response.id;
-      } catch (error) {
-        this.logger.warn('POST /locks', error.message);
+          externalId = response.id;
+        } catch (error) {
+          this.logger.warn('POST /locks', error.message);
+        }
       }
 
       if (!externalId) {

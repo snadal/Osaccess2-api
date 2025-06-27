@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
-import { BlockModule } from './block/block.module';
 import { GatewayModule } from './gateway/gateway.module';
 import { GatewaySlotModule } from './gateway-slot/gateway-slot.module';
 import { LockModule } from './lock/lock.module';
@@ -18,12 +17,15 @@ import { HealthModule } from './health/health.module';
 import { EmailTemplateModule } from './email-template/email-template.module';
 import { LockSlotActivityModule } from './lock-slot-activity/lock-slot-activity.module';
 import { RepositoryModule } from './repository/repository.module';
+import { FloorModule } from './floor/floor.module';
+import { ZoneModule } from './zone/zone.module';
 
 @Module({
   imports: [
     RepositoryModule,
     AuthModule,
-    BlockModule,
+    FloorModule,
+    ZoneModule,
     EmailTemplateModule,
     GatewayModule,
     GatewaySlotModule,
@@ -46,8 +48,9 @@ import { RepositoryModule } from './repository/repository.module';
   exports: [
     RepositoryModule,
     AuthModule,
-    BlockModule,
     EmailTemplateModule,
+    FloorModule,
+    ZoneModule,
     GatewayModule,
     GatewaySlotModule,
     HealthModule,

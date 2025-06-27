@@ -16,7 +16,7 @@ import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-sl
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { Permission } from 'src/modules/core/permission/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permission/queries/get-permission/get-permission.use-case';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import {
   METHOD_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
@@ -48,7 +48,7 @@ export class PostMethodUseCase {
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
     private readonly postKeyUseCase: PostKeyUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postMethodDto: PostMethodDto): Promise<any> {
@@ -87,7 +87,8 @@ export class PostMethodUseCase {
         permission = await this.getPermissionUseCase.execute({
           id: permissionId,
           include: [
-            PERMISSION_ENTITY_INCLUDE_ENUM.BLOCKS,
+            PERMISSION_ENTITY_INCLUDE_ENUM.ZONES,
+            PERMISSION_ENTITY_INCLUDE_ENUM.FLOORS,
             PERMISSION_ENTITY_INCLUDE_ENUM.SPACES,
             PERMISSION_ENTITY_INCLUDE_ENUM.SUB_SPACES,
           ],

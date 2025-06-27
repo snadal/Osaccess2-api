@@ -14,8 +14,9 @@ import { Method } from '../../method/entities/method.entity';
 import { User } from '../../user/entities/user.entity';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { Space } from '../../space/entities/space.entity';
-import { Block } from '../../block/entities/block.entity';
+import { Floor } from '../../floor/entities/floor.entity';
 import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { Zone } from '../../zone/entities/zone.entity';
 
 @Entity()
 export class Permission {
@@ -50,13 +51,21 @@ export class Permission {
   @RelationId((permission: Permission) => permission.userOwner)
   userOwnerId: number;
 
-  @ManyToMany(() => Block, block => block.permissions)
+  @ManyToMany(() => Zone, zone => zone.permissions)
   @JoinTable({
-    name: 'join_permission_block',
+    name: 'join_permission_zone',
     joinColumn: { name: 'permission_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'block_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'zone_id', referencedColumnName: 'id' },
   })
-  blocks: Block[];
+  zones: Zone[];
+
+  @ManyToMany(() => Floor, floor => floor.permissions)
+  @JoinTable({
+    name: 'join_permission_floor',
+    joinColumn: { name: 'permission_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'floor_id', referencedColumnName: 'id' },
+  })
+  floors: Floor[];
 
   @ManyToMany(() => Space, space => space.permissions)
   @JoinTable({

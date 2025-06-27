@@ -8,12 +8,12 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
-import { PostLogUseCase } from '../commands/post-log/post-log.use-case';
-import { PostLogDto } from '../commands/post-log/post-log.dto';
+import { PostHttpLogUseCase } from '../commands/post-http-log/post-http-log.use-case';
+import { PostHttpLogDto } from '../commands/post-http-log/post-http-log.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class LoggingInterceptor implements NestInterceptor {
-  constructor(private readonly postLogUseCase: PostLogUseCase) {}
+  constructor(private readonly postHttpLogUseCase: PostHttpLogUseCase) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const now = Date.now();
@@ -63,7 +63,7 @@ export class LoggingInterceptor implements NestInterceptor {
         source = headers['user-agent'] as string;
       }
 
-      const postLogDto: PostLogDto = {
+      const postHttpLogDto: PostHttpLogDto = {
         direction: 'incoming',
         source: source,
         userId: user?.id ?? null,
@@ -83,9 +83,9 @@ export class LoggingInterceptor implements NestInterceptor {
         responseTime: `${Date.now() - startTime}ms`,
       };
 
-      //console.log('LoggingInterceptor final with postLogDto:', postLogDto);
+      //console.log('LoggingInterceptor final with postHttpLogDto:', postHttpLogDto);
 
-      await this.postLogUseCase.execute(postLogDto);
+      await this.postHttpLogUseCase.execute(postHttpLogDto);
     } catch (error) {
       throw error;
     }

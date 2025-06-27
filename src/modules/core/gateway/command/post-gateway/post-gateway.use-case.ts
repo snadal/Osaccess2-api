@@ -10,13 +10,13 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { PostGatewayDto } from './post-gateway.dto';
 import { Gateway } from '../../entities/gateway.entity';
 import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewayUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postGatewayDto: PostGatewayDto): Promise<Gateway> {

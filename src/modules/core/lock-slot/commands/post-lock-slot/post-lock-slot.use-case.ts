@@ -13,7 +13,7 @@ import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.us
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotUseCase {
@@ -21,7 +21,7 @@ export class PostLockSlotUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postLockSlotDto: PostLockSlotDto): Promise<any> {

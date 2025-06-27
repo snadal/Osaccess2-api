@@ -9,12 +9,12 @@ import {
   ManyToMany,
   RelationId,
 } from 'typeorm';
-import { Block } from '../../block/entities/block.entity';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { SpaceTag } from '../../space-tag/entities/space-tag.entity';
 import { Method } from '../../method/entities/method.entity';
 import { Permission } from '../../permission/entities/permission.entity';
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { Floor } from '../../floor/entities/floor.entity';
 
 @Entity()
 export class Space {
@@ -34,14 +34,8 @@ export class Space {
 
   /* RELATIONS */
 
-  @ManyToOne(() => Block, block => block.zoneSpaces, { nullable: false })
-  zone: Block;
-
-  @RelationId((space: Space) => space.zone)
-  zoneId: number;
-
-  @ManyToOne(() => Block, block => block.floorSpaces, { nullable: false })
-  floor: Block;
+  @ManyToOne(() => Floor, floor => floor.spaces, { nullable: false })
+  floor: Floor;
 
   @RelationId((space: Space) => space.floor)
   floorId: number;
@@ -63,12 +57,15 @@ export class Space {
   @Column()
   type: SPACE_ENTITY_TYPE_ENUM;
 
-  @Column()
-  name: string;
+  @Column({ nullable: true })
+  code: number;
 
   @Column({ nullable: true })
   description: string;
 
   @Column({ default: false })
   isFavorite: boolean;
+
+  @Column({ nullable: true })
+  externalId: string;
 }

@@ -7,7 +7,13 @@ export class GetLockSlotListByInfrastructureDto {
   @Transform(({ value }) => CTU.transformToNumberArray(value))
   @IsArray()
   @IsNumber({}, { each: true })
-  blockIds?: number[];
+  zoneIds?: number[];
+
+  @IsOptional()
+  @Transform(({ value }) => CTU.transformToNumberArray(value))
+  @IsArray()
+  @IsNumber({}, { each: true })
+  floorIds?: number[];
 
   @IsOptional()
   @Transform(({ value }) => CTU.transformToNumberArray(value))

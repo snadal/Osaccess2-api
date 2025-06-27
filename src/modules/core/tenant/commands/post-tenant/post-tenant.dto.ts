@@ -30,6 +30,10 @@ export class PostTenantDto {
   @IsString()
   timeZone: string;
 
+  @IsOptional()
+  @IsString()
+  apiKey?: string;
+
   // OMNILOCK
 
   @IsOptional()
@@ -44,10 +48,6 @@ export class PostTenantDto {
   @IsOptional()
   @IsString()
   omnilockPassword?: string;
-
-  @IsOptional()
-  @IsString()
-  omnilockHotelData?: string;
 
   // CARDOSACCESS
 
@@ -153,8 +153,4 @@ export class PostTenantDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   showFullCardUid?: boolean;
-
-  @IsOptional()
-  @IsString()
-  apiKey?: string;
 }

@@ -1,43 +1,7 @@
-COMPLETADO:
-
-- Definir la sincronizacion del Tenant, para guardar y obtener el Omnilock Id, user and password desde OSAdmin.
-- Implementar en GetOmnilockCredentialsUseCase para poder hacer Signin automatico.
-- Implementar en todo el modulo Omnilock, para evitar necesitar credenciales.
-- Implementar en PostKey para hacer una prueba de passcode.
-
-
-PREGUNTAS:
-
-- Patron de nombres entre Space, SubSpace, LockSlot.
-- Almacenar en null los campos vacios o inicializar con valores por defecto? Eg. Lock.
-- Que va en Tenant, que va en Config? Eliminar Config?
-- Constante de Omnilock, ominlock keys en constantes de su modulo, o globales del proyecto?
-- Credenciales db locales en caso de caida de OSAdmin?
-- Extension Passcode Method como modulo o solo como configuracion? Ya que las Keys engloban esto?
-
-
 TENER EN CUENTA:
 
 - Debe haber una configuracion que se lea desde el front y oculte los SubSpace si los usuarios no lo necesitan (por defecto no se muestran),
      de manera que funciona similar a la version anterior.
-
-
-DESARROLLANDO:
-
-- Core/Tenant
-     X- post-tenant
-     X- get-tenant
-     - put-tenant-pull-sync
-     - put-tenant-push-sync   - late
-
-- Services/OSAdmin
-     - get-osadmin-tenant
-     - put-osadmin-tenant     - late
-
-- Remplazar get-tenant-credentials por get-tenant con fields.
-
-- Services/Omnilock
-     X- manager/get-omnilock-credentials
 
 
 NUEVO:
@@ -51,3 +15,11 @@ NUEVO:
      por Matricula. Los usuarios de Upkey que entren con correo, consultaran primero a OSAdmin la relacion con uno o varios
      Tenants.
 - Relacion nueva de Space con Space: Many to Many para areas comunes por defecto, o selecciones por defecto.
+
+
+
+IDEAS DANIEL:
+
+-- Poder hacer POST User sin contraseña pero con un autogen y un send credentials, para solo pasar Nombre e adminUserEmail, 
+entonces el back genera la contraseña el mismo y se la manda al correo al usuario invitandolo a osaccess. 
+Solo enviar un correo, si se olvida, pues generar otra y se sobreescribe y se envia. Plantilla por rol.

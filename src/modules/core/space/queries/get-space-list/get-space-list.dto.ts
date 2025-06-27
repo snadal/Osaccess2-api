@@ -53,7 +53,6 @@ export class GetSpaceListDto extends CommonPaginationDto {
     enum: SPACE_ENTITY_INCLUDE_ENUM,
     isArray: true,
     required: false,
-    example: [SPACE_ENTITY_INCLUDE_ENUM.ZONE, SPACE_ENTITY_INCLUDE_ENUM.FLOOR],
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))

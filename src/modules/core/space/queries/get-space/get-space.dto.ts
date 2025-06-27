@@ -1,5 +1,4 @@
 import {
-  IsArray,
   IsBoolean,
   IsEnum,
   IsNumber,
@@ -30,12 +29,13 @@ export class GetSpaceDto {
   type?: SPACE_ENTITY_TYPE_ENUM;
 
   @ApiProperty({
-    type: String,
+    type: Number,
     required: false,
   })
   @IsOptional()
-  @IsString()
-  name?: string;
+  @Type(() => Number)
+  @IsNumber()
+  code?: number;
 
   @ApiProperty({
     type: Boolean,
@@ -60,7 +60,6 @@ export class GetSpaceDto {
     enum: SPACE_ENTITY_INCLUDE_ENUM,
     isArray: true,
     required: false,
-    example: [SPACE_ENTITY_INCLUDE_ENUM.ZONE, SPACE_ENTITY_INCLUDE_ENUM.FLOOR],
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))

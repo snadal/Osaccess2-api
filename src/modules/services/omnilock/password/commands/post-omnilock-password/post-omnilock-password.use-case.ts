@@ -11,7 +11,7 @@ import { PostOmnilockPasswordDto } from './post-omnilock-password.dto';
 import axios from 'axios';
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 @Injectable({ scope: Scope.REQUEST })
@@ -19,7 +19,7 @@ export class PostOmnilockPasswordUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
@@ -108,7 +108,7 @@ export class PostOmnilockPasswordUseCase {
         }
 
         // Log successful request
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'POST',
@@ -128,7 +128,7 @@ export class PostOmnilockPasswordUseCase {
           error.response?.statusText || error.message || 'Unknown error';
 
         // Log error details
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: 'POST',

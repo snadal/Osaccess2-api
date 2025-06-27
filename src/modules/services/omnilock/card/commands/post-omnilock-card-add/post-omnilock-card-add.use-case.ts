@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostLogUseCase } from '../../../../../core/log/commands/post-log/post-log.use-case';
+import { PostHttpLogUseCase } from '../../../../../core/log/commands/post-http-log/post-http-log.use-case';
 
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 
@@ -14,7 +14,7 @@ export class PostOmnilockCardUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(postOmnilockCardDto: PostOmnilockCardDto): Promise<any> {
@@ -75,7 +75,7 @@ export class PostOmnilockCardUseCase {
         });
 
         // Log successful request
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'POST',
@@ -97,7 +97,7 @@ export class PostOmnilockCardUseCase {
           error.response?.statusText || error.message || 'Unknown error';
 
         // Log error details
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: 'POST',

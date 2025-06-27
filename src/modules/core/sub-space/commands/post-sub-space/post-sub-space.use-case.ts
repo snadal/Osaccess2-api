@@ -15,7 +15,7 @@ import {
   SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -24,7 +24,7 @@ export class PostSubSpaceUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly postLockSlotUseCase: PostLockSlotUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postSubSpaceDto: PostSubSpaceDto): Promise<any> {

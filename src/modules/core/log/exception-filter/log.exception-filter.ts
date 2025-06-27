@@ -12,15 +12,15 @@ import {
   ServiceUnavailableException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { PostLogUseCase } from '../commands/post-log/post-log.use-case';
-import { PostLogDto } from '../commands/post-log/post-log.dto';
-import { AppLoggerUseCase } from '../app-logger/app-logger.use-case';
+import { PostHttpLogUseCase } from '../commands/post-http-log/post-http-log.use-case';
+import { PostHttpLogDto } from '../commands/post-http-log/post-http-log.dto';
+import { ConsoleLoggerUseCase } from '../console-logger/console-logger.use-case';
 
 @Catch()
 export class LoggingExceptionFilter implements ExceptionFilter {
   constructor(
-    private readonly postLogUseCase: PostLogUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async catch(exception: any, host: ArgumentsHost) {
@@ -86,7 +86,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         source = headers['user-agent'] as string;
       }
 
-      const postLogDto: PostLogDto = {
+      const postHttpLogDto: PostHttpLogDto = {
         direction: 'incoming',
         source: source,
         //userOrigin: user?.origin ?? null, //TODO: Implement origin for cross token from OSAdmin. eg. 'osadmin', 'osaccess'.
@@ -132,7 +132,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
 
       // Create log.
       try {
-        await this.postLogUseCase.execute(postLogDto);
+        await this.postHttpLogUseCase.execute(postHttpLogDto);
       } catch (error) {
         // NOTE: If request has not token, an UnauthorizedException will be thrown.
         // And if the Tenant has not initialized, the Log will not be saved triggering an ServiceUnavailableException.

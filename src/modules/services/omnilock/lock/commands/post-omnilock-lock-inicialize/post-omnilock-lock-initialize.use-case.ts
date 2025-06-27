@@ -6,7 +6,7 @@ import {
   Scope,
 } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
@@ -19,7 +19,7 @@ export class PostOmnilockLockInitializeUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
@@ -69,7 +69,7 @@ export class PostOmnilockLockInitializeUseCase {
         );
       }
 
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: 'POST',
@@ -88,7 +88,7 @@ export class PostOmnilockLockInitializeUseCase {
       const responseData = error.response?.data || {};
       const exceptionMessage = responseData?.errmsg || error.message;
 
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: 'POST',

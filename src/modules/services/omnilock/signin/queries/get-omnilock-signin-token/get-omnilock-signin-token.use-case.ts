@@ -3,14 +3,14 @@ import { GetOmnilockSigninTokenDto } from './get-omnilock-signin-token.dto';
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
-import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
 import { Request } from 'express';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 
 @Injectable()
 export class GetOmnilockSigninTokenUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
   async execute(
     getOmnilockSigninTokenDto: GetOmnilockSigninTokenDto,
@@ -41,7 +41,7 @@ export class GetOmnilockSigninTokenUseCase {
       const response = await axios.get(url);
 
       // Save success log.
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: response.config.method.toUpperCase(),
@@ -63,7 +63,7 @@ export class GetOmnilockSigninTokenUseCase {
       const exceptionMessage = error.response?.statusText || error.message;
 
       // Save error log.
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: 'GET',

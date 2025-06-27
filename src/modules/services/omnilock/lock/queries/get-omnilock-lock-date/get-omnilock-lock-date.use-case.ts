@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
@@ -19,7 +19,7 @@ export class GetOmnilockLockDateUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(getOmnilockLockDateDto: GetOmnilockLockDateDto): Promise<any> {
@@ -57,7 +57,7 @@ export class GetOmnilockLockDateUseCase {
 
       //Registrar una solicitud correcta
       // ====================================================
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: response.config.method?.toUpperCase() || 'GET',
@@ -75,7 +75,7 @@ export class GetOmnilockLockDateUseCase {
       const responseData = error.response?.data || {};
       const exceptionMessage = responseData?.errmsg || error.message;
 
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: 'GET',

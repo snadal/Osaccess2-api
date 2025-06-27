@@ -1,7 +1,5 @@
 import { Module } from '@nestjs/common';
 import { TenantThroughRequestMiddleware } from './middleware/tenant-through-request.middleware';
-import { GetTenantInfrastructureController } from './queries/get-tenant-infrastructure/get-tenant-infrastructure.controller';
-import { GetTenantInfrastructureUseCase } from './queries/get-tenant-infrastructure/get-tenant-infrastructure.use-case';
 import { PostTenantController } from './commands/post-tenant/post-tenant.controller';
 import { PostTenantUseCase } from './commands/post-tenant/post-tenant.use-case';
 import { GetTenantUseCase } from './queries/get-tenant/get-tenant.use-case';
@@ -14,20 +12,27 @@ import { PostTenantSeedUseCase } from './commands/post-tenant-seed/post-tenant-s
 import { UserModule } from '../user/user.module';
 import { SpaceModule } from '../space/space.module';
 import { RepositoryModule } from '../repository/repository.module';
+import { ZoneModule } from '../zone/zone.module';
+import { FloorModule } from '../floor/floor.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule, UserModule, SpaceModule],
+  imports: [
+    RepositoryModule,
+    LogModule,
+    UserModule,
+    SpaceModule,
+    ZoneModule,
+    FloorModule,
+  ],
   controllers: [
     PostTenantController,
     GetTenantController,
-    GetTenantInfrastructureController,
     TenantExampleController,
     PostTenantSeedController,
   ],
   providers: [
     PostTenantUseCase,
     GetTenantUseCase,
-    GetTenantInfrastructureUseCase,
     TenantThroughRequestMiddleware,
     TenantExampleUseCase,
     PostTenantSeedUseCase,
@@ -35,7 +40,6 @@ import { RepositoryModule } from '../repository/repository.module';
   exports: [
     PostTenantUseCase,
     GetTenantUseCase,
-    GetTenantInfrastructureUseCase,
     TenantThroughRequestMiddleware,
     TenantExampleUseCase,
     PostTenantSeedUseCase,

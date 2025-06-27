@@ -22,6 +22,15 @@ export class PostLockDto {
   @IsString()
   data: string;
 
+  @ApiProperty({
+    description: 'External ID of the Lock. Only develoment purposes.',
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  manualExternalId?: string;
+
   // Overwrites the Lock of a Lock Slot.
   @ApiProperty({
     description: 'Overwrites the Lock of a Lock Slot.',

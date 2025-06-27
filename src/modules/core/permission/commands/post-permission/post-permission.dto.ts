@@ -19,7 +19,6 @@ export class PostPermissionDto {
 
   @ApiProperty({
     type: Number,
-    example: 1,
   })
   @Type(() => Number)
   @IsNumber()
@@ -27,14 +26,12 @@ export class PostPermissionDto {
 
   @ApiProperty({
     enum: PERMISSION_ENTITY_TYPE_ENUM,
-    example: PERMISSION_ENTITY_TYPE_ENUM.ACCESS,
   })
   @IsEnum(PERMISSION_ENTITY_TYPE_ENUM)
   type: PERMISSION_ENTITY_TYPE_ENUM;
 
   @ApiProperty({
     type: Date,
-    example: '2025-01-01 00:00:00',
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
@@ -42,7 +39,6 @@ export class PostPermissionDto {
 
   @ApiProperty({
     type: Date,
-    example: '2025-01-01 23:59:00',
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
@@ -56,7 +52,17 @@ export class PostPermissionDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
-  blockIds?: number[];
+  zoneIds?: number[];
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  floorIds?: number[];
 
   @ApiProperty({
     type: Number,

@@ -1,0 +1,32 @@
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { GetFloorDto } from './get-floor.dto';
+import { GetFloorUseCase } from './get-floor.use-case';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+
+@SwaggerDecorator('Core - Floors')
+@Controller()
+export class GetFloorController {
+  constructor(private readonly getFloorUseCase: GetFloorUseCase) {}
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Get('floors/name/:name')
+  async getFloorByName(
+    @Param('name') name: string,
+    @Query() getFloorDto: GetFloorDto,
+  ): Promise<any> {
+    getFloorDto.name = name;
+    return await this.getFloorUseCase.execute(getFloorDto);
+  }
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Get('floors/:id')
+  async getFloor(
+    @Param('id') id: number,
+    @Query() getFloorDto: GetFloorDto,
+  ): Promise<any> {
+    getFloorDto.id = id;
+    return await this.getFloorUseCase.execute(getFloorDto);
+  }
+}

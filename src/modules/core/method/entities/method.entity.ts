@@ -15,8 +15,9 @@ import { User } from '../../user/entities/user.entity';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { Space } from '../../space/entities/space.entity';
 import { Key } from '../../key/entities/key.entity';
-import { Block } from '../../block/entities/block.entity';
+import { Floor } from '../../floor/entities/floor.entity';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { Zone } from '../../zone/entities/zone.entity';
 
 @Entity()
 export class Method {
@@ -47,13 +48,21 @@ export class Method {
   @RelationId((method: Method) => method.userCreator)
   userCreatorId: number;
 
-  @ManyToMany(() => Block, block => block.methods)
+  @ManyToMany(() => Zone, zone => zone.methods)
   @JoinTable({
-    name: 'join_method_block',
+    name: 'join_method_zone',
     joinColumn: { name: 'method_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'block_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'zone_id', referencedColumnName: 'id' },
   })
-  blocks: Block[];
+  zones: Zone[];
+
+  @ManyToMany(() => Floor, floor => floor.methods)
+  @JoinTable({
+    name: 'join_method_floor',
+    joinColumn: { name: 'method_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'floor_id', referencedColumnName: 'id' },
+  })
+  floors: Floor[];
 
   @ManyToMany(() => Space, space => space.methods)
   @JoinTable({

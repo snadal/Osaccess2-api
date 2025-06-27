@@ -1,0 +1,53 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+  ManyToMany,
+} from 'typeorm';
+import { Floor } from '../../floor/entities/floor.entity';
+import { Permission } from '../../permission/entities/permission.entity';
+import { Method } from '../../method/entities/method.entity';
+
+@Entity()
+export class Zone {
+  /* PRIMARY COLUMNS */
+
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  updatedAt: Date;
+
+  @Column({ default: true })
+  isActive: boolean;
+
+  /* RELATIONS */
+
+  @OneToMany(() => Floor, floor => floor.zone)
+  floors: Floor[];
+
+  @ManyToMany(() => Permission, permission => permission.zones)
+  permissions: Permission[];
+
+  @ManyToMany(() => Method, method => method.zones)
+  methods: Method[];
+
+  // Permisions, Methods.
+
+  /* PROPERTIES */
+
+  @Column()
+  name: string; // Custom name for the block. For example, 'First floor'; "Pool area".  If is keyworkd the Frontend will translate it to the correct language.
+
+  @Column({ nullable: true })
+  description: string;
+
+  @Column({ generated: 'increment' })
+  buildNo: number; // Used for BuildNo and FloorNo on Lock Entity internally. Range from 1 to 255. May start at 100 (for 0 index) to handle negative numbers.
+}

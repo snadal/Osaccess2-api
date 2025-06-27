@@ -11,7 +11,7 @@ import { DeleteOmnilockPasswordDto } from './delete-omnilock-password.dto';
 import axios from 'axios';
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 
@@ -20,7 +20,7 @@ export class DeleteOmnilockPasswordUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
@@ -80,7 +80,7 @@ export class DeleteOmnilockPasswordUseCase {
         }
       }
 
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: 'DELETE',
@@ -100,7 +100,7 @@ export class DeleteOmnilockPasswordUseCase {
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
 
-      await this.postLogUseCase.execute({
+      await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: 'DELETE',

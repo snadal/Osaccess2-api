@@ -1,12 +1,12 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { PostLogUseCase } from './commands/post-log/post-log.use-case';
-import { AppLoggerUseCase } from './app-logger/app-logger.use-case';
+import { PostHttpLogUseCase } from './commands/post-http-log/post-http-log.use-case';
+import { ConsoleLoggerUseCase } from './console-logger/console-logger.use-case';
 import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
   imports: [forwardRef(() => RepositoryModule)],
   controllers: [],
-  providers: [PostLogUseCase, AppLoggerUseCase],
-  exports: [PostLogUseCase, AppLoggerUseCase],
+  providers: [PostHttpLogUseCase, ConsoleLoggerUseCase],
+  exports: [PostHttpLogUseCase, ConsoleLoggerUseCase],
 })
 export class LogModule {}

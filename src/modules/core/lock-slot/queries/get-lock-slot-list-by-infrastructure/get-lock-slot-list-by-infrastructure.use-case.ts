@@ -10,7 +10,7 @@ import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-li
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 
@@ -20,7 +20,7 @@ export class GetLockSlotListByInfrastructureUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(
@@ -30,7 +30,8 @@ export class GetLockSlotListByInfrastructureUseCase {
       // INPUT DESTRUCTURE
 
       const {
-        blockIds = [],
+        zoneIds = [],
+        floorIds = [],
         spaceIds = [],
         subSpaceIds = [],
       } = getLockSlotListByInfrastructureDto;
@@ -38,7 +39,8 @@ export class GetLockSlotListByInfrastructureUseCase {
       // INPUT VALIDATION
 
       if (
-        blockIds.length === 0 &&
+        zoneIds.length === 0 &&
+        floorIds.length === 0 &&
         spaceIds.length === 0 &&
         subSpaceIds.length === 0
       ) {

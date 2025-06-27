@@ -7,7 +7,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 /**
  * Future mixed endpoint routes:
- * GET blocks/:blockId/spaces
+ * GET floors/:floorId/spaces
  */
 
 @SwaggerDecorator('Core - Spaces')

@@ -10,17 +10,16 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { PostPermissionDto } from './post-permission.dto';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
-import { Block } from 'src/modules/core/block/entities/block.entity';
 import { User } from 'src/modules/core/user/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
-import { GetBlockListUseCase } from 'src/modules/core/block/queries/get-block-list/get-block-list.use-case';
 import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
+import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostPermissionUseCase {
@@ -28,11 +27,10 @@ export class PostPermissionUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly getBlockListUseCase: GetBlockListUseCase,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postPermissionDto: PostPermissionDto): Promise<any> {
@@ -45,7 +43,8 @@ export class PostPermissionUseCase {
         type,
         validFrom,
         validTo,
-        blockIds,
+        zoneIds,
+        floorIds,
         spaceIds,
         subSpaceIds,
         invalidatePreviousPermissions = false,
@@ -60,12 +59,13 @@ export class PostPermissionUseCase {
       }
 
       if (
-        blockIds?.length === 0 &&
+        zoneIds?.length === 0 &&
+        floorIds?.length === 0 &&
         spaceIds?.length === 0 &&
         subSpaceIds?.length === 0
       ) {
         throw new BadRequestException(
-          'At least one of the following fields must be provided: blockIds, spaceIds, subSpaceIds.',
+          'At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.',
         );
       }
 
@@ -95,16 +95,23 @@ export class PostPermissionUseCase {
         );
       }
 
-      let blocks: Block[] = [];
+      let floors: Floor[] = [];
       let spaces: Space[] = [];
       let subSpaces: SubSpace[] = [];
 
       try {
-        if (blockIds?.length > 0) {
-          const blocksQuery = await this.getBlockListUseCase.execute({
+        if (zoneIds?.length > 0) {
+          /* const blocksQuery = await this.getFloorListUseCase.execute({
             ids: blockIds,
           });
-          blocks = blocksQuery.data;
+          blocks = blocksQuery.data; */
+        }
+
+        if (floorIds?.length > 0) {
+          /* const blocksQuery = await this.getFloorListUseCase.execute({
+            ids: floorIds,
+          });
+          blocks = blocksQuery.data; */
         }
 
         if (spaceIds?.length > 0) {
@@ -127,12 +134,12 @@ export class PostPermissionUseCase {
       }
 
       if (
-        blocks.length === 0 &&
+        floors.length === 0 &&
         spaces.length === 0 &&
         subSpaces.length === 0
       ) {
         throw new UnprocessableEntityException(
-          'Blocks, Spaces or SubSpaces provided are not valid.',
+          'Floors, Spaces or SubSpaces provided are not valid.',
         );
       }
 
@@ -142,7 +149,8 @@ export class PostPermissionUseCase {
 
       try {
         lockSlots = await this.getLockSlotListByInfrastructureUseCase.execute({
-          blockIds,
+          floorIds,
+          zoneIds,
           spaceIds,
           subSpaceIds,
         });
@@ -193,7 +201,7 @@ export class PostPermissionUseCase {
 
       createdPermissionModel.userCreator = userCreator;
       createdPermissionModel.userOwner = userOwner;
-      createdPermissionModel.blocks = blocks;
+      createdPermissionModel.floors = floors;
       createdPermissionModel.spaces = spaces;
       createdPermissionModel.subSpaces = subSpaces;
 

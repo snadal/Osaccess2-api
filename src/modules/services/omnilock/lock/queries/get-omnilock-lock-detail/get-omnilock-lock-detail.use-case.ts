@@ -1,7 +1,7 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostLogUseCase } from 'src/modules/core/log/commands/post-log/post-log.use-case';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
@@ -13,7 +13,7 @@ export class GetOmnilockLockDetailUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(getOmnilockLockDto: GetOmnilockLockDetailDto): Promise<any> {
@@ -64,7 +64,7 @@ export class GetOmnilockLockDetailUseCase {
 
         //Registrar una solicitud correcta
         // ====================================================
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'GET',
@@ -90,7 +90,7 @@ export class GetOmnilockLockDetailUseCase {
         //Extraer detalles de  errores de log
         // ====================================================
 
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: 'GET',

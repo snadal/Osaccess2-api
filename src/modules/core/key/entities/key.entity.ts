@@ -75,6 +75,10 @@ export class Key {
   @Column({ type: 'json', nullable: true, select: false })
   raw: object;
 
+  // External ID.
+  @Column({ nullable: true })
+  externalId: string;
+
   // Number of retries.
   @Column({ default: 0 })
   attempts: number;

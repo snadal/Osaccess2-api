@@ -17,13 +17,13 @@ export class GetSpaceUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, type, name, isActive = true, fields, include } = getSpaceDto;
+      const { id, type, code, isActive = true, fields, include } = getSpaceDto;
 
       // INPUT VALIDATION
 
-      if (!id && !name && !(type && name)) {
+      if (!id && !code && !(type && code)) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide either id, name, or type and name.',
+          'No identifier was provided. Please provide either id, code, or type and code.',
         );
       }
 
@@ -41,14 +41,16 @@ export class GetSpaceUseCase {
       if (id) {
         queryBuilder.where('Space.id = :id', { id });
       }
-      if (name) {
-        queryBuilder.orWhere('Space.name = :name', { name });
-      }
-      if (type && name) {
-        queryBuilder.orWhere('Space.type = :type AND Space.name = :name', {
-          type,
-          name,
-        });
+
+      if (code) {
+        if (type) {
+          queryBuilder.orWhere('Space.type = :type AND Space.code = :code', {
+            type,
+            code,
+          });
+        } else {
+          queryBuilder.orWhere('Space.code = :code', { code });
+        }
       }
 
       if (isActive !== undefined) {

@@ -2,12 +2,12 @@ import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { GetTenantUseCase } from '../queries/get-tenant/get-tenant.use-case';
 import { Tenant } from '../entities/tenant.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable()
 export class TenantThroughRequestMiddleware implements NestMiddleware {
   constructor(
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly getTenantUseCase: GetTenantUseCase,
   ) {}
 

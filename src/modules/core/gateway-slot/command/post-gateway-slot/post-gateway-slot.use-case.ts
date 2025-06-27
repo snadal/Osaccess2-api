@@ -8,13 +8,13 @@ import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostGatewaySlotDto } from './post-gateway-slot.dto';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
-import { AppLoggerUseCase } from 'src/modules/core/log/app-logger/app-logger.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewaySlotUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
-    private readonly logger: AppLoggerUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postGatewaySlotDto: PostGatewaySlotDto): Promise<GatewaySlot> {

@@ -23,15 +23,14 @@ export enum LANG_ENUM {
 // USER ENTITY
 
 export enum USER_ENTITY_ROLE_ENUM {
-  // Algo superior MASTER o similar.
-  API_KEY_USER = 'apikeyuser', // 👈 api key user role.
-  MASTER = 'master', // 👈 master user role. Hidden users.
-  ADMIN = 'admin', // Total control. A nivel de Cliente.
+  API_KEY_USER = 'apikeyuser', // Api key user role.
+  MASTER = 'master', // Hidden users.
+  ADMIN = 'admin', // Total control.
   DELEGATE = 'delegate', // Partial control.
   AUDITOR = 'auditor', // Only access to read data.
   ASSOCIATE = 'associate', // Only access to read own data.
   GUEST = 'guest', // No access to any data.
-  ANY = 'any', // 👈 explicitly permissive role
+  ANY = 'any', // Explicitly permissive role
 }
 
 export enum USER_ENTITY_FIELDS_ENUM {
@@ -51,31 +50,37 @@ export enum USER_ENTITY_INCLUDE_ENUM {
   CREATED_METHODS = 'createdMethods',
 }
 
-// BLOCK ENTITY
+// ZONE ENTITY
 
-export enum BLOCK_ENTITY_TYPE_ENUM {
-  ZONE = 'zone',
-  FLOOR = 'floor',
-}
-
-export enum BLOCK_ENTITY_FIELDS_ENUM {
+export enum ZONE_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
-  TYPE = 'type',
   NAME = 'name',
-  INDEX = 'index',
   DESCRIPTION = 'description',
-  BLOCK_NO = 'blockNo',
+  BUILD_NO = 'buildNo',
 }
 
-export enum BLOCK_ENTITY_INCLUDE_ENUM {
-  ZONE_SPACES = 'zoneSpaces',
-  FLOOR_SPACES = 'floorSpaces',
-  PERMISSIONS = 'permissions',
-  METHODS = 'methods',
-  //KEYS = 'keys', // Not implemented yet.
+export enum ZONE_ENTITY_INCLUDE_ENUM {
+  FLOORS = 'floors',
+}
+
+// FLOOR ENTITY
+
+export enum FLOOR_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  FLOOR_NO = 'floorNo',
+}
+
+export enum FLOOR_ENTITY_INCLUDE_ENUM {
+  ZONE = 'zone',
+  SPACES = 'spaces',
 }
 
 // SPACE ENTITY
@@ -96,7 +101,6 @@ export enum SPACE_ENTITY_FIELDS_ENUM {
 }
 
 export enum SPACE_ENTITY_INCLUDE_ENUM {
-  ZONE = 'zone',
   FLOOR = 'floor',
   SUB_SPACES = 'subSpaces',
   SPACE_TAGS = 'spaceTags',
@@ -241,7 +245,8 @@ export enum PERMISSION_ENTITY_INCLUDE_ENUM {
   USER_CREATOR = 'userCreator',
   USER_OWNER = 'userOwner',
   METHODS = 'methods',
-  BLOCKS = 'blocks',
+  ZONES = 'zones',
+  FLOORS = 'floors',
   SPACES = 'spaces',
   SUB_SPACES = 'subSpaces',
 }
@@ -269,7 +274,8 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
 export enum METHOD_ENTITY_INCLUDE_ENUM {
   USER_CREATOR = 'userCreator',
   PERMISSION = 'permission',
-  BLOCKS = 'blocks',
+  ZONES = 'zones',
+  FLOORS = 'floors',
   SPACES = 'spaces',
   SUB_SPACES = 'subSpaces',
   KEYS = 'keys',
@@ -338,5 +344,5 @@ export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
   TYPE = 'type',
 }
 
-// No includes for now.
+// No hasincludes for now.
 export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}

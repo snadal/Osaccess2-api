@@ -4,7 +4,6 @@ import { GetPermissionUseCase } from './queries/get-permission/get-permission.us
 import { UserModule } from '../user/user.module';
 import { PostPermissionController } from './commands/post-permission/post-permission.controller';
 import { PostPermissionUseCase } from './commands/post-permission/post-permission.use-case';
-import { BlockModule } from '../block/block.module';
 import { SpaceModule } from '../space/space.module';
 import { SubSpaceModule } from '../sub-space/sub-space.module';
 import { GetPermissionListController } from './queries/get-permission-list/get-permission-list.controller';
@@ -12,12 +11,15 @@ import { GetPermissionListUseCase } from './queries/get-permission-list/get-perm
 import { LogModule } from '../log/log.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
 import { RepositoryModule } from '../repository/repository.module';
+import { FloorModule } from '../floor/floor.module';
+import { ZoneModule } from '../zone/zone.module';
 
 @Module({
   imports: [
     RepositoryModule,
     UserModule,
-    BlockModule,
+    ZoneModule,
+    FloorModule,
     SpaceModule,
     SubSpaceModule,
     LockSlotModule,

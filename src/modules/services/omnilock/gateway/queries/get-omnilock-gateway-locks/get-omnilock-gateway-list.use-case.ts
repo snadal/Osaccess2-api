@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostLogUseCase } from '../../../../../core/log/commands/post-log/post-log.use-case';
+import { PostHttpLogUseCase } from '../../../../../core/log/commands/post-http-log/post-http-log.use-case';
 
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 
@@ -14,7 +14,7 @@ export class GetOmnilockGatewayLockUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postLogUseCase: PostLogUseCase,
+    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
@@ -60,7 +60,7 @@ export class GetOmnilockGatewayLockUseCase {
         const response = await axios.get(url);
 
         // Log successful request
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'GET',
@@ -82,7 +82,7 @@ export class GetOmnilockGatewayLockUseCase {
           error.response?.statusText || error.message || 'Unknown error';
 
         // Log error details
-        await this.postLogUseCase.execute({
+        await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
           source: 'omnilock',
           method: 'GET',
