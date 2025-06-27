@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.11.0] 27/06/2025
+
+### Added
+
+- feature/46. Agregar comando DELETE a todas las entidades de DOSAccessService.
+
 ## [0.10.0] 27/06/2025
 
 ### Added
