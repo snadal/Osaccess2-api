@@ -15,6 +15,8 @@ import { LogModule } from '../log/log.module';
 import { RepositoryModule } from '../repository/repository.module';
 import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
+import { DeleteMethodController } from './commands/delete-method/delete-method.controller';
+import { DeleteMethodUseCase } from './commands/delete-method/delete-method.use-case';
 
 @Module({
   imports: [
@@ -33,8 +35,19 @@ import { ZoneModule } from '../zone/zone.module';
     PostMethodController,
     GetMethodController,
     GetMethodListController,
+    DeleteMethodController,
   ],
-  providers: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
-  exports: [PostMethodUseCase, GetMethodUseCase, GetMethodListUseCase],
+  providers: [
+    PostMethodUseCase,
+    GetMethodUseCase,
+    GetMethodListUseCase,
+    DeleteMethodUseCase,
+  ],
+  exports: [
+    PostMethodUseCase,
+    GetMethodUseCase,
+    GetMethodListUseCase,
+    DeleteMethodUseCase,
+  ],
 })
 export class MethodModule {}

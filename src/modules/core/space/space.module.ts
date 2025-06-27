@@ -9,6 +9,8 @@ import { SubSpaceModule } from '../sub-space/sub-space.module';
 import { LogModule } from '../log/log.module';
 import { RepositoryModule } from '../repository/repository.module';
 import { FloorModule } from '../floor/floor.module';
+import { DeleteSpaceController } from './commands/delete-space/delete-space.controller';
+import { DeleteSpaceUseCase } from './commands/delete-space/delete-space.use-case';
 
 @Module({
   imports: [
@@ -21,8 +23,19 @@ import { FloorModule } from '../floor/floor.module';
     PostSpaceController,
     GetSpaceController,
     GetSpaceListController,
+    DeleteSpaceController,
   ],
-  providers: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase],
-  exports: [PostSpaceUseCase, GetSpaceUseCase, GetSpaceListUseCase],
+  providers: [
+    PostSpaceUseCase,
+    GetSpaceUseCase,
+    GetSpaceListUseCase,
+    DeleteSpaceUseCase,
+  ],
+  exports: [
+    PostSpaceUseCase,
+    GetSpaceUseCase,
+    GetSpaceListUseCase,
+    DeleteSpaceUseCase,
+  ],
 })
 export class SpaceModule {}

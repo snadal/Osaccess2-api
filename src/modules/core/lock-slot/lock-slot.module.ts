@@ -14,6 +14,8 @@ import { LogModule } from '../log/log.module';
 import { RepositoryModule } from '../repository/repository.module';
 import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
+import { DeleteLockSlotController } from './commands/delete-lock-slot/delete-lock-slot.controller';
+import { DeleteLockSlotUseCase } from './commands/delete-lock-slot/delete-lock-slot.use-case';
 
 @Module({
   imports: [
@@ -30,18 +32,21 @@ import { ZoneModule } from '../zone/zone.module';
     GetLockSlotListController,
     GetLockSlotListByInfrastructureController,
     GetLockSlotController,
+    DeleteLockSlotController,
   ],
   providers: [
     PostLockSlotUseCase,
     GetLockSlotListUseCase,
     GetLockSlotListByInfrastructureUseCase,
     GetLockSlotUseCase,
+    DeleteLockSlotUseCase,
   ],
   exports: [
     PostLockSlotUseCase,
     GetLockSlotListUseCase,
     GetLockSlotListByInfrastructureUseCase,
     GetLockSlotUseCase,
+    DeleteLockSlotUseCase,
   ],
 })
 export class LockSlotModule {}

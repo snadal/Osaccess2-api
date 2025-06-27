@@ -8,7 +8,10 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayDto } from './get-gateway.dto';
-import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  COMMON_PAGINATION_SORT_ENUM,
+  GATEWAY_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayUseCase {

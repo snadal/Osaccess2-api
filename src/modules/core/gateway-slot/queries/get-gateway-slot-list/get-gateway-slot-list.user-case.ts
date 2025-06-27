@@ -1,5 +1,4 @@
 import { Injectable, Scope } from '@nestjs/common';
-
 import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';

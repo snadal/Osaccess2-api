@@ -11,6 +11,8 @@ import { GetKeyListController } from './queries/get-key-list/get-key-list.contro
 import { GetKeyListUseCase } from './queries/get-key-list/get-key-list.user-case';
 import { LogModule } from '../log/log.module';
 import { RepositoryModule } from '../repository/repository.module';
+import { DeleteKeyController } from './commands/delete-key/delete-key.controller';
+import { DeleteKeyUseCase } from './commands/delete-key/delete-key.use-case';
 
 @Module({
   imports: [
@@ -21,8 +23,18 @@ import { RepositoryModule } from '../repository/repository.module';
     AWSModule,
     LogModule,
   ],
-  controllers: [PostKeyController, GetKeyController, GetKeyListController],
-  providers: [PostKeyUseCase, GetKeyUseCase, GetKeyListUseCase],
-  exports: [PostKeyUseCase, GetKeyUseCase, GetKeyListUseCase],
+  controllers: [
+    PostKeyController,
+    GetKeyController,
+    GetKeyListController,
+    DeleteKeyController,
+  ],
+  providers: [
+    PostKeyUseCase,
+    GetKeyUseCase,
+    GetKeyListUseCase,
+    DeleteKeyUseCase,
+  ],
+  exports: [PostKeyUseCase, GetKeyUseCase, GetKeyListUseCase, DeleteKeyUseCase],
 })
 export class KeyModule {}

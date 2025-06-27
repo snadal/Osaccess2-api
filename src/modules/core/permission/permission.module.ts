@@ -2,8 +2,7 @@ import { Module } from '@nestjs/common';
 import { GetPermissionController } from './queries/get-permission/get-permission.controller';
 import { GetPermissionUseCase } from './queries/get-permission/get-permission.use-case';
 import { UserModule } from '../user/user.module';
-import { PostPermissionController } from './commands/post-permission/post-permission.controller';
-import { PostPermissionUseCase } from './commands/post-permission/post-permission.use-case';
+
 import { SpaceModule } from '../space/space.module';
 import { SubSpaceModule } from '../sub-space/sub-space.module';
 import { GetPermissionListController } from './queries/get-permission-list/get-permission-list.controller';
@@ -13,6 +12,10 @@ import { LockSlotModule } from '../lock-slot/lock-slot.module';
 import { RepositoryModule } from '../repository/repository.module';
 import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
+import { DeletePermissionController } from './commands/delete-permission/delete-permission.controller';
+import { DeletePermissionUseCase } from './commands/delete-permission/delete-permission.use-case';
+import { PostPermissionController } from './commands/post-permission/post-permission.controller';
+import { PostPermissionUseCase } from './commands/post-permission/post-permission.use-case';
 
 @Module({
   imports: [
@@ -29,16 +32,19 @@ import { ZoneModule } from '../zone/zone.module';
     PostPermissionController,
     GetPermissionController,
     GetPermissionListController,
+    DeletePermissionController,
   ],
   providers: [
     PostPermissionUseCase,
     GetPermissionUseCase,
     GetPermissionListUseCase,
+    DeletePermissionUseCase,
   ],
   exports: [
     PostPermissionUseCase,
     GetPermissionUseCase,
     GetPermissionListUseCase,
+    DeletePermissionUseCase,
   ],
 })
 export class PermissionModule {}

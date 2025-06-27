@@ -11,6 +11,8 @@ import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
 import { RepositoryModule } from '../repository/repository.module';
 import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
+import { DeleteLockController } from './commands/delete-lock/delete-lock.controller';
+import { DeleteLockUseCase } from './commands/delete-lock/delete-lock.use-case';
 
 @Module({
   imports: [
@@ -21,8 +23,23 @@ import { ZoneModule } from '../zone/zone.module';
     LogModule,
     OmnilockModule,
   ],
-  controllers: [PostLockController, GetLockController, GetLockListController],
-  providers: [PostLockUseCase, GetLockUseCase, GetLockListUseCase],
-  exports: [PostLockUseCase, GetLockUseCase, GetLockListUseCase],
+  controllers: [
+    PostLockController,
+    GetLockController,
+    GetLockListController,
+    DeleteLockController,
+  ],
+  providers: [
+    PostLockUseCase,
+    GetLockUseCase,
+    GetLockListUseCase,
+    DeleteLockUseCase,
+  ],
+  exports: [
+    PostLockUseCase,
+    GetLockUseCase,
+    GetLockListUseCase,
+    DeleteLockUseCase,
+  ],
 })
 export class LockModule {}
