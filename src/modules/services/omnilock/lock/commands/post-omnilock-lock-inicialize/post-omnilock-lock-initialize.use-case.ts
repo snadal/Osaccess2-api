@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';

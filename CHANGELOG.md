@@ -8,6 +8,14 @@
 - feature/56. Mejora de crear Tenant en DOSAdminServices y lanzamiento de Seed con usuarios iniciales.
 - feature/52. Refactorizar Block por Zone y Floor en DOSAccessService y DOSAccessWeb.
 
+## [0.10.0] 27/06/2025
+
+### Added
+
+- feature/57. Mejora de crear Tenant en DOSAdminServices y lanzamiento de Seed con usuarios iniciales.
+- feature/56. Mejora de crear Tenant en DOSAdminServices y lanzamiento de Seed con usuarios iniciales.
+- feature/52. Refactorizar Block por Zone y Floor en DOSAccessService y DOSAccessWeb.
+
 ## [0.9.0] 25/06/2025
 
 ### Added
