@@ -52,16 +52,20 @@ export class PutOmnilockLockUnlockUseCase {
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 
     try {
-      const response = await axios.put(url, {
-        clientId,
-        token,
-        ID
-      }, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
+      const response = await axios.put(
+        url,
+        {
+          clientId,
+          token,
+          ID,
         },
-      });
+        {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+          },
+        },
+      );
 
       if (response.data?.errcode && response.data.errocode !== 0) {
         throw new BadRequestException(

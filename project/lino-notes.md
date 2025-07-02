@@ -2,6 +2,12 @@
 
 ## NOTAS IMPORTANTE S
 
+## SUBIR A GITHUB
+
+- OSACCESS 2.0 BACKEND
+  - CMD
+    - npm run format
+    - npm run build
 
 ## TIPS
 

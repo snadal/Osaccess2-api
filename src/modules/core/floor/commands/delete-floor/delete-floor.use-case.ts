@@ -1,0 +1,65 @@
+import {
+  Injectable,
+  Scope,
+  Logger,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
+import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { GetFloorUseCase } from '../../queries/get-floor/get-floor.use-case';
+import { DeleteFloorDto } from './delete-floor.dto';
+import { Floor } from '../../entities/floor.entity';
+import { Repository } from 'typeorm';
+import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+
+@Injectable({ scope: Scope.REQUEST })
+export class DeleteFloorUseCase {
+  // CONSTRUCTOR
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerUseCase,
+    private readonly getFloorUseCase: GetFloorUseCase,
+  ) {}
+
+  // FUNCTION
+  async execute(deleteFloorDto: DeleteFloorDto): Promise<{ message: string }> {
+    try {
+      // INPUT DESTRUCTURE
+
+      const { id } = deleteFloorDto;
+
+      // INPUT VALIDATION
+
+      if (!id) {
+        throw new BadRequestException('Floor ID is required');
+      }
+      // REPOSITORIES
+
+      const floorRepository: Repository<Floor> =
+        await this.repositoryService.getRepository(Floor);
+
+      const floor = await this.getFloorUseCase.execute({
+        id,
+        include: [FLOOR_ENTITY_INCLUDE_ENUM.SPACES],
+      });
+
+      if (!floor) {
+        throw new NotFoundException(
+          `Floor with id ${id} not found or already deleted.`,
+        );
+      }
+
+      // SOFT DELETE FLOOR
+      floor.isActive = false;
+      await floorRepository.save(floor);
+
+      return {
+        message: `Floor with id ${id} has been successfully deleted.`,
+      };
+    } catch (error) {
+      this.logger.warn('DELETE /floor', error.message);
+      throw error;
+    }
+  }
+}
