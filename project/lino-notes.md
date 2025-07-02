@@ -2,20 +2,6 @@
 
 ## NOTAS IMPORTANTE S
 
-Naming = Alias
-
-- space; 203 type ROOM
-- sub space; Default type DEFAULT
-- lock slot; Main Entrace
-- lock; alias 203 - Default - Main Entrace
-- Cascade :  DTO con campo cascade opcional
-    ¿Qué hace cascade?
-    Cuando cascade = true (por defecto):
-    Elimina la entidad principal (soft delete)
-    También elimina todas las entidades relacionadas (soft delete en cascada)
-    Cuando cascade = false:
-    Solo elimina la entidad principal (soft delete)
-    Deja las entidades relacionadas intactas
 
 ## TIPS
 
@@ -49,14 +35,3 @@ Naming = Alias
 ## INFORMACION BASICA RELEVANTE
 
 ## JAVACRIPT CODE EXPLICATION
-
-- fiels?
-  - opcionalmente puedes pasar una cadena de texto con los nombres de los campos que quieres incluir en la respuesta
-
-  - @Type(() => number)
-  - -- Convierte el valor recibido (que llega como string) a tipo number.
-  - -- Los valores del @Query() (o @Body(), etc.) siempre llegan como strings, aunque tú los definas
-  - .
-- async
-  - Se usa para declarar funciones asincrónicas, es decir, funciones que pueden ejecutarse de forma no bloqueante, permitiendo que el código continúe ejecutándose mientras espera que se resuelvan operaciones lentas como llamadas a APIs, acceso a bases de datos, o lecturas de archivos
-  - .

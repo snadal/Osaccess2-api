@@ -15,10 +15,10 @@ export class DeleteGatewaySlotController {
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('gateway-slots/:id')
   async deleteGatewaySlot(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() deleteGatewaySlotDto: DeleteGatewaySlotDto,
   ): Promise<{ message: string }> {
-    deleteGatewaySlotDto.id = id;
+    deleteGatewaySlotDto.id = parseInt(id);
     return await this.deleteGatewaySlotUseCase.execute(deleteGatewaySlotDto);
   }
 }

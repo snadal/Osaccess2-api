@@ -35,14 +35,14 @@ export class PostPermissionDto {
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  validFrom: Date;
+  validFrom: Date; // Tiempo en : Timestamp miliseconds
 
   @ApiProperty({
     type: Date,
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  validTo: Date;
+  validTo: Date; // Tiempo en : Timestamp miliseconds
 
   @ApiProperty({
     type: Number,

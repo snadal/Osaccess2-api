@@ -53,6 +53,10 @@ export class PutOmnilockLockUnlockUseCase {
 
     try {
       const response = await axios.put(url, {
+        clientId,
+        token,
+        ID
+      }, {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Accept: 'application/json',

@@ -15,10 +15,10 @@ export class DeleteEmailTemplateController {
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('email-templates/:id')
   async deleteEmailTemplate(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id') id: string,
     @Body() deleteEmailTemplateDto: DeleteEmailTemplateDto,
   ): Promise<{ message: string }> {
-    deleteEmailTemplateDto.id = id;
+    deleteEmailTemplateDto.id = parseInt(id);
     return await this.deleteEmailTemplateUseCase.execute(
       deleteEmailTemplateDto,
     );

@@ -42,6 +42,7 @@ export class DeleteUserUseCase {
         USER_ENTITY_INCLUDE_ENUM.CREATED_METHODS,
       ];
 
+      //VALIDATE USER EXISTS
       const user = await this.getUserUseCase.execute({
         id,
         include,
