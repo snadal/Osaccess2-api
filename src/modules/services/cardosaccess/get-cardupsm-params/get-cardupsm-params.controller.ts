@@ -1,0 +1,24 @@
+import { Controller, Get, Query } from '@nestjs/common';
+import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { GetCardOsAccessCardUpsmParamsUseCase } from './get-cardupsm-params.use-case';
+import { GetCardOsAccessCardUpsmParamsDto } from './get-cardupsm-params.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+
+@SwaggerDecorator('CardOSAccess - CardUpsm Params')
+@Controller()
+export class GetCardOsAccessCardUpsmParamsController {
+  constructor(
+    private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
+  ) {}
+
+  @Get('cardosaccess/cardupsm-params')
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  async getCardUpsmParams(
+    @Query() getCardOsAccessCardUpsmParamsDto: GetCardOsAccessCardUpsmParamsDto,
+  ) {
+    return this.getCardOsAccessCardUpsmParamsUseCase.execute(
+      getCardOsAccessCardUpsmParamsDto,
+    );
+  }
+}

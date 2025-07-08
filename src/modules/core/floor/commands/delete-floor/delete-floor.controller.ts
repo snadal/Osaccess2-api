@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { DeleteFloorDto } from './delete-floor.dto';
 
-@SwaggerDecorator('Core - Floor')
+@SwaggerDecorator('Core - Floors')
 @Controller()
 export class DeleteFloorController {
   constructor(private readonly deleteFloorUseCase: DeleteFloorUseCase) {}

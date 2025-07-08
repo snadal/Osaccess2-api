@@ -87,5 +87,5 @@ export class Lock {
   bHasSound: boolean;
 
   @Column({ nullable: true })
-  timezoneOffset: string;
+  timezoneOffset: number;
 }

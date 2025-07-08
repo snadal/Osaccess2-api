@@ -119,9 +119,11 @@ export class GetLockSlotListByInfrastructureUseCase {
         );
       }
 
+      return lockSlotList;
+
       // TRANSFORM RESPONSE
 
-      return lockSlotList.map(lockSlot => ({
+      /* return lockSlotList.map(lockSlot => ({
         id: lockSlot.id,
         name: lockSlot.name,
         lock: lockSlot.lock
@@ -130,7 +132,7 @@ export class GetLockSlotListByInfrastructureUseCase {
               externalId: lockSlot.lock.externalId,
             }
           : undefined,
-      }));
+      })); */
     } catch (error) {
       if (
         error instanceof BadRequestException ||

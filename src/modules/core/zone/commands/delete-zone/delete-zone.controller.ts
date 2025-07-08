@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { DeleteZoneDto } from './delete-zone.dto';
 
-@SwaggerDecorator('Core - Zone')
+@SwaggerDecorator('Core - Zones')
 @Controller()
 export class DeleteZoneController {
   constructor(private readonly deleteZoneUseCase: DeleteZoneUseCase) {}

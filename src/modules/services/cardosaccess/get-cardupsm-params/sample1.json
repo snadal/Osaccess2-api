@@ -1,0 +1,26 @@
+{
+    "useACR": "1",
+    "cHotel": null,
+    "hotelInfo": "LTEwMSwtMTA4LC0xMDAsLTEwOCwtMTI3LC0xMDEsLTUwLC0xMDIsLTUzLC01MywtMTAyLC00OSwtMTAzLC0xMDMsLTEwMywtNTUsLTUyLC0xMjcsLTUzLC01NSwtOTksLTk3LC0xMDAsLTUyLC05OSwtMTAyLC0xMDcsLTU1LC05NywtNDksLTUyLC01MywtMTAxLC05OSwtMTAyLC01MCwtNTMsLTEwMiwtMTA4LC0xMDAsLTEwMiwtMTAxLC05NywtNDksLTEwOCwtOTcsLTU2LC0xMDAsLTk5LC0xMDIsLTEyNywtOTcsLTEwOCwtMTAwLC05OCwtOTksLTEwNCwtMTA3LC05Nyw1MQ==",
+    "upkeySectors": "0111111111111111",
+    "icKey": "UBBlOJfJB3gmOeO9VOgmB3O1",
+    "signature": "V315IFHhKqdDqg7M7OcvIdc1VOdtH3Ulma8e3Uc8mB19rVHBec36cmnd7qHfrHHpUl8fHbOem5dbHx1mmP8ar3IlnrHF83fcelc23ddMKN3tP7PVlCc53IU1Uod5KZeBKF8fyV31mL1K88BfVyc2I8mNegHANI8unJ3Z3fVVlAHF8lc9ml3EPr1hm7167bK57A1aNcqrebHtqlyqmY8tcHVm72cLBNO1lgcpIerneZ1o33gcf7HEyDlKKH1GPhBNeHcprcBrV1d2HBBIeAd2Hg8Unn1fqUrqmY8xcHOUUOc5Nll37r8Br183KD1B8CO7l6cb1xB1nyHar3PlgB8GHdg3O9cplLml7e3aHKB5ndc6NlPcemdL8OVdOu1B7hnll31BPVdK7JdaH8g7O716NlKJlVdCqcHnlGHA8PBnBrct87KLl81hyI1eKbHtr3crKY1EVx7mm3H2qOHOVgdJ1pBen5cDH73g7N82Ngd8m31aBmlKe81LyF827xdZdfUuUndDKYnleOcpHBfamlHgrUdrlnHLc178Kl3JrPUP77H7q1PyOO8g8COKm6dDHA1BnI8aNcBYBl8hHcBdKl3od3cMeq3uP78Vnt3xn9eU7A3AI1fl7pHeyO3Nmn8188m3K3cDPVcg7y8F3mOoBn3ocfK1nO8LImUammc2IrHhm78F8lKJe91oNc3HUD1tcyVPBq8alhKyUOcLItf2gDfIOmBfOlO7fVgNBeOPVogdUdVqUtU2VgrNde8afudZ89UOH5dyUdBIUY8yUlcEBYIIdbB1gucqflcpUy",
+    "upkeyList": [
+        {
+            "upkeySectors": "0111111111111111",
+            "signature": "VrVNOuUEVfgHf1U2Vgg7V8g1OBfBUOUU",
+            "list": [
+                {
+                    "hotelInfo": "LTc3LC02OCwtNzYsLTY4LC04NywtNzcsLTI2LC03OCwtMjksLTI5LC03OCwtMjUsLTc5LC03OSwtNzksLTMxLC0yOCwtODcsLTI5LC0zMSwtNzUsLTczLC03NiwtMjgsLTc1LC03OCwtNjcsLTMxLC03MywtMjUsLTI4LC0yOSwtNzcsLTc1LC03OCwtMjYsLTI5LC03OCwtNjgsLTc2LC03OCwtNzcsLTczLC0yNSwtNjgsLTczLC0zMiwtNzYsLTc1LC03OCwtODcsLTczLC02OCwtNzYsLTc0LC03NSwtODAsLTY3LC03MywyNw==",
+                    "buildNo": 4,
+                    "floorNo": 4,
+                    "mac": "5D:B8:83:87:C9:93",
+                    "endDate": 1748426400000,
+                    "allowLockOut": 1,
+                    "timezoneRawOffset": 7200000,
+                    "signature": "1LyPfpOC8u3BfIVp1CdP7ln3Han6Ivec3JyGrGgddpHNfKOK8Dmvlgln1E73OO7UH5Ph8lOPcpcfUuU8da8BlmeUc2BDBamlHfrVcLfqHAcHUOOP35dmm3Kq8gV2yIel8BP9B8Br3a1DVKfP8orgKNnO8L7CVEKZduq3cCev3t8rOflu3GdIeU793x81gmeaHKPO3MgrHK88BBKx3DIHmNKf8LmuI9m8carcgrm5191yfngm3DB67Ym81Jgug5eD8uqcUBVo1v3IUyBf1CdHeP7BcxBqV8nBdZP7co7u123cgdfyHa7ml778HMBryFK83pr3HnOO3E8gfIKh3DId7ylIH8m5OBng8xNUBNU7dG3mggO78H3UK77I17fcyFnfcpIAHGgU8ZcgUegH1J83mg7GcaV9VlKrduPegPgrc53yUHVDcAHO7gKG1P7JUBmgHeIVVPK9da1Hfeet8Lrl76mUdvV9B1nH8AylOdmv3E17Vtm21JBCeJeAHpmxqY7D8uqlBBB11vcHOmOc3h1ZnNmd328eO17NHoqBOnmL8CHbfqUmHFHZeM7OctlxPmeH32P3OgUedu1dOmBnH1qHmnm3HMcU1n7IcGrPrAU71ecUOrOmHe7l7rmYdt7MVogtO3BcOmcOOC1qfaOqBAfBBxVuBNVa8IftBvBAVeU2feO1VZVFOZUcgdgPVuU7gBUyg1VNBPUnUnf3V2BK"
+                }
+            ]
+        }
+    ]
+}

@@ -129,32 +129,32 @@ class Hotel {
     hotel.setAesKey(strArray[2]);
     return hotel;
   }
-}
 
-/**
- * Función que obtiene la información codificada del hotel a partir de datos codificados.
- * @param {string} hotelData - Datos del hotel codificados en Base64.
- * @returns {string} - Información del hotel codificada y en Base64.
- */
-function getHotelInfoFromHotelData(hotelData: string): string {
-  const hotel = Hotel.newInstanceByHotelData(hotelData);
-  if (hotel === null) {
-    throw new Error('Invalid hotel data');
+  /**
+   * Obtiene la información codificada del hotel a partir de datos codificados.
+   * @param {string} hotelData - Datos del hotel codificados en Base64.
+   * @returns {string} - Información del hotel codificada y en Base64.
+   */
+  static getHotelInfoFromHotelData(hotelData: string): string {
+    const hotel = Hotel.newInstanceByHotelData(hotelData);
+    if (hotel === null) {
+      throw new Error('Invalid hotel data');
+    }
+    return hotel.getHotelInfo();
   }
-  return hotel.getHotelInfo();
-}
 
-/**
- * Obtiene la clave IC del hotel a partir de datos codificados.
- * @param {string} hotelData - Datos del hotel codificados en Base64.
- * @returns {string} - Clave IC del hotel.
- */
-function getIcKeyFromHotelData(hotelData: string): string {
-  const hotel = Hotel.newInstanceByHotelData(hotelData);
-  if (hotel === null) {
-    throw new Error('Invalid hotel data');
+  /**
+   * Obtiene la clave IC del hotel a partir de datos codificados.
+   * @param {string} hotelData - Datos del hotel codificados en Base64.
+   * @returns {string} - Clave IC del hotel.
+   */
+  static getIcKeyFromHotelData(hotelData: string): string {
+    const hotel = Hotel.newInstanceByHotelData(hotelData);
+    if (hotel === null) {
+      throw new Error('Invalid hotel data');
+    }
+    return hotel.getIcKey();
   }
-  return hotel.getIcKey();
 }
 
 /**
@@ -265,7 +265,7 @@ const encodedHotelInfo: string =
 const encodedHotelData: string =
   'OTAsODUsOTMsODUsNjQsOTAsMTUsOTEsMTAsMTAsOTEsMTQsODgsODgsODgsOCwxMyw2NCwxMCw4LDkyLDk0LDkzLDEzLDkyLDkxLDg0LDgsOTQsMTQsMTMsMTAsOTAsOTIsOTEsMTUsMTAsOTEsODUsOTMsOTEsOTAsOTQsMTQsODUsOTQsOSw5Myw5Miw5MSwxMTA='; // Esto es '123,icKeyExample,aesKeyExample' en Base64
 
-try {
+/* try {
   console.log('----------------------------------------');
   console.log('New Instance by Hotel Info:');
   const hotel = Hotel.newInstanceByHotelInfo(encodedHotelInfo);
@@ -277,6 +277,7 @@ try {
   const hotelInfoEncoded = hotel.getHotelInfo();
   console.log('Hotel Info Encoded:', hotelInfoEncoded);
 
+  // Uso de los métodos estáticos actualizados
   console.log('----------------------------------------');
   console.log('New Instance by Hotel Data:');
   const newHotel = Hotel.newInstanceByHotelData(encodedHotelData);
@@ -288,10 +289,14 @@ try {
     console.log('Hotel Data:', newHotelDataEncoded);
     const newHotelInfoEncoded = newHotel.getHotelInfo();
     console.log('Hotel Info Encoded:', newHotelInfoEncoded);
+
+    // Ejemplo de uso de los métodos estáticos
+    console.log('Hotel Info from Hotel Data:', Hotel.getHotelInfoFromHotelData(encodedHotelData));
+    console.log('IC Key from Hotel Data:', Hotel.getIcKeyFromHotelData(encodedHotelData));
   }
 } catch (error) {
   console.error((error as Error).message);
-}
+} */
 
 /*
   Notas:
@@ -304,8 +309,6 @@ try {
 // Exportar las funciones y clases para uso en otros módulos
 export {
   Hotel,
-  getHotelInfoFromHotelData,
-  getIcKeyFromHotelData,
   encodeScienerPassword,
   decodeScienerPassword,
   encodeSharedKeyValue,
