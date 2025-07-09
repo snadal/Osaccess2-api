@@ -3,7 +3,6 @@ import {
   Injectable,
   Scope,
   NotFoundException,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
