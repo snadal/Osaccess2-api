@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException } from '@nestjs/common';
 import { GetLockSlotListDto } from './get-lock-slot-list.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -108,12 +108,36 @@ export class GetLockSlotListUseCase {
 
       // PAGINATION
 
-      const skip = (page - 1) * limit;
-      queryBuilder.skip(skip).take(limit);
+      // If filtering by specific IDs, disable pagination to get all requested IDs
+      let skip = 0;
+      let take = limit;
+
+      if (ids?.length > 0) {
+        skip = 0;
+        take = Math.max(ids.length, limit);
+      } else {
+        skip = (page - 1) * limit;
+        take = limit;
+      }
+
+      queryBuilder.skip(skip).take(take);
 
       // QUERY EXECUTION
 
       const [data, total] = await queryBuilder.getManyAndCount();
+
+      // OUTPUT VALIDATION
+
+      if (ids?.length > 0) {
+        const foundIds = data.map(item => item.id);
+        const missingIds = ids.filter(id => !foundIds.includes(id));
+
+        if (missingIds.length > 0) {
+          throw new NotFoundException(
+            `Some lock slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+          );
+        }
+      }
 
       // RESPONSE
 

@@ -17,6 +17,7 @@ import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
 import { DeleteMethodController } from './commands/delete-method/delete-method.controller';
 import { DeleteMethodUseCase } from './commands/delete-method/delete-method.use-case';
+import { CardOSAccessModule } from '../../services/cardosaccess/cardosaccess.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { DeleteMethodUseCase } from './commands/delete-method/delete-method.use-
     LockSlotModule,
     PermissionModule,
     LogModule,
+    CardOSAccessModule,
   ],
   controllers: [
     PostMethodController,

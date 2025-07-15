@@ -1,12 +1,38 @@
-import { IsString, IsOptional, IsNumber } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { IsOptional, IsNumber, IsDate, IsBoolean } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetCardOsAccessCardUpsmParamsDto {
   @ApiProperty({
     type: Number,
+    isArray: true,
+    required: false,
   })
-  @Type(() => Number)
-  @IsNumber()
-  methodId: number;
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  lockSlotIds?: number[];
+
+  @ApiProperty({ type: Date })
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validFrom: Date;
+
+  @ApiProperty({ type: Date })
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validTo: Date;
+
+  @ApiProperty({ type: Boolean })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  allowLockOut: boolean;
+
+  @ApiProperty({ type: Boolean })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipWarning: boolean;
 }

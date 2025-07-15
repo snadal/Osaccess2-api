@@ -23,21 +23,23 @@ import {
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
+import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/services/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 
-// STEPS:
-// 1. Validate the required fields.
-// 2. Validate the permissionId. If not, throw an error.
-// 3. Validate the type. If not, throw an error.
-// 4. Validate the userCreatorId and permissionId. If not, throw an error.
-// 5. Validate the validFrom and validTo. If not, use the permission validFrom and validTo.
-// 6. Validate the blockIds, spaceIds and subSpaceIds. If not, use the permissionId.
-// 7. Get LockSlots by blockIds, spaceIds and subSpaceIds.
-// 8. Create and save the Method.
-// 9. Create the Keys.
-// 10. Get the updated Method with the keys.
-// 11. Send email or sms.
-// 12. Invalidate the previous Methods of the permission.
-// 13. Return the Method updated with the keys.
+/**
+ * Use case steps:
+ * 1. Validate required fields
+ * 2. Validate permissionId
+ * 3. Validate method type
+ * 4. Validate userCreatorId and permissionId
+ * 5. Validate validFrom and validTo dates
+ * 6. Get LockSlots by spaces and subspaces
+ * 7. Create and save the Method
+ * 8. Create Keys based on type
+ * 9. Get updated Method with keys
+ * 10. Send email or SMS
+ * 11. Invalidate previous methods if requested
+ * 12. Return updated Method
+ */
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostMethodUseCase {
@@ -46,6 +48,7 @@ export class PostMethodUseCase {
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
+    private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
     private readonly postKeyUseCase: PostKeyUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly logger: ConsoleLoggerUseCase,
@@ -53,8 +56,7 @@ export class PostMethodUseCase {
 
   async execute(postMethodDto: PostMethodDto): Promise<any> {
     try {
-      // INPUT DESTRUCTURE
-
+      // INPUT DESTRUCTURING
       const {
         userCreatorId,
         permissionId,
@@ -66,19 +68,21 @@ export class PostMethodUseCase {
       } = postMethodDto;
 
       // INPUT VALIDATION
-
       if (!userCreatorId || !permissionId) {
         throw new BadRequestException(
           'User Creator Id and Permission Id are required.',
         );
       }
 
-      if (type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+      // TYPE VALIDATION
+      if (
+        type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE &&
+        type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC
+      ) {
         throw new BadRequestException('Type not supported.');
       }
 
       // RELATIONS VALIDATION
-
       let userCreator: User = null;
       let permission: Permission = null;
 
@@ -105,8 +109,7 @@ export class PostMethodUseCase {
         );
       }
 
-      // VALIDATE VALID FROM AND VALID TO
-
+      // DATE VALIDATION
       if (permission.validFrom && permission.validTo) {
         if (permission.validFrom > permission.validTo) {
           throw new BadRequestException('Valid From must be before Valid To.');
@@ -130,26 +133,23 @@ export class PostMethodUseCase {
 
       if (!lockSlots || lockSlots.length === 0) {
         throw new UnprocessableEntityException(
-          'There is no one LockSlot with Lock to send a key.',
+          'There are no LockSlots with locks to send a key.',
         );
       }
 
       const lockSlotsWithLock = lockSlots.filter(item => item.lock !== null);
-      //console.log('lockSlotsWithLock', lockSlotsWithLock.length, lockSlotsWithLock);
 
       if (lockSlotsWithLock.length === 0) {
         throw new UnprocessableEntityException(
-          'There is no one LockSlot with Lock to send a key.',
+          'There are no LockSlots with locks to send a key.',
         );
       }
 
       // REPOSITORY
-
       const methodRepository: Repository<Method> =
         await this.repositoryService.getRepository(Method);
 
       // CREATE MODEL
-
       const createdMethodModel = methodRepository.create({
         ...postMethodDto,
         permission: permission,
@@ -162,13 +162,14 @@ export class PostMethodUseCase {
       createdMethodModel.subSpaces = permission.subSpaces;
 
       // SAVE MODEL TO DATABASE
+      let savedMethod = await methodRepository.save(createdMethodModel);
 
-      const savedMethod = await methodRepository.save(createdMethodModel);
-
-      // CREATE KEYS
+      // CREATE KEYS BASED ON TYPE
+      let keyResult: string | null = null;
 
       if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
         for (const lockSlot of lockSlotsWithLock) {
+          // se crea una llave por cada una
           try {
             await this.postKeyUseCase.execute({
               methodId: savedMethod.id,
@@ -179,6 +180,27 @@ export class PostMethodUseCase {
           }
         }
       }
+
+      if (type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
+        try {
+          const cardOsAccessCardUpsmParams =
+            await this.getCardOsAccessCardUpsmParamsUseCase.execute({
+              lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
+              validFrom: savedMethod.validFrom,
+              validTo: savedMethod.validTo,
+              allowLockOut: true,
+              skipWarning: true,
+            });
+
+          keyResult = JSON.stringify(cardOsAccessCardUpsmParams);
+        } catch (error) {
+          this.logger.warn('POST /methods', error.message);
+        }
+      }
+
+      // SAVE KEY RESULT
+      savedMethod.keyResult = keyResult;
+      savedMethod = await methodRepository.save(savedMethod);
 
       // QUERY TO GET THE UPDATED METHOD
 
@@ -200,9 +222,8 @@ export class PostMethodUseCase {
       }
 
       // SEND EMAIL OR SMS
-
       if (email) {
-        // TODO: Implement this.
+        // TODO: IMPLEMENT EMAIL SENDING
         this.logger.debug(
           'POST /methods',
           `Sending email to ${email} for method ${updatedMethod.id}`,
@@ -210,17 +231,16 @@ export class PostMethodUseCase {
       }
 
       if (phoneNumber) {
-        // TODO: Implement this.
+        // TODO: IMPLEMENT SMS SENDING
         this.logger.debug(
           'POST /methods',
-          `Sending sms to ${phoneNumber} for method ${updatedMethod.id}`,
+          `Sending SMS to ${phoneNumber} for method ${updatedMethod.id}`,
         );
       }
 
       // INVALIDATE PREVIOUS METHODS
-
       if (invalidatePreviousMethods) {
-        // TODO: Implement this.
+        // TODO: IMPLEMENT PREVIOUS METHODS INVALIDATION
         this.logger.debug(
           'POST /methods',
           `Invalidating previous methods for permission ${permission.id}`,
@@ -228,7 +248,6 @@ export class PostMethodUseCase {
       }
 
       // RESPONSE
-
       return updatedMethod;
     } catch (error) {
       throw error;

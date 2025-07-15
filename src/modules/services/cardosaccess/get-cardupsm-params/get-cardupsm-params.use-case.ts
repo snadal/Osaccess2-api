@@ -3,26 +3,33 @@ import {
   Injectable,
   Scope,
   NotFoundException,
+  NotImplementedException,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
-import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
+import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { Hotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetCardOsAccessCardUpsmParamsDto } from './get-cardupsm-params.dto';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { Method } from 'src/modules/core/method/entities/method.entity';
 import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor';
+
+/**
+ * Use case steps:
+ * 1. Extract and validate DTO data
+ * 2. Get tenant from request
+ * 3. Get lockSlots by provided IDs
+ * 4. Generate hotel information from tenant
+ * 5. Build and return JSON response structure
+ */
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetCardOsAccessCardUpsmParamsUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly getMethodUseCase: GetMethodUseCase,
-    private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
+    private readonly getLockSlotListUseCase: GetLockSlotListUseCase,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
@@ -30,10 +37,38 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     getCardOsAccessCardUpsmParamsDto: GetCardOsAccessCardUpsmParamsDto,
   ) {
     try {
-      // Paso 0: Desestrucutrar
-      const { methodId } = getCardOsAccessCardUpsmParamsDto;
+      // EXTRACT AND VALIDATE DTO DATA
+      const {
+        lockSlotIds,
+        validFrom,
+        validTo,
+        allowLockOut,
+        skipWarning = false,
+      } = getCardOsAccessCardUpsmParamsDto;
 
-      // Paso 1: Obtener el tenant del request
+      // VALIDATE RECEIVED DATA
+      if (!validFrom || !validTo) {
+        throw new NotFoundException('validFrom and validTo are required');
+      }
+
+      if (validFrom >= validTo) {
+        throw new NotFoundException('validFrom must be less than validTo');
+      }
+
+      if (allowLockOut === undefined || allowLockOut === null) {
+        throw new NotFoundException('allowLockOut is required');
+      }
+
+      if (allowLockOut !== true && allowLockOut !== false) {
+        throw new NotFoundException(
+          'allowLockOut must be true or false, not 1 or 0',
+        );
+      }
+
+      // CONVERT BOOLEAN ALLOWLOCKOUT TO NUMBER (1 = TRUE, 0 = FALSE)
+      const allowLockOutNumber = allowLockOut ? 1 : 0;
+
+      // GET TENANT FROM REQUEST
       const tenant: Tenant = (this.request as any).tenant;
 
       if (!tenant) {
@@ -42,81 +77,67 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
 
       const hotelData = tenant.omnilockHotelData;
 
-      // Paso 2: Obtener el método con su infraestructura
-      const method = await this.getMethodUseCase.execute({
-        id: methodId,
-        include: [
-          METHOD_ENTITY_INCLUDE_ENUM.PERMISSION,
-          METHOD_ENTITY_INCLUDE_ENUM.SPACES,
-          METHOD_ENTITY_INCLUDE_ENUM.SUB_SPACES,
-        ],
-      });
-      if (!method) {
-        throw new NotFoundException('Method not found on request');
-      }
+      // GET LOCKSLOTS BY PROVIDED IDS
+      let lockSlots: LockSlot[] = [];
 
-      // Paso 3: Extraer IDs de la infraestructura del método
-      const zoneIds = method.permission?.zones?.map(zone => zone.id) || [];
-      const floorIds = method.permission?.floors?.map(floor => floor.id) || [];
-      const spaceIds = method.spaces?.map(space => space.id) || [];
-      const subSpaceIds = method.subSpaces?.map(subSpace => subSpace.id) || [];
-
-      // Paso 4: Obtener lockSlots por infraestructura
-      const lockSlots: LockSlot[] =
-        await this.getLockSlotListByInfrastructureUseCase.execute({
-          zoneIds,
-          floorIds,
-          spaceIds,
-          subSpaceIds,
+      if (lockSlotIds && lockSlotIds.length > 0) {
+        // GET LOCKSLOTS BY SPECIFIC IDS
+        const lockSlotResponse = await this.getLockSlotListUseCase.execute({
+          ids: lockSlotIds,
+          include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
         });
-
-      const invalidLocks = lockSlots.filter(lockSlot => lockSlot.lock == null); // Validacion de los locks
-
-      /// # SKIP WARNING : Ponerlo aqui para que funcione.
-
-      // if (invalidLocks?.length > 0) {
-      //   throw new UnprocessableEntityException('Some locks are invalid.')
-      // }
-
-      if (!lockSlots || lockSlots.length === 0) {
-        throw new NotFoundException(
-          'No lock slots found for the method infrastructure',
+        lockSlots = lockSlotResponse.data || [];
+      } else {
+        throw new NotImplementedException(
+          'No lock slots provided, assuming zone/floor approach - not implemented',
         );
       }
 
-      // Paso 5: Generar hotelInfo desde el tenant
-      let hotelInfo: string;
+      const invalidLocks = lockSlots.filter(lockSlot => lockSlot.lock == null);
+      const invalidLockSlotIds = invalidLocks.map(lockSlot => lockSlot.id);
 
+      // APPLY SKIPWARNING IF ENABLED
+      if (skipWarning === false && invalidLocks?.length > 0) {
+        throw new NotFoundException(
+          `LockSlots with ID(s) [${invalidLockSlotIds.join(', ')}] have invalid Locks.`,
+        );
+      }
+
+      if (!lockSlots || lockSlots.length === 0) {
+        throw new NotFoundException(
+          'No lock slots found for the provided parameters',
+        );
+      }
+
+      // GENERATE HOTEL INFORMATION FROM TENANT
+      let hotelInfo: string;
       let icKey: string;
 
       try {
-        // Validar que omnilockHotelData existe antes de usarlo
+        // VALIDATE THAT OMNILOCKHOTELDATA EXISTS BEFORE USING IT
         if (!tenant.omnilockHotelData) {
-          throw new Error('omnilockHotelData no está definido en el tenant');
+          throw new Error('omnilockHotelData is not defined in tenant');
         }
 
         const hotel = Hotel;
         hotel.newInstanceByHotelData(hotelData);
 
         hotelInfo = hotel.getHotelInfoFromHotelData(tenant.omnilockHotelData);
-
         icKey = hotel.getIcKeyFromHotelData(tenant.omnilockHotelData);
 
         if (!hotelInfo || !icKey || !hotel) {
-          throw new NotFoundException(
-            'No lock slots found for the method infrastructure',
-          );
+          throw new NotFoundException('Could not obtain hotel information');
         }
 
-        // Ickey va encriptada
+        // ICKEY GOES ENCRYPTED
         icKey = OmnitecEncryptor.encrypt(icKey);
       } catch (error) {
-        // Usar hotelInfo por defecto si hay error
-        hotelInfo =
-          'LTEwMSwtMTA4LC0xMDAsLTEwOCwtMTI3LC0xMDEsLTUwLC0xMDIsLTUzLC01MywtMTAyLC00OSwtMTAzLC0xMDMsLTEwMywtNTUsLTUyLC0xMjcsLTUzLC01NSwtOTksLTk3LC0xMDAsLTUyLC05OSwtMTAyLC0xMDcsLTU1LC05NywtNDksLTUyLC01MywtMTAxLC05OSwtMTAyLC01MCwtNTMsLTEwMiwtMTA4LC0xMDAsLTEwMiwtMTAxLC05NywtNDksLTEwOCwtOTcsLTU2LC0xMDAsLTk5LC0xMDIsLTEyNywtOTcsLTEwOCwtMTAwLC05OCwtOTksLTEwNCwtMTA3LC05Nyw1MQ==';
+        throw new NotFoundException(
+          'Could not obtain cardosaccess configuration',
+        );
       }
 
-      // Paso 6: Construir la estructura JSON de respuesta
+      // BUILD JSON RESPONSE STRUCTURE WITH VALIDATED DATA
       const response = {
         useACR: '1',
         cHotel: null,
@@ -126,7 +147,12 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         signature: OmnitecEncryptor.encrypt(
           '1' + hotelInfo + '0111111111111111' + icKey,
         ),
-        upkeyList: this.buildUpkeyList(lockSlots, hotelInfo, method),
+        upkeyList: this.buildUpkeyList(
+          lockSlots,
+          hotelInfo,
+          validTo,
+          allowLockOutNumber,
+        ),
       };
 
       return response;
@@ -139,7 +165,8 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
   private buildUpkeyList(
     lockSlots: LockSlot[],
     hotelInfo: string,
-    method: Method,
+    validTo: Date,
+    allowLockOut: number,
   ): any[] {
     const upkeyList = [
       {
@@ -152,16 +179,16 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
             buildNo: lockSlot.lock?.buildNo,
             floorNo: lockSlot.lock?.floorNo,
             mac: lockSlot.lock?.macAddress,
-            endDate: new Date(method.validTo).getTime(),
-            allowLockOut: 1,
+            endDate: new Date(validTo).getTime(),
+            allowLockOut: allowLockOut,
             timezoneRawOffset: lockSlot.lock?.timezoneOffset,
             signature: OmnitecEncryptor.encrypt(
               hotelInfo +
                 lockSlot.lock?.buildNo +
                 lockSlot.lock?.floorNo +
                 lockSlot.lock?.macAddress +
-                new Date(method.validTo).getTime() +
-                '1' +
+                new Date(validTo).getTime() +
+                allowLockOut.toString() +
                 lockSlot.lock?.timezoneOffset,
             ),
           })),

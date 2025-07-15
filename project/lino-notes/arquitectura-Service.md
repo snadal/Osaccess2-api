@@ -332,3 +332,33 @@ Los servicios externos siguen un patrón de diseño específico:
 - **Encryption**: Encriptación de datos sensibles
 
 Esta arquitectura permite un desarrollo escalable y mantenible, con una clara separación de responsabilidades y un sistema de testing robusto.
+
+## TERMINOS EXTRAS DE DOS ACCESS SERVICE
+
+- **AllowLockOut**: ignora el doble seguro de la cerradura si es true y si es false no abre si hay doble seguro.
+
+## 📚 REFERENCIA DE MARKDOWN
+
+| Propósito           | Sintaxis           | Ejemplo               | Resultado         |
+|---------------------|--------------------|-----------------------|-------------------|
+| **Negrita**         | `**texto**`        | `**Importante**`      | **Importante**    |
+|---------------------|--------------------|-----------------------|-------------------|
+| *Cursiva*           | `*texto*`          | `*Nota*`              | *Nota*            |
+|---------------------|--------------------|-----------------------|-------------------|
+| ~~Tachado~~         | `~~texto~~`        | `~~Obsoleto~~`        | ~~Obsoleto~~      |
+|---------------------|--------------------|-----------------------|-------------------|
+| `Código en línea`   | `` `código` ``     | `` `npm install` ``   | `npm install`     |
+|---------------------|--------------------|-----------------------|-------------------|
+
+## 📊 CODIGOS DE ESTADOS
+
+| Código | Descripción | Estado |
+|--------|-------------|--------|
+| `-1`   | Tarjetas no compatibles con el hotel | ❌ Error |
+| `0`    | Operación exitosa | ✅ Éxito |
+| `99`   | Error genérico | ❌ Error |
+| `100`  | Firma no válida | ❌ Error |
+| `304`  | Espacio insuficiente en el sector | ❌ Error |
+| `305`  | Error de cifrado o clave no configurada | ❌ Error |
+| `404`  | Grabador no conectado | ❌ Error |
+| `9999` | Valor inicial (sin procesar) | ⏳ Pendiente |
