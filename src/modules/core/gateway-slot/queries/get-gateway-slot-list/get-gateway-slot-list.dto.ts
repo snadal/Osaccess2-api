@@ -25,8 +25,6 @@ export class GetGatewaySlotListDto extends CommonPaginationDto {
   @ApiProperty({
     enum: COMMON_PAGINATION_SORT_ENUM,
     required: false,
-    example:
-      'GET /gateway-slots?fields=name,description || GET/gateway-slots?fields=name&sort=name&page=1&limit=10',
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))

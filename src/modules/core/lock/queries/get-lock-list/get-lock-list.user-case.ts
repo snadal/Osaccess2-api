@@ -13,7 +13,6 @@ export class GetLockListUseCase {
   async execute(getLockListDto: GetLockListDto): Promise<any> {
     try {
       // INPUT DESTRUCTURE
-
       const {
         ids,
         types,
@@ -29,16 +28,13 @@ export class GetLockListUseCase {
       } = getLockListDto;
 
       // REPOSITORY
-
       const lockRepository: Repository<Lock> =
         await this.repositoryService.getRepository(Lock);
 
       // QUERY BUILDER
-
       const queryBuilder = lockRepository.createQueryBuilder('Lock');
 
       // FILTERS
-
       if (ids?.length > 0) {
         queryBuilder.andWhere('Lock.id IN (:...ids)', { ids });
       }
@@ -52,7 +48,6 @@ export class GetLockListUseCase {
       }
 
       // DATE RANGE FILTER
-
       if (createdAtStart) {
         queryBuilder.andWhere('Lock.createdAt >= :createdAtStart', {
           createdAtStart,
@@ -65,7 +60,6 @@ export class GetLockListUseCase {
       }
 
       // FIELDS
-
       if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Lock.${field}`);
         queryBuilder.select(selectedFields);
@@ -85,7 +79,6 @@ export class GetLockListUseCase {
       }
 
       // RELATIONS
-
       if (include?.length > 0) {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`Lock.${relation}`, relation);
@@ -93,20 +86,43 @@ export class GetLockListUseCase {
       }
 
       // SORTING
-
       queryBuilder.orderBy(`Lock.${sort}`, order);
 
       // PAGINATION
+      // If filtering by specific IDs, disable pagination to get all requested IDs
+      let skip = 0;
+      let take: number;
 
-      const skip = (page - 1) * limit;
-      queryBuilder.skip(skip).take(limit);
+      const noPagination = limit === 0 || limit === -1;
+      const hasIds = Array.isArray(ids) && ids.length > 0;
 
-      // QUERY EXECUTION
+      if (hasIds || noPagination) {
+        // No pagination
+        take = hasIds ? ids.length : limit;
+      } else {
+        // With pagination
+        skip = (page - 1) * limit;
+        take = limit;
+      }
 
+      queryBuilder.skip(skip).take(take);
+
+      // EXECUTION
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      // RESPONSE
+      // OUTPUT VALIDATION
+      if (ids?.length > 0) {
+        const foundIds = data.map(item => item.id);
+        const missingIds = ids.filter(id => !foundIds.includes(id));
 
+        if (missingIds.length > 0) {
+          throw new NotFoundException(
+            `Some locks were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+          );
+        }
+      }
+
+      // RESPONSE
       return {
         data,
         pagination: {

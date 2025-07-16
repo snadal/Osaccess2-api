@@ -2,17 +2,27 @@ TAREAS DIARIAS QUE VOY COMPLENTADO EN EL CODIGO
 
 ###################  OSAdmin #########################
 
-USER 
-- Crear get user list en admin 
-- Paginar Get admin
 
-
-USAR DTO UNICO Y GENERAL 
-    1. Extender el dto dentro que se usara 
-    2. Usar solo un decorador @Query()
 
 
 
 
 
 ###################  OSAccess #########################
+
+Agregar validacion extra a las salidas de datos en todos list de todos los modulos en DOSAccessService.
+
+Agrerlar en todos los list
+
+// OUTPUT VALIDATION
+
+  if (ids?.length > 0) {
+    const foundIds = data.map(item => item.id);
+    const missingIds = ids.filter(id => !foundIds.includes(id));
+    
+    if (missingIds.length > 0) {
+      throw new NotFoundException(
+        `Some lock slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`
+      );
+    }
+  }

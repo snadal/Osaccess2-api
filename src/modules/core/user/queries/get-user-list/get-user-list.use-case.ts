@@ -102,11 +102,22 @@ export class GetUserListUseCase {
       // PAGINATION
 
       const skip = (page - 1) * limit;
-      queryBuilder.skip(skip).take(limit);
+      const take = limit > 0 ? limit : undefined;
+      queryBuilder.skip(skip).take(take);
 
       // QUERY EXECUTION
 
       let [data, total] = await queryBuilder.getManyAndCount();
+
+      // VALIDATION
+
+      if (ids?.length > 0) {
+        const foundIds = data.map(item => item.id);
+        const missingIds = ids.filter(id => !foundIds.includes(id));
+        if (missingIds.length > 0) {
+          throw new Error(`Users not found: ${missingIds.join(', ')}`);
+        }
+      }
 
       // HIDE MASTER USERS
 
@@ -123,7 +134,7 @@ export class GetUserListUseCase {
       // RESPONSE
 
       return {
-        data: data,
+        data,
         pagination: {
           resource: 'user',
           total,

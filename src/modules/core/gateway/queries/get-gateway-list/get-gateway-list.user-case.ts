@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException } from '@nestjs/common';
 import { GetGatewayListDto } from './get-gateway-list.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -11,7 +11,9 @@ export class GetGatewayListUseCase {
 
   async execute(getGatewayListDto: GetGatewayListDto): Promise<any> {
     try {
+      // INPUT DESTRUCTURE
       const {
+        ids,
         name,
         page = 1,
         limit = 10,
@@ -26,6 +28,11 @@ export class GetGatewayListUseCase {
 
       // QUERY BUILDER
       const queryBuilder = gatewayListRepository.createQueryBuilder('Gateway');
+
+      // FILTERS
+      if (ids?.length > 0) {
+        queryBuilder.andWhere('Gateway.id IN (:...ids)', { ids });
+      }
 
       if (name) {
         queryBuilder.andWhere('LOWER(Gateway.name) LIKE LOWER(:name)', {
@@ -52,19 +59,51 @@ export class GetGatewayListUseCase {
         queryBuilder.select('Gateway');
       }
 
-      // Relations
+      // RELATIONS
       if (include && include.length > 0) {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`Gateway.${relation}`, relation);
         }
       }
 
-      // Paginación
-      const skip = (page - 1) * limit;
-      queryBuilder.skip(skip).take(limit);
+      // SORTING
+      queryBuilder.orderBy(`Gateway.${sort}`, 'ASC');
 
+      // PAGINATION
+      // If filtering by specific IDs, disable pagination to get all requested IDs
+      let skip = 0;
+      let take: number;
+
+      const noPagination = limit === 0 || limit === -1;
+      const hasIds = Array.isArray(ids) && ids.length > 0;
+
+      if (hasIds || noPagination) {
+        // No pagination
+        take = hasIds ? ids.length : limit;
+      } else {
+        // With pagination
+        skip = (page - 1) * limit;
+        take = limit;
+      }
+
+      queryBuilder.skip(skip).take(take);
+
+      // EXECUTION
       const [data, total] = await queryBuilder.getManyAndCount();
 
+      // OUTPUT VALIDATION
+      if (ids?.length > 0) {
+        const foundIds = data.map(item => item.id);
+        const missingIds = ids.filter(id => !foundIds.includes(id));
+
+        if (missingIds.length > 0) {
+          throw new NotFoundException(
+            `Some gateways were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+          );
+        }
+      }
+
+      // RESPONSE
       return {
         data,
         pagination: {

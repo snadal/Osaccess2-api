@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Scope,
+  NotFoundException,
+} from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { EmailTemplate } from '../../entities/email-template.entity';
@@ -53,7 +58,7 @@ export class GetEmailTemplateListUseCase {
         });
       }
 
-      if (isActive !== undefined) {
+      if (isActive) {
         queryBuilder.andWhere('EmailTemplate.isActive = :isActive', {
           isActive,
         });
@@ -97,12 +102,41 @@ export class GetEmailTemplateListUseCase {
 
       // PAGINATION
 
-      const skip = (page - 1) * limit;
-      queryBuilder.skip(skip).take(limit);
+      // If filtering by specific IDs, disable pagination to get all requested IDs
+
+      let skip = 0;
+      let take: number;
+
+      const noPagination = limit === 0 || limit === -1;
+      const hasIds = Array.isArray(ids) && ids.length > 0;
+
+      if (hasIds || noPagination) {
+        // np paginacion
+        take = hasIds ? ids.length : limit;
+      } else {
+        // Si paginacion
+        skip = (page - 1) * limit;
+        take = limit;
+      }
+
+      queryBuilder.skip(skip).take(take);
 
       // EXECUTION
 
       const [data, total] = await queryBuilder.getManyAndCount();
+
+      // OUTPUT VALIDATION
+
+      if (ids?.length > 0) {
+        const foundIds = data.map(item => item.id);
+        const missingIds = ids.filter(id => !foundIds.includes(id));
+
+        if (missingIds.length > 0) {
+          throw new NotFoundException(
+            `Some email templates were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+          );
+        }
+      }
 
       // RESPONSE
 

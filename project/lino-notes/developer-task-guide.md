@@ -1,8 +1,17 @@
-# CardOsAccess - Documentación Técnica
 
-## 📋 DECRIPCION DE LA TAREA
+# TASK GUIA DE COSAS
 
-## 🔧 PATRONES DE  IMPLEMENTACION
+## 🔧  PROBLEMAS TIPICOS Y SOLUCIONES
+
+- **"message": "Failed to fetch tenant for Tenant 'linofaci'"**: Hay que cambiar
+  - OSADMIN_SERVICE_ENV = 'local', // 'local' or 'production' replace it with ENV.
+  - // OSADMIN_SERVICE_ENV = 'production', // 'local' or 'production' replace it with ENV.\
+  
+- **Fetch tenenal : nombre del tenant**
+- **Fetch tenenal : nombre del tenant**
+- **Fetch tenenal : nombre del tenant**
+- **Fetch tenenal : nombre del tenant**
+- **Fetch tenenal : nombre del tenant**
 
 ### Flujo de Trabajo
 

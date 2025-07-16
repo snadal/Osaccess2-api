@@ -57,7 +57,7 @@ export class GetLockSlotListUseCase {
         });
       }
 
-      if (isActive !== undefined) {
+      if (isActive) {
         queryBuilder.andWhere('LockSlot.isActive = :isActive', { isActive });
       }
 
@@ -107,15 +107,18 @@ export class GetLockSlotListUseCase {
       queryBuilder.orderBy(`LockSlot.${sort}`, order);
 
       // PAGINATION
-
       // If filtering by specific IDs, disable pagination to get all requested IDs
       let skip = 0;
-      let take = limit;
+      let take: number;
 
-      if (ids?.length > 0) {
-        skip = 0;
-        take = Math.max(ids.length, limit);
+      const noPagination = limit === 0 || limit === -1;
+      const hasIds = Array.isArray(ids) && ids.length > 0;
+
+      if (hasIds || noPagination) {
+        // No pagination
+        take = hasIds ? ids.length : limit;
       } else {
+        // With pagination
         skip = (page - 1) * limit;
         take = limit;
       }

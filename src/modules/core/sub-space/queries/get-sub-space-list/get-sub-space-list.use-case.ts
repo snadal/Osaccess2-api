@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException } from '@nestjs/common';
 import { GetSubSpaceListDto } from './get-sub-space-list.dto';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { Repository } from 'typeorm';
@@ -105,13 +105,39 @@ export class GetSubSpaceListUseCase {
       queryBuilder.orderBy(`SubSpace.${sort}`, order);
 
       // PAGINATION
+      // If filtering by specific IDs, disable pagination to get all requested IDs
+      let skip = 0;
+      let take: number;
 
-      const skip = (page - 1) * limit;
-      queryBuilder.skip(skip).take(limit);
+      const noPagination = limit === 0 || limit === -1;
+      const hasIds = Array.isArray(ids) && ids.length > 0;
+
+      if (hasIds || noPagination) {
+        // No pagination
+        take = hasIds ? ids.length : limit;
+      } else {
+        // With pagination
+        skip = (page - 1) * limit;
+        take = limit;
+      }
+
+      queryBuilder.skip(skip).take(take);
 
       // QUERY EXECUTION
 
       const [data, total] = await queryBuilder.getManyAndCount();
+
+      // VALIDATION
+
+      if (ids?.length > 0) {
+        const foundIds = data.map(item => item.id);
+        const missingIds = ids.filter(id => !foundIds.includes(id));
+        if (missingIds.length > 0) {
+          throw new NotFoundException(
+            `Some subSpaces were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+          );
+        }
+      }
 
       // RESPONSE
 

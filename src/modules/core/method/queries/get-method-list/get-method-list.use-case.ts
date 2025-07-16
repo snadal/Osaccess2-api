@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Method } from '../../entities/method.entity';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -13,7 +13,6 @@ export class GetMethodListUseCase {
   async execute(getMethodListDto: GetMethodListDto): Promise<any> {
     try {
       // INPUT DESTRUCTURE
-
       const {
         ids,
         types,
@@ -29,16 +28,13 @@ export class GetMethodListUseCase {
       } = getMethodListDto;
 
       // REPOSITORY
-
       const methodRepository: Repository<Method> =
         await this.repositoryService.getRepository(Method);
 
       // QUERY BUILDER
-
       const queryBuilder = methodRepository.createQueryBuilder('Method');
 
       // FILTERS
-
       if (ids?.length > 0) {
         queryBuilder.andWhere('Method.id IN (:...ids)', { ids });
       }
@@ -47,12 +43,11 @@ export class GetMethodListUseCase {
         queryBuilder.andWhere('Method.type IN (:...types)', { types });
       }
 
-      if (isActive !== undefined) {
+      if (isActive) {
         queryBuilder.andWhere('Method.isActive = :isActive', { isActive });
       }
 
       // DATE RANGE FILTER
-
       if (createdAtStart) {
         queryBuilder.andWhere('Method.createdAt >= :createdAtStart', {
           createdAtStart,
@@ -65,7 +60,6 @@ export class GetMethodListUseCase {
       }
 
       // FIELDS
-
       if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Method.${field}`);
         queryBuilder.select(selectedFields);
@@ -85,7 +79,6 @@ export class GetMethodListUseCase {
       }
 
       // RELATIONS
-
       if (include?.length > 0) {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`Method.${relation}`, relation);
@@ -93,20 +86,43 @@ export class GetMethodListUseCase {
       }
 
       // SORTING
-
       queryBuilder.orderBy(`Method.${sort}`, order);
 
       // PAGINATION
+      // If filtering by specific IDs, disable pagination to get all requested IDs
+      let skip = 0;
+      let take: number;
 
-      const skip = (page - 1) * limit;
-      queryBuilder.skip(skip).take(limit);
+      const noPagination = limit === 0 || limit === -1;
+      const hasIds = Array.isArray(ids) && ids.length > 0;
 
-      // QUERY EXECUTION
+      if (hasIds || noPagination) {
+        // No pagination
+        take = hasIds ? ids.length : limit;
+      } else {
+        // With pagination
+        skip = (page - 1) * limit;
+        take = limit;
+      }
 
+      queryBuilder.skip(skip).take(take);
+
+      // EXECUTION
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      // RESPONSE
+      // OUTPUT VALIDATION
+      if (ids?.length > 0) {
+        const foundIds = data.map(item => item.id);
+        const missingIds = ids.filter(id => !foundIds.includes(id));
 
+        if (missingIds.length > 0) {
+          throw new NotFoundException(
+            `Some methods were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+          );
+        }
+      }
+
+      // RESPONSE
       return {
         data,
         pagination: {
