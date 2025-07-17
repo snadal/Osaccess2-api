@@ -13,8 +13,23 @@ import { GetFloorListUseCase } from './queries/get-floor-list/get-floor-list.use
 
 @Module({
   imports: [RepositoryModule, LogModule, ZoneModule],
-  controllers: [PostFloorController, GetFloorController, DeleteFloorController, GetFloorListController],
-  providers: [PostFloorUseCase, GetFloorUseCase, DeleteFloorUseCase,GetFloorListUseCase,],
-  exports: [PostFloorUseCase, GetFloorUseCase, DeleteFloorUseCase, GetFloorListUseCase],
+  controllers: [
+    PostFloorController,
+    GetFloorController,
+    DeleteFloorController,
+    GetFloorListController,
+  ],
+  providers: [
+    PostFloorUseCase,
+    GetFloorUseCase,
+    DeleteFloorUseCase,
+    GetFloorListUseCase,
+  ],
+  exports: [
+    PostFloorUseCase,
+    GetFloorUseCase,
+    DeleteFloorUseCase,
+    GetFloorListUseCase,
+  ],
 })
 export class FloorModule {}
