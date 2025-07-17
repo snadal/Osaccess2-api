@@ -8,11 +8,13 @@ import { GetFloorController } from './queries/get-floor/get-floor.controller';
 import { PostFloorUseCase } from './commands/post-floor/post-floor.use-case';
 import { DeleteFloorController } from './commands/delete-floor/delete-floor.controller';
 import { DeleteFloorUseCase } from './commands/delete-floor/delete-floor.use-case';
+import { GetFloorListController } from './queries/get-floor-list/get-floor-list.controller';
+import { GetFloorListUseCase } from './queries/get-floor-list/get-floor-list.use-case';
 
 @Module({
   imports: [RepositoryModule, LogModule, ZoneModule],
-  controllers: [PostFloorController, GetFloorController, DeleteFloorController],
-  providers: [PostFloorUseCase, GetFloorUseCase, DeleteFloorUseCase],
-  exports: [PostFloorUseCase, GetFloorUseCase, DeleteFloorUseCase],
+  controllers: [PostFloorController, GetFloorController, DeleteFloorController, GetFloorListController],
+  providers: [PostFloorUseCase, GetFloorUseCase, DeleteFloorUseCase,GetFloorListUseCase,],
+  exports: [PostFloorUseCase, GetFloorUseCase, DeleteFloorUseCase, GetFloorListUseCase],
 })
 export class FloorModule {}
