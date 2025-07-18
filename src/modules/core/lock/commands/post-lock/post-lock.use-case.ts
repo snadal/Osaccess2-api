@@ -38,7 +38,7 @@ export class PostLockUseCase {
 
       // INPUT VALIDATION
 
-      if (!lockSlotId || !data) {
+      if (!lockSlotId || (!data && !manualExternalId)) {
         throw new BadRequestException(
           'Missing required fields. Please provide lockSlotId and data.',
         );

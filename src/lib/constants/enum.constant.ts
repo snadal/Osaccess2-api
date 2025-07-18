@@ -33,6 +33,13 @@ export enum USER_ENTITY_ROLE_ENUM {
   ANY = 'any', // Explicitly permissive role
 }
 
+export enum USER_ENTITY_EXTENSION_ENUM {
+  STAFF = 'staff',
+  HOTEL = 'hotel',
+  OFFICE = 'office',
+  OTHER = 'other',
+}
+
 export enum USER_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',

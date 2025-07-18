@@ -20,6 +20,7 @@ export class GetUserListUseCase {
       const {
         ids,
         roles,
+        extensions,
         isActive = true,
         fields,
         include,
@@ -48,6 +49,12 @@ export class GetUserListUseCase {
 
       if (roles?.length > 0) {
         queryBuilder.andWhere('User.role IN (:...roles)', { roles });
+      }
+
+      if (extensions?.length > 0) {
+        queryBuilder.andWhere('User.extension IN (:...extensions)', {
+          extensions,
+        });
       }
 
       if (isActive) {

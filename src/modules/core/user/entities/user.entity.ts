@@ -6,7 +6,10 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  USER_ENTITY_EXTENSION_ENUM,
+  USER_ENTITY_ROLE_ENUM,
+} from 'src/lib/constants/enum.constant';
 import { Permission } from '../../permission/entities/permission.entity';
 import { Method } from '../../method/entities/method.entity';
 
@@ -38,6 +41,9 @@ export class User {
   createdMethods: Method[];
 
   /* PROPERTIES */
+
+  @Column({ default: USER_ENTITY_EXTENSION_ENUM.STAFF })
+  extension: USER_ENTITY_EXTENSION_ENUM;
 
   @Column({ default: USER_ENTITY_ROLE_ENUM.GUEST })
   role: USER_ENTITY_ROLE_ENUM;

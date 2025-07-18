@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [0.12.0] 18/07/2025
+
+### Added
+
+- feature/67. Eliminar jsxBracketSameLine de .Prettier y hace Pruebas despues.
+- feature/66. cardOsAccess: agregar campo de entrada booleana y salida como número (1 / 0) en el método GET GetCardOsAccessCardUpsmParamsUseCase
+- feature/65. alloLockOut: agregar campo de entrada booleana y salida como número (1 o 0) en el método POST
+- feature/64. Agregar validacion extra a las salidas de datos en todos list de todos los modulos en DOSAccessService.
+- feature/63. Desarrollar flujo de generación de parametros y grabación de tarjetas RFID Mifare Classic completo en DOSAccessWeb.
+- feature/61. Desarrollar flujo de generación de parametros de tarjetas RFID Mifare Classic completo en DOSAccessService.
+- feature/45. Constructor de DataOnCard para CardOSAccess en DOSAccessService.
+- extra/. Se añade la columna extension a User en DOSAccessService.
+- extra/. Se agrega base de ELK en Log intereceptor y exception en DOSAccessService.
+
+### Fixed
+
+- bugfix/59. bugfix/46. Mejora de llamadas DELETE usando los UseCase por modulo en DOSAccessService.
+
 ## [0.11.0] 27/06/2025
 
 ### Added

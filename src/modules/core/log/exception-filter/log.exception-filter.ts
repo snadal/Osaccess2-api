@@ -15,6 +15,7 @@ import {
 import { PostHttpLogUseCase } from '../commands/post-http-log/post-http-log.use-case';
 import { PostHttpLogDto } from '../commands/post-http-log/post-http-log.dto';
 import { ConsoleLoggerUseCase } from '../console-logger/console-logger.use-case';
+import axios from 'axios';
 
 @Catch()
 export class LoggingExceptionFilter implements ExceptionFilter {
@@ -62,6 +63,12 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       }
 
       // Logger.
+      const tenantId = headers['x-tenant-id'] as string;
+      const logger = new Logger(tenantId);
+      logger.error(
+        `${method} ${urlWithoutQuery} ${statusCode}\n` + `Error: ${message}`,
+      );
+
       if (isKnownException(exception)) {
         this.logger.warn(
           '',
@@ -122,6 +129,27 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         );
       }
 
+      try {
+        await axios.post('http://localhost:4000/log', {
+          tenant: tenantId,
+          source: source,
+          userId: user?.id.toString() ?? 'null',
+          userRole: user?.role.toString() ?? 'null',
+          userName: user?.name.toString() ?? 'null',
+          userEmail: user?.email.toString() ?? 'null',
+          level: 'error',
+          method: `${method}`,
+          path: `${urlWithoutQuery}`,
+          statusCode: `${statusCode}`,
+          message: `${message}`,
+          /* trace: isKnownException(exception) ? undefined : exception.stack,
+          ...postHttpLogDto, */
+          timestamp: new Date().toISOString(),
+        });
+      } catch (err) {
+        this.logger.error('No se pudo enviar log al consumer:', err.message);
+      }
+
       // If service is unavailable, do not try to save log on tenant.
       if (isReportException(exception)) {
         // Do not save log.
@@ -133,9 +161,35 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       // Create log.
       try {
         await this.postHttpLogUseCase.execute(postHttpLogDto);
+
+        try {
+          await axios.post('http://localhost:4000/log', {
+            tenant: tenantId,
+            level: 'error',
+            message: `[${tenantId}] ${method} ${urlWithoutQuery} ${statusCode} - ${message}`,
+            trace: isKnownException(exception) ? undefined : exception.stack,
+            ...postHttpLogDto,
+            timestamp: new Date().toISOString(),
+          });
+        } catch (err) {
+          this.logger.error('No se pudo enviar log al consumer:', err.message);
+        }
       } catch (error) {
         // NOTE: If request has not token, an UnauthorizedException will be thrown.
         // And if the Tenant has not initialized, the Log will not be saved triggering an ServiceUnavailableException.
+
+        try {
+          await axios.post('http://localhost:4000/log', {
+            tenant: tenantId,
+            level: 'error',
+            message: `[${tenantId}] ${method} ${urlWithoutQuery} ${statusCode} - ${message}`,
+            trace: isKnownException(exception) ? undefined : exception.stack,
+            ...postHttpLogDto,
+            timestamp: new Date().toISOString(),
+          });
+        } catch (err) {
+          this.logger.error('No se pudo enviar log al consumer:', err.message);
+        }
 
         throw new ServiceUnavailableException(
           `${method} ${urlWithoutQuery} ${error.message}`,

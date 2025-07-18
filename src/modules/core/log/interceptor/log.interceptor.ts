@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { PostHttpLogUseCase } from '../commands/post-http-log/post-http-log.use-case';
 import { PostHttpLogDto } from '../commands/post-http-log/post-http-log.dto';
+import axios from 'axios';
 
 @Injectable({ scope: Scope.REQUEST })
 export class LoggingInterceptor implements NestInterceptor {
@@ -86,6 +87,17 @@ export class LoggingInterceptor implements NestInterceptor {
       //console.log('LoggingInterceptor final with postHttpLogDto:', postHttpLogDto);
 
       await this.postHttpLogUseCase.execute(postHttpLogDto);
+
+      try {
+        await axios.post('http://localhost:4000/log', {
+          tenant: tenantId,
+          level: 'info',
+          message: `[${tenantId}] ${method} ${urlWithoutQuery} ${statusCode} - ${postHttpLogDto.message}`,
+          timestamp: new Date().toISOString(),
+        });
+      } catch (err) {
+        console.error('No se pudo enviar log al consumer:', err.message);
+      }
     } catch (error) {
       throw error;
     }

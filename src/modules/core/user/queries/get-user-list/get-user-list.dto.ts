@@ -3,6 +3,7 @@ import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-p
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { Transform } from 'class-transformer';
 import {
+  USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_FIELDS_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
   USER_ENTITY_ROLE_ENUM,
@@ -29,6 +30,16 @@ export class GetUserListDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(USER_ENTITY_ROLE_ENUM, { each: true })
   roles?: USER_ENTITY_ROLE_ENUM[];
+
+  @ApiProperty({
+    enum: USER_ENTITY_EXTENSION_ENUM,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_EXTENSION_ENUM, { each: true })
+  extensions?: USER_ENTITY_EXTENSION_ENUM[];
 
   @ApiProperty({
     type: Boolean,
