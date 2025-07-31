@@ -83,7 +83,8 @@ module.exports = AESNodeCryptor;
 // Ejemplo de uso:
 
 (async () => {
-  const ciphertext = '6HzSRbVpXqJIFqEzvxm8cw==';
+  const ciphertext = '2tzNFF859f0Oo6gI8KzBuEFeIT5zrNi4rFenYuBmdPY=';
+  console.log('Ciphertext:', ciphertext);
 
   // Inicializa el cifrador.
   const cryptor = new AESNodeCryptor();
@@ -95,5 +96,16 @@ module.exports = AESNodeCryptor;
   } catch (error) {
     console.error(error.message);
   }
-})();
 
+  //-----------------------------.
+  console.log('--------------------------------');
+
+  const text = '848484';
+  console.log('Text:', text);
+
+  const encrypted = cryptor.encrypt(text);
+  console.log('Encrypted:', encrypted);
+
+  const decrypted = cryptor.decrypt(encrypted);
+  console.log('Decrypted:', decrypted);
+})();

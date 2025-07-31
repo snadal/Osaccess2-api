@@ -101,11 +101,11 @@ export class OmnitecEncryptor {
 
 // Example Usage
 (async () => {
-  /* const source = '6c7ff7b444da';
+  const source = '192.168.77.132:3009';
   const encrypted = OmnitecEncryptor.encrypt(source);
-  console.log('Encrypted:', encrypted); */
+  console.log('Encrypted:', encrypted);
 
-  const data = '8LPygaVC8u3gfIVCHZlAelld8aO5P7Kcd5IFVMnmdpHNBeVc1Cltlgmn1Ef3Uu7O8JIhgD79cacfVuUHctBMmneO32Igfdlm1gqOVgllHAdHUVKAdAmDndeN1gUoIcem1gPAf8mY3p1bUegH8odBKqnV8xBCcM7ZdvNdqMO33v1qOgg7cL3yeOK93G7EH8ea1KPVqYgfH71HBBVed2PHlNeg1MUvPOmHdZN3gqfVHxHIBmmbcvPe7YnH1hev1OKCHvN3NLVC8vcyUyBf8oNHKPKBdAfqVrlfcZP7V1evH2cdBcgH8vyCmeK189fqfNe83prcHle6cE1gBPVycCyceylIHKNVOlnB89qV1EK33G3lgBOg11cOKK7I1HgcfrmBdZy91FgfHa3gU7mF19I3mfehcoVxc17q3vI7HVgf3J3IO1UC3hea7gKFHPB5VhlgHKIVc97A3a18f7VqHJrn75nOdulxgrmH19Pm3vB33oHKVunaHh8le67A8EN3Vm7b1vNnHLn5HvdHUlOK3LHamqncdv7acG7rHEqgOlgPHC1CgqVl1FPaeLeO3vlxBDe132IdVfVH3v13VmgU81UFmnld1Jl6fNKIchqyVIKO1ec1gVVdOhVDOxfcgx1aHngMUngVV53yUNUbB78Yf6d7gNOlBrOBUHBeBgBIVlVvBNONUdVEV2UNg7fyOtV7BgUP'
+  const data = 'OcOOVaVAVnBU'
 
   const decrypted = OmnitecEncryptor.decrypt(data);
   console.log('Decrypted:', decrypted);

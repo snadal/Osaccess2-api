@@ -256,10 +256,10 @@ function decodePassword(sourceBytes) {
 
 // Datos del hotel codificados (ejemplo)
 const encodedHotelInfo =
-  'LTc4LC03OCwtNjYsLTg5LC02OCwtNzAsLTcyLC03MSwtMTgsLTY5LC0yNCwtMjMsLTcxLC02NywtMjQsLTY1LC04OSwtNzIsLTY4LC03MCwtNjUsLTc3LC0yMiwtNzEsLTY4LC03MiwtNjcsLTcyLC03MCwtNzAsLTI0LC03MCwtMTcsLTE5LC02NywtNjcsLTIzLC0yMiwtMTksLTE3LC03OCwtNzAsLTI0LC03MCwtNzgsLTIzLC0yMywtMTcsLTIyLC04OSwtNzEsLTc4LC03MCwtNzgsLTcyLC02OCwtNzgsLTc3LDc1'; // Esto es '123,icKeyExample,aesKeyExample,DateUTCasMinutes' en Base64
+  'MTAzLDEwMywxMjcsMTAxLDU1LDEwMSw0OCwxMDEsNTAsNDksOTgsMTA3LDU1LDk5LDEwMSwxMjcsNTUsNTMsMTA2LDk5LDk2LDk2LDQ4LDk4LDEwNyw5Nyw5OCwxMDAsOTcsMTAzLDk4LDUzLDEwMiw1NCwxMDMsMTA3LDEwNyw5Nyw1NSw5Niw0OSw1MywxMDEsMTAzLDEwNywxMDEsMTAxLDUzLDEyNyw5NywxMDYsOTcsOTcsOTYsMTA2LDEwMyw5OSwxMTM='; // Esto es '123,icKeyExample,aesKeyExample,DateUTCasMinutes' en Base64
 
 const encodedHotelData =
-  'OTAsODUsOTMsODUsNjQsOTAsMTUsOTEsMTAsMTAsOTEsMTQsODgsODgsODgsOCwxMyw2NCwxMCw4LDkyLDk0LDkzLDEzLDkyLDkxLDg0LDgsOTQsMTQsMTMsMTAsOTAsOTIsOTEsMTUsMTAsOTEsODUsOTMsOTEsOTAsOTQsMTQsODUsOTQsOSw5Myw5Miw5MSwxMTA='; // Esto es '123,icKeyExample,aesKeyExample' en Base64
+  'MjQ5LDI0OSwyMjUsMjUxLDE2OSwyNTEsMTc0LDI1MSwxNzIsMTc1LDI1MiwyNDUsMTY5LDI1MywyNTEsMjI1LDE2OSwxNzEsMjQ0LDI1MywyNTQsMjU0LDE3NCwyNTIsMjQ1LDI1NSwyNTIsMjUwLDI1NSwyNDksMjUyLDE3MSwyNDgsMTY4LDI0OSwyNDUsMjQ1LDI1NSwxNjksMjU0LDE3NSwxNzEsMjUxLDI0OSwyNDUsMjUxLDI1MSwxNzEsMTE1'; // Esto es '123,icKeyExample,aesKeyExample' en Base64
 
 try {
   console.log('----------------------------------------');

@@ -89,14 +89,22 @@ export class Permission {
   type: PERMISSION_ENTITY_TYPE_ENUM;
 
   // Key expiration date from.
-  @Column()
+  @Column({ nullable: true })
   validFrom: Date;
 
   // Key expiration date to.
-  @Column()
+  @Column({ nullable: true })
   validTo: Date;
 
   // If true, the previous permission will be invalidated.
   @Column({ nullable: true })
   invalidatePreviousPermissions?: boolean;
+
+  // Guest check-in.
+  @Column({ nullable: true })
+  checkIn: Date;
+
+  // Guest check-out.
+  @Column({ nullable: true })
+  checkOut: Date;
 }

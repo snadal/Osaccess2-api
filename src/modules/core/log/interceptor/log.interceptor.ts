@@ -86,18 +86,10 @@ export class LoggingInterceptor implements NestInterceptor {
 
       //console.log('LoggingInterceptor final with postHttpLogDto:', postHttpLogDto);
 
-      await this.postHttpLogUseCase.execute(postHttpLogDto);
-
-      try {
-        await axios.post('http://localhost:4000/log', {
-          tenant: tenantId,
-          level: 'info',
-          message: `[${tenantId}] ${method} ${urlWithoutQuery} ${statusCode} - ${postHttpLogDto.message}`,
-          timestamp: new Date().toISOString(),
-        });
-      } catch (err) {
-        console.error('No se pudo enviar log al consumer:', err.message);
-      }
+      // Create log in background (non-blocking).
+      this.postHttpLogUseCase.execute(postHttpLogDto).catch(error => {
+        console.error('Error saving log:', error.message);
+      });
     } catch (error) {
       throw error;
     }

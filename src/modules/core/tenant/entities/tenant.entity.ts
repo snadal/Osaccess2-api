@@ -38,6 +38,19 @@ export class Tenant {
   @Column({ nullable: true })
   masterUserPassword: string;
 
+  // LOCAL LOG
+
+  @Column({ nullable: true, default: true })
+  useLocalLogService: boolean;
+
+  // ELK LOG SERVICE
+
+  @Column({ nullable: true, default: false })
+  useElkLogService: boolean;
+
+  @Column({ nullable: true })
+  elkLogServiceUrl: string;
+
   // OMNILOCK
 
   @Column({ nullable: true })

@@ -147,7 +147,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
           timestamp: new Date().toISOString(),
         });
       } catch (err) {
-        this.logger.error('No se pudo enviar log al consumer:', err.message);
+        this.logger.error('Could not send log to consumer:', err.message);
       }
 
       // If service is unavailable, do not try to save log on tenant.
@@ -158,43 +158,12 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         );
       }
 
-      // Create log.
-      try {
-        await this.postHttpLogUseCase.execute(postHttpLogDto);
-
-        try {
-          await axios.post('http://localhost:4000/log', {
-            tenant: tenantId,
-            level: 'error',
-            message: `[${tenantId}] ${method} ${urlWithoutQuery} ${statusCode} - ${message}`,
-            trace: isKnownException(exception) ? undefined : exception.stack,
-            ...postHttpLogDto,
-            timestamp: new Date().toISOString(),
-          });
-        } catch (err) {
-          this.logger.error('No se pudo enviar log al consumer:', err.message);
-        }
-      } catch (error) {
+      // Create log in background (non-blocking).
+      this.postHttpLogUseCase.execute(postHttpLogDto).catch(error => {
         // NOTE: If request has not token, an UnauthorizedException will be thrown.
         // And if the Tenant has not initialized, the Log will not be saved triggering an ServiceUnavailableException.
-
-        try {
-          await axios.post('http://localhost:4000/log', {
-            tenant: tenantId,
-            level: 'error',
-            message: `[${tenantId}] ${method} ${urlWithoutQuery} ${statusCode} - ${message}`,
-            trace: isKnownException(exception) ? undefined : exception.stack,
-            ...postHttpLogDto,
-            timestamp: new Date().toISOString(),
-          });
-        } catch (err) {
-          this.logger.error('No se pudo enviar log al consumer:', err.message);
-        }
-
-        throw new ServiceUnavailableException(
-          `${method} ${urlWithoutQuery} ${error.message}`,
-        );
-      }
+        this.logger.error('Error saving log:', error.message);
+      });
     } catch (error) {
       // Nothing to do yet.
       // If propagates the error, it will be caught by the global exception filter stopping the application.

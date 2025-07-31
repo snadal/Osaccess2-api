@@ -11,6 +11,7 @@ import { Tenant } from '../../entities/tenant.entity';
 import { PostTenantDto } from './post-tenant.dto';
 import { GetTenantUseCase } from '../../queries/get-tenant/get-tenant.use-case';
 import { PostTenantSeedUseCase } from '../post-tenant-seed/post-tenant-seed.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 /**
  * This use case is used to create a new tenant from DOSAdminService.
@@ -25,6 +26,7 @@ export class PostTenantUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
   async execute(postTenantDto: PostTenantDto): Promise<any> {
     try {
@@ -105,6 +107,14 @@ export class PostTenantUseCase {
         adminUserEmail: postTenantDto.adminUserEmail,
         adminUserPassword: postTenantDto.adminUserPassword,
       });
+
+      this.logger.info(
+        'Successfully created tenant',
+        JSON.stringify({
+          tenant: savedTenant,
+          seedResponse: seedResponse,
+        }),
+      );
 
       // RESPONSE.
 
