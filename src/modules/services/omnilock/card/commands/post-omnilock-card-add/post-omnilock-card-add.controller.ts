@@ -6,14 +6,14 @@ import { PostOmnilockCardDto } from './post-omnilock-card-add.dto';
 import { PostOmnilockCardUseCase } from './post-omnilock-card-add.use-case';
 
 @SwaggerDecorator('Service - Omnilock - Card')
-@Controller('services/omnilock/card')
+@Controller()
 export class PostOmnilockCardController {
   constructor(
     private readonly postOmnilockCardUseCase: PostOmnilockCardUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('add')
+  @Post('v1/services/omnilock/card/add')
   async postOmnilockCard(
     @Body() postOmnilockCardDto: PostOmnilockCardDto,
   ): Promise<any> {

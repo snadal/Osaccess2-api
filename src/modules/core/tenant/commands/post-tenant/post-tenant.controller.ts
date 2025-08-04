@@ -10,7 +10,7 @@ export class PostTenantController {
   constructor(private readonly postTenantUseCase: PostTenantUseCase) {}
 
   @Public()
-  @Post('tenant')
+  @Post('v1/tenant')
   async postTenant(@Body() postTenantDto: PostTenantDto): Promise<any> {
     return await this.postTenantUseCase.execute(postTenantDto);
   }

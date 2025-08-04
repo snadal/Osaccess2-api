@@ -11,7 +11,7 @@ export class GetMethodListController {
   constructor(private readonly getMethodListUseCase: GetMethodListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('methods')
+  @Get('v1/methods')
   async getMethodList(
     @Query() getMethodListDto: GetMethodListDto,
   ): Promise<any> {

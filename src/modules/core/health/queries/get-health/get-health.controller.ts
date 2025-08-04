@@ -9,7 +9,7 @@ export class GetHealthController {
   constructor(private readonly getHealthUseCase: GetHealthUseCase) {}
 
   @Public()
-  @Get('health')
+  @Get('v1/health')
   async getHealth() {
     return this.getHealthUseCase.execute();
   }

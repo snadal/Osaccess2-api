@@ -11,7 +11,7 @@ export class GetFloorListController {
   constructor(private readonly getFloorListUseCase: GetFloorListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('floors')
+  @Get('v1/floors')
   async getFloorList(@Query() getFloorListDto: GetFloorListDto) {
     return await this.getFloorListUseCase.execute(getFloorListDto);
   }

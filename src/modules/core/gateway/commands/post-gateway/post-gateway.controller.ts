@@ -12,7 +12,7 @@ export class PostGatewayController {
   constructor(private readonly postGatewayUseCase: PostGatewayUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('gateways')
+  @Post('v1/gateways')
   async postGateway(@Body() postGatewayDto: PostGatewayDto): Promise<Gateway> {
     return await this.postGatewayUseCase.execute(postGatewayDto);
   }

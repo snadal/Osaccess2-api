@@ -11,7 +11,7 @@ export class GetTenantController {
   constructor(private readonly getTenantUseCase: GetTenantUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('tenant')
+  @Get('v1/tenant')
   async getTenant(@Query() getTenantDto: GetTenantDto): Promise<any> {
     return await this.getTenantUseCase.execute(getTenantDto);
   }

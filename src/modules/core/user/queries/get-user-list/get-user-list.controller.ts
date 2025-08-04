@@ -17,7 +17,7 @@ export class GetUserListController {
   constructor(private readonly getUserListUseCase: GetUserListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('users')
+  @Get('v1/users')
   async getUserList(@Query() getUserListDto: GetUserListDto) {
     return this.getUserListUseCase.execute(getUserListDto);
   }

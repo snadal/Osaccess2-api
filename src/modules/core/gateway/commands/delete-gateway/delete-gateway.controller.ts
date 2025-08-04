@@ -11,7 +11,7 @@ export class DeleteGatewayController {
   constructor(private readonly deleteGatewayUseCase: DeleteGatewayUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('gateways/:id')
+  @Delete('v1/gateways/:id')
   async deleteGateway(
     @Param('id') id: number,
     @Body() deleteGatewayDto: DeleteGatewayDto,

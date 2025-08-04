@@ -13,7 +13,7 @@ export class PutEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Put('email-templates/:id')
+  @Put('v1/email-templates/:id')
   async putEmailTemplate(
     @Param('id') id: string,
     @Body() putEmailTemplateDto: PutEmailTemplateDto,

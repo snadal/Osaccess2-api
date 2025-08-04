@@ -6,12 +6,12 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 @SwaggerDecorator('Core - Permissions')
-@Controller('permissions')
+@Controller()
 export class PostPermissionController {
   constructor(private readonly postPermissionUseCase: PostPermissionUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post()
+  @Post('v1/permissions')
   async postPermission(
     @Request() req: any,
     @Body() postPermissionDto: PostPermissionDto,

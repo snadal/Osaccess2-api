@@ -16,7 +16,7 @@ export class PostSubSpaceController {
   constructor(private readonly postSubSpaceUseCase: PostSubSpaceUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('sub-spaces')
+  @Post('v1/sub-spaces')
   async postSubSpace(@Body() postSubSpaceDto: PostSubSpaceDto): Promise<any> {
     return await this.postSubSpaceUseCase.execute(postSubSpaceDto);
   }

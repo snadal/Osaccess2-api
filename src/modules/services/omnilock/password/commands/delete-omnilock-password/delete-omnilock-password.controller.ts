@@ -13,7 +13,7 @@ export class DeleteOmnilockPasswordController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('services/omnilock/password')
+  @Delete('v1/services/omnilock/password')
   async deleteOmnilockPassword(
     @Body() deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,
   ): Promise<any> {

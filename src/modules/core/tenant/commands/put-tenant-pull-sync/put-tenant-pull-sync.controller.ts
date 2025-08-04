@@ -13,7 +13,7 @@ export class PutTenantPullSyncController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Put('pull/sync')
+  @Put('v1/pull/sync')
   async putTenantPullSync(
     @Body() putTenantPullSyncDto: PutTenantPullSyncDto,
   ): Promise<any> {

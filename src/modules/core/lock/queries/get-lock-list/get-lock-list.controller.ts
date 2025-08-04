@@ -6,12 +6,12 @@ import { GetLockListUseCase } from './get-lock-list.user-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 @SwaggerDecorator('Core - Locks')
-@Controller('locks')
+@Controller()
 export class GetLockListController {
   constructor(private readonly getLockListUseCase: GetLockListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get()
+  @Get('v1/locks')
   async getLockList(@Query() getLockListDto: GetLockListDto): Promise<any> {
     return await this.getLockListUseCase.execute(getLockListDto);
   }

@@ -19,7 +19,7 @@ export class GetKeyListController {
   constructor(private readonly getKeyListUseCase: GetKeyListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('keys')
+  @Get('v1/keys')
   async getKeyListById(@Query() getKeyListDto: GetKeyListDto): Promise<any> {
     return await this.getKeyListUseCase.execute(getKeyListDto);
   }

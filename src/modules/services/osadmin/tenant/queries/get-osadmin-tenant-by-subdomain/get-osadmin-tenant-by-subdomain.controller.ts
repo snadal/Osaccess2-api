@@ -13,7 +13,7 @@ export class GetOSAdminTenantBySubdomainController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('services/osadmin/tenant/subdomain/:subdomain')
+  @Get('v1/services/osadmin/tenant/subdomain/:subdomain')
   async getTenant(
     @Param('subdomain') subdomain: string,
     @Query() getOSAdminTenantBySubdomainDto: GetOSAdminTenantBySubdomainDto,

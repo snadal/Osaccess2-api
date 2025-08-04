@@ -11,7 +11,7 @@ export class DeleteZoneController {
   constructor(private readonly deleteZoneUseCase: DeleteZoneUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('zones/:id')
+  @Delete('v1/zones/:id')
   async deleteZone(
     @Param('id') id: string,
     @Body() deleteZoneDto: DeleteZoneDto,

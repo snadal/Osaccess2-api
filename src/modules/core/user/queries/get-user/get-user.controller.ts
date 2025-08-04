@@ -11,7 +11,7 @@ export class GetUserController {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('users/self')
+  @Get('v1/users/self')
   async getSelf(
     @Request() req: any,
     @Query() getUserDto: GetUserDto,
@@ -21,7 +21,7 @@ export class GetUserController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('users/email/:email')
+  @Get('v1/users/email/:email')
   async getUserByEmail(
     @Param('email') email: string,
     @Query() getUserDto: GetUserDto,
@@ -31,7 +31,7 @@ export class GetUserController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('users/:id')
+  @Get('v1/users/:id')
   async getUserById(
     @Param('id') id: number,
     @Query() getUserDto: GetUserDto,

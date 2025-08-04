@@ -14,7 +14,7 @@ export class GetEmailTemplateListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('email-templates')
+  @Get('v1/email-templates')
   async getEmailTemplateList(
     @Query() getEmailTemplateListDto: GetEmailTemplateListDto,
   ) {

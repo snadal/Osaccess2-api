@@ -4,14 +4,14 @@ import { PostHotelManagementCheckInUseCase } from './post-hotel-management-check
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 
-@Controller('hotel-management/check-in')
+@Controller()
 export class PostHotelManagementCheckInController {
   constructor(
     private readonly postHotelManagementCheckInUseCase: PostHotelManagementCheckInUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post()
+  @Post('v1/hotel-management/check-in')
   async postHotelManagementCheckIn(
     @Body() postHotelManagementCheckInDto: PostHotelManagementCheckInDto,
   ): Promise<any> {

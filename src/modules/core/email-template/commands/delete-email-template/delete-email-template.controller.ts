@@ -13,7 +13,7 @@ export class DeleteEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('email-templates/:id')
+  @Delete('v1/email-templates/:id')
   async deleteEmailTemplate(
     @Param('id') id: string,
     @Body() deleteEmailTemplateDto: DeleteEmailTemplateDto,

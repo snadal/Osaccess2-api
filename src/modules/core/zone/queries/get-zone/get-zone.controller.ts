@@ -11,7 +11,7 @@ export class GetZoneController {
   constructor(private readonly getZoneUseCase: GetZoneUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('zones/:id')
+  @Get('v1/zones/:id')
   async getZone(
     @Param('id') id: number,
     @Query() getZoneDto: GetZoneDto,

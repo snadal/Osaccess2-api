@@ -6,14 +6,14 @@ import { DeleteOmnilockCardDeleteByUidDto } from './delete-omnilock-card-delete-
 import { DeleteOmnilockCardDeleteByUidUseCase } from './delete-omnilock-card-delete-by-id.use-case';
 
 @SwaggerDecorator('Service - Omnilock - Card')
-@Controller('services/omnilock/card')
+@Controller()
 export class DeleteOmnilockCardDeleteByUidController {
   constructor(
     private readonly deleteOmnilockCardDeleteByUidUseCase: DeleteOmnilockCardDeleteByUidUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('deleteByUid')
+  @Delete('v1/services/omnilock/card/deleteByUid')
   async deleteOmnilocCardDelete(
     @Body() deleteOmnilockCardDeleteByUidDto: DeleteOmnilockCardDeleteByUidDto,
   ): Promise<any> {

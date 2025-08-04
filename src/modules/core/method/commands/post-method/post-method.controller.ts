@@ -11,7 +11,7 @@ export class PostMethodController {
   constructor(private readonly postMethodUseCase: PostMethodUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('methods')
+  @Post('v1/methods')
   async postMethod(
     @Request() req: any,
     @Body() postMethodDto: PostMethodDto,

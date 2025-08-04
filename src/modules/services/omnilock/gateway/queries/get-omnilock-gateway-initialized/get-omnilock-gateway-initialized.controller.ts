@@ -6,14 +6,14 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 @SwaggerDecorator('Service - Omnilock - Gateway')
-@Controller('services/omnilock/gateway/initialized')
+@Controller()
 export class GetOmnilockGatewayInitializedController {
   constructor(
     private readonly getOmnilockGatewayInitializedUseCase: GetOmnilockGatewayInitializedUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get()
+  @Get('v1/services/omnilock/gateway/initialized')
   async getGatewayinitialized(
     @Query() getOmnilockGatewayInitializedDto: GetOmnilockGatewayInitializedDto,
   ): Promise<any> {

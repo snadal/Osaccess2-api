@@ -18,7 +18,7 @@ export class GetLockSlotListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('lock-slots')
+  @Get('v1/lock-slots')
   async getLockSlotList(@Query() getLockSlotListDto: GetLockSlotListDto) {
     return this.getLockSlotListUseCase.execute(getLockSlotListDto);
   }

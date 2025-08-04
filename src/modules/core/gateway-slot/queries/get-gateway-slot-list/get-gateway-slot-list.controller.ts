@@ -13,7 +13,7 @@ export class GetGatewaySlotListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('gateway-slots')
+  @Get('v1/gateway-slots')
   async getGatewaySlotList(
     @Query() getGatewaySlotListDto: GetGatewaySlotListDto,
   ) {

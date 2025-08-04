@@ -6,14 +6,14 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 @SwaggerDecorator('Service - Omnilock - Card')
-@Controller('services/omnilock/card/list')
+@Controller()
 export class GetOmnilockCardListController {
   constructor(
     private readonly getOmnilockCardListUseCase: GetOmnilockCardListUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get()
+  @Get('services/omnilock/card/list')
   async getCardList(
     @Query() getOmnilockCardListDto: GetOmnilockCardListDto,
   ): Promise<any> {

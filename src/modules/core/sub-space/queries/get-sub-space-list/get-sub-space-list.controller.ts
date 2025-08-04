@@ -18,7 +18,7 @@ export class GetSubSpaceListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('spaces/:id/sub-spaces')
+  @Get('v1/spaces/:id/sub-spaces')
   async getSubSpaceListBySpace(
     @Param('id') spaceId: number,
     @Query() getSubSpaceListDto: GetSubSpaceListDto,

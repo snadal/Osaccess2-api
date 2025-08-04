@@ -11,7 +11,7 @@ export class GetMethodController {
   constructor(private readonly getMethodUseCase: GetMethodUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('methods/:id')
+  @Get('v1/methods/:id')
   async getMethodById(
     @Param('id') id: number,
     @Query() getMethodDto: GetMethodDto,

@@ -11,7 +11,7 @@ export class GetLockSlotController {
   constructor(private readonly getLockSlotUseCase: GetLockSlotUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('lock-slots/:id')
+  @Get('v1/lock-slots/:id')
   async getLockSlotById(
     @Param('id') id: number,
     @Query() getLockSlotDto: GetLockSlotDto,

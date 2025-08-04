@@ -12,7 +12,7 @@ export class GetGatewaySlotController {
   constructor(private readonly getGatewaySlotUseCase: GetGatewaySlotUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('gateway-slots/:id')
+  @Get('v1/gateway-slots/:id')
   async getGatewaySlotById(
     @Param('id') id: number,
     @Query() getGatewaySlotDto: GetGatewaySlotDto,

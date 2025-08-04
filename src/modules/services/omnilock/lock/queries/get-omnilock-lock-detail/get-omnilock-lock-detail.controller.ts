@@ -13,7 +13,7 @@ export class GetOmnilockLockDetailController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('services/omnilock/lock/detail')
+  @Get('v1/services/omnilock/lock/detail')
   async getLockDetail(
     @Query() getOmnilockLockDto: GetOmnilockLockDetailDto,
   ): Promise<any> {

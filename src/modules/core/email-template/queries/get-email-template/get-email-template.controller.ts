@@ -15,7 +15,7 @@ export class GetEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('email-templates/reference/:reference')
+  @Get('v1/email-templates/reference/:reference')
   async getEmailTemplateByReference(
     @Param('reference') reference: string,
     @Query() getEmailTemplateDto: GetEmailTemplateDto,
@@ -25,7 +25,7 @@ export class GetEmailTemplateController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('email-templates/:id')
+  @Get('v1/email-templates/:id')
   async getEmailTemplate(
     @Param('id') id: number,
     @Query() getEmailTemplateDto: GetEmailTemplateDto,

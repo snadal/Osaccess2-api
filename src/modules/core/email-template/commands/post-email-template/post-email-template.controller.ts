@@ -13,7 +13,7 @@ export class PostEmailTemplateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('email-templates')
+  @Post('v1/email-templates')
   async postEmailTemplate(
     @Body() postEmailTemplateDto: PostEmailTemplateDto,
   ): Promise<any> {

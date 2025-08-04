@@ -10,7 +10,7 @@ export class TenantExampleController {
 
   @ApiExcludeEndpoint()
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('tenant/example')
+  @Get('v1/tenant/example')
   async getTenantInfoWithUseCase() {
     return await this.tenantExampleUseCase.execute();
   }

@@ -13,7 +13,7 @@ export class GetPermissionListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('permissions')
+  @Get('v1/permissions')
   async getPermissionList(@Query() getPermissionListDto: GetPermissionListDto) {
     return await this.getPermissionListUseCase.execute(getPermissionListDto);
   }

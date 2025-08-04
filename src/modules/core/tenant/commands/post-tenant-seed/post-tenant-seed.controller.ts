@@ -11,7 +11,7 @@ export class PostTenantSeedController {
   constructor(private readonly postTenantSeedUseCase: PostTenantSeedUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('tenant/seed')
+  @Post('v1/tenant/seed')
   async postTenantSeed(
     @Body() postTenantSeedDto: PostTenantSeedDto,
   ): Promise<any> {

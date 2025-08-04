@@ -13,7 +13,7 @@ export class GetOmnilockLockDateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('services/omnilock/lock/date')
+  @Get('v1/services/omnilock/lock/date')
   async getOmnilockLockDate(
     @Query()
     getOmnilockLockDateDto: GetOmnilockLockDateDto,

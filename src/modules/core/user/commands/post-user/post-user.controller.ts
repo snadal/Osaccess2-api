@@ -13,7 +13,7 @@ export class PostUserController {
 
   @ApiKey()
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('users')
+  @Post('v1/users')
   async postUser(@Body() postUserDto: PostUserDto): Promise<any> {
     return this.postUserUseCase.execute(postUserDto);
   }

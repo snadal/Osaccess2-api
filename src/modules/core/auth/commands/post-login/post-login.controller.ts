@@ -11,7 +11,7 @@ export class PostLoginController {
 
   @Public()
   @HttpCode(200)
-  @Post('auth/login')
+  @Post('v1/auth/login')
   async login(@Body() authLoginDto: PostLoginDto): Promise<any> {
     return this.postLoginUseCase.execute(authLoginDto);
   }

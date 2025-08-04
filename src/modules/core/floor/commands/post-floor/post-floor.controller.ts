@@ -11,7 +11,7 @@ export class PostFloorController {
   constructor(private readonly postFloorUseCase: PostFloorUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('floors')
+  @Post('v1/floors')
   async postFloor(@Body() postFloorDto: PostFloorDto) {
     return this.postFloorUseCase.execute(postFloorDto);
   }

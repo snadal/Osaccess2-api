@@ -11,7 +11,7 @@ export class DeleteFloorController {
   constructor(private readonly deleteFloorUseCase: DeleteFloorUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('floors/:id')
+  @Delete('v1/floors/:id')
   async deleteFloor(
     @Param('id') id: string,
     @Body() deleteFloorDto: DeleteFloorDto,

@@ -13,7 +13,7 @@ export class PutOmnilockPasswordController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Put('services/omnilock/password')
+  @Put('v1/services/omnilock/password')
   async putOmnilockPassword(
     @Body() putOmnilockPasswordDto: PutOmnilockPasswordDto,
   ): Promise<any> {

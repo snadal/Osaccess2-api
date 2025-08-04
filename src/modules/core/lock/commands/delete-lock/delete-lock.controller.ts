@@ -11,7 +11,7 @@ export class DeleteLockController {
   constructor(private readonly deleteLockUseCase: DeleteLockUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('locks/:id')
+  @Delete('v1/locks/:id')
   async deleteLock(
     @Param('id') id: string,
     @Body() deleteLockDto: DeleteLockDto,

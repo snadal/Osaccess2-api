@@ -11,7 +11,7 @@ export class DeleteMethodController {
   constructor(private readonly deleteMethodUseCase: DeleteMethodUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('methods/:id')
+  @Delete('v1/methods/:id')
   async deleteMethod(
     @Param('id') id: string,
     @Body() deleteMethodDto: DeleteMethodDto,

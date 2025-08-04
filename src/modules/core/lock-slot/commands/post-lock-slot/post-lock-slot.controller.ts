@@ -16,7 +16,7 @@ export class PostLockSlotController {
   constructor(private readonly postLockSlotUseCase: PostLockSlotUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('lock-slots')
+  @Post('v1/lock-slots')
   async postLockSlot(@Body() postLockSlotDto: PostLockSlotDto): Promise<any> {
     return await this.postLockSlotUseCase.execute(postLockSlotDto);
   }

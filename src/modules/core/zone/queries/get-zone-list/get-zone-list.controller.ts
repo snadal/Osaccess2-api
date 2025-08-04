@@ -11,7 +11,7 @@ export class GetZoneListController {
   constructor(private readonly getZoneListUseCase: GetZoneListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('zones')
+  @Get('v1/zones')
   async getZoneList(@Query() getZoneListDto: GetZoneListDto): Promise<any> {
     return await this.getZoneListUseCase.execute(getZoneListDto);
   }

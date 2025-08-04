@@ -16,7 +16,7 @@ export class GetLockController {
   constructor(private readonly getLockUseCase: GetLockUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('locks/externalId/:externalId')
+  @Get('v1/locks/externalId/:externalId')
   async getLockByEmail(
     @Param('externalId') externalId: number,
     @Query() getLockDto: GetLockDto,
@@ -26,7 +26,7 @@ export class GetLockController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('locks/:id')
+  @Get('v1/locks/:id')
   async getLockById(
     @Param('id') id: number,
     @Query() getLockDto: GetLockDto,

@@ -16,7 +16,7 @@ export class GetLockSlotActivityListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('lock-slot-activity')
+  @Get('v1/lock-slot-activity')
   async getLockSlotActivityList(
     @Query() getLockSlotActivityListDto: GetLockSlotActivityListDto,
   ): Promise<any> {

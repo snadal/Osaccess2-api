@@ -11,7 +11,7 @@ export class DeleteKeyController {
   constructor(private readonly deleteKeyUseCase: DeleteKeyUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('keys/:id')
+  @Delete('v1/keys/:id')
   async deleteKey(
     @Param('id') id: string,
     @Body() deleteKeyDto: DeleteKeyDto,

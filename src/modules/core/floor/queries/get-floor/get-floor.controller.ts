@@ -11,7 +11,7 @@ export class GetFloorController {
   constructor(private readonly getFloorUseCase: GetFloorUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('floors/name/:name')
+  @Get('v1/floors/name/:name')
   async getFloorByName(
     @Param('name') name: string,
     @Query() getFloorDto: GetFloorDto,
@@ -21,7 +21,7 @@ export class GetFloorController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('floors/:id')
+  @Get('v1/floors/:id')
   async getFloor(
     @Param('id') id: number,
     @Query() getFloorDto: GetFloorDto,

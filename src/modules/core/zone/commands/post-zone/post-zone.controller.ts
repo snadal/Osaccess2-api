@@ -11,7 +11,7 @@ export class PostZoneController {
   constructor(private readonly postZoneUseCase: PostZoneUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('zones')
+  @Post('v1/zones')
   async postZone(@Body() postZoneDto: PostZoneDto) {
     return this.postZoneUseCase.execute(postZoneDto);
   }

@@ -13,7 +13,7 @@ export class PostLockSlotActivityController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('lock-slot-activity')
+  @Post('v1/lock-slot-activity')
   async postLockSlotActivity(
     @Body() postLockSlotActivityDto: PostLockSlotActivityDto,
   ): Promise<any> {

@@ -11,7 +11,7 @@ export class DeleteSubSpaceController {
   constructor(private readonly deleteSubSpaceUseCase: DeleteSubSpaceUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('sub-spaces/:id')
+  @Delete('v1/sub-spaces/:id')
   async deleteSubSpace(
     @Param('id') id: string,
     @Body() deleteSubSpaceDto: DeleteSubSpaceDto,

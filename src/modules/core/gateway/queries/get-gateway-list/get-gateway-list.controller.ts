@@ -11,7 +11,7 @@ export class GetGatewayListController {
   constructor(private readonly getGatewayListUseCase: GetGatewayListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('gateways')
+  @Get('v1/gateways')
   async getGatewayList(@Query() getGatewayListDto: GetGatewayListDto) {
     return this.getGatewayListUseCase.execute(getGatewayListDto);
   }

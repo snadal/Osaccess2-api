@@ -13,7 +13,7 @@ export class DeletePermissionController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('permissions/:id')
+  @Delete('v1/permissions/:id')
   async deletePermission(
     @Param('id') id: string,
     @Body() deletePermissionDto: DeletePermissionDto,

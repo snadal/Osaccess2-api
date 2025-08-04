@@ -13,7 +13,7 @@ export class DeleteGatewaySlotController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('gateway-slots/:id')
+  @Delete('v1/gateway-slots/:id')
   async deleteGatewaySlot(
     @Param('id') id: string,
     @Body() deleteGatewaySlotDto: DeleteGatewaySlotDto,

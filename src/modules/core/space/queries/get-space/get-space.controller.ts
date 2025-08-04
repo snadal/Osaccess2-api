@@ -11,7 +11,7 @@ export class GetSpaceController {
   constructor(private readonly getSpaceUseCase: GetSpaceUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('spaces/:id')
+  @Get('v1/spaces/:id')
   async getSpaceById(
     @Param('id') id: number,
     @Query() getSpaceDto: GetSpaceDto,

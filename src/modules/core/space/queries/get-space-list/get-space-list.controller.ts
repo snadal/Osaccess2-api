@@ -16,7 +16,7 @@ export class GetSpaceListController {
   constructor(private readonly getSpaceListUseCase: GetSpaceListUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('spaces')
+  @Get('v1/spaces')
   async getSpaceList(@Query() getSpaceListDto: GetSpaceListDto): Promise<any> {
     return await this.getSpaceListUseCase.execute(getSpaceListDto);
   }

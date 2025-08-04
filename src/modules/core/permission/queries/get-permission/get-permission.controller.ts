@@ -11,7 +11,7 @@ export class GetPermissionController {
   constructor(private readonly getPermissionUseCase: GetPermissionUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('permissions/:id')
+  @Get('v1/permissions/:id')
   async getPermissionById(
     @Param('id') id: string,
     @Query() getPermissionDto: GetPermissionDto,

@@ -11,7 +11,7 @@ export class DeleteUserController {
   constructor(private readonly deleteUserUseCase: DeleteUserUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('users/:id')
+  @Delete('v1/users/:id')
   async deleteUser(
     @Param('id', ParseIntPipe) id: number,
     @Body() deleteUserDto: DeleteUserDto,

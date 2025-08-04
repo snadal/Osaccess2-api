@@ -14,7 +14,7 @@ export class PostGatewaySlotController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('gateway-slots')
+  @Post('v1/gateway-slots')
   async postGatewaySlot(
     @Body() postGatewaySlotDto: PostGatewaySlotDto,
   ): Promise<GatewaySlot> {

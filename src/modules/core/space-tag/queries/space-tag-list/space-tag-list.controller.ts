@@ -11,7 +11,7 @@ export class SpaceTagListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('space-tags')
+  @Get('v1/space-tags')
   async getSpaceTagList(@Query() query: GetSpaceTagListDto) {
     return this.getSpaceTagListUseCase.execute(query);
   }

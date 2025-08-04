@@ -16,7 +16,7 @@ export class GetSubSpaceController {
   constructor(private readonly getSubSpaceUseCase: GetSubSpaceUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('sub-spaces/:id')
+  @Get('v1/sub-spaces/:id')
   async getSubSpaceById(
     @Param('id') id: number,
     @Query() getSubSpaceDto: GetSubSpaceDto,

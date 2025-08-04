@@ -12,7 +12,7 @@ export class GetKeyController {
   constructor(private readonly getKeyUseCase: GetKeyUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('keys/type/passcode/value/:value')
+  @Get('v1/keys/type/passcode/value/:value')
   async getKeyByTypeAndValue(
     @Param('value') value: string,
     @Query() getKeyDto: GetKeyDto,
@@ -23,7 +23,7 @@ export class GetKeyController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('keys/:id')
+  @Get('v1/keys/:id')
   async getKeyById(
     @Param('id') id: number,
     @Query() getKeyDto: GetKeyDto,

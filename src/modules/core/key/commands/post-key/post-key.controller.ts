@@ -11,7 +11,7 @@ export class PostKeyController {
   constructor(private readonly postKeyUseCase: PostKeyUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('keys')
+  @Post('v1/keys')
   async postKey(@Body() postKeyDto: PostKeyDto): Promise<any> {
     return await this.postKeyUseCase.execute(postKeyDto);
   }

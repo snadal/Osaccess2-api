@@ -6,14 +6,14 @@ import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
 @SwaggerDecorator('Service - Omnilock - Card')
-@Controller('services/omnilock/card')
+@Controller()
 export class DeleteOmnilockCardDeleteController {
   constructor(
     private readonly deleteOmnilockCardDeleteUseCase: DeleteOmnilockCardDeleteUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('delete')
+  @Delete('v1/services/omnilock/card/delete')
   async deleteOmnilocCardDelete(
     @Body() deleteOmnilockCardDeleteDto: DeleteOmnilockCardDeleteDto,
   ): Promise<any> {
