@@ -27,7 +27,7 @@ export class GetOSAdminTenantBySubdomainUseCase {
 
       // URL
 
-      const url = `${OSADMIN_SERVICE_URL}/tenants/subdomain/${subdomain}`;
+      const url = `${OSADMIN_SERVICE_URL}/v1/tenants/subdomain/${subdomain}`;
       console.log('URL', url);
 
       // EXECUTE REQUEST
