@@ -8,14 +8,14 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 // En el futuro, sera absorvido por get-lock-slot-list.
 
 @SwaggerDecorator('Core - LockSlots')
-@Controller('lock-slots/infrastructure')
+@Controller()
 export class GetLockSlotListByInfrastructureController {
   constructor(
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get()
+  @Get('v1/lock-slots/infrastructure')
   async getLockSlotList(
     @Query()
     getLockSlotListByInfrastructureDto: GetLockSlotListByInfrastructureDto,

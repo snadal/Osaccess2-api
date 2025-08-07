@@ -31,7 +31,8 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       const request = ctx.getRequest();
       const response = ctx.getResponse();
 
-      const { method, url, query, body, params, ip, headers, user } = request;
+      const { method, url, query, body, params, ip, headers, user, requestId } =
+        request;
 
       let statusCode: number;
       let message: any;
@@ -94,6 +95,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       }
 
       const postHttpLogDto: PostHttpLogDto = {
+        requestId: requestId,
         direction: 'incoming',
         source: source,
         //userOrigin: user?.origin ?? null, //TODO: Implement origin for cross token from OSAdmin. eg. 'osadmin', 'osaccess'.
@@ -131,6 +133,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
 
       try {
         await axios.post('http://localhost:4000/log', {
+          requestId: requestId,
           tenant: tenantId,
           source: source,
           userId: user?.id.toString() ?? 'null',

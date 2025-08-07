@@ -34,6 +34,7 @@ export class PostHttpLogUseCase {
         const isError = postHttpLogDto.statusCode >= 400;
 
         const elkLogData = {
+          requestId: postHttpLogDto.requestId,
           tenant: tenantId,
           level: isError ? 'error' : 'info',
           timestamp: new Date().toISOString(),

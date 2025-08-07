@@ -3,6 +3,10 @@ import { IsOptional, IsString, IsNumber } from 'class-validator';
 export class PostHttpLogDto {
   @IsOptional()
   @IsString()
+  requestId?: string;
+
+  @IsOptional()
+  @IsString()
   direction?: 'incoming' | 'outgoing';
 
   @IsOptional()

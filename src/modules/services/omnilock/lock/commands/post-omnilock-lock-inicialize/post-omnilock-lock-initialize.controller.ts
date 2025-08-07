@@ -13,7 +13,7 @@ export class PostOmnilockLockInitializeController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('services/omnilock/lock/initialize')
+  @Post('v1/services/omnilock/lock/initialize')
   async postOmnilockLockInitialize(
     @Body() postOmnilockLockInitializeDto: PostOmnilockLockInitializeDto,
   ): Promise<any> {

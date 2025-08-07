@@ -44,7 +44,8 @@ export class LoggingInterceptor implements NestInterceptor {
       const request = context.switchToHttp().getRequest();
       const response = context.switchToHttp().getResponse();
 
-      const { method, url, query, body, params, ip, headers, user } = request;
+      const { method, url, query, body, params, ip, headers, user, requestId } =
+        request;
       const { statusCode, statusMessage } = response;
 
       const urlWithoutQuery = url.split('?')[0];
@@ -65,6 +66,7 @@ export class LoggingInterceptor implements NestInterceptor {
       }
 
       const postHttpLogDto: PostHttpLogDto = {
+        requestId: requestId,
         direction: 'incoming',
         source: source,
         userId: user?.id ?? null,

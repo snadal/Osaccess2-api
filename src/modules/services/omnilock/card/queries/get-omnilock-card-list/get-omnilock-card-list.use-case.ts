@@ -10,7 +10,7 @@ import axios from 'axios';
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockCardListUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    @Inject(REQUEST) private readonly request: any,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
@@ -63,6 +63,7 @@ export class GetOmnilockCardListUseCase {
 
         // Log successful request
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'GET',
@@ -85,6 +86,7 @@ export class GetOmnilockCardListUseCase {
 
         // Log error details
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: 'GET',

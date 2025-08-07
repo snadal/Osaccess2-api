@@ -6,7 +6,7 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Service - Omnilock - Gateway')
-@Controller('services/omnilock/gateway/locks')
+@Controller()
 export class GetOmnilockGatewayLockController {
   constructor(
     private readonly getOmnilockGatewayLockUseCase: GetOmnilockGatewayLockUseCase,

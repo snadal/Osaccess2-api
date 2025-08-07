@@ -28,7 +28,7 @@ export class GetSubSpaceListController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('sub-spaces')
+  @Get('v1/sub-spaces')
   async getSubSpaceList(
     @Query() getSubSpaceListDto: GetSubSpaceListDto,
   ): Promise<any> {

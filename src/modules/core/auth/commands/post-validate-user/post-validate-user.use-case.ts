@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -10,12 +11,14 @@ import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { User } from 'src/modules/core/user/entities/user.entity';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable()
 export class PostValidateUserUseCase {
   constructor(
     private readonly getUserUseCase: GetUserUseCase,
     private readonly logger: ConsoleLoggerUseCase,
+    @Inject(REQUEST) private readonly request: any,
   ) {}
 
   async execute(postLoginDto: PostLoginDto): Promise<any> {
@@ -40,7 +43,9 @@ export class PostValidateUserUseCase {
     }
 
     if (!user) {
-      throw new UnprocessableEntityException('Invalid credentials.');
+      throw new UnprocessableEntityException(
+        `Invalid credentials. requestId : ${this.request.requestId}`,
+      );
     }
 
     // Verify the password.
@@ -50,7 +55,9 @@ export class PostValidateUserUseCase {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials.');
+      throw new UnauthorizedException(
+        `Invalid credentials. ${this.request.requestId}`,
+      );
     }
 
     // Exclude password from the returned user object.

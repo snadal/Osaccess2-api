@@ -18,6 +18,9 @@ export class HTTPLog {
   /* PROPERTIES */
 
   @Column({ type: 'varchar', nullable: true })
+  requestId?: string;
+
+  @Column({ type: 'varchar', nullable: true })
   direction?: 'incoming' | 'outgoing';
 
   @Column({ type: 'varchar', nullable: true })
