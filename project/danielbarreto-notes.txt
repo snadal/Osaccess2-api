@@ -23,3 +23,4 @@ IDEAS DANIEL:
 -- Poder hacer POST User sin contraseña pero con un autogen y un send credentials, para solo pasar Nombre e adminUserEmail, 
 entonces el back genera la contraseña el mismo y se la manda al correo al usuario invitandolo a osaccess. 
 Solo enviar un correo, si se olvida, pues generar otra y se sobreescribe y se envia. Plantilla por rol.
+-- Para tenant tener put tenant sync pull - push con dto de booleanos para cada campo de la db, con esto sincronizar desde osadmin o hacia osadmin.

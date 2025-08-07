@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.14.0] 07/08/2025
+
+### Added
+
+- feature/55. Agregar versionado a todos los endpoints de DOSAccessService y DOSAdminService, ademas actualizar librerias API de DOSAccessWeb y DOSAdminService.
+
+## [0.13.0] 31/07/2025
+
+### Added
+
+- feature/72. Agregar ELK a DOSAccessService. Agregado Checkin y Checkout a Permission.
+
 ## [0.12.0] 18/07/2025
 
 ### Added
