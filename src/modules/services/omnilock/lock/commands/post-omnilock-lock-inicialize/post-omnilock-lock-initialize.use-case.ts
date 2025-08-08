@@ -69,6 +69,7 @@ export class PostOmnilockLockInitializeUseCase {
       }
 
       await this.postHttpLogUseCase.execute({
+        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'POST',
@@ -88,6 +89,7 @@ export class PostOmnilockLockInitializeUseCase {
       const exceptionMessage = responseData?.errmsg || error.message;
 
       await this.postHttpLogUseCase.execute({
+        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'POST',

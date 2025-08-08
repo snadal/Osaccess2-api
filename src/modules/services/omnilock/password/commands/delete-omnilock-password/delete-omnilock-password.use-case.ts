@@ -81,6 +81,7 @@ export class DeleteOmnilockPasswordUseCase {
       }
 
       await this.postHttpLogUseCase.execute({
+        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'DELETE',
@@ -101,6 +102,7 @@ export class DeleteOmnilockPasswordUseCase {
         error.response?.statusText || error.message || 'Unknown error';
 
       await this.postHttpLogUseCase.execute({
+        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'DELETE',

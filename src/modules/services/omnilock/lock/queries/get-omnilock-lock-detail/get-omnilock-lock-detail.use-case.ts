@@ -65,6 +65,7 @@ export class GetOmnilockLockDetailUseCase {
         //Registrar una solicitud correcta
         // ====================================================
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'GET',
@@ -91,6 +92,7 @@ export class GetOmnilockLockDetailUseCase {
         // ====================================================
 
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: 'GET',
