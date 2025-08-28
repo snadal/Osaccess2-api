@@ -1,12 +1,16 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { SpaceTag } from '../../entities/space-tag.entity';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetSpaceTagListDto } from './space-tag-list.dto';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceTagListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getSpaceTagListDto: GetSpaceTagListDto): Promise<any> {
     const { page = 1, limit = 10 } = getSpaceTagListDto;
@@ -24,7 +28,9 @@ export class GetSpaceTagListUseCase {
     const [data, total] = await queryBuilder.getManyAndCount();
 
     if (!data.length) {
-      throw new NotFoundException('No space tags found.');
+      throw new NotFoundException(
+        `No space tags found. ${this.request.requestId}`,
+      );
     }
 
     return {

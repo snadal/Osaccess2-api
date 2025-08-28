@@ -1,13 +1,17 @@
-import { Injectable, Scope, NotFoundException } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { GetGatewayListDto } from './get-gateway-list.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getGatewayListDto: GetGatewayListDto): Promise<any> {
     try {
@@ -98,7 +102,7 @@ export class GetGatewayListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some gateways were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some gateways were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
           );
         }
       }

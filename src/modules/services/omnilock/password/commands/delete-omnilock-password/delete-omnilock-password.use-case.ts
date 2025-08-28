@@ -72,9 +72,13 @@ export class DeleteOmnilockPasswordUseCase {
       if (response?.data) {
         switch (response.data.errcode) {
           case -3007:
-            throw new ConflictException('Password already exists on Lock.');
+            throw new ConflictException(
+              `Password already exists on Lock. ${this.request.requestId}`,
+            );
           case 20009:
-            throw new NotFoundException('Invalid lockid');
+            throw new NotFoundException(
+              `Invalid lockid. ${this.request.requestId}`,
+            );
           default:
             return response.data;
         }

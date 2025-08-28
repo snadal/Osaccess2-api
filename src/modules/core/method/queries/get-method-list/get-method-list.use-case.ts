@@ -1,14 +1,18 @@
-import { Injectable, Scope, NotFoundException } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Method } from '../../entities/method.entity';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetMethodListDto } from './get-method-list.dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetMethodListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getMethodListDto: GetMethodListDto): Promise<any> {
     try {
@@ -117,7 +121,7 @@ export class GetMethodListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some methods were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some methods were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
           );
         }
       }

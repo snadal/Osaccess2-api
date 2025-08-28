@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -9,10 +10,14 @@ import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotDto } from './get-gateway-slot.dto';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getGatewaySlotDto: GetGatewaySlotDto): Promise<GatewaySlot> {
     try {
@@ -84,7 +89,7 @@ export class GetGatewaySlotUseCase {
 
       if (!gatewaySlot) {
         throw new NotFoundException(
-          `GatewaySlot not found. Please provide a valid identifier.`,
+          `GatewaySlot not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

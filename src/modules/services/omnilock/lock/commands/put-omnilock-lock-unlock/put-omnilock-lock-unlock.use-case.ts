@@ -31,7 +31,9 @@ export class PutOmnilockLockUnlockUseCase {
     let { clientId, token } = putOmnilockLockUnlockDto;
 
     if (!ID) {
-      throw new NotFoundException('Missing required field: ID');
+      throw new NotFoundException(
+        `Missing required field: ID. ${this.request.requestId}`,
+      );
     }
 
     if (!clientId || !token) {
@@ -43,7 +45,7 @@ export class PutOmnilockLockUnlockUseCase {
 
       if (!clientId || !token) {
         throw new BadRequestException(
-          'Could not retrieve Omnilock credentials.',
+          `Could not retrieve Omnilock credentials. ${this.request.requestId}`,
         );
       }
     }

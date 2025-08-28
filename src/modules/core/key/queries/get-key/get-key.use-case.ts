@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -9,10 +10,14 @@ import { Key } from '../../entities/key.entity';
 import { GetKeyDto } from './get-key.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { KEY_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetKeyUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getKeyDto: GetKeyDto): Promise<Key> {
     try {
@@ -82,7 +87,7 @@ export class GetKeyUseCase {
 
       if (!key) {
         throw new NotFoundException(
-          `Key not found. Please provide a valid identifier.`,
+          `Key not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

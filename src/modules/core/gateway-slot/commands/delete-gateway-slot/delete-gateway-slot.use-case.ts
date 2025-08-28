@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -12,10 +13,12 @@ import { Gateway } from 'src/modules/core/gateway/entities/gateway.entity';
 import { GetGatewaySlotUseCase } from '../../queries/get-gateway-slot/get-gateway-slot.use-case';
 import { GATEWAY_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteGatewaySlotUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getGatewaySlotUseCase: GetGatewaySlotUseCase,
@@ -52,7 +55,7 @@ export class DeleteGatewaySlotUseCase {
 
       if (!gatewaySlot) {
         throw new NotFoundException(
-          `GatewaySlot with id ${id} not found or already deleted.`,
+          `GatewaySlot with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 

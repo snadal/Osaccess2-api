@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -9,10 +10,14 @@ import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserDto } from './get-user.dto';
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getUserDto: GetUserDto): Promise<User> {
     try {
@@ -24,7 +29,7 @@ export class GetUserUseCase {
 
       if (!id && !email) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide either id or email.',
+          `No identifier was provided. Please provide either id or email. ${this.request.requestId}`,
         );
       }
 
@@ -77,7 +82,7 @@ export class GetUserUseCase {
 
       if (!user) {
         throw new NotFoundException(
-          `User not found. Please provide a valid identifier.`,
+          `User not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

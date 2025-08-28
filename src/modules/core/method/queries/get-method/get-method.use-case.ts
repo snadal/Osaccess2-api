@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -8,10 +9,14 @@ import { Repository } from 'typeorm';
 import { Method } from '../../entities/method.entity';
 import { GetMethodDto } from './get-method.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetMethodUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getMethodDto: GetMethodDto): Promise<Method> {
     try {
@@ -23,7 +28,7 @@ export class GetMethodUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide a valid identifier.',
+          `No identifier was provided. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 
@@ -73,7 +78,7 @@ export class GetMethodUseCase {
 
       if (!method) {
         throw new NotFoundException(
-          `Method not found. Please provide a valid identifier.`,
+          `Method not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

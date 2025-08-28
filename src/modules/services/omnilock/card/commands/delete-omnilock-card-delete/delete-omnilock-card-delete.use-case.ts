@@ -117,7 +117,5 @@ export class DeleteOmnilockCardDeleteUseCase {
     } catch (error) {
       throw error;
     }
-
-    // --
   }
 }

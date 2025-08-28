@@ -520,6 +520,7 @@ export class GetFloorListDto extends CommonPaginationDto {
 }
 ```
 
+
 ### | ¿Qué caracteriza esta estructura?
 
 **11.2.1 Validaciones Estándar:**
@@ -541,4 +542,57 @@ export class GetFloorListDto extends CommonPaginationDto {
 - **Flexibilidad:** Fácil de extender sin romper la estructura
 - **Documentación:** Comentarios claros para cada sección
 - **Reutilización:** Patrón que se puede aplicar a cualquier entidad
-- **Mantenibilidad:** Estructura predecible para el equipo
+**Mantenibilidad:** Estructura predecible para el equipo
+--------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------
+
+## 12. AXIOS 
+
+En **NestJS**, `axios` es una librería cliente HTTP (basada en **promesas**) que permite hacer peticiones a otros servicios o APIs externas.
+
+NestJS no trae un cliente HTTP propio por defecto, pero tiene un **módulo oficial llamado `HttpModule`** que internamente usa `axios`.
+
+---
+
+### 🔹 ¿Qué es Axios?
+
+* Es una librería de **JavaScript/TypeScript** para hacer **peticiones HTTP** (GET, POST, PUT, DELETE, etc.).
+* Funciona tanto en **Node.js** como en el **navegador**.
+* Permite **interceptores**, **manejo de errores**, **timeouts**, y configurar **headers** fácilmente.
+* Es más cómodo que usar `fetch` o el módulo nativo `http` de Node.
+
+---
+
+### 🔹 En NestJS
+
+Cuando trabajas con NestJS puedes usar `axios` de dos formas:
+
+#### 1. Directamente
+
+```bash
+npm install axios
+```
+
+```ts
+import axios from 'axios';
+
+async function ejemplo() {
+  const response = await axios.get('https://jsonplaceholder.typicode.com/posts');
+  console.log(response.data);
+}
+```
+
+### 🔹 Diferencia clave
+
+* `axios` puro = lo usas sin nada más, como en cualquier proyecto Node o frontend.
+* `HttpService` (`HttpModule`) de NestJS = un **wrapper de axios** que se integra con inyección de dependencias y RxJS.
+
+---
+
+👉 En resumen: **`axios` es el motor de peticiones HTTP en NestJS**, y lo normal es usarlo a través de `HttpModule` para mantener buenas prácticas en proyectos NestJS.
+--------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------
+
+## Payload 
+“la carga útil”: es la información (datos) que viaja dentro de una petición o respuesta.
+- El payload es el contenido del cuerpo (body) de la petición.

@@ -4,6 +4,7 @@ import {
   Scope,
   NotFoundException,
   UnprocessableEntityException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -14,10 +15,12 @@ import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
@@ -34,7 +37,7 @@ export class PostLockSlotUseCase {
 
       if (!subSpaceId) {
         throw new NotFoundException(
-          'Missing required fields. Please provide subSpaceId.',
+          `Missing required fields. Please provide subSpaceId. ${this.request.requestId}`,
         );
       }
 
@@ -71,7 +74,7 @@ export class PostLockSlotUseCase {
       } catch (error) {
         if (error instanceof NotFoundException) {
           throw new NotFoundException(
-            `SubSpace with id ${subSpaceId} not found.`,
+            `SubSpace with id ${subSpaceId} not found. ${this.request.requestId}`,
           );
         }
         this.logger.warn('POST /lock-slots', error.message);
@@ -79,7 +82,7 @@ export class PostLockSlotUseCase {
 
       if (!subSpace) {
         throw new UnprocessableEntityException(
-          'The SubSpace provided is not valid.',
+          `The SubSpace provided is not valid. ${this.request.requestId}`,
         );
       }
 

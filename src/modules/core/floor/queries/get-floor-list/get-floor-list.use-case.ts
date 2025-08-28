@@ -1,13 +1,17 @@
-import { Injectable, Scope, NotFoundException } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetFloorListDto } from './get-floor-list.dto';
 import { Floor } from '../../entities/floor.entity';
 import { Repository } from 'typeorm';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetFloorListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getFloorListDto: GetFloorListDto): Promise<any> {
     try {
@@ -102,7 +106,7 @@ export class GetFloorListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some floors were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some floors were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
           );
         }
       }

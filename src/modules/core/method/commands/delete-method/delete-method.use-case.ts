@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -12,10 +13,12 @@ import { Key } from 'src/modules/core/key/entities/key.entity';
 import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteMethodUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
@@ -32,7 +35,9 @@ export class DeleteMethodUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Method ID is required.');
+        throw new BadRequestException(
+          `Method ID is required. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORIES
@@ -49,7 +54,7 @@ export class DeleteMethodUseCase {
 
       if (!method) {
         throw new NotFoundException(
-          `Method with id ${id} not found or already deleted.`,
+          `Method with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 

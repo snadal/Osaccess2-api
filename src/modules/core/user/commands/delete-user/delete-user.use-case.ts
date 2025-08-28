@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -13,10 +14,12 @@ import { User } from '../../entities/user.entity';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
 import { USER_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteUserUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getUserUseCase: GetUserUseCase,
@@ -31,7 +34,9 @@ export class DeleteUserUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('User ID is required.');
+        throw new BadRequestException(
+          `User ID is required. ${this.request.requestId}`,
+        );
       }
 
       // VALIDATE USER EXISTS AND GET WITH RELATIONS

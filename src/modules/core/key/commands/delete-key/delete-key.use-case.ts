@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -12,10 +13,12 @@ import { DeleteKeyDto } from './delete-key.dto';
 import { Key } from '../../entities/key.entity';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteKeyUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getKeyUseCase: GetKeyUseCase,
@@ -30,7 +33,9 @@ export class DeleteKeyUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Key ID is required.');
+        throw new BadRequestException(
+          `Key ID is required. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORIES
@@ -47,7 +52,7 @@ export class DeleteKeyUseCase {
 
       if (!key) {
         throw new NotFoundException(
-          `Key with id ${id} not found or already deleted.`,
+          `Key with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 

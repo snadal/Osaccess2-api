@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -14,10 +15,12 @@ import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Repository } from 'typeorm';
 import { GetFloorUseCase } from '../../queries/get-floor/get-floor.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostFloorUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,
@@ -33,19 +36,23 @@ export class PostFloorUseCase {
       // INPUT VALIDATION
 
       if (!zoneId || !name) {
-        throw new BadRequestException('Missing required fields');
+        throw new BadRequestException(
+          `Missing required fields ${this.request.requestId}`,
+        );
       }
 
       // CONFLICT VALIDATION
 
       try {
         await this.getFloorUseCase.execute({ name });
-        throw new ConflictException(`Floor with name ${name} already exists.`);
+        throw new ConflictException(
+          `Floor with name ${name} already exists. ${this.request.requestId}`,
+        );
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /floors', error.message);
           throw new UnprocessableEntityException(
-            `Floor with name ${name} already exists.`,
+            `Floor with name ${name} already exists. ${this.request.requestId}`,
           );
         }
       }
@@ -64,7 +71,7 @@ export class PostFloorUseCase {
 
       if (!zone) {
         throw new UnprocessableEntityException(
-          'The provided zone must exist and be of the correct type.',
+          `The provided zone must exist and be of the correct type.${this.request.requestId}`,
         );
       }
 

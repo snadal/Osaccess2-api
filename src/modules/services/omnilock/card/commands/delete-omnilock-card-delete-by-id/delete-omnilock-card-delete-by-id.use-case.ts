@@ -55,13 +55,8 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
         cardNumber,
       };
 
-      //=========================================
-
-      //=========================================
-
       try {
         // Send request to Omnilock API
-
         const response = await axios.delete(url, {
           data: body,
           headers: {

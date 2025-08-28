@@ -4,6 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
   UnprocessableEntityException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -20,10 +21,12 @@ import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/consol
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostPermissionUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getUserUseCase: GetUserUseCase,
@@ -54,7 +57,7 @@ export class PostPermissionUseCase {
 
       if (!userCreatorId || !userOwnerId || !type || !validFrom || !validTo) {
         throw new BadRequestException(
-          'Missing required fields. Please provide required fields.',
+          `Missing required fields. Please provide required fields. ${this.request.requestId}`,
         );
       }
 
@@ -65,13 +68,13 @@ export class PostPermissionUseCase {
         subSpaceIds?.length === 0
       ) {
         throw new BadRequestException(
-          'At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.',
+          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds. ${this.request.requestId}`,
         );
       }
 
       if (validFrom >= validTo) {
         throw new UnprocessableEntityException(
-          'The validFrom date must be before the validTo date.',
+          `The validFrom date must be before the validTo date. ${this.request.requestId}`,
         );
       }
 
@@ -91,7 +94,7 @@ export class PostPermissionUseCase {
 
       if (!userCreator || !userOwner) {
         throw new UnprocessableEntityException(
-          'User Creator or User Owner provided are not valid.',
+          `User Creator or User Owner provided are not valid. ${this.request.requestId}`,
         );
       }
 
@@ -139,7 +142,7 @@ export class PostPermissionUseCase {
         subSpaces.length === 0
       ) {
         throw new UnprocessableEntityException(
-          'Floors, Spaces or SubSpaces provided are not valid.',
+          `Floors, Spaces or SubSpaces provided are not valid. ${this.request.requestId}`,
         );
       }
 
@@ -160,7 +163,7 @@ export class PostPermissionUseCase {
 
       if (!lockSlots || lockSlots.length === 0) {
         throw new UnprocessableEntityException(
-          'There is no one LockSlot with Lock to send a key.',
+          `There is no one LockSlot with Lock to send a key. ${this.request.requestId}`,
         );
       }
 
@@ -168,7 +171,7 @@ export class PostPermissionUseCase {
 
       if (lockSlotsWithLock.length === 0) {
         throw new UnprocessableEntityException(
-          'There is no one LockSlot with Lock to send a key.',
+          `There is no one LockSlot with Lock to send a key. ${this.request.requestId}`,
         );
       }
 

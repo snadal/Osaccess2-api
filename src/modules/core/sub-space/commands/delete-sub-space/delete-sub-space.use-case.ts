@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -12,10 +13,12 @@ import { SubSpace } from '../../entities/sub-space.entity';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetSubSpaceUseCase } from '../../queries/get-sub-space/get-sub-space.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteSubSpaceUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
@@ -32,7 +35,9 @@ export class DeleteSubSpaceUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('SubSpace ID is required.');
+        throw new BadRequestException(
+          `SubSpace ID is required. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORIES
@@ -49,7 +54,7 @@ export class DeleteSubSpaceUseCase {
 
       if (!subSpace) {
         throw new NotFoundException(
-          `SubSpace with id ${id} not found or already deleted.`,
+          `SubSpace with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 

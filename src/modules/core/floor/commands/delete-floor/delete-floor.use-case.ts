@@ -4,6 +4,7 @@ import {
   Logger,
   BadRequestException,
   NotFoundException,
+  Inject,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
@@ -12,11 +13,13 @@ import { DeleteFloorDto } from './delete-floor.dto';
 import { Floor } from '../../entities/floor.entity';
 import { Repository } from 'typeorm';
 import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteFloorUseCase {
   // CONSTRUCTOR
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,

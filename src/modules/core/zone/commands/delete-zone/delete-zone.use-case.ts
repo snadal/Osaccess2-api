@@ -4,6 +4,7 @@ import {
   Logger,
   BadRequestException,
   NotFoundException,
+  Inject,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
@@ -12,11 +13,13 @@ import { DeleteZoneDto } from './delete-zone.dto';
 import { Zone } from '../../entities/zone.entity';
 import { Repository } from 'typeorm';
 import { ZONE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteZoneUseCase {
   // CONSTRUCTOR
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getZoneUseCase: GetZoneUseCase,
@@ -32,7 +35,9 @@ export class DeleteZoneUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Zone ID is required');
+        throw new BadRequestException(
+          `Zone ID is required. ${this.request.requestId}`,
+        );
       }
       // REPOSITORIES
 
@@ -46,7 +51,7 @@ export class DeleteZoneUseCase {
 
       if (!zone) {
         throw new NotFoundException(
-          `Zone with id ${id} not found or already deleted.`,
+          `Zone with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 

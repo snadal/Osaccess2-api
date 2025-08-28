@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -8,22 +9,26 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { GetEmailTemplateDto } from './get-email-template.dto';
 import { Repository } from 'typeorm';
 import { EmailTemplate } from '../../entities/email-template.entity';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetEmailTemplateUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getEmailTemplateDto: GetEmailTemplateDto): Promise<any> {
     try {
       // INPUT DESTRUCTURE
 
       const { id, reference, fields } = getEmailTemplateDto;
-
+      45;
       // INPUT VALIDATION
 
       if (!id && !reference) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide id or reference.',
+          `No identifier was provided. Please provide id or reference. ${this.request.requestId}`,
         );
       }
 
@@ -60,7 +65,9 @@ export class GetEmailTemplateUseCase {
       const emailTemplate = await queryBuilder.getOne();
 
       if (!emailTemplate) {
-        throw new NotFoundException('Email template not found.');
+        throw new NotFoundException(
+          `Email template not found. ${this.request.requestId}`,
+        );
       }
 
       // RESPONSE

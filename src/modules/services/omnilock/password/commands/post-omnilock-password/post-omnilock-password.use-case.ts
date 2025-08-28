@@ -40,7 +40,7 @@ export class PostOmnilockPasswordUseCase {
       // Validate the required fields.
       if (!ID || !password || !startDate || !endDate) {
         throw new NotFoundException(
-          'Missing required fields. Please provide all required fields.',
+          `Missing required fields. Please provide all required fields. ${this.request.requestId}`,
         );
       }
 
@@ -64,7 +64,7 @@ export class PostOmnilockPasswordUseCase {
           token = omnilockCredentials.access_token;
         } else {
           throw new BadRequestException(
-            'Failed to retrieve Omnilock credentials.',
+            `Failed to retrieve Omnilock credentials. ${this.request.requestId}`,
           );
         }
       }
@@ -99,9 +99,13 @@ export class PostOmnilockPasswordUseCase {
         if (response && response.data) {
           switch (response.data.errcode) {
             case -3007:
-              throw new ConflictException('Password already exist on Lock.');
+              throw new ConflictException(
+                `Password already exist on Lock. ${this.request.requestId}`,
+              );
             case 20009:
-              throw new NotFoundException('Invalid lockid');
+              throw new NotFoundException(
+                `Invalid lockid. ${this.request.requestId}`,
+              );
             default:
               return response.data;
           }

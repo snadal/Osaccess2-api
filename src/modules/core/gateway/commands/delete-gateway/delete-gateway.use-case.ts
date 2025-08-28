@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -12,10 +13,12 @@ import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot
 import { GetGatewayUseCase } from '../../queries/get-geteway/get-gateway.use-case';
 import { GATEWAY_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteGatewayUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getGatewayUseCase: GetGatewayUseCase,
@@ -32,7 +35,9 @@ export class DeleteGatewayUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Gateway ID is required.');
+        throw new BadRequestException(
+          `Gateway ID is required. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORIES
@@ -52,7 +57,7 @@ export class DeleteGatewayUseCase {
 
       if (!gateway) {
         throw new NotFoundException(
-          `Gateway with id ${id} not found or already deleted.`,
+          `Gateway with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 

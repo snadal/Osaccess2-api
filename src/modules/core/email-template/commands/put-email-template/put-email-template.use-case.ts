@@ -3,6 +3,7 @@ import {
   ConflictException,
   Scope,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -10,10 +11,12 @@ import { EmailTemplate } from '../../entities/email-template.entity';
 import { PutEmailTemplateDto } from './put-email-template.dto';
 import { GetEmailTemplateUseCase } from '../../queries/get-email-template/get-email-template.use-case';
 import { GetEmailTemplateListUseCase } from '../../queries/get-email-template-list/get-email-template-list.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutEmailTemplateUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
     private readonly getEmailTemplateListUseCase: GetEmailTemplateListUseCase,
@@ -31,7 +34,7 @@ export class PutEmailTemplateUseCase {
 
       if (!id && !reference) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide id or reference.',
+          `No identifier was provided. Please provide id or reference.${this.request.requestId}`,
         );
       }
 
@@ -52,7 +55,7 @@ export class PutEmailTemplateUseCase {
 
         if (existingEmailTemplateReference.data.length > 0) {
           throw new ConflictException(
-            `Another template with reference "${reference}" already exists.`,
+            `Another template with reference "${reference}" already exists. ${this.request.requestId}`,
           );
         }
       }

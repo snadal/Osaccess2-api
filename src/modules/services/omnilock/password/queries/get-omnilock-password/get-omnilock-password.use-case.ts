@@ -33,7 +33,7 @@ export class GetOmnilockPasswordUseCase {
       // Validate the required fields.
       if (!ID || !startDate || !endDate) {
         throw new NotFoundException(
-          'Missing required fields. Please provide all required fields.',
+          `Missing required fields. Please provide all required fields. ${this.request.requestId}`,
         );
       }
 
@@ -79,9 +79,13 @@ export class GetOmnilockPasswordUseCase {
         if (response && response.data) {
           switch (response.data.errcode) {
             case -3007:
-              throw new ConflictException('Password already exist on Lock.');
+              throw new ConflictException(
+                `Password already exist on Lock. ${this.request.requestId}`,
+              );
             case 20009:
-              throw new NotFoundException('Invalid lockid');
+              throw new NotFoundException(
+                `Invalid lockid.,  ${this.request.requestId}`,
+              );
             default:
               return response.data;
           }

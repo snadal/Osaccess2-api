@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -8,10 +9,14 @@ import { Repository } from 'typeorm';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceDto } from './get-space.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getSpaceDto: GetSpaceDto): Promise<Space> {
     try {
@@ -23,7 +28,7 @@ export class GetSpaceUseCase {
 
       if (!id && !code && !(type && code)) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide either id, code, or type and code.',
+          `No identifier was provided. Please provide either id, code, or type and code. ${this.request.requestId}`,
         );
       }
 
@@ -84,7 +89,7 @@ export class GetSpaceUseCase {
 
       if (!space) {
         throw new NotFoundException(
-          `Space not found. Please provide a valid identifier.`,
+          `Space not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

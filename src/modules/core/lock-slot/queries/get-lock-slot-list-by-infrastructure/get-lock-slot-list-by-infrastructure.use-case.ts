@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -13,10 +14,12 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotListByInfrastructureUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
@@ -45,7 +48,7 @@ export class GetLockSlotListByInfrastructureUseCase {
         subSpaceIds.length === 0
       ) {
         throw new BadRequestException(
-          'Missing required fields. Please provide at least one spaceId or subSpaceId.',
+          `Missing required fields. Please provide at least one spaceId or subSpaceId. ${this.request.requestId}`,
         );
       }
 
@@ -97,7 +100,7 @@ export class GetLockSlotListByInfrastructureUseCase {
 
       if (lockSlotIdList.length === 0) {
         throw new NotFoundException(
-          'No lock slots found for the given criteria.',
+          `No lock slots found for the given criteria. ${this.request.requestId}`,
         );
       }
 
@@ -115,7 +118,7 @@ export class GetLockSlotListByInfrastructureUseCase {
 
       if (!lockSlotList.length) {
         throw new NotFoundException(
-          'No lock slots found matching the given criteria.',
+          `No lock slots found matching the given criteria.`,
         );
       }
 
