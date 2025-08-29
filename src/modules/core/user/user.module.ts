@@ -7,8 +7,11 @@ import { GetUserListController } from './queries/get-user-list/get-user-list.con
 import { GetUserListUseCase } from './queries/get-user-list/get-user-list.use-case';
 import { DeleteUserController } from './commands/delete-user/delete-user.controller';
 import { DeleteUserUseCase } from './commands/delete-user/delete-user.use-case';
+
 import { LogModule } from '../log/log.module';
 import { RepositoryModule } from '../repository/repository.module';
+import { PutUserUseCase } from './commands/put-user/put-user.use-case';
+import { PutUserController } from './commands/put-user/put-user.controller';
 
 @Module({
   imports: [forwardRef(() => RepositoryModule), LogModule],
@@ -17,18 +20,21 @@ import { RepositoryModule } from '../repository/repository.module';
     GetUserController,
     GetUserListController,
     DeleteUserController,
+    PutUserController,
   ],
   providers: [
     PostUserUseCase,
     GetUserUseCase,
     GetUserListUseCase,
     DeleteUserUseCase,
+    PutUserUseCase,
   ],
   exports: [
     PostUserUseCase,
     GetUserUseCase,
     GetUserListUseCase,
     DeleteUserUseCase,
+    PutUserUseCase,
   ],
 })
 export class UserModule {}

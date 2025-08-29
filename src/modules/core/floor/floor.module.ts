@@ -10,6 +10,8 @@ import { DeleteFloorController } from './commands/delete-floor/delete-floor.cont
 import { DeleteFloorUseCase } from './commands/delete-floor/delete-floor.use-case';
 import { GetFloorListController } from './queries/get-floor-list/get-floor-list.controller';
 import { GetFloorListUseCase } from './queries/get-floor-list/get-floor-list.use-case';
+import { PutFloorController } from './commands/put-floor/put-floor.controller';
+import { PutFloorUseCase } from './commands/put-floor/put-floor.use-case';
 
 @Module({
   imports: [RepositoryModule, LogModule, ZoneModule],
@@ -18,18 +20,21 @@ import { GetFloorListUseCase } from './queries/get-floor-list/get-floor-list.use
     GetFloorController,
     DeleteFloorController,
     GetFloorListController,
+    PutFloorController,
   ],
   providers: [
     PostFloorUseCase,
     GetFloorUseCase,
     DeleteFloorUseCase,
     GetFloorListUseCase,
+    PutFloorUseCase,
   ],
   exports: [
     PostFloorUseCase,
     GetFloorUseCase,
     DeleteFloorUseCase,
     GetFloorListUseCase,
+    PutFloorUseCase,
   ],
 })
 export class FloorModule {}
