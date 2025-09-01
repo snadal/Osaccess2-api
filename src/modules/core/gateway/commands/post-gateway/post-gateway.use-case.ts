@@ -62,7 +62,7 @@ export class PostGatewayUseCase {
       // CHECK IF GATEWAY SLOT IS ALREADY ASSOCIATED WITH A GATEWAY
       if (gatewaySlot.gateway) {
         throw new ConflictException(
-          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway.`,
+          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway. ${this.request.requestId}`,
         );
       }
 
@@ -74,7 +74,7 @@ export class PostGatewayUseCase {
 
       if (existingGateway) {
         throw new ConflictException(
-          `Gateway with MAC address ${macAddress} already exists.`,
+          `Gateway with MAC address ${macAddress} already exists. ${this.request.requestId}`,
         );
       }
 

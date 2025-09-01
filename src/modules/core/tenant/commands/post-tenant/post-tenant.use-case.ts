@@ -86,7 +86,9 @@ export class PostTenantUseCase {
       }
 
       if (tenant) {
-        throw new ConflictException('Tenant already exist. ');
+        throw new ConflictException(
+          `Tenant already exist.  ${this.request.requestId} `,
+        );
       }
 
       // REPOSITORY

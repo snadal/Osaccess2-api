@@ -4,6 +4,7 @@ import {
   BadRequestException,
   ConflictException,
   UnprocessableEntityException,
+  Inject,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -17,6 +18,7 @@ import {
 } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSubSpaceUseCase {
@@ -25,6 +27,7 @@ export class PostSubSpaceUseCase {
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly postLockSlotUseCase: PostLockSlotUseCase,
     private readonly logger: ConsoleLoggerUseCase,
+    @Inject(REQUEST) private readonly request: any,
   ) {}
 
   async execute(postSubSpaceDto: PostSubSpaceDto): Promise<any> {
@@ -63,7 +66,7 @@ export class PostSubSpaceUseCase {
 
       if (!space) {
         throw new UnprocessableEntityException(
-          'The space provided is not valid.',
+          `The space provided is not valid. ${this.request.requestId}`,
         );
       }
 
@@ -75,7 +78,7 @@ export class PostSubSpaceUseCase {
         );
         if (defaultSubSpaces.length >= 1) {
           throw new ConflictException(
-            'Only one default sub-space is allowed per space.',
+            `Only one default sub-space is allowed per space. ${this.request.requestId}`,
           );
         }
       }

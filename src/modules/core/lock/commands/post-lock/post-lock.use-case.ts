@@ -72,7 +72,7 @@ export class PostLockUseCase {
 
       if (lockSlot.lock && !shouldOverride) {
         throw new ConflictException(
-          `LockSlot with id ${lockSlotId} is already assigned to another Lock.`,
+          `LockSlot with id ${lockSlotId} is already assigned to another Lock. ${this.request.requestId}`,
         );
       }
 

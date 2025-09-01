@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -12,12 +13,14 @@ import * as bcrypt from 'bcrypt';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostUserUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
+    @Inject(REQUEST) private readonly request: any,
   ) {}
 
   async execute(postUserDto: PostUserDto): Promise<any> {
@@ -31,7 +34,7 @@ export class PostUserUseCase {
       // If Guest, dont need email and password.
       if ((!email || !password) && role != USER_ENTITY_ROLE_ENUM.GUEST) {
         throw new BadRequestException(
-          'Missing required fields. Please provide email and password.',
+          `Missing required fields. Please provide email and password. ${this.request.requestId}`,
         );
       }
 

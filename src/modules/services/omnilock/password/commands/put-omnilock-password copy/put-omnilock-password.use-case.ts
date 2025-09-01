@@ -150,7 +150,8 @@ export class PutOmnilockPasswordUseCase {
         // Throw appropriate error
         if (statusCode === 401) {
           throw new BadRequestException(
-            responseData?.error?.message || 'Unauthorized access.',
+            responseData?.error?.message ||
+              `Unauthorized access. ${this.request.requestId}`,
           );
         }
 

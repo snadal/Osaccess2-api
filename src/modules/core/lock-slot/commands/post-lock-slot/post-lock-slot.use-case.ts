@@ -47,13 +47,13 @@ export class PostLockSlotUseCase {
         try {
           await this.getLockSlotUseCase.execute({ name });
           throw new ConflictException(
-            `LockSlot with name ${name} already exists.`,
+            `LockSlot with name ${name} already exists. ${this.request.requestId}`,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('POST /lock-slots', error.message);
             throw new UnprocessableEntityException(
-              `LockSlot with name ${name} already exists.`,
+              `LockSlot with name ${name} already exists. ${this.request.requestId}`,
             );
           }
         }
