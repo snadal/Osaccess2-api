@@ -1,64 +1,72 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
 import {
-  IsOptional,
   IsString,
   IsEnum,
-  IsEmail,
-  IsBoolean,
+  IsOptional,
   IsNumber,
+  IsBoolean,
 } from 'class-validator';
 import {
-  USER_ENTITY_EXTENSION_ENUM,
-  USER_ENTITY_FIELDS_ENUM,
-  USER_ENTITY_INCLUDE_ENUM,
   USER_ENTITY_ROLE_ENUM,
+  USER_ENTITY_EXTENSION_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 export class PutUserDto {
   @ApiProperty({
     type: Number,
-    example: 1,
+    required: false,
   })
   @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @Type(() => Number)
   @IsNumber()
   id?: number;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsOptional()
   @IsString()
   name?: string;
 
-  @IsOptional()
-  @IsString()
-  email?: string;
-
-  @IsOptional()
-  @IsEnum(USER_ENTITY_EXTENSION_ENUM)
-  extension?: USER_ENTITY_EXTENSION_ENUM;
-
+  @ApiProperty({
+    enum: USER_ENTITY_ROLE_ENUM,
+    required: false,
+  })
   @IsOptional()
   @IsEnum(USER_ENTITY_ROLE_ENUM)
   role?: USER_ENTITY_ROLE_ENUM;
 
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsString()
+  email?: string;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  password?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
   @IsBoolean()
   isActive?: boolean;
 
   @ApiProperty({
-    enum: USER_ENTITY_FIELDS_ENUM,
-    isArray: true,
+    enum: USER_ENTITY_EXTENSION_ENUM,
     required: false,
   })
   @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsEnum(USER_ENTITY_FIELDS_ENUM, { each: true })
-  fields?: USER_ENTITY_FIELDS_ENUM[];
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })
-  include?: USER_ENTITY_INCLUDE_ENUM[];
+  @IsEnum(USER_ENTITY_EXTENSION_ENUM)
+  extension?: USER_ENTITY_EXTENSION_ENUM;
 }
