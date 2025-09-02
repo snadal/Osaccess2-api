@@ -25,7 +25,9 @@ export class PutUserUseCase {
 
       // Validar que se proporcione un ID
       if (!id) {
-        throw new BadRequestException('Se requiere el ID del usuario para actualizar');
+        throw new BadRequestException(
+          'Se requiere el ID del usuario para actualizar',
+        );
       }
 
       // Buscar el usuario existente
@@ -39,27 +41,29 @@ export class PutUserUseCase {
       // Validar conflicto de email si se está actualizando
       if (updateData.email && updateData.email !== existingUser.email) {
         // Buscar si existe otro usuario con el mismo email (incluyendo inactivos)
-        const userRepository: Repository<User> = 
+        const userRepository: Repository<User> =
           await this.repositoryService.getRepository(User);
-        
+
         const userWithSameEmail = await userRepository.findOne({
-          where: { email: updateData.email }
+          where: { email: updateData.email },
         });
-        
+
         if (userWithSameEmail && userWithSameEmail.id !== existingUser.id) {
           throw new ConflictException(
-            `Ya existe otro usuario con el email "${updateData.email}"`
+            `Ya existe otro usuario con el email "${updateData.email}"`,
           );
         }
       }
 
       // Verificar que hay datos para actualizar
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException('No se proporcionaron datos para actualizar ');
+        throw new BadRequestException(
+          'No se proporcionaron datos para actualizar ',
+        );
       }
 
       // Obtener repositorio
-      const userRepository: Repository<User> = 
+      const userRepository: Repository<User> =
         await this.repositoryService.getRepository(User);
 
       // Actualizar usuario

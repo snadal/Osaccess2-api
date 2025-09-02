@@ -9,6 +9,8 @@ import { GetZoneListController } from './queries/get-zone-list/get-zone-list.con
 import { GetZoneListUseCase } from './queries/get-zone-list/get-zone-list.use-case';
 import { DeleteZoneUseCase } from './commands/delete-zone/delete-zone.use-case';
 import { DeleteZoneController } from './commands/delete-zone/delete-zone.controller';
+import { PutZoneUseCase } from './commands/put-zone/put-zone.use-case';
+import { PutZoneController } from './commands/put-zone/put-zone.controller';
 
 @Module({
   imports: [RepositoryModule, LogModule],
@@ -17,18 +19,21 @@ import { DeleteZoneController } from './commands/delete-zone/delete-zone.control
     GetZoneController,
     GetZoneListController,
     DeleteZoneController,
+    PutZoneController,
   ],
   providers: [
     PostZoneUseCase,
     GetZoneUseCase,
     GetZoneListUseCase,
     DeleteZoneUseCase,
+    PutZoneUseCase,
   ],
   exports: [
     PostZoneUseCase,
     GetZoneUseCase,
     GetZoneListUseCase,
     DeleteZoneUseCase,
+    PutZoneUseCase,
   ],
 })
 export class ZoneModule {}
