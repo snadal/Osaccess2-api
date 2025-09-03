@@ -8,6 +8,8 @@ import { GetGatewayListUseCase } from './queries/get-gateway-list/get-gateway-li
 import { PostGatewayUseCase } from './commands/post-gateway/post-gateway.use-case';
 import { DeleteGatewayController } from './commands/delete-gateway/delete-gateway.controller';
 import { DeleteGatewayUseCase } from './commands/delete-gateway/delete-gateway.use-case';
+import { PutGatewayController } from './commands/put-gateway/put-gateway.controller';
+import { PutGatewayUseCase } from './commands/put-gateway/put-gateway.use-case';
 import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
@@ -17,18 +19,21 @@ import { RepositoryModule } from '../repository/repository.module';
     GetGatewayController,
     PostGatewayController,
     DeleteGatewayController,
+    PutGatewayController,
   ],
   providers: [
     GetGatewayListUseCase,
     GetGatewayUseCase,
     PostGatewayUseCase,
     DeleteGatewayUseCase,
+    PutGatewayUseCase,
   ],
   exports: [
     GetGatewayListUseCase,
     GetGatewayUseCase,
     PostGatewayUseCase,
     DeleteGatewayUseCase,
+    PutGatewayUseCase,
   ],
 })
 export class GatewayModule {}

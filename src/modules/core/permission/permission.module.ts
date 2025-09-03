@@ -15,6 +15,8 @@ import { DeletePermissionController } from './commands/delete-permission/delete-
 import { DeletePermissionUseCase } from './commands/delete-permission/delete-permission.use-case';
 import { PostPermissionController } from './commands/post-permission/post-permission.controller';
 import { PostPermissionUseCase } from './commands/post-permission/post-permission.use-case';
+import { PutPermissionController } from './commands/put-permission/put-permission.controller';
+import { PutPermissionUseCase } from './commands/put-permission/put-permission.use-case';
 
 @Module({
   imports: [
@@ -32,18 +34,21 @@ import { PostPermissionUseCase } from './commands/post-permission/post-permissio
     GetPermissionController,
     GetPermissionListController,
     DeletePermissionController,
+    PutPermissionController,
   ],
   providers: [
     PostPermissionUseCase,
     GetPermissionUseCase,
     GetPermissionListUseCase,
     DeletePermissionUseCase,
+    PutPermissionUseCase,
   ],
   exports: [
     PostPermissionUseCase,
     GetPermissionUseCase,
     GetPermissionListUseCase,
     DeletePermissionUseCase,
+    PutPermissionUseCase,
   ],
 })
 export class PermissionModule {}

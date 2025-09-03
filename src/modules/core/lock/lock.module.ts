@@ -13,6 +13,8 @@ import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
 import { DeleteLockController } from './commands/delete-lock/delete-lock.controller';
 import { DeleteLockUseCase } from './commands/delete-lock/delete-lock.use-case';
+import { PutLockController } from './commands/put-lock/put-lock.controller';
+import { PutLockUseCase } from './commands/put-lock/put-lock.use-case';
 
 @Module({
   imports: [
@@ -28,18 +30,21 @@ import { DeleteLockUseCase } from './commands/delete-lock/delete-lock.use-case';
     GetLockController,
     GetLockListController,
     DeleteLockController,
+    PutLockController,
   ],
   providers: [
     PostLockUseCase,
     GetLockUseCase,
     GetLockListUseCase,
     DeleteLockUseCase,
+    PutLockUseCase,
   ],
   exports: [
     PostLockUseCase,
     GetLockUseCase,
     GetLockListUseCase,
     DeleteLockUseCase,
+    PutLockUseCase,
   ],
 })
 export class LockModule {}

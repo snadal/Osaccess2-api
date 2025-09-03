@@ -8,6 +8,8 @@ import { GetGatewaySlotUseCase } from './queries/get-gateway-slot/get-gateway-sl
 import { PostGatewaySlotUseCase } from './commands/post-gateway-slot/post-gateway-slot.use-case';
 import { DeleteGatewaySlotController } from './commands/delete-gateway-slot/delete-gateway-slot.controller';
 import { DeleteGatewaySlotUseCase } from './commands/delete-gateway-slot/delete-gateway-slot.use-case';
+import { PutGatewaySlotController } from './commands/put-gateway-slot/put-gateway-slot.controller';
+import { PutGatewaySlotUseCase } from './commands/put-gateway-slot/put-gateway-slot.use-case';
 import { RepositoryModule } from '../repository/repository.module';
 
 @Module({
@@ -17,18 +19,21 @@ import { RepositoryModule } from '../repository/repository.module';
     GetGatewaySlotController,
     PostGatewaySlotController,
     DeleteGatewaySlotController,
+    PutGatewaySlotController,
   ],
   providers: [
     GetGatewaySlotListUseCase,
     GetGatewaySlotUseCase,
     PostGatewaySlotUseCase,
     DeleteGatewaySlotUseCase,
+    PutGatewaySlotUseCase,
   ],
   exports: [
     GetGatewaySlotListUseCase,
     GetGatewaySlotUseCase,
     PostGatewaySlotUseCase,
     DeleteGatewaySlotUseCase,
+    PutGatewaySlotUseCase,
   ],
 })
 export class GatewaySlotModule {}

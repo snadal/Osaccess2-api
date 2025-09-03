@@ -14,12 +14,13 @@ export class PutZoneUseCase {
 
   async execute(putZoneDto: PutZoneDto): Promise<Zone> {
     try {
-      // Extraer el ID y los datos a actualizar
+   
+        // INPUT DESTRUCTURE
       const { id, ...updateData } = putZoneDto;
 
       // Validar que se proporcione un ID
       if (!id) {
-        throw new BadRequestException('Se requiere el ID de la zona para actualizar');
+        throw new BadRequestException('No identifier was provided. Please provide id');
       }
 
       // Buscar la zona existente
