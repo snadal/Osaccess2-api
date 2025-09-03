@@ -30,7 +30,7 @@ export class PutUserUseCase {
         );
       }
 
-      // Buscar el usuario existente
+      // Buscar el usuario existenteb
       let existingUser: User;
       try {
         existingUser = await this.getUserUseCase.execute({ id });
