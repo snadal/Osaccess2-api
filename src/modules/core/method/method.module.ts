@@ -17,6 +17,8 @@ import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
 import { DeleteMethodController } from './commands/delete-method/delete-method.controller';
 import { DeleteMethodUseCase } from './commands/delete-method/delete-method.use-case';
+import { PutMethodController } from './commands/put-method/put-method.controller';
+import { PutMethodUseCase } from './commands/put-method/put-method.use-case';
 import { CardOSAccessModule } from '../../services/cardosaccess/cardosaccess.module';
 
 @Module({
@@ -38,18 +40,21 @@ import { CardOSAccessModule } from '../../services/cardosaccess/cardosaccess.mod
     GetMethodController,
     GetMethodListController,
     DeleteMethodController,
+    PutMethodController,
   ],
   providers: [
     PostMethodUseCase,
     GetMethodUseCase,
     GetMethodListUseCase,
     DeleteMethodUseCase,
+    PutMethodUseCase,
   ],
   exports: [
     PostMethodUseCase,
     GetMethodUseCase,
     GetMethodListUseCase,
     DeleteMethodUseCase,
+    PutMethodUseCase,
   ],
 })
 export class MethodModule {}
