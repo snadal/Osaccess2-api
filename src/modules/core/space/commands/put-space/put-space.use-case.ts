@@ -1,10 +1,8 @@
 import {
   BadRequestException,
-  ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
-  Scope,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -12,10 +10,12 @@ import { Space } from '../../entities/space.entity';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
 import { PutSpaceDto } from './put-space.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutSpaceUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly logger: ConsoleLoggerUseCase,
@@ -30,32 +30,28 @@ export class PutSpaceUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Missing required ID field');
-      }
-
-      if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException('No data provided for update');
+        throw new BadRequestException(
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
+        );
       }
 
       // GET EXISTING SPACE
 
-      let existingSpace: Space = null;
-
+      let existingSpace: Space;
       try {
         existingSpace = await this.getSpaceUseCase.execute({ id });
       } catch (error) {
-        if (error instanceof NotFoundException) {
-          this.logger.warn('PUT /spaces', `Space with ID ${id} not found`);
-          throw new UnprocessableEntityException(
-            `Space with ID ${id} not found.`,
-          );
-        }
-        throw error;
+        this.logger.warn('PUT /spaces', error.message);
+        throw new NotFoundException(
+          `Space with ID ${id} not found. ${this.request.requestId} `,
+        );
       }
 
-      if (!existingSpace) {
-        throw new UnprocessableEntityException(
-          'The provided space must exist and be of the correct type.',
+      // CHECK THAT THERE IS DATA TO UPDATE
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
         );
       }
 
@@ -64,20 +60,16 @@ export class PutSpaceUseCase {
       const spaceRepository: Repository<Space> =
         await this.repositoryService.getRepository(Space);
 
-      // UPDATE MODEL
+      // UPDATE
 
-      const updatedSpaceModel = {
+      const updatedSpace = await spaceRepository.save({
         ...existingSpace,
         ...updateData,
-      };
-
-      // SAVE MODEL TO DATABASE
-
-      const savedSpace = await spaceRepository.save(updatedSpaceModel as Space);
+      } as Space);
 
       // RESPONSE
 
-      return savedSpace;
+      return updatedSpace;
     } catch (error) {
       throw error;
     }

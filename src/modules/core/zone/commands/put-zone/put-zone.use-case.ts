@@ -1,50 +1,73 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Zone } from '../../entities/zone.entity';
 import { GetZoneUseCase } from '../../queries/get-zone/get-zone.use-case';
 import { PutZoneDto } from './put-zone.dto';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable()
 export class PutZoneUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(putZoneDto: PutZoneDto): Promise<Zone> {
     try {
-   
-        // INPUT DESTRUCTURE
+      // INPUT DESTRUCTURE
+
       const { id, ...updateData } = putZoneDto;
 
-      // Validar que se proporcione un ID
+      // INPUT VALIDATION
+
       if (!id) {
-        throw new BadRequestException('No identifier was provided. Please provide id');
+        throw new BadRequestException(
+          `No identifier was provided. Please provide id `,
+        );
       }
 
-      // Buscar la zona existente
+      // 3) GET EXISTING ZONE
+
       let existingZone: Zone;
       try {
         existingZone = await this.getZoneUseCase.execute({ id });
       } catch (error) {
-        throw new NotFoundException(`Zona con ID ${id} no encontrada`);
+        this.logger.warn('PUT /zones', error.message);
+        throw new NotFoundException(
+          `Zone with ID ${id} not found. ${this.request.requestId} `,
+        );
       }
 
-      // Verificar que hay datos para actualizar
+      // CHECK THAT THERE IS DATA TO UPDATE
+
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException('No se proporcionaron datos para actualizar');
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
+        );
       }
 
-      // Obtener repositorio
-      const zoneRepository: Repository<Zone> = 
+      // REPOSITORY
+
+      const zoneRepository: Repository<Zone> =
         await this.repositoryService.getRepository(Zone);
 
-      // Actualizar zona
+      // UPDATE
+
       const updatedZone = await zoneRepository.save({
         ...existingZone,
         ...updateData,
       } as Zone);
+
+      // RESPONSE
 
       return updatedZone;
     } catch (error) {

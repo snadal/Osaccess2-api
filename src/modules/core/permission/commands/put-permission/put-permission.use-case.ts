@@ -1,9 +1,8 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
-  Scope,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -11,10 +10,12 @@ import { Permission } from '../../entities/permission.entity';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
 import { PutPermissionDto } from './put-permission.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutPermissionUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly logger: ConsoleLoggerUseCase,
@@ -24,37 +25,33 @@ export class PutPermissionUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, zoneIds, floorIds, spaceIds, subSpaceIds, ...updateData } = putPermissionDto;
+      const { id, ...updateData } = putPermissionDto;
 
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Missing required ID field');
-      }
-
-      if (Object.keys(updateData).length === 0 && !zoneIds && !floorIds && !spaceIds && !subSpaceIds) {
-        throw new BadRequestException('No data provided for update');
+        throw new BadRequestException(
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
+        );
       }
 
       // GET EXISTING PERMISSION
 
-      let existingPermission: Permission = null;
-
+      let existingPermission: Permission;
       try {
         existingPermission = await this.getPermissionUseCase.execute({ id });
       } catch (error) {
-        if (error instanceof NotFoundException) {
-          this.logger.warn('PUT /permissions', `Permission with ID ${id} not found`);
-          throw new UnprocessableEntityException(
-            `Permission with ID ${id} not found.`,
-          );
-        }
-        throw error;
+        this.logger.warn('PUT /permissions', error.message);
+        throw new NotFoundException(
+          `Permission with ID ${id} not found. ${this.request.requestId} `,
+        );
       }
 
-      if (!existingPermission) {
-        throw new UnprocessableEntityException(
-          'The provided permission must exist and be of the correct type.',
+      // CHECK THAT THERE IS DATA TO UPDATE
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
         );
       }
 
@@ -63,41 +60,16 @@ export class PutPermissionUseCase {
       const permissionRepository: Repository<Permission> =
         await this.repositoryService.getRepository(Permission);
 
-      // UPDATE MODEL
+      // UPDATE
 
-      const updatedPermissionModel = {
+      const updatedPermission = await permissionRepository.save({
         ...existingPermission,
         ...updateData,
-      };
-
-      // Handle relations if provided
-      if (zoneIds !== undefined) {
-        // Note: This would require additional logic to handle many-to-many relations
-        // For now, we'll just update the basic fields
-      }
-
-      if (floorIds !== undefined) {
-        // Note: This would require additional logic to handle many-to-many relations
-        // For now, we'll just update the basic fields
-      }
-
-      if (spaceIds !== undefined) {
-        // Note: This would require additional logic to handle many-to-many relations
-        // For now, we'll just update the basic fields
-      }
-
-      if (subSpaceIds !== undefined) {
-        // Note: This would require additional logic to handle many-to-many relations
-        // For now, we'll just update the basic fields
-      }
-
-      // SAVE MODEL TO DATABASE
-
-      const savedPermission = await permissionRepository.save(updatedPermissionModel as Permission);
+      } as Permission);
 
       // RESPONSE
 
-      return savedPermission;
+      return updatedPermission;
     } catch (error) {
       throw error;
     }

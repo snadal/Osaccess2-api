@@ -1,10 +1,9 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
-  Scope,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -12,10 +11,12 @@ import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotUseCase } from '../../queries/get-gateway-slot/get-gateway-slot.use-case';
 import { PutGatewaySlotDto } from './put-gateway-slot.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutGatewaySlotUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getGatewaySlotUseCase: GetGatewaySlotUseCase,
     private readonly logger: ConsoleLoggerUseCase,
@@ -30,51 +31,47 @@ export class PutGatewaySlotUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Missing required ID field');
-      }
-
-      if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException('No data provided for update');
+        throw new BadRequestException(
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
+        );
       }
 
       // GET EXISTING GATEWAY-SLOT
 
-      let existingGatewaySlot: GatewaySlot = null;
-
+      let existingGatewaySlot: GatewaySlot;
       try {
         existingGatewaySlot = await this.getGatewaySlotUseCase.execute({ id });
       } catch (error) {
-        if (error instanceof NotFoundException) {
-          this.logger.warn('PUT /gateway-slots', `GatewaySlot with ID ${id} not found`);
-          throw new UnprocessableEntityException(
-            `GatewaySlot with ID ${id} not found.`,
-          );
-        }
-        throw error;
-      }
-
-      if (!existingGatewaySlot) {
-        throw new UnprocessableEntityException(
-          'The provided gateway-slot must exist and be of the correct type.',
+        this.logger.warn('PUT /gateway-slots', error.message);
+        throw new NotFoundException(
+          `GatewaySlot with ID ${id} not found. ${this.request.requestId} `,
         );
       }
 
-      // CONFLICT VALIDATION
+      // NAME CONFLICT VALIDATION
 
       if (updateData.name && updateData.name !== existingGatewaySlot.name) {
         try {
           await this.getGatewaySlotUseCase.execute({ name: updateData.name });
           throw new ConflictException(
-            `GatewaySlot with name ${updateData.name} already exists.`,
+            `GatewaySlot with name ${updateData.name} already exists. ${this.request.requestId}`,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('PUT /gateway-slots', error.message);
-            throw new UnprocessableEntityException(
-              `GatewaySlot with name ${updateData.name} already exists.`,
+            throw new ConflictException(
+              `GatewaySlot with name ${updateData.name} already exists. ${this.request.requestId}`,
             );
           }
         }
+      }
+
+      // CHECK THAT THERE IS DATA TO UPDATE
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORY
@@ -82,20 +79,16 @@ export class PutGatewaySlotUseCase {
       const gatewaySlotRepository: Repository<GatewaySlot> =
         await this.repositoryService.getRepository(GatewaySlot);
 
-      // UPDATE MODEL
+      // UPDATE
 
-      const updatedGatewaySlotModel = {
+      const updatedGatewaySlot = await gatewaySlotRepository.save({
         ...existingGatewaySlot,
         ...updateData,
-      };
-
-      // SAVE MODEL TO DATABASE
-
-      const savedGatewaySlot = await gatewaySlotRepository.save(updatedGatewaySlotModel as GatewaySlot);
+      } as GatewaySlot);
 
       // RESPONSE
 
-      return savedGatewaySlot;
+      return updatedGatewaySlot;
     } catch (error) {
       throw error;
     }

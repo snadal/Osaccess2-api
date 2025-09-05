@@ -1,4 +1,12 @@
-import { IsBoolean, IsNumber, IsOptional, IsString, IsDateString, IsEnum, IsArray } from 'class-validator';
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsDateString,
+  IsEnum,
+  IsArray,
+} from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';

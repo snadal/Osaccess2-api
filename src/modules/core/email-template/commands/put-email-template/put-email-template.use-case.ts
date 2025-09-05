@@ -1,9 +1,9 @@
 import {
-  Injectable,
-  ConflictException,
-  Scope,
   BadRequestException,
+  ConflictException,
   Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -11,15 +11,17 @@ import { EmailTemplate } from '../../entities/email-template.entity';
 import { PutEmailTemplateDto } from './put-email-template.dto';
 import { GetEmailTemplateUseCase } from '../../queries/get-email-template/get-email-template.use-case';
 import { GetEmailTemplateListUseCase } from '../../queries/get-email-template-list/get-email-template-list.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutEmailTemplateUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
     private readonly getEmailTemplateListUseCase: GetEmailTemplateListUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(
@@ -28,36 +30,54 @@ export class PutEmailTemplateUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, reference, ...rest } = putEmailTemplateDto;
+      const { id, ...updateData } = putEmailTemplateDto;
 
       // INPUT VALIDATION
 
-      if (!id && !reference) {
+      if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id or reference. ${this.request.requestId}`,
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
         );
       }
 
-      // GET EMAIL TEMPLATE
+      // GET EXISTING EMAIL TEMPLATE
 
-      const existingEmailTemplate = await this.getEmailTemplateUseCase.execute({
-        id,
-        reference,
-      });
+      let existingEmailTemplate: EmailTemplate;
+      try {
+        existingEmailTemplate = await this.getEmailTemplateUseCase.execute({
+          id,
+        });
+      } catch (error) {
+        this.logger.warn('PUT /email-templates', error.message);
+        throw new NotFoundException(
+          `EmailTemplate with ID ${id} not found. ${this.request.requestId} `,
+        );
+      }
 
-      // CONFLICT VALIDATION
+      // REFERENCE CONFLICT VALIDATION
 
-      if (reference && reference !== existingEmailTemplate.reference) {
+      if (
+        updateData.reference &&
+        updateData.reference !== existingEmailTemplate.reference
+      ) {
         const existingEmailTemplateReference =
           await this.getEmailTemplateListUseCase.execute({
-            reference,
+            reference: updateData.reference,
           });
 
         if (existingEmailTemplateReference.data.length > 0) {
           throw new ConflictException(
-            `Another template with reference "${reference}" already exists.`,
+            `EmailTemplate with reference "${updateData.reference}" already exists. ${this.request.requestId}`,
           );
         }
+      }
+
+      // CHECK THAT THERE IS DATA TO UPDATE
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORY
@@ -69,8 +89,8 @@ export class PutEmailTemplateUseCase {
 
       const updatedEmailTemplate = await emailTemplateRepository.save({
         ...existingEmailTemplate,
-        ...rest,
-      });
+        ...updateData,
+      } as EmailTemplate);
 
       // RESPONSE
 

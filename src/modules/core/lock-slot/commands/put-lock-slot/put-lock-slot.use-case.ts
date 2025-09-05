@@ -1,10 +1,9 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
-  Scope,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -12,10 +11,12 @@ import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';
 import { PutLockSlotDto } from './put-lock-slot.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutLockSlotUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly logger: ConsoleLoggerUseCase,
@@ -30,51 +31,47 @@ export class PutLockSlotUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Missing required ID field');
-      }
-
-      if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException('No data provided for update');
+        throw new BadRequestException(
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
+        );
       }
 
       // GET EXISTING LOCK-SLOT
 
-      let existingLockSlot: LockSlot = null;
-
+      let existingLockSlot: LockSlot;
       try {
         existingLockSlot = await this.getLockSlotUseCase.execute({ id });
       } catch (error) {
-        if (error instanceof NotFoundException) {
-          this.logger.warn('PUT /lock-slots', `LockSlot with ID ${id} not found`);
-          throw new UnprocessableEntityException(
-            `LockSlot with ID ${id} not found.`,
-          );
-        }
-        throw error;
-      }
-
-      if (!existingLockSlot) {
-        throw new UnprocessableEntityException(
-          'The provided lock-slot must exist and be of the correct type.',
+        this.logger.warn('PUT /lock-slots', error.message);
+        throw new NotFoundException(
+          `LockSlot with ID ${id} not found. ${this.request.requestId} `,
         );
       }
 
-      // CONFLICT VALIDATION
+      // NAME CONFLICT VALIDATION
 
       if (updateData.name && updateData.name !== existingLockSlot.name) {
         try {
           await this.getLockSlotUseCase.execute({ name: updateData.name });
           throw new ConflictException(
-            `LockSlot with name ${updateData.name} already exists.`,
+            `LockSlot with name ${updateData.name} already exists. ${this.request.requestId}`,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('PUT /lock-slots', error.message);
-            throw new UnprocessableEntityException(
-              `LockSlot with name ${updateData.name} already exists.`,
+            throw new ConflictException(
+              `LockSlot with name ${updateData.name} already exists. ${this.request.requestId}`,
             );
           }
         }
+      }
+
+      // CHECK THAT THERE IS DATA TO UPDATE
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORY
@@ -82,20 +79,16 @@ export class PutLockSlotUseCase {
       const lockSlotRepository: Repository<LockSlot> =
         await this.repositoryService.getRepository(LockSlot);
 
-      // UPDATE MODEL
+      // UPDATE
 
-      const updatedLockSlotModel = {
+      const updatedLockSlot = await lockSlotRepository.save({
         ...existingLockSlot,
         ...updateData,
-      };
-
-      // SAVE MODEL TO DATABASE
-
-      const savedLockSlot = await lockSlotRepository.save(updatedLockSlotModel as LockSlot);
+      } as LockSlot);
 
       // RESPONSE
 
-      return savedLockSlot;
+      return updatedLockSlot;
     } catch (error) {
       throw error;
     }

@@ -13,6 +13,8 @@ import { LogModule } from '../log/log.module';
 import { RepositoryModule } from '../repository/repository.module';
 import { DeleteKeyController } from './commands/delete-key/delete-key.controller';
 import { DeleteKeyUseCase } from './commands/delete-key/delete-key.use-case';
+import { PutKeyController } from './commands/put-key/put-key.controller';
+import { PutKeyUseCase } from './commands/put-key/put-key.use-case';
 
 @Module({
   imports: [
@@ -28,13 +30,21 @@ import { DeleteKeyUseCase } from './commands/delete-key/delete-key.use-case';
     GetKeyController,
     GetKeyListController,
     DeleteKeyController,
+    PutKeyController,
   ],
   providers: [
     PostKeyUseCase,
     GetKeyUseCase,
     GetKeyListUseCase,
     DeleteKeyUseCase,
+    PutKeyUseCase,
   ],
-  exports: [PostKeyUseCase, GetKeyUseCase, GetKeyListUseCase, DeleteKeyUseCase],
+  exports: [
+    PostKeyUseCase,
+    GetKeyUseCase,
+    GetKeyListUseCase,
+    DeleteKeyUseCase,
+    PutKeyUseCase,
+  ],
 })
 export class KeyModule {}

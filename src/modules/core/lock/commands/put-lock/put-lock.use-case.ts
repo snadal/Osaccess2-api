@@ -1,10 +1,9 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
-  Scope,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -12,10 +11,12 @@ import { Lock } from '../../entities/lock.entity';
 import { GetLockUseCase } from '../../queries/get-lock/get-lock.use-case';
 import { PutLockDto } from './put-lock.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutLockUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getLockUseCase: GetLockUseCase,
     private readonly logger: ConsoleLoggerUseCase,
@@ -30,36 +31,24 @@ export class PutLockUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Missing required ID field');
-      }
-
-      if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException('No data provided for update');
+        throw new BadRequestException(
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
+        );
       }
 
       // GET EXISTING LOCK
 
-      let existingLock: Lock = null;
-
+      let existingLock: Lock;
       try {
         existingLock = await this.getLockUseCase.execute({ id });
       } catch (error) {
-        if (error instanceof NotFoundException) {
-          this.logger.warn('PUT /locks', `Lock with ID ${id} not found`);
-          throw new UnprocessableEntityException(
-            `Lock with ID ${id} not found.`,
-          );
-        }
-        throw error;
-      }
-
-      if (!existingLock) {
-        throw new UnprocessableEntityException(
-          'The provided lock must exist and be of the correct type.',
+        this.logger.warn('PUT /locks', error.message);
+        throw new NotFoundException(
+          `Lock with ID ${id} not found. ${this.request.requestId} `,
         );
       }
 
-      // CONFLICT VALIDATION
+      // EXTERNAL ID CONFLICT VALIDATION
 
       if (
         updateData.externalId &&
@@ -70,16 +59,24 @@ export class PutLockUseCase {
             externalId: Number(updateData.externalId),
           });
           throw new ConflictException(
-            `Lock with externalId ${updateData.externalId} already exists.`,
+            `Lock with externalId ${updateData.externalId} already exists. ${this.request.requestId}`,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('PUT /locks', error.message);
-            throw new UnprocessableEntityException(
-              `Lock with externalId ${updateData.externalId} already exists.`,
+            throw new ConflictException(
+              `Lock with externalId ${updateData.externalId} already exists. ${this.request.requestId}`,
             );
           }
         }
+      }
+
+      // CHECK THAT THERE IS DATA TO UPDATE
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORY
@@ -87,20 +84,16 @@ export class PutLockUseCase {
       const lockRepository: Repository<Lock> =
         await this.repositoryService.getRepository(Lock);
 
-      // UPDATE MODEL
+      // UPDATE
 
-      const updatedLockModel = {
+      const updatedLock = await lockRepository.save({
         ...existingLock,
         ...updateData,
-      };
-
-      // SAVE MODEL TO DATABASE
-
-      const savedLock = await lockRepository.save(updatedLockModel as Lock);
+      } as Lock);
 
       // RESPONSE
 
-      return savedLock;
+      return updatedLock;
     } catch (error) {
       throw error;
     }

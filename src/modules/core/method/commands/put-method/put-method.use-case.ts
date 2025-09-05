@@ -1,10 +1,8 @@
 import {
   BadRequestException,
-  ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
-  Scope,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -12,10 +10,12 @@ import { Method } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
 import { PutMethodDto } from './put-method.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutMethodUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly logger: ConsoleLoggerUseCase,
@@ -30,43 +30,22 @@ export class PutMethodUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Missing required ID field');
-      }
-
-      if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException('No data provided for update');
+        throw new BadRequestException(
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
+        );
       }
 
       // GET EXISTING METHOD
 
-      let existingMethod: Method = null;
-
+      let existingMethod: Method;
       try {
-        existingMethod = await this.getMethodUseCase.execute({
-          id,
-        });
+        existingMethod = await this.getMethodUseCase.execute({ id });
       } catch (error) {
-        if (error instanceof NotFoundException) {
-          this.logger.warn('PUT /methods', `Method with ID ${id} not found`);
-          throw new UnprocessableEntityException(
-            `Method with ID ${id} not found.`,
-          );
-        }
-        throw error;
-      }
-
-      if (!existingMethod) {
-        throw new UnprocessableEntityException(
-          'The provided method must exist and be of the correct type.',
+        this.logger.warn('PUT /methods', error.message);
+        throw new NotFoundException(
+          `Method with ID ${id} not found. ${this.request.requestId} `,
         );
       }
-
-      // REPOSITORY
-
-      const methodRepository: Repository<Method> =
-        await this.repositoryService.getRepository(Method);
-
-
 
       // VALIDATE DATES
 
@@ -76,21 +55,34 @@ export class PutMethodUseCase {
 
         if (validFromDate >= validToDate) {
           throw new BadRequestException(
-            'validFrom date must be before validTo date.',
+            `validFrom date must be before validTo date. ${this.request.requestId}`,
           );
         }
       }
 
-      // UPDATE MODEL  & SAVE MODEL TO DATABASE
+      // CHECK THAT THERE IS DATA TO UPDATE
 
-      const savedMethod = await methodRepository.save({
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
+        );
+      }
+
+      // REPOSITORY
+
+      const methodRepository: Repository<Method> =
+        await this.repositoryService.getRepository(Method);
+
+      // UPDATE
+
+      const updatedMethod = await methodRepository.save({
         ...existingMethod,
         ...updateData,
-      });
+      } as Method);
 
       // RESPONSE
 
-      return savedMethod;
+      return updatedMethod;
     } catch (error) {
       throw error;
     }

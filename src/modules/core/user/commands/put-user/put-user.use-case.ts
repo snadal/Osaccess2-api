@@ -1,46 +1,56 @@
 import {
-  Injectable,
-  ConflictException,
   BadRequestException,
-  NotFoundException,
+  ConflictException,
   Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
-import { PutUserDto } from './put-user.dto';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
+import { PutUserDto } from './put-user.dto';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable()
 export class PutUserUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
+    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(putUserDto: PutUserDto): Promise<User> {
     try {
-      // Extraer el ID y los datos a actualizar
+      // INPUT DESTRUCTURE
+
       const { id, ...updateData } = putUserDto;
 
-      // Validar que se proporcione un ID
+      // INPUT VALIDATION
+
       if (!id) {
         throw new BadRequestException(
-          'Se requiere el ID del usuario para actualizar',
+          `No identifier was provided. Please provide id ${this.request.requestId}`,
         );
       }
 
-      // Buscar el usuario existenteb
+      // GET EXISTING USER
+
       let existingUser: User;
       try {
         existingUser = await this.getUserUseCase.execute({ id });
       } catch (error) {
-        throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+        this.logger.warn('PUT /users', error.message);
+        throw new NotFoundException(
+          `User with ID ${id} not found. ${this.request.requestId} `,
+        );
       }
 
-      // Validar conflicto de email si se está actualizando
+      // EMAIL CONFLICT VALIDATION
+
       if (updateData.email && updateData.email !== existingUser.email) {
-        // Buscar si existe otro usuario con el mismo email (incluyendo inactivos)
         const userRepository: Repository<User> =
           await this.repositoryService.getRepository(User);
 
@@ -50,28 +60,32 @@ export class PutUserUseCase {
 
         if (userWithSameEmail && userWithSameEmail.id !== existingUser.id) {
           throw new ConflictException(
-            `Ya existe otro usuario con el email "${updateData.email}"`,
+            `User with email "${updateData.email}" already exists. ${this.request.requestId}`,
           );
         }
       }
 
-      // Verificar que hay datos para actualizar
+      // CHECK THAT THERE IS DATA TO UPDATE
+
       if (Object.keys(updateData).length === 0) {
         throw new BadRequestException(
-          'No se proporcionaron datos para actualizar ',
+          `No data was provided for updating. ${this.request.requestId}`,
         );
       }
 
-      // Obtener repositorio
+      // REPOSITORY
+
       const userRepository: Repository<User> =
         await this.repositoryService.getRepository(User);
 
-      // Actualizar usuario
+      // UPDATE
+
       const updatedUser = await userRepository.save({
         ...existingUser,
         ...updateData,
-        id: existingUser.id, // Asegurar que el ID no cambie
-      });
+      } as User);
+
+      // RESPONSE
 
       return updatedUser;
     } catch (error) {
