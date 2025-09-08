@@ -39,7 +39,7 @@ export class PutOmnilockPasswordUseCase {
       // Validate the required fields.
       if (!ID || !password || !startDate || !endDate) {
         throw new NotFoundException(
-          'Missing required fields. Please provide all required fields.',
+          `issing required fields. Please provide all required fields. ${this.request.requestId}`,
         );
       }
 
@@ -63,7 +63,7 @@ export class PutOmnilockPasswordUseCase {
           token = omnilockCredentials.access_token;
         } else {
           throw new BadRequestException(
-            'Failed to retrieve Omnilock credentials.',
+            `Failed to retrieve Omnilock credentials. ${this.request.requestId}`,
           );
         }
       }
@@ -98,9 +98,13 @@ export class PutOmnilockPasswordUseCase {
         if (response && response.data) {
           switch (response.data.errcode) {
             case -3007:
-              throw new ConflictException('Password already exist on Lock.');
+              throw new ConflictException(
+                `Password already exist on Lock.${this.request.requestId}`,
+              );
             case 20009:
-              throw new NotFoundException('Invalid lockid');
+              throw new NotFoundException(
+                `Invalid lockid. ${this.request.requestId}`,
+              );
             default:
               return response.data;
           }
@@ -108,6 +112,7 @@ export class PutOmnilockPasswordUseCase {
 
         // Log successful request
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'PUT',
@@ -128,6 +133,7 @@ export class PutOmnilockPasswordUseCase {
 
         // Log error details
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: 'PUT',
@@ -144,7 +150,8 @@ export class PutOmnilockPasswordUseCase {
         // Throw appropriate error
         if (statusCode === 401) {
           throw new BadRequestException(
-            responseData?.error?.message || 'Unauthorized access.',
+            responseData?.error?.message ||
+              `Unauthorized access. ${this.request.requestId}`,
           );
         }
 

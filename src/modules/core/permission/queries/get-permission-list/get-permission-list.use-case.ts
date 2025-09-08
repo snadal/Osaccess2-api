@@ -1,4 +1,4 @@
-import { Injectable, Scope, NotFoundException } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -7,10 +7,14 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getPermissionListDto: GetPermissionListDto): Promise<any> {
     try {
@@ -123,7 +127,7 @@ export class GetPermissionListUseCase {
         const missingIds = ids.filter(id => !foundIds.includes(id));
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some permissions were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some permissions were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
           );
         }
       }

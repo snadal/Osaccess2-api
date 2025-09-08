@@ -1,17 +1,16 @@
-import {
-  Injectable,
-  Scope,
-  BadRequestException,
-  ConflictException,
-} from '@nestjs/common';
+import { Injectable, Scope, BadRequestException, Inject } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostEmailTemplateDto } from './post-email-template.dto';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import { Repository } from 'typeorm';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(postEmailTemplateDto: PostEmailTemplateDto): Promise<any> {
     try {
@@ -23,7 +22,7 @@ export class PostEmailTemplateUseCase {
 
       if (!reference || !name || !version || !subject || !body) {
         throw new BadRequestException(
-          'Missing required fields. Please provide reference, name and version.',
+          `Missing required fields. Please provide reference, name and version.${this.request.requestId}`,
         );
       }
 

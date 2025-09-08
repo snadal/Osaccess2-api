@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,10 +9,12 @@ import { GetFloorDto } from './get-floor.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Floor } from '../../entities/floor.entity';
 import { Repository } from 'typeorm';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable()
 export class GetFloorUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
@@ -25,7 +28,9 @@ export class GetFloorUseCase {
       // INPUT VALIDATION
 
       if (!id && !name) {
-        throw new BadRequestException('Id or name is required');
+        throw new BadRequestException(
+          `Id or name is required. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORY
@@ -78,7 +83,7 @@ export class GetFloorUseCase {
 
       if (!floor) {
         throw new NotFoundException(
-          `Floor not found. Please provide a valid identifier.`,
+          `Floor not found. Please provide a valid identifier.${this.request.requestId}`,
         );
       }
 

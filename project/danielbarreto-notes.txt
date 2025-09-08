@@ -24,3 +24,15 @@ IDEAS DANIEL:
 entonces el back genera la contraseña el mismo y se la manda al correo al usuario invitandolo a osaccess. 
 Solo enviar un correo, si se olvida, pues generar otra y se sobreescribe y se envia. Plantilla por rol.
 -- Para tenant tener put tenant sync pull - push con dto de booleanos para cada campo de la db, con esto sincronizar desde osadmin o hacia osadmin.
+
+
+
+CHEMA
+
+-- Para Ekeys en el 1 cada vez que se genera una ekey se crean nuevas credenciales, para el 2, al actualizar permisos de un staff o de un huesped, mantener mismas credenciales para los nuevos accesos. Ademas los staff y usuarios no que no tienen acceso a la plataforma osaccess deben entrar con un codigo unico, siempre el mismo codigo.
+
+-- Igualmente, para Passcodes, al hacer cambios de habitación desde la opcion roomMove desde la reserva, permitir cambiar habitacon manteniendo el passcode, y uid de tarjeta.
+
+-- Late checkout, permitir en una reserva extender el periodo de salida. Que tambien se jestiona desde la reserva.
+
+-- Reserva tendria, modificacion de reserva, cambio de habiatacion, late checkout, y regrabar o reenviar los accesos.

@@ -1,28 +1,24 @@
-import { Injectable, Scope, NotFoundException } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { GetKeyListDto } from './get-key-list.dto';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetKeyListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getKeyListDto: GetKeyListDto): Promise<any> {
     try {
       // INPUT DESTRUCTURE
       const {
         ids,
-        types,
-        isOperative,
-        userIds,
-        permissionIds,
-        methodIds,
-        spacesIds,
-        subSpacesIds,
-        lockSlotIds,
         isActive = true,
         fields,
         include,
@@ -120,7 +116,7 @@ export class GetKeyListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some keys were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some keys were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
           );
         }
       }

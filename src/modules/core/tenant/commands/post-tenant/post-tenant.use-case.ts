@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -12,6 +13,7 @@ import { PostTenantDto } from './post-tenant.dto';
 import { GetTenantUseCase } from '../../queries/get-tenant/get-tenant.use-case';
 import { PostTenantSeedUseCase } from '../post-tenant-seed/post-tenant-seed.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 /**
  * This use case is used to create a new tenant from DOSAdminService.
@@ -23,6 +25,7 @@ import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/consol
 @Injectable({ scope: Scope.REQUEST })
 export class PostTenantUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
@@ -48,24 +51,26 @@ export class PostTenantUseCase {
 
       if (!name || !subdomain) {
         throw new BadRequestException(
-          'Missing required fields: name, subdomain.',
+          `Missing required fields: name, subdomain. ${this.request.requestId}`,
         );
       }
 
       if (!masterUserName || !masterUserEmail || !masterUserPassword) {
         throw new BadRequestException(
-          'Missing required fields: masterUserName, masterUserEmail, masterUserPassword.',
+          `Missing required fields: masterUserName, masterUserEmail, masterUserPassword. ${this.request.requestId}`,
         );
       }
 
       if (!adminUserName || !adminUserEmail || !adminUserPassword) {
         throw new BadRequestException(
-          'Missing required fields: adminUserName, adminUserEmail, adminUserPassword.',
+          `Missing required fields: adminUserName, adminUserEmail, adminUserPassword. ${this.request.requestId}`,
         );
       }
 
       if (!timeZone) {
-        throw new BadRequestException('Missing required fields: timeZone.');
+        throw new BadRequestException(
+          `Missing required fields: timeZone. ${this.request.requestId}`,
+        );
       }
 
       // CONFLICT VALIDATION
@@ -81,7 +86,9 @@ export class PostTenantUseCase {
       }
 
       if (tenant) {
-        throw new ConflictException('Tenant already exist.');
+        throw new ConflictException(
+          `Tenant already exist.  ${this.request.requestId} `,
+        );
       }
 
       // REPOSITORY

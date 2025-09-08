@@ -5,6 +5,7 @@ import {
   NotFoundException,
   BadRequestException,
   UnprocessableEntityException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -16,10 +17,12 @@ import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-su
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSpaceUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,
@@ -42,7 +45,7 @@ export class PostSpaceUseCase {
 
       if (!type || !code || !floorId) {
         throw new BadRequestException(
-          'Missing required fields. Please provide type, code, and floorId.',
+          `Missing required fields. Please provide type, code, and floorId. ${this.request.requestId}`,
         );
       }
 
@@ -57,7 +60,7 @@ export class PostSpaceUseCase {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /spaces', error.message);
           throw new UnprocessableEntityException(
-            `Space with type ${type} and code ${code} already exists.`,
+            `Space with type ${type} and code ${code} already exists. ${this.request.requestId}`,
           );
         }
       }
@@ -76,7 +79,7 @@ export class PostSpaceUseCase {
 
       if (!floor) {
         throw new UnprocessableEntityException(
-          'The provided floor must exist and be of the correct type.',
+          `The provided floor must exist and be of the correct type. ${this.request.requestId}`,
         );
       }
 

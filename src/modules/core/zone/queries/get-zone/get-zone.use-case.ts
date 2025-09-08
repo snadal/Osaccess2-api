@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -8,10 +9,14 @@ import { GetZoneDto } from './get-zone.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Zone } from '../../entities/zone.entity';
 import { Repository } from 'typeorm';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetZoneUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getZoneDto: GetZoneDto): Promise<any> {
     try {
@@ -22,7 +27,9 @@ export class GetZoneUseCase {
       // INPUT VALIDATION
 
       if (!id && !name) {
-        throw new BadRequestException('Missing required fields');
+        throw new BadRequestException(
+          `Missing required fields. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORY
@@ -75,7 +82,7 @@ export class GetZoneUseCase {
 
       if (!zone) {
         throw new NotFoundException(
-          `Zone not found. Please provide a valid identifier.`,
+          `Zone not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

@@ -3,18 +3,21 @@ import {
   ConflictException,
   Scope,
   UnprocessableEntityException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { PostGatewaySlotDto } from './post-gateway-slot.dto';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewaySlotUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
+    @Inject(REQUEST) private readonly request: any,
   ) {}
 
   async execute(postGatewaySlotDto: PostGatewaySlotDto): Promise<GatewaySlot> {
@@ -39,7 +42,7 @@ export class PostGatewaySlotUseCase {
 
       if (existingGatewaySlot) {
         throw new ConflictException(
-          `GatewaySlot with name ${name} already exists.`,
+          `GatewaySlot with name ${name} already exists. ${this.request.requestId}`,
         );
       }
 

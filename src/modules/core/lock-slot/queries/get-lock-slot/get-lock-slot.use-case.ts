@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -8,10 +9,14 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotDto } from './get-lock-slot.dto';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getLockSlotDto: GetLockSlotDto): Promise<LockSlot> {
     try {
@@ -23,7 +28,7 @@ export class GetLockSlotUseCase {
 
       if (!id && !name) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide either id or name.',
+          `No identifier was provided. Please provide either id or name. ${this.request.requestId}`,
         );
       }
 
@@ -76,7 +81,7 @@ export class GetLockSlotUseCase {
 
       if (!lockSlot) {
         throw new NotFoundException(
-          `LockSlot not found. Please provide a valid identifier.`,
+          `LockSlot not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

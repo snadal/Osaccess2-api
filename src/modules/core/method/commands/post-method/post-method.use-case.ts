@@ -4,6 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
   UnprocessableEntityException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -24,6 +25,7 @@ import {
 } from 'src/lib/constants/enum.constant';
 import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/services/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
+import { REQUEST } from '@nestjs/core';
 
 /**
  * Use case steps:
@@ -44,6 +46,7 @@ import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/services/cardo
 @Injectable({ scope: Scope.REQUEST })
 export class PostMethodUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
@@ -70,7 +73,7 @@ export class PostMethodUseCase {
       // INPUT VALIDATION
       if (!userCreatorId || !permissionId) {
         throw new BadRequestException(
-          'User Creator Id and Permission Id are required.',
+          `User Creator Id and Permission Id are required. ${this.request.requestId}`,
         );
       }
 
@@ -243,7 +246,7 @@ export class PostMethodUseCase {
         // TODO: IMPLEMENT PREVIOUS METHODS INVALIDATION
         this.logger.debug(
           'POST /methods',
-          `Invalidating previous methods for permission ${permission.id}`,
+          `Invalidating previous methods for permission ${permission.id} . ${this.request.requestId}`,
         );
       }
 

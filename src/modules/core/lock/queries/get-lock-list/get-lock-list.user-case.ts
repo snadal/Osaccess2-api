@@ -1,14 +1,18 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { GetLockListDto } from './get-lock-list.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Lock } from '../../entities/lock.entity';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getLockListDto: GetLockListDto): Promise<any> {
     try {
@@ -117,7 +121,7 @@ export class GetLockListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some locks were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some locks were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested ${this.request.requestId}`,
           );
         }
       }

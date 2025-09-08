@@ -101,7 +101,7 @@ export class OmnitecEncryptor {
 
 // Example Usage
 (async () => {
-  const source = '192.168.77.132:3009';
+  const source = 'VKbLsx/fZJXp2m5Qeu1RGyPRR3/324SjJQypYwc68+Ut68ku9uftF7YfDjNdSOA3';
   const encrypted = OmnitecEncryptor.encrypt(source);
   console.log('Encrypted:', encrypted);
 

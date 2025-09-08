@@ -42,6 +42,7 @@ export class GetOmnilockSigninTokenUseCase {
 
       // Save success log.
       await this.postHttpLogUseCase.execute({
+        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: response.config.method.toUpperCase(),
@@ -64,6 +65,7 @@ export class GetOmnilockSigninTokenUseCase {
 
       // Save error log.
       await this.postHttpLogUseCase.execute({
+        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'GET',

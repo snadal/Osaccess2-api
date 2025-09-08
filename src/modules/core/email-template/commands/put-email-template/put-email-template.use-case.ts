@@ -80,6 +80,14 @@ export class PutEmailTemplateUseCase {
         );
       }
 
+      // CHECK THAT THERE IS DATA TO UPDATE
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(
+          `No data was provided for updating. ${this.request.requestId}`,
+        );
+      }
+
       // REPOSITORY
 
       const emailTemplateRepository: Repository<EmailTemplate> =

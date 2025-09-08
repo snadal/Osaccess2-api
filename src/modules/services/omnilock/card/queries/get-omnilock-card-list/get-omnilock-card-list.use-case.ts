@@ -10,7 +10,7 @@ import axios from 'axios';
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockCardListUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}

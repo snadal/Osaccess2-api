@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -8,10 +9,14 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionDto } from './get-permission.dto';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getPermissionDto: GetPermissionDto): Promise<Permission> {
     try {
@@ -23,7 +28,7 @@ export class GetPermissionUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          'No identifier was provided. Please provide a valid identifier.',
+          `No identifier was provided. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 
@@ -74,7 +79,7 @@ export class GetPermissionUseCase {
 
       if (!permission) {
         throw new NotFoundException(
-          `Permission not found. Please provide a valid identifier.`,
+          `Permission not found. Please provide a valid identifier. ${this.request.requestId}`,
         );
       }
 

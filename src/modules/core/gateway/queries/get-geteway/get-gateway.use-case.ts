@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -8,14 +9,15 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayDto } from './get-gateway.dto';
-import {
-  COMMON_PAGINATION_SORT_ENUM,
-  GATEWAY_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/enum.constant';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getGatewayDto: GetGatewayDto): Promise<Gateway> {
     try {
@@ -92,7 +94,7 @@ export class GetGatewayUseCase {
 
       if (!gateway) {
         throw new NotFoundException(
-          `Gateway not found. Please provide a valid identifier.`,
+          `Gateway not found. Please provide a valid identifier.${this.request.requestId}`,
         );
       }
 

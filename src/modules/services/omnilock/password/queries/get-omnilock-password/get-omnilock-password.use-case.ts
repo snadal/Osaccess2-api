@@ -33,7 +33,7 @@ export class GetOmnilockPasswordUseCase {
       // Validate the required fields.
       if (!ID || !startDate || !endDate) {
         throw new NotFoundException(
-          'Missing required fields. Please provide all required fields.',
+          `Missing required fields. Please provide all required fields. ${this.request.requestId}`,
         );
       }
 
@@ -79,9 +79,13 @@ export class GetOmnilockPasswordUseCase {
         if (response && response.data) {
           switch (response.data.errcode) {
             case -3007:
-              throw new ConflictException('Password already exist on Lock.');
+              throw new ConflictException(
+                `Password already exist on Lock. ${this.request.requestId}`,
+              );
             case 20009:
-              throw new NotFoundException('Invalid lockid');
+              throw new NotFoundException(
+                `Invalid lockid.,  ${this.request.requestId}`,
+              );
             default:
               return response.data;
           }
@@ -89,6 +93,7 @@ export class GetOmnilockPasswordUseCase {
 
         // Log successful request
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'GET',
@@ -109,6 +114,7 @@ export class GetOmnilockPasswordUseCase {
 
         // Log error details
         await this.postHttpLogUseCase.execute({
+          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: 'GET',
@@ -125,7 +131,8 @@ export class GetOmnilockPasswordUseCase {
         // Throw appropriate error
         if (statusCode === 401) {
           throw new BadRequestException(
-            responseData?.error?.message || 'Unauthorized access.',
+            responseData?.error?.message ||
+              `Unauthorized access. ${this.request.requestId}`,
           );
         }
 

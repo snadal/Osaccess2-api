@@ -3,6 +3,7 @@ import {
   Injectable,
   Scope,
   NotFoundException,
+  Inject,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
@@ -12,10 +13,14 @@ import {
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { GetEmailTemplateListDto } from './get-email-template-list.dto';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetEmailTemplateListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(
     getEmailTemplateListDto: GetEmailTemplateListDto,
@@ -133,7 +138,7 @@ export class GetEmailTemplateListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some email templates were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some email templates were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
           );
         }
       }

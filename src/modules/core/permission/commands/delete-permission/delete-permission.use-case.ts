@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -12,10 +13,12 @@ import { Method } from 'src/modules/core/method/entities/method.entity';
 import { PERMISSION_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeletePermissionUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
@@ -32,7 +35,9 @@ export class DeletePermissionUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Permission ID is required.');
+        throw new BadRequestException(
+          `Permission ID is required. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORIES
@@ -49,7 +54,7 @@ export class DeletePermissionUseCase {
 
       if (!permission) {
         throw new NotFoundException(
-          `Permission with id ${id} not found or already deleted.`,
+          `Permission with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 

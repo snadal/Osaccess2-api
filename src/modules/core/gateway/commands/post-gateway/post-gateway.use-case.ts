@@ -4,6 +4,7 @@ import {
   BadRequestException,
   NotFoundException,
   ConflictException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -11,10 +12,12 @@ import { PostGatewayDto } from './post-gateway.dto';
 import { Gateway } from '../../entities/gateway.entity';
 import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewayUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
@@ -26,11 +29,15 @@ export class PostGatewayUseCase {
 
       // INPUT VALIDATION
       if (!macAddress) {
-        throw new BadRequestException('MAC address is required.');
+        throw new BadRequestException(
+          `MAC address is required. ${this.request.requestId}`,
+        );
       }
 
       if (!gatewaySlotId) {
-        throw new BadRequestException('Gateway slot ID is required.');
+        throw new BadRequestException(
+          `Gateway slot ID is required.${this.request.requestId}`,
+        );
       }
 
       // REPOSITORIES
@@ -48,14 +55,14 @@ export class PostGatewayUseCase {
 
       if (!gatewaySlot) {
         throw new NotFoundException(
-          `GatewaySlot with id ${gatewaySlotId} not found.`,
+          `GatewaySlot with id ${gatewaySlotId} not found. ${this.request.requestId}`,
         );
       }
 
       // CHECK IF GATEWAY SLOT IS ALREADY ASSOCIATED WITH A GATEWAY
       if (gatewaySlot.gateway) {
         throw new ConflictException(
-          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway.`,
+          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway. ${this.request.requestId}`,
         );
       }
 
@@ -67,7 +74,7 @@ export class PostGatewayUseCase {
 
       if (existingGateway) {
         throw new ConflictException(
-          `Gateway with MAC address ${macAddress} already exists.`,
+          `Gateway with MAC address ${macAddress} already exists. ${this.request.requestId}`,
         );
       }
 

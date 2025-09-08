@@ -5,6 +5,7 @@ import {
   NotFoundException,
   BadRequestException,
   UnprocessableEntityException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -15,10 +16,12 @@ import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/services/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockLockInitializeUseCase: PostOmnilockLockInitializeUseCase,
@@ -69,7 +72,7 @@ export class PostLockUseCase {
 
       if (lockSlot.lock && !shouldOverride) {
         throw new ConflictException(
-          `LockSlot with id ${lockSlotId} is already assigned to another Lock.`,
+          `LockSlot with id ${lockSlotId} is already assigned to another Lock. ${this.request.requestId}`,
         );
       }
 
@@ -100,7 +103,7 @@ export class PostLockUseCase {
 
       if (!externalId) {
         throw new UnprocessableEntityException(
-          'Failed to initialize lock on Omnilock.',
+          `Failed to initialize lock on Omnilock. ${this.request.requestId}`,
         );
       }
 

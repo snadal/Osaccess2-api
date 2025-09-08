@@ -1,4 +1,4 @@
-import { Injectable, Scope, NotFoundException } from '@nestjs/common';
+import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Space } from '../../entities/space.entity';
@@ -8,10 +8,14 @@ import {
   COMMON_PAGINATION_SORT_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: any,
+  ) {}
 
   async execute(getSpaceListDto: GetSpaceListDto): Promise<any> {
     try {
@@ -138,7 +142,7 @@ export class GetSpaceListUseCase {
         const missingIds = ids.filter(id => !foundIds.includes(id));
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some spaces were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+            `Some spaces were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
           );
         }
       }

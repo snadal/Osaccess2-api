@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -13,10 +14,12 @@ import { Key } from 'src/modules/core/key/entities/key.entity';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteLockSlotUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
@@ -33,7 +36,9 @@ export class DeleteLockSlotUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Lock slot ID is required.');
+        throw new BadRequestException(
+          `Lock slot ID is required. ${this.request.requestId}`,
+        );
       }
 
       // REPOSITORIES
@@ -54,7 +59,7 @@ export class DeleteLockSlotUseCase {
 
       if (!lockSlot) {
         throw new NotFoundException(
-          `LockSlot with id ${id} not found or already deleted.`,
+          `LockSlot with id ${id} not found or already deleted. ${this.request.requestId}`,
         );
       }
 
