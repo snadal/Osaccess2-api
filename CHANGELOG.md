@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.15.0] 08/09/2025
+
+### Added
+
+- feature/47. Agregar comando UPDATE a todas las entidades de DOSAccessService.
+
+- feature/62. Añadir requestId al Request y que en todos los console logs y en tabla http-log se vea para hacer seguimiento en DOSAccessService y DOSAdminService.
+
 ## [0.14.0] 07/08/2025
 
 ### Added
