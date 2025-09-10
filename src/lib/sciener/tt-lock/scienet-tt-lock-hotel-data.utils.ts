@@ -21,7 +21,7 @@ const dscrc_table: number[] = [
 /**
  * Clase que representa la información de un hotel.
  */
-class Hotel {
+class ScienerTTLockHotel {
   private hotelNumber: number = 0;
   private icKey: string = '';
   private aesKey: string = '';
@@ -96,7 +96,7 @@ class Hotel {
    * @param {string} hotelData - Datos del hotel codificados en Base64.
    * @returns {Hotel|null} - Nueva instancia de Hotel o null si los datos son inválidos.
    */
-  static newInstanceByHotelData(hotelData: string): Hotel | null {
+  static newInstanceByHotelData(hotelData: string): ScienerTTLockHotel | null {
     // Decodifica la información utilizando decodeScienerPassword
     const scienerDecodedStr = decodeScienerPassword(hotelData);
     // Divide la cadena por comas
@@ -105,7 +105,7 @@ class Hotel {
       return null;
     }
     // Crea una nueva instancia de Hotel
-    const hotel = new Hotel();
+    const hotel = new ScienerTTLockHotel();
     hotel.setHotelNumber(parseInt(strArray[0]));
     hotel.setIcKey(strArray[1]);
     hotel.setAesKey(strArray[2]);
@@ -117,13 +117,13 @@ class Hotel {
    * @param {string} hotelInfo - Información del hotel codificada en Base64.
    * @returns {Hotel} - Nueva instancia de Hotel.
    */
-  static newInstanceByHotelInfo(hotelInfo: string): Hotel {
+  static newInstanceByHotelInfo(hotelInfo: string): ScienerTTLockHotel {
     // Decodifica la información utilizando decodeScienerPassword
     const scienerDecodedStr = decodeScienerPassword(hotelInfo);
     // Divide la cadena por comas
     const strArray = scienerDecodedStr.split(',');
     // Crea una nueva instancia de Hotel
-    const hotel = new Hotel();
+    const hotel = new ScienerTTLockHotel();
     hotel.setHotelNumber(parseInt(strArray[0]));
     hotel.setIcKey(strArray[1]);
     hotel.setAesKey(strArray[2]);
@@ -136,7 +136,7 @@ class Hotel {
    * @returns {string} - Información del hotel codificada y en Base64.
    */
   static getHotelInfoFromHotelData(hotelData: string): string {
-    const hotel = Hotel.newInstanceByHotelData(hotelData);
+    const hotel = ScienerTTLockHotel.newInstanceByHotelData(hotelData);
     if (hotel === null) {
       throw new Error('Invalid hotel data');
     }
@@ -149,7 +149,7 @@ class Hotel {
    * @returns {string} - Clave IC del hotel.
    */
   static getIcKeyFromHotelData(hotelData: string): string {
-    const hotel = Hotel.newInstanceByHotelData(hotelData);
+    const hotel = ScienerTTLockHotel.newInstanceByHotelData(hotelData);
     if (hotel === null) {
       throw new Error('Invalid hotel data');
     }
@@ -308,7 +308,7 @@ const encodedHotelData: string =
 
 // Exportar las funciones y clases para uso en otros módulos
 export {
-  Hotel,
+  ScienerTTLockHotel,
   encodeScienerPassword,
   decodeScienerPassword,
   encodeSharedKeyValue,

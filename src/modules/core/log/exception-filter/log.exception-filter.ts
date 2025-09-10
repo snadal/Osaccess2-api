@@ -12,6 +12,7 @@ import {
   ServiceUnavailableException,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { Request, Response } from 'express';
 import { PostHttpLogUseCase } from '../commands/post-http-log/post-http-log.use-case';
 import { PostHttpLogDto } from '../commands/post-http-log/post-http-log.dto';
 import { ConsoleLoggerUseCase } from '../console-logger/console-logger.use-case';
@@ -24,33 +25,28 @@ export class LoggingExceptionFilter implements ExceptionFilter {
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async catch(exception: any, host: ArgumentsHost) {
+  async catch(exception: unknown, host: ArgumentsHost) {
     try {
       const now = Date.now();
       const ctx = host.switchToHttp();
-      const request = ctx.getRequest();
-      const response = ctx.getResponse();
+      const request = ctx.getRequest<Request>();
+      const response = ctx.getResponse<Response>();
 
       const { method, url, query, body, params, ip, headers, user, requestId } =
         request;
 
-      let statusCode: number;
-      let message: any;
+      // Si la excepción es de tipo HttpException, usa su status y su respuesta
+      const status =
+        exception instanceof HttpException
+          ? exception.getStatus()
+          : HttpStatus.INTERNAL_SERVER_ERROR;
 
-      if (exception instanceof HttpException) {
-        statusCode = exception.getStatus();
-        const exceptionResponse: any = exception.getResponse();
-        message =
-          typeof exceptionResponse === 'string'
-            ? exceptionResponse
-            : exceptionResponse.message; //JSON.stringify(exceptionResponse, null, 0);
-      } else {
-        statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-        message = 'Internal server error';
-      }
+      const exceptionResponse =
+        exception instanceof HttpException
+          ? exception.getResponse()
+          : 'Internal server error';
 
       const urlWithoutQuery = url.split('?')[0];
-
       const responseData = response.locals?.data || null;
 
       function isKnownException(error: any): boolean {
@@ -67,20 +63,22 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       const tenantId = headers['x-tenant-id'] as string;
       const logger = new Logger(tenantId);
       logger.error(
-        `${method} ${urlWithoutQuery} ${statusCode}\n` + `Error: ${message}`,
+        `${method} ${urlWithoutQuery} ${status}\n` +
+          `Error: ${exceptionResponse}`,
       );
 
       if (isKnownException(exception)) {
         this.logger.warn(
           '',
-          `${method} ${urlWithoutQuery} ${statusCode}\n` + `Error: ${message}`,
+          `${method} ${urlWithoutQuery} ${status}\n` +
+            `Error: ${exceptionResponse}`,
         );
       } else {
         this.logger.error(
           '',
-          `${method} ${urlWithoutQuery} ${statusCode}\n` +
-            `Error: ${message}\n` +
-            `Exception: ${exception.stack}`,
+          `${method} ${urlWithoutQuery} ${status}\n` +
+            `Error: ${exceptionResponse}\n` +
+            `Exception: ${exception instanceof Error ? exception.stack : 'Unknown error'}`,
         );
       }
 
@@ -99,14 +97,21 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         direction: 'incoming',
         source: source,
         //userOrigin: user?.origin ?? null, //TODO: Implement origin for cross token from OSAdmin. eg. 'osadmin', 'osaccess'.
-        userId: user?.id ?? null,
-        userRole: user?.role ?? null,
-        userName: user?.name ?? null,
-        userEmail: user?.email ?? null,
+        userId: (user as any)?.id ?? null,
+        userRole: (user as any)?.role ?? null,
+        userName: (user as any)?.name ?? null,
+        userEmail: (user as any)?.email ?? null,
         method,
-        statusCode,
-        message,
-        exception: isKnownException(exception) ? null : exception.stack, // Only log stack if it is not a known exception.
+        statusCode: status,
+        message:
+          typeof exceptionResponse === 'string'
+            ? exceptionResponse
+            : JSON.stringify(exceptionResponse),
+        exception: isKnownException(exception)
+          ? null
+          : exception instanceof Error
+            ? exception.stack
+            : null, // Only log stack if it is not a known exception.
         url: urlWithoutQuery,
         headers,
         params,
@@ -117,11 +122,16 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         responseTime: `${Date.now() - now}ms`,
       };
 
-      // Send response.
-      response.status(statusCode).json({
-        statusCode,
-        message,
+      // Build the response, adding the requestId
+      response.status(status).json({
+        requestId: request.headers['x-request-id'] || requestId || null, // here we assume that the ID arrives in header or we generate it before
+        statusCode: status,
+        path: request.url,
         timestamp: new Date().toISOString(),
+        error:
+          typeof exceptionResponse === 'string'
+            ? { message: exceptionResponse }
+            : exceptionResponse,
       });
 
       function isReportException(error: any): boolean {
@@ -136,15 +146,15 @@ export class LoggingExceptionFilter implements ExceptionFilter {
           requestId: requestId,
           tenant: tenantId,
           source: source,
-          userId: user?.id.toString() ?? 'null',
-          userRole: user?.role.toString() ?? 'null',
-          userName: user?.name.toString() ?? 'null',
-          userEmail: user?.email.toString() ?? 'null',
+          userId: (user as any)?.id.toString() ?? 'null',
+          userRole: (user as any)?.role.toString() ?? 'null',
+          userName: (user as any)?.name.toString() ?? 'null',
+          userEmail: (user as any)?.email.toString() ?? 'null',
           level: 'error',
           method: `${method}`,
           path: `${urlWithoutQuery}`,
-          statusCode: `${statusCode}`,
-          message: `${message}`,
+          statusCode: `${status}`,
+          message: `${exceptionResponse}`,
           /* trace: isKnownException(exception) ? undefined : exception.stack,
           ...postHttpLogDto, */
           timestamp: new Date().toISOString(),
@@ -157,7 +167,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       if (isReportException(exception)) {
         // Do not save log.
         throw new ServiceUnavailableException(
-          `${method} ${urlWithoutQuery} ${exception.message}`,
+          `${method} ${urlWithoutQuery} ${exception instanceof Error ? exception.message : 'Unknown error'}`,
         );
       }
 

@@ -46,10 +46,10 @@ export class Tenant {
   // ELK LOG SERVICE
 
   @Column({ nullable: true, default: false })
-  useElkLogService: boolean;
+  useExternalLogService: boolean;
 
   @Column({ nullable: true })
-  elkLogServiceUrl: string;
+  externalLogServiceUrl: string;
 
   // OMNILOCK
 
@@ -68,7 +68,7 @@ export class Tenant {
   @Column({ nullable: true, default: 'Europe/Madrid' })
   timeZone: string;
 
-  // CARDOSACCESS
+  // CARDOSACCESS - Migrate to Extension Config.
 
   @Column({ nullable: true, default: 'http://127.0.0.1:8080' })
   cardOSAccessURL: string;
@@ -121,6 +121,8 @@ export class Tenant {
   })
   movileAppAndroidURL: string;
 
+  // Hotel Settings - Migrate to Extension Config.
+
   @Column({ nullable: true, default: 2 })
   defaultReservationDays: number;
 
@@ -129,16 +131,16 @@ export class Tenant {
 
   @Column({ nullable: true, default: '14:00' })
   defaultReservationCheckOutTime: string;
-
+  
   @Column({ nullable: true, default: 4 })
-  digitsForRoomCode: number;
+  hotelGuestDigitsForPasscode: number;
+      
+  @Column({ nullable: true, default: 4 })
+  hotelDigitsForRoomCode: number;
 
   @Column({ nullable: true, default: 6 })
-  staffDigitsForPasscode: number;
-
-  @Column({ nullable: true, default: 4 })
-  guestDigitsForPasscode: number;
-
+  hotelStaffDigitsForPasscode: number;
+  
   @Column({ nullable: true, default: true })
   showPasscodesAfterGenerate: boolean;
 

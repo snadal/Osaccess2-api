@@ -107,4 +107,9 @@ export class Method {
   // In type Card, this is CardOSAccess JSON.
   @Column({ nullable: true })
   keyResult?: string;
+
+  // It has sent all the keys to the external system successfully.
+  // In type Card, this is true when the card has been recorded successfully.
+  @Column({ default: false })
+  isSuccess: boolean;
 }

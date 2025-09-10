@@ -1,13 +1,22 @@
 EXTENSIONS:
+- Mifare Classic Card Method
+- Mifare Desfire Card Method
 - Passcode Method
-- IC Card Method
 - Ekey Method
-- Email Notification
-- Whatsapp Notification
-- SMS Notification
+- Wallet Method
+
+- USB Card Encoder
+- Net Card Encoder
+
+- Email Credentials Notification
+- Whatsapp Credentials Notification
+- SMS Credentials Notification
+
 - Custom Email Templates
+
 - Hotel Managment
 - Staff Managment
 - Office Managment
+
 - Mews Integration
 - CloudBeds Integration

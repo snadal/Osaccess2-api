@@ -10,7 +10,6 @@ import { Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { PostHttpLogUseCase } from '../commands/post-http-log/post-http-log.use-case';
 import { PostHttpLogDto } from '../commands/post-http-log/post-http-log.dto';
-import axios from 'axios';
 
 @Injectable({ scope: Scope.REQUEST })
 export class LoggingInterceptor implements NestInterceptor {
@@ -23,6 +22,15 @@ export class LoggingInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap({
         next: async responseData => {
+          // Add requestId to the response before logging
+          const requestId =
+            request.headers['x-request-id'] || request.requestId || null;
+
+          // If the response is an object, add requestId
+          if (responseData && typeof responseData === 'object') {
+            responseData.requestId = requestId;
+          }
+
           await this.logRequest(context, now, responseData).catch(error => {
             //console.error('Logging error in interceptor:', error?.message);
           });
@@ -69,10 +77,10 @@ export class LoggingInterceptor implements NestInterceptor {
         requestId: requestId,
         direction: 'incoming',
         source: source,
-        userId: user?.id ?? null,
-        userRole: user?.role ?? null,
-        userName: user?.name ?? null,
-        userEmail: user?.email ?? null,
+        userId: (user as any)?.id ?? null,
+        userRole: (user as any)?.role ?? null,
+        userName: (user as any)?.name ?? null,
+        userEmail: (user as any)?.email ?? null,
         method,
         url: urlWithoutQuery,
         statusCode,

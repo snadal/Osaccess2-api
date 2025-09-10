@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TenantThroughRequestMiddleware } from './middleware/tenant-through-request.middleware';
 import { PostTenantController } from './commands/post-tenant/post-tenant.controller';
 import { PostTenantUseCase } from './commands/post-tenant/post-tenant.use-case';
@@ -14,6 +14,7 @@ import { SpaceModule } from '../space/space.module';
 import { RepositoryModule } from '../repository/repository.module';
 import { ZoneModule } from '../zone/zone.module';
 import { FloorModule } from '../floor/floor.module';
+import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { FloorModule } from '../floor/floor.module';
     SpaceModule,
     ZoneModule,
     FloorModule,
+    forwardRef(() => OmnilockModule),
   ],
   controllers: [
     PostTenantController,

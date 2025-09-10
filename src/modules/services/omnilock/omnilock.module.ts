@@ -4,6 +4,8 @@ import { OmnilockSigninModule } from './signin/omnilock-signin.module';
 import { OmnilockPasswordModule } from './password/omnilock-password.module';
 import { OmnilockCardModule } from './card/omnilock-card.module';
 import { OmnilockGatewayModule } from './gateway/omnilock-gateway.module';
+import { OmnilockClientModule } from './client/omnilock-client.module';
+import { OmnilockManagerModule } from './manager/get-omnilock-credentials/omnilock-manager.module';
 
 @Module({
   imports: [
@@ -12,6 +14,8 @@ import { OmnilockGatewayModule } from './gateway/omnilock-gateway.module';
     OmnilockLockModule,
     OmnilockPasswordModule,
     OmnilockGatewayModule,
+    OmnilockManagerModule,
+    OmnilockClientModule,
   ],
   controllers: [],
   providers: [],
@@ -21,6 +25,8 @@ import { OmnilockGatewayModule } from './gateway/omnilock-gateway.module';
     OmnilockPasswordModule,
     OmnilockCardModule,
     OmnilockGatewayModule,
+    OmnilockManagerModule,
+    OmnilockClientModule,
   ],
 })
 export class OmnilockModule {}

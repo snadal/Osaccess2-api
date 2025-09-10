@@ -1,8 +1,7 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import { PostHttpLogDto } from './post-http-log.dto';
 import { Repository } from 'typeorm';
 import { HTTPLog } from '../../entities/http-log.entity';
-
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import axios from 'axios';
 import { ConsoleLoggerUseCase } from '../../console-logger/console-logger.use-case';
@@ -24,12 +23,12 @@ export class PostHttpLogUseCase {
 
       const tenant = this.request.tenant;
       const useLocalLogService = tenant.useLocalLogService;
-      const useElkLogService = tenant.useElkLogService;
-      const elkLogServiceUrl = tenant.elkLogServiceUrl;
+      const useExternalLogService = tenant.useExternalLogService;
+      const externalLogServiceUrl = tenant.externalLogServiceUrl;
 
-      // ELK LOG
+      // EXTERNAL LOG
 
-      if (useElkLogService && elkLogServiceUrl) {
+      if (useExternalLogService && externalLogServiceUrl) {
         const tenantId = this.request.headers[TENANT_HEADER] as string;
         const isError = postHttpLogDto.statusCode >= 400;
 
@@ -65,9 +64,9 @@ export class PostHttpLogUseCase {
             }),
         };
 
-        axios.post(elkLogServiceUrl, elkLogData).catch(err => {
+        axios.post(externalLogServiceUrl, elkLogData).catch(err => {
           this.logger.error(
-            'Could not send ELK log to external service:',
+            'Could not send external log to external service:',
             err.message,
           );
         });

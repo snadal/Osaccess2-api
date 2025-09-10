@@ -9,7 +9,7 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { Hotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
+import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetCardOsAccessCardUpsmParamsDto } from './get-cardupsm-params.dto';
@@ -127,7 +127,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
           throw new Error('omnilockHotelData is not defined in tenant');
         }
 
-        const hotel = Hotel;
+        const hotel = ScienerTTLockHotel;
         hotel.newInstanceByHotelData(hotelData);
 
         hotelInfo = hotel.getHotelInfoFromHotelData(tenant.omnilockHotelData);
@@ -178,6 +178,34 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     validTo: Date,
     allowLockOut: number,
   ): any[] {
+    // Validar para todos los lockSlots que el buildNo y el floorNo sean numeros
+    const invalidLockSlots = lockSlots.filter(
+      lockSlot =>
+        lockSlot.lock?.externalId === null ||
+        lockSlot.lock?.buildNo === null ||
+        lockSlot.lock?.floorNo === null ||
+        isNaN(Number(lockSlot.lock?.buildNo)) ||
+        isNaN(Number(lockSlot.lock?.floorNo)),
+    );
+    if (invalidLockSlots.length > 0) {
+      throw new NotFoundException(
+        `LockSlots with ID(s) [${invalidLockSlots.map(lockSlot => lockSlot.id).join(', ')}] have valid ExternalId but invalid buildNo or floorNo.`,
+      );
+    }
+
+    // Validar para todos los lockSlots exista un macAddress valido
+    const invalidLockSlotsMac = lockSlots.filter(
+      lockSlot =>
+        lockSlot.lock?.externalId === null ||
+        lockSlot.lock?.macAddress === null ||
+        lockSlot.lock?.macAddress === '',
+    );
+    if (invalidLockSlotsMac.length > 0) {
+      throw new NotFoundException(
+        `LockSlots with ID(s) [${invalidLockSlotsMac.map(lockSlot => lockSlot.id).join(', ')}] have valid ExternalId but invalid macAddress.`,
+      );
+    }
+
     const upkeyList = [
       {
         upkeySectors: '0111111111111111',

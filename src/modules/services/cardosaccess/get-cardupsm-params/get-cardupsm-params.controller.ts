@@ -12,7 +12,7 @@ export class GetCardOsAccessCardUpsmParamsController {
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
   ) {}
 
-  @Get('v1/cardosaccess/cardupsm-params')
+  @Get('v1/services/cardosaccess/cardupsm-params')
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   async getCardUpsmParams(
     @Query() getCardOsAccessCardUpsmParamsDto: GetCardOsAccessCardUpsmParamsDto,

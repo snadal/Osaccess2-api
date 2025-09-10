@@ -36,3 +36,11 @@ CHEMA
 -- Late checkout, permitir en una reserva extender el periodo de salida. Que tambien se jestiona desde la reserva.
 
 -- Reserva tendria, modificacion de reserva, cambio de habiatacion, late checkout, y regrabar o reenviar los accesos.
+
+-- Distingir para limitar el uso de Desfire, de Desfire Light, de Mifare Classic.
+
+
+CONVENCION
+-- Grabación masiva de tarjetas de staff
+-- Reserva de areas comunes officina - staff
+-- Invitado de Staff, invitado de Officina
