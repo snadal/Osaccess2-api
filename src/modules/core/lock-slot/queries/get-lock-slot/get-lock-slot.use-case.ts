@@ -28,7 +28,7 @@ export class GetLockSlotUseCase {
 
       if (!id && !name) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide either id or name. ${this.request.requestId}`,
+          `No identifier was provided. Please provide either id or name.`,
         );
       }
 
@@ -81,7 +81,7 @@ export class GetLockSlotUseCase {
 
       if (!lockSlot) {
         throw new NotFoundException(
-          `LockSlot not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `LockSlot not found. Please provide a valid identifier.`,
         );
       }
 

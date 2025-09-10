@@ -32,7 +32,7 @@ export class PutUserUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id ${this.request.requestId}`,
+          `No identifier was provided. Please provide id.`,
         );
       }
 
@@ -43,9 +43,7 @@ export class PutUserUseCase {
         existingUser = await this.getUserUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /users', error.message);
-        throw new NotFoundException(
-          `User with ID ${id} not found. ${this.request.requestId} `,
-        );
+        throw new NotFoundException(`User with ID ${id} not found. `);
       }
 
       // EMAIL CONFLICT VALIDATION
@@ -60,7 +58,7 @@ export class PutUserUseCase {
 
         if (userWithSameEmail && userWithSameEmail.id !== existingUser.id) {
           throw new ConflictException(
-            `User with email "${updateData.email}" already exists. ${this.request.requestId}`,
+            `User with email "${updateData.email}" already exists.`,
           );
         }
       }
@@ -68,9 +66,7 @@ export class PutUserUseCase {
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY

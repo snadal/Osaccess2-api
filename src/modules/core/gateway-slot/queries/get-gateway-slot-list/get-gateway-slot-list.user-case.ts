@@ -103,7 +103,7 @@ export class GetGatewaySlotListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some gateway slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
+            `Some gateway slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested.`,
           );
         }
       }

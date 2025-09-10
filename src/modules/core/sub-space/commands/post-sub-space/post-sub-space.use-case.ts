@@ -66,7 +66,7 @@ export class PostSubSpaceUseCase {
 
       if (!space) {
         throw new UnprocessableEntityException(
-          `The space provided is not valid. ${this.request.requestId}`,
+          `The space provided is not valid.`,
         );
       }
 
@@ -78,7 +78,7 @@ export class PostSubSpaceUseCase {
         );
         if (defaultSubSpaces.length >= 1) {
           throw new ConflictException(
-            `Only one default sub-space is allowed per space. ${this.request.requestId}`,
+            `Only one default sub-space is allowed per space.`,
           );
         }
       }

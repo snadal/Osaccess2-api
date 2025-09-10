@@ -33,23 +33,19 @@ export class PostZoneUseCase {
       // INPUT VALIDATION
 
       if (!name) {
-        throw new BadRequestException(
-          `Missing required fields. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Missing required fields.`);
       }
 
       // CONFLICT VALIDATION
 
       try {
         await this.getZoneUseCase.execute({ name });
-        throw new ConflictException(
-          `Zone with name ${name} already exists. ${this.request.requestId}`,
-        );
+        throw new ConflictException(`Zone with name ${name} already exists.`);
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /zones', error.message);
           throw new UnprocessableEntityException(
-            `Zone with name ${name} already exists. ${this.request.requestId}`,
+            `Zone with name ${name} already exists.`,
           );
         }
       }

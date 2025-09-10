@@ -32,7 +32,7 @@ export class PutLockUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id ${this.request.requestId}`,
+          `No identifier was provided. Please provide id `,
         );
       }
 
@@ -44,7 +44,7 @@ export class PutLockUseCase {
       } catch (error) {
         this.logger.warn('PUT /locks', error.message);
         throw new NotFoundException(
-          `Lock with ID ${id} not found. ${this.request.requestId} `,
+          `Lock with ID ${id} not found.  `,
         );
       }
 
@@ -59,13 +59,13 @@ export class PutLockUseCase {
             externalId: Number(updateData.externalId),
           });
           throw new ConflictException(
-            `Lock with externalId ${updateData.externalId} already exists. ${this.request.requestId}`,
+            `Lock with externalId ${updateData.externalId} already exists.`,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('PUT /locks', error.message);
             throw new ConflictException(
-              `Lock with externalId ${updateData.externalId} already exists. ${this.request.requestId}`,
+              `Lock with externalId ${updateData.externalId} already exists.`,
             );
           }
         }
@@ -75,7 +75,7 @@ export class PutLockUseCase {
 
       if (Object.keys(updateData).length === 0) {
         throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
+          `No data was provided for updating.`,
         );
       }
 

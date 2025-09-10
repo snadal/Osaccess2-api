@@ -48,7 +48,7 @@ export class GetLockSlotListByInfrastructureUseCase {
         subSpaceIds.length === 0
       ) {
         throw new BadRequestException(
-          `Missing required fields. Please provide at least one spaceId or subSpaceId. ${this.request.requestId}`,
+          `Missing required fields. Please provide at least one spaceId or subSpaceId. `,
         );
       }
 
@@ -100,7 +100,7 @@ export class GetLockSlotListByInfrastructureUseCase {
 
       if (lockSlotIdList.length === 0) {
         throw new NotFoundException(
-          `No lock slots found for the given criteria. ${this.request.requestId}`,
+          `No lock slots found for the given criteria. `,
         );
       }
 

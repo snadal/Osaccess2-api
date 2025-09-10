@@ -89,7 +89,7 @@ export class GetGatewaySlotUseCase {
 
       if (!gatewaySlot) {
         throw new NotFoundException(
-          `GatewaySlot not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `GatewaySlot not found. Please provide a valid identifier.`,
         );
       }
 

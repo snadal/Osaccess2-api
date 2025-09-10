@@ -94,7 +94,7 @@ export class GetGatewayUseCase {
 
       if (!gateway) {
         throw new NotFoundException(
-          `Gateway not found. Please provide a valid identifier.${this.request.requestId}`,
+          `Gateway not found. Please provide a valid identifier.`,
         );
       }
 

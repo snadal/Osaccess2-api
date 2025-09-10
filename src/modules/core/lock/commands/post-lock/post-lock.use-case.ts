@@ -72,7 +72,7 @@ export class PostLockUseCase {
 
       if (lockSlot.lock && !shouldOverride) {
         throw new ConflictException(
-          `LockSlot with id ${lockSlotId} is already assigned to another Lock. ${this.request.requestId}`,
+          `LockSlot with id ${lockSlotId} is already assigned to another Lock.`,
         );
       }
 
@@ -103,7 +103,7 @@ export class PostLockUseCase {
 
       if (!externalId) {
         throw new UnprocessableEntityException(
-          `Failed to initialize lock on Omnilock. ${this.request.requestId}`,
+          `Failed to initialize lock on Omnilock.`,
         );
       }
 

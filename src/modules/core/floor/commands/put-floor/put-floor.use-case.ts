@@ -34,7 +34,7 @@ export class PutFloorUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id ${this.request.requestId}`,
+          `No identifier was provided. Please provide id.`,
         );
       }
 
@@ -45,9 +45,7 @@ export class PutFloorUseCase {
         existingFloor = await this.getFloorUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /floors', error.message);
-        throw new NotFoundException(
-          `Floor with ID ${id} not found. ${this.request.requestId} `,
-        );
+        throw new NotFoundException(`Floor with ID ${id} not found.`);
       }
 
       // NAME CONFLICT VALIDATION
@@ -59,7 +57,7 @@ export class PutFloorUseCase {
 
         if (existingFloorName.data.length > 0) {
           throw new ConflictException(
-            `Floor with name "${updateData.name}" already exists. ${this.request.requestId}`,
+            `Floor with name "${updateData.name}" already exists.`,
           );
         }
       }
@@ -67,9 +65,7 @@ export class PutFloorUseCase {
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY

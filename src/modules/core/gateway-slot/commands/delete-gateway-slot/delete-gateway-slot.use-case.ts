@@ -55,7 +55,7 @@ export class DeleteGatewaySlotUseCase {
 
       if (!gatewaySlot) {
         throw new NotFoundException(
-          `GatewaySlot with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `GatewaySlot with id ${id} not found or already deleted.`,
         );
       }
 

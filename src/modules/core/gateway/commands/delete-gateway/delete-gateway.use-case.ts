@@ -35,9 +35,7 @@ export class DeleteGatewayUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Gateway ID is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Gateway ID is required.`);
       }
 
       // REPOSITORIES
@@ -57,7 +55,7 @@ export class DeleteGatewayUseCase {
 
       if (!gateway) {
         throw new NotFoundException(
-          `Gateway with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `Gateway with id ${id} not found or already deleted.`,
         );
       }
 

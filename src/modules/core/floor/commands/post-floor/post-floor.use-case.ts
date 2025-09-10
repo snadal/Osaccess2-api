@@ -36,23 +36,19 @@ export class PostFloorUseCase {
       // INPUT VALIDATION
 
       if (!zoneId || !name) {
-        throw new BadRequestException(
-          `Missing required fields ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Missing required fields.`);
       }
 
       // CONFLICT VALIDATION
 
       try {
         await this.getFloorUseCase.execute({ name });
-        throw new ConflictException(
-          `Floor with name ${name} already exists. ${this.request.requestId}`,
-        );
+        throw new ConflictException(`Floor with name ${name} already exists.`);
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /floors', error.message);
           throw new UnprocessableEntityException(
-            `Floor with name ${name} already exists. ${this.request.requestId}`,
+            `Floor with name ${name} already exists.`,
           );
         }
       }
@@ -71,7 +67,7 @@ export class PostFloorUseCase {
 
       if (!zone) {
         throw new UnprocessableEntityException(
-          `The provided zone must exist and be of the correct type.${this.request.requestId}`,
+          `The provided zone must exist and be of the correct type.`,
         );
       }
 

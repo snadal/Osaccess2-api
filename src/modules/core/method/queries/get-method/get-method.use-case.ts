@@ -28,7 +28,7 @@ export class GetMethodUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide a valid identifier. ${this.request.requestId}`,
+          `No identifier was provided. Please provide a valid identifier. `,
         );
       }
 
@@ -78,7 +78,7 @@ export class GetMethodUseCase {
 
       if (!method) {
         throw new NotFoundException(
-          `Method not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `Method not found. Please provide a valid identifier. `,
         );
       }
 

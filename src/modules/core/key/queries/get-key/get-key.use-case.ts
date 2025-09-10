@@ -87,7 +87,7 @@ export class GetKeyUseCase {
 
       if (!key) {
         throw new NotFoundException(
-          `Key not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `Key not found. Please provide a valid identifier.`,
         );
       }
 

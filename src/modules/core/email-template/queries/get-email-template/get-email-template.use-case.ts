@@ -28,7 +28,7 @@ export class GetEmailTemplateUseCase {
 
       if (!id && !reference) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id or reference. ${this.request.requestId}`,
+          `No identifier was provided. Please provide id or reference. `,
         );
       }
 
@@ -65,9 +65,7 @@ export class GetEmailTemplateUseCase {
       const emailTemplate = await queryBuilder.getOne();
 
       if (!emailTemplate) {
-        throw new NotFoundException(
-          `Email template not found. ${this.request.requestId}`,
-        );
+        throw new NotFoundException(`Email template not found.`);
       }
 
       // RESPONSE

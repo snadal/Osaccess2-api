@@ -37,7 +37,7 @@ export class PostLockSlotUseCase {
 
       if (!subSpaceId) {
         throw new NotFoundException(
-          `Missing required fields. Please provide subSpaceId. ${this.request.requestId}`,
+          `Missing required fields. Please provide subSpaceId.`,
         );
       }
 
@@ -47,13 +47,13 @@ export class PostLockSlotUseCase {
         try {
           await this.getLockSlotUseCase.execute({ name });
           throw new ConflictException(
-            `LockSlot with name ${name} already exists. ${this.request.requestId}`,
+            `LockSlot with name ${name} already exists. `,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('POST /lock-slots', error.message);
             throw new UnprocessableEntityException(
-              `LockSlot with name ${name} already exists. ${this.request.requestId}`,
+              `LockSlot with name ${name} already exists. `,
             );
           }
         }
@@ -74,7 +74,7 @@ export class PostLockSlotUseCase {
       } catch (error) {
         if (error instanceof NotFoundException) {
           throw new NotFoundException(
-            `SubSpace with id ${subSpaceId} not found. ${this.request.requestId}`,
+            `SubSpace with id ${subSpaceId} not found.`,
           );
         }
         this.logger.warn('POST /lock-slots', error.message);
@@ -82,7 +82,7 @@ export class PostLockSlotUseCase {
 
       if (!subSpace) {
         throw new UnprocessableEntityException(
-          `The SubSpace provided is not valid. ${this.request.requestId}`,
+          `The SubSpace provided is not valid. `,
         );
       }
 

@@ -35,7 +35,7 @@ export class GetTenantUseCase {
 
       if (!tenant) {
         throw new NotFoundException(
-          `Tenant not found on OSAccess database. ${this.request.requestId}`,
+          `Tenant not found on OSAccess database.`,
         );
       }
 

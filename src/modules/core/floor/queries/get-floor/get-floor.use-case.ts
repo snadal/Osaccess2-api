@@ -28,9 +28,7 @@ export class GetFloorUseCase {
       // INPUT VALIDATION
 
       if (!id && !name) {
-        throw new BadRequestException(
-          `Id or name is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Id or name is required.`);
       }
 
       // REPOSITORY
@@ -83,7 +81,7 @@ export class GetFloorUseCase {
 
       if (!floor) {
         throw new NotFoundException(
-          `Floor not found. Please provide a valid identifier.${this.request.requestId}`,
+          `Floor not found. Please provide a valid identifier.`,
         );
       }
 

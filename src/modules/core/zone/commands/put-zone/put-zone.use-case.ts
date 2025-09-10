@@ -42,17 +42,13 @@ export class PutZoneUseCase {
         existingZone = await this.getZoneUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /zones', error.message);
-        throw new NotFoundException(
-          `Zone with ID ${id} not found. ${this.request.requestId} `,
-        );
+        throw new NotFoundException(`Zone with ID ${id} not found. `);
       }
 
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY

@@ -28,7 +28,7 @@ export class GetPermissionUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide a valid identifier. ${this.request.requestId}`,
+          `No identifier was provided. Please provide a valid identifier.`,
         );
       }
 
@@ -79,7 +79,7 @@ export class GetPermissionUseCase {
 
       if (!permission) {
         throw new NotFoundException(
-          `Permission not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `Permission not found. Please provide a valid identifier.`,
         );
       }
 

@@ -36,7 +36,7 @@ export class GetLockUseCase {
 
       if (!id && !alias && !externalId) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide either id, alias, or externalId. ${this.request.requestId}`,
+          `No identifier was provided. Please provide either id, alias, or externalId. `,
         );
       }
 
@@ -91,7 +91,7 @@ export class GetLockUseCase {
 
       if (!lock) {
         throw new NotFoundException(
-          `Lock not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `Lock not found. Please provide a valid identifier. `,
         );
       }
 

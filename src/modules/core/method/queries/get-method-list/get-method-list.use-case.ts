@@ -121,7 +121,7 @@ export class GetMethodListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some methods were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
+            `Some methods were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. `,
           );
         }
       }

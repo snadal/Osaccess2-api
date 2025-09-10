@@ -121,7 +121,7 @@ export class GetLockListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some locks were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested ${this.request.requestId}`,
+            `Some locks were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
           );
         }
       }

@@ -43,9 +43,7 @@ export class PostValidateUserUseCase {
     }
 
     if (!user) {
-      throw new UnprocessableEntityException(
-        `Invalid credentials. requestId : ${this.request.requestId}`,
-      );
+      throw new UnprocessableEntityException(`Invalid credentials.`);
     }
 
     // Verify the password.
@@ -55,9 +53,7 @@ export class PostValidateUserUseCase {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException(
-        `Invalid credentials. ${this.request.requestId}`,
-      );
+      throw new UnauthorizedException(`Invalid credentials. `);
     }
 
     // Exclude password from the returned user object.

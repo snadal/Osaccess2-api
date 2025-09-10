@@ -35,7 +35,7 @@ export class GetSubSpaceUseCase {
 
       if (!id && !name && !(type && name)) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide either id, name, or type and name. ${this.request.requestId}`,
+          `No identifier was provided. Please provide either id, name, or type and name.`,
         );
       }
 
@@ -97,7 +97,7 @@ export class GetSubSpaceUseCase {
 
       if (!subSpace) {
         throw new NotFoundException(
-          `SubSpace not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `SubSpace not found. Please provide a valid identifier.`,
         );
       }
 

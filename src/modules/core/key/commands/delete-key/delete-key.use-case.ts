@@ -33,9 +33,7 @@ export class DeleteKeyUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Key ID is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Key ID is required.`);
       }
 
       // REPOSITORIES
@@ -52,7 +50,7 @@ export class DeleteKeyUseCase {
 
       if (!key) {
         throw new NotFoundException(
-          `Key with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `Key with id ${id} not found or already deleted.`,
         );
       }
 

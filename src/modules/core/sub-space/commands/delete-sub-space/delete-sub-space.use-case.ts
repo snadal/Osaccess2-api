@@ -35,9 +35,7 @@ export class DeleteSubSpaceUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `SubSpace ID is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`SubSpace ID is required.`);
       }
 
       // REPOSITORIES
@@ -54,7 +52,7 @@ export class DeleteSubSpaceUseCase {
 
       if (!subSpace) {
         throw new NotFoundException(
-          `SubSpace with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `SubSpace with id ${id} not found or already deleted.`,
         );
       }
 

@@ -28,7 +28,7 @@ export class DeleteEmailTemplateUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `Email template ID is required.${this.request.requestId}`,
+          `Email template ID is required.`,
         );
       }
 

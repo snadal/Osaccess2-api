@@ -34,9 +34,7 @@ export class DeleteUserUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `User ID is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`User ID is required.`);
       }
 
       // VALIDATE USER EXISTS AND GET WITH RELATIONS
