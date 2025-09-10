@@ -28,9 +28,7 @@ export class GetSpaceTagListUseCase {
     const [data, total] = await queryBuilder.getManyAndCount();
 
     if (!data.length) {
-      throw new NotFoundException(
-        `No space tags found. ${this.request.requestId}`,
-      );
+      throw new NotFoundException(`No space tags found.`);
     }
 
     return {

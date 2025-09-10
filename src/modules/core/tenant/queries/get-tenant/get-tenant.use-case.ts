@@ -34,9 +34,7 @@ export class GetTenantUseCase {
       const tenant: Tenant | null = await queryBuilder.getOne();
 
       if (!tenant) {
-        throw new NotFoundException(
-          `Tenant not found on OSAccess database. ${this.request.requestId}`,
-        );
+        throw new NotFoundException(`Tenant not found on OSAccess database.`);
       }
 
       // RESPONSE

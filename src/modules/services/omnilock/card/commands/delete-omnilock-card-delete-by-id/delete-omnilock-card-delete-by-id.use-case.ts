@@ -67,7 +67,6 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
 
         // Log successful request
         await this.postHttpLogUseCase.execute({
-          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'DELETE',
@@ -90,7 +89,6 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
 
         // Log error details
         await this.postHttpLogUseCase.execute({
-          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: 'DELETE',

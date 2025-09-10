@@ -29,7 +29,7 @@ export class GetUserUseCase {
 
       if (!id && !email) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide either id or email. ${this.request.requestId}`,
+          `No identifier was provided. Please provide either id or email.`,
         );
       }
 
@@ -82,7 +82,7 @@ export class GetUserUseCase {
 
       if (!user) {
         throw new NotFoundException(
-          `User not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `User not found. Please provide a valid identifier.`,
         );
       }
 

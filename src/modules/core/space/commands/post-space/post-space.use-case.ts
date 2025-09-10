@@ -45,7 +45,7 @@ export class PostSpaceUseCase {
 
       if (!type || !code || !floorId) {
         throw new BadRequestException(
-          `Missing required fields. Please provide type, code, and floorId. ${this.request.requestId}`,
+          `Missing required fields. Please provide type, code, and floorId.`,
         );
       }
 
@@ -60,7 +60,7 @@ export class PostSpaceUseCase {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /spaces', error.message);
           throw new UnprocessableEntityException(
-            `Space with type ${type} and code ${code} already exists. ${this.request.requestId}`,
+            `Space with type ${type} and code ${code} already exists.`,
           );
         }
       }
@@ -79,7 +79,7 @@ export class PostSpaceUseCase {
 
       if (!floor) {
         throw new UnprocessableEntityException(
-          `The provided floor must exist and be of the correct type. ${this.request.requestId}`,
+          `The provided floor must exist and be of the correct type.`,
         );
       }
 

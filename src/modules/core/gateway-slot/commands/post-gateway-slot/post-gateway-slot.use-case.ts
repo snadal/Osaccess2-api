@@ -42,7 +42,7 @@ export class PostGatewaySlotUseCase {
 
       if (existingGatewaySlot) {
         throw new ConflictException(
-          `GatewaySlot with name ${name} already exists. ${this.request.requestId}`,
+          `GatewaySlot with name ${name} already exists.`,
         );
       }
 

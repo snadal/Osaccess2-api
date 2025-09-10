@@ -22,7 +22,7 @@ export class PostEmailTemplateUseCase {
 
       if (!reference || !name || !version || !subject || !body) {
         throw new BadRequestException(
-          `Missing required fields. Please provide reference, name and version.${this.request.requestId}`,
+          `Missing required fields. Please provide reference, name and version.`,
         );
       }
 

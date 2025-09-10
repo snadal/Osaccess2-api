@@ -35,9 +35,7 @@ export class DeleteMethodUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Method ID is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Method ID is required. `);
       }
 
       // REPOSITORIES
@@ -54,7 +52,7 @@ export class DeleteMethodUseCase {
 
       if (!method) {
         throw new NotFoundException(
-          `Method with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `Method with id ${id} not found or already deleted. `,
         );
       }
 

@@ -36,9 +36,7 @@ export class DeleteLockSlotUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Lock slot ID is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Lock slot ID is required.`);
       }
 
       // REPOSITORIES
@@ -59,7 +57,7 @@ export class DeleteLockSlotUseCase {
 
       if (!lockSlot) {
         throw new NotFoundException(
-          `LockSlot with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `LockSlot with id ${id} not found or already deleted.`,
         );
       }
 

@@ -30,15 +30,11 @@ export class PostOmnilockLockInitializeUseCase {
     let { clientId, token } = postOmnilockLockInitializeDto;
 
     if (!data) {
-      throw new NotFoundException(
-        `Missing required field: data. ${this.request.requestId}`,
-      );
+      throw new NotFoundException(`Missing required field: data.`);
     }
 
     if (!alias) {
-      throw new NotFoundException(
-        `Missing required field: Alias. ${this.request.requestId}`,
-      );
+      throw new NotFoundException(`Missing required field: Alias. `);
     }
 
     if (!clientId || !token) {
@@ -50,7 +46,7 @@ export class PostOmnilockLockInitializeUseCase {
 
       if (!clientId || !token) {
         throw new BadRequestException(
-          `Could not retrieve Omnilock credentials. ${this.request.requestId}`,
+          `Could not retrieve Omnilock credentials.`,
         );
       }
     }
@@ -73,7 +69,6 @@ export class PostOmnilockLockInitializeUseCase {
       }
 
       await this.postHttpLogUseCase.execute({
-        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'POST',
@@ -93,7 +88,6 @@ export class PostOmnilockLockInitializeUseCase {
       const exceptionMessage = responseData?.errmsg || error.message;
 
       await this.postHttpLogUseCase.execute({
-        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'POST',

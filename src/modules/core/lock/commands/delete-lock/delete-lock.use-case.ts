@@ -50,7 +50,7 @@ export class DeleteLockUseCase {
 
       if (!lock) {
         throw new NotFoundException(
-          `Lock with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `Lock with id ${id} not found or already deleted.`,
         );
       }
 

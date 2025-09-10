@@ -48,26 +48,20 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
 
       // VALIDATE RECEIVED DATA
       if (!validFrom || !validTo) {
-        throw new NotFoundException(
-          `validFrom and validTo are required. ${this.request.requestId}`,
-        );
+        throw new NotFoundException(`validFrom and validTo are required.`);
       }
 
       if (validFrom >= validTo) {
-        throw new NotFoundException(
-          `validFrom must be less than validTo. ${this.request.requestId}`,
-        );
+        throw new NotFoundException(`validFrom must be less than validTo.`);
       }
 
       if (allowLockOut === undefined || allowLockOut === null) {
-        throw new NotFoundException(
-          `allowLockOut is required. ${this.request.requestId}`,
-        );
+        throw new NotFoundException(`allowLockOut is required.`);
       }
 
       if (allowLockOut !== true && allowLockOut !== false) {
         throw new NotFoundException(
-          `allowLockOut must be true or false, not 1 or 0. ${this.request.requestId}`,
+          `allowLockOut must be true or false, not 1 or 0.`,
         );
       }
 
@@ -78,9 +72,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
       const tenant: Tenant = (this.request as any).tenant;
 
       if (!tenant) {
-        throw new NotFoundException(
-          `Tenant not found on request. ${this.request.requestId}`,
-        );
+        throw new NotFoundException(`Tenant not found on request.`);
       }
 
       const hotelData = tenant.omnilockHotelData;
@@ -134,16 +126,14 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         icKey = hotel.getIcKeyFromHotelData(tenant.omnilockHotelData);
 
         if (!hotelInfo || !icKey || !hotel) {
-          throw new NotFoundException(
-            `Could not obtain hotel information. ${this.request.requestId}`,
-          );
+          throw new NotFoundException(`Could not obtain hotel information.`);
         }
 
         // ICKEY GOES ENCRYPTED
         icKey = OmnitecEncryptor.encrypt(icKey);
       } catch (error) {
         throw new NotFoundException(
-          `Could not obtain cardosaccess configuration. ${this.request.requestId}`,
+          `Could not obtain cardosaccess configuration.`,
         );
       }
 

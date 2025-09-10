@@ -40,7 +40,7 @@ export class PostOmnilockPasswordUseCase {
       // Validate the required fields.
       if (!ID || !password || !startDate || !endDate) {
         throw new NotFoundException(
-          `Missing required fields. Please provide all required fields. ${this.request.requestId}`,
+          `Missing required fields. Please provide all required fields.`,
         );
       }
 
@@ -64,7 +64,7 @@ export class PostOmnilockPasswordUseCase {
           token = omnilockCredentials.access_token;
         } else {
           throw new BadRequestException(
-            `Failed to retrieve Omnilock credentials. ${this.request.requestId}`,
+            `Failed to retrieve Omnilock credentials.`,
           );
         }
       }
@@ -99,13 +99,9 @@ export class PostOmnilockPasswordUseCase {
         if (response && response.data) {
           switch (response.data.errcode) {
             case -3007:
-              throw new ConflictException(
-                `Password already exist on Lock. ${this.request.requestId}`,
-              );
+              throw new ConflictException(`Password already exist on Lock.`);
             case 20009:
-              throw new NotFoundException(
-                `Invalid lockid. ${this.request.requestId}`,
-              );
+              throw new NotFoundException(`Invalid lockid.`);
             default:
               return response.data;
           }
@@ -113,7 +109,6 @@ export class PostOmnilockPasswordUseCase {
 
         // Log successful request
         await this.postHttpLogUseCase.execute({
-          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'POST',
@@ -134,7 +129,6 @@ export class PostOmnilockPasswordUseCase {
 
         // Log error details
         await this.postHttpLogUseCase.execute({
-          requestId: this.request.requestId,
           direction: 'outgoing',
           source: 'omnilock',
           method: 'POST',
@@ -151,8 +145,7 @@ export class PostOmnilockPasswordUseCase {
         // Throw appropriate error
         if (statusCode === 401) {
           throw new BadRequestException(
-            responseData?.error?.message ||
-              `Unauthorized access. ${this.request.requestId}`,
+            responseData?.error?.message || `Unauthorized access.}`,
           );
         }
 

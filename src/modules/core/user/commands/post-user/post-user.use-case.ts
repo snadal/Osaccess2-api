@@ -34,7 +34,7 @@ export class PostUserUseCase {
       // If Guest, dont need email and password.
       if ((!email || !password) && role != USER_ENTITY_ROLE_ENUM.GUEST) {
         throw new BadRequestException(
-          `Missing required fields. Please provide email and password. ${this.request.requestId}`,
+          `Missing required fields. Please provide email and password.`,
         );
       }
 

@@ -32,7 +32,7 @@ export class PutGatewaySlotUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id ${this.request.requestId}`,
+          `No identifier was provided. Please provide id.`,
         );
       }
 
@@ -43,9 +43,7 @@ export class PutGatewaySlotUseCase {
         existingGatewaySlot = await this.getGatewaySlotUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /gateway-slots', error.message);
-        throw new NotFoundException(
-          `GatewaySlot with ID ${id} not found. ${this.request.requestId} `,
-        );
+        throw new NotFoundException(`GatewaySlot with ID ${id} not found.`);
       }
 
       // NAME CONFLICT VALIDATION
@@ -54,13 +52,13 @@ export class PutGatewaySlotUseCase {
         try {
           await this.getGatewaySlotUseCase.execute({ name: updateData.name });
           throw new ConflictException(
-            `GatewaySlot with name ${updateData.name} already exists. ${this.request.requestId}`,
+            `GatewaySlot with name ${updateData.name} already exists.`,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('PUT /gateway-slots', error.message);
             throw new ConflictException(
-              `GatewaySlot with name ${updateData.name} already exists. ${this.request.requestId}`,
+              `GatewaySlot with name ${updateData.name} already exists.`,
             );
           }
         }
@@ -69,9 +67,7 @@ export class PutGatewaySlotUseCase {
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY

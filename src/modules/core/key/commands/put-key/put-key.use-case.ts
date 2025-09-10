@@ -34,7 +34,7 @@ export class PutKeyUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id ${this.request.requestId}`,
+          `No identifier was provided. Please provide id.`,
         );
       }
 
@@ -45,9 +45,7 @@ export class PutKeyUseCase {
         existingKey = await this.getKeyUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /keys', error.message);
-        throw new NotFoundException(
-          `Key with ID ${id} not found. ${this.request.requestId} `,
-        );
+        throw new NotFoundException(`Key with ID ${id} not found.`);
       }
 
       // VALIDATE RELATIONS
@@ -61,7 +59,7 @@ export class PutKeyUseCase {
         });
         if (!method) {
           throw new UnprocessableEntityException(
-            `Method with ID ${methodId} not found. ${this.request.requestId}`,
+            `Method with ID ${methodId} not found.`,
           );
         }
       }
@@ -75,7 +73,7 @@ export class PutKeyUseCase {
         });
         if (!lockSlot) {
           throw new UnprocessableEntityException(
-            `LockSlot with ID ${lockSlotId} not found. ${this.request.requestId}`,
+            `LockSlot with ID ${lockSlotId} not found.`,
           );
         }
       }
@@ -88,7 +86,7 @@ export class PutKeyUseCase {
 
         if (validFromDate >= validToDate) {
           throw new BadRequestException(
-            `validFrom date must be before validTo date. ${this.request.requestId}`,
+            `validFrom date must be before validTo date.`,
           );
         }
       }
@@ -96,9 +94,7 @@ export class PutKeyUseCase {
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0 && !methodId && !lockSlotId) {
-        throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY

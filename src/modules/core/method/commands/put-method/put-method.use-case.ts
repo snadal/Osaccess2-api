@@ -31,7 +31,7 @@ export class PutMethodUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id ${this.request.requestId}`,
+          `No identifier was provided. Please provide id `,
         );
       }
 
@@ -42,9 +42,7 @@ export class PutMethodUseCase {
         existingMethod = await this.getMethodUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /methods', error.message);
-        throw new NotFoundException(
-          `Method with ID ${id} not found. ${this.request.requestId} `,
-        );
+        throw new NotFoundException(`Method with ID ${id} not found.  `);
       }
 
       // VALIDATE DATES
@@ -55,7 +53,7 @@ export class PutMethodUseCase {
 
         if (validFromDate >= validToDate) {
           throw new BadRequestException(
-            `validFrom date must be before validTo date. ${this.request.requestId}`,
+            `validFrom date must be before validTo date. `,
           );
         }
       }
@@ -63,9 +61,7 @@ export class PutMethodUseCase {
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`No data was provided for updating. `);
       }
 
       // REPOSITORY

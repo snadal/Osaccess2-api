@@ -32,7 +32,7 @@ export class PutSubSpaceUseCase {
 
       if (!id) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id ${this.request.requestId}`,
+          `No identifier was provided. Please provide id.`,
         );
       }
 
@@ -43,9 +43,7 @@ export class PutSubSpaceUseCase {
         existingSubSpace = await this.getSubSpaceUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /sub-spaces', error.message);
-        throw new NotFoundException(
-          `SubSpace with ID ${id} not found. ${this.request.requestId} `,
-        );
+        throw new NotFoundException(`SubSpace with ID ${id} not found.`);
       }
 
       // NAME CONFLICT VALIDATION
@@ -54,13 +52,13 @@ export class PutSubSpaceUseCase {
         try {
           await this.getSubSpaceUseCase.execute({ name: updateData.name });
           throw new ConflictException(
-            `SubSpace with name ${updateData.name} already exists. ${this.request.requestId}`,
+            `SubSpace with name ${updateData.name} already exists.`,
           );
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('PUT /sub-spaces', error.message);
             throw new ConflictException(
-              `SubSpace with name ${updateData.name} already exists. ${this.request.requestId}`,
+              `SubSpace with name ${updateData.name} already exists.`,
             );
           }
         }
@@ -69,9 +67,7 @@ export class PutSubSpaceUseCase {
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(
-          `No data was provided for updating. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY

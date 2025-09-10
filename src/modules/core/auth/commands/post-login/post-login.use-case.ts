@@ -20,9 +20,7 @@ export class PostLoginUseCase {
 
       // NO LLEGA HASTA AQUI
       if (!user) {
-        throw new UnauthorizedException(
-          `Invalid credentials. requestId : ${this.request.requestId}`,
-        );
+        throw new UnauthorizedException(`Invalid credentials.`);
       }
 
       // Generate JWT token.

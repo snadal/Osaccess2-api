@@ -35,9 +35,7 @@ export class DeletePermissionUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Permission ID is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Permission ID is required. `);
       }
 
       // REPOSITORIES
@@ -54,7 +52,7 @@ export class DeletePermissionUseCase {
 
       if (!permission) {
         throw new NotFoundException(
-          `Permission with id ${id} not found or already deleted. ${this.request.requestId}`,
+          `Permission with id ${id} not found or already deleted. `,
         );
       }
 

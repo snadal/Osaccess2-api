@@ -28,7 +28,7 @@ export class GetSpaceUseCase {
 
       if (!id && !code && !(type && code)) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide either id, code, or type and code. ${this.request.requestId}`,
+          `No identifier was provided. Please provide either id, code, or type and code.`,
         );
       }
 
@@ -89,7 +89,7 @@ export class GetSpaceUseCase {
 
       if (!space) {
         throw new NotFoundException(
-          `Space not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `Space not found. Please provide a valid identifier. `,
         );
       }
 

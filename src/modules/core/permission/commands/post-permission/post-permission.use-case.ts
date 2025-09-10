@@ -57,7 +57,7 @@ export class PostPermissionUseCase {
 
       if (!userCreatorId || !userOwnerId || !type || !validFrom || !validTo) {
         throw new BadRequestException(
-          `Missing required fields. Please provide required fields. ${this.request.requestId}`,
+          `Missing required fields. Please provide required fields. `,
         );
       }
 
@@ -68,13 +68,13 @@ export class PostPermissionUseCase {
         subSpaceIds?.length === 0
       ) {
         throw new BadRequestException(
-          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds. ${this.request.requestId}`,
+          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds. `,
         );
       }
 
       if (validFrom >= validTo) {
         throw new UnprocessableEntityException(
-          `The validFrom date must be before the validTo date. ${this.request.requestId}`,
+          `The validFrom date must be before the validTo date. `,
         );
       }
 
@@ -94,7 +94,7 @@ export class PostPermissionUseCase {
 
       if (!userCreator || !userOwner) {
         throw new UnprocessableEntityException(
-          `User Creator or User Owner provided are not valid. ${this.request.requestId}`,
+          `User Creator or User Owner provided are not valid. `,
         );
       }
 
@@ -142,7 +142,7 @@ export class PostPermissionUseCase {
         subSpaces.length === 0
       ) {
         throw new UnprocessableEntityException(
-          `Floors, Spaces or SubSpaces provided are not valid. ${this.request.requestId}`,
+          `Floors, Spaces or SubSpaces provided are not valid. `,
         );
       }
 
@@ -163,7 +163,7 @@ export class PostPermissionUseCase {
 
       if (!lockSlots || lockSlots.length === 0) {
         throw new UnprocessableEntityException(
-          `There is no one LockSlot with Lock to send a key. ${this.request.requestId}`,
+          `There is no one LockSlot with Lock to send a key. `,
         );
       }
 
@@ -171,7 +171,7 @@ export class PostPermissionUseCase {
 
       if (lockSlotsWithLock.length === 0) {
         throw new UnprocessableEntityException(
-          `There is no one LockSlot with Lock to send a key. ${this.request.requestId}`,
+          `There is no one LockSlot with Lock to send a key. `,
         );
       }
 

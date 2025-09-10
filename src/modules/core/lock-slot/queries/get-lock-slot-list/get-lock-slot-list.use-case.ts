@@ -141,7 +141,7 @@ export class GetLockSlotListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some lock slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
+            `Some lock slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested.`,
           );
         }
       }

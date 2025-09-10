@@ -29,15 +29,11 @@ export class PostGatewayUseCase {
 
       // INPUT VALIDATION
       if (!macAddress) {
-        throw new BadRequestException(
-          `MAC address is required. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`MAC address is required.`);
       }
 
       if (!gatewaySlotId) {
-        throw new BadRequestException(
-          `Gateway slot ID is required.${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Gateway slot ID is required.`);
       }
 
       // REPOSITORIES
@@ -55,14 +51,14 @@ export class PostGatewayUseCase {
 
       if (!gatewaySlot) {
         throw new NotFoundException(
-          `GatewaySlot with id ${gatewaySlotId} not found. ${this.request.requestId}`,
+          `GatewaySlot with id ${gatewaySlotId} not found.`,
         );
       }
 
       // CHECK IF GATEWAY SLOT IS ALREADY ASSOCIATED WITH A GATEWAY
       if (gatewaySlot.gateway) {
         throw new ConflictException(
-          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway. ${this.request.requestId}`,
+          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway. `,
         );
       }
 
@@ -74,7 +70,7 @@ export class PostGatewayUseCase {
 
       if (existingGateway) {
         throw new ConflictException(
-          `Gateway with MAC address ${macAddress} already exists. ${this.request.requestId}`,
+          `Gateway with MAC address ${macAddress} already exists.`,
         );
       }
 

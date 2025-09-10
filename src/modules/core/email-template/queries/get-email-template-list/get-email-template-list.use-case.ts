@@ -138,7 +138,7 @@ export class GetEmailTemplateListUseCase {
 
         if (missingIds.length > 0) {
           throw new NotFoundException(
-            `Some email templates were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested. ${this.request.requestId}`,
+            `Some email templates were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested.`,
           );
         }
       }

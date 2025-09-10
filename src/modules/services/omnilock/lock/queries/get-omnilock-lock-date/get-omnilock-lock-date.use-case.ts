@@ -30,9 +30,7 @@ export class GetOmnilockLockDateUseCase {
     let { clientId, token } = getOmnilockLockDateDto;
 
     if (!ID) {
-      throw new NotFoundException(
-        `Missing required field: ID. ${this.request.requestId}`,
-      );
+      throw new NotFoundException(`Missing required field: ID.`);
     }
 
     if (!clientId || !token) {
@@ -44,7 +42,7 @@ export class GetOmnilockLockDateUseCase {
 
       if (!clientId || !token) {
         throw new BadRequestException(
-          `Could not retrieve Omnilock credentials. ${this.request.requestId}`,
+          `Could not retrieve Omnilock credentials.`,
         );
       }
     }
@@ -60,7 +58,6 @@ export class GetOmnilockLockDateUseCase {
       //Registrar una solicitud correcta
       // ====================================================
       await this.postHttpLogUseCase.execute({
-        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: response.config.method?.toUpperCase() || 'GET',
@@ -79,7 +76,6 @@ export class GetOmnilockLockDateUseCase {
       const exceptionMessage = responseData?.errmsg || error.message;
 
       await this.postHttpLogUseCase.execute({
-        requestId: this.request.requestId,
         direction: 'outgoing',
         source: 'omnilock',
         method: 'GET',

@@ -73,7 +73,7 @@ export class PostMethodUseCase {
       // INPUT VALIDATION
       if (!userCreatorId || !permissionId) {
         throw new BadRequestException(
-          `User Creator Id and Permission Id are required. ${this.request.requestId}`,
+          `User Creator Id and Permission Id are required. `,
         );
       }
 
@@ -246,7 +246,7 @@ export class PostMethodUseCase {
         // TODO: IMPLEMENT PREVIOUS METHODS INVALIDATION
         this.logger.debug(
           'POST /methods',
-          `Invalidating previous methods for permission ${permission.id} . ${this.request.requestId}`,
+          `Invalidating previous methods for permission ${permission.id} . `,
         );
       }
 

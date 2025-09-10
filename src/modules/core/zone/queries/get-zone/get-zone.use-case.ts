@@ -27,9 +27,7 @@ export class GetZoneUseCase {
       // INPUT VALIDATION
 
       if (!id && !name) {
-        throw new BadRequestException(
-          `Missing required fields. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Missing required fields.`);
       }
 
       // REPOSITORY
@@ -82,7 +80,7 @@ export class GetZoneUseCase {
 
       if (!zone) {
         throw new NotFoundException(
-          `Zone not found. Please provide a valid identifier. ${this.request.requestId}`,
+          `Zone not found. Please provide a valid identifier. `,
         );
       }
 

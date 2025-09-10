@@ -57,26 +57,24 @@ export class PostTenantUseCase {
 
       if (!name || !subdomain) {
         throw new BadRequestException(
-          `Missing required fields: name, subdomain. ${this.request.requestId}`,
+          `Missing required fields: name, subdomain. `,
         );
       }
 
       if (!masterUserName || !masterUserEmail || !masterUserPassword) {
         throw new BadRequestException(
-          `Missing required fields: masterUserName, masterUserEmail, masterUserPassword. ${this.request.requestId}`,
+          `Missing required fields: masterUserName, masterUserEmail, masterUserPassword. `,
         );
       }
 
       if (!adminUserName || !adminUserEmail || !adminUserPassword) {
         throw new BadRequestException(
-          `Missing required fields: adminUserName, adminUserEmail, adminUserPassword. ${this.request.requestId}`,
+          `Missing required fields: adminUserName, adminUserEmail, adminUserPassword.`,
         );
       }
 
       if (!timeZone) {
-        throw new BadRequestException(
-          `Missing required fields: timeZone. ${this.request.requestId}`,
-        );
+        throw new BadRequestException(`Missing required fields: timeZone. `);
       }
 
       if (omnilockId) {
@@ -100,9 +98,7 @@ export class PostTenantUseCase {
       }
 
       if (tenant) {
-        throw new ConflictException(
-          `Tenant already exist.  ${this.request.requestId} `,
-        );
+        throw new ConflictException(`Tenant already exist.`);
       }
 
       // REPOSITORY
