@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.16.0] 10/09/2025
+
+### Added
+
+- feature/41. Grabación de tarjetas por Mifare Classic Fisicas DOSAccessService.
+
+- feature/76. Agregar errores personalizados para mejorar el JSON de respuesta de error de DOSAccessService.
+
 ## [0.15.0] 08/09/2025
 
 ### Added
