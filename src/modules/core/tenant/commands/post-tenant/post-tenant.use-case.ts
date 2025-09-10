@@ -68,9 +68,7 @@ export class PostTenantUseCase {
       }
 
       if (!timeZone) {
-        throw new BadRequestException(
-          `Missing required fields: timeZone. `,
-        );
+        throw new BadRequestException(`Missing required fields: timeZone. `);
       }
 
       // CONFLICT VALIDATION
@@ -86,9 +84,7 @@ export class PostTenantUseCase {
       }
 
       if (tenant) {
-        throw new ConflictException(
-          `Tenant already exist.`,
-        );
+        throw new ConflictException(`Tenant already exist.`);
       }
 
       // REPOSITORY

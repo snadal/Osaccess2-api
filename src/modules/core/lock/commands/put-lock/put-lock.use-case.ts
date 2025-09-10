@@ -43,9 +43,7 @@ export class PutLockUseCase {
         existingLock = await this.getLockUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /locks', error.message);
-        throw new NotFoundException(
-          `Lock with ID ${id} not found.  `,
-        );
+        throw new NotFoundException(`Lock with ID ${id} not found.  `);
       }
 
       // EXTERNAL ID CONFLICT VALIDATION
@@ -74,9 +72,7 @@ export class PutLockUseCase {
       // CHECK THAT THERE IS DATA TO UPDATE
 
       if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(
-          `No data was provided for updating.`,
-        );
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY

@@ -35,9 +35,7 @@ export class DeleteMethodUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Method ID is required. `,
-        );
+        throw new BadRequestException(`Method ID is required. `);
       }
 
       // REPOSITORIES

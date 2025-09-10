@@ -35,9 +35,7 @@ export class DeletePermissionUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Permission ID is required. `,
-        );
+        throw new BadRequestException(`Permission ID is required. `);
       }
 
       // REPOSITORIES

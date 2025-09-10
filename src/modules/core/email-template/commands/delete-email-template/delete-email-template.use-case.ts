@@ -27,9 +27,7 @@ export class DeleteEmailTemplateUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(
-          `Email template ID is required.`,
-        );
+        throw new BadRequestException(`Email template ID is required.`);
       }
 
       // VALIDATE EMAIL TEMPLATE EXISTS

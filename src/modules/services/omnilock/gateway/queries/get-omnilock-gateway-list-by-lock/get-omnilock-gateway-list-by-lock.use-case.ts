@@ -59,7 +59,6 @@ export class GetOmnilockGatewayListByLockUseCase {
 
         // Log successful request
         await this.postHttpLogUseCase.execute({
-          
           direction: 'outgoing',
           source: 'omnilock',
           method: response.config.method?.toUpperCase() || 'GET',
@@ -82,7 +81,6 @@ export class GetOmnilockGatewayListByLockUseCase {
 
         // Log error details
         await this.postHttpLogUseCase.execute({
-        
           direction: 'outgoing',
           source: 'omnilock',
           method: 'GET',
