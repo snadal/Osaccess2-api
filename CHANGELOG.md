@@ -8,6 +8,8 @@
 
 - feature/76. Agregar errores personalizados para mejorar el JSON de respuesta de error de DOSAccessService.
 
+- feature/77. Añadir requestId al Request y que en todos los console logs y en tabla http-log se vea para hacer seguimiento en DOSAdminService. || Borrar this.request.requestId de todo los modulos.
+
 ## [0.15.0] 08/09/2025
 
 ### Added

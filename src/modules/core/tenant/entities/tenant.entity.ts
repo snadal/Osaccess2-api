@@ -131,16 +131,16 @@ export class Tenant {
 
   @Column({ nullable: true, default: '14:00' })
   defaultReservationCheckOutTime: string;
-  
+
   @Column({ nullable: true, default: 4 })
   hotelGuestDigitsForPasscode: number;
-      
+
   @Column({ nullable: true, default: 4 })
   hotelDigitsForRoomCode: number;
 
   @Column({ nullable: true, default: 6 })
-  hotelStaffDigitsForPasscode: number;
-  
+  staffMemberDigitsForPasscode: number;
+
   @Column({ nullable: true, default: true })
   showPasscodesAfterGenerate: boolean;
 

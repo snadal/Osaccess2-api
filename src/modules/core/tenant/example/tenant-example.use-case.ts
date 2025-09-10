@@ -46,12 +46,12 @@ export class TenantExampleUseCase {
           androidUrl: tenant.movileAppAndroidURL,
         },
         passcodeSettings: {
-          staffDigits: tenant.staffDigitsForPasscode,
-          guestDigits: tenant.guestDigitsForPasscode,
+          staffDigits: tenant.staffMemberDigitsForPasscode,
+          guestDigits: tenant.hotelGuestDigitsForPasscode,
           showPasscodesAfterGenerate: tenant.showPasscodesAfterGenerate,
         },
         cardSettings: {
-          digitsForRoomCode: tenant.digitsForRoomCode,
+          digitsForRoomCode: tenant.hotelDigitsForRoomCode,
           showFullCardUid: tenant.showFullCardUid,
         },
       };

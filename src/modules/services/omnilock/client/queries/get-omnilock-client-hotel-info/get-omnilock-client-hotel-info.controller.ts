@@ -17,6 +17,8 @@ export class GetOmnilockClientHotelInfoController {
   async getClientHotelInfo(
     @Query() getOmnilockClientHotelInfoDto: GetOmnilockClientHotelInfoDto,
   ): Promise<any> {
-    return this.getOmnilockClientHotelInfoUseCase.execute(getOmnilockClientHotelInfoDto);
+    return this.getOmnilockClientHotelInfoUseCase.execute(
+      getOmnilockClientHotelInfoDto,
+    );
   }
 }
