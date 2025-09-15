@@ -4,7 +4,6 @@ import { PutLockSlotUseCase } from './put-lock-slot.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PutLockSlotDto } from './put-lock-slot.dto';
-import { LockSlot } from '../../entities/lock-slot.entity';
 
 @SwaggerDecorator('Core - LockSlots')
 @Controller()
@@ -16,7 +15,7 @@ export class PutLockSlotController {
   async putLockSlotById(
     @Param('id', ParseIntPipe) id: number,
     @Body() putLockSlotDto: PutLockSlotDto,
-  ): Promise<LockSlot> {
+  ): Promise<any> {
     putLockSlotDto.id = id;
     return await this.putLockSlotUseCase.execute(putLockSlotDto);
   }

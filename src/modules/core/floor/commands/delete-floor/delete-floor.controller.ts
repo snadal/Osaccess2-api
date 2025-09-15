@@ -16,7 +16,7 @@ export class DeleteFloorController {
     @Param('id') id: string,
     @Body() deleteFloorDto: DeleteFloorDto,
   ): Promise<{ message: string }> {
-    deleteFloorDto.id = parseInt(id);
+    deleteFloorDto.id = Number(id);
     return await this.deleteFloorUseCase.execute(deleteFloorDto);
   }
 }

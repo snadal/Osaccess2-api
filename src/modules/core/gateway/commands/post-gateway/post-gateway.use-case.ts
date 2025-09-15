@@ -13,16 +13,21 @@ import { Gateway } from '../../entities/gateway.entity';
 import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { GetGatewaySlotUseCase } from 'src/modules/core/gateway-slot/queries/get-gateway-slot/get-gateway-slot.use-case';
+import { GetGatewayUseCase } from '../../queries/get-gateway/get-gateway.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewayUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+    private readonly getGatewaySlotUseCase: GetGatewaySlotUseCase,
+    private readonly getGatewayUseCase: GetGatewayUseCase,
   ) {}
 
-  async execute(postGatewayDto: PostGatewayDto): Promise<Gateway> {
+  async execute(postGatewayDto: PostGatewayDto): Promise<{ data: Gateway }> {
     try {
       // INPUT DESTRUCTURE
       const { macAddress, gatewaySlotId } = postGatewayDto;
@@ -36,37 +41,13 @@ export class PostGatewayUseCase {
         throw new BadRequestException(`Gateway slot ID is required.`);
       }
 
-      // REPOSITORIES
-      const gatewayRepository: Repository<Gateway> =
-        await this.repositoryService.getRepository(Gateway);
+      // CONFLICT VALIDATION
 
-      // NOTA : usar el use case de get gatewayslot
-      const gatewaySlotRepository: Repository<GatewaySlot> =
-        await this.repositoryService.getRepository(GatewaySlot);
-
-      // VALIDATE GATEWAY SLOT EXISTS
-      const gatewaySlot = await gatewaySlotRepository.findOne({
-        where: { id: gatewaySlotId },
+      const response = await this.getGatewayUseCase.execute({
+        macAddress,
       });
 
-      if (!gatewaySlot) {
-        throw new NotFoundException(
-          `GatewaySlot with id ${gatewaySlotId} not found.`,
-        );
-      }
-
-      // CHECK IF GATEWAY SLOT IS ALREADY ASSOCIATED WITH A GATEWAY
-      if (gatewaySlot.gateway) {
-        throw new ConflictException(
-          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway. `,
-        );
-      }
-
-      // CHECK IF MAC ADDRESS ALREADY EXISTS
-      const existingGateway = await gatewayRepository.findOne({
-        // NOTA : // NOTA : usar el use case de get gateway
-        where: { macAddress },
-      });
+      const existingGateway = response.data;
 
       if (existingGateway) {
         throw new ConflictException(
@@ -74,18 +55,56 @@ export class PostGatewayUseCase {
         );
       }
 
-      // CREATE GATEWAY MODEL
+      // RELATIONS VALIDATION
+
+      let gatewaySlot: GatewaySlot | null = null;
+
+      try {
+        const response = await this.getGatewaySlotUseCase.execute({
+          id: gatewaySlotId,
+        });
+        gatewaySlot = response.data;
+      } catch (error) {
+        if (error instanceof NotFoundException) {
+          throw new NotFoundException(
+            `GatewaySlot with id ${gatewaySlotId} not found.`,
+          );
+        }
+      }
+
+      if (!gatewaySlot) {
+        throw new NotFoundException(
+          `GatewaySlot with id ${gatewaySlotId} not found.`,
+        );
+      }
+
+      // CONFLICT VALIDATION
+
+      if (gatewaySlot.gateway) {
+        throw new ConflictException(
+          `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway. `,
+        );
+      }
+
+      // REPOSITORY
+
+      const gatewayRepository: Repository<Gateway> =
+        await this.repositoryService.getRepository(Gateway);
+
+      // CREATE MODEL
+
       const createGatewayModel = gatewayRepository.create({
-        // created geteway  model // NOTA : hacer createdGatewayModel
         macAddress,
         gatewaySlot: gatewaySlot,
       });
 
       // SAVE TO DATABASE
+
       const savedGateway = await gatewayRepository.save(createGatewayModel);
 
       // RESPONSE
-      return savedGateway;
+
+      return { data: savedGateway };
     } catch (error) {
       this.logger.warn('POST /gateways', error.message);
       throw error;

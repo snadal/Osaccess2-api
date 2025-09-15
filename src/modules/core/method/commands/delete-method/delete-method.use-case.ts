@@ -45,10 +45,12 @@ export class DeleteMethodUseCase {
 
       // VALIDATE METHOD EXISTS
 
-      const method = await this.getMethodUseCase.execute({
+      const response = await this.getMethodUseCase.execute({
         id,
         include: [METHOD_ENTITY_INCLUDE_ENUM.KEYS],
       });
+
+      const method = response.data;
 
       if (!method) {
         throw new NotFoundException(

@@ -77,6 +77,12 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
 
       const hotelData = tenant.omnilockHotelData;
 
+      if (!hotelData) {
+        throw new NotFoundException(
+          `omnilockHotelData is not defined in tenant.`,
+        );
+      }
+
       // GET LOCKSLOTS BY PROVIDED IDS
       let lockSlots: LockSlot[] = [];
 

@@ -3,6 +3,7 @@ import {
   Scope,
   NotFoundException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
@@ -12,12 +13,14 @@ import { Space } from '../../entities/space.entity';
 import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteSpaceUseCase {
   constructor(
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
   ) {}
 
@@ -40,10 +43,11 @@ export class DeleteSpaceUseCase {
 
       // VALIDATE SPACE EXISTS
 
-      const space = await this.getSpaceUseCase.execute({
+      const response = await this.getSpaceUseCase.execute({
         id,
         include: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
       });
+      const space = response.data;
 
       if (!space) {
         throw new NotFoundException(
@@ -51,25 +55,8 @@ export class DeleteSpaceUseCase {
         );
       }
 
-      // SOFT DELETE SPACE
-
       space.isActive = false;
       await spaceRepository.save(space);
-
-      // CASCADE DELETE RELATED ENTITIES
-
-      if (cascade && space.subSpaces && space.subSpaces.length > 0) {
-        // Soft delete sub spaces
-        const subSpaceRepository: Repository<SubSpace> =
-          await this.repositoryService.getRepository(SubSpace);
-
-        for (const subSpace of space.subSpaces) {
-          if (subSpace.isActive) {
-            subSpace.isActive = false;
-            await subSpaceRepository.save(subSpace);
-          }
-        }
-      }
 
       // RESPONSE
 

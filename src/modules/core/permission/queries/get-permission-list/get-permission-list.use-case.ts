@@ -8,15 +8,21 @@ import {
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionListUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getPermissionListDto: GetPermissionListDto): Promise<any> {
+  async execute(
+    getPermissionListDto: GetPermissionListDto,
+  ): Promise<{ data: Permission[]; pagination: CommonPaginationResponseDto }> {
     try {
       // INPUT DESTRUCTURE
 

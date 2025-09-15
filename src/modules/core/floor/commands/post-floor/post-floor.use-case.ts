@@ -16,18 +16,19 @@ import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/consol
 import { Repository } from 'typeorm';
 import { GetFloorUseCase } from '../../queries/get-floor/get-floor.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostFloorUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(postFloorDto: PostFloorDto): Promise<any> {
+  async execute(postFloorDto: PostFloorDto): Promise<{ data: Floor }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -58,7 +59,8 @@ export class PostFloorUseCase {
       let zone: Zone = null;
 
       try {
-        zone = await this.getZoneUseCase.execute({ id: zoneId });
+        const response = await this.getZoneUseCase.execute({ id: zoneId });
+        zone = response.data;
       } catch (error) {
         if (error instanceof BadRequestException) {
           this.logger.warn('POST /floors', error.message);
@@ -88,7 +90,7 @@ export class PostFloorUseCase {
 
       // RESPONSE
 
-      return savedFloor;
+      return { data: savedFloor };
     } catch (error) {
       throw error;
     }

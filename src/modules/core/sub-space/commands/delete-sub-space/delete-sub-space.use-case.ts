@@ -14,13 +14,14 @@ import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetSubSpaceUseCase } from '../../queries/get-sub-space/get-sub-space.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteSubSpaceUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
   ) {}
 
@@ -45,11 +46,11 @@ export class DeleteSubSpaceUseCase {
 
       // VALIDATE SUB SPACE EXISTS
 
-      const subSpace = await this.getSubSpaceUseCase.execute({
+      const response = await this.getSubSpaceUseCase.execute({
         id,
         include: [SUB_SPACE_ENTITY_INCLUDE_ENUM.LOCK_SLOTS],
       });
-
+      const subSpace = response.data;
       if (!subSpace) {
         throw new NotFoundException(
           `SubSpace with id ${id} not found or already deleted.`,

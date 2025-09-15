@@ -11,15 +11,20 @@ import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotDto } from './get-gateway-slot.dto';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getGatewaySlotDto: GetGatewaySlotDto): Promise<GatewaySlot> {
+  async execute(
+    getGatewaySlotDto: GetGatewaySlotDto,
+  ): Promise<{ data: GatewaySlot }> {
     try {
       // INPUT DESTRUCTURE
       const {
@@ -94,7 +99,7 @@ export class GetGatewaySlotUseCase {
       }
 
       // RESPONSE
-      return gatewaySlot;
+      return { data: gatewaySlot };
     } catch (error) {
       throw error;
     }

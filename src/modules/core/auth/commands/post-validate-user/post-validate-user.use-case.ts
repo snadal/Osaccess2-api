@@ -26,7 +26,7 @@ export class PostValidateUserUseCase {
     let user: User = null;
 
     try {
-      user = await this.getUserUseCase.execute({
+      const response = await this.getUserUseCase.execute({
         email: postLoginDto.email,
         fields: [
           USER_ENTITY_FIELDS_ENUM.EMAIL,
@@ -35,6 +35,7 @@ export class PostValidateUserUseCase {
           USER_ENTITY_FIELDS_ENUM.ROLE,
         ], // Must include the password field.
       });
+      user = response.data;
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
         this.logger.warn('POST /auth/login', error.message);

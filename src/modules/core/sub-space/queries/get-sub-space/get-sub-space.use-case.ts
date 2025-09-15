@@ -10,15 +10,18 @@ import { Repository } from 'typeorm';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { GetSubSpaceDto } from './get-sub-space.dto';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSubSpaceUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getSubSpaceDto: GetSubSpaceDto): Promise<SubSpace> {
+  async execute(getSubSpaceDto: GetSubSpaceDto): Promise<{ data: SubSpace }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -103,7 +106,9 @@ export class GetSubSpaceUseCase {
 
       // RESPONSE
 
-      return subSpace;
+      return {
+        data: subSpace,
+      };
     } catch (error) {
       throw error;
     }

@@ -12,7 +12,7 @@ export class PostFloorController {
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('v1/floors')
-  async postFloor(@Body() postFloorDto: PostFloorDto) {
+  async postFloor(@Body() postFloorDto: PostFloorDto): Promise<any> {
     return this.postFloorUseCase.execute(postFloorDto);
   }
 }

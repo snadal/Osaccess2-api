@@ -10,15 +10,18 @@ import { Space } from '../../entities/space.entity';
 import { GetSpaceDto } from './get-space.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getSpaceDto: GetSpaceDto): Promise<Space> {
+  async execute(getSpaceDto: GetSpaceDto): Promise<{ data: Space }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -95,7 +98,7 @@ export class GetSpaceUseCase {
 
       // RESPONSE
 
-      return space;
+      return { data: space };
     } catch (error) {
       throw error;
     }

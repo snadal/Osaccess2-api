@@ -12,8 +12,11 @@ export class PutFloorController {
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('v1/floors/:id')
-  async putFloor(@Param('id') id: string, @Body() putFloorDto: PutFloorDto) {
-    putFloorDto.id = parseInt(id);
+  async putFloor(
+    @Param('id') id: string,
+    @Body() putFloorDto: PutFloorDto,
+  ): Promise<any> {
+    putFloorDto.id = Number(id);
     return this.putFloorUseCase.execute(putFloorDto);
   }
 }

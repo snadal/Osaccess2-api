@@ -16,7 +16,7 @@ export class PutMethodController {
   async putMethodById(
     @Param('id', ParseIntPipe) id: number,
     @Body() putMethodDto: PutMethodDto,
-  ): Promise<Method> {
+  ): Promise<any> {
     putMethodDto.id = id;
     return await this.putMethodUseCase.execute(putMethodDto);
   }

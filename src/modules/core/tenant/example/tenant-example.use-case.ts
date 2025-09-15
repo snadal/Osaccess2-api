@@ -28,31 +28,29 @@ export class TenantExampleUseCase {
         settings: {
           timeZone: tenant.timeZone,
           preferredLanguage: tenant.preferredLanguage,
-          defaultReservationDays: tenant.defaultReservationDays,
-          defaultReservationCheckInTime: tenant.defaultReservationCheckInTime,
-          defaultReservationCheckOutTime: tenant.defaultReservationCheckOutTime,
         },
         extensions: {
-          hasStaffExtension: tenant.hasStaffExtension,
-          hasHotelExtension: tenant.hasHotelExtension,
-          hasOfficeExtension: tenant.hasOfficeExtension,
-          hasMifareClassicCardExtension: tenant.hasMifareClassicCardExtension,
-          hasMifareDesfireCardExtension: tenant.hasMifareDesfireCardExtension,
-          hasEkeyExtension: tenant.hasEkeyExtension,
-          hasPasscodeExtension: tenant.hasPasscodeExtension,
-        },
-        mobileApps: {
-          iosUrl: tenant.movileAppIOSURL,
-          androidUrl: tenant.movileAppAndroidURL,
-        },
-        passcodeSettings: {
-          staffDigits: tenant.staffMemberDigitsForPasscode,
-          guestDigits: tenant.hotelGuestDigitsForPasscode,
-          showPasscodesAfterGenerate: tenant.showPasscodesAfterGenerate,
-        },
-        cardSettings: {
-          digitsForRoomCode: tenant.hotelDigitsForRoomCode,
-          showFullCardUid: tenant.showFullCardUid,
+          hasStaffExtension: tenant.hasStaffManagementExtension,
+          hasHotelExtension: tenant.hasHotelManagementExtension,
+          hasOfficeExtension: tenant.hasOfficeManagementExtension,
+          hasMifareClassicCardExtension:
+            tenant.hasMifareClassicCardMethodExtension,
+          hasMifareDesfireCardExtension:
+            tenant.hasMifareDesfireCardMethodExtension,
+          hasEkeyExtension: tenant.hasEkeyMethodExtension,
+          hasPasscodeExtension: tenant.hasPasscodeMethodExtension,
+          hasWalletExtension: tenant.hasWalletMethodExtension,
+          hasEmailNotificationExtension: tenant.hasEmailNotificationExtension,
+          hasWhatsappNotificationExtension:
+            tenant.hasWhatsappNotificationExtension,
+          hasSMSNotificationExtension: tenant.hasSMSNotificationExtension,
+          hasCustomEmailTemplatesExtension:
+            tenant.hasCustomEmailTemplatesPluginExtension,
+          hasCardOSAccessV2Extension: tenant.hasCardOSAccessV2PluginExtension,
+          hasNetEncoderExtension: tenant.hasNetEncoderPluginExtension,
+          hasMewsIntegrationExtension: tenant.hasMewsPmsIntegrationExtension,
+          hasCloudBedsIntegrationExtension:
+            tenant.hasCloudBedsPmsIntegrationExtension,
         },
       };
 
@@ -64,9 +62,6 @@ export class TenantExampleUseCase {
           totalExtensions: Object.values(tenantInfo.extensions).filter(
             ext => ext,
           ).length,
-          hasMobileApps: !!(
-            tenantInfo.mobileApps.iosUrl || tenantInfo.mobileApps.androidUrl
-          ),
         },
       };
     } catch (error) {

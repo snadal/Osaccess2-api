@@ -10,15 +10,20 @@ import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionDto } from './get-permission.dto';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getPermissionDto: GetPermissionDto): Promise<Permission> {
+  async execute(
+    getPermissionDto: GetPermissionDto,
+  ): Promise<{ data: Permission }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -85,7 +90,7 @@ export class GetPermissionUseCase {
 
       // RESPONSE
 
-      return permission;
+      return { data: permission };
     } catch (error) {
       throw error;
     }

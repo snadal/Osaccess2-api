@@ -17,7 +17,10 @@ export class TenantThroughRequestMiddleware implements NestMiddleware {
       let tenant: Tenant | null = null;
 
       try {
-        tenant = await this.getTenantUseCase.execute({});
+        const response = await this.getTenantUseCase.execute({
+          isForRequest: true,
+        });
+        tenant = response.data;
       } catch (error: any) {
         // this.logger.error('TenantMiddleware', error.message, error.stack);
         // throw new BadRequestException(error.message);

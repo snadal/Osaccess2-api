@@ -5,17 +5,24 @@ import { Floor } from '../../entities/floor.entity';
 import { Repository } from 'typeorm';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetFloorListUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getFloorListDto: GetFloorListDto): Promise<any> {
+  async execute(
+    getFloorListDto: GetFloorListDto,
+  ): Promise<{ data: Floor[]; pagination: CommonPaginationResponseDto }> {
     try {
       // INPUT DESTRUCTURE
+
       const {
         ids,
         name,
@@ -28,13 +35,16 @@ export class GetFloorListUseCase {
       } = getFloorListDto;
 
       // REPOSITORY
+
       const floorListRepository: Repository<Floor> =
         await this.repositoryService.getRepository(Floor);
 
       // QUERY BUILDER
+
       const queryBuilder = floorListRepository.createQueryBuilder('Floor');
 
       // FILTERS
+
       if (ids?.length > 0) {
         queryBuilder.andWhere('Floor.id IN (:...ids)', { ids });
       }
@@ -50,6 +60,7 @@ export class GetFloorListUseCase {
       }
 
       // FIELDS
+
       if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Floor.${field}`);
         queryBuilder.select(selectedFields);
@@ -69,6 +80,7 @@ export class GetFloorListUseCase {
       }
 
       // RELATIONS
+
       if (include && include.length > 0) {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`Floor.${relation}`, relation);
@@ -76,9 +88,11 @@ export class GetFloorListUseCase {
       }
 
       // SORTING
+
       queryBuilder.orderBy(`Floor.${sort}`, 'ASC');
 
       // PAGINATION
+
       let skip = 0;
       let take: number;
 
@@ -86,10 +100,8 @@ export class GetFloorListUseCase {
       const hasIds = Array.isArray(ids) && ids.length > 0;
 
       if (hasIds || noPagination) {
-        // NO Pagination
         take = hasIds ? ids.length : limit;
       } else {
-        // YES Pagination
         skip = (page - 1) * limit;
         take = limit;
       }
@@ -97,9 +109,11 @@ export class GetFloorListUseCase {
       queryBuilder.skip(skip).take(take);
 
       // EXECUTION
+
       const [data, total] = await queryBuilder.getManyAndCount();
 
       // OUTPUT VALIDATION
+
       if (ids?.length > 0) {
         const foundIds = data.map(item => item.id);
         const missingIds = ids.filter(id => !foundIds.includes(id));
@@ -112,6 +126,7 @@ export class GetFloorListUseCase {
       }
 
       // RESPONSE
+
       return {
         data,
         pagination: {

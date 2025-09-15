@@ -6,15 +6,19 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSubSpaceListUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getSubSpaceListDto: GetSubSpaceListDto): Promise<any> {
+  async execute(
+    getSubSpaceListDto: GetSubSpaceListDto,
+  ): Promise<{ data: SubSpace[]; pagination: CommonPaginationResponseDto }> {
     try {
       // INPUT DESTRUCTURE
 

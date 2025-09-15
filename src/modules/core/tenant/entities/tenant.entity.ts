@@ -32,18 +32,24 @@ export class Tenant {
   @Column({ unique: true, nullable: false })
   subdomain: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   masterUserEmail: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   masterUserPassword: string;
 
-  // LOCAL LOG
+  @Column({ nullable: true, default: null, select: false })
+  apiKey: string;
+
+  @Column({ nullable: true, default: 'Europe/Madrid' })
+  timeZone: string;
+
+  // LOCAL LOG --------------------
 
   @Column({ nullable: true, default: true })
   useLocalLogService: boolean;
 
-  // ELK LOG SERVICE
+  // EXTERNAL LOG SERVICE --------------------
 
   @Column({ nullable: true, default: false })
   useExternalLogService: boolean;
@@ -51,102 +57,85 @@ export class Tenant {
   @Column({ nullable: true })
   externalLogServiceUrl: string;
 
-  // OMNILOCK
+  // OMNILOCK --------------------
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   omnilockId: number;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   omnilockUsername: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   omnilockPassword: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   omnilockHotelData: string;
 
-  @Column({ nullable: true, default: 'Europe/Madrid' })
-  timeZone: string;
-
-  // CARDOSACCESS - Migrate to Extension Config.
-
-  @Column({ nullable: true, default: 'http://127.0.0.1:8080' })
-  cardOSAccessURL: string;
-
-  @Column({ nullable: true, default: true })
-  isCardOSAccessACR: boolean;
-
-  // EXTENSIONS
-
-  @Column({ nullable: true, default: true })
-  hasStaffExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasHotelExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasOfficeExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasMifareClassicCardExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasMifareDesfireCardExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasPasscodeExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasEkeyExtension: boolean;
-
-  @Column({ nullable: true, default: false })
-  hasWalletExtension: boolean;
-
-  // SETTINGS
+  // SETTINGS --------------------
 
   @Column({ nullable: true, default: 'en' })
   preferredLanguage: string;
 
-  @Column({
-    nullable: true,
-    default:
-      'https://itunes.apple.com/us/app/upkey/id1455347026?l=es&ls=1&mt=8',
-  })
-  movileAppIOSURL: string;
-
-  @Column({
-    nullable: true,
-    default:
-      'https://play.google.com/store/apps/details?id=com.omnitecsystems.upkey',
-  })
-  movileAppAndroidURL: string;
-
-  // Hotel Settings - Migrate to Extension Config.
-
-  @Column({ nullable: true, default: 2 })
-  defaultReservationDays: number;
-
-  @Column({ nullable: true, default: '8:00' })
-  defaultReservationCheckInTime: string;
-
-  @Column({ nullable: true, default: '14:00' })
-  defaultReservationCheckOutTime: string;
-
   @Column({ nullable: true, default: 4 })
-  hotelGuestDigitsForPasscode: number;
+  infrastructureCodeDigitsForRoomSpaces: number;
 
-  @Column({ nullable: true, default: 4 })
-  hotelDigitsForRoomCode: number;
+  // EXTENSIONS --------------------
 
-  @Column({ nullable: true, default: 6 })
-  staffMemberDigitsForPasscode: number;
+  // MANAGEMENT EXTENSIONS
 
   @Column({ nullable: true, default: true })
-  showPasscodesAfterGenerate: boolean;
+  hasStaffManagementExtension: boolean;
 
   @Column({ nullable: true, default: false })
-  showFullCardUid: boolean;
+  hasHotelManagementExtension: boolean;
 
-  @Column({ nullable: true, default: null })
-  apiKey: string;
+  @Column({ nullable: true, default: false })
+  hasOfficeManagementExtension: boolean;
+
+  // METHODS EXTENSIONS
+
+  @Column({ nullable: true, default: false })
+  hasMifareClassicCardMethodExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasMifareDesfireCardMethodExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasPasscodeMethodExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasEkeyMethodExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasWalletMethodExtension: boolean;
+
+  // NOTIFICATIONS EXTENSIONS
+
+  @Column({ nullable: true, default: false })
+  hasEmailNotificationExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasWhatsappNotificationExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasSMSNotificationExtension: boolean;
+
+  // PLUGINS EXTENSIONS
+
+  @Column({ nullable: true, default: false })
+  hasCustomEmailTemplatesPluginExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasCardOSAccessV2PluginExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasNetEncoderPluginExtension: boolean;
+
+  // PMS EXTENSIONS
+
+  @Column({ nullable: true, default: false })
+  hasMewsPmsIntegrationExtension: boolean;
+
+  @Column({ nullable: true, default: false })
+  hasCloudBedsPmsIntegrationExtension: boolean;
 }

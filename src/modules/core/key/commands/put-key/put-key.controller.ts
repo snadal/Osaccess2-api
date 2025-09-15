@@ -4,7 +4,6 @@ import { PutKeyUseCase } from './put-key.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PutKeyDto } from './put-key.dto';
-import { Key } from '../../entities/key.entity';
 
 @SwaggerDecorator('Core - Keys')
 @Controller()
@@ -16,7 +15,7 @@ export class PutKeyController {
   async putKeyById(
     @Param('id', ParseIntPipe) id: number,
     @Body() putKeyDto: PutKeyDto,
-  ): Promise<Key> {
+  ): Promise<any> {
     putKeyDto.id = id;
     return await this.putKeyUseCase.execute(putKeyDto);
   }

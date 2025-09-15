@@ -4,7 +4,6 @@ import { GetGatewaySlotUseCase } from './get-gateway-slot.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { GatewaySlot } from '../../entities/gateway-slot.entity';
 
 @SwaggerDecorator('Core - GatewaySlots')
 @Controller()
@@ -16,7 +15,7 @@ export class GetGatewaySlotController {
   async getGatewaySlotById(
     @Param('id') id: number,
     @Query() getGatewaySlotDto: GetGatewaySlotDto,
-  ): Promise<GatewaySlot> {
+  ): Promise<any> {
     getGatewaySlotDto.id = id;
     return await this.getGatewaySlotUseCase.execute(getGatewaySlotDto);
   }

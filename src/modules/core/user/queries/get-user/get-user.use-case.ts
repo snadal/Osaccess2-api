@@ -11,15 +11,17 @@ import { User } from '../../entities/user.entity';
 import { GetUserDto } from './get-user.dto';
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getUserDto: GetUserDto): Promise<User> {
+  async execute(getUserDto: GetUserDto): Promise<{ data: User }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -92,7 +94,9 @@ export class GetUserUseCase {
         Reflect.deleteProperty(user, 'password');
       }
 
-      return user;
+      return {
+        data: user,
+      };
     } catch (error) {
       throw error;
     }

@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserListDto } from './get-user-list.dto';
@@ -8,12 +8,22 @@ import {
   COMMON_PAGINATION_SORT_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
+import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserListUseCase {
-  constructor(private readonly repositoryService: RepositoryService) {}
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
+  ) {}
 
-  async execute(getUserListDto: GetUserListDto): Promise<any> {
+  async execute(
+    getUserListDto: GetUserListDto,
+  ): Promise<{ data: User[]; pagination: CommonPaginationResponseDto }> {
     try {
       // INPUT DESTRUCTURE
 

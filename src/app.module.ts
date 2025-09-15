@@ -49,7 +49,8 @@ import { TenantThroughRequestMiddleware } from './modules/core/tenant/middleware
   ],
 })
 export class AppModule {
-  // Middleware for adding tenant to request. API-KEY.
+  // Middleware for adding tenant to request. Tenant has the API-KEY.
+  // Middleware for adding requestId to request.
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(TenantThroughRequestMiddleware)

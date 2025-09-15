@@ -17,18 +17,19 @@ import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/services/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockLockInitializeUseCase: PostOmnilockLockInitializeUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(postLockDto: PostLockDto): Promise<any> {
+  async execute(postLockDto: PostLockDto): Promise<{ data: Lock }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -52,10 +53,11 @@ export class PostLockUseCase {
       let lockSlot: LockSlot = null;
 
       try {
-        lockSlot = await this.getLockSlotUseCase.execute({
+        const response = await this.getLockSlotUseCase.execute({
           id: lockSlotId,
           include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
         });
+        lockSlot = response.data;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /locks', error.message);
@@ -126,7 +128,7 @@ export class PostLockUseCase {
 
       // RESPONSE
 
-      return savedLock;
+      return { data: savedLock };
     } catch (error) {
       throw error;
     }

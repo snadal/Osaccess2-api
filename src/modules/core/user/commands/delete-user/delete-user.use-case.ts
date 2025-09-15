@@ -46,10 +46,11 @@ export class DeleteUserUseCase {
       ];
 
       //VALIDATE USER EXISTS
-      const user = await this.getUserUseCase.execute({
+      const response = await this.getUserUseCase.execute({
         id,
         include,
       });
+      const user = response.data;
 
       // REPOSITORIES
 

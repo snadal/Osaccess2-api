@@ -1,5 +1,6 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNumber, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 export class PostGatewayDto {
   @ApiProperty({
@@ -8,15 +9,14 @@ export class PostGatewayDto {
     description: 'MAC address of the gateway',
   })
   @IsString()
-  @IsNotEmpty()
   macAddress: string;
 
   @ApiProperty({
-    type: String,
+    type: Number,
     example: '1',
     description: 'ID of the gateway slot to associate with this gateway',
   })
-  @IsString()
-  @IsNotEmpty()
-  gatewaySlotId: string;
+  @IsNumber()
+  @Type(() => Number)
+  gatewaySlotId: number;
 }

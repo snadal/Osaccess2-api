@@ -77,3 +77,11 @@ export class CommonPaginationDto {
   @IsDate()
   createdAtEnd?: Date;
 }
+
+export class CommonPaginationResponseDto {
+  total: number;
+  page: number;
+  limit: number;
+  lastPage: number;
+  resource: string;
+}

@@ -9,18 +9,18 @@ import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { DeletePermissionDto } from './delete-permission.dto';
 import { Permission } from '../../entities/permission.entity';
-import { Method } from 'src/modules/core/method/entities/method.entity';
 import { PERMISSION_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeletePermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
   ) {}
 
@@ -30,7 +30,7 @@ export class DeletePermissionUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, cascade = true } = deletePermissionDto;
+      const { id } = deletePermissionDto;
 
       // INPUT VALIDATION
 
@@ -45,10 +45,12 @@ export class DeletePermissionUseCase {
 
       // VALIDATE PERMISSION EXISTS
 
-      const permission = await this.getPermissionUseCase.execute({
+      const response = await this.getPermissionUseCase.execute({
         id,
         include: [PERMISSION_ENTITY_INCLUDE_ENUM.METHODS],
       });
+
+      const permission = response.data;
 
       if (!permission) {
         throw new NotFoundException(
@@ -61,29 +63,10 @@ export class DeletePermissionUseCase {
       permission.isActive = false;
       await permissionRepository.save(permission);
 
-      // CASCADE DELETE RELATED ENTITIES
-
-      if (cascade && permission.methods && permission.methods.length > 0) {
-        // Soft delete associated methods
-        const methodRepository: Repository<Method> =
-          await this.repositoryService.getRepository(Method);
-
-        for (const method of permission.methods) {
-          const methodEntity = await methodRepository.findOne({
-            where: { id: method.id, isActive: true },
-          });
-
-          if (methodEntity) {
-            methodEntity.isActive = false;
-            await methodRepository.save(methodEntity);
-          }
-        }
-      }
-
       // RESPONSE
 
       return {
-        message: `Permission with id ${id} has been successfully deleted${cascade ? ' along with its related entities' : ''}.`,
+        message: `Permission with id ${id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /permissions', error.message);

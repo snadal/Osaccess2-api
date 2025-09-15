@@ -11,16 +11,19 @@ import { PostGatewaySlotDto } from './post-gateway-slot.dto';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewaySlotUseCase {
   constructor(
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
-    @Inject(REQUEST) private readonly request: any,
+    private readonly repositoryService: RepositoryService,
   ) {}
 
-  async execute(postGatewaySlotDto: PostGatewaySlotDto): Promise<GatewaySlot> {
+  async execute(
+    postGatewaySlotDto: PostGatewaySlotDto,
+  ): Promise<{ data: GatewaySlot }> {
     try {
       // INPUT DESTRUCTURE
       const { name, description } = postGatewaySlotDto;
@@ -58,7 +61,7 @@ export class PostGatewaySlotUseCase {
       );
 
       // RESPONSE
-      return savedGatewaySlot;
+      return { data: savedGatewaySlot };
     } catch (error) {
       this.logger.warn('POST /gateway-slots', error.message);
       throw error;
