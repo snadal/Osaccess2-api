@@ -12,17 +12,18 @@ import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.us
 import { PutLockSlotDto } from './put-lock-slot.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutLockSlotUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putLockSlotDto: PutLockSlotDto): Promise<LockSlot> {
+  async execute(putLockSlotDto: PutLockSlotDto): Promise<{ data: LockSlot }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -40,7 +41,8 @@ export class PutLockSlotUseCase {
 
       let existingLockSlot: LockSlot;
       try {
-        existingLockSlot = await this.getLockSlotUseCase.execute({ id });
+        const response = await this.getLockSlotUseCase.execute({ id });
+        existingLockSlot = response.data;
       } catch (error) {
         this.logger.warn('PUT /lock-slots', error.message);
         throw new NotFoundException(`LockSlot with ID ${id} not found.  `);
@@ -84,7 +86,7 @@ export class PutLockSlotUseCase {
 
       // RESPONSE
 
-      return updatedLockSlot;
+      return { data: updatedLockSlot };
     } catch (error) {
       throw error;
     }

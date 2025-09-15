@@ -11,8 +11,8 @@ export class GetUserController {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/users/self')
-  async getSelf(
+  @Get('v1/users/me')
+  async getMe(
     @Request() req: any,
     @Query() getUserDto: GetUserDto,
   ): Promise<any> {

@@ -53,6 +53,7 @@ export class GetLockSlotActivityListUseCase {
       } = getLockSlotActivityListDto;
 
       // REPOSITORY
+
       const lockSlotActivityRepository: Repository<LockSlotActivity> =
         await this.repositoryService.getRepository(LockSlotActivity);
 

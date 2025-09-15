@@ -20,6 +20,42 @@ export enum LANG_ENUM {
   ZH = 'zh',
 }
 
+// TENANT ENTITY
+
+export enum TENANT_ENTITY_FIELDS_ENUM {
+  NAME = 'name',
+  SUBDOMAIN = 'subdomain',
+  //MASTER_USER_EMAIL = 'masterUserEmail',  // Hidden field.
+  //MASTER_USER_PASSWORD = 'masterUserPassword',  // Hidden field.
+  //API_KEY = 'apiKey',  // Hidden field.
+  //OMNILOCK_ID = 'omnilockId', // Hidden field.
+  //OMNILOCK_USERNAME = 'omnilockUsername', // Hidden field.
+  //OMNILOCK_PASSWORD = 'omnilockPassword', // Hidden field.
+  //OMNILOCK_HOTEL_DATA = 'omnilockHotelData', // Hidden field.
+  TIME_ZONE = 'timeZone',
+  PREFERRED_LANGUAGE = 'preferredLanguage',
+  INFRASTRUCTURE_CODE_DIGITS_FOR_ROOM_SPACES = 'infrastructureCodeDigitsForRoomSpaces',
+  USE_LOCAL_LOG_SERVICE = 'useLocalLogService',
+  USE_EXTERNAL_LOG_SERVICE = 'useExternalLogService',
+  EXTERNAL_LOG_SERVICE_URL = 'externalLogServiceUrl',
+  HAS_STAFF_MANAGEMENT_EXTENSION = 'hasStaffManagementExtension',
+  HAS_HOTEL_MANAGEMENT_EXTENSION = 'hasHotelManagementExtension',
+  HAS_OFFICE_MANAGEMENT_EXTENSION = 'hasOfficeManagementExtension',
+  HAS_MIFARE_CLASSIC_CARD_METHOD_EXTENSION = 'hasMifareClassicCardMethodExtension',
+  HAS_MIFARE_DESFIRE_CARD_METHOD_EXTENSION = 'hasMifareDesfireCardMethodExtension',
+  HAS_PASSCODE_METHOD_EXTENSION = 'hasPasscodeMethodExtension',
+  HAS_E_KEY_METHOD_EXTENSION = 'hasEkeyMethodExtension',
+  HAS_WALLET_METHOD_EXTENSION = 'hasWalletMethodExtension',
+  HAS_EMAIL_NOTIFICATION_EXTENSION = 'hasEmailNotificationExtension',
+  HAS_WHATSAPP_NOTIFICATION_EXTENSION = 'hasWhatsappNotificationExtension',
+  HAS_SMS_NOTIFICATION_EXTENSION = 'hasSMSNotificationExtension',
+  HAS_CUSTOM_EMAIL_TEMPLATES_PLUGIN_EXTENSION = 'hasCustomEmailTemplatesPluginExtension',
+  HAS_CARDOSACCESS_V2_PLUGIN_EXTENSION = 'hasCardOSAccessV2PluginExtension',
+  HAS_NET_ENCODER_PLUGIN_EXTENSION = 'hasNetEncoderPluginExtension',
+  HAS_MEWS_PMS_INTEGRATION_EXTENSION = 'hasMewsPmsIntegrationExtension',
+  HAS_CLOUDBEDS_PMS_INTEGRATION_EXTENSION = 'hasCloudBedsPmsIntegrationExtension',
+}
+
 // USER ENTITY
 
 export enum USER_ENTITY_ROLE_ENUM {

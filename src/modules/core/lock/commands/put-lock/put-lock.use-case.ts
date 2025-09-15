@@ -12,17 +12,18 @@ import { GetLockUseCase } from '../../queries/get-lock/get-lock.use-case';
 import { PutLockDto } from './put-lock.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutLockUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getLockUseCase: GetLockUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putLockDto: PutLockDto): Promise<Lock> {
+  async execute(putLockDto: PutLockDto): Promise<{ data: Lock }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -40,7 +41,8 @@ export class PutLockUseCase {
 
       let existingLock: Lock;
       try {
-        existingLock = await this.getLockUseCase.execute({ id });
+        const response = await this.getLockUseCase.execute({ id });
+        existingLock = response.data;
       } catch (error) {
         this.logger.warn('PUT /locks', error.message);
         throw new NotFoundException(`Lock with ID ${id} not found.  `);
@@ -89,7 +91,7 @@ export class PutLockUseCase {
 
       // RESPONSE
 
-      return updatedLock;
+      return { data: updatedLock };
     } catch (error) {
       throw error;
     }

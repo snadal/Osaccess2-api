@@ -1,6 +1,6 @@
-import { BadRequestException, Injectable, Scope } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { PostKeyDto } from './post-key.dto';
-import { DeepPartial, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
@@ -14,18 +14,21 @@ import {
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostKeyUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(postKeyDto: PostKeyDto): Promise<any> {
+  async execute(postKeyDto: PostKeyDto): Promise<{ data: Key }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -45,14 +48,16 @@ export class PostKeyUseCase {
       let lockSlot: LockSlot = null;
 
       try {
-        method = await this.getMethodUseCase.execute({
+        const response = await this.getMethodUseCase.execute({
           id: methodId,
           include: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
         });
-        lockSlot = await this.getLockSlotUseCase.execute({
+        method = response.data;
+        const response2 = await this.getLockSlotUseCase.execute({
           id: lockSlotId,
           include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
         });
+        lockSlot = response2.data;
       } catch (error) {
         this.logger.error('POST /keys', error.message, error.stack);
       }
@@ -168,7 +173,7 @@ export class PostKeyUseCase {
 
       // RESPONSE
 
-      return savedKey;
+      return { data: savedKey };
     } catch (error) {
       throw error;
     }

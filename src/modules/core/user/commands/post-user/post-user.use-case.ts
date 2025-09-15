@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
@@ -14,16 +13,19 @@ import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostUserUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(postUserDto: PostUserDto): Promise<any> {
+  async execute(postUserDto: PostUserDto): Promise<{ data: User }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -41,10 +43,11 @@ export class PostUserUseCase {
       // CONFLICT VALIDATION
 
       try {
-        const user = await this.getUserUseCase.execute({ email });
+        const response = await this.getUserUseCase.execute({ email });
+        const user = response.data;
 
         // If exist, return user.
-        return user;
+        return { data: user };
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           throw error;
@@ -77,7 +80,7 @@ export class PostUserUseCase {
 
       delete savedUser.password;
 
-      return savedUser;
+      return { data: savedUser };
     } catch (error) {
       throw error;
     }

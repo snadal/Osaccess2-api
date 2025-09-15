@@ -4,15 +4,21 @@ import { SpaceTag } from '../../entities/space-tag.entity';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { GetSpaceTagListDto } from './space-tag-list.dto';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceTagListUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getSpaceTagListDto: GetSpaceTagListDto): Promise<any> {
+  async execute(
+    getSpaceTagListDto: GetSpaceTagListDto,
+  ): Promise<{ data: SpaceTag[]; pagination: CommonPaginationResponseDto }> {
     const { page = 1, limit = 10 } = getSpaceTagListDto;
 
     const spaceTagRepository: Repository<SpaceTag> =

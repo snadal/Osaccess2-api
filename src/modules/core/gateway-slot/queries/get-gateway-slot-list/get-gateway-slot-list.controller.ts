@@ -16,7 +16,7 @@ export class GetGatewaySlotListController {
   @Get('v1/gateway-slots')
   async getGatewaySlotList(
     @Query() getGatewaySlotListDto: GetGatewaySlotListDto,
-  ) {
+  ): Promise<any> {
     return this.getGatewaySlotListUseCase.execute(getGatewaySlotListDto);
   }
 }

@@ -10,16 +10,17 @@ import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/consol
 import { Floor } from '../../entities/floor.entity';
 import { Repository } from 'typeorm';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class GetFloorUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
   ) {}
 
-  async execute(getFloorDto: GetFloorDto): Promise<any> {
+  async execute(getFloorDto: GetFloorDto): Promise<{ data: Floor }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -87,7 +88,9 @@ export class GetFloorUseCase {
 
       // RESPONSE
 
-      return floor;
+      return {
+        data: floor,
+      };
     } catch (error) {
       throw error;
     }

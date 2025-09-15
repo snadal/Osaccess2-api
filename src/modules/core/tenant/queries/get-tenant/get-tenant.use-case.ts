@@ -4,17 +4,22 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import { Tenant } from '../../entities/tenant.entity';
 import { GetTenantDto } from './get-tenant.dto';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetTenantUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getTenantDto: GetTenantDto): Promise<Tenant> {
+  async execute(getTenantDto: GetTenantDto): Promise<{ data: Tenant }> {
     try {
       // INPUT DESTRUCTURE
+
+      const { fields, isForRequest } = getTenantDto;
 
       // INPUT VALIDATION
 
@@ -29,9 +34,39 @@ export class GetTenantUseCase {
 
       // FILTERS
 
+      // FIELDS
+
+      if (fields?.length) {
+        const selectedFields = fields.map(field => `Tenant.${field}`);
+        queryBuilder.select(selectedFields);
+
+        if (!selectedFields.includes('Tenant.id')) {
+          queryBuilder.addSelect('Tenant.id');
+        }
+      } else {
+        queryBuilder.select('Tenant');
+      }
+
+      // FOR REQUEST
+
+      if (isForRequest) {
+        queryBuilder.select('Tenant');
+        // Include hidden fields for request context
+        queryBuilder.addSelect([
+          'Tenant.masterUserEmail',
+          'Tenant.masterUserPassword',
+          'Tenant.apiKey',
+          'Tenant.omnilockId',
+          'Tenant.omnilockUsername',
+          'Tenant.omnilockPassword',
+          'Tenant.omnilockHotelData',
+        ]);
+      }
+
       // QUERY EXECUTION
 
-      const tenant: Tenant | null = await queryBuilder.getOne();
+      const tenant: Tenant | null =
+        (await queryBuilder.getOne()) as Tenant | null;
 
       if (!tenant) {
         throw new NotFoundException(`Tenant not found on OSAccess database.`);
@@ -39,7 +74,9 @@ export class GetTenantUseCase {
 
       // RESPONSE
 
-      return tenant;
+      return {
+        data: tenant,
+      };
     } catch (error) {
       throw error;
     }

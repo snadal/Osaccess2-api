@@ -13,18 +13,19 @@ import { GetFloorUseCase } from '../../queries/get-floor/get-floor.use-case';
 import { GetFloorListUseCase } from '../../queries/get-floor-list/get-floor-list.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutFloorUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getFloorUseCase: GetFloorUseCase,
     private readonly getFloorListUseCase: GetFloorListUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putFloorDto: PutFloorDto): Promise<Floor> {
+  async execute(putFloorDto: PutFloorDto): Promise<{ data: Floor }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -40,9 +41,10 @@ export class PutFloorUseCase {
 
       // GET EXISTING FLOOR
 
-      let existingFloor: Floor;
+      let existingFloor: Floor | null = null;
       try {
-        existingFloor = await this.getFloorUseCase.execute({ id });
+        const response = await this.getFloorUseCase.execute({ id });
+        existingFloor = response.data;
       } catch (error) {
         this.logger.warn('PUT /floors', error.message);
         throw new NotFoundException(`Floor with ID ${id} not found.`);
@@ -51,11 +53,13 @@ export class PutFloorUseCase {
       // NAME CONFLICT VALIDATION
 
       if (updateData.name && updateData.name !== existingFloor.name) {
-        const existingFloorName = await this.getFloorListUseCase.execute({
+        const response = await this.getFloorListUseCase.execute({
           name: updateData.name,
         });
 
-        if (existingFloorName.data.length > 0) {
+        const existingFloorByName = response.data;
+
+        if (existingFloorByName.length > 0) {
           throw new ConflictException(
             `Floor with name "${updateData.name}" already exists.`,
           );
@@ -82,7 +86,7 @@ export class PutFloorUseCase {
 
       // RESPONSE
 
-      return updatedFloor;
+      return { data: updatedFloor };
     } catch (error) {
       throw error;
     }

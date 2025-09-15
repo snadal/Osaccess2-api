@@ -22,21 +22,24 @@ import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostPermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(postPermissionDto: PostPermissionDto): Promise<any> {
+  async execute(
+    postPermissionDto: PostPermissionDto,
+  ): Promise<{ data: Permission }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -84,8 +87,14 @@ export class PostPermissionUseCase {
       let userOwner: User = null;
 
       try {
-        userCreator = await this.getUserUseCase.execute({ id: userCreatorId });
-        userOwner = await this.getUserUseCase.execute({ id: userOwnerId });
+        const response = await this.getUserUseCase.execute({
+          id: userCreatorId,
+        });
+        userCreator = response.data;
+        const response2 = await this.getUserUseCase.execute({
+          id: userOwnerId,
+        });
+        userOwner = response2.data;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /permissions', error.message);
@@ -216,7 +225,7 @@ export class PostPermissionUseCase {
 
       // RESPONSE
 
-      return savedPermission;
+      return { data: savedPermission };
     } catch (error) {
       throw error;
     }

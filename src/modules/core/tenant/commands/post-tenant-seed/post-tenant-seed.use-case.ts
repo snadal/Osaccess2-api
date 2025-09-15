@@ -59,38 +59,41 @@ export class PostTenantSeedUseCase {
 
       // 4. Create Example Floor.
 
-      const exampleFloor = await this.postFloorUseCase.execute({
+      const exampleFloorResponse = await this.postFloorUseCase.execute({
         name: 'Example Floor',
         description: 'Example Floor',
         zoneId: exampleZone.id,
       });
+      const exampleFloor = exampleFloorResponse.data;
 
       // 5. Create Example Space Type Room.
 
-      const exampleSpaceTypeRoom = await this.postSpaceUseCase.execute({
+      const exampleSpaceTypeRoomResponse = await this.postSpaceUseCase.execute({
         type: SPACE_ENTITY_TYPE_ENUM.ROOM,
         code: 1,
         description: 'This is an example room',
         floorId: exampleFloor.id,
       });
-
+      const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
       // 6. Create Example Space Type CommonArea.
 
-      const exampleSpaceTypeCommonArea = await this.postSpaceUseCase.execute({
-        type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
-        code: 1,
-        description: 'This is an example common area',
-        floorId: exampleFloor.id,
-      });
-
+      const exampleSpaceTypeCommonAreaResponse =
+        await this.postSpaceUseCase.execute({
+          type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
+          code: 1,
+          description: 'This is an example common area',
+          floorId: exampleFloor.id,
+        });
+      const exampleSpaceTypeCommonArea =
+        exampleSpaceTypeCommonAreaResponse.data;
       // RESPONSE
 
       return {
         message: 'Tenant seed created',
         data: {
-          masterUser: masterUser,
-          adminUser: adminUser,
-          exampleZone: exampleZone,
+          masterUser: masterUser.data,
+          adminUser: adminUser.data,
+          exampleZone: exampleZone.data,
           exampleFloor: exampleFloor,
           exampleSpaceTypeRoom: exampleSpaceTypeRoom,
           exampleSpaceTypeCommonArea: exampleSpaceTypeCommonArea,

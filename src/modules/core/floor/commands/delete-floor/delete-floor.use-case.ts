@@ -1,7 +1,6 @@
 import {
   Injectable,
   Scope,
-  Logger,
   BadRequestException,
   NotFoundException,
   Inject,
@@ -14,18 +13,17 @@ import { Floor } from '../../entities/floor.entity';
 import { Repository } from 'typeorm';
 import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteFloorUseCase {
-  // CONSTRUCTOR
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
     private readonly getFloorUseCase: GetFloorUseCase,
   ) {}
 
-  // FUNCTION
   async execute(deleteFloorDto: DeleteFloorDto): Promise<{ message: string }> {
     try {
       // INPUT DESTRUCTURE
@@ -37,15 +35,15 @@ export class DeleteFloorUseCase {
       if (!id) {
         throw new BadRequestException('Floor ID is required');
       }
-      // REPOSITORIES
 
-      const floorRepository: Repository<Floor> =
-        await this.repositoryService.getRepository(Floor);
+      // SEARCH
 
-      const floor = await this.getFloorUseCase.execute({
+      const response = await this.getFloorUseCase.execute({
         id,
         include: [FLOOR_ENTITY_INCLUDE_ENUM.SPACES],
       });
+
+      const floor = response.data;
 
       if (!floor) {
         throw new NotFoundException(
@@ -53,9 +51,18 @@ export class DeleteFloorUseCase {
         );
       }
 
-      // SOFT DELETE FLOOR
+      // REPOSITORY
+
+      const floorRepository: Repository<Floor> =
+        await this.repositoryService.getRepository(Floor);
+
       floor.isActive = false;
+
+      // SAVE
+
       await floorRepository.save(floor);
+
+      // RESPONSE
 
       return {
         message: `Floor with id ${id} has been successfully deleted.`,

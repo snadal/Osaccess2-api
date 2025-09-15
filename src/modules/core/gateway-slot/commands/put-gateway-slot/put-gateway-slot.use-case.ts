@@ -12,17 +12,20 @@ import { GetGatewaySlotUseCase } from '../../queries/get-gateway-slot/get-gatewa
 import { PutGatewaySlotDto } from './put-gateway-slot.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutGatewaySlotUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getGatewaySlotUseCase: GetGatewaySlotUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putGatewaySlotDto: PutGatewaySlotDto): Promise<GatewaySlot> {
+  async execute(
+    putGatewaySlotDto: PutGatewaySlotDto,
+  ): Promise<{ data: GatewaySlot }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -40,7 +43,8 @@ export class PutGatewaySlotUseCase {
 
       let existingGatewaySlot: GatewaySlot;
       try {
-        existingGatewaySlot = await this.getGatewaySlotUseCase.execute({ id });
+        const response = await this.getGatewaySlotUseCase.execute({ id });
+        existingGatewaySlot = response.data;
       } catch (error) {
         this.logger.warn('PUT /gateway-slots', error.message);
         throw new NotFoundException(`GatewaySlot with ID ${id} not found.`);
@@ -50,10 +54,16 @@ export class PutGatewaySlotUseCase {
 
       if (updateData.name && updateData.name !== existingGatewaySlot.name) {
         try {
-          await this.getGatewaySlotUseCase.execute({ name: updateData.name });
-          throw new ConflictException(
-            `GatewaySlot with name ${updateData.name} already exists.`,
-          );
+          const response = await this.getGatewaySlotUseCase.execute({
+            name: updateData.name,
+          });
+          const existingGatewaySlotByName = response.data;
+
+          if (existingGatewaySlotByName) {
+            throw new ConflictException(
+              `GatewaySlot with name ${updateData.name} already exists.`,
+            );
+          }
         } catch (error) {
           if (!(error instanceof NotFoundException)) {
             this.logger.warn('PUT /gateway-slots', error.message);
@@ -84,7 +94,7 @@ export class PutGatewaySlotUseCase {
 
       // RESPONSE
 
-      return updatedGatewaySlot;
+      return { data: updatedGatewaySlot };
     } catch (error) {
       throw error;
     }

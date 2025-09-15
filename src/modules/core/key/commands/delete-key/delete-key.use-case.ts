@@ -18,9 +18,9 @@ import { REQUEST } from '@nestjs/core';
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteKeyUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
     private readonly getKeyUseCase: GetKeyUseCase,
   ) {}
 
@@ -43,10 +43,12 @@ export class DeleteKeyUseCase {
 
       // VALIDATE KEY EXISTS
 
-      const key = await this.getKeyUseCase.execute({
+      const response = await this.getKeyUseCase.execute({
         id,
         include: [KEY_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
       });
+
+      const key = response.data;
 
       if (!key) {
         throw new NotFoundException(

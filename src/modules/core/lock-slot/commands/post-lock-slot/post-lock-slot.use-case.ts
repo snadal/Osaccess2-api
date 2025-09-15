@@ -16,18 +16,19 @@ import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-s
 import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(postLockSlotDto: PostLockSlotDto): Promise<any> {
+  async execute(postLockSlotDto: PostLockSlotDto): Promise<{ data: LockSlot }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -64,13 +65,14 @@ export class PostLockSlotUseCase {
       let subSpace: SubSpace = null;
 
       try {
-        subSpace = await this.getSubSpaceUseCase.execute({
+        const response = await this.getSubSpaceUseCase.execute({
           id: subSpaceId,
           include: [
             SUB_SPACE_ENTITY_INCLUDE_ENUM.SPACE,
             SUB_SPACE_ENTITY_INCLUDE_ENUM.LOCK_SLOTS,
           ],
         });
+        subSpace = response.data;
       } catch (error) {
         if (error instanceof NotFoundException) {
           throw new NotFoundException(
@@ -114,7 +116,7 @@ export class PostLockSlotUseCase {
 
       // RESPONSE
 
-      return savedLockSlot;
+      return { data: savedLockSlot };
     } catch (error) {
       throw error;
     }

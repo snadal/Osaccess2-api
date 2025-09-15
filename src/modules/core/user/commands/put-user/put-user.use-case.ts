@@ -6,23 +6,24 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
-import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
 import { PutUserDto } from './put-user.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class PutUserUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putUserDto: PutUserDto): Promise<User> {
+  async execute(putUserDto: PutUserDto): Promise<{ data: User }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -40,7 +41,8 @@ export class PutUserUseCase {
 
       let existingUser: User;
       try {
-        existingUser = await this.getUserUseCase.execute({ id });
+        const response = await this.getUserUseCase.execute({ id });
+        existingUser = response.data;
       } catch (error) {
         this.logger.warn('PUT /users', error.message);
         throw new NotFoundException(`User with ID ${id} not found. `);
@@ -49,17 +51,17 @@ export class PutUserUseCase {
       // EMAIL CONFLICT VALIDATION
 
       if (updateData.email && updateData.email !== existingUser.email) {
-        const userRepository: Repository<User> =
-          await this.repositoryService.getRepository(User);
-
-        const userWithSameEmail = await userRepository.findOne({
-          where: { email: updateData.email },
-        });
-
-        if (userWithSameEmail && userWithSameEmail.id !== existingUser.id) {
+        try {
+          await this.getUserUseCase.execute({ email: updateData.email });
           throw new ConflictException(
             `User with email "${updateData.email}" already exists.`,
           );
+        } catch (error) {
+          if (!(error instanceof NotFoundException)) {
+            throw new ConflictException(
+              `User with email "${updateData.email}" already exists.`,
+            );
+          }
         }
       }
 
@@ -83,7 +85,7 @@ export class PutUserUseCase {
 
       // RESPONSE
 
-      return updatedUser;
+      return { data: updatedUser };
     } catch (error) {
       throw error;
     }

@@ -47,10 +47,11 @@ export class PostLockSlotActivityUseCase {
       let lock: Lock | null = null;
 
       try {
-        lock = await this.getLockUseCase.execute({
+        const response = await this.getLockUseCase.execute({
           externalId: postLockSlotActivityDto.lockId,
           include: [LOCK_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
         });
+        lock = response.data;
       } catch (error) {}
 
       if (!lock) {
@@ -60,10 +61,11 @@ export class PostLockSlotActivityUseCase {
       let key: Key | null = null;
 
       try {
-        key = await this.getKeyUseCase.execute({
+        const response = await this.getKeyUseCase.execute({
           type: lockSlotActivitykeyType,
           value: postLockSlotActivityDto.keyboardPwd,
         });
+        key = response.data;
       } catch (error) {
         //console.log(error);
         // Nothing.

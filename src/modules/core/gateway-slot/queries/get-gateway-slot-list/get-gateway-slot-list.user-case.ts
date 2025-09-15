@@ -5,17 +5,24 @@ import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotListUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getGatewaySlotListDto: GetGatewaySlotListDto): Promise<any> {
+  async execute(
+    getGatewaySlotListDto: GetGatewaySlotListDto,
+  ): Promise<{ data: GatewaySlot[]; pagination: CommonPaginationResponseDto }> {
     try {
       // INPUT DESTRUCTURE
+
       const {
         ids,
         name,
@@ -27,14 +34,17 @@ export class GetGatewaySlotListUseCase {
       } = getGatewaySlotListDto;
 
       // REPOSITORY
+
       const gatewaySlotListRepository: Repository<GatewaySlot> =
         await this.repositoryService.getRepository(GatewaySlot);
 
       // CREATE QUERY BUILDER
+
       const queryBuilder =
         gatewaySlotListRepository.createQueryBuilder('GatewaySlot');
 
       // FILTERS
+
       if (ids?.length > 0) {
         queryBuilder.andWhere('GatewaySlot.id IN (:...ids)', { ids });
       }
@@ -46,6 +56,7 @@ export class GetGatewaySlotListUseCase {
       }
 
       // FIELDS
+
       if (fields?.length > 0) {
         const selectedFields = fields.map(field => `GatewaySlot.${field}`);
         queryBuilder.select(selectedFields);
@@ -65,6 +76,7 @@ export class GetGatewaySlotListUseCase {
       }
 
       // RELATIONS
+
       if (include && include.length > 0) {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`GatewaySlot.${relation}`, relation);
@@ -72,10 +84,11 @@ export class GetGatewaySlotListUseCase {
       }
 
       // SORTING
+
       queryBuilder.orderBy(`GatewaySlot.${sort}`, 'ASC');
 
       // PAGINATION
-      // If filtering by specific IDs, disable pagination to get all requested IDs
+
       let skip = 0;
       let take: number;
 
@@ -83,20 +96,19 @@ export class GetGatewaySlotListUseCase {
       const hasIds = Array.isArray(ids) && ids.length > 0;
 
       if (hasIds || noPagination) {
-        // No pagination
         take = hasIds ? ids.length : limit;
       } else {
-        // With pagination
         skip = (page - 1) * limit;
         take = limit;
       }
 
       queryBuilder.skip(skip).take(take);
 
-      // EXECUTION
+      // QUERY EXECUTION
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      // OUTPUT VALIDATION
+      // VALIDATION
+
       if (ids?.length > 0) {
         const foundIds = data.map(item => item.id);
         const missingIds = ids.filter(id => !foundIds.includes(id.toString()));
@@ -109,6 +121,7 @@ export class GetGatewaySlotListUseCase {
       }
 
       // RESPONSE
+
       return {
         data,
         pagination: {

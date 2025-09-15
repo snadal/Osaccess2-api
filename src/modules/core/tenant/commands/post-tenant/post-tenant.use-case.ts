@@ -90,7 +90,8 @@ export class PostTenantUseCase {
       let tenant: Tenant = null;
 
       try {
-        tenant = await this.getTenantUseCase.execute({});
+        const response = await this.getTenantUseCase.execute({});
+        tenant = response.data;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           throw error;

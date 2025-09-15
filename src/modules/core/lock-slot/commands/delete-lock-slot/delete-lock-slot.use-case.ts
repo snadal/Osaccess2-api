@@ -15,11 +15,12 @@ import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteLockSlotUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
@@ -46,7 +47,7 @@ export class DeleteLockSlotUseCase {
 
       // VALIDATE LOCK SLOT EXISTS
 
-      const lockSlot = await this.getLockSlotUseCase.execute({
+      const response = await this.getLockSlotUseCase.execute({
         id,
         include: [
           LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK,
@@ -54,6 +55,8 @@ export class DeleteLockSlotUseCase {
           LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK_SLOT_ACTIVITY,
         ],
       });
+
+      const lockSlot = response.data;
 
       if (!lockSlot) {
         throw new NotFoundException(

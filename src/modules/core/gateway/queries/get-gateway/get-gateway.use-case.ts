@@ -11,17 +11,21 @@ import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayDto } from './get-gateway.dto';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewayUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getGatewayDto: GetGatewayDto): Promise<Gateway> {
+  async execute(getGatewayDto: GetGatewayDto): Promise<{ data: Gateway }> {
     try {
       // INPUT DESTRUCTURE
+
       const {
         id,
         macAddress,
@@ -33,6 +37,7 @@ export class GetGatewayUseCase {
       } = getGatewayDto;
 
       // INPUT VALIDATION
+
       if (!id && !macAddress && !name) {
         throw new BadRequestException(
           'No identifier was provided. Please provide either id, macAddress, or name.',
@@ -40,13 +45,16 @@ export class GetGatewayUseCase {
       }
 
       // REPOSITORY
+
       const gatewayRepository: Repository<Gateway> =
         await this.repositoryService.getRepository(Gateway);
 
       // QUERY BUILDER
+
       const queryBuilder = gatewayRepository.createQueryBuilder('gateway');
 
       // FILTERS
+
       if (id) {
         queryBuilder.where('gateway.id = :id', { id });
       }
@@ -64,6 +72,7 @@ export class GetGatewayUseCase {
       }
 
       // FIELDS
+
       if (fields?.length > 0) {
         const selectedFields = fields.map(field => `gateway.${field}`);
         queryBuilder.select(selectedFields);
@@ -83,6 +92,7 @@ export class GetGatewayUseCase {
       }
 
       // RELATIONS
+
       if (include?.length > 0) {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`gateway.${relation}`, relation);
@@ -90,6 +100,7 @@ export class GetGatewayUseCase {
       }
 
       // QUERY EXECUTION
+
       const gateway = await queryBuilder.getOne();
 
       if (!gateway) {
@@ -99,7 +110,8 @@ export class GetGatewayUseCase {
       }
 
       // RESPONSE
-      return gateway;
+
+      return { data: gateway };
     } catch (error) {
       throw error;
     }

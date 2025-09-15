@@ -14,17 +14,18 @@ import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/consol
 import { REQUEST } from '@nestjs/core';
 import { Method } from '../../../method/entities/method.entity';
 import { LockSlot } from '../../../lock-slot/entities/lock-slot.entity';
+import { Request } from 'express';
 
 @Injectable()
 export class PutKeyUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getKeyUseCase: GetKeyUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putKeyDto: PutKeyDto): Promise<Key> {
+  async execute(putKeyDto: PutKeyDto): Promise<{ data: Key }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -42,7 +43,8 @@ export class PutKeyUseCase {
 
       let existingKey: Key;
       try {
-        existingKey = await this.getKeyUseCase.execute({ id });
+        const response = await this.getKeyUseCase.execute({ id });
+        existingKey = response.data;
       } catch (error) {
         this.logger.warn('PUT /keys', error.message);
         throw new NotFoundException(`Key with ID ${id} not found.`);
@@ -119,7 +121,7 @@ export class PutKeyUseCase {
 
       // RESPONSE
 
-      return updatedKey;
+      return { data: updatedKey };
     } catch (error) {
       throw error;
     }

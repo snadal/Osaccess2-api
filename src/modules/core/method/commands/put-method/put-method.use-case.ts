@@ -11,17 +11,18 @@ import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
 import { PutMethodDto } from './put-method.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutMethodUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putMethodDto: PutMethodDto): Promise<Method> {
+  async execute(putMethodDto: PutMethodDto): Promise<{ data: Method }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -39,7 +40,8 @@ export class PutMethodUseCase {
 
       let existingMethod: Method;
       try {
-        existingMethod = await this.getMethodUseCase.execute({ id });
+        const response = await this.getMethodUseCase.execute({ id });
+        existingMethod = response.data;
       } catch (error) {
         this.logger.warn('PUT /methods', error.message);
         throw new NotFoundException(`Method with ID ${id} not found.  `);
@@ -78,7 +80,9 @@ export class PutMethodUseCase {
 
       // RESPONSE
 
-      return updatedMethod;
+      return {
+        data: updatedMethod,
+      };
     } catch (error) {
       throw error;
     }

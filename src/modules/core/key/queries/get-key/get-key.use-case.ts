@@ -9,17 +9,19 @@ import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { GetKeyDto } from './get-key.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
-import { KEY_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetKeyUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getKeyDto: GetKeyDto): Promise<Key> {
+  async execute(getKeyDto: GetKeyDto): Promise<{ data: Key }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -91,7 +93,9 @@ export class GetKeyUseCase {
         );
       }
 
-      return key;
+      return {
+        data: key,
+      };
     } catch (error) {
       throw error;
     }

@@ -10,15 +10,18 @@ import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotDto } from './get-lock-slot.dto';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getLockSlotDto: GetLockSlotDto): Promise<LockSlot> {
+  async execute(getLockSlotDto: GetLockSlotDto): Promise<{ data: LockSlot }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -87,7 +90,9 @@ export class GetLockSlotUseCase {
 
       // RESPONSE
 
-      return lockSlot;
+      return {
+        data: lockSlot,
+      };
     } catch (error) {
       throw error;
     }

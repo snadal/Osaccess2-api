@@ -10,15 +10,18 @@ import { Method } from '../../entities/method.entity';
 import { GetMethodDto } from './get-method.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetMethodUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getMethodDto: GetMethodDto): Promise<Method> {
+  async execute(getMethodDto: GetMethodDto): Promise<{ data: Method }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -84,7 +87,9 @@ export class GetMethodUseCase {
 
       // RESPONSE
 
-      return method;
+      return {
+        data: method,
+      };
     } catch (error) {
       throw error;
     }

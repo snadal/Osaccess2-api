@@ -11,17 +11,18 @@ import { GetZoneUseCase } from '../../queries/get-zone/get-zone.use-case';
 import { PutZoneDto } from './put-zone.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutZoneUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putZoneDto: PutZoneDto): Promise<Zone> {
+  async execute(putZoneDto: PutZoneDto): Promise<{ data: Zone }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -39,7 +40,8 @@ export class PutZoneUseCase {
 
       let existingZone: Zone;
       try {
-        existingZone = await this.getZoneUseCase.execute({ id });
+        const response = await this.getZoneUseCase.execute({ id });
+        existingZone = response.data;
       } catch (error) {
         this.logger.warn('PUT /zones', error.message);
         throw new NotFoundException(`Zone with ID ${id} not found. `);
@@ -65,7 +67,7 @@ export class PutZoneUseCase {
 
       // RESPONSE
 
-      return updatedZone;
+      return { data: updatedZone };
     } catch (error) {
       throw error;
     }

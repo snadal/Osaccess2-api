@@ -11,17 +11,20 @@ import { GetPermissionUseCase } from '../../queries/get-permission/get-permissio
 import { PutPermissionDto } from './put-permission.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutPermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putPermissionDto: PutPermissionDto): Promise<Permission> {
+  async execute(
+    putPermissionDto: PutPermissionDto,
+  ): Promise<{ data: Permission }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -39,7 +42,8 @@ export class PutPermissionUseCase {
 
       let existingPermission: Permission;
       try {
-        existingPermission = await this.getPermissionUseCase.execute({ id });
+        const response = await this.getPermissionUseCase.execute({ id });
+        existingPermission = response.data;
       } catch (error) {
         this.logger.warn('PUT /permissions', error.message);
         throw new NotFoundException(`Permission with ID ${id} not found.`);
@@ -65,7 +69,7 @@ export class PutPermissionUseCase {
 
       // RESPONSE
 
-      return updatedPermission;
+      return { data: updatedPermission };
     } catch (error) {
       throw error;
     }

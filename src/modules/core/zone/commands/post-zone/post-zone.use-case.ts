@@ -14,14 +14,15 @@ import { Zone } from '../../entities/zone.entity';
 import { Repository } from 'typeorm';
 import { GetZoneUseCase } from '../../queries/get-zone/get-zone.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostZoneUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postZoneDto: PostZoneDto): Promise<any> {
@@ -39,7 +40,8 @@ export class PostZoneUseCase {
       // CONFLICT VALIDATION
 
       try {
-        await this.getZoneUseCase.execute({ name });
+        const response = await this.getZoneUseCase.execute({ name });
+        const zone = response.data;
         throw new ConflictException(`Zone with name ${name} already exists.`);
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
@@ -65,7 +67,7 @@ export class PostZoneUseCase {
 
       // RESPONSE
 
-      return savedZone;
+      return { data: savedZone };
     } catch (error) {
       throw error;
     }

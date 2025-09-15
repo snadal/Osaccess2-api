@@ -4,7 +4,6 @@ import { PutSubSpaceUseCase } from './put-sub-space.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PutSubSpaceDto } from './put-sub-space.dto';
-import { SubSpace } from '../../entities/sub-space.entity';
 
 @SwaggerDecorator('Core - SubSpace')
 @Controller()
@@ -16,7 +15,7 @@ export class PutSubSpaceController {
   async putSubSpaceById(
     @Param('id', ParseIntPipe) id: number,
     @Body() putSubSpaceDto: PutSubSpaceDto,
-  ): Promise<SubSpace> {
+  ): Promise<any> {
     putSubSpaceDto.id = id;
     return await this.putSubSpaceUseCase.execute(putSubSpaceDto);
   }

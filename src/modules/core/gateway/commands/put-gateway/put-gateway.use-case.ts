@@ -8,21 +8,22 @@ import {
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
-import { GetGatewayUseCase } from '../../queries/get-geteway/get-gateway.use-case';
+import { GetGatewayUseCase } from '../../queries/get-gateway/get-gateway.use-case';
 import { PutGatewayDto } from './put-gateway.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutGatewayUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getGatewayUseCase: GetGatewayUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putGatewayDto: PutGatewayDto): Promise<Gateway> {
+  async execute(putGatewayDto: PutGatewayDto): Promise<{ data: Gateway }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -40,7 +41,8 @@ export class PutGatewayUseCase {
 
       let existingGateway: Gateway;
       try {
-        existingGateway = await this.getGatewayUseCase.execute({ id });
+        const response = await this.getGatewayUseCase.execute({ id });
+        existingGateway = response.data;
       } catch (error) {
         this.logger.warn('PUT /gateways', error.message);
         throw new NotFoundException(`Gateway with ID ${id} not found. `);
@@ -89,7 +91,7 @@ export class PutGatewayUseCase {
 
       // RESPONSE
 
-      return updatedGateway;
+      return { data: updatedGateway };
     } catch (error) {
       throw error;
     }

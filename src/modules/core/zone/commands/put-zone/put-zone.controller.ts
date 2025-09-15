@@ -4,7 +4,6 @@ import { PutZoneUseCase } from './put-zone.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PutZoneDto } from './put-zone.dto';
-import { Zone } from '../../entities/zone.entity';
 
 @SwaggerDecorator('Core - Zone')
 @Controller()
@@ -16,7 +15,7 @@ export class PutZoneController {
   async putZoneById(
     @Param('id', ParseIntPipe) id: number,
     @Body() putZoneDto: PutZoneDto,
-  ): Promise<Zone> {
+  ): Promise<any> {
     putZoneDto.id = id;
     return await this.putZoneUseCase.execute(putZoneDto);
   }

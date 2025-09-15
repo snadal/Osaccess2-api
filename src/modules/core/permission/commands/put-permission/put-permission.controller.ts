@@ -16,7 +16,7 @@ export class PutPermissionController {
   async putPermissionById(
     @Param('id', ParseIntPipe) id: number,
     @Body() putPermissionDto: PutPermissionDto,
-  ): Promise<Permission> {
+  ): Promise<any> {
     putPermissionDto.id = id;
     return await this.putPermissionUseCase.execute(putPermissionDto);
   }

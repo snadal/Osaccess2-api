@@ -11,17 +11,18 @@ import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
 import { PutSpaceDto } from './put-space.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutSpaceUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putSpaceDto: PutSpaceDto): Promise<Space> {
+  async execute(putSpaceDto: PutSpaceDto): Promise<{ data: Space }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -39,7 +40,8 @@ export class PutSpaceUseCase {
 
       let existingSpace: Space;
       try {
-        existingSpace = await this.getSpaceUseCase.execute({ id });
+        const response = await this.getSpaceUseCase.execute({ id });
+        existingSpace = response.data;
       } catch (error) {
         this.logger.warn('PUT /spaces', error.message);
         throw new NotFoundException(`Space with ID ${id} not found.`);
@@ -65,7 +67,7 @@ export class PutSpaceUseCase {
 
       // RESPONSE
 
-      return updatedSpace;
+      return { data: updatedSpace };
     } catch (error) {
       throw error;
     }

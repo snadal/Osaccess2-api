@@ -19,18 +19,19 @@ import {
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSubSpaceUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly postLockSlotUseCase: PostLockSlotUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(postSubSpaceDto: PostSubSpaceDto): Promise<any> {
+  async execute(postSubSpaceDto: PostSubSpaceDto): Promise<{ data: SubSpace }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -54,10 +55,11 @@ export class PostSubSpaceUseCase {
       let space: Space = null;
 
       try {
-        space = await this.getSpaceUseCase.execute({
+        const response = await this.getSpaceUseCase.execute({
           id: spaceId,
           include: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
         });
+        space = response.data;
       } catch (error) {
         if (error instanceof BadRequestException) {
           this.logger.warn('POST /spaces', error.message);
@@ -113,7 +115,7 @@ export class PostSubSpaceUseCase {
 
       // RESPONSE
 
-      return savedSubSpace;
+      return { data: savedSubSpace };
     } catch (error) {
       throw error;
     }

@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
 import {
   corsOptions,
   API_VERSION,
@@ -37,6 +37,12 @@ async function bootstrap() {
 
   // Set the global prefix. // URL/api/v1/resourses
   app.setGlobalPrefix('api');
+
+  // Set the versioning.
+  /*   app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: '1',
+  }); */
 
   // App listen.
   await app.listen(PORT, () =>

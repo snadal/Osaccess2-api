@@ -6,15 +6,21 @@ import { GetKeyListDto } from './get-key-list.dto';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
+import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetKeyListUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getKeyListDto: GetKeyListDto): Promise<any> {
+  async execute(
+    getKeyListDto: GetKeyListDto,
+  ): Promise<{ data: Key[]; pagination: CommonPaginationResponseDto }> {
     try {
       // INPUT DESTRUCTURE
       const {
@@ -31,13 +37,16 @@ export class GetKeyListUseCase {
       } = getKeyListDto;
 
       // REPOSITORY
+
       const keyRepository: Repository<Key> =
         await this.repositoryService.getRepository(Key);
 
       // QUERY BUILDER
+
       const queryBuilder = keyRepository.createQueryBuilder('Key');
 
       // FILTERS
+
       if (ids?.length > 0) {
         queryBuilder.andWhere('Key.id IN (:...ids)', { ids });
       }
@@ -47,6 +56,7 @@ export class GetKeyListUseCase {
       }
 
       // DATE RANGE FILTER
+
       if (createdAtStart) {
         queryBuilder.andWhere('Key.createdAt >= :createdAtStart', {
           createdAtStart,
@@ -78,6 +88,7 @@ export class GetKeyListUseCase {
       }
 
       // RELATIONS
+
       if (include?.length > 0) {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`Key.${relation}`, relation);
@@ -85,10 +96,11 @@ export class GetKeyListUseCase {
       }
 
       // SORTING
+
       queryBuilder.orderBy(`Key.${sort}`, order);
 
       // PAGINATION
-      // If filtering by specific IDs, disable pagination to get all requested IDs
+
       let skip = 0;
       let take: number;
 
@@ -96,20 +108,20 @@ export class GetKeyListUseCase {
       const hasIds = Array.isArray(ids) && ids.length > 0;
 
       if (hasIds || noPagination) {
-        // No pagination
         take = hasIds ? ids.length : limit;
       } else {
-        // With pagination
         skip = (page - 1) * limit;
         take = limit;
       }
 
       queryBuilder.skip(skip).take(take);
 
-      // EXECUTION
+      // QUERY EXECUTION
+
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      // OUTPUT VALIDATION
+      // VALIDATION
+
       if (ids?.length > 0) {
         const foundIds = data.map(item => item.id);
         const missingIds = ids.filter(id => !foundIds.includes(id));
@@ -122,6 +134,7 @@ export class GetKeyListUseCase {
       }
 
       // RESPONSE
+
       return {
         data,
         pagination: {

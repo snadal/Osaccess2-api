@@ -14,14 +14,15 @@ import { Zone } from '../../entities/zone.entity';
 import { Repository } from 'typeorm';
 import { ZONE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteZoneUseCase {
   // CONSTRUCTOR
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
+    private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
   ) {}
 
@@ -42,10 +43,12 @@ export class DeleteZoneUseCase {
       const zoneRepository: Repository<Zone> =
         await this.repositoryService.getRepository(Zone);
 
-      const zone = await this.getZoneUseCase.execute({
+      const response = await this.getZoneUseCase.execute({
         id,
         include: [ZONE_ENTITY_INCLUDE_ENUM.FLOORS],
       });
+
+      const zone = response.data;
 
       if (!zone) {
         throw new NotFoundException(

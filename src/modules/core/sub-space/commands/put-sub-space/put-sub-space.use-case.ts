@@ -12,17 +12,18 @@ import { GetSubSpaceUseCase } from '../../queries/get-sub-space/get-sub-space.us
 import { PutSubSpaceDto } from './put-sub-space.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 @Injectable()
 export class PutSubSpaceUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(putSubSpaceDto: PutSubSpaceDto): Promise<SubSpace> {
+  async execute(putSubSpaceDto: PutSubSpaceDto): Promise<{ data: SubSpace }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -38,7 +39,7 @@ export class PutSubSpaceUseCase {
 
       // GET EXISTING SUB-SPACE
 
-      let existingSubSpace: SubSpace;
+      let existingSubSpace: { data: SubSpace };
       try {
         existingSubSpace = await this.getSubSpaceUseCase.execute({ id });
       } catch (error) {
@@ -48,7 +49,7 @@ export class PutSubSpaceUseCase {
 
       // NAME CONFLICT VALIDATION
 
-      if (updateData.name && updateData.name !== existingSubSpace.name) {
+      if (updateData.name && updateData.name !== existingSubSpace.data.name) {
         try {
           await this.getSubSpaceUseCase.execute({ name: updateData.name });
           throw new ConflictException(
@@ -78,13 +79,15 @@ export class PutSubSpaceUseCase {
       // UPDATE
 
       const updatedSubSpace = await subSpaceRepository.save({
-        ...existingSubSpace,
+        ...existingSubSpace.data,
         ...updateData,
       } as SubSpace);
 
       // RESPONSE
 
-      return updatedSubSpace;
+      return {
+        data: updatedSubSpace,
+      };
     } catch (error) {
       throw error;
     }

@@ -10,15 +10,18 @@ import { Lock } from '../../entities/lock.entity';
 import { GetLockDto } from './get-lock.dto';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { REQUEST } from '@nestjs/core';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getLockDto: GetLockDto): Promise<Lock> {
+  async execute(getLockDto: GetLockDto): Promise<{ data: Lock }> {
     try {
       // INPUT DESTRUCTURE
 
@@ -97,7 +100,9 @@ export class GetLockUseCase {
 
       // RESPONSE
 
-      return lock;
+      return {
+        data: lock,
+      };
     } catch (error) {
       throw error;
     }

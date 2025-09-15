@@ -26,6 +26,7 @@ import {
 import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/services/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 /**
  * Use case steps:
@@ -46,7 +47,8 @@ import { REQUEST } from '@nestjs/core';
 @Injectable({ scope: Scope.REQUEST })
 export class PostMethodUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
@@ -54,10 +56,9 @@ export class PostMethodUseCase {
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
     private readonly postKeyUseCase: PostKeyUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async execute(postMethodDto: PostMethodDto): Promise<any> {
+  async execute(postMethodDto: PostMethodDto): Promise<{ data: Method }> {
     try {
       // INPUT DESTRUCTURING
       const {
@@ -90,8 +91,11 @@ export class PostMethodUseCase {
       let permission: Permission = null;
 
       try {
-        userCreator = await this.getUserUseCase.execute({ id: userCreatorId });
-        permission = await this.getPermissionUseCase.execute({
+        const response = await this.getUserUseCase.execute({
+          id: userCreatorId,
+        });
+        userCreator = response.data;
+        const response2 = await this.getPermissionUseCase.execute({
           id: permissionId,
           include: [
             PERMISSION_ENTITY_INCLUDE_ENUM.ZONES,
@@ -100,6 +104,7 @@ export class PostMethodUseCase {
             PERMISSION_ENTITY_INCLUDE_ENUM.SUB_SPACES,
           ],
         });
+        permission = response2.data;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /methods', error.message);
@@ -207,7 +212,7 @@ export class PostMethodUseCase {
 
       // QUERY TO GET THE UPDATED METHOD
 
-      const updatedMethod = await this.getMethodUseCase.execute({
+      const response = await this.getMethodUseCase.execute({
         id: savedMethod.id,
         include: [
           METHOD_ENTITY_INCLUDE_ENUM.USER_CREATOR,
@@ -217,6 +222,8 @@ export class PostMethodUseCase {
           METHOD_ENTITY_INCLUDE_ENUM.SUB_SPACES,
         ],
       });
+
+      const updatedMethod = response.data;
 
       if (!updatedMethod) {
         throw new UnprocessableEntityException(
@@ -251,7 +258,9 @@ export class PostMethodUseCase {
       }
 
       // RESPONSE
-      return updatedMethod;
+      return {
+        data: updatedMethod,
+      };
     } catch (error) {
       throw error;
     }
