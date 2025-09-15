@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.17.0] 15/09/2025
+
+### Added
+
+- feature/74. Sincronizar DOSAccessWeb API con todas las llamadas hacia DOSAccessService.
+
 ## [0.16.0] 10/09/2025
 
 ### Added
