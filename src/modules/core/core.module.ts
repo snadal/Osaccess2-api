@@ -19,6 +19,7 @@ import { LockSlotActivityModule } from './lock-slot-activity/lock-slot-activity.
 import { RepositoryModule } from './repository/repository.module';
 import { FloorModule } from './floor/floor.module';
 import { ZoneModule } from './zone/zone.module';
+import { EncoderModule } from './encoder/encoder.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { ZoneModule } from './zone/zone.module';
     AuthModule,
     FloorModule,
     ZoneModule,
+    EncoderModule,
     EmailTemplateModule,
     GatewayModule,
     GatewaySlotModule,
@@ -51,6 +53,7 @@ import { ZoneModule } from './zone/zone.module';
     EmailTemplateModule,
     FloorModule,
     ZoneModule,
+    EncoderModule,
     GatewayModule,
     GatewaySlotModule,
     HealthModule,
