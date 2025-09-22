@@ -46,7 +46,6 @@ export class PostPermissionUseCase {
       const {
         userCreatorId,
         userOwnerId,
-        type,
         validFrom,
         validTo,
         zoneIds,
@@ -54,11 +53,12 @@ export class PostPermissionUseCase {
         spaceIds,
         subSpaceIds,
         invalidatePreviousPermissions = false,
+        overrideSkipWarning = false,
       } = postPermissionDto;
 
       // INPUT VALIDATION
 
-      if (!userCreatorId || !userOwnerId || !type || !validFrom || !validTo) {
+      if (!userCreatorId || !userOwnerId || !validFrom || !validTo) {
         throw new BadRequestException(
           `Missing required fields. Please provide required fields. `,
         );
@@ -191,14 +191,70 @@ export class PostPermissionUseCase {
       not the creation of the permission. After that, the permission should be created, and the previous permission 
       should be deactivated. */
 
+      if (overrideSkipWarning === false) {
+        this.logger.debug(
+          'POST /permissions',
+          `Override skip warning is false, checking for reservation conflicts. `,
+        );
+        // TODO: Implement this.
+      }
+
       // INVALIDATE PREVIOUS PERMISSIONS
 
       if (invalidatePreviousPermissions) {
-        // TODO: Implement this.
         this.logger.debug(
           'POST /permissions',
           `Invalidating previous permissions`,
         );
+        // TODO: Implement this.
+
+        /*
+
+        // INVALIDATE PREVIOUS PERMISSIONS
+
+      if (invalidatePreviousHotelManagementCheckIns) {
+        // Obtener todos los permisos de los espacios y subespacios
+        const previousPermissions = spaces
+          .flatMap(space => space.permissions)
+          .concat(subSpaces.flatMap(subSpace => subSpace.permissions));
+
+        this.logger.debug(
+          'POST /hotel-management/check-in',
+          `Total permissions found: ${previousPermissions.length}`,
+        );
+
+        // Filtrar solo los permisos que están activos (no invalidados) y que se solapan con el rango de fechas
+        const previousPermissionsToInvalidate = previousPermissions.filter(
+          permission => {
+            // Verificar que el permiso esté activo
+            const isActive = permission.isActive;
+
+            // Verificar solapamiento de fechas: dos rangos se solapan si:
+            // - El inicio de uno es anterior o igual al fin del otro Y
+            // - El fin de uno es posterior o igual al inicio del otro
+            // Esto detecta cualquier tipo de solapamiento entre los rangos
+            const hasDateOverlap =
+              permission.validFrom <= validTo &&
+              permission.validTo >= validFrom;
+
+            return isActive && hasDateOverlap;
+          },
+        );
+
+        this.logger.debug(
+          'POST /hotel-management/check-in',
+          `Active permissions to invalidate: ${previousPermissionsToInvalidate.length}`,
+        );
+
+        // Invalidar los permisos que se solapan
+        for (const permission of previousPermissionsToInvalidate) {
+          await this.deletePermissionUseCase.execute({
+            id: permission.id,
+          });
+        }
+      }
+
+      */
       }
 
       // REPOSITORY

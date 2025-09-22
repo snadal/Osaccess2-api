@@ -75,6 +75,7 @@ export class PostTenantSeedUseCase {
         floorId: exampleFloor.id,
       });
       const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
+
       // 6. Create Example Space Type CommonArea.
 
       const exampleSpaceTypeCommonAreaResponse =
@@ -86,6 +87,15 @@ export class PostTenantSeedUseCase {
         });
       const exampleSpaceTypeCommonArea =
         exampleSpaceTypeCommonAreaResponse.data;
+
+      // 7. Create and setup selected extensions.
+
+      // IMPORTANT:
+      // Every extension need a initializer use case.
+
+      // Create encoder for CardOSAccess V2 if hasCardOSAccessV2PluginExtension is true.
+      //TODO: Implement this.
+
       // RESPONSE
 
       return {

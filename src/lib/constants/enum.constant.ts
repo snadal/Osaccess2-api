@@ -16,8 +16,6 @@ export enum LANG_ENUM {
   ES = 'es',
   IT = 'it',
   FR = 'fr',
-  DE = 'de',
-  ZH = 'zh',
 }
 
 // TENANT ENTITY
@@ -70,10 +68,9 @@ export enum USER_ENTITY_ROLE_ENUM {
 }
 
 export enum USER_ENTITY_EXTENSION_ENUM {
-  STAFF = 'staff',
-  HOTEL = 'hotel',
-  OFFICE = 'office',
-  OTHER = 'other',
+  STAFF_MANAGEMENT = 'staffManagement',
+  HOTEL_MANAGEMENT = 'hotelManagement',
+  OFFICE_MANAGEMENT = 'officeManagement',
 }
 
 export enum USER_ENTITY_FIELDS_ENUM {
@@ -85,6 +82,10 @@ export enum USER_ENTITY_FIELDS_ENUM {
   NAME = 'name',
   EMAIL = 'email',
   PASSWORD = 'password',
+  PHONE_NUMBER = 'phoneNumber',
+  HAS_OSACCESS_ACCOUNT = 'hasOSAccessAccount',
+  HAS_UPKEY_ACCOUNT = 'hasUpkeyAccount',
+  HAS_RENTANDPASS_ACCOUNT = 'hasRentandpassAccount',
 }
 
 export enum USER_ENTITY_INCLUDE_ENUM {
@@ -269,17 +270,11 @@ export enum SPACE_TAG_ENTITY_INCLUDE_ENUM {}
 
 // PERMISSION ENTITY
 
-export enum PERMISSION_ENTITY_TYPE_ENUM {
-  ACCESS = 'access',
-  RESERVATION = 'reservation',
-}
-
 export enum PERMISSION_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
-  TYPE = 'type',
   VALID_FROM = 'validFrom',
   VALID_TO = 'validTo',
 }

@@ -5,6 +5,9 @@ declare global {
     interface Request {
       tenant?: Tenant;
       requestId?: string;
+      user?: {
+        id: number;
+      };
     }
   }
 }

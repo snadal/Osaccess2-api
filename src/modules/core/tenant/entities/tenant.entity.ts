@@ -83,59 +83,59 @@ export class Tenant {
 
   // MANAGEMENT EXTENSIONS
 
-  @Column({ nullable: true, default: true })
+  @Column({ default: true })
   hasStaffManagementExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasHotelManagementExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasOfficeManagementExtension: boolean;
 
   // METHODS EXTENSIONS
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasMifareClassicCardMethodExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasMifareDesfireCardMethodExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasPasscodeMethodExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasEkeyMethodExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasWalletMethodExtension: boolean;
 
   // NOTIFICATIONS EXTENSIONS
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasEmailNotificationExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasWhatsappNotificationExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasSMSNotificationExtension: boolean;
 
   // PLUGINS EXTENSIONS
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasCustomEmailTemplatesPluginExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasCardOSAccessV2PluginExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasNetEncoderPluginExtension: boolean;
 
   // PMS EXTENSIONS
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasMewsPmsIntegrationExtension: boolean;
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   hasCloudBedsPmsIntegrationExtension: boolean;
 }

@@ -1,11 +1,24 @@
 import { IsString, IsEmail, IsEnum, IsOptional } from 'class-validator';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  USER_ENTITY_EXTENSION_ENUM,
+  USER_ENTITY_ROLE_ENUM,
+} from 'src/lib/constants/enum.constant';
 import { ApiProperty } from '@nestjs/swagger';
 
 // Administrator, delegate, and auditor users must specify their name, email, and password.
 // Guest users only need to specify the guest role.
 
 export class PostUserDto {
+  @ApiProperty({
+    enum: USER_ENTITY_EXTENSION_ENUM,
+    isArray: true,
+    required: false,
+    example: USER_ENTITY_EXTENSION_ENUM.HOTEL_MANAGEMENT,
+  })
+  @IsOptional()
+  @IsEnum(USER_ENTITY_EXTENSION_ENUM)
+  extension?: USER_ENTITY_EXTENSION_ENUM;
+
   @ApiProperty({
     enum: USER_ENTITY_ROLE_ENUM,
     isArray: true,

@@ -42,14 +42,14 @@ export class User {
 
   /* PROPERTIES */
 
-  @Column({ default: USER_ENTITY_EXTENSION_ENUM.STAFF })
+  @Column({ default: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT })
   extension: USER_ENTITY_EXTENSION_ENUM;
 
   @Column({ default: USER_ENTITY_ROLE_ENUM.GUEST })
   role: USER_ENTITY_ROLE_ENUM;
 
   // The name is auto-generated for guests.
-  @Column()
+  @Column({ nullable: true })
   name: string;
 
   // Email is not required for guests using card methods.
@@ -57,6 +57,22 @@ export class User {
   email: string;
 
   // Select false to hide the data field.
-  @Column({ select: false })
+  @Column({ nullable: true, select: false })
   password: string;
+
+  // Phone number is not required for guests using card methods.
+  @Column({ nullable: true })
+  phoneNumber: string;
+
+  // Has OSAccess account.
+  @Column({ default: false })
+  hasOSAccessAccount: boolean;
+
+  // Has Upkey account.
+  @Column({ default: false })
+  hasUpkeyAccount: boolean;
+
+  // Has Rentandpass account.
+  @Column({ default: false })
+  hasRentandpassAccount: boolean;
 }

@@ -1,6 +1,7 @@
 import {
   Inject,
   Injectable,
+  ForbiddenException,
   NotFoundException,
   UnauthorizedException,
   UnprocessableEntityException,
@@ -16,9 +17,9 @@ import { REQUEST } from '@nestjs/core';
 @Injectable()
 export class PostValidateUserUseCase {
   constructor(
-    private readonly getUserUseCase: GetUserUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
     @Inject(REQUEST) private readonly request: any,
+    private readonly logger: ConsoleLoggerUseCase,
+    private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
   async execute(postLoginDto: PostLoginDto): Promise<any> {
@@ -29,10 +30,13 @@ export class PostValidateUserUseCase {
       const response = await this.getUserUseCase.execute({
         email: postLoginDto.email,
         fields: [
+          USER_ENTITY_FIELDS_ENUM.ROLE,
+          USER_ENTITY_FIELDS_ENUM.NAME,
           USER_ENTITY_FIELDS_ENUM.EMAIL,
           USER_ENTITY_FIELDS_ENUM.PASSWORD,
-          USER_ENTITY_FIELDS_ENUM.NAME,
-          USER_ENTITY_FIELDS_ENUM.ROLE,
+          USER_ENTITY_FIELDS_ENUM.HAS_OSACCESS_ACCOUNT,
+          USER_ENTITY_FIELDS_ENUM.HAS_UPKEY_ACCOUNT,
+          USER_ENTITY_FIELDS_ENUM.HAS_RENTANDPASS_ACCOUNT,
         ], // Must include the password field.
       });
       user = response.data;
@@ -54,7 +58,16 @@ export class PostValidateUserUseCase {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException(`Invalid credentials. `);
+      throw new UnauthorizedException(`Invalid credentials.`);
+    }
+
+    // if all accounts are false, throw error.
+    if (
+      !user.hasOSAccessAccount &&
+      !user.hasUpkeyAccount &&
+      !user.hasRentandpassAccount
+    ) {
+      throw new ForbiddenException(`Invalid account.`);
     }
 
     // Exclude password from the returned user object.

@@ -6,6 +6,7 @@ import { RepositoryService } from 'src/modules/core/repository/repository.servic
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
+  USER_ENTITY_INCLUDE_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
@@ -34,6 +35,7 @@ export class GetUserListUseCase {
         isActive = true,
         fields,
         include,
+        hasOwnPermissionsOnly,
         createdAtStart,
         createdAtEnd,
         sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
@@ -69,6 +71,18 @@ export class GetUserListUseCase {
 
       if (isActive) {
         queryBuilder.andWhere('User.isActive = :isActive', { isActive });
+      }
+
+      if (
+        hasOwnPermissionsOnly &&
+        include?.includes(USER_ENTITY_INCLUDE_ENUM.OWN_PERMISSIONS)
+      ) {
+        queryBuilder.innerJoin(
+          'User.ownPermissions',
+          'filterOwnPermissions',
+          'filterOwnPermissions.isActive = :isActive',
+          { isActive: true },
+        );
       }
 
       // DATE RANGE FILTER
@@ -108,7 +122,40 @@ export class GetUserListUseCase {
 
       if (include?.length > 0) {
         for (const relation of include) {
-          queryBuilder.leftJoinAndSelect(`User.${relation}`, relation);
+          queryBuilder.leftJoinAndSelect(
+            `User.${relation}`,
+            relation,
+            `${relation}.isActive = :isActive`,
+            { isActive: true },
+          );
+
+          // Si la relación es ownPermissions, incluir métodos activos y sus keys
+          if (relation === USER_ENTITY_INCLUDE_ENUM.OWN_PERMISSIONS) {
+            queryBuilder.leftJoinAndSelect(
+              `${relation}.methods`,
+              'permissionMethods',
+              'permissionMethods.isActive = :isActive',
+              { isActive: true },
+            );
+            queryBuilder.leftJoinAndSelect(
+              'permissionMethods.keys',
+              'methodKeys',
+            );
+          }
+
+          // Si la relación es createdPermissions, incluir métodos activos y sus keys
+          if (relation === USER_ENTITY_INCLUDE_ENUM.CREATED_PERMISSIONS) {
+            queryBuilder.leftJoinAndSelect(
+              `${relation}.methods`,
+              'createdPermissionMethods',
+              'createdPermissionMethods.isActive = :isActive',
+              { isActive: true },
+            );
+            queryBuilder.leftJoinAndSelect(
+              'createdPermissionMethods.keys',
+              'createdMethodKeys',
+            );
+          }
         }
       }
 

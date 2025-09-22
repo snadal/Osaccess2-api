@@ -1,4 +1,4 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, Request } from '@nestjs/common';
 import { PostHotelManagementCheckInDto } from './post-hotel-management-check-in.dto';
 import { PostHotelManagementCheckInUseCase } from './post-hotel-management-check-in.use-case';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
@@ -13,10 +13,24 @@ export class PostHotelManagementCheckInController {
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('v1/hotel-management/check-in')
   async postHotelManagementCheckIn(
+    @Request() req: any,
     @Body() postHotelManagementCheckInDto: PostHotelManagementCheckInDto,
   ): Promise<any> {
-    return await this.postHotelManagementCheckInUseCase.execute(
-      postHotelManagementCheckInDto,
-    );
+    try {
+      postHotelManagementCheckInDto.userCreatorId = req.user.id;
+      console.log(
+        'postHotelManagementCheckInDto',
+        postHotelManagementCheckInDto,
+      );
+
+      const result = await this.postHotelManagementCheckInUseCase.execute(
+        postHotelManagementCheckInDto,
+      );
+
+      return result;
+    } catch (error) {
+      console.error('Error in postHotelManagementCheckIn controller:', error);
+      throw error; // Re-lanzar el error para que el exception filter lo maneje
+    }
   }
 }

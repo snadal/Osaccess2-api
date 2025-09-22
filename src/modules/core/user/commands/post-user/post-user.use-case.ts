@@ -36,27 +36,32 @@ export class PostUserUseCase {
       // If Guest, dont need email and password.
       if ((!email || !password) && role != USER_ENTITY_ROLE_ENUM.GUEST) {
         throw new BadRequestException(
-          `Missing required fields. Please provide email and password.`,
+          `Missing required fields. Please provide email and password to register for non-guest users.`,
         );
       }
 
       // CONFLICT VALIDATION
+      // Solo validar conflicto si no es un usuario GUEST (los GUEST no tienen email único)
+      if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
+        try {
+          const response = await this.getUserUseCase.execute({ email });
+          const user = response.data;
 
-      try {
-        const response = await this.getUserUseCase.execute({ email });
-        const user = response.data;
-
-        // If exist, return user.
-        return { data: user };
-      } catch (error) {
-        if (!(error instanceof NotFoundException)) {
-          throw error;
+          // If exist, return user.
+          return { data: user };
+        } catch (error) {
+          if (!(error instanceof NotFoundException)) {
+            throw error;
+          }
         }
       }
 
       // ENCRYPTION
-
-      const hashedPassword = await bcrypt.hash(password, 10);
+      // Solo encriptar contraseña si no es un usuario GUEST
+      let hashedPassword = null;
+      if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
+        hashedPassword = await bcrypt.hash(password, 10);
+      }
 
       // REPOSITORY
 
@@ -68,7 +73,7 @@ export class PostUserUseCase {
       const createdUserModel = userRepository.create({
         ...rest,
         role,
-        email,
+        email: role === USER_ENTITY_ROLE_ENUM.GUEST ? null : email,
         password: hashedPassword,
       });
 

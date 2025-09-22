@@ -1,10 +1,16 @@
 # CHANGELOG
 
+## [0.18.0] 22/09/2025
+
+### Added
+
+- feature/82. Desarrollo de prototipo de Extension Hotel Managmenet con Check-in en DOSAccessService.
+
 ## [0.17.0] 15/09/2025
 
 ### Added
 
-- feature/74. Sincronizar DOSAccessWeb API con todas las llamadas hacia DOSAccessService.
+- feature/79. Crear entidades Encoder y ExtensionSettings en DOSAccessService.
 
 ## [0.16.0] 10/09/2025
 

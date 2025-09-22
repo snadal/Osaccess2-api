@@ -202,6 +202,20 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
       );
     }
 
+    // Validar para todos los lockSlots que el timezoneOffset sea un numero valido
+    const invalidLockSlotsTimezone = lockSlots.filter(
+      lockSlot =>
+        lockSlot.lock?.externalId === null ||
+        lockSlot.lock?.timezoneOffset === null ||
+        lockSlot.lock?.timezoneOffset === undefined ||
+        isNaN(Number(lockSlot.lock?.timezoneOffset)),
+    );
+    if (invalidLockSlotsTimezone.length > 0) {
+      throw new NotFoundException(
+        `LockSlots with ID(s) [${invalidLockSlotsTimezone.map(lockSlot => lockSlot.id).join(', ')}] have valid ExternalId but invalid timezoneOffset.`,
+      );
+    }
+
     const upkeyList = [
       {
         upkeySectors: '0111111111111111',

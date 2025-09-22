@@ -69,4 +69,14 @@ export class GetUserListDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })
   include?: USER_ENTITY_INCLUDE_ENUM[];
+
+  @ApiProperty({
+    description: 'Filter users who have own permissions only',
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasOwnPermissionsOnly?: boolean;
 }

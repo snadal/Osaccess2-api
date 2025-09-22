@@ -32,7 +32,7 @@ export class PostKeyUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { methodId, lockSlotId } = postKeyDto;
+      const { methodId, lockSlotId, value } = postKeyDto;
 
       // INPUT VALIDATION
 
@@ -103,8 +103,18 @@ export class PostKeyUseCase {
 
       let keyResult: any = null;
 
+      if (method.type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
+        keyResult = {
+          isOperative: false,
+          value: value,
+          raw: null,
+          error: null,
+        };
+      }
+
       if (method.type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
-        const passcode = Math.floor(1000 + Math.random() * 9000).toString();
+        const passcode =
+          value || Math.floor(1000 + Math.random() * 9000).toString();
         try {
           this.logger.debug(
             'POST /keys',

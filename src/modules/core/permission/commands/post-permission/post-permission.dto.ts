@@ -1,13 +1,6 @@
-import {
-  IsEnum,
-  IsOptional,
-  IsNumber,
-  IsDate,
-  IsBoolean,
-} from 'class-validator';
+import { IsOptional, IsNumber, IsDate, IsBoolean } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class PostPermissionDto {
@@ -23,12 +16,6 @@ export class PostPermissionDto {
   @Type(() => Number)
   @IsNumber()
   userOwnerId: number; // Change to OwnerId
-
-  @ApiProperty({
-    enum: PERMISSION_ENTITY_TYPE_ENUM,
-  })
-  @IsEnum(PERMISSION_ENTITY_TYPE_ENUM)
-  type: PERMISSION_ENTITY_TYPE_ENUM;
 
   @ApiProperty({
     type: Date,
@@ -85,6 +72,8 @@ export class PostPermissionDto {
   subSpaceIds?: number[];
 
   @ApiProperty({
+    description:
+      'Invalidate previous permissions for the same room, space or sub space and date range previous to the current one',
     type: Boolean,
     required: false,
   })
@@ -92,4 +81,15 @@ export class PostPermissionDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   invalidatePreviousPermissions?: boolean;
+
+  @ApiProperty({
+    description:
+      'Override skip warning for reservation conflicts for the same room, space or sub space and date range previous to the current one',
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  overrideSkipWarning?: boolean;
 }

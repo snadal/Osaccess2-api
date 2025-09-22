@@ -201,6 +201,13 @@ export class PostMethodUseCase {
             });
 
           keyResult = JSON.stringify(cardOsAccessCardUpsmParams);
+
+          for (const lockSlot of lockSlotsWithLock) {
+            await this.postKeyUseCase.execute({
+              methodId: savedMethod.id,
+              lockSlotId: lockSlot.id,
+            });
+          }
         } catch (error) {
           this.logger.warn('POST /methods', error.message);
         }

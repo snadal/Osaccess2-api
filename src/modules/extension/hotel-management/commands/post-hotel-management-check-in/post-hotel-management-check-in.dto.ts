@@ -1,40 +1,89 @@
-import { Transform } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
   IsString,
-  IsNotEmpty,
-  IsEnum,
   IsOptional,
-  IsArray,
   IsNumber,
+  IsEmail,
+  IsDate,
+  IsBoolean,
 } from 'class-validator';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostHotelManagementCheckInDto {
-  @IsNotEmpty()
-  @IsString()
-  @IsEnum(METHOD_ENTITY_TYPE_ENUM)
-  methodType: METHOD_ENTITY_TYPE_ENUM; // In future, change to array.
-
-  @IsNotEmpty()
-  @Transform(({ value }) => CTU.transformToNumber(value))
-  @IsNumber()
-  startAt: number;
-
-  @IsNotEmpty()
-  @Transform(({ value }) => CTU.transformToNumber(value))
-  @IsNumber()
-  endAt: number;
-
+  // It comes from the token.
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
-  @IsArray()
+  @Type(() => Number)
+  @IsNumber()
+  userCreatorId: number; // Change to CreatedBy
+
+  @ApiProperty({
+    type: String,
+  })
+  @IsOptional()
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  phoneNumber: string;
+
+  @ApiProperty({
+    type: Date,
+  })
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validFrom: Date; // Tiempo en : Timestamp miliseconds
+
+  @ApiProperty({
+    type: Date,
+  })
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validTo: Date; // Tiempo en : Timestamp miliseconds
+
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   spaceIds?: number[];
 
+  @ApiProperty({
+    type: Number,
+    isArray: true,
+    required: false,
+  })
   @IsOptional()
-  @Transform(({ value }) => CTU.transformToNumberArray(value))
-  @IsArray()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   subSpaceIds?: number[];
+
+  @ApiProperty({
+    description:
+      'Invalidate previous hotel management check ins for the same room, space or sub space previous to the current one',
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  invalidatePreviousHotelManagementCheckIns?: boolean;
+
+  @ApiProperty({
+    description:
+      'Override skip warning for reservation conflicts for the same room, space or sub space and date range previous to the current one',
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  overrideSkipWarning?: boolean;
 }

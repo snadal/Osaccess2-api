@@ -15,7 +15,6 @@ import { User } from '../../user/entities/user.entity';
 import { SubSpace } from '../../sub-space/entities/sub-space.entity';
 import { Space } from '../../space/entities/space.entity';
 import { Floor } from '../../floor/entities/floor.entity';
-import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { Zone } from '../../zone/entities/zone.entity';
 
 @Entity()
@@ -85,9 +84,6 @@ export class Permission {
 
   /* PROPERTIES */
 
-  @Column()
-  type: PERMISSION_ENTITY_TYPE_ENUM;
-
   // Key expiration date from.
   @Column({ nullable: true })
   validFrom: Date;
@@ -97,7 +93,7 @@ export class Permission {
   validTo: Date;
 
   // If true, the previous permission will be invalidated.
-  @Column({ nullable: true })
+  @Column({ default: false })
   invalidatePreviousPermissions?: boolean;
 
   // Guest check-in.
