@@ -3,11 +3,13 @@ import { IsString, IsOptional, IsBoolean, IsUrl } from 'class-validator';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostEncoderDto {
+  @IsOptional()
   @IsString()
   type: string;
 
+  @IsOptional()
   @IsString()
-  name: string;
+  name?: string;
 
   @IsOptional()
   @IsString()

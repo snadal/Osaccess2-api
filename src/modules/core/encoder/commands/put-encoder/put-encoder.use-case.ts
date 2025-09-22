@@ -3,84 +3,65 @@ import {
   Inject,
   Injectable,
   NotFoundException,
-  Scope,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Encoder } from '../../entities/encoder.entity';
+import { GetEncoderUseCase } from '../../queries/get-encoder/get-encoder.use-case';
 import { PutEncoderDto } from './put-encoder.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { Repository } from 'typeorm';
 
-/**
- * Este caso de uso se utiliza para actualizar un encoder existente.
- * Valida los datos de entrada y actualiza el encoder en la base de datos.
- */
-
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class PutEncoderUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
+    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
+    private readonly getEncoderUseCase: GetEncoderUseCase,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(putEncoderDto: PutEncoderDto): Promise<{ data: Encoder }> {
     try {
       // INPUT DESTRUCTURE
-      const { id, type, name, description, url, mac, isACR, isActive } = putEncoderDto;
+      const { id, ...updateData } = putEncoderDto;
 
       // INPUT VALIDATION
       if (!id) {
         throw new BadRequestException(
-          `Campo requerido faltante: id.`,
+          `No identifier was provided. Please provide id.`,
         );
+      }
+
+      // GET EXISTING ENCODER
+      let existingEncoder: Encoder;
+      try {
+        const response = await this.getEncoderUseCase.execute({ id });
+        existingEncoder = response.data;
+      } catch (error) {
+        this.logger.warn('PUT /encoder', error.message);
+        throw new NotFoundException(`Encoder with ID ${id} not found.`);
+      }
+
+      // CHECK THAT THERE IS DATA TO UPDATE
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // REPOSITORY
       const encoderRepository: Repository<Encoder> =
         await this.repositoryService.getRepository(Encoder);
 
-      // FIND EXISTING ENCODER
-      const existingEncoder = await encoderRepository.findOne({
-        where: { id },
-      });
-
-      if (!existingEncoder) {
-        throw new NotFoundException(`Encoder con ID ${id} no encontrado.`);
-      }
-
-      // UPDATE MODEL
-      const updateData: Partial<Encoder> = {};
-      
-      if (type !== undefined) updateData.type = type;
-      if (name !== undefined) updateData.name = name;
-      if (description !== undefined) updateData.description = description;
-      if (url !== undefined) updateData.url = url;
-      if (mac !== undefined) updateData.mac = mac;
-      if (isACR !== undefined) updateData.isACR = isACR;
-      if (isActive !== undefined) updateData.isActive = isActive;
-
-      // SAVE UPDATED MODEL TO DATABASE
+      // UPDATE
       const updatedEncoder = await encoderRepository.save({
         ...existingEncoder,
         ...updateData,
-      });
-
-      this.logger.info(
-        'Encoder actualizado exitosamente',
-        JSON.stringify({
-          encoder: updatedEncoder,
-          requestId: this.request.requestId,
-        }),
-      );
+      } as Encoder);
 
       // RESPONSE
-      return {
-        data: updatedEncoder,
-      };
+      return { data: updatedEncoder };
     } catch (error) {
-      this.logger.error('Error al actualizar encoder', error);
       throw error;
     }
   }

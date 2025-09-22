@@ -1,5 +1,4 @@
-import { Controller, Delete, Body } from '@nestjs/common';
-import { DeleteEncoderDto } from './delete-encoder.dto';
+import { Controller, Delete, Param, ParseIntPipe } from '@nestjs/common';
 import { DeleteEncoderUseCase } from './delete-encoder.use-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
@@ -11,8 +10,10 @@ export class DeleteEncoderController {
   constructor(private readonly deleteEncoderUseCase: DeleteEncoderUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ADMIN)
-  @Delete('v1/encoder')
-  async deleteEncoder(@Body() deleteEncoderDto: DeleteEncoderDto): Promise<any> {
-    return await this.deleteEncoderUseCase.execute(deleteEncoderDto);
+  @Delete('v1/encoders/:id')
+  async deleteEncoder(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<{ message: string }> {
+    return await this.deleteEncoderUseCase.execute(id);
   }
 }

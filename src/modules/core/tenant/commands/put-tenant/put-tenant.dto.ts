@@ -16,7 +16,6 @@ export class PutTenantDto {
   @ApiProperty({
     type: String,
     required: false,
-
   })
   @IsOptional()
   @IsString()
@@ -25,7 +24,6 @@ export class PutTenantDto {
   @ApiProperty({
     type: String,
     required: false,
- 
   })
   @IsOptional()
   @IsString()
@@ -309,7 +307,8 @@ export class PutTenantDto {
   @ApiProperty({
     type: Boolean,
     required: false,
-    description: 'Si tiene extensión de plugin de plantillas de email personalizadas',
+    description:
+      'Si tiene extensión de plugin de plantillas de email personalizadas',
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))

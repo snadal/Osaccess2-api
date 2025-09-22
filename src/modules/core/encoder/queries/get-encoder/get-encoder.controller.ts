@@ -11,16 +11,12 @@ export class GetEncoderController {
   constructor(private readonly getEncoderUseCase: GetEncoderUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/encoder/:id')
+  @Get('v1/encoders/:id')
   async getEncoder(
-    @Param('id') id: string,
-    @Query('fields') fields?: string,
+    @Param('id') id: number,
+    @Query() getEncoderDto: GetEncoderDto,
   ): Promise<any> {
-    const getEncoderDto: GetEncoderDto = {
-      id: parseInt(id),
-      fields: fields ? fields.split(',') : undefined,
-    };
-
+    getEncoderDto.id = id;
     return await this.getEncoderUseCase.execute(getEncoderDto);
   }
 }

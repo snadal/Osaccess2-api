@@ -1,76 +1,24 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
-import { Encoder } from '../../entities/encoder.entity';
-import { DeleteEncoderDto } from './delete-encoder.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
+import { Injectable } from '@nestjs/common';
+import { PutEncoderUseCase } from '../put-encoder/put-encoder.use-case';
 
 /**
- * Este caso de uso se utiliza para eliminar un encoder existente.
- * Realiza un soft delete marcando el encoder como inactivo.
+ * This use case is used to delete an existing encoder.
+ * Performs a soft delete by marking the encoder as inactive.
+ * Internally uses PutEncoderUseCase for the update.
  */
-
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteEncoderUseCase {
-  constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
-    private readonly logger: ConsoleLoggerUseCase,
-  ) {}
+  constructor(private readonly putEncoderUseCase: PutEncoderUseCase) {}
 
-  async execute(deleteEncoderDto: DeleteEncoderDto): Promise<{ message: string }> {
-    try {
-      // INPUT DESTRUCTURE
-      const { id } = deleteEncoderDto;
+  async execute(id: number): Promise<{ message: string }> {
+    // Use PutEncoderUseCase to perform soft delete (isActive: false)
+    await this.putEncoderUseCase.execute({
+      id,
+      isActive: false,
+    });
 
-      // INPUT VALIDATION
-      if (!id) {
-        throw new BadRequestException(
-          `Campo requerido faltante: id.`,
-        );
-      }
-
-      // REPOSITORY
-      const encoderRepository: Repository<Encoder> =
-        await this.repositoryService.getRepository(Encoder);
-
-      // FIND EXISTING ENCODER
-      const existingEncoder = await encoderRepository.findOne({
-        where: { id },
-      });
-
-      if (!existingEncoder) {
-        throw new NotFoundException(`Encoder con ID ${id} no encontrado.`);
-      }
-
-      // SOFT DELETE - Mark as inactive
-      await encoderRepository.save({
-        ...existingEncoder,
-        isActive: false,
-      });
-
-      this.logger.info(
-        'Encoder eliminado exitosamente (soft delete)',
-        JSON.stringify({
-          encoderId: id,
-          requestId: this.request.requestId,
-        }),
-      );
-
-      // RESPONSE
-      return {
-        message: `Encoder con ID ${id} ha sido eliminado exitosamente.`,
-      };
-    } catch (error) {
-      this.logger.error('Error al eliminar encoder', error);
-      throw error;
-    }
+    return {
+      message: `Encoder with ID ${id} has been successfully deleted.`,
+    };
   }
 }

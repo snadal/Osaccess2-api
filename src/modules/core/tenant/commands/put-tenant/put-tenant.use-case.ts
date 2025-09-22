@@ -59,7 +59,7 @@ export class PutTenantUseCase {
 
       // VALIDATE OMNILOCK CREDENTIALS IF PROVIDED
       const { omnilockId, omnilockUsername, omnilockPassword } = updateData;
-      
+
       if (omnilockId) {
         if (!omnilockUsername || !omnilockPassword) {
           throw new BadRequestException(

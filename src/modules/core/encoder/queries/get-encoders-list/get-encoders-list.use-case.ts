@@ -2,23 +2,19 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Encoder } from '../../entities/encoder.entity';
-import { GetEncodersDto } from './get-encoders.dto';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+
+import { GetEncoderListDto } from './get-encoders-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetEncodersUseCase {
-  constructor(
-    @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
-    private readonly repositoryService: RepositoryService,
-  ) {}
+export class GetEncoderListUseCase {
+  constructor(private readonly repositoryService: RepositoryService) {}
 
-  async execute(getEncodersDto: GetEncodersDto): Promise<{ data: Encoder[]; total: number }> {
+  async execute(
+    getEncoderListDto: GetEncoderListDto,
+  ): Promise<{ data: Encoder[]; total: number }> {
     try {
       // INPUT DESTRUCTURE
-      const { fields, type, name, isACR, isActive, limit, offset } = getEncodersDto;
+      const { fields, type, name, isACR, isActive, limit } = getEncoderListDto;
 
       // REPOSITORY
       const encoderRepository: Repository<Encoder> =
@@ -44,11 +40,13 @@ export class GetEncodersUseCase {
         queryBuilder.andWhere('Encoder.isActive = :isActive', { isActive });
       } else {
         // Por defecto, solo mostrar encoders activos
-        queryBuilder.andWhere('Encoder.isActive = :isActive', { isActive: true });
+        queryBuilder.andWhere('Encoder.isActive = :isActive', {
+          isActive: true,
+        });
       }
 
       // FIELDS
-      if (fields?.length) {
+      if (fields?.length > 0) {
         const selectedFields = fields.map(field => `Encoder.${field}`);
         queryBuilder.select(selectedFields);
 
@@ -67,10 +65,6 @@ export class GetEncodersUseCase {
         queryBuilder.limit(limit);
       }
 
-      if (offset) {
-        queryBuilder.offset(offset);
-      }
-
       // QUERY EXECUTION
       const [encoders, total] = await queryBuilder.getManyAndCount();
 
@@ -80,7 +74,6 @@ export class GetEncodersUseCase {
         total,
       };
     } catch (error) {
-      this.logger.error('Error al obtener encoders', error);
       throw error;
     }
   }

@@ -3,26 +3,21 @@ import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/core/repository/repository.service';
 import { Encoder } from '../../entities/encoder.entity';
 import { GetEncoderDto } from './get-encoder.dto';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetEncoderUseCase {
-  constructor(
-    @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
-    private readonly repositoryService: RepositoryService,
-  ) {}
+  constructor(private readonly repositoryService: RepositoryService) {}
 
   async execute(getEncoderDto: GetEncoderDto): Promise<{ data: Encoder }> {
     try {
       // INPUT DESTRUCTURE
-      const { id, fields } = getEncoderDto;
+      const { id, isActive = true } = getEncoderDto;
 
       // INPUT VALIDATION
       if (!id) {
-        throw new NotFoundException('ID del encoder es requerido.');
+        throw new NotFoundException(
+          ' No identifier was provided. Please provide ID.',
+        );
       }
 
       // REPOSITORY
@@ -33,19 +28,14 @@ export class GetEncoderUseCase {
       const queryBuilder = encoderRepository.createQueryBuilder('Encoder');
 
       // FILTERS
-      queryBuilder.where('Encoder.id = :id', { id });
-      queryBuilder.andWhere('Encoder.isActive = :isActive', { isActive: true });
+      if (id) {
+        queryBuilder.where('Encoder.id = :id', { id });
+      }
 
-      // FIELDS
-      if (fields?.length) {
-        const selectedFields = fields.map(field => `Encoder.${field}`);
-        queryBuilder.select(selectedFields);
-
-        if (!selectedFields.includes('Encoder.id')) {
-          queryBuilder.addSelect('Encoder.id');
-        }
-      } else {
-        queryBuilder.select('Encoder');
+      if (isActive) {
+        queryBuilder.andWhere('Encoder.isActive = :isActive', {
+          isActive: true,
+        });
       }
 
       // QUERY EXECUTION
@@ -61,7 +51,6 @@ export class GetEncoderUseCase {
         data: encoder,
       };
     } catch (error) {
-      this.logger.error('Error al obtener encoder', error);
       throw error;
     }
   }
