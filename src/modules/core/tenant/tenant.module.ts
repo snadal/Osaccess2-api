@@ -15,6 +15,8 @@ import { RepositoryModule } from '../repository/repository.module';
 import { ZoneModule } from '../zone/zone.module';
 import { FloorModule } from '../floor/floor.module';
 import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
+import { PutTenantController } from './commands/put-tenant/put-tenant.controller';
+import { PutTenantUseCase } from './commands/put-tenant/put-tenant.use-case';
 
 @Module({
   imports: [
@@ -31,6 +33,7 @@ import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
     GetTenantController,
     TenantExampleController,
     PostTenantSeedController,
+    PutTenantController,
   ],
   providers: [
     PostTenantUseCase,
@@ -38,6 +41,7 @@ import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
     TenantThroughRequestMiddleware,
     TenantExampleUseCase,
     PostTenantSeedUseCase,
+    PutTenantUseCase,
   ],
   exports: [
     PostTenantUseCase,
@@ -45,6 +49,7 @@ import { OmnilockModule } from 'src/modules/services/omnilock/omnilock.module';
     TenantThroughRequestMiddleware,
     TenantExampleUseCase,
     PostTenantSeedUseCase,
+    PutTenantUseCase,
   ],
 })
 export class TenantModule {}
