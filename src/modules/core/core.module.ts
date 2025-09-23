@@ -20,11 +20,14 @@ import { RepositoryModule } from './repository/repository.module';
 import { FloorModule } from './floor/floor.module';
 import { ZoneModule } from './zone/zone.module';
 import { EncoderModule } from './encoder/encoder.module';
+import { ExtensionSettingsModule } from './extension-settings/extension-settings.module';
 
 @Module({
   imports: [
     RepositoryModule,
     AuthModule,
+
+    ExtensionSettingsModule,
     FloorModule,
     ZoneModule,
     EncoderModule,
@@ -48,6 +51,7 @@ import { EncoderModule } from './encoder/encoder.module';
   controllers: [],
   providers: [],
   exports: [
+    ExtensionSettingsModule,
     RepositoryModule,
     AuthModule,
     EmailTemplateModule,
