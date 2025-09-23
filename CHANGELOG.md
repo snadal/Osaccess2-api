@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.19.0] 23/09/2025
+
+### Added
+
+- feature/78. Desarrollar PUT de Tenant y CRUD de Encoder y ExtensionSettings en DOSAccessService.
+
 ## [0.18.0] 22/09/2025
 
 ### Added
