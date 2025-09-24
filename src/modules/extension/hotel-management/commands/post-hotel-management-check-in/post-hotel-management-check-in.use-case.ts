@@ -25,7 +25,6 @@ import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros';
 import { Permission } from 'src/modules/core/permission/entities/permission.entity';
 import { PostPermissionUseCase } from 'src/modules/core/permission/commands/post-permission/post-permission.use-case';
-import { DeletePermissionUseCase } from 'src/modules/core/permission/commands/delete-permission/delete-permission.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostHotelManagementCheckInUseCase {
@@ -37,7 +36,6 @@ export class PostHotelManagementCheckInUseCase {
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
     private readonly postPermissionUseCase: PostPermissionUseCase,
-    private readonly deletePermissionUseCase: DeletePermissionUseCase,
   ) {}
 
   async execute(
@@ -54,8 +52,9 @@ export class PostHotelManagementCheckInUseCase {
         validTo,
         spaceIds,
         subSpaceIds,
-        invalidatePreviousHotelManagementCheckIns,
-        overrideSkipWarning,
+        skipWarningForInvalidLockSlots = false,
+        skipWarningForConflictingPermissions = false,
+        invalidateConflictingPermissions = false,
       } = postHotelManagementCheckInDto;
 
       // INPUT VALIDATION
@@ -93,6 +92,14 @@ export class PostHotelManagementCheckInUseCase {
         }
       }
 
+      if (!userCreator) {
+        throw new UnprocessableEntityException(
+          `User Creator provided is not valid. `,
+        );
+      }
+
+      // GET SPACES AND SUB SPACES VALIDATION FOR SPACE CODE GENERATION
+
       let spaces: Space[] = [];
       let subSpaces: SubSpace[] = [];
 
@@ -113,7 +120,7 @@ export class PostHotelManagementCheckInUseCase {
 
       if (spaces.length === 0 && subSpaces.length === 0) {
         throw new UnprocessableEntityException(
-          `Spaces or SubSpaces provided are not valid. `,
+          `Spaces or SubSpaces provided are not valid. Please provide at least one space or sub space. `,
         );
       }
 
@@ -163,15 +170,17 @@ export class PostHotelManagementCheckInUseCase {
         validTo: validTo,
         spaceIds: spaceIds,
         subSpaceIds: subSpaceIds,
-        invalidatePreviousPermissions:
-          invalidatePreviousHotelManagementCheckIns,
-        overrideSkipWarning: overrideSkipWarning,
+        skipWarningForInvalidLockSlots,
+        skipWarningForConflictingPermissions,
+        invalidateConflictingPermissions,
       });
       guestPermission = guestPermissionResponse.data;
 
+      // EXTENSION LOG
+
       this.logger.debug(
         'POST /hotel-management/check-in',
-        `New guest permission: ${guestPermission.id}`,
+        `New guest reserved permission created: ${guestPermission.id} for guest user ${guestUser.id} created by ${userCreator.id} ${userCreator.name} for spaces code ${spaces.map(space => space.code).join(', ')} and sub spaces codes ${subSpaces.map(subSpace => subSpace.space.code).join(', ')} with invalidate previous permissions: ${invalidateConflictingPermissions}`,
       );
 
       // RETURN DATA
@@ -181,25 +190,7 @@ export class PostHotelManagementCheckInUseCase {
         guestPermission,
       };
     } catch (error) {
-      this.logger.error(
-        'POST /hotel-management/check-in',
-        `Error executing hotel management check-in: ${error?.message || 'Unknown error'}`,
-      );
-
-      // Si el error ya es una HttpException, lo re-lanzamos tal como está
-      if (
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException ||
-        error instanceof UnprocessableEntityException
-      ) {
-        throw error;
-      }
-
-      // Para otros tipos de errores, los convertimos en un error más descriptivo
-      const errorMessage =
-        error?.message ||
-        'An unexpected error occurred during hotel management check-in';
-      throw new BadRequestException(errorMessage);
+      throw error;
     }
   }
 }

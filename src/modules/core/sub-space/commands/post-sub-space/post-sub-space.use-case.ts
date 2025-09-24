@@ -6,7 +6,7 @@ import {
   UnprocessableEntityException,
   Inject,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { PostSubSpaceDto } from './post-sub-space.dto';
 import { SubSpace } from '../../entities/sub-space.entity';
@@ -17,7 +17,6 @@ import {
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 
@@ -28,19 +27,13 @@ export class PostSubSpaceUseCase {
     private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
-    private readonly postLockSlotUseCase: PostLockSlotUseCase,
   ) {}
 
   async execute(postSubSpaceDto: PostSubSpaceDto): Promise<{ data: SubSpace }> {
     try {
       // INPUT DESTRUCTURE
 
-      const {
-        type,
-        spaceId,
-        name = 'Default',
-        createDefaultLockSlot = true,
-      } = postSubSpaceDto;
+      const { type, spaceId, name = 'Default' } = postSubSpaceDto;
 
       // INPUT VALIDATION
 
@@ -100,18 +93,6 @@ export class PostSubSpaceUseCase {
       // SAVE MODEL TO DATABASE
 
       const savedSubSpace = await subSpaceRepository.save(createdSubSpaceModel);
-
-      // CREATE AND ASOCCIATE A LOCKSLOT IF CREATE DEFAULT LOCKSLOT IS TRUE.
-
-      if (createDefaultLockSlot) {
-        try {
-          await this.postLockSlotUseCase.execute({
-            subSpaceId: savedSubSpace.id,
-          });
-        } catch (error) {
-          this.logger.warn('POST /sub-spaces', error.message);
-        }
-      }
 
       // RESPONSE
 

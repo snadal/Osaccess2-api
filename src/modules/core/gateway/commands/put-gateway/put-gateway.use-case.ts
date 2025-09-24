@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayUseCase } from '../../queries/get-gateway/get-gateway.use-case';

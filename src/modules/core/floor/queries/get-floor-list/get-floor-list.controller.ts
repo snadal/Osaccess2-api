@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetFloorListUseCase } from './get-floor-list.use-case';
 import { GetFloorListDto } from './get-floor-list.dto';
 

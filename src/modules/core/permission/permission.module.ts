@@ -8,7 +8,7 @@ import { GetPermissionListController } from './queries/get-permission-list/get-p
 import { GetPermissionListUseCase } from './queries/get-permission-list/get-permission-list.use-case';
 import { LogModule } from '../log/log.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
-import { RepositoryModule } from '../repository/repository.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { FloorModule } from '../floor/floor.module';
 import { ZoneModule } from '../zone/zone.module';
 import { DeletePermissionController } from './commands/delete-permission/delete-permission.controller';

@@ -10,13 +10,13 @@ export class PostTenantDto {
   subdomain: string;
 
   @IsString()
-  masterUserName: string;
+  rootUserName: string;
 
   @IsString()
-  masterUserEmail: string;
+  rootUserEmail: string;
 
   @IsString()
-  masterUserPassword: string;
+  rootUserPassword: string;
 
   @IsString()
   adminUserName: string;
@@ -49,58 +49,9 @@ export class PostTenantDto {
   @IsString()
   omnilockPassword?: string;
 
-  // CARDOSACCESS
-
   @IsOptional()
   @IsString()
-  cardOSAccessURL?: string;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  isCardOSAccessACR: boolean;
-
-  // EXTENSIONS
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasStaffExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasHotelExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasOfficeExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasMifareClassicCardExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasMifareDesfireCardExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasPasscodeExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasEkeyExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasWalletExtension?: boolean;
+  omnilockHotelData?: string;
 
   // SETTINGS
 
@@ -110,47 +61,97 @@ export class PostTenantDto {
 
   @IsOptional()
   @IsString()
-  movileAppIOSURL?: string;
+  mobileAppIOSURL?: string;
 
   @IsOptional()
   @IsString()
-  movileAppAndroidURL?: string;
+  mobileAppAndroidURL?: string;
 
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
-  @IsNumber()
-  defaultReservationDays?: number;
-
-  @IsOptional()
-  @IsString()
-  defaultReservationCheckInTime?: string;
-
-  @IsOptional()
-  @IsString()
-  defaultReservationCheckOutTime?: string;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
-  @IsNumber()
-  digitsForRoomSpaceCodes?: number;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
-  @IsNumber()
-  staffDigitsForCustomPasscodes?: number;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
-  @IsNumber()
-  guestDigitsForCustomPasscodes?: number;
+  // EXTENSIONS
 
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  showPasscodesAfterGenerate?: boolean;
+  hasStaffManagementExtension?: boolean;
 
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  showFullCardUid?: boolean;
+  hasHotelManagementExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasOfficeManagementExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasMifareClassicCardMethodExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasMifareDesfireCardMethodExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasPasscodeMethodExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasEkeyMethodExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasWalletMethodExtension?: boolean;
+
+  // NOTIFICATIONS EXTENSIONS
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasEmailNotificationExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasWhatsappNotificationExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasSMSNotificationExtension?: boolean;
+
+  // PLUGINS EXTENSIONS
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasCustomEmailTemplatesPluginExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasCardOSAccessV2PluginExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasNetEncoderPluginExtension?: boolean;
+
+  // PMS EXTENSIONS
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasMewsPmsIntegrationExtension?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasCloudBedsPmsIntegrationExtension?: boolean;
 }

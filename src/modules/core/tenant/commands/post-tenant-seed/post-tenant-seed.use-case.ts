@@ -3,12 +3,16 @@ import { PostTenantSeedDto } from './post-tenant-seed.dto';
 import { PostUserUseCase } from 'src/modules/core/user/commands/post-user/post-user.use-case';
 import {
   SPACE_ENTITY_TYPE_ENUM,
+  SUB_SPACE_ENTITY_TYPE_ENUM,
+  USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
 import { PostZoneUseCase } from 'src/modules/core/zone/commands/post-zone/post-zone.use-case';
 import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
+import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
 
 /**
  * This use case is used to create a tenant seed.
@@ -27,27 +31,37 @@ export class PostTenantSeedUseCase {
     private readonly postZoneUseCase: PostZoneUseCase,
     private readonly postFloorUseCase: PostFloorUseCase,
     private readonly postSpaceUseCase: PostSpaceUseCase,
+    private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
+    private readonly postLockSlotUseCase: PostLockSlotUseCase,
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
   async execute(postTenantSeedDto: PostTenantSeedDto): Promise<any> {
     try {
-      // 1. Create Master User.
+      // 1. Create Root User.
 
-      const masterUser = await this.postUserUseCase.execute({
-        name: postTenantSeedDto.masterUserName,
-        email: postTenantSeedDto.masterUserEmail,
-        password: postTenantSeedDto.masterUserPassword,
-        role: USER_ENTITY_ROLE_ENUM.MASTER,
+      const rootUser = await this.postUserUseCase.execute({
+        role: USER_ENTITY_ROLE_ENUM.ROOT,
+        extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
+        name: postTenantSeedDto.rootUserName,
+        email: postTenantSeedDto.rootUserEmail,
+        password: postTenantSeedDto.rootUserPassword,
+        hasOSAccessAccount: true,
+        hasUpkeyAccount: true,
+        hasRentandpassAccount: true,
       });
 
       // 2. Create Admin User.
 
       const adminUser = await this.postUserUseCase.execute({
+        role: USER_ENTITY_ROLE_ENUM.ADMIN,
+        extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
         name: postTenantSeedDto.adminUserName,
         email: postTenantSeedDto.adminUserEmail,
         password: postTenantSeedDto.adminUserPassword,
-        role: USER_ENTITY_ROLE_ENUM.ADMIN,
+        hasOSAccessAccount: true,
+        hasUpkeyAccount: true,
+        hasRentandpassAccount: true,
       });
 
       // 3. Create Example Zone.
@@ -71,22 +85,54 @@ export class PostTenantSeedUseCase {
       const exampleSpaceTypeRoomResponse = await this.postSpaceUseCase.execute({
         type: SPACE_ENTITY_TYPE_ENUM.ROOM,
         code: 1,
-        description: 'This is an example room',
+        description: 'Example room',
         floorId: exampleFloor.id,
       });
       const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
 
-      // 6. Create Example Space Type CommonArea.
+      // 5. Create Sub Space for Example Space Type Room.
+
+      const exampleSubSpaceResponse = await this.postSubSpaceUseCase.execute({
+        type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+        description: 'Example sub space',
+        spaceId: exampleSpaceTypeRoom.id,
+      });
+      const exampleSubSpace = exampleSubSpaceResponse.data;
+
+      // 6. Create Lock Slot for Example Sub Space.
+
+      const exampleLockSlotResponse = await this.postLockSlotUseCase.execute({
+        subSpaceId: exampleSubSpace.id,
+      });
+      const exampleLockSlot = exampleLockSlotResponse.data;
+
+      // 7. Create Example Space Type CommonArea.
 
       const exampleSpaceTypeCommonAreaResponse =
         await this.postSpaceUseCase.execute({
           type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
           code: 1,
-          description: 'This is an example common area',
+          description: 'Example common area',
           floorId: exampleFloor.id,
         });
       const exampleSpaceTypeCommonArea =
         exampleSpaceTypeCommonAreaResponse.data;
+
+      // 8. Create Sub Space for Example Space Type CommonArea.
+
+      const exampleSubSpaceResponse2 = await this.postSubSpaceUseCase.execute({
+        type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+        description: 'Example sub space',
+        spaceId: exampleSpaceTypeCommonArea.id,
+      });
+      const exampleSubSpace2 = exampleSubSpaceResponse2.data;
+
+      // 9. Create Lock Slot for Example Sub Space.
+
+      const exampleLockSlotResponse2 = await this.postLockSlotUseCase.execute({
+        subSpaceId: exampleSubSpace2.id,
+      });
+      const exampleLockSlot2 = exampleLockSlotResponse2.data;
 
       // 7. Create and setup selected extensions.
 
@@ -101,20 +147,21 @@ export class PostTenantSeedUseCase {
       return {
         message: 'Tenant seed created',
         data: {
-          masterUser: masterUser.data,
+          rootUser: rootUser.data,
           adminUser: adminUser.data,
           exampleZone: exampleZone.data,
           exampleFloor: exampleFloor,
           exampleSpaceTypeRoom: exampleSpaceTypeRoom,
+          exampleSubSpace: exampleSubSpace,
+          exampleLockSlot: exampleLockSlot,
           exampleSpaceTypeCommonArea: exampleSpaceTypeCommonArea,
+          exampleSubSpace2: exampleSubSpace2,
+          exampleLockSlot2: exampleLockSlot2,
         },
       };
     } catch (error) {
       this.logger.error('Error creating tenant seed', error);
-      return {
-        message: 'Error creating tenant seed',
-        error: error.message,
-      };
+      throw error;
     }
   }
 }

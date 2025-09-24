@@ -6,7 +6,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteGatewayDto } from './delete-gateway.dto';
 import { Gateway } from '../../entities/gateway.entity';
 import { GetGatewayUseCase } from '../../queries/get-gateway/get-gateway.use-case';

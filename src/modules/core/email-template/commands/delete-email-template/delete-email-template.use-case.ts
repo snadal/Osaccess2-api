@@ -1,6 +1,6 @@
 import { Injectable, Scope, BadRequestException, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteEmailTemplateDto } from './delete-email-template.dto';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import { GetEmailTemplateUseCase } from '../../queries/get-email-template/get-email-template.use-case';

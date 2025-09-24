@@ -8,7 +8,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { PostFloorDto } from './post-floor.dto';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { GetZoneUseCase } from 'src/modules/core/zone/queries/get-zone/get-zone.use-case';
 import { Floor } from '../../entities/floor.entity';
 import { Zone } from 'src/modules/core/zone/entities/zone.entity';

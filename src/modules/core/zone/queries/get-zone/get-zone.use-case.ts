@@ -6,7 +6,7 @@ import {
   Scope,
 } from '@nestjs/common';
 import { GetZoneDto } from './get-zone.dto';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Zone } from '../../entities/zone.entity';
 import { Repository } from 'typeorm';
 import { REQUEST } from '@nestjs/core';

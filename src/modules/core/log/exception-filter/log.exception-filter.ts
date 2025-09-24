@@ -60,22 +60,21 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       }
 
       // Logger.
-      const tenantId = headers['x-tenant-id'] as string;
-      const logger = new Logger(tenantId);
-      logger.error(
+      this.logger.error(
+        'LoggingExceptionFilter',
         `${method} ${urlWithoutQuery} ${status}\n` +
-          `Error: ${exceptionResponse}`,
+          `Error: ${exceptionResponse.toString}`,
       );
 
       if (isKnownException(exception)) {
         this.logger.warn(
-          '',
+          'LoggingExceptionFilter',
           `${method} ${urlWithoutQuery} ${status}\n` +
             `Error: ${exceptionResponse}`,
         );
       } else {
         this.logger.error(
-          '',
+          'LoggingExceptionFilter',
           `${method} ${urlWithoutQuery} ${status}\n` +
             `Error: ${exceptionResponse}\n` +
             `Exception: ${exception instanceof Error ? exception.stack : 'Unknown error'}`,
@@ -139,28 +138,6 @@ export class LoggingExceptionFilter implements ExceptionFilter {
           error instanceof ServiceUnavailableException ||
           error instanceof InternalServerErrorException
         );
-      }
-
-      try {
-        await axios.post('http://localhost:4000/log', {
-          requestId: requestId,
-          tenant: tenantId,
-          source: source,
-          userId: (user as any)?.id.toString() ?? 'null',
-          userRole: (user as any)?.role.toString() ?? 'null',
-          userName: (user as any)?.name.toString() ?? 'null',
-          userEmail: (user as any)?.email.toString() ?? 'null',
-          level: 'error',
-          method: `${method}`,
-          path: `${urlWithoutQuery}`,
-          statusCode: `${status}`,
-          message: `${exceptionResponse}`,
-          /* trace: isKnownException(exception) ? undefined : exception.stack,
-          ...postHttpLogDto, */
-          timestamp: new Date().toISOString(),
-        });
-      } catch (err) {
-        this.logger.error('Could not send log to consumer:', err.message);
       }
 
       // If service is unavailable, do not try to save log on tenant.

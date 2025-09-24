@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';

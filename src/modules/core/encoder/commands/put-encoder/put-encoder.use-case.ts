@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Encoder } from '../../entities/encoder.entity';
 import { GetEncoderUseCase } from '../../queries/get-encoder/get-encoder.use-case';
 import { PutEncoderDto } from './put-encoder.dto';

@@ -6,7 +6,7 @@ import {
   NotFoundException,
   Inject,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { GetZoneUseCase } from '../../queries/get-zone/get-zone.use-case';
 import { DeleteZoneDto } from './delete-zone.dto';

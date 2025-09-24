@@ -46,12 +46,12 @@ export class Tenant {
 
   // LOCAL LOG --------------------
 
-  @Column({ nullable: true, default: true })
+  @Column({ default: true })
   useLocalLogService: boolean;
 
   // EXTERNAL LOG SERVICE --------------------
 
-  @Column({ nullable: true, default: false })
+  @Column({ default: false })
   useExternalLogService: boolean;
 
   @Column({ nullable: true })

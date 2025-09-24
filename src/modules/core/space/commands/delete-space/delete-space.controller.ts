@@ -1,7 +1,7 @@
 import { Controller, Delete, Param, Body } from '@nestjs/common';
 import { DeleteSpaceDto } from './delete-space.dto';
 import { DeleteSpaceUseCase } from './delete-space.use-case';
-import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 

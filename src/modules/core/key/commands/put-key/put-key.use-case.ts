@@ -5,7 +5,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { GetKeyUseCase } from '../../queries/get-key/get-key.use-case';

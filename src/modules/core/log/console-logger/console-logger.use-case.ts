@@ -19,7 +19,10 @@ export class ConsoleLoggerUseCase {
     const tenantId = this.getTenantId() || 'unknown-tenant';
     const logger = new Logger(tenantId);
 
-    let formattedMessage = `[INTERNAL] [${origin}] ${message}`;
+    const requestId =
+      this.request.headers['x-request-id'] || this.request.requestId || null;
+
+    let formattedMessage = `[INTERNAL] [${origin}] [${requestId}] ${message}`;
 
     if (origin === '') {
       formattedMessage = message;

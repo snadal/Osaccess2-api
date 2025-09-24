@@ -1,6 +1,6 @@
 import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { GetLockSlotListDto } from './get-lock-slot-list.dto';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';

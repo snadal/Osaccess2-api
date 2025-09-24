@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Permission } from '../../entities/permission.entity';
 import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';

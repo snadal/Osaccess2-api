@@ -2,7 +2,7 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { PostHttpLogDto } from './post-http-log.dto';
 import { Repository } from 'typeorm';
 import { HTTPLog } from '../../entities/http-log.entity';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import axios from 'axios';
 import { ConsoleLoggerUseCase } from '../../console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
@@ -19,16 +19,23 @@ export class PostHttpLogUseCase {
 
   async execute(postHttpLogDto: PostHttpLogDto): Promise<any> {
     try {
+      let useLocalLogService = true;
+      let useExternalLogService = false;
+      let externalLogServiceUrl = null;
+
       // TENTANT CONFIGURATION
 
-      const tenant = this.request.tenant;
-      const useLocalLogService = tenant.useLocalLogService;
-      const useExternalLogService = tenant.useExternalLogService;
-      const externalLogServiceUrl = tenant.externalLogServiceUrl;
+      const tenant = this.request.tenant || null;
+
+      if (tenant) {
+        useLocalLogService = tenant.useLocalLogService;
+        useExternalLogService = tenant.useExternalLogService;
+        externalLogServiceUrl = tenant.externalLogServiceUrl;
+      }
 
       // EXTERNAL LOG
 
-      if (useExternalLogService && externalLogServiceUrl) {
+      if (useExternalLogService && externalLogServiceUrl !== null) {
         const tenantId = this.request.headers[TENANT_HEADER] as string;
         const isError = postHttpLogDto.statusCode >= 400;
 

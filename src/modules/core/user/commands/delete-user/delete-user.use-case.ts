@@ -6,7 +6,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteUserDto } from './delete-user.dto';
 import { Permission } from 'src/modules/core/permission/entities/permission.entity';
 import { Method } from 'src/modules/core/method/entities/method.entity';

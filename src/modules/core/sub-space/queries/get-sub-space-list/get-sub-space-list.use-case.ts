@@ -2,7 +2,7 @@ import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { GetSubSpaceListDto } from './get-sub-space-list.dto';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/enum.constant';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
@@ -135,7 +135,7 @@ export class GetSubSpaceListUseCase {
 
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      // VALIDATION
+      // VALIDATION CASE IDS
 
       if (ids?.length > 0) {
         const foundIds = data.map(item => item.id);

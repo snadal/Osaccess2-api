@@ -7,7 +7,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { PostLockSlotDto } from './post-lock-slot.dto';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';

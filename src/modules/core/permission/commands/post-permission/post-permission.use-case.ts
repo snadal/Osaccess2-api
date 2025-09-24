@@ -1,16 +1,15 @@
 import {
   Injectable,
   Scope,
-  NotFoundException,
   BadRequestException,
   UnprocessableEntityException,
   Inject,
+  NotFoundException,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { PostPermissionDto } from './post-permission.dto';
 import { Permission } from '../../entities/permission.entity';
-import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/user/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
 import { Space } from 'src/modules/core/space/entities/space.entity';
@@ -21,6 +20,7 @@ import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/consol
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 
@@ -30,7 +30,6 @@ export class PostPermissionUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
-    private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
@@ -52,15 +51,28 @@ export class PostPermissionUseCase {
         floorIds,
         spaceIds,
         subSpaceIds,
-        invalidatePreviousPermissions = false,
-        overrideSkipWarning = false,
+        skipWarningForInvalidLockSlots = false,
+        skipWarningForConflictingPermissions = false,
+        invalidateConflictingPermissions = false,
       } = postPermissionDto;
 
       // INPUT VALIDATION
 
-      if (!userCreatorId || !userOwnerId || !validFrom || !validTo) {
+      if (!userCreatorId) {
         throw new BadRequestException(
-          `Missing required fields. Please provide required fields. `,
+          `Missing required fields. Please provide required fields. userCreatorId.`,
+        );
+      }
+
+      if (!userOwnerId || !validFrom || !validTo) {
+        throw new BadRequestException(
+          `Missing required fields. Please provide required fields. userOwnerId, validFrom, validTo.`,
+        );
+      }
+
+      if (validFrom >= validTo) {
+        throw new UnprocessableEntityException(
+          `The validFrom date must be before the validTo date.`,
         );
       }
 
@@ -70,31 +82,26 @@ export class PostPermissionUseCase {
         spaceIds?.length === 0 &&
         subSpaceIds?.length === 0
       ) {
-        throw new BadRequestException(
-          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds. `,
-        );
-      }
-
-      if (validFrom >= validTo) {
         throw new UnprocessableEntityException(
-          `The validFrom date must be before the validTo date. `,
+          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
         );
       }
 
       // RELATIONS VALIDATION
+      // Throws an error if any of the entities are not found.
 
+      // Optimización menor: evitar variables innecesarias y simplificar el flujo, pero sin usar Promise.all.
       let userCreator: User = null;
       let userOwner: User = null;
 
       try {
-        const response = await this.getUserUseCase.execute({
+        const creatorRes = await this.getUserUseCase.execute({
           id: userCreatorId,
         });
-        userCreator = response.data;
-        const response2 = await this.getUserUseCase.execute({
-          id: userOwnerId,
-        });
-        userOwner = response2.data;
+        userCreator = creatorRes.data;
+
+        const ownerRes = await this.getUserUseCase.execute({ id: userOwnerId });
+        userOwner = ownerRes.data;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /permissions', error.message);
@@ -107,24 +114,28 @@ export class PostPermissionUseCase {
         );
       }
 
+      // GET FLOORS, SPACES AND SUB SPACES ENTITY RELATIONS
+      // Throws an error if any of the entities are not found. NO Skip for this error.
+
+      let zones: Zone[] = [];
       let floors: Floor[] = [];
       let spaces: Space[] = [];
       let subSpaces: SubSpace[] = [];
 
       try {
-        if (zoneIds?.length > 0) {
-          /* const blocksQuery = await this.getFloorListUseCase.execute({
-            ids: blockIds,
+        /*if (zoneIds?.length > 0) {
+           const zonesQuery = await this.getZoneListUseCase.execute({
+            ids: zoneIds,
           });
-          blocks = blocksQuery.data; */
+          zones = zonesQuery.data;
         }
 
         if (floorIds?.length > 0) {
-          /* const blocksQuery = await this.getFloorListUseCase.execute({
+          const floorsQuery = await this.getFloorListUseCase.execute({
             ids: floorIds,
           });
-          blocks = blocksQuery.data; */
-        }
+          floors = floorsQuery.data;
+        }*/
 
         if (spaceIds?.length > 0) {
           const spacesQuery = await this.getSpaceListUseCase.execute({
@@ -140,22 +151,22 @@ export class PostPermissionUseCase {
           subSpaces = subSpacesQuery.data;
         }
       } catch (error) {
-        if (!(error instanceof NotFoundException)) {
-          this.logger.warn('POST /permissions', error.message);
-        }
+        throw error;
       }
 
       if (
+        zones.length === 0 &&
         floors.length === 0 &&
         spaces.length === 0 &&
         subSpaces.length === 0
       ) {
         throw new UnprocessableEntityException(
-          `Floors, Spaces or SubSpaces provided are not valid. `,
+          `None of the provided Zones, Floors, Spaces, or SubSpaces are valid.`,
         );
       }
 
-      // GET LOCKSLOTS / LOCKS - IN FUTURE, CAN RETURN AN ERROR "Some LockSlots do not have Lock."
+      // GET LOCKSLOTS WITH LOCKS BY FLOORS, ZONES, SPACES AND SUB SPACES
+      // TODO: Throws an error if any of the lockSlots do not have a lock. Skip this error if skipWarningAndCreate is true.
 
       let lockSlots: LockSlot[] = [];
 
@@ -165,14 +176,15 @@ export class PostPermissionUseCase {
           zoneIds,
           spaceIds,
           subSpaceIds,
+          //skipWarningForInvalidLockSlots = skipWarningForInvalidLockSlots, // Skip not found lockSlots error.
         });
       } catch (error) {
-        this.logger.warn('POST /permissions', error.message);
+        throw error;
       }
 
       if (!lockSlots || lockSlots.length === 0) {
         throw new UnprocessableEntityException(
-          `There is no one LockSlot with Lock to send a key. `,
+          `There is no one valid LockSlot to send a key. `,
         );
       }
 
@@ -180,81 +192,41 @@ export class PostPermissionUseCase {
 
       if (lockSlotsWithLock.length === 0) {
         throw new UnprocessableEntityException(
-          `There is no one LockSlot with Lock to send a key. `,
+          `There is no one valid LockSlot with a valid Lock to send a key. `,
         );
       }
 
       // CONFLICT VALIDATION
 
-      /* In future, check if block, space or subSpace is already associated with an active permission for the same date range. 
-      A warning should be logged, and the permission should not be created, need to pass a flag to the use case to allow or 
-      not the creation of the permission. After that, the permission should be created, and the previous permission 
-      should be deactivated. */
+      // Premisa: Siempre se revisan todo los permisos con isReserved = true. Donde se analizan los Space y SubSpace con canBeReserved = true.
+      // Los SubSpace heredan el valor de canBeReserved del Space.
+      // En caso de Space type room con canBeReserved = false, se omite de la lista de rooms disponibles en Check-in, similar a "habitación privada" en OSAccess 1.
+      // En caso de Space type commonarea con canBeReserved = true, se omite de la lista de areas comunes disponibles en Check-in. Se agrega a caso especial de reserva de commonarea donde un Staff podria reservar una area comun. Siendo esto un permiso extra al normal con isReserved = true.
 
-      if (overrideSkipWarning === false) {
-        this.logger.debug(
-          'POST /permissions',
-          `Override skip warning is false, checking for reservation conflicts. `,
+      let conflictingPermissions: Permission[] = [];
+
+      // Check if the permission is conflicting with an existing permission.
+      // TODO: Implement this.
+
+      if (
+        conflictingPermissions.length > 0 &&
+        skipWarningForConflictingPermissions === false
+      ) {
+        throw new UnprocessableEntityException(
+          `Conflicting permissions found, skipping permission creation. `,
         );
-        // TODO: Implement this.
       }
 
       // INVALIDATE PREVIOUS PERMISSIONS
 
-      if (invalidatePreviousPermissions) {
+      // Premisa: Si se decide invalidar, se invalidan todos los permisos con isReserved = true. Donde se analizan los Space y SubSpace con canBeReserved = true que entran en el conflicto.
+
+      if (invalidateConflictingPermissions === true) {
         this.logger.debug(
           'POST /permissions',
-          `Invalidating previous permissions`,
+          `Invalidate conflicting permissions is true, invalidating previous permissions. `,
         );
         // TODO: Implement this.
-
-        /*
-
-        // INVALIDATE PREVIOUS PERMISSIONS
-
-      if (invalidatePreviousHotelManagementCheckIns) {
-        // Obtener todos los permisos de los espacios y subespacios
-        const previousPermissions = spaces
-          .flatMap(space => space.permissions)
-          .concat(subSpaces.flatMap(subSpace => subSpace.permissions));
-
-        this.logger.debug(
-          'POST /hotel-management/check-in',
-          `Total permissions found: ${previousPermissions.length}`,
-        );
-
-        // Filtrar solo los permisos que están activos (no invalidados) y que se solapan con el rango de fechas
-        const previousPermissionsToInvalidate = previousPermissions.filter(
-          permission => {
-            // Verificar que el permiso esté activo
-            const isActive = permission.isActive;
-
-            // Verificar solapamiento de fechas: dos rangos se solapan si:
-            // - El inicio de uno es anterior o igual al fin del otro Y
-            // - El fin de uno es posterior o igual al inicio del otro
-            // Esto detecta cualquier tipo de solapamiento entre los rangos
-            const hasDateOverlap =
-              permission.validFrom <= validTo &&
-              permission.validTo >= validFrom;
-
-            return isActive && hasDateOverlap;
-          },
-        );
-
-        this.logger.debug(
-          'POST /hotel-management/check-in',
-          `Active permissions to invalidate: ${previousPermissionsToInvalidate.length}`,
-        );
-
-        // Invalidar los permisos que se solapan
-        for (const permission of previousPermissionsToInvalidate) {
-          await this.deletePermissionUseCase.execute({
-            id: permission.id,
-          });
-        }
-      }
-
-      */
       }
 
       // REPOSITORY
@@ -269,6 +241,7 @@ export class PostPermissionUseCase {
 
       createdPermissionModel.userCreator = userCreator;
       createdPermissionModel.userOwner = userOwner;
+      createdPermissionModel.zones = zones;
       createdPermissionModel.floors = floors;
       createdPermissionModel.spaces = spaces;
       createdPermissionModel.subSpaces = subSpaces;

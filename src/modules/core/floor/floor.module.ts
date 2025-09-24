@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { RepositoryModule } from '../repository/repository.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { LogModule } from '../log/log.module';
 import { ZoneModule } from '../zone/zone.module';
 import { GetFloorUseCase } from './queries/get-floor/get-floor.use-case';

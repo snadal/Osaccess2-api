@@ -2,12 +2,12 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { PostKeyDto } from './post-key.dto';
 import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { PostOmnilockPasswordUseCase } from 'src/modules/services/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
+import { PostOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,

@@ -1,5 +1,5 @@
 import { Injectable, Scope, Inject, BadRequestException } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { GetHotelManagmentReservationListDto } from './get-hotel-managment-reservation-list.dto';
 import {
   USER_ENTITY_EXTENSION_ENUM,

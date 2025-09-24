@@ -1,5 +1,5 @@
 import { Injectable, Scope, Inject } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { GetHotelManagmentGuestListDto } from './get-hotel-managment-guest-list.dto';
 import {
   USER_ENTITY_EXTENSION_ENUM,

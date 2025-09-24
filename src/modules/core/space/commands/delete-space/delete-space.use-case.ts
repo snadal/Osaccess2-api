@@ -6,7 +6,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteSpaceDto } from './delete-space.dto';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { Space } from '../../entities/space.entity';

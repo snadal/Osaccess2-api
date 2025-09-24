@@ -7,7 +7,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { PostMethodDto } from './post-method.dto';
 import { Method } from '../../entities/method.entity';
 import { User } from 'src/modules/core/user/entities/user.entity';
@@ -24,7 +24,6 @@ import {
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
-import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/services/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 
@@ -53,8 +52,6 @@ export class PostMethodUseCase {
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
-    private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
-    private readonly postKeyUseCase: PostKeyUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
   ) {}
 
@@ -65,9 +62,8 @@ export class PostMethodUseCase {
         userCreatorId,
         permissionId,
         type,
-        email,
-        phoneNumber,
-        value,
+        email = null,
+        phoneNumber = null,
         invalidatePreviousMethods = false,
       } = postMethodDto;
 
@@ -80,13 +76,16 @@ export class PostMethodUseCase {
 
       // TYPE VALIDATION
       if (
-        type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE &&
-        type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC
+        type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC &&
+        type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE
       ) {
-        throw new BadRequestException('Type not supported.');
+        throw new BadRequestException(
+          'Type not supported. Only mifareClassic and passcode are supported.',
+        );
       }
 
       // RELATIONS VALIDATION
+
       let userCreator: User = null;
       let permission: Permission = null;
 
@@ -118,6 +117,7 @@ export class PostMethodUseCase {
       }
 
       // DATE VALIDATION
+
       if (permission.validFrom && permission.validTo) {
         if (permission.validFrom > permission.validTo) {
           throw new BadRequestException('Valid From must be before Valid To.');
@@ -175,7 +175,7 @@ export class PostMethodUseCase {
       // CREATE KEYS BASED ON TYPE
       let keyResult: string | null = null;
 
-      if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+      /* if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
         for (const lockSlot of lockSlotsWithLock) {
           // se crea una llave por cada una
           try {
@@ -211,7 +211,7 @@ export class PostMethodUseCase {
         } catch (error) {
           this.logger.warn('POST /methods', error.message);
         }
-      }
+      } */
 
       // SAVE KEY RESULT
       savedMethod.keyResult = keyResult;

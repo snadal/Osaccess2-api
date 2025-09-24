@@ -2,13 +2,13 @@ import { IsString } from 'class-validator';
 
 export class PostTenantSeedDto {
   @IsString()
-  masterUserName: string;
+  rootUserName: string;
 
   @IsString()
-  masterUserEmail: string;
+  rootUserEmail: string;
 
   @IsString()
-  masterUserPassword: string;
+  rootUserPassword: string;
 
   @IsString()
   adminUserName: string;

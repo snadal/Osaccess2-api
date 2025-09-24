@@ -10,7 +10,7 @@ import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';

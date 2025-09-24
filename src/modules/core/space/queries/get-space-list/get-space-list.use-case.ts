@@ -1,6 +1,6 @@
 import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceListDto } from './get-space-list.dto';
 import {
@@ -141,7 +141,7 @@ export class GetSpaceListUseCase {
 
       const [data, total] = await queryBuilder.getManyAndCount();
 
-      // VALIDATION
+      // VALIDATION CASE IDS
 
       if (ids?.length > 0) {
         const foundIds = data.map(item => item.id);

@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Encoder } from '../../entities/encoder.entity';
 import { PostEncoderDto } from './post-encoder.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';

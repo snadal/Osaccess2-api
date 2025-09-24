@@ -2,7 +2,7 @@ import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { GatewaySlot } from '../../entities/gateway-slot.entity';
 import { GetGatewaySlotListDto } from './get-gateway-slot-list.dto';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';

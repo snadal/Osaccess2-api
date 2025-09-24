@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { User } from '../../entities/user.entity';
 import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
 import { PutUserDto } from './put-user.dto';

@@ -7,15 +7,14 @@ import {
   Scope,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Tenant } from '../../entities/tenant.entity';
 import { PostTenantDto } from './post-tenant.dto';
 import { GetTenantUseCase } from '../../queries/get-tenant/get-tenant.use-case';
 import { PostTenantSeedUseCase } from '../post-tenant-seed/post-tenant-seed.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
-import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/services/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
-import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
+import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
 
 /**
  * This use case is used to create a new tenant from DOSAdminService.
@@ -41,9 +40,9 @@ export class PostTenantUseCase {
       const {
         name,
         subdomain,
-        masterUserName,
-        masterUserEmail,
-        masterUserPassword,
+        rootUserName,
+        rootUserEmail,
+        rootUserPassword,
         adminUserEmail,
         adminUserPassword,
         adminUserName,
@@ -51,6 +50,7 @@ export class PostTenantUseCase {
         omnilockId,
         omnilockUsername,
         omnilockPassword,
+        omnilockHotelData,
       } = postTenantDto;
 
       // INPUT VALIDATION
@@ -61,9 +61,9 @@ export class PostTenantUseCase {
         );
       }
 
-      if (!masterUserName || !masterUserEmail || !masterUserPassword) {
+      if (!rootUserName || !rootUserEmail || !rootUserPassword) {
         throw new BadRequestException(
-          `Missing required fields: masterUserName, masterUserEmail, masterUserPassword. `,
+          `Missing required fields: rootUserName, rootUserEmail, rootUserPassword. `,
         );
       }
 
@@ -113,36 +113,22 @@ export class PostTenantUseCase {
 
       // OMNILOCK ADMIN CREDENTIALS FOR CLIENT
 
-      if (omnilockId && omnilockUsername && omnilockPassword) {
-        createdTenantModel.omnilockId = omnilockId;
-        createdTenantModel.omnilockUsername = omnilockUsername;
-        createdTenantModel.omnilockPassword = omnilockPassword;
-      } else {
-        // Get next omnilockId from OSAdminService.
-        // TODO: Implement this.
-        // If no omnilcockUsername, use same subdomain for Omnilock User and generate password (6 numbers).
-        // TODO: Implement this.
-        // Register new Omnilock User for Client in Omnilock Service.
-        // TODO: Implement this.
-      }
-
-      // OMNILOCK HOTEL DATA
-
-      let omnilockHotelData = null;
-      try {
-        const omnilockHotelInfo =
-          await this.getOmnilockClientHotelInfoUseCase.execute({});
-
-        const hotel = ScienerTTLockHotel;
-
-        omnilockHotelData = hotel.newInstanceByHotelInfo(omnilockHotelInfo);
-      } catch (error) {
-        this.logger.error('Error getting Omnilock hotel data', error);
-      }
+      let omnilockHotelDataValidated: string = null;
 
       if (omnilockHotelData) {
-        createdTenantModel.omnilockHotelData = omnilockHotelData;
+        omnilockHotelDataValidated = omnilockHotelData;
+      } else {
+        /* // Get next omnilockId from API Omnilock.
+        const omnilockClientHotelInfo =
+          await this.getOmnilockClientHotelInfoUseCase.execute({});
+        omnilockHotelDataValidated = omnilockClientHotelInfo.data;
+        omnilockHotelDataValidated = null; */
       }
+
+      createdTenantModel.omnilockId = omnilockId;
+      createdTenantModel.omnilockUsername = omnilockUsername;
+      createdTenantModel.omnilockPassword = omnilockPassword;
+      createdTenantModel.omnilockHotelData = omnilockHotelDataValidated;
 
       // SAVE MODEL TO DATABASE
 
@@ -151,9 +137,9 @@ export class PostTenantUseCase {
       // LAUNCH SEED
 
       const seedResponse = await this.postTenantSeedUseCase.execute({
-        masterUserName: postTenantDto.masterUserName,
-        masterUserEmail: postTenantDto.masterUserEmail,
-        masterUserPassword: postTenantDto.masterUserPassword,
+        rootUserName: postTenantDto.rootUserName,
+        rootUserEmail: postTenantDto.rootUserEmail,
+        rootUserPassword: postTenantDto.rootUserPassword,
         adminUserName: postTenantDto.adminUserName,
         adminUserEmail: postTenantDto.adminUserEmail,
         adminUserPassword: postTenantDto.adminUserPassword,
@@ -172,7 +158,6 @@ export class PostTenantUseCase {
       return {
         tenant: savedTenant,
         seedResponse: seedResponse,
-        omnilockHotelData: omnilockHotelData,
       };
     } catch (error) {
       throw error;

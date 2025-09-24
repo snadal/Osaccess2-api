@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { LockSlot } from '../../entities/lock-slot.entity';
 import { GetLockSlotUseCase } from '../../queries/get-lock-slot/get-lock-slot.use-case';

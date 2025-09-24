@@ -2,11 +2,12 @@
 
 1. Existe un `Core` con `Features` con CRUD flexible, cada Feature (eg. User) posee obligatoriamente un y solo un `Repository` y NO debe jamas usar el `Repository` de otra `Feature`.
 2. Existen `Integrations` que permiten comunicarse con servicios externos (eg. AWS, Omnilock), tambien pueden ser utilidades especificas de estos servicios.
-3. El `Core` (CRUD) y las `Intergrations` (APIs externas) no pueden comunicarse ni llamarse entre si. Para esto existe las `Extensions` que son una extension del `Core` y de las `Intergrations` donde se define logica de negocio.
+3. El `Core` (CRUD) y `Extentions` pueden llamar a las `Intergrations` (APIs externas) pueden comunicarse entre si.
 4. Las `Extentions` ni tampoco las Integrations deben llamar jamas a un `Repository` de una `Feature` del `Core`.
 
 ```plaintext
 Extension --> Core --> Repository
+                |
           --> Integrations
 ```
 

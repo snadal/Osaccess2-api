@@ -1,5 +1,5 @@
 import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { GetFloorListDto } from './get-floor-list.dto';
 import { Floor } from '../../entities/floor.entity';
 import { Repository } from 'typeorm';

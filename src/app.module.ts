@@ -6,17 +6,18 @@ import {
   RequestMethod,
 } from '@nestjs/common';
 import { CoreModule } from './modules/core/core.module';
-import { ServicesModule } from './modules/services/services.module';
+import { IntegrationModule } from './modules/integration/integration.module';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { LoggingExceptionFilter } from './modules/core/log/exception-filter/log.exception-filter';
 import { LoggingInterceptor } from './modules/core/log/interceptor/log.interceptor';
 import { ExtensionModule } from './modules/extension/extension.module';
-import { RolesGuard } from './modules/core/auth/guards/roles.guard';
-import { ApiKeyOrJwtGuard } from './modules/core/auth/guards/api-key-or-jwt.guard';
-import { TenantThroughRequestMiddleware } from './modules/core/tenant/middleware/tenant-through-request.middleware';
+import { RolesGuard } from './modules/extension/auth/guards/roles.guard';
+import { ApiKeyOrJwtGuard } from './modules/extension/auth/guards/api-key-or-jwt.guard';
+import { RequestMiddleware } from './modules/core/tenant/middleware/request.middleware';
+import { RepositoryModule } from './modules/repository/repository.module';
 
 @Module({
-  imports: [CoreModule, ExtensionModule, ServicesModule],
+  imports: [RepositoryModule, CoreModule, ExtensionModule, IntegrationModule],
   controllers: [],
   providers: [
     {
@@ -53,7 +54,7 @@ export class AppModule {
   // Middleware for adding requestId to request.
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(TenantThroughRequestMiddleware)
+      .apply(RequestMiddleware)
       .forRoutes({ path: '*', method: RequestMethod.ALL });
   }
 }

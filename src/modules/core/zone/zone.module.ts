@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { RepositoryModule } from '../repository/repository.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { LogModule } from '../log/log.module';
 import { PostZoneController } from './commands/post-zone/post-zone.controller';
 import { GetZoneController } from './queries/get-zone/get-zone.controller';

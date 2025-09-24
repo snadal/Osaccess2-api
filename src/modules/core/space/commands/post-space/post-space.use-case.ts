@@ -8,13 +8,11 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { PostSpaceDto } from './post-space.dto';
 import { Space } from '../../entities/space.entity';
 import { GetSpaceUseCase } from '../../queries/get-space/get-space.use-case';
 import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
-import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
-import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 import { REQUEST } from '@nestjs/core';
@@ -28,25 +26,19 @@ export class PostSpaceUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,
-    private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
   ) {}
 
   async execute(postSpaceDto: PostSpaceDto): Promise<{ data: Space }> {
     try {
       // INPUT DESTRUCTURE
 
-      const {
-        type,
-        code,
-        floorId,
-        createDefaultSubSpace = true,
-      } = postSpaceDto;
+      const { floorId, type, code } = postSpaceDto;
 
       // INPUT VALIDATION
 
-      if (!type || !code || !floorId) {
+      if (!floorId || !type || !code) {
         throw new BadRequestException(
-          `Missing required fields. Please provide type, code, and floorId.`,
+          `Missing required fields. Please provide floorId, type, and code.`,
         );
       }
 
@@ -99,19 +91,6 @@ export class PostSpaceUseCase {
       // SAVE MODEL TO DATABASE
 
       const savedSpace = await spaceRepository.save(createdSpaceModel);
-
-      // CREATE AND ASSOCIATE A SUBSPACE IF CREATE DEFAULT SUBSPACE IS TRUE.
-
-      if (createDefaultSubSpace) {
-        try {
-          await this.postSubSpaceUseCase.execute({
-            type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-            spaceId: savedSpace.id,
-          });
-        } catch (error) {
-          this.logger.warn('POST /spaces', error.message);
-        }
-      }
 
       // RESPONSE
 

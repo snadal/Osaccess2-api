@@ -7,7 +7,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { PostGatewayDto } from './post-gateway.dto';
 import { Gateway } from '../../entities/gateway.entity';
 import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';

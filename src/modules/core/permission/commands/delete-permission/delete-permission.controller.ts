@@ -1,7 +1,7 @@
 import { Controller, Delete, Param, Body } from '@nestjs/common';
 import { DeletePermissionDto } from './delete-permission.dto';
 import { DeletePermissionUseCase } from './delete-permission.use-case';
-import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 

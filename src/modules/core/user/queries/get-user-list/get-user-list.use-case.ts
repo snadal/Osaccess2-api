@@ -2,7 +2,7 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { User } from '../../entities/user.entity';
 import { GetUserListDto } from './get-user-list.dto';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
@@ -163,6 +163,12 @@ export class GetUserListUseCase {
 
       queryBuilder.orderBy(`User.${sort}`, order);
 
+      // EXCLUDE ROOT USERS
+
+      queryBuilder.andWhere('User.role != :root', {
+        root: USER_ENTITY_ROLE_ENUM.ROOT,
+      });
+
       // PAGINATION
 
       const skip = (page - 1) * limit;
@@ -181,18 +187,6 @@ export class GetUserListUseCase {
         if (missingIds.length > 0) {
           throw new Error(`Users not found: ${missingIds.join(', ')}`);
         }
-      }
-
-      // HIDE MASTER USERS
-
-      const masterUsers = data.filter(
-        user => user.role === USER_ENTITY_ROLE_ENUM.MASTER,
-      );
-
-      if (masterUsers.length > 0) {
-        const masterUserIds = masterUsers.map(user => user.id);
-        data = data.filter(user => !masterUserIds.includes(user.id));
-        total -= masterUsers.length;
       }
 
       // RESPONSE

@@ -5,11 +5,11 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
-import { User } from '../../entities/user.entity';
 import { GetUserDto } from './get-user.dto';
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
+import { User } from '../../entities/user.entity';
 import { REQUEST } from '@nestjs/core';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 

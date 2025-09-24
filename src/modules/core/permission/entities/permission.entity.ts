@@ -84,6 +84,11 @@ export class Permission {
 
   /* PROPERTIES */
 
+  // If true, the permission will be used as a reservation.
+  // USE CASE: Guest Reservation, Staff Reservation.
+  @Column({ default: false })
+  isReserved?: boolean;
+
   // Key expiration date from.
   @Column({ nullable: true })
   validFrom: Date;
@@ -92,10 +97,6 @@ export class Permission {
   @Column({ nullable: true })
   validTo: Date;
 
-  // If true, the previous permission will be invalidated.
-  @Column({ default: false })
-  invalidatePreviousPermissions?: boolean;
-
   // Guest check-in.
   @Column({ nullable: true })
   checkIn: Date;
@@ -103,4 +104,8 @@ export class Permission {
   // Guest check-out.
   @Column({ nullable: true })
   checkOut: Date;
+
+  // If true, the previous permission will be invalidated.
+  @Column({ default: false })
+  invalidateConflictingReservations?: boolean;
 }

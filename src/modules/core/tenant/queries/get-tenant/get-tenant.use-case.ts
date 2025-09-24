@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Tenant } from '../../entities/tenant.entity';
 import { GetTenantDto } from './get-tenant.dto';
 import { REQUEST } from '@nestjs/core';

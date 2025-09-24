@@ -72,14 +72,6 @@ export class PostMethodDto {
   subSpaceIds?: number[]; */
 
   @ApiProperty({
-    type: Number,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  value?: number;
-
-  @ApiProperty({
     type: Boolean,
     required: false,
   })

@@ -7,7 +7,7 @@ import { GetLockSlotActivityListUseCase } from './queries/get-lock-slot-activity
 import { GetLockSlotActivityListController } from './queries/get-lock-slot-activity-list/get-lock-slot-activity-list.controller';
 import { LogModule } from '../log/log.module';
 import { LockSlotModule } from '../lock-slot/lock-slot.module';
-import { RepositoryModule } from '../repository/repository.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({
   imports: [RepositoryModule, LockModule, LockSlotModule, KeyModule, LogModule],

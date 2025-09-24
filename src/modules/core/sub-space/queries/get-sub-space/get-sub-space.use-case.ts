@@ -5,7 +5,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { SubSpace } from '../../entities/sub-space.entity';
 import { GetSubSpaceDto } from './get-sub-space.dto';

@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { PostLockSlotActivityDto } from './post-lock-slot-activity.dto';
 import { LockSlotActivity } from '../../entities/lock-slot-activity.entity';
 import {

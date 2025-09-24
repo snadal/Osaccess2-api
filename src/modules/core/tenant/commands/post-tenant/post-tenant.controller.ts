@@ -2,7 +2,7 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { PostTenantDto } from './post-tenant.dto';
 import { PostTenantUseCase } from './post-tenant.use-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { Public } from 'src/modules/core/auth/decorators/public.decorator';
+import { Public } from 'src/modules/extension/auth/decorators/public.decorator';
 
 @SwaggerDecorator('Core - Tenant')
 @Controller()

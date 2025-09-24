@@ -3,7 +3,7 @@ import { GetZoneDto } from './get-zone.dto';
 import { GetZoneUseCase } from './get-zone.use-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Zones')
 @Controller()

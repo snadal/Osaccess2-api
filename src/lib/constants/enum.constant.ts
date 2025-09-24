@@ -58,7 +58,7 @@ export enum TENANT_ENTITY_FIELDS_ENUM {
 
 export enum USER_ENTITY_ROLE_ENUM {
   API_KEY_USER = 'apikeyuser', // Api key user role.
-  MASTER = 'master', // Hidden users.
+  ROOT = 'root', // Hidden users.
   ADMIN = 'admin', // Total control.
   DELEGATE = 'delegate', // Partial control.
   AUDITOR = 'auditor', // Only access to read data.

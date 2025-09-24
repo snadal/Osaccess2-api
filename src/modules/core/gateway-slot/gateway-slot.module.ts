@@ -10,7 +10,7 @@ import { DeleteGatewaySlotController } from './commands/delete-gateway-slot/dele
 import { DeleteGatewaySlotUseCase } from './commands/delete-gateway-slot/delete-gateway-slot.use-case';
 import { PutGatewaySlotController } from './commands/put-gateway-slot/put-gateway-slot.controller';
 import { PutGatewaySlotUseCase } from './commands/put-gateway-slot/put-gateway-slot.use-case';
-import { RepositoryModule } from '../repository/repository.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({
   imports: [RepositoryModule, LogModule],

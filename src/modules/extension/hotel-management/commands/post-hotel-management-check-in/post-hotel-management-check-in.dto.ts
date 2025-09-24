@@ -36,14 +36,14 @@ export class PostHotelManagementCheckInDto {
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  validFrom: Date; // Tiempo en : Timestamp miliseconds
+  validFrom: Date; // Timestamp in miliseconds
 
   @ApiProperty({
     type: Date,
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  validTo: Date; // Tiempo en : Timestamp miliseconds
+  validTo: Date; // Timestamp in miliseconds
 
   @ApiProperty({
     type: Number,
@@ -66,24 +66,34 @@ export class PostHotelManagementCheckInDto {
   subSpaceIds?: number[];
 
   @ApiProperty({
-    description:
-      'Invalidate previous hotel management check ins for the same room, space or sub space previous to the current one',
+    description: 'Override skip warning for lock slot not found error',
     type: Boolean,
     required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  invalidatePreviousHotelManagementCheckIns?: boolean;
+  skipWarningForInvalidLockSlots?: boolean;
 
   @ApiProperty({
     description:
-      'Override skip warning for reservation conflicts for the same room, space or sub space and date range previous to the current one',
+      'Check for date range conflicts with existing permissions for spaces and subspaces type room. USE CASE: Hotel Management Check-In',
     type: Boolean,
     required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  overrideSkipWarning?: boolean;
+  skipWarningForConflictingPermissions?: boolean;
+
+  @ApiProperty({
+    description:
+      'Automatically invalidate existing permissions for spaces and subspaces type room that conflict with the new date range. USE CASE: Hotel Management Check-In',
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  invalidateConflictingPermissions?: boolean;
 }

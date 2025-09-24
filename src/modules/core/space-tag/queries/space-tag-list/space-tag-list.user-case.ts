@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { SpaceTag } from '../../entities/space-tag.entity';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { GetSpaceTagListDto } from './space-tag-list.dto';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';

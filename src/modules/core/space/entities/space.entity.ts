@@ -57,15 +57,19 @@ export class Space {
   @Column()
   type: SPACE_ENTITY_TYPE_ENUM;
 
+  // For type room, true by default. For type common area, false by default.
+  @Column({ default: false })
+  canBeReserved: boolean;
+
   @Column({ nullable: true })
   code: number;
 
   @Column({ nullable: true })
   description: string;
 
-  @Column({ default: false })
-  isFavorite: boolean;
-
   @Column({ nullable: true })
   externalId: string;
+
+  @Column({ default: false })
+  isFavorite: boolean;
 }

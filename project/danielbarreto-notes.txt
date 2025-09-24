@@ -46,5 +46,10 @@ CONVENCION DISTRIBUIDORES
 -- Invitado de Staff, invitado de Officina
 
 ARNAU
+
 -- Registrar Webhooks para reenviar a clientes Auditorias y Eventos de cerraduras., Tal vez mas... Interesa la extension y que tenga su pagina de configuracion para elegir que eventos escuchar en ese webhook.
 -- Extension Integradores para generar y administrar varios apikeys y consultar su uso.
+
+LUIS
+
+-- Un Staff no puede modificar sus propios permisos, al menos los no admin...algo asi

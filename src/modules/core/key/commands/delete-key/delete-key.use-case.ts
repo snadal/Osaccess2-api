@@ -6,7 +6,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { KEY_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
 import { GetKeyUseCase } from '../../queries/get-key/get-key.use-case';
 import { DeleteKeyDto } from './delete-key.dto';

@@ -1,5 +1,5 @@
 import { Injectable, Scope, NotFoundException, Inject } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { GetKeyListDto } from './get-key-list.dto';

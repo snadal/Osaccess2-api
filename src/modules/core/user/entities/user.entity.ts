@@ -26,7 +26,7 @@ export class User {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
-  @Column({ default: true })
+  @Column({ nullable: false, default: true })
   isActive: boolean;
 
   /* RELATIONS */
@@ -65,14 +65,14 @@ export class User {
   phoneNumber: string;
 
   // Has OSAccess account.
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasOSAccessAccount: boolean;
 
   // Has Upkey account.
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasUpkeyAccount: boolean;
 
   // Has Rentandpass account.
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasRentandpassAccount: boolean;
 }
