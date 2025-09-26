@@ -22,9 +22,6 @@ export class GetTenantController {
      */
 
     // Make sure hidden fields are never included in the response.
-    delete response.data.masterUserEmail;
-    delete response.data.masterUserPassword;
-    delete response.data.apiKey;
     delete response.data.omnilockId;
     delete response.data.omnilockUsername;
     delete response.data.omnilockPassword;

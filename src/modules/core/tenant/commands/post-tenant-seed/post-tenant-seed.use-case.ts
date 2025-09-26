@@ -64,75 +64,102 @@ export class PostTenantSeedUseCase {
         hasRentandpassAccount: true,
       });
 
-      // 3. Create Example Zone.
+      // INFRASTRUCTURE
 
-      const exampleZone = await this.postZoneUseCase.execute({
-        name: 'Example Zone',
-        description: 'Example Zone',
-      });
+      try {
+        // 3. Create Example Zone.
 
-      // 4. Create Example Floor.
-
-      const exampleFloorResponse = await this.postFloorUseCase.execute({
-        name: 'Example Floor',
-        description: 'Example Floor',
-        zoneId: exampleZone.id,
-      });
-      const exampleFloor = exampleFloorResponse.data;
-
-      // 5. Create Example Space Type Room.
-
-      const exampleSpaceTypeRoomResponse = await this.postSpaceUseCase.execute({
-        type: SPACE_ENTITY_TYPE_ENUM.ROOM,
-        code: 1,
-        description: 'Example room',
-        floorId: exampleFloor.id,
-      });
-      const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
-
-      // 5. Create Sub Space for Example Space Type Room.
-
-      const exampleSubSpaceResponse = await this.postSubSpaceUseCase.execute({
-        type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-        description: 'Example sub space',
-        spaceId: exampleSpaceTypeRoom.id,
-      });
-      const exampleSubSpace = exampleSubSpaceResponse.data;
-
-      // 6. Create Lock Slot for Example Sub Space.
-
-      const exampleLockSlotResponse = await this.postLockSlotUseCase.execute({
-        subSpaceId: exampleSubSpace.id,
-      });
-      const exampleLockSlot = exampleLockSlotResponse.data;
-
-      // 7. Create Example Space Type CommonArea.
-
-      const exampleSpaceTypeCommonAreaResponse =
-        await this.postSpaceUseCase.execute({
-          type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
-          code: 1,
-          description: 'Example common area',
-          floorId: exampleFloor.id,
+        const exampleZone = await this.postZoneUseCase.execute({
+          name: 'Example Zone',
+          description: 'Example Zone',
         });
-      const exampleSpaceTypeCommonArea =
-        exampleSpaceTypeCommonAreaResponse.data;
 
-      // 8. Create Sub Space for Example Space Type CommonArea.
+        console.log('exampleZone', exampleZone);
 
-      const exampleSubSpaceResponse2 = await this.postSubSpaceUseCase.execute({
-        type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-        description: 'Example sub space',
-        spaceId: exampleSpaceTypeCommonArea.id,
-      });
-      const exampleSubSpace2 = exampleSubSpaceResponse2.data;
+        // 4. Create Example Floor.
 
-      // 9. Create Lock Slot for Example Sub Space.
+        const exampleFloorResponse = await this.postFloorUseCase.execute({
+          name: 'Example Floor',
+          description: 'Example Floor',
+          zoneId: exampleZone.id,
+        });
+        const exampleFloor = exampleFloorResponse.data;
 
-      const exampleLockSlotResponse2 = await this.postLockSlotUseCase.execute({
-        subSpaceId: exampleSubSpace2.id,
-      });
-      const exampleLockSlot2 = exampleLockSlotResponse2.data;
+        console.log('exampleFloor', exampleFloor);
+
+        // 5. Create Example Space Type Room.
+
+        const exampleSpaceTypeRoomResponse =
+          await this.postSpaceUseCase.execute({
+            type: SPACE_ENTITY_TYPE_ENUM.ROOM,
+            code: 1,
+            description: 'Example room',
+            floorId: exampleFloor.id,
+          });
+        const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
+
+        console.log('exampleSpaceTypeRoom', exampleSpaceTypeRoom);
+
+        // 5. Create Sub Space for Example Space Type Room.
+
+        const exampleSubSpaceResponse = await this.postSubSpaceUseCase.execute({
+          type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+          description: 'Example sub space',
+          spaceId: exampleSpaceTypeRoom.id,
+        });
+        const exampleSubSpace = exampleSubSpaceResponse.data;
+
+        console.log('exampleSubSpace', exampleSubSpace);
+
+        // 6. Create Lock Slot for Example Sub Space.
+
+        const exampleLockSlotResponse = await this.postLockSlotUseCase.execute({
+          subSpaceId: exampleSubSpace.id,
+        });
+        const exampleLockSlot = exampleLockSlotResponse.data;
+
+        console.log('exampleLockSlot', exampleLockSlot);
+
+        // 7. Create Example Space Type CommonArea.
+
+        const exampleSpaceTypeCommonAreaResponse =
+          await this.postSpaceUseCase.execute({
+            type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
+            code: 1,
+            description: 'Example common area',
+            floorId: exampleFloor.id,
+          });
+        const exampleSpaceTypeCommonArea =
+          exampleSpaceTypeCommonAreaResponse.data;
+
+        console.log('exampleSpaceTypeCommonArea', exampleSpaceTypeCommonArea);
+
+        // 8. Create Sub Space for Example Space Type CommonArea.
+
+        const exampleSubSpaceResponse2 = await this.postSubSpaceUseCase.execute(
+          {
+            type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+            description: 'Example sub space',
+            spaceId: exampleSpaceTypeCommonArea.id,
+          },
+        );
+        const exampleSubSpace2 = exampleSubSpaceResponse2.data;
+
+        console.log('exampleSubSpace2', exampleSubSpace2);
+
+        // 9. Create Lock Slot for Example Sub Space.
+
+        const exampleLockSlotResponse2 = await this.postLockSlotUseCase.execute(
+          {
+            subSpaceId: exampleSubSpace2.id,
+          },
+        );
+        const exampleLockSlot2 = exampleLockSlotResponse2.data;
+
+        console.log('exampleLockSlot2', exampleLockSlot2);
+      } catch (error) {
+        this.logger.error('Error creating example infrastructure', error);
+      }
 
       // 7. Create and setup selected extensions.
 
@@ -149,14 +176,6 @@ export class PostTenantSeedUseCase {
         data: {
           rootUser: rootUser.data,
           adminUser: adminUser.data,
-          exampleZone: exampleZone.data,
-          exampleFloor: exampleFloor,
-          exampleSpaceTypeRoom: exampleSpaceTypeRoom,
-          exampleSubSpace: exampleSubSpace,
-          exampleLockSlot: exampleLockSlot,
-          exampleSpaceTypeCommonArea: exampleSpaceTypeCommonArea,
-          exampleSubSpace2: exampleSubSpace2,
-          exampleLockSlot2: exampleLockSlot2,
         },
       };
     } catch (error) {

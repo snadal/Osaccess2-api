@@ -5,6 +5,8 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class Tenant {
@@ -19,12 +21,19 @@ export class Tenant {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
-  @Column({ default: true })
+  @Column({ nullable: false, default: true })
   isActive: boolean;
 
   /* RELATIONS */
 
   /* PROPERTIES */
+
+  // INITIAL SETUP --------------------
+
+  @Column({ nullable: false, default: false })
+  isFullInitialized: boolean;
+
+  // GENERAL --------------------
 
   @Column({ nullable: true })
   name: string;
@@ -32,26 +41,25 @@ export class Tenant {
   @Column({ unique: true, nullable: false })
   subdomain: string;
 
-  @Column({ nullable: true, select: false })
-  masterUserEmail: string;
+  @Column({ nullable: true, default: TimeZone.EUROPE_MADRID })
+  timeZone: TimeZone;
 
-  @Column({ nullable: true, select: false })
-  masterUserPassword: string;
+  // SETTINGS --------------------
 
-  @Column({ nullable: true, default: null, select: false })
-  apiKey: string;
+  @Column({ nullable: true, default: LANG_ENUM.EN })
+  preferredLanguage: LANG_ENUM;
 
-  @Column({ nullable: true, default: 'Europe/Madrid' })
-  timeZone: string;
+  @Column({ nullable: true, default: 4 })
+  infrastructureCodeDigitsForRoomSpaces: number;
 
   // LOCAL LOG --------------------
 
-  @Column({ default: true })
+  @Column({ nullable: false, default: true })
   useLocalLogService: boolean;
 
   // EXTERNAL LOG SERVICE --------------------
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   useExternalLogService: boolean;
 
   @Column({ nullable: true })
@@ -71,71 +79,63 @@ export class Tenant {
   @Column({ nullable: true, select: false })
   omnilockHotelData: string;
 
-  // SETTINGS --------------------
-
-  @Column({ nullable: true, default: 'en' })
-  preferredLanguage: string;
-
-  @Column({ nullable: true, default: 4 })
-  infrastructureCodeDigitsForRoomSpaces: number;
-
   // EXTENSIONS --------------------
 
   // MANAGEMENT EXTENSIONS
 
-  @Column({ default: true })
+  @Column({ nullable: false, default: true })
   hasStaffManagementExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasHotelManagementExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasOfficeManagementExtension: boolean;
 
   // METHODS EXTENSIONS
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasMifareClassicCardMethodExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasMifareDesfireCardMethodExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasPasscodeMethodExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasEkeyMethodExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasWalletMethodExtension: boolean;
 
   // NOTIFICATIONS EXTENSIONS
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasEmailNotificationExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasWhatsappNotificationExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasSMSNotificationExtension: boolean;
 
   // PLUGINS EXTENSIONS
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasCustomEmailTemplatesPluginExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasCardOSAccessV2PluginExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasNetEncoderPluginExtension: boolean;
 
   // PMS EXTENSIONS
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasMewsPmsIntegrationExtension: boolean;
 
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   hasCloudBedsPmsIntegrationExtension: boolean;
 }

@@ -2,7 +2,10 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from '../../../../../core/log/commands/post-http-log/post-http-log.use-case';
 import { OMNILOCK_SERVICE_URL } from 'src/config';
-import { GetOmnilockClientHotelInfoDto } from './get-omnilock-client-hotel-info.dto';
+import {
+  GetOmnilockClientHotelInfoDto,
+  GetOmnilockClientHotelInfoResDto,
+} from './get-omnilock-client-hotel-info.dto';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import axios from 'axios';
@@ -17,7 +20,7 @@ export class GetOmnilockClientHotelInfoUseCase {
 
   async execute(
     getOmnilockClientHotelInfoDto: GetOmnilockClientHotelInfoDto,
-  ): Promise<any> {
+  ): Promise<GetOmnilockClientHotelInfoResDto> {
     try {
       const now = Date.now();
       // Destructuring DTO fields.
@@ -25,7 +28,7 @@ export class GetOmnilockClientHotelInfoUseCase {
 
       if (!clientId || !clientSecret) {
         const omnilockCredentials =
-          await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
+          await this.getOmnilockCredentialsUseCase.execute({});
 
         if (
           omnilockCredentials?.clientId &&

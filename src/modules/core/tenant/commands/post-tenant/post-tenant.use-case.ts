@@ -15,6 +15,8 @@ import { PostTenantSeedUseCase } from '../post-tenant-seed/post-tenant-seed.use-
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
 import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
+import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 /**
  * This use case is used to create a new tenant from DOSAdminService.
@@ -27,10 +29,10 @@ import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnil
 export class PostTenantUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: any,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
     private readonly getOmnilockClientHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
   ) {}
   async execute(postTenantDto: PostTenantDto): Promise<any> {
@@ -38,49 +40,37 @@ export class PostTenantUseCase {
       // INPUT DESTRUCTURE
 
       const {
-        name,
-        subdomain,
-        rootUserName,
-        rootUserEmail,
-        rootUserPassword,
-        adminUserEmail,
-        adminUserPassword,
-        adminUserName,
-        timeZone,
-        omnilockId,
-        omnilockUsername,
-        omnilockPassword,
-        omnilockHotelData,
+        // MAIN PROPERTIES
+
+        name = null,
+        subdomain = null,
+
+        // SETTINGS
+
+        timeZone = TimeZone.EUROPE_MADRID,
+        //preferredLanguage = LANG_ENUM.EN, // No se valida.
+        //infrastructureCodeDigitsForRoomSpaces = 4, // No se valida.
+
+        // OMNILOCK
+
+        omnilockId = null,
+        omnilockUsername = null,
+        omnilockPassword = null,
+        omnilockHotelData = null,
       } = postTenantDto;
 
       // INPUT VALIDATION
 
-      if (!name || !subdomain) {
+      if (!name || !subdomain || !timeZone) {
         throw new BadRequestException(
-          `Missing required fields: name, subdomain. `,
+          `Missing required fields: name, subdomain, timeZone. `,
         );
-      }
-
-      if (!rootUserName || !rootUserEmail || !rootUserPassword) {
-        throw new BadRequestException(
-          `Missing required fields: rootUserName, rootUserEmail, rootUserPassword. `,
-        );
-      }
-
-      if (!adminUserName || !adminUserEmail || !adminUserPassword) {
-        throw new BadRequestException(
-          `Missing required fields: adminUserName, adminUserEmail, adminUserPassword.`,
-        );
-      }
-
-      if (!timeZone) {
-        throw new BadRequestException(`Missing required fields: timeZone. `);
       }
 
       if (omnilockId) {
         if (!omnilockUsername || !omnilockPassword) {
           throw new BadRequestException(
-            `Missing required fields: omnilockUsername, omnilockPassword for omnilockId ${omnilockId}. ${this.request.requestId}`,
+            `Missing required fields: omnilockUsername, omnilockPassword for omnilockId ${omnilockId}.`,
           );
         }
       }
@@ -136,28 +126,27 @@ export class PostTenantUseCase {
 
       // LAUNCH SEED
 
-      const seedResponse = await this.postTenantSeedUseCase.execute({
+      /* const seedResponse = await this.postTenantSeedUseCase.execute({
         rootUserName: postTenantDto.rootUserName,
         rootUserEmail: postTenantDto.rootUserEmail,
         rootUserPassword: postTenantDto.rootUserPassword,
         adminUserName: postTenantDto.adminUserName,
         adminUserEmail: postTenantDto.adminUserEmail,
         adminUserPassword: postTenantDto.adminUserPassword,
-      });
+      }); */
 
       this.logger.info(
         'Successfully created tenant',
         JSON.stringify({
           tenant: savedTenant,
-          seedResponse: seedResponse,
+          //seedResponse: seedResponse,
         }),
       );
 
       // RESPONSE.
 
       return {
-        tenant: savedTenant,
-        seedResponse: seedResponse,
+        data: savedTenant,
       };
     } catch (error) {
       throw error;

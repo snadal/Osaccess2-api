@@ -1,41 +1,49 @@
 import { Transform } from 'class-transformer';
-import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsBoolean,
+  IsEnum,
+} from 'class-validator';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PostTenantDto {
+  // MAIN PROPERTIES
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isFullInitialized?: boolean;
+
   @IsString()
   name: string;
 
   @IsString()
   subdomain: string;
 
-  @IsString()
-  rootUserName: string;
+  @IsEnum(TimeZone)
+  timeZone: TimeZone;
 
-  @IsString()
-  rootUserEmail: string;
+  // LOCAL LOG SERVICE
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useLocalLogService?: boolean;
 
-  @IsString()
-  rootUserPassword: string;
-
-  @IsString()
-  adminUserName: string;
-
-  @IsString()
-  adminUserEmail: string;
-
-  @IsString()
-  adminUserPassword: string;
-
-  @IsString()
-  timeZone: string;
+  // EXTERNAL LOG SERVICE
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useExternalLogService?: boolean;
 
   @IsOptional()
   @IsString()
-  apiKey?: string;
+  externalLogServiceUrl?: string;
 
   // OMNILOCK
-
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
@@ -54,21 +62,16 @@ export class PostTenantDto {
   omnilockHotelData?: string;
 
   // SETTINGS
+  @IsOptional()
+  @IsEnum(LANG_ENUM)
+  preferredLanguage?: LANG_ENUM;
 
   @IsOptional()
-  @IsString()
-  preferredLanguage?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  infrastructureCodeDigitsForRoomSpaces?: number;
 
-  @IsOptional()
-  @IsString()
-  mobileAppIOSURL?: string;
-
-  @IsOptional()
-  @IsString()
-  mobileAppAndroidURL?: string;
-
-  // EXTENSIONS
-
+  // EXTENSIONS - MANAGEMENT
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
@@ -84,6 +87,7 @@ export class PostTenantDto {
   @IsBoolean()
   hasOfficeManagementExtension?: boolean;
 
+  // EXTENSIONS - METHODS
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
@@ -109,8 +113,7 @@ export class PostTenantDto {
   @IsBoolean()
   hasWalletMethodExtension?: boolean;
 
-  // NOTIFICATIONS EXTENSIONS
-
+  // EXTENSIONS - NOTIFICATIONS
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
@@ -126,8 +129,7 @@ export class PostTenantDto {
   @IsBoolean()
   hasSMSNotificationExtension?: boolean;
 
-  // PLUGINS EXTENSIONS
-
+  // EXTENSIONS - PLUGINS
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
@@ -143,8 +145,7 @@ export class PostTenantDto {
   @IsBoolean()
   hasNetEncoderPluginExtension?: boolean;
 
-  // PMS EXTENSIONS
-
+  // EXTENSIONS - PMS
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()

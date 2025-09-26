@@ -1,7 +1,15 @@
 import { Transform, Type } from 'class-transformer';
-import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsBoolean,
+  IsEnum,
+} from 'class-validator';
+import { TimeZone } from 'src/lib/constants/time-zones.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { ApiProperty } from '@nestjs/swagger';
+import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PutTenantDto {
   @ApiProperty({
@@ -82,15 +90,15 @@ export class PutTenantDto {
     required: false,
   })
   @IsOptional()
-  @IsString()
-  timeZone?: string;
+  @IsEnum(TimeZone)
+  timeZone?: TimeZone;
 
   @ApiProperty({
     type: String,
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsEnum(LANG_ENUM)
   apiKey?: string;
 
   // OMNILOCK
@@ -364,8 +372,8 @@ export class PutTenantDto {
     required: false,
   })
   @IsOptional()
-  @IsString()
-  preferredLanguage?: string;
+  @IsEnum(LANG_ENUM)
+  preferredLanguage?: LANG_ENUM;
 
   @ApiProperty({
     type: String,

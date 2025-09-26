@@ -19,31 +19,36 @@ export class GetOmnilockCredentialsUseCase {
     getOmnilockCredentialsDto: GetOmnilockCredentialsDto,
   ): Promise<GetOmnilockCredentialsResDto> {
     try {
-      const { doLogin } = getOmnilockCredentialsDto;
+      const { omnilockId, doLogin } = getOmnilockCredentialsDto;
 
       // Retrieve tenant information
-
       const tenant = this.request.tenant;
 
-      if (!tenant || !tenant.omnilockId) {
+      // Determine the effective omnilockId (prioritize DTO over tenant)
+      const effectiveOmnilockId = omnilockId || tenant?.omnilockId;
+
+      if (!effectiveOmnilockId) {
         throw new BadRequestException(
-          'Tenant Omnilock configuration is missing or invalid. Please check the tenant configuration.',
+          'Omnilock ID is required. Please provide it in the request or configure it in the tenant.',
         );
       }
 
       // Retrieve Omnilock credentials from the predefined list
-
       const omnilockCredentials = OMNILOCK_KEYS.find(
-        key => key.id === tenant.omnilockId,
+        key => key.id === effectiveOmnilockId,
       );
 
       if (!omnilockCredentials) {
         throw new BadRequestException(
-          `Omnilock ID ${tenant.omnilockId} is not configured.`,
+          `Omnilock ID ${effectiveOmnilockId} is not configured.`,
         );
       }
 
-      if (!tenant.omnilockUsername || !tenant.omnilockPassword) {
+      // Validate tenant credentials when using tenant's omnilockId
+      if (
+        !omnilockId &&
+        (!tenant?.omnilockUsername || !tenant?.omnilockPassword)
+      ) {
         throw new BadRequestException(
           'Omnilock username or password is missing in tenant configuration. Please check the tenant configuration.',
         );
@@ -53,8 +58,8 @@ export class GetOmnilockCredentialsUseCase {
       const getOmnilockCredentialsResDto: GetOmnilockCredentialsResDto = {
         clientId: omnilockCredentials.clientId,
         clientSecret: omnilockCredentials.clientSecret,
-        username: tenant.omnilockUsername,
-        password: tenant.omnilockPassword,
+        username: tenant?.omnilockUsername || '',
+        password: tenant?.omnilockPassword || '',
       };
 
       // If login is required, obtain authentication token

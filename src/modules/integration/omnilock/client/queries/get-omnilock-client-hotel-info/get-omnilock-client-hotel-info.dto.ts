@@ -9,3 +9,13 @@ export class GetOmnilockClientHotelInfoDto {
   @IsString()
   clientSecret?: string;
 }
+
+export class GetOmnilockClientHotelInfoResDto {
+  hotelInfo: string;
+  error?: {
+    statusCode: number;
+    name: string;
+    message: string;
+    code: string;
+  };
+}
