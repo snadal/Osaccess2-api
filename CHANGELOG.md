@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.20.0] 30/09/2025
+
+### Added
+
+- feature/84. Implementar nuevas reglas de desarrollo, inicialización de tenant limpia en DOSAccessService y DOSAdminService.
+
 ## [0.19.0] 23/09/2025
 
 ### Added
