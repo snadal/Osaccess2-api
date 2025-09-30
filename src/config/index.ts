@@ -13,7 +13,6 @@ export const {
   PORT = 56220,
   TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_ENV = 'local', // 'local' or 'production' replace it with ENV.
-  // OSADMIN_SERVICE_ENV = 'production', // 'local' or 'production' replace it with ENV.
   OSADMIN_SERVICE_URL_PRODUCTION = 'https://service.osadmin.cloud/api',
   OSADMIN_SERVICE_URL_LOCAL = 'http://localhost:56210/api',
   OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://localhost:3009',
@@ -97,5 +96,5 @@ export const swaggerConfig = new DocumentBuilder()
 
 export const swaggerDocumentOptions: SwaggerDocumentOptions = {
   deepScanRoutes: true,
-  operationIdFactory: (controllerKey: string, methodKey: string) => methodKey,
+  operationIdFactory: (_: string, methodKey: string) => methodKey,
 };

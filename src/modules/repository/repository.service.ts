@@ -109,7 +109,7 @@ export class RepositoryService {
         username: tenant.databaseUsername,
         password: tenant.databasePassword,
         database: tenant.databaseName,
-        entities: [__dirname + '/../../../../**/*.entity.js'], // Removed .ts extension.
+        entities: [__dirname + '/../../**/*.entity.js'], // Removed .ts extension.
         synchronize: B_DATA_SOURCE_SYNCRONIZE === 'true',
         logging: B_DATA_SOURCE_LOGGING === 'true',
         ssl:

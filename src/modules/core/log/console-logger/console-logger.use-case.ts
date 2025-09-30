@@ -22,7 +22,7 @@ export class ConsoleLoggerUseCase {
     const requestId =
       this.request.headers['x-request-id'] || this.request.requestId || null;
 
-    let formattedMessage = `[INTERNAL] [${origin}] [${requestId}] ${message}`;
+    let formattedMessage = `[INTERNAL] [${requestId}] [${origin}] ${message}`;
 
     if (origin === '') {
       formattedMessage = message;

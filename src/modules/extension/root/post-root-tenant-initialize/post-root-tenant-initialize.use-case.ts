@@ -48,10 +48,8 @@ export class PostRootTenantInitializeUseCase {
 
       rootUserName = null,
       rootUserEmail = null,
-      rootUserPassword = null,
       adminUserName = null,
       adminUserEmail = null,
-      adminUserPassword = null,
 
       // LOCAL LOG SERVICE
 
@@ -64,7 +62,6 @@ export class PostRootTenantInitializeUseCase {
       omnilockId = null,
       omnilockUsername = null,
       omnilockPassword = null,
-      omnilockHotelData = null,
     } = postRootTenantInitializeDto;
 
     if (!name || !subdomain || !timeZone) {
@@ -73,25 +70,16 @@ export class PostRootTenantInitializeUseCase {
       );
     }
 
-    if (
-      !rootUserName ||
-      !rootUserEmail ||
-      !rootUserPassword ||
-      !adminUserName ||
-      !adminUserEmail ||
-      !adminUserPassword
-    ) {
+    if (!rootUserName || !rootUserEmail || !adminUserName || !adminUserEmail) {
       throw new BadRequestException(
-        'Missing required fields rootUserName, rootUserEmail, rootUserPassword, adminUserName, adminUserEmail, adminUserPassword',
+        'Missing required fields rootUserName, rootUserEmail, adminUserName, adminUserEmail',
       );
     }
 
-    if (omnilockId) {
-      if (!omnilockUsername || !omnilockPassword) {
-        throw new BadRequestException(
-          `Missing required fields: omnilockUsername, omnilockPassword for omnilockId ${omnilockId}.`,
-        );
-      }
+    if (!omnilockId || !omnilockUsername || !omnilockPassword) {
+      throw new BadRequestException(
+        `Missing required fields: omnilockId, omnilockUsername, omnilockPassword .`,
+      );
     }
 
     // Search tenant, if not exists, create it. If exists, verify if it is initialized.
@@ -118,15 +106,14 @@ export class PostRootTenantInitializeUseCase {
         name,
         subdomain,
         timeZone,
-        preferredLanguage,
-        infrastructureCodeDigitsForRoomSpaces,
-        useLocalLogService,
-        useExternalLogService,
-        externalLogServiceUrl,
+        preferredLanguage, // Optional.
+        infrastructureCodeDigitsForRoomSpaces, // Optional.
+        useLocalLogService, // Optional.
+        useExternalLogService, // Optional.
+        externalLogServiceUrl, // Optional.
         omnilockId,
         omnilockUsername,
         omnilockPassword,
-        omnilockHotelData, // Commonly null. OSAdminService does not send it.
       });
       tenant = response.data;
     }
@@ -177,24 +164,36 @@ export class PostRootTenantInitializeUseCase {
       seedResponse = await this.postTenantSeedUseCase.execute({
         rootUserName,
         rootUserEmail,
-        rootUserPassword,
         adminUserName,
         adminUserEmail,
-        adminUserPassword,
       });
     } catch (error) {
-      this.logger.error('Error launching seed', error);
+      this.logger.error(
+        'PostRootTenantInitializeUseCase',
+        'Error launching seed',
+        error,
+      );
     }
 
-    console.log('seedResponse', seedResponse);
-
-    if (seedResponse) {
+    if (
+      seedResponse.data.rootUserPassword &&
+      seedResponse.data.adminUserPassword &&
+      seedResponse.data.infrastructure
+    ) {
       tenant.isFullInitialized = true;
       await this.putTenantUseCase.execute(tenant);
     }
 
+    this.logger.info(
+      'PostRootTenantInitializeUseCase',
+      `Tenant fully initialized with root user, admin user and infrastructure samples.`,
+    );
+
+    // RESPONSE
+
     return {
-      message: 'Root tenant initialized',
+      message:
+        'Tenant fully initialized with root user, admin user and infrastructure samples.',
       tenant,
       seedResponse,
     };

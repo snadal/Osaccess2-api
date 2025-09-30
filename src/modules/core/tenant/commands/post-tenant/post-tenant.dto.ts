@@ -27,23 +27,8 @@ export class PostTenantDto {
   @IsEnum(TimeZone)
   timeZone: TimeZone;
 
-  // LOCAL LOG SERVICE
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  useLocalLogService?: boolean;
-
-  // EXTERNAL LOG SERVICE
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  useExternalLogService?: boolean;
-
-  @IsOptional()
-  @IsString()
-  externalLogServiceUrl?: string;
-
   // OMNILOCK
+
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
@@ -61,7 +46,26 @@ export class PostTenantDto {
   @IsString()
   omnilockHotelData?: string;
 
+  // LOCAL LOG SERVICE
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useLocalLogService?: boolean;
+
+  // EXTERNAL LOG SERVICE
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useExternalLogService?: boolean;
+
+  @IsOptional()
+  @IsString()
+  externalLogServiceUrl?: string;
+
   // SETTINGS
+
   @IsOptional()
   @IsEnum(LANG_ENUM)
   preferredLanguage?: LANG_ENUM;

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import { PostTenantSeedDto } from './post-tenant-seed.dto';
 import { PostUserUseCase } from 'src/modules/core/user/commands/post-user/post-user.use-case';
 import {
@@ -13,10 +13,12 @@ import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/pos
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
 /**
  * This use case is used to create a tenant seed.
- * 1. Create Master User.
+ * 1. Create Root User.
  * 2. Create Admin User.
  * 3. Create Example Zone.
  * 4. Create Example Floor.
@@ -24,28 +26,36 @@ import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lo
  * 6. Create Example Space Type CommonArea.
  */
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class PostTenantSeedUseCase {
   constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerUseCase,
     private readonly postUserUseCase: PostUserUseCase,
     private readonly postZoneUseCase: PostZoneUseCase,
     private readonly postFloorUseCase: PostFloorUseCase,
     private readonly postSpaceUseCase: PostSpaceUseCase,
     private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
     private readonly postLockSlotUseCase: PostLockSlotUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
   ) {}
+
+  // This generates a random alphanumeric password in base 36 (0-9, a-z), of exactly 8 characters and always in uppercase.
+  generateRandomPassword(): string {
+    return Math.random().toString(36).substring(2, 10).toUpperCase();
+  }
 
   async execute(postTenantSeedDto: PostTenantSeedDto): Promise<any> {
     try {
       // 1. Create Root User.
+
+      const rootUserPassword = this.generateRandomPassword();
 
       const rootUser = await this.postUserUseCase.execute({
         role: USER_ENTITY_ROLE_ENUM.ROOT,
         extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
         name: postTenantSeedDto.rootUserName,
         email: postTenantSeedDto.rootUserEmail,
-        password: postTenantSeedDto.rootUserPassword,
+        password: rootUserPassword,
         hasOSAccessAccount: true,
         hasUpkeyAccount: true,
         hasRentandpassAccount: true,
@@ -53,12 +63,14 @@ export class PostTenantSeedUseCase {
 
       // 2. Create Admin User.
 
+      const adminUserPassword = this.generateRandomPassword();
+
       const adminUser = await this.postUserUseCase.execute({
         role: USER_ENTITY_ROLE_ENUM.ADMIN,
         extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
         name: postTenantSeedDto.adminUserName,
         email: postTenantSeedDto.adminUserEmail,
-        password: postTenantSeedDto.adminUserPassword,
+        password: adminUserPassword,
         hasOSAccessAccount: true,
         hasUpkeyAccount: true,
         hasRentandpassAccount: true,
@@ -66,15 +78,24 @@ export class PostTenantSeedUseCase {
 
       // INFRASTRUCTURE
 
+      let infrastructureResponse: any = {
+        spaces: [],
+        subSpaces: [],
+        lockSlots: [],
+      };
+
       try {
         // 3. Create Example Zone.
 
-        const exampleZone = await this.postZoneUseCase.execute({
+        const exampleZoneResponse = await this.postZoneUseCase.execute({
           name: 'Example Zone',
           description: 'Example Zone',
         });
+        const exampleZone = exampleZoneResponse.data;
 
         console.log('exampleZone', exampleZone);
+
+        infrastructureResponse.zone = exampleZone;
 
         // 4. Create Example Floor.
 
@@ -86,6 +107,8 @@ export class PostTenantSeedUseCase {
         const exampleFloor = exampleFloorResponse.data;
 
         console.log('exampleFloor', exampleFloor);
+
+        infrastructureResponse.floor = exampleFloor;
 
         // 5. Create Example Space Type Room.
 
@@ -100,6 +123,8 @@ export class PostTenantSeedUseCase {
 
         console.log('exampleSpaceTypeRoom', exampleSpaceTypeRoom);
 
+        infrastructureResponse.spaces.push(exampleSpaceTypeRoom);
+
         // 5. Create Sub Space for Example Space Type Room.
 
         const exampleSubSpaceResponse = await this.postSubSpaceUseCase.execute({
@@ -111,6 +136,8 @@ export class PostTenantSeedUseCase {
 
         console.log('exampleSubSpace', exampleSubSpace);
 
+        infrastructureResponse.subSpaces.push(exampleSubSpace);
+
         // 6. Create Lock Slot for Example Sub Space.
 
         const exampleLockSlotResponse = await this.postLockSlotUseCase.execute({
@@ -119,6 +146,8 @@ export class PostTenantSeedUseCase {
         const exampleLockSlot = exampleLockSlotResponse.data;
 
         console.log('exampleLockSlot', exampleLockSlot);
+
+        infrastructureResponse.lockSlots.push(exampleLockSlot);
 
         // 7. Create Example Space Type CommonArea.
 
@@ -134,6 +163,8 @@ export class PostTenantSeedUseCase {
 
         console.log('exampleSpaceTypeCommonArea', exampleSpaceTypeCommonArea);
 
+        infrastructureResponse.spaces.push(exampleSpaceTypeCommonArea);
+
         // 8. Create Sub Space for Example Space Type CommonArea.
 
         const exampleSubSpaceResponse2 = await this.postSubSpaceUseCase.execute(
@@ -147,6 +178,8 @@ export class PostTenantSeedUseCase {
 
         console.log('exampleSubSpace2', exampleSubSpace2);
 
+        infrastructureResponse.subSpaces.push(exampleSubSpace2);
+
         // 9. Create Lock Slot for Example Sub Space.
 
         const exampleLockSlotResponse2 = await this.postLockSlotUseCase.execute(
@@ -157,6 +190,8 @@ export class PostTenantSeedUseCase {
         const exampleLockSlot2 = exampleLockSlotResponse2.data;
 
         console.log('exampleLockSlot2', exampleLockSlot2);
+
+        infrastructureResponse.lockSlots.push(exampleLockSlot2);
       } catch (error) {
         this.logger.error('Error creating example infrastructure', error);
       }
@@ -174,8 +209,11 @@ export class PostTenantSeedUseCase {
       return {
         message: 'Tenant seed created',
         data: {
+          rootUserPassword: rootUserPassword,
+          adminUserPassword: adminUserPassword,
           rootUser: rootUser.data,
           adminUser: adminUser.data,
+          infrastructure: infrastructureResponse,
         },
       };
     } catch (error) {

@@ -59,24 +59,18 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         );
       }
 
-      // Logger.
-      this.logger.error(
-        'LoggingExceptionFilter',
-        `${method} ${urlWithoutQuery} ${status}\n` +
-          `Error: ${exceptionResponse.toString}`,
-      );
-
+      // Logger - Solo un log según el tipo de excepción
       if (isKnownException(exception)) {
         this.logger.warn(
           'LoggingExceptionFilter',
           `${method} ${urlWithoutQuery} ${status}\n` +
-            `Error: ${exceptionResponse}`,
+            `Error: ${typeof exceptionResponse === 'string' ? exceptionResponse : JSON.stringify(exceptionResponse)}`,
         );
       } else {
         this.logger.error(
           'LoggingExceptionFilter',
           `${method} ${urlWithoutQuery} ${status}\n` +
-            `Error: ${exceptionResponse}\n` +
+            `Error: ${typeof exceptionResponse === 'string' ? exceptionResponse : JSON.stringify(exceptionResponse)}\n` +
             `Exception: ${exception instanceof Error ? exception.stack : 'Unknown error'}`,
         );
       }

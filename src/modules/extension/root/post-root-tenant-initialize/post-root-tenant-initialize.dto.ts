@@ -13,55 +13,8 @@ export class PostRootTenantInitializeDto {
   @IsString()
   subdomain: string;
 
-  // SETTINGS
-
   @IsEnum(TimeZone)
   timeZone: TimeZone;
-
-  @IsOptional()
-  @IsEnum(LANG_ENUM)
-  preferredLanguage?: LANG_ENUM;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
-  @IsNumber()
-  infrastructureCodeDigitsForRoomSpaces?: number;
-
-  // ADMIN CREDENTIALS
-
-  @IsString()
-  rootUserName: string;
-
-  @IsString()
-  rootUserEmail: string;
-
-  @IsString()
-  rootUserPassword: string;
-
-  @IsString()
-  adminUserName: string;
-
-  @IsString()
-  adminUserEmail: string;
-
-  @IsString()
-  adminUserPassword: string;
-
-  // LOCAL LOG SERVICE
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  useLocalLogService?: boolean;
-
-  // EXTERNAL LOG SERVICE
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  useExternalLogService?: boolean;
-
-  @IsOptional()
-  @IsString()
-  externalLogServiceUrl?: string;
 
   // OMNILOCK
   @IsOptional()
@@ -80,6 +33,49 @@ export class PostRootTenantInitializeDto {
   @IsOptional()
   @IsString()
   omnilockHotelData?: string;
+
+  // ADMIN CREDENTIALS
+
+  @IsString()
+  rootUserName: string;
+
+  @IsString()
+  rootUserEmail: string;
+
+  @IsString()
+  adminUserName: string;
+
+  @IsString()
+  adminUserEmail: string;
+
+  // LOCAL LOG SERVICE
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useLocalLogService?: boolean;
+
+  // EXTERNAL LOG SERVICE
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useExternalLogService?: boolean;
+
+  @IsOptional()
+  @IsString()
+  externalLogServiceUrl?: string;
+
+  // SETTINGS
+
+  @IsOptional()
+  @IsEnum(LANG_ENUM)
+  preferredLanguage?: LANG_ENUM;
+
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  infrastructureCodeDigitsForRoomSpaces?: number;
 
   // EXTENSIONS - MANAGEMENT
   @IsOptional()

@@ -50,7 +50,7 @@ import { RepositoryModule } from './modules/repository/repository.module';
   ],
 })
 export class AppModule {
-  // Middleware for adding tenant to request. Tenant has the API-KEY.
+  // Middleware for adding tenant to request.
   // Middleware for adding requestId to request.
   configure(consumer: MiddlewareConsumer) {
     consumer

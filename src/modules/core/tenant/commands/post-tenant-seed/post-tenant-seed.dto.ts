@@ -8,14 +8,8 @@ export class PostTenantSeedDto {
   rootUserEmail: string;
 
   @IsString()
-  rootUserPassword: string;
-
-  @IsString()
   adminUserName: string;
 
   @IsString()
   adminUserEmail: string;
-
-  @IsString()
-  adminUserPassword: string;
 }

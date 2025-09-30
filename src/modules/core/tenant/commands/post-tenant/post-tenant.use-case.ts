@@ -11,19 +11,8 @@ import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Tenant } from '../../entities/tenant.entity';
 import { PostTenantDto } from './post-tenant.dto';
 import { GetTenantUseCase } from '../../queries/get-tenant/get-tenant.use-case';
-import { PostTenantSeedUseCase } from '../post-tenant-seed/post-tenant-seed.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
-import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
-import { TimeZone } from 'src/lib/constants/time-zones.constant';
-import { LANG_ENUM } from 'src/lib/constants/enum.constant';
-
-/**
- * This use case is used to create a new tenant from DOSAdminService.
- * It is a public endpoint.
- * In Future, it will be used to create the first user of the tenant.
- * Also launch the seed.
- */
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostTenantUseCase {
@@ -32,8 +21,6 @@ export class PostTenantUseCase {
     private readonly logger: ConsoleLoggerUseCase,
     private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,
-    private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
-    private readonly getOmnilockClientHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
   ) {}
   async execute(postTenantDto: PostTenantDto): Promise<any> {
     try {
@@ -44,12 +31,7 @@ export class PostTenantUseCase {
 
         name = null,
         subdomain = null,
-
-        // SETTINGS
-
-        timeZone = TimeZone.EUROPE_MADRID,
-        //preferredLanguage = LANG_ENUM.EN, // No se valida.
-        //infrastructureCodeDigitsForRoomSpaces = 4, // No se valida.
+        timeZone = null,
 
         // OMNILOCK
 
@@ -57,6 +39,17 @@ export class PostTenantUseCase {
         omnilockUsername = null,
         omnilockPassword = null,
         omnilockHotelData = null,
+
+        // LOCAL LOG SERVICE
+        //useLocalLogService = true,
+
+        // EXTERNAL LOG SERVICE
+        //useExternalLogService = false,
+        //externalLogServiceUrl = null,
+
+        // SETTINGS
+        //preferredLanguage = LANG_ENUM.EN, // No se valida.
+        //infrastructureCodeDigitsForRoomSpaces = 4, // No se valida.
       } = postTenantDto;
 
       // INPUT VALIDATION
@@ -124,22 +117,12 @@ export class PostTenantUseCase {
 
       const savedTenant = await tenantRepository.save(createdTenantModel);
 
-      // LAUNCH SEED
-
-      /* const seedResponse = await this.postTenantSeedUseCase.execute({
-        rootUserName: postTenantDto.rootUserName,
-        rootUserEmail: postTenantDto.rootUserEmail,
-        rootUserPassword: postTenantDto.rootUserPassword,
-        adminUserName: postTenantDto.adminUserName,
-        adminUserEmail: postTenantDto.adminUserEmail,
-        adminUserPassword: postTenantDto.adminUserPassword,
-      }); */
+      // RESPONSE
 
       this.logger.info(
         'Successfully created tenant',
         JSON.stringify({
           tenant: savedTenant,
-          //seedResponse: seedResponse,
         }),
       );
 
