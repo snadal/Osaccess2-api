@@ -82,9 +82,10 @@ export class RepositoryService {
       } | null = null;
 
       try {
-        tenant = await this.getOSAdminTenantBySubdomainUseCase.execute({
+        const response = await this.getOSAdminTenantBySubdomainUseCase.execute({
           subdomain: this.tenantId,
         });
+        tenant = response.data;
       } catch (error) {
         RepositoryService.logger.error(
           `Failed to fetch tenant for Tenant '${this.tenantId}'`,
