@@ -1,4 +1,4 @@
-export enum TimeZone {
+export enum TIME_ZONE_ENUM {
   // AFRICA
   AFRICA_ABIDJAN = 'Africa/Abidjan',
   AFRICA_ACCRA = 'Africa/Accra',

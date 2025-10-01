@@ -3,38 +3,33 @@ import { Transform } from 'class-transformer';
 import { IsNumber } from 'class-validator';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { LANG_ENUM } from 'src/lib/constants/enum.constant';
-import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 
 export class PostRootTenantInitializeDto {
   // MAIN PROPERTIES
+
   @IsString()
   name: string;
 
   @IsString()
   subdomain: string;
 
-  @IsEnum(TimeZone)
-  timeZone: TimeZone;
+  @IsEnum(TIME_ZONE_ENUM)
+  timeZone: TIME_ZONE_ENUM;
 
   // OMNILOCK
-  @IsOptional()
+
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
   omnilockId?: number;
 
-  @IsOptional()
   @IsString()
   omnilockUsername?: string;
 
-  @IsOptional()
   @IsString()
   omnilockPassword?: string;
 
-  @IsOptional()
-  @IsString()
-  omnilockHotelData?: string;
-
-  // ADMIN CREDENTIALS
+  // ROOT AND ADMIN USER CREDENTIALS
 
   @IsString()
   rootUserName: string;
@@ -76,89 +71,4 @@ export class PostRootTenantInitializeDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
   infrastructureCodeDigitsForRoomSpaces?: number;
-
-  // EXTENSIONS - MANAGEMENT
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasStaffManagementExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasHotelManagementExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasOfficeManagementExtension?: boolean;
-
-  // EXTENSIONS - METHODS
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasMifareClassicCardMethodExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasMifareDesfireCardMethodExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasPasscodeMethodExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasEkeyMethodExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasWalletMethodExtension?: boolean;
-
-  // EXTENSIONS - NOTIFICATIONS
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasEmailNotificationExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasWhatsappNotificationExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasSMSNotificationExtension?: boolean;
-
-  // EXTENSIONS - PLUGINS
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasCustomEmailTemplatesPluginExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasCardOSAccessV2PluginExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasNetEncoderPluginExtension?: boolean;
-
-  // EXTENSIONS - PMS
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasMewsPmsIntegrationExtension?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasCloudBedsPmsIntegrationExtension?: boolean;
 }

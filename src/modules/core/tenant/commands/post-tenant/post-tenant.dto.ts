@@ -7,7 +7,7 @@ import {
   IsEnum,
 } from 'class-validator';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PostTenantDto {
@@ -24,8 +24,8 @@ export class PostTenantDto {
   @IsString()
   subdomain: string;
 
-  @IsEnum(TimeZone)
-  timeZone: TimeZone;
+  @IsEnum(TIME_ZONE_ENUM)
+  timeZone: TIME_ZONE_ENUM;
 
   // OMNILOCK
 

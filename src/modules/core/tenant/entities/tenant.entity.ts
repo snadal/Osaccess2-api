@@ -5,7 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
@@ -41,12 +41,12 @@ export class Tenant {
   @Column({ unique: true, nullable: false })
   subdomain: string;
 
-  @Column({ nullable: true, default: TimeZone.EUROPE_MADRID })
-  timeZone: TimeZone;
+  @Column({ nullable: true, default: null })
+  timeZone: TIME_ZONE_ENUM;
 
   // SETTINGS --------------------
 
-  @Column({ nullable: true, default: LANG_ENUM.EN })
+  @Column({ nullable: true, default: LANG_ENUM.ENGLISH })
   preferredLanguage: LANG_ENUM;
 
   @Column({ nullable: true, default: 4 })

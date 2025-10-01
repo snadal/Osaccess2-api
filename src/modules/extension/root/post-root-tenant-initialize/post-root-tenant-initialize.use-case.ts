@@ -10,7 +10,7 @@ import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { LANG_ENUM } from 'src/lib/constants/enum.constant';
-import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { PostTenantSeedUseCase } from 'src/modules/core/tenant/commands/post-tenant-seed/post-tenant-seed.use-case';
 import { PutTenantUseCase } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.use-case';
 import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
@@ -35,33 +35,33 @@ export class PostRootTenantInitializeUseCase {
     const {
       // MAIN PROPERTIES
 
-      name = null,
-      subdomain = null,
+      name,
+      subdomain,
 
       // SETTINGS
 
-      timeZone = TimeZone.EUROPE_MADRID,
-      preferredLanguage = LANG_ENUM.EN,
+      timeZone,
+      preferredLanguage,
       infrastructureCodeDigitsForRoomSpaces = 4,
 
       // USER CREDENTIALS
 
-      rootUserName = null,
-      rootUserEmail = null,
-      adminUserName = null,
-      adminUserEmail = null,
+      rootUserName,
+      rootUserEmail,
+      adminUserName,
+      adminUserEmail,
 
       // LOCAL LOG SERVICE
 
       useLocalLogService = true,
       useExternalLogService = false,
-      externalLogServiceUrl = null,
+      externalLogServiceUrl,
 
       // OMNILOCK - COMES FROM OSADMIN SERVICE
 
-      omnilockId = null,
-      omnilockUsername = null,
-      omnilockPassword = null,
+      omnilockId,
+      omnilockUsername,
+      omnilockPassword,
     } = postRootTenantInitializeDto;
 
     if (!name || !subdomain || !timeZone) {

@@ -6,7 +6,7 @@ import {
   IsBoolean,
   IsEnum,
 } from 'class-validator';
-import { TimeZone } from 'src/lib/constants/time-zones.constant';
+import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { ApiProperty } from '@nestjs/swagger';
 import { LANG_ENUM } from 'src/lib/constants/enum.constant';
@@ -90,16 +90,8 @@ export class PutTenantDto {
     required: false,
   })
   @IsOptional()
-  @IsEnum(TimeZone)
-  timeZone?: TimeZone;
-
-  @ApiProperty({
-    type: String,
-    required: false,
-  })
-  @IsOptional()
-  @IsEnum(LANG_ENUM)
-  apiKey?: string;
+  @IsEnum(TIME_ZONE_ENUM)
+  timeZone?: TIME_ZONE_ENUM;
 
   // OMNILOCK
 

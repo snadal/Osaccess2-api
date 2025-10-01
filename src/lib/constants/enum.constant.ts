@@ -4,18 +4,19 @@
  */
 
 export enum THEME_ENUM {
-  SYSTEM = 'system',
-  LIGHT = 'light',
-  DARK = 'dark',
-  CLASSIC = 'classic',
-  OMNITEC = 'omnitec',
+  SYSTEM = 'SYSTEM',
+  LIGHT = 'LIGHT',
+  DARK = 'DARK',
+  CLASSIC = 'CLASSIC',
+  OMNITEC = 'OMNITEC',
 }
 
 export enum LANG_ENUM {
-  EN = 'en',
-  ES = 'es',
-  IT = 'it',
-  FR = 'fr',
+  ENGLISH = 'EN',
+  SPANISH = 'ES',
+  ITALIAN = 'IT',
+  FRENCH = 'FR',
+  GERMAN = 'DE',
 }
 
 // TENANT ENTITY
@@ -57,20 +58,20 @@ export enum TENANT_ENTITY_FIELDS_ENUM {
 // USER ENTITY
 
 export enum USER_ENTITY_ROLE_ENUM {
-  API_KEY_USER = 'apikeyuser', // Api key user role.
-  ROOT = 'root', // Hidden users.
-  ADMIN = 'admin', // Total control.
-  DELEGATE = 'delegate', // Partial control.
-  AUDITOR = 'auditor', // Only access to read data.
-  ASSOCIATE = 'associate', // Only access to read own data.
-  GUEST = 'guest', // No access to any data.
-  ANY = 'any', // Explicitly permissive role
+  API_KEY_USER = 'APIKEY_USER', // Api key user role.
+  ROOT = 'ROOT', // Hidden users.
+  ADMIN = 'ADMIN', // Total control.
+  DELEGATE = 'DELEGATE', // Partial control.
+  AUDITOR = 'AUDITOR', // Only access to read data.
+  ASSOCIATE = 'ASSOCIATE', // Only access to read own data.
+  GUEST = 'GUEST', // No access to any data.
+  ANY = 'ANY', // Explicitly permissive role
 }
 
 export enum USER_ENTITY_EXTENSION_ENUM {
-  STAFF_MANAGEMENT = 'staffManagement',
-  HOTEL_MANAGEMENT = 'hotelManagement',
-  OFFICE_MANAGEMENT = 'officeManagement',
+  STAFF_MANAGEMENT = 'STAFF_MANAGEMENT',
+  HOTEL_MANAGEMENT = 'HOTEL_MANAGEMENT',
+  OFFICE_MANAGEMENT = 'OFFICE_MANAGEMENT',
 }
 
 export enum USER_ENTITY_FIELDS_ENUM {
