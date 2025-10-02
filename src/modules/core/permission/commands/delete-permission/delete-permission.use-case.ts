@@ -1,27 +1,17 @@
 import {
-  Injectable,
-  Scope,
-  NotFoundException,
   BadRequestException,
-  Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeletePermissionDto } from './delete-permission.dto';
-import { Permission } from '../../entities/permission.entity';
-import { PERMISSION_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { GetPermissionUseCase } from '../../queries/get-permission/get-permission.use-case';
+import { PutPermissionUseCase } from '../put-permission/put-permission.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeletePermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly repositoryService: RepositoryService,
-    private readonly getPermissionUseCase: GetPermissionUseCase,
+    private readonly putPermissionUseCase: PutPermissionUseCase,
   ) {}
 
   async execute(
@@ -35,41 +25,29 @@ export class DeletePermissionUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(`Permission ID is required. `);
+        throw new BadRequestException('Permission ID is required');
       }
 
-      // REPOSITORIES
-
-      const permissionRepository: Repository<Permission> =
-        await this.repositoryService.getRepository(Permission);
-
-      // VALIDATE PERMISSION EXISTS
-
-      const response = await this.getPermissionUseCase.execute({
+      // Prepare update DTO for soft delete
+      const updateDto = {
         id,
-        include: [PERMISSION_ENTITY_INCLUDE_ENUM.METHODS],
-      });
+        isActive: false,
+      };
 
-      const permission = response.data;
-
-      if (!permission) {
-        throw new NotFoundException(
-          `Permission with id ${id} not found or already deleted. `,
-        );
-      }
-
-      // SOFT DELETE PERMISSION
-
-      permission.isActive = false;
-      await permissionRepository.save(permission);
-
-      // RESPONSE
+      // Use putPermissionUseCase to perform the soft delete
+      await this.putPermissionUseCase.execute(updateDto);
 
       return {
-        message: `Permission with id ${id} has been successfully deleted.`,
+        message: `Permission with id ${deletePermissionDto.id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /permissions', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('Permission not found.');
+      }
+
       throw error;
     }
   }

@@ -1,5 +1,4 @@
-import { Controller, Delete, Param, Body } from '@nestjs/common';
-import { DeleteLockDto } from './delete-lock.dto';
+import { Controller, Delete, Param } from '@nestjs/common';
 import { DeleteLockUseCase } from './delete-lock.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
@@ -12,11 +11,8 @@ export class DeleteLockController {
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('v1/locks/:id')
-  async deleteLock(
-    @Param('id') id: string,
-    @Body() deleteLockDto: DeleteLockDto,
-  ): Promise<{ message: string }> {
-    deleteLockDto.id = parseInt(id);
+  async deleteLock(@Param('id') id: string): Promise<{ message: string }> {
+    const deleteLockDto = { id: parseInt(id) };
     return await this.deleteLockUseCase.execute(deleteLockDto);
   }
 }

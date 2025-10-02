@@ -47,7 +47,17 @@ export class PutGatewaySlotUseCase {
         existingGatewaySlot = response.data;
       } catch (error) {
         this.logger.warn('PUT /gateway-slots', error.message);
-        throw new NotFoundException(`GatewaySlot with ID ${id} not found.`);
+        throw new NotFoundException(`Gateway slot not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingGatewaySlot.isActive) {
+          throw new BadRequestException(
+            `Gateway slot is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // NAME CONFLICT VALIDATION

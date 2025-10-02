@@ -1,28 +1,17 @@
 import {
-  Injectable,
-  Scope,
-  NotFoundException,
   BadRequestException,
-  Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteSubSpaceDto } from './delete-sub-space.dto';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { SubSpace } from '../../entities/sub-space.entity';
-import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { GetSubSpaceUseCase } from '../../queries/get-sub-space/get-sub-space.use-case';
+import { PutSubSpaceUseCase } from '../put-sub-space/put-sub-space.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteSubSpaceUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly repositoryService: RepositoryService,
-    private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
+    private readonly putSubSpaceUseCase: PutSubSpaceUseCase,
   ) {}
 
   async execute(
@@ -31,59 +20,34 @@ export class DeleteSubSpaceUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, cascade = true } = deleteSubSpaceDto;
+      const { id } = deleteSubSpaceDto;
 
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(`SubSpace ID is required.`);
+        throw new BadRequestException('Sub space ID is required');
       }
 
-      // REPOSITORIES
-
-      const subSpaceRepository: Repository<SubSpace> =
-        await this.repositoryService.getRepository(SubSpace);
-
-      // VALIDATE SUB SPACE EXISTS
-
-      const response = await this.getSubSpaceUseCase.execute({
+      // Prepare update DTO for soft delete
+      const updateDto = {
         id,
-        include: [SUB_SPACE_ENTITY_INCLUDE_ENUM.LOCK_SLOTS],
-      });
-      const subSpace = response.data;
-      if (!subSpace) {
-        throw new NotFoundException(
-          `SubSpace with id ${id} not found or already deleted.`,
-        );
-      }
+        isActive: false,
+      };
 
-      // SOFT DELETE SUB SPACE
-
-      subSpace.isActive = false;
-      await subSpaceRepository.save(subSpace);
-
-      // CASCADE DELETE RELATED ENTITIES
-
-      if (cascade && subSpace.lockSlots && subSpace.lockSlots.length > 0) {
-        // Soft delete lock slots
-        const lockSlotRepository: Repository<LockSlot> =
-          await this.repositoryService.getRepository(LockSlot);
-
-        for (const lockSlot of subSpace.lockSlots) {
-          if (lockSlot.isActive) {
-            lockSlot.isActive = false;
-            await lockSlotRepository.save(lockSlot);
-          }
-        }
-      }
-
-      // RESPONSE
+      // Use putSubSpaceUseCase to perform the soft delete
+      await this.putSubSpaceUseCase.execute(updateDto);
 
       return {
-        message: `SubSpace with id ${id} has been successfully deleted${cascade ? ' along with its related entities' : ''}.`,
+        message: `Sub space with id ${deleteSubSpaceDto.id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /sub-spaces', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('Sub space not found.');
+      }
+
       throw error;
     }
   }

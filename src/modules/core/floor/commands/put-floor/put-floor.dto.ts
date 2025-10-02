@@ -42,6 +42,10 @@ export class PutFloorDto {
   @IsNumber()
   zoneId?: number;
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;

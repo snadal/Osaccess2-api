@@ -45,7 +45,17 @@ export class PutLockUseCase {
         existingLock = response.data;
       } catch (error) {
         this.logger.warn('PUT /locks', error.message);
-        throw new NotFoundException(`Lock with ID ${id} not found.  `);
+        throw new NotFoundException(`Lock not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingLock.isActive) {
+          throw new BadRequestException(
+            `Lock is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // EXTERNAL ID CONFLICT VALIDATION

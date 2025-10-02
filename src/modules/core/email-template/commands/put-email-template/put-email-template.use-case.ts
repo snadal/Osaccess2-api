@@ -52,6 +52,16 @@ export class PutEmailTemplateUseCase {
         throw new NotFoundException(`EmailTemplate with ID ${id} not found. `);
       }
 
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingEmailTemplate.isActive) {
+          throw new BadRequestException(
+            `EmailTemplate is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
+      }
+
       // REFERENCE CONFLICT VALIDATION
 
       if (
@@ -68,12 +78,6 @@ export class PutEmailTemplateUseCase {
             `EmailTemplate with reference "${updateData.reference}" already exists. `,
           );
         }
-      }
-
-      // CHECK THAT THERE IS DATA TO UPDATE
-
-      if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(`No data was provided for updating.`);
       }
 
       // CHECK THAT THERE IS DATA TO UPDATE

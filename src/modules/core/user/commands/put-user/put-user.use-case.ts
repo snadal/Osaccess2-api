@@ -45,25 +45,20 @@ export class PutUserUseCase {
         existingUser = response.data;
       } catch (error) {
         this.logger.warn('PUT /users', error.message);
-        throw new NotFoundException(`User with ID ${id} not found. `);
+        throw new NotFoundException(`User not found.`);
       }
 
-      // EMAIL CONFLICT VALIDATION
+      // VALIDATE ISACTIVE STATE
 
-      if (updateData.email && updateData.email !== existingUser.email) {
-        try {
-          await this.getUserUseCase.execute({ email: updateData.email });
-          throw new ConflictException(
-            `User with email "${updateData.email}" already exists.`,
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingUser.isActive) {
+          throw new BadRequestException(
+            `User is already ${updateData.isActive ? 'active' : 'inactive'}.`,
           );
-        } catch (error) {
-          if (!(error instanceof NotFoundException)) {
-            throw new ConflictException(
-              `User with email "${updateData.email}" already exists.`,
-            );
-          }
         }
       }
+
+      // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
 
       // CHECK THAT THERE IS DATA TO UPDATE
 

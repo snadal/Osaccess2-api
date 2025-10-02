@@ -1,5 +1,4 @@
-import { Controller, Delete, Param, Body } from '@nestjs/common';
-import { DeleteGatewaySlotDto } from './delete-gateway-slot.dto';
+import { Controller, Delete, Param } from '@nestjs/common';
 import { DeleteGatewaySlotUseCase } from './delete-gateway-slot.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
@@ -16,9 +15,8 @@ export class DeleteGatewaySlotController {
   @Delete('v1/gateway-slots/:id')
   async deleteGatewaySlot(
     @Param('id') id: string,
-    @Body() deleteGatewaySlotDto: DeleteGatewaySlotDto,
   ): Promise<{ message: string }> {
-    deleteGatewaySlotDto.id = parseInt(id);
+    const deleteGatewaySlotDto = { id: parseInt(id) };
     return await this.deleteGatewaySlotUseCase.execute(deleteGatewaySlotDto);
   }
 }

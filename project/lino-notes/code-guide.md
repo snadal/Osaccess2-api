@@ -1,5 +1,13 @@
 # Guía DE CODIGO -  **FRAGMENTOS Importantes**
 
+
+## NOMENCLATURA
+
+- kebab-case : **Archivos/carpetas:**
+- PascalCase : **Clases/Componentes (funciones en react tsx) :**
+- camelCase :  **Funciones/variables:**
+- UPPER_SNAKE_CASE : **Constantes:**
+
 ---
 
 ## 1. REPOSITORY - Configuración del Repositorio

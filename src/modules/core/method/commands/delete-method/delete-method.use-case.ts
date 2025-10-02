@@ -1,27 +1,17 @@
 import {
-  Injectable,
-  Scope,
-  NotFoundException,
   BadRequestException,
-  Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteMethodDto } from './delete-method.dto';
-import { Method } from '../../entities/method.entity';
-import { Key } from 'src/modules/core/key/entities/key.entity';
-import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { GetMethodUseCase } from '../../queries/get-method/get-method.use-case';
+import { PutMethodUseCase } from '../put-method/put-method.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteMethodUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly getMethodUseCase: GetMethodUseCase,
+    private readonly putMethodUseCase: PutMethodUseCase,
   ) {}
 
   async execute(
@@ -30,65 +20,34 @@ export class DeleteMethodUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, cascade = true } = deleteMethodDto;
+      const { id } = deleteMethodDto;
 
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(`Method ID is required. `);
+        throw new BadRequestException('Method ID is required');
       }
 
-      // REPOSITORIES
-
-      const methodRepository: Repository<Method> =
-        await this.repositoryService.getRepository(Method);
-
-      // VALIDATE METHOD EXISTS
-
-      const response = await this.getMethodUseCase.execute({
+      // Prepare update DTO for soft delete
+      const updateDto = {
         id,
-        include: [METHOD_ENTITY_INCLUDE_ENUM.KEYS],
-      });
+        isActive: false,
+      };
 
-      const method = response.data;
-
-      if (!method) {
-        throw new NotFoundException(
-          `Method with id ${id} not found or already deleted. `,
-        );
-      }
-
-      // SOFT DELETE METHOD
-
-      method.isActive = false;
-      await methodRepository.save(method);
-
-      // CASCADE DELETE RELATED ENTITIES
-
-      if (cascade && method.keys && method.keys.length > 0) {
-        // Soft delete associated keys
-        const keyRepository: Repository<Key> =
-          await this.repositoryService.getRepository(Key);
-
-        for (const key of method.keys) {
-          const keyEntity = await keyRepository.findOne({
-            where: { id: key.id, isActive: true },
-          });
-
-          if (keyEntity) {
-            keyEntity.isActive = false;
-            await keyRepository.save(keyEntity);
-          }
-        }
-      }
-
-      // RESPONSE
+      // Use putMethodUseCase to perform the soft delete
+      await this.putMethodUseCase.execute(updateDto);
 
       return {
-        message: `Method with id ${id} has been successfully deleted${cascade ? ' along with its related entities' : ''}.`,
+        message: `Method with id ${deleteMethodDto.id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /methods', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('Method not found.');
+      }
+
       throw error;
     }
   }

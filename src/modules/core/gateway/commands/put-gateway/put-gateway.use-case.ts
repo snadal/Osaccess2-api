@@ -45,7 +45,17 @@ export class PutGatewayUseCase {
         existingGateway = response.data;
       } catch (error) {
         this.logger.warn('PUT /gateways', error.message);
-        throw new NotFoundException(`Gateway with ID ${id} not found. `);
+        throw new NotFoundException(`Gateway not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingGateway.isActive) {
+          throw new BadRequestException(
+            `Gateway is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // MAC ADDRESS CONFLICT VALIDATION

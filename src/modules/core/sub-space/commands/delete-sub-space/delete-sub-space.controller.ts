@@ -1,5 +1,4 @@
-import { Controller, Delete, Param, Body } from '@nestjs/common';
-import { DeleteSubSpaceDto } from './delete-sub-space.dto';
+import { Controller, Delete, Param } from '@nestjs/common';
 import { DeleteSubSpaceUseCase } from './delete-sub-space.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
@@ -12,11 +11,8 @@ export class DeleteSubSpaceController {
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('v1/sub-spaces/:id')
-  async deleteSubSpace(
-    @Param('id') id: string,
-    @Body() deleteSubSpaceDto: DeleteSubSpaceDto,
-  ): Promise<{ message: string }> {
-    deleteSubSpaceDto.id = parseInt(id);
+  async deleteSubSpace(@Param('id') id: string): Promise<{ message: string }> {
+    const deleteSubSpaceDto = { id: parseInt(id) };
     return await this.deleteSubSpaceUseCase.execute(deleteSubSpaceDto);
   }
 }
