@@ -21,10 +21,10 @@
 ## IDEAS
 
 - Debe haber una configuracion que se lea desde el front y oculte los SubSpace si los usuarios no lo necesitan (por defecto no se muestran), de manera que funciona similar a la version anterior.
-- Para Huespedes en Upkey los usuarios generados tendran una matricula inicial asociada a un TenantId, de tal forma que
-  OSAccess pueda pedir credenciales de Tenant tambien por matricula, se debe permitir en OSAdmin solicitar Tenant
-  por Matricula. Los usuarios de Upkey que entren con correo, consultaran primero a OSAdmin la relacion con uno o varios
-  Tenants.
+- Para Huespedes en Upkey los usuarios generados tendran una matricula inicial asociada a un TenantId, de tal forma que OSAccess pueda pedir credenciales de Tenant tambien por matricula, se debe permitir en OSAdmin solicitar Tenant por Matricula. Los usuarios de Upkey que entren con correo, consultaran primero a OSAdmin la relacion con uno o vrios Tenants.
+- LOGIN UPKEY: OSAdmin sera tabla puente con email, tenantId y pseudoclave fonetica. Se iniciaria con email y contraseña para staff, y solo pseudoclave para guest. A discutir como el sistema diferenciara OSAccess1 de OSAccess2. Mientras, algun tooglefield.
+- EKEYS GUEST: Obligatoriamente un usuario Omnilock nuevo por guest para la auditoria correcta. Ademas, modificacion en backend del lockData para permitir abrir aun con doble seguro de cerradura.
+- EKEY CO-ADMIN: Necesario transfereir cerraduras al master luego de inicializar, y nueva funcion de eliminar, haciendo una transferencia desde el master para poder eliminarla en usuario coadmin. Obligatorio un usuario Omnilock nuevo por cada staff para la auditoria correcta.
 
 ## OTROS
 
