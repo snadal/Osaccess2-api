@@ -37,6 +37,14 @@ export class Lock {
 
   /* PROPERTIES */
 
+  @Column({ default: false })
+  hasSuccessInitialization: boolean;
+
+  // Select false to hide the data field.
+  // This is the first raw lockData from TTLock ScanModel after setup the reset button.
+  @Column({ select: false })
+  data: string;
+
   @Column({ nullable: true })
   externalId: string;
 
@@ -68,23 +76,23 @@ export class Lock {
   specialValue: string;
 
   @Column({ nullable: true })
-  autoLockTime: string;
+  autoLockTime: number;
 
   @Column({ nullable: true })
   firmwareRevision: string;
 
-  // Select false to hide the data field.
-  @Column({ nullable: true, select: false })
-  data: string;
+  // If the lock has a clockwise opening. true = Clockwise, false = Counterclockwise.
+  @Column({ default: false })
+  hasClockwiseOpening: boolean;
 
-  @Column({ nullable: true, default: false })
-  bHasCardReader: boolean;
+  @Column({ default: false })
+  hasCardReader: boolean;
 
-  @Column({ nullable: true, default: false })
-  bHasKeyboard: boolean;
+  @Column({ default: false })
+  hasKeyboard: boolean;
 
-  @Column({ nullable: true, default: false })
-  bHasSound: boolean;
+  @Column({ default: false })
+  hasSound: boolean;
 
   @Column({ nullable: true })
   timezoneOffset: number;

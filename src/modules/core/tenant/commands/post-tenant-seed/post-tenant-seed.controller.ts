@@ -5,7 +5,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { PostTenantSeedDto } from './post-tenant-seed.dto';
 import { PostTenantSeedUseCase } from './post-tenant-seed.use-case';
 
-@SwaggerDecorator('Core - Tenant Seed')
+@SwaggerDecorator('Core - Tenant')
 @Controller()
 export class PostTenantSeedController {
   constructor(private readonly postTenantSeedUseCase: PostTenantSeedUseCase) {}

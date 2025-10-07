@@ -219,9 +219,9 @@ export enum LOCK_ENTITY_FIELDS_ENUM {
   AUTO_LOCK_TIME = 'autoLockTime',
   FIRMWARE_REVISION = 'firmwareRevision',
   DATA = 'data',
-  B_HAS_CARD_READER = 'bHasCardReader',
-  B_HAS_KEYBOARD = 'bHasKeyboard',
-  B_HAS_SOUND = 'bHasSound',
+  HAS_CARD_READER = 'hasCardReader',
+  HAS_KEYBOARD = 'hasKeyboard',
+  HAS_SOUND = 'hasSound',
   TIMEZONE_OFFSET = 'timezoneOffset',
 }
 

@@ -16,13 +16,13 @@ export class GetTenantDto {
   fields?: TENANT_ENTITY_FIELDS_ENUM[];
 
   /*
-   * For request context.
+   * For admin/internal access to sensitive tenant data.
    * The first security layer is not allowing it through fields in the DTO.
-   * The second security layer is the isForRequest option only for middleware. Hidden from Swagger.
+   * The second security layer is the includeSensitiveData option only for middleware. Hidden from Swagger.
    * The third security layer is in the controller, removes hidden fields from the response, if they were to pass through the controller.
    */
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  isForRequest?: boolean;
+  includeSensitiveData?: boolean;
 }

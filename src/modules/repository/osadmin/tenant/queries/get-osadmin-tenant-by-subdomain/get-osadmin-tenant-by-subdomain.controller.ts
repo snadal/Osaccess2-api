@@ -5,7 +5,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { GetOSAdminTenantBySubdomainDto } from './get-osadmin-tenant-by-subdomain.dto';
 import { GetOSAdminTenantBySubdomainUseCase } from './get-osadmin-tenant-by-subdomain.use-case';
 
-@SwaggerDecorator('Service - OSAdmin - Tenant')
+@SwaggerDecorator('Repository - OSAdmin - Tenant')
 @Controller()
 export class GetOSAdminTenantBySubdomainController {
   constructor(
@@ -13,7 +13,7 @@ export class GetOSAdminTenantBySubdomainController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/osadmin/tenant/subdomain/:subdomain')
+  @Get('v1/repository/osadmin/tenant/subdomain/:subdomain')
   async getTenant(
     @Param('subdomain') subdomain: string,
     @Query() getOSAdminTenantBySubdomainDto: GetOSAdminTenantBySubdomainDto,

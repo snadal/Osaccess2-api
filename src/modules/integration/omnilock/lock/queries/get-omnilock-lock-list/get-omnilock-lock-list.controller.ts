@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@SwaggerDecorator('Services - Omnilock - Lock')
+@SwaggerDecorator('Integrations - Omnilock - Lock')
 @Controller()
 export class GetOmnilockLockListController {
   constructor(
@@ -13,7 +13,7 @@ export class GetOmnilockLockListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/lock/list')
+  @Get('v1/integrations/omnilock/lock/list')
   async getLockList(
     @Query() getOmnilockLockListDto: GetOmnilockLockListDto,
   ): Promise<any> {

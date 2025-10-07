@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@SwaggerDecorator('Services - AWS - SES')
+@SwaggerDecorator('Integrations - AWS - SES')
 @Controller()
 export class PostSESSendEmailController {
   constructor(
@@ -13,7 +13,7 @@ export class PostSESSendEmailController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('v1/ses/send-email')
+  @Post('v1/integrations/aws/ses/send-email')
   async postSESSendEmail(
     @Body() postSESSendEmailDto: PostSESSendEmailDto,
   ): Promise<any> {

@@ -3,7 +3,9 @@ import { PostHotelManagementCheckInDto } from './post-hotel-management-check-in.
 import { PostHotelManagementCheckInUseCase } from './post-hotel-management-check-in.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
+@SwaggerDecorator('Extensions - Hotel Management')
 @Controller()
 export class PostHotelManagementCheckInController {
   constructor(
@@ -11,7 +13,7 @@ export class PostHotelManagementCheckInController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('v1/hotel-management/check-in')
+  @Post('v1/extensions/hotel-management/check-in')
   async postHotelManagementCheckIn(
     @Request() req: any,
     @Body() postHotelManagementCheckInDto: PostHotelManagementCheckInDto,

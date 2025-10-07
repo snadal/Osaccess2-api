@@ -2,11 +2,11 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { GetOmnilockLockDetailDto } from './get-omnilock-lock-detail.dto';
 import { Request } from 'express';
+import { OmnilockLockDetailResponseDto } from './get-omnilock-lock-detail.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockDetailUseCase {
@@ -16,7 +16,9 @@ export class GetOmnilockLockDetailUseCase {
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
-  async execute(getOmnilockLockDto: GetOmnilockLockDetailDto): Promise<any> {
+  async execute(
+    getOmnilockLockDto: GetOmnilockLockDetailDto,
+  ): Promise<{ data: OmnilockLockDetailResponseDto }> {
     try {
       const now = Date.now();
 
@@ -39,19 +41,16 @@ export class GetOmnilockLockDetailUseCase {
         }
       }
 
-      // Construct the body.
-      const body = {
-        ID,
-        clientId: clientId,
-        token: token,
-      };
+      if (!ID) {
+        throw new BadRequestException('Missing required field: ID.');
+      }
 
       const url = `${OMNILOCK_SERVICE_URL}/api/lock/detail?clientId=${clientId}&token=${token}&ID=${ID}`;
       const query = Object.fromEntries(new URL(url).searchParams.entries());
-      console.log(body, 'GET OMNILOCK DETAILS ');
+
       try {
         // Enviar Solicitud a Omnilock API
-        const response = await axios.get(url);
+        const response = await axios.get<OmnilockLockDetailResponseDto>(url);
 
         await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
@@ -61,17 +60,48 @@ export class GetOmnilockLockDetailUseCase {
           statusCode: response.status,
           query,
           body: this.request.body,
-          response: response.data,
+          response: JSON.stringify(response.data),
           exception: null,
           responseTime: `${Date.now() - now}ms`,
         });
 
-        return response.data;
+        // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
+        if (response.data?.errcode) {
+          const errorData = response.data;
+          throw new BadRequestException(
+            errorData.errmsg || 'Omnilock API error',
+          );
+        }
+
+        // Validar si la respuesta contiene un error (formato 2: error object)
+        if (response.data?.error) {
+          const errorData = response.data.error;
+          throw new BadRequestException(
+            errorData.message || 'Omnilock API error',
+          );
+        }
+
+        // Validar que la respuesta tenga los datos esperados
+        if (!response.data || typeof response.data !== 'object') {
+          throw new BadRequestException(
+            'Invalid response format from Omnilock API',
+          );
+        }
+
+        return { data: response.data };
       } catch (error) {
         const statusCode = error.response?.status || 500;
         const responseData = error.response?.data || {};
         const exceptionMessage =
           error.response?.statusText || error.message || 'Unknown error';
+
+        // Determinar el mensaje de error basado en el formato
+        let errorMessage = exceptionMessage;
+        if (responseData?.errmsg) {
+          errorMessage = responseData.errmsg;
+        } else if (responseData?.error?.message) {
+          errorMessage = responseData.error.message;
+        }
 
         await this.postHttpLogUseCase.execute({
           direction: 'outgoing',
@@ -79,18 +109,16 @@ export class GetOmnilockLockDetailUseCase {
           method: 'GET',
           url: url.split('?')[0],
           statusCode,
-          message: responseData?.error?.message || exceptionMessage,
+          message: errorMessage,
           query,
           body: this.request.body,
-          response: responseData,
+          response: JSON.stringify(responseData),
           exception: exceptionMessage,
           responseTime: `${Date.now() - now}ms`,
         });
 
         if (statusCode == 401) {
-          throw new BadRequestException(
-            responseData?.error?.message || 'Unauthorized access.',
-          );
+          throw new BadRequestException(errorMessage || 'Unauthorized access.');
         }
 
         throw new BadRequestException(exceptionMessage);

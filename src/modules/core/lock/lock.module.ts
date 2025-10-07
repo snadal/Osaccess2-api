@@ -15,6 +15,8 @@ import { DeleteLockController } from './commands/delete-lock/delete-lock.control
 import { DeleteLockUseCase } from './commands/delete-lock/delete-lock.use-case';
 import { PutLockController } from './commands/put-lock/put-lock.controller';
 import { PutLockUseCase } from './commands/put-lock/put-lock.use-case';
+import { GetLockParamsController } from './queries/get-lock-params/get-lock-params.controller';
+import { GetLockParamsUseCase } from './queries/get-lock-params/get-lock-params.use-case';
 
 @Module({
   imports: [
@@ -27,6 +29,7 @@ import { PutLockUseCase } from './commands/put-lock/put-lock.use-case';
   ],
   controllers: [
     PostLockController,
+    GetLockParamsController,
     GetLockController,
     GetLockListController,
     DeleteLockController,
@@ -34,6 +37,7 @@ import { PutLockUseCase } from './commands/put-lock/put-lock.use-case';
   ],
   providers: [
     PostLockUseCase,
+    GetLockParamsUseCase,
     GetLockUseCase,
     GetLockListUseCase,
     DeleteLockUseCase,
@@ -41,6 +45,7 @@ import { PutLockUseCase } from './commands/put-lock/put-lock.use-case';
   ],
   exports: [
     PostLockUseCase,
+    GetLockParamsUseCase,
     GetLockUseCase,
     GetLockListUseCase,
     DeleteLockUseCase,

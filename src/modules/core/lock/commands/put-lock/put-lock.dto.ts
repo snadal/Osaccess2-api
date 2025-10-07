@@ -121,7 +121,7 @@ export class PutLockDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  bHasCardReader?: boolean;
+  hasCardReader?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -130,7 +130,7 @@ export class PutLockDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  bHasKeyboard?: boolean;
+  hasKeyboard?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -139,7 +139,7 @@ export class PutLockDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  bHasSound?: boolean;
+  hasSound?: boolean;
 
   @ApiProperty({
     type: Number,

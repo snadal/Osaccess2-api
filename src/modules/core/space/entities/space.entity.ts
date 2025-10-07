@@ -57,10 +57,6 @@ export class Space {
   @Column()
   type: SPACE_ENTITY_TYPE_ENUM;
 
-  // For type room, true by default. For type common area, false by default.
-  @Column({ default: false })
-  canBeReserved: boolean;
-
   @Column({ nullable: true })
   code: number;
 
@@ -72,4 +68,15 @@ export class Space {
 
   @Column({ default: false })
   isFavorite: boolean;
+
+  // For type room, true by default. For type common area, false by default.
+  // If type room and canBeReserved is false, the space will not be available for Hotel Check-in.
+  // If type common area and canBeReserved is true, the space will be available for Office Check-in.
+  @Column({ default: false })
+  canBeReserved: boolean;
+
+  // If true, the space is private.
+  // The space will not be available for Hotel Check-in.
+  @Column({ default: false })
+  isPrivate: boolean;
 }

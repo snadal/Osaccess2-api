@@ -37,7 +37,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     getCardOsAccessCardUpsmParamsDto: GetCardOsAccessCardUpsmParamsDto,
   ) {
     try {
-      // EXTRACT AND VALIDATE DTO DATA
+      // Extract and validate DTO data
       const {
         lockSlotIds,
         validFrom,
@@ -46,120 +46,74 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         skipWarning = false,
       } = getCardOsAccessCardUpsmParamsDto;
 
-      // VALIDATE RECEIVED DATA
-      if (!validFrom || !validTo) {
-        throw new NotFoundException(`validFrom and validTo are required.`);
+      // Input validations
+      this.validateInputData(validFrom, validTo, allowLockOut);
+
+      // Get tenant from request
+      const tenant = this.getTenantFromRequest();
+
+      // Get lockSlots
+      const lockSlots = await this.getLockSlots(lockSlotIds, skipWarning);
+
+      // Generate hotel information
+      const { hotelInfo, icKey } = this.generateHotelInfo(tenant);
+
+      // Get card encoder sectors
+      const cardEncoderSectors = tenant.cardEncoderSectors;
+
+      // Build upkey list
+      const upkeyList = this.buildUpkeyList(
+        lockSlots,
+        hotelInfo,
+        validTo,
+        allowLockOut ? 1 : 0,
+        cardEncoderSectors,
+      );
+
+      // Build final response
+      const responseSignature = '1' + hotelInfo + cardEncoderSectors + icKey;
+
+      // Validate that response signature is not empty
+      if (!responseSignature || responseSignature.trim() === '') {
+        throw new NotFoundException('Empty response signature data.');
       }
 
-      if (validFrom >= validTo) {
-        throw new NotFoundException(`validFrom must be less than validTo.`);
-      }
-
-      if (allowLockOut === undefined || allowLockOut === null) {
-        throw new NotFoundException(`allowLockOut is required.`);
-      }
-
-      if (allowLockOut !== true && allowLockOut !== false) {
-        throw new NotFoundException(
-          `allowLockOut must be true or false, not 1 or 0.`,
-        );
-      }
-
-      // CONVERT BOOLEAN ALLOWLOCKOUT TO NUMBER (1 = TRUE, 0 = FALSE)
-      const allowLockOutNumber = allowLockOut ? 1 : 0;
-
-      // GET TENANT FROM REQUEST
-      const tenant: Tenant = (this.request as any).tenant;
-
-      if (!tenant) {
-        throw new NotFoundException(`Tenant not found on request.`);
-      }
-
-      const hotelData = tenant.omnilockHotelData;
-
-      if (!hotelData) {
-        throw new NotFoundException(
-          `omnilockHotelData is not defined in tenant.`,
-        );
-      }
-
-      // GET LOCKSLOTS BY PROVIDED IDS
-      let lockSlots: LockSlot[] = [];
-
-      if (lockSlotIds && lockSlotIds.length > 0) {
-        // GET LOCKSLOTS BY SPECIFIC IDS
-        const lockSlotResponse = await this.getLockSlotListUseCase.execute({
-          ids: lockSlotIds,
-          include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
-        });
-        lockSlots = lockSlotResponse.data || [];
-      } else {
-        throw new NotImplementedException(
-          'No lock slots provided, assuming zone/floor approach - not implemented',
-        );
-      }
-
-      const invalidLocks = lockSlots.filter(lockSlot => lockSlot.lock == null);
-      const invalidLockSlotIds = invalidLocks.map(lockSlot => lockSlot.id);
-
-      // APPLY SKIPWARNING IF ENABLED
-      if (skipWarning === false && invalidLocks?.length > 0) {
-        throw new NotFoundException(
-          `LockSlots with ID(s) [${invalidLockSlotIds.join(', ')}] have invalid Locks.`,
-        );
-      }
-
-      if (!lockSlots || lockSlots.length === 0) {
-        throw new NotFoundException(
-          'No lock slots found for the provided parameters',
-        );
-      }
-
-      // GENERATE HOTEL INFORMATION FROM TENANT
-      let hotelInfo: string;
-      let icKey: string;
-
+      let encryptedResponseSignature: string;
       try {
-        // VALIDATE THAT OMNILOCKHOTELDATA EXISTS BEFORE USING IT
-        if (!tenant.omnilockHotelData) {
-          throw new Error('omnilockHotelData is not defined in tenant');
+        encryptedResponseSignature =
+          OmnitecEncryptor.encrypt(responseSignature);
+        if (
+          !encryptedResponseSignature ||
+          typeof encryptedResponseSignature !== 'string'
+        ) {
+          throw new Error('Response signature encryption failed');
         }
-
-        const hotel = ScienerTTLockHotel;
-        hotel.newInstanceByHotelData(hotelData);
-
-        hotelInfo = hotel.getHotelInfoFromHotelData(tenant.omnilockHotelData);
-        icKey = hotel.getIcKeyFromHotelData(tenant.omnilockHotelData);
-
-        if (!hotelInfo || !icKey || !hotel) {
-          throw new NotFoundException(`Could not obtain hotel information.`);
-        }
-
-        // ICKEY GOES ENCRYPTED
-        icKey = OmnitecEncryptor.encrypt(icKey);
-      } catch (error) {
-        throw new NotFoundException(
-          `Could not obtain cardosaccess configuration.`,
-        );
+      } catch (encryptError) {
+        throw new NotFoundException('Failed to encrypt response signature.');
       }
 
-      // BUILD JSON RESPONSE STRUCTURE WITH VALIDATED DATA
       const response = {
         useACR: '1',
         cHotel: null,
-        hotelInfo: hotelInfo,
-        upkeySectors: '0111111111111111',
-        icKey: icKey,
-        signature: OmnitecEncryptor.encrypt(
-          '1' + hotelInfo + '0111111111111111' + icKey,
-        ),
-        upkeyList: this.buildUpkeyList(
-          lockSlots,
-          hotelInfo,
-          validTo,
-          allowLockOutNumber,
-        ),
+        hotelInfo,
+        upkeySectors: cardEncoderSectors,
+        icKey,
+        signature: encryptedResponseSignature,
+        upkeyList,
       };
+
+      // Validate that final response is valid
+      if (
+        !response.upkeyList ||
+        !Array.isArray(response.upkeyList) ||
+        response.upkeyList.length === 0
+      ) {
+        throw new NotFoundException('Invalid upkeyList in response.');
+      }
+
+      if (!response.signature || typeof response.signature !== 'string') {
+        throw new NotFoundException('Invalid signature in response.');
+      }
 
       return response;
     } catch (error) {
@@ -168,14 +122,352 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     }
   }
 
+  private validateInputData(
+    validFrom: Date,
+    validTo: Date,
+    allowLockOut: boolean,
+  ): void {
+    // Validate that dates are valid Date objects
+    if (!validFrom || !validTo) {
+      throw new NotFoundException('validFrom and validTo are required.');
+    }
+
+    if (!(validFrom instanceof Date) || !(validTo instanceof Date)) {
+      throw new NotFoundException(
+        'validFrom and validTo must be valid Date objects.',
+      );
+    }
+
+    // Validate that dates are not invalid (NaN)
+    if (isNaN(validFrom.getTime()) || isNaN(validTo.getTime())) {
+      throw new NotFoundException('validFrom and validTo must be valid dates.');
+    }
+
+    // Validate that validFrom is less than validTo
+    if (validFrom >= validTo) {
+      throw new NotFoundException('validFrom must be less than validTo.');
+    }
+
+    // Validate that validTo is not in the past
+    const now = new Date();
+    if (validTo < now) {
+      throw new NotFoundException('validTo cannot be in the past.');
+    }
+
+    // Validate allowLockOut
+    if (allowLockOut === undefined || allowLockOut === null) {
+      throw new NotFoundException('allowLockOut is required.');
+    }
+
+    if (allowLockOut !== true && allowLockOut !== false) {
+      throw new NotFoundException(
+        'allowLockOut must be true or false, not 1 or 0.',
+      );
+    }
+  }
+
+  private getTenantFromRequest(): Tenant {
+    const tenant: Tenant = (this.request as any).tenant;
+
+    if (!tenant) {
+      throw new NotFoundException('Tenant not found on request.');
+    }
+
+    if (!tenant.omnilockHotelData) {
+      throw new NotFoundException(
+        'omnilockHotelData is not defined in tenant.',
+      );
+    }
+
+    // Validate that cardEncoderSectors is defined
+    if (!tenant.cardEncoderSectors) {
+      throw new NotFoundException(
+        'cardEncoderSectors is not defined in tenant.',
+      );
+    }
+
+    // Validate that cardEncoderSectors is a valid string
+    if (
+      typeof tenant.cardEncoderSectors !== 'string' ||
+      tenant.cardEncoderSectors.trim() === ''
+    ) {
+      throw new NotFoundException(
+        'cardEncoderSectors must be a non-empty string.',
+      );
+    }
+
+    return tenant;
+  }
+
+  private async getLockSlots(
+    lockSlotIds: number[],
+    skipWarning: boolean,
+  ): Promise<LockSlot[]> {
+    // Validate that lockSlotIds is a valid array
+    if (!Array.isArray(lockSlotIds)) {
+      throw new NotFoundException('lockSlotIds must be an array.');
+    }
+
+    if (lockSlotIds.length === 0) {
+      throw new NotImplementedException(
+        'No lock slots provided, assuming zone/floor approach - not implemented',
+      );
+    }
+
+    // Validate that all IDs are valid numbers
+    const invalidIds = lockSlotIds.filter(
+      id => !Number.isInteger(id) || id <= 0,
+    );
+    if (invalidIds.length > 0) {
+      throw new NotFoundException(
+        `Invalid lockSlotIds: [${invalidIds.join(', ')}]. All IDs must be positive integers.`,
+      );
+    }
+
+    // Validate ID limit to prevent very large queries
+    // NOTE: In furure blacklist and upkeyList will be limited to 40 IDs at total.
+    if (lockSlotIds.length > 40) {
+      throw new NotFoundException(
+        'Too many lockSlotIds provided. Maximum 40 lockSlots allowed per request.',
+      );
+    }
+
+    const lockSlotResponse = await this.getLockSlotListUseCase.execute({
+      ids: lockSlotIds,
+      include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+    });
+
+    // Validate that response is valid
+    if (!lockSlotResponse) {
+      throw new NotFoundException(
+        'Invalid response from getLockSlotListUseCase.',
+      );
+    }
+
+    const lockSlots = lockSlotResponse.data || [];
+
+    if (lockSlots.length === 0) {
+      throw new NotFoundException(
+        'No lock slots found for the provided parameters',
+      );
+    }
+
+    // Validate that all requested IDs were found
+    const foundIds = lockSlots.map(lockSlot => lockSlot.id);
+    const missingIds = lockSlotIds.filter(id => !foundIds.includes(id));
+    if (missingIds.length > 0) {
+      throw new NotFoundException(
+        `LockSlots with ID(s) [${missingIds.join(', ')}] not found.`,
+      );
+    }
+
+    // Validate invalid locks
+    const invalidLocks = lockSlots.filter(lockSlot => lockSlot.lock == null);
+    if (!skipWarning && invalidLocks.length > 0) {
+      const invalidLockSlotIds = invalidLocks.map(lockSlot => lockSlot.id);
+      throw new NotFoundException(
+        `LockSlots with ID(s) [${invalidLockSlotIds.join(', ')}] have invalid Locks.`,
+      );
+    }
+
+    return lockSlots;
+  }
+
+  private generateHotelInfo(tenant: Tenant): {
+    hotelInfo: string;
+    icKey: string;
+  } {
+    try {
+      // Validate that omnilockHotelData is a valid object
+      if (
+        typeof tenant.omnilockHotelData !== 'object' ||
+        tenant.omnilockHotelData === null
+      ) {
+        throw new NotFoundException(
+          'omnilockHotelData must be a valid object.',
+        );
+      }
+
+      const hotel = ScienerTTLockHotel;
+      hotel.newInstanceByHotelData(tenant.omnilockHotelData);
+
+      const hotelInfo = hotel.getHotelInfoFromHotelData(
+        tenant.omnilockHotelData,
+      );
+      const icKey = hotel.getIcKeyFromHotelData(tenant.omnilockHotelData);
+
+      // Validate that hotelInfo is a valid string
+      if (
+        !hotelInfo ||
+        typeof hotelInfo !== 'string' ||
+        hotelInfo.trim() === ''
+      ) {
+        throw new NotFoundException(
+          'Could not obtain valid hotel information.',
+        );
+      }
+
+      // Validate that icKey is a valid string
+      if (!icKey || typeof icKey !== 'string' || icKey.trim() === '') {
+        throw new NotFoundException('Could not obtain valid icKey.');
+      }
+
+      // Validate that encryptor works correctly
+      let encryptedIcKey: string;
+      try {
+        encryptedIcKey = OmnitecEncryptor.encrypt(icKey);
+        if (!encryptedIcKey || typeof encryptedIcKey !== 'string') {
+          throw new Error('Encryption failed or returned invalid result');
+        }
+      } catch (encryptError) {
+        throw new NotFoundException('Failed to encrypt icKey.');
+      }
+
+      return {
+        hotelInfo: hotelInfo.trim(),
+        icKey: encryptedIcKey,
+      };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException(
+        'Could not obtain cardosaccess configuration.',
+      );
+    }
+  }
+
   private buildUpkeyList(
     lockSlots: LockSlot[],
     hotelInfo: string,
     validTo: Date,
     allowLockOut: number,
+    cardEncoderSectors: string,
   ): any[] {
-    // Validar para todos los lockSlots que el buildNo y el floorNo sean numeros
-    const invalidLockSlots = lockSlots.filter(
+    // Validate input parameters
+    if (!Array.isArray(lockSlots) || lockSlots.length === 0) {
+      throw new NotFoundException('lockSlots must be a non-empty array.');
+    }
+
+    if (!hotelInfo || typeof hotelInfo !== 'string') {
+      throw new NotFoundException('hotelInfo must be a valid string.');
+    }
+
+    if (!(validTo instanceof Date) || isNaN(validTo.getTime())) {
+      throw new NotFoundException('validTo must be a valid Date.');
+    }
+
+    if (
+      !Number.isInteger(allowLockOut) ||
+      (allowLockOut !== 0 && allowLockOut !== 1)
+    ) {
+      throw new NotFoundException('allowLockOut must be 0 or 1.');
+    }
+
+    if (!cardEncoderSectors || typeof cardEncoderSectors !== 'string') {
+      throw new NotFoundException('cardEncoderSectors must be a valid string.');
+    }
+
+    // Validate lockSlots with invalid data
+    this.validateLockSlotsData(lockSlots);
+
+    const validLockSlots = lockSlots.filter(lockSlot => lockSlot.lock !== null);
+
+    if (validLockSlots.length === 0) {
+      throw new NotFoundException('No valid lockSlots found after validation.');
+    }
+
+    const validToTimestamp = new Date(validTo).getTime();
+
+    // Validate that timestamp is valid
+    if (isNaN(validToTimestamp) || validToTimestamp <= 0) {
+      throw new NotFoundException('Invalid validTo timestamp.');
+    }
+
+    try {
+      // Validate that encryption works
+      const defaultSignature = OmnitecEncryptor.encrypt('0111111111111111');
+      if (!defaultSignature || typeof defaultSignature !== 'string') {
+        throw new Error('Default signature encryption failed');
+      }
+
+      const upkeyList = [
+        {
+          upkeySectors: cardEncoderSectors,
+          signature: defaultSignature,
+          list: validLockSlots.map(lockSlot => {
+            const lock = lockSlot.lock!;
+
+            // Validate that all required fields are present
+            if (
+              !lock.buildNo ||
+              !lock.floorNo ||
+              !lock.macAddress ||
+              lock.timezoneOffset === null ||
+              lock.timezoneOffset === undefined
+            ) {
+              throw new NotFoundException(
+                `LockSlot ${lockSlot.id} has missing required lock data.`,
+              );
+            }
+
+            const signatureData =
+              hotelInfo +
+              lock.buildNo +
+              lock.floorNo +
+              lock.macAddress +
+              validToTimestamp +
+              allowLockOut.toString() +
+              lock.timezoneOffset;
+
+            // Validate that signatureData is not empty
+            if (!signatureData || signatureData.trim() === '') {
+              throw new NotFoundException(
+                `Empty signature data for LockSlot ${lockSlot.id}.`,
+              );
+            }
+
+            let encryptedSignature: string;
+            try {
+              encryptedSignature = OmnitecEncryptor.encrypt(signatureData);
+              if (
+                !encryptedSignature ||
+                typeof encryptedSignature !== 'string'
+              ) {
+                throw new Error('Signature encryption failed');
+              }
+            } catch (encryptError) {
+              throw new NotFoundException(
+                `Failed to encrypt signature for LockSlot ${lockSlot.id}.`,
+              );
+            }
+
+            return {
+              hotelInfo,
+              buildNo: lock.buildNo,
+              floorNo: lock.floorNo,
+              mac: lock.macAddress,
+              endDate: validToTimestamp,
+              allowLockOut,
+              timezoneRawOffset: lock.timezoneOffset,
+              signature: encryptedSignature,
+            };
+          }),
+        },
+      ];
+
+      return upkeyList;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new NotFoundException('Failed to build upkey list.');
+    }
+  }
+
+  private validateLockSlotsData(lockSlots: LockSlot[]): void {
+    // Validate buildNo and floorNo
+    const invalidBuildFloor = lockSlots.filter(
       lockSlot =>
         lockSlot.lock?.externalId === null ||
         lockSlot.lock?.buildNo === null ||
@@ -183,66 +475,41 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         isNaN(Number(lockSlot.lock?.buildNo)) ||
         isNaN(Number(lockSlot.lock?.floorNo)),
     );
-    if (invalidLockSlots.length > 0) {
+
+    if (invalidBuildFloor.length > 0) {
+      const ids = invalidBuildFloor.map(lockSlot => lockSlot.id).join(', ');
       throw new NotFoundException(
-        `LockSlots with ID(s) [${invalidLockSlots.map(lockSlot => lockSlot.id).join(', ')}] have valid ExternalId but invalid buildNo or floorNo.`,
+        `LockSlots with ID(s) [${ids}] have valid ExternalId but invalid buildNo or floorNo.`,
       );
     }
 
-    // Validar para todos los lockSlots exista un macAddress valido
-    const invalidLockSlotsMac = lockSlots.filter(
+    // Validate macAddress
+    const invalidMac = lockSlots.filter(
       lockSlot =>
-        lockSlot.lock?.externalId === null ||
-        lockSlot.lock?.macAddress === null ||
-        lockSlot.lock?.macAddress === '',
+        lockSlot.lock?.externalId === null || !lockSlot.lock?.macAddress,
     );
-    if (invalidLockSlotsMac.length > 0) {
+
+    if (invalidMac.length > 0) {
+      const ids = invalidMac.map(lockSlot => lockSlot.id).join(', ');
       throw new NotFoundException(
-        `LockSlots with ID(s) [${invalidLockSlotsMac.map(lockSlot => lockSlot.id).join(', ')}] have valid ExternalId but invalid macAddress.`,
+        `LockSlots with ID(s) [${ids}] have valid ExternalId but invalid macAddress.`,
       );
     }
 
-    // Validar para todos los lockSlots que el timezoneOffset sea un numero valido
-    const invalidLockSlotsTimezone = lockSlots.filter(
+    // Validate timezoneOffset
+    const invalidTimezone = lockSlots.filter(
       lockSlot =>
         lockSlot.lock?.externalId === null ||
         lockSlot.lock?.timezoneOffset === null ||
         lockSlot.lock?.timezoneOffset === undefined ||
         isNaN(Number(lockSlot.lock?.timezoneOffset)),
     );
-    if (invalidLockSlotsTimezone.length > 0) {
+
+    if (invalidTimezone.length > 0) {
+      const ids = invalidTimezone.map(lockSlot => lockSlot.id).join(', ');
       throw new NotFoundException(
-        `LockSlots with ID(s) [${invalidLockSlotsTimezone.map(lockSlot => lockSlot.id).join(', ')}] have valid ExternalId but invalid timezoneOffset.`,
+        `LockSlots with ID(s) [${ids}] have valid ExternalId but invalid timezoneOffset.`,
       );
     }
-
-    const upkeyList = [
-      {
-        upkeySectors: '0111111111111111',
-        signature: OmnitecEncryptor.encrypt('0111111111111111'),
-        list: lockSlots
-          .filter(lockSlot => lockSlot.lock !== null)
-          .map(lockSlot => ({
-            hotelInfo: hotelInfo,
-            buildNo: lockSlot.lock?.buildNo,
-            floorNo: lockSlot.lock?.floorNo,
-            mac: lockSlot.lock?.macAddress,
-            endDate: new Date(validTo).getTime(),
-            allowLockOut: allowLockOut,
-            timezoneRawOffset: lockSlot.lock?.timezoneOffset,
-            signature: OmnitecEncryptor.encrypt(
-              hotelInfo +
-                lockSlot.lock?.buildNo +
-                lockSlot.lock?.floorNo +
-                lockSlot.lock?.macAddress +
-                new Date(validTo).getTime() +
-                allowLockOut.toString() +
-                lockSlot.lock?.timezoneOffset,
-            ),
-          })),
-      },
-    ];
-
-    return upkeyList;
   }
 }

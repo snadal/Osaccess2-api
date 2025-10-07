@@ -10,7 +10,10 @@ import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/
 import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
-import { PostOmnilockLockInitializeDto } from './post-omnilock-lock-initialize.dto';
+import {
+  PostOmnilockLockInitializeDto,
+  OmnilockLockInitializeResponseDto,
+} from './post-omnilock-lock-initialize.dto';
 import { Request } from 'express';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -23,7 +26,7 @@ export class PostOmnilockLockInitializeUseCase {
 
   async execute(
     postOmnilockLockInitializeDto: PostOmnilockLockInitializeDto,
-  ): Promise<any> {
+  ): Promise<{ data: OmnilockLockInitializeResponseDto }> {
     const now = Date.now();
 
     const { data, alias } = postOmnilockLockInitializeDto;
@@ -52,19 +55,44 @@ export class PostOmnilockLockInitializeUseCase {
     }
 
     const url = `${OMNILOCK_SERVICE_URL}/api/lock/initialize`;
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
+
+    console.log(clientId, token, data, alias);
 
     try {
-      const response = await axios.post(url, {
-        headers: {
-          // 'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
+      const response = await axios.post<OmnilockLockInitializeResponseDto>(
+        url,
+        {
+          clientId,
+          token,
+          data,
+          alias,
         },
-      });
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+        },
+      );
 
-      if (response.data?.errcode && response.data.errocode !== 0) {
+      // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
+      if (response.data?.errcode) {
+        const errorData = response.data as OmnilockLockInitializeResponseDto;
+        throw new BadRequestException(errorData.errmsg || 'Omnilock API error');
+      }
+
+      // Validar si la respuesta contiene un error (formato 2: error object)
+      if (response.data?.error) {
+        const errorData = response.data.error;
         throw new BadRequestException(
-          response.data.errmsg || 'Unknown Omnilock error',
+          errorData.message || 'Omnilock API error',
+        );
+      }
+
+      // Validar que la respuesta tenga los datos esperados
+      if (!response.data || typeof response.data !== 'object') {
+        throw new BadRequestException(
+          'Invalid response format from Omnilock API',
         );
       }
 
@@ -74,18 +102,32 @@ export class PostOmnilockLockInitializeUseCase {
         method: 'POST',
         url: url.split('?')[0],
         statusCode: response.status,
-        query,
+        query: this.request.query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
 
-      return response.data;
+      return { data: response.data };
     } catch (error) {
       const statusCode = error.response?.status || 500;
-      const responseData = error.response?.data || {};
-      const exceptionMessage = responseData?.errmsg || error.message;
+      const responseData =
+        (error.response?.data as OmnilockLockInitializeResponseDto) || {};
+      const exceptionMessage =
+        error.response?.statusText || error.message || 'Unknown error';
+
+      // Determinar el mensaje de error basado en el formato
+      let errorMessage = exceptionMessage;
+      if ((responseData as OmnilockLockInitializeResponseDto)?.errmsg) {
+        errorMessage = (responseData as OmnilockLockInitializeResponseDto)
+          .errmsg;
+      } else if (
+        (responseData as OmnilockLockInitializeResponseDto)?.error?.message
+      ) {
+        errorMessage = (responseData as OmnilockLockInitializeResponseDto).error
+          .message;
+      }
 
       await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
@@ -93,13 +135,17 @@ export class PostOmnilockLockInitializeUseCase {
         method: 'POST',
         url: url.split('?')[0],
         statusCode,
-        message: exceptionMessage,
-        query,
+        message: errorMessage,
+        query: this.request.query,
         body: this.request.body,
-        response: responseData,
+        response: JSON.stringify(responseData),
         exception: exceptionMessage,
-        responseTime: `${Date.now() - now}`,
+        responseTime: `${Date.now() - now}ms`,
       });
+
+      if (statusCode == 401) {
+        throw new BadRequestException(errorMessage || 'Unauthorized access.');
+      }
 
       throw new BadRequestException(exceptionMessage);
     }

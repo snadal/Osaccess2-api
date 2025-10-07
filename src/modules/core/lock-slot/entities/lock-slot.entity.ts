@@ -64,6 +64,21 @@ export class LockSlot {
   @Column()
   name: string;
 
+  @Column({ nullable: true, default: 5 })
+  autoLockTime: number;
+
+  // If true, the lock has a sound.
+  @Column({ default: false })
+  hasSound: boolean;
+
+  // If the lock has a clockwise opening. 1 = Clockwise, 0 = Counterclockwise.
+  @Column({ default: false })
+  hasClockwiseOpening: boolean;
+
+  // If true, the guest can skip the privacy lock.
+  @Column({ default: true })
+  canGuestSkipPrivacyLock: boolean;
+
   // Counts Lock initializations in this lockSlot.
   @Column({ default: 0 })
   initializationCounter: number;

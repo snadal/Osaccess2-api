@@ -19,7 +19,7 @@ export class GetTenantUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { fields, isForRequest } = getTenantDto;
+      const { fields, includeSensitiveData } = getTenantDto;
 
       // INPUT VALIDATION
 
@@ -47,20 +47,35 @@ export class GetTenantUseCase {
         queryBuilder.select('Tenant');
       }
 
-      // FOR REQUEST
+      // FOR ADMIN/INTERNAL ACCESS
 
-      if (isForRequest) {
+      if (includeSensitiveData) {
         queryBuilder.select('Tenant');
-        // Include hidden fields for request context
-        queryBuilder.addSelect([
-          'Tenant.masterUserEmail',
-          'Tenant.masterUserPassword',
-          'Tenant.apiKey',
-          'Tenant.omnilockId',
-          'Tenant.omnilockUsername',
-          'Tenant.omnilockPassword',
-          'Tenant.omnilockHotelData',
-        ]);
+        // Check that the fields exist in the entity before adding to select
+        const hiddenFields = [
+          'omnilockId',
+          'omnilockUsername',
+          'omnilockPassword',
+          'omnilockHotelData',
+        ];
+        const entityFields = Object.keys(
+          tenantRepository.metadata.propertiesMap,
+        );
+
+        const missingFields = hiddenFields.filter(
+          field => !entityFields.includes(field),
+        );
+        if (missingFields.length > 0) {
+          throw new Error(
+            `The following sensitive fields do not exist in the Tenant entity: ${missingFields.join(', ')}`,
+          );
+        }
+
+        const validHiddenFields = hiddenFields.map(field => `Tenant.${field}`);
+
+        if (validHiddenFields.length > 0) {
+          queryBuilder.addSelect(validHiddenFields);
+        }
       }
 
       // QUERY EXECUTION

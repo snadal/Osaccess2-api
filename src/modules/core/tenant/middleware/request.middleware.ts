@@ -18,11 +18,11 @@ export class RequestMiddleware implements NestMiddleware {
 
       try {
         const response = await this.getTenantUseCase.execute({
-          isForRequest: true,
+          includeSensitiveData: true,
         });
         tenant = response.data;
       } catch (error: any) {
-        // this.logger.error('TenantMiddleware', error.message, error.stack);
+        this.logger.error('TenantMiddleware', error.message, error.stack);
         // throw new BadRequestException(error.message);
       }
 

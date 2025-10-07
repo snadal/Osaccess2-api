@@ -1,5 +1,8 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { GetOmnilockLockListDto } from './get-omnilock-lock-list.dto';
+import {
+  GetOmnilockLockListDto,
+  OmnilockLockListResponseDto,
+} from './get-omnilock-lock-list.dto';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
@@ -15,7 +18,9 @@ export class GetOmnilockLockListUseCase {
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
-  async execute(getOmnilockLockListDto: GetOmnilockLockListDto): Promise<any> {
+  async execute(
+    getOmnilockLockListDto: GetOmnilockLockListDto,
+  ): Promise<{ data: OmnilockLockListResponseDto }> {
     try {
       const now = Date.now();
 
@@ -52,7 +57,7 @@ export class GetOmnilockLockListUseCase {
 
       try {
         // Send request to Omnilock API
-        const response = await axios.get(url);
+        const response = await axios.get<OmnilockLockListResponseDto>(url);
 
         // Log successful request
         await this.postHttpLogUseCase.execute({
@@ -63,18 +68,49 @@ export class GetOmnilockLockListUseCase {
           statusCode: response.status,
           query,
           body: this.request.body,
-          response: response.data,
+          response: JSON.stringify(response.data),
           exception: null,
           responseTime: `${Date.now() - now}ms`,
         });
 
-        return response.data;
+        // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
+        if (response.data?.errcode) {
+          const errorData = response.data;
+          throw new BadRequestException(
+            errorData.errmsg || 'Omnilock API error',
+          );
+        }
+
+        // Validar si la respuesta contiene un error (formato 2: error object)
+        if (response.data?.error) {
+          const errorData = response.data.error;
+          throw new BadRequestException(
+            errorData.message || 'Omnilock API error',
+          );
+        }
+
+        // Validar que la respuesta tenga los datos esperados
+        if (!response.data || typeof response.data !== 'object') {
+          throw new BadRequestException(
+            'Invalid response format from Omnilock API',
+          );
+        }
+
+        return { data: response.data };
       } catch (error) {
         // Extract error details
         const statusCode = error.response?.status || 500;
         const responseData = error.response?.data || {};
         const exceptionMessage =
           error.response?.statusText || error.message || 'Unknown error';
+
+        // Determinar el mensaje de error basado en el formato
+        let errorMessage = exceptionMessage;
+        if (responseData?.errmsg) {
+          errorMessage = responseData.errmsg;
+        } else if (responseData?.error?.message) {
+          errorMessage = responseData.error.message;
+        }
 
         // Log error details
         await this.postHttpLogUseCase.execute({
@@ -83,19 +119,17 @@ export class GetOmnilockLockListUseCase {
           method: 'GET',
           url: url.split('?')[0],
           statusCode,
-          message: responseData?.error?.message || exceptionMessage,
+          message: errorMessage,
           query,
           body: this.request.body,
-          response: responseData,
+          response: JSON.stringify(responseData),
           exception: exceptionMessage,
           responseTime: `${Date.now() - now}ms`,
         });
 
         // Throw appropriate error
         if (statusCode == 401) {
-          throw new BadRequestException(
-            responseData?.error?.message || 'Unauthorized access.',
-          );
+          throw new BadRequestException(errorMessage || 'Unauthorized access.');
         }
 
         throw new BadRequestException(exceptionMessage);

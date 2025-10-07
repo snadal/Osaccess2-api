@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 
-@SwaggerDecorator('Extension - Hotel Management - Reservation List')
+@SwaggerDecorator('Extensions - Hotel Management')
 @Controller()
 export class GetHotelManagmentReservationListController {
   constructor(
@@ -13,7 +13,7 @@ export class GetHotelManagmentReservationListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/hotel-management/reservations')
+  @Get('v1/extensions/hotel-management/reservations')
   async getHotelManagmentReservationList(
     @Query()
     getHotelManagmentReservationListDto: GetHotelManagmentReservationListDto,

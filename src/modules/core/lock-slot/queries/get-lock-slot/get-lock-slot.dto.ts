@@ -55,4 +55,13 @@ export class GetLockSlotDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(LOCK_SLOT_ENTITY_INCLUDE_ENUM, { each: true })
   include?: LOCK_SLOT_ENTITY_INCLUDE_ENUM[];
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeNestedParents?: boolean;
 }

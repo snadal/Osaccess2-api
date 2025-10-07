@@ -18,6 +18,7 @@ import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/consol
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { GetOmnilockLockDetailUseCase } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockUseCase {
@@ -27,6 +28,7 @@ export class PostLockUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly postOmnilockLockInitializeUseCase: PostOmnilockLockInitializeUseCase,
+    private readonly getOmnilockLockDetailUseCase: GetOmnilockLockDetailUseCase,
   ) {}
 
   async execute(postLockDto: PostLockDto): Promise<{ data: Lock }> {
@@ -55,9 +57,10 @@ export class PostLockUseCase {
       try {
         const response = await this.getLockSlotUseCase.execute({
           id: lockSlotId,
-          include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+          includeNestedParents: true,
         });
         lockSlot = response.data;
+        console.log(lockSlot);
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /locks', error.message);
@@ -97,7 +100,7 @@ export class PostLockUseCase {
             },
           );
 
-          externalId = response.id;
+          externalId = response.data.lockId;
         } catch (error) {
           this.logger.warn('POST /locks', error.message);
         }
@@ -121,6 +124,32 @@ export class PostLockUseCase {
       createdLockModel.lockSlot = lockSlot;
       createdLockModel.externalId = externalId;
       // All decoded data is stored in the lock. Or call the omnilock lock details.
+
+      let lockDetails: any = null;
+
+      try {
+        const response = await this.getOmnilockLockDetailUseCase.execute({
+          ID: externalId,
+        });
+        lockDetails = response;
+        console.log(response);
+      } catch (error) {
+        this.logger.warn('POST /locks', error.message);
+      }
+
+      if (lockDetails) {
+        createdLockModel.featureValue = lockDetails.featureValue;
+        createdLockModel.specialValue = lockDetails.specialValue;
+        createdLockModel.autoLockTime = lockDetails.autoLockTime;
+        createdLockModel.firmwareRevision = lockDetails.firmwareRevision;
+        createdLockModel.name = lockDetails.lockName;
+        createdLockModel.macAddress = lockDetails.lockMac;
+        createdLockModel.hasSound = lockDetails.lockSound === 1;
+        createdLockModel.timezoneOffset = lockDetails.timezoneRawOffset;
+        createdLockModel.buildNo = lockSlot.subSpace.space.floor.zone.buildNo;
+        createdLockModel.floorNo = lockSlot.subSpace.space.floor.floorNo;
+        //createdLockModel.type =
+      }
 
       // SAVE MODEL TO DATABASE
 

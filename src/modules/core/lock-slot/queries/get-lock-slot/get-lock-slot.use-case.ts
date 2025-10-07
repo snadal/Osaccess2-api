@@ -25,7 +25,14 @@ export class GetLockSlotUseCase {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, name, isActive = true, fields, include } = getLockSlotDto;
+      const {
+        id,
+        name,
+        isActive = true,
+        fields,
+        include,
+        includeNestedParents,
+      } = getLockSlotDto;
 
       // INPUT VALIDATION
 
@@ -76,6 +83,13 @@ export class GetLockSlotUseCase {
         for (const relation of include) {
           queryBuilder.leftJoinAndSelect(`lockSlot.${relation}`, relation);
         }
+      }
+
+      if (includeNestedParents) {
+        queryBuilder.leftJoinAndSelect('lockSlot.subSpace', 'subSpace');
+        queryBuilder.leftJoinAndSelect('subSpace.space', 'space');
+        queryBuilder.leftJoinAndSelect('space.floor', 'floor');
+        queryBuilder.leftJoinAndSelect('floor.zone', 'zone');
       }
 
       // QUERY EXECUTION

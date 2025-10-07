@@ -1,7 +1,14 @@
-import { IsEnum, IsNumber, IsString, IsOptional } from 'class-validator';
-import { Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsNumber,
+  IsString,
+  IsOptional,
+  IsBoolean,
+} from 'class-validator';
+import { Transform, Type } from 'class-transformer';
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiProperty } from '@nestjs/swagger';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostSpaceDto {
   @ApiProperty({
@@ -31,4 +38,39 @@ export class PostSpaceDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  externalId?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isFavorite?: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  canBeReserved?: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isPrivate?: boolean;
 }

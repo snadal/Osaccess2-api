@@ -11,21 +11,22 @@ import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PutSpaceDto {
-  @ApiProperty({
-    type: Number,
-    required: false,
-    description: 'ID del espacio (solo para identificación)',
-  })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   id?: number;
 
   @ApiProperty({
+    type: Number,
+    required: false,
+  })
+  @Type(() => Number)
+  @IsNumber()
+  floorId?: number;
+
+  @ApiProperty({
     type: Boolean,
     required: false,
-    description: 'Estado activo del espacio',
-    example: true,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
@@ -34,13 +35,17 @@ export class PutSpaceDto {
 
   @ApiProperty({
     enum: SPACE_ENTITY_TYPE_ENUM,
-    required: false,
-    description: 'Tipo de espacio',
-    example: SPACE_ENTITY_TYPE_ENUM.ROOM,
   })
-  @IsOptional()
   @IsEnum(SPACE_ENTITY_TYPE_ENUM)
   type?: SPACE_ENTITY_TYPE_ENUM;
+
+  @ApiProperty({
+    type: Number,
+    required: false,
+  })
+  @Type(() => Number)
+  @IsNumber()
+  code?: number;
 
   @ApiProperty({
     type: String,
@@ -51,13 +56,37 @@ export class PutSpaceDto {
   description?: string;
 
   @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  externalId?: string;
+
+  @ApiProperty({
     type: Boolean,
     required: false,
-    description: 'Indica si el espacio es favorito',
-    example: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   isFavorite?: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  canBeReserved?: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isPrivate?: boolean;
 }

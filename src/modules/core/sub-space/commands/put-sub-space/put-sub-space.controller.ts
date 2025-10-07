@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { PutSubSpaceDto } from './put-sub-space.dto';
 
-@SwaggerDecorator('Core - SubSpace')
+@SwaggerDecorator('Core - SubSpaces')
 @Controller()
 export class PutSubSpaceController {
   constructor(private readonly putSubSpaceUseCase: PutSubSpaceUseCase) {}
