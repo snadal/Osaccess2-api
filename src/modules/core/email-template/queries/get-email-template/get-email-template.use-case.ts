@@ -23,7 +23,7 @@ export class GetEmailTemplateUseCase {
       // INPUT DESTRUCTURE
 
       const { id, reference, fields } = getEmailTemplateDto;
-      45;
+
       // INPUT VALIDATION
 
       if (!id && !reference) {

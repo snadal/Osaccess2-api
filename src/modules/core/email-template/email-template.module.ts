@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PostEmailTemplateController } from './commands/post-email-template/post-email-template.controller';
 import { PostEmailTemplateUseCase } from './commands/post-email-template/post-email-template.use-case';
+import { PostEmailTemplateSendController } from './commands/post-email-template-send/post-email-template-send.controller';
+import { PostEmailTemplateSendUseCase } from './commands/post-email-template-send/post-email-template-send.use-case';
 import { GetEmailTemplateListController } from './queries/get-email-template-list/get-email-template-list.controller';
 import { GetEmailTemplateListUseCase } from './queries/get-email-template-list/get-email-template-list.use-case';
 import { GetEmailTemplateUseCase } from './queries/get-email-template/get-email-template.use-case';
@@ -16,6 +18,7 @@ import { LogModule } from '../log/log.module';
   imports: [RepositoryModule, LogModule],
   controllers: [
     PostEmailTemplateController,
+    PostEmailTemplateSendController,
     GetEmailTemplateListController,
     GetEmailTemplateController,
     PutEmailTemplateController,
@@ -23,6 +26,7 @@ import { LogModule } from '../log/log.module';
   ],
   providers: [
     PostEmailTemplateUseCase,
+    PostEmailTemplateSendUseCase,
     GetEmailTemplateListUseCase,
     GetEmailTemplateUseCase,
     PutEmailTemplateUseCase,
@@ -30,6 +34,7 @@ import { LogModule } from '../log/log.module';
   ],
   exports: [
     PostEmailTemplateUseCase,
+    PostEmailTemplateSendUseCase,
     GetEmailTemplateListUseCase,
     GetEmailTemplateUseCase,
     PutEmailTemplateUseCase,
