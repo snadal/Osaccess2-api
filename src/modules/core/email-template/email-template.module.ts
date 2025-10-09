@@ -13,9 +13,10 @@ import { DeleteEmailTemplateController } from './commands/delete-email-template/
 import { DeleteEmailTemplateUseCase } from './commands/delete-email-template/delete-email-template.use-case';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { LogModule } from '../log/log.module';
+import { SESModule } from 'src/modules/integration/aws/ses/ses.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule],
+  imports: [RepositoryModule, LogModule, SESModule],
   controllers: [
     PostEmailTemplateController,
     PostEmailTemplateSendController,

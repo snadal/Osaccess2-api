@@ -32,9 +32,11 @@ export class DeleteEmailTemplateUseCase {
 
       // VALIDATE EMAIL TEMPLATE EXISTS
 
-      const emailTemplate = await this.getEmailTemplateUseCase.execute({
+      const response = await this.getEmailTemplateUseCase.execute({
         id,
       });
+
+      let emailTemplate = response.data;
 
       // REPOSITORY
 

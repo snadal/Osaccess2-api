@@ -16,7 +16,7 @@ export class PostEmailTemplateSendController {
   @Post('v1/email-templates/send')
   async postEmailTemplateSend(
     @Body() postEmailTemplateSendDto: PostEmailTemplateSendDto,
-  ): Promise<any> {
+  ): Promise<{ data: { name: string }; body: string }> {
     return this.postEmailTemplateSendUseCase.execute(postEmailTemplateSendDto);
   }
 }

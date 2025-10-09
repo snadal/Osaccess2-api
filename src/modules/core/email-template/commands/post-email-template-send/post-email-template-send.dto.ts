@@ -15,10 +15,8 @@ export class PostEmailTemplateSendDto {
   @IsNumber()
   id?: number;
 
-  @IsArray()
-  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsEmail({}, { each: true })
-  to: string[];
+  @IsString()
+  to: string;
 
   @IsOptional()
   @IsArray()
@@ -34,5 +32,17 @@ export class PostEmailTemplateSendDto {
 
   @IsOptional()
   @IsObject()
+  @Transform(({ value }) => {
+    if (!value || typeof value !== 'object') return value;
+    
+    // Convert snake_case to camelCase
+    const camelCaseContent: Record<string, any> = {};
+    for (const [key, val] of Object.entries(value)) {
+      const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+      camelCaseContent[camelKey] = val;
+    }
+    
+    return camelCaseContent;
+  })
   content?: Record<string, any>;
 }

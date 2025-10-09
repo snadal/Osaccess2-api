@@ -34,17 +34,17 @@ export class EmailTemplate {
 
   /* PROPERTIES */
 
-  @Column({ nullable: false, default: false })
+  @Column({ default: false })
   isCustom: boolean; // Es una plantilla personalizada
 
-  @Column({ nullable: true, unique: true })
-  reference: string;
+  @Column({ nullable: true })
+  reference: string;  // ID unico
 
   @Column({ nullable: true })
-  category: string;
+  category: string; // Proposito: Ekey - Passcode
 
   @Column({ nullable: true })
-  userType: string;
+  userType: string; // Extension : Staff - Hotel Guess
 
   @Column({ nullable: true })
   language: string;
@@ -64,6 +64,6 @@ export class EmailTemplate {
   @Column({ nullable: true })
   version: string;
 
-  @Column({ nullable: false, default: true })
+  @Column({ default: true })
   isDefault: boolean; // Pasa a ser autoselecion por defecto.
 }
