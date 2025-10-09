@@ -18,7 +18,9 @@ export class GetEmailTemplateUseCase {
     @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getEmailTemplateDto: GetEmailTemplateDto): Promise<{data:EmailTemplate}> {
+  async execute(
+    getEmailTemplateDto: GetEmailTemplateDto,
+  ): Promise<{ data: EmailTemplate }> {
     try {
       // INPUT DESTRUCTURE
 

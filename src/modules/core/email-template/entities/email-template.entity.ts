@@ -38,7 +38,7 @@ export class EmailTemplate {
   isCustom: boolean; // Es una plantilla personalizada
 
   @Column({ nullable: true })
-  reference: string;  // ID unico
+  reference: string; // ID unico
 
   @Column({ nullable: true })
   category: string; // Proposito: Ekey - Passcode
