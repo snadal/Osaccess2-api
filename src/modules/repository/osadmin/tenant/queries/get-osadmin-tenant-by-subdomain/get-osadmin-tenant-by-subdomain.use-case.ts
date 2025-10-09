@@ -4,7 +4,10 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import { GetOSAdminTenantBySubdomainDto } from './get-osadmin-tenant-by-subdomain.dto';
+import {
+  GetOSAdminTenantBySubdomainDto,
+  GetOSAdminTenantBySubdomainResponseDto,
+} from './get-osadmin-tenant-by-subdomain.dto';
 import { OSADMIN_SERVICE_URL } from 'src/config';
 import axios, { AxiosError } from 'axios';
 
@@ -14,7 +17,7 @@ export class GetOSAdminTenantBySubdomainUseCase {
 
   async execute(
     getOSAdminTenantBySubdomainDto: GetOSAdminTenantBySubdomainDto,
-  ): Promise<any> {
+  ): Promise<GetOSAdminTenantBySubdomainResponseDto> {
     try {
       // INPUT DESTRUCTURE
       const { subdomain, includeSensitiveData } =

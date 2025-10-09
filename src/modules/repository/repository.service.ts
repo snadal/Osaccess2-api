@@ -9,13 +9,9 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
-import {
-  B_DATA_SOURCE_LOGGING,
-  B_DATA_SOURCE_SSL,
-  B_DATA_SOURCE_SYNCRONIZE,
-  TENANT_HEADER,
-} from 'src/config';
+import { DB_SQL_LOGGING, DB_SYNCRONIZE, TENANT_HEADER } from 'src/config';
 import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
+import { GetOSAdminTenantBySubdomainResponseDto } from './osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class RepositoryService {
@@ -67,19 +63,7 @@ export class RepositoryService {
 
       // Fetch credentials and create a new DataSource.
 
-      let tenant: {
-        id: number;
-        createdAt: Date;
-        updatedAt: Date;
-        isActive: boolean;
-        name: string;
-        subdomain: string;
-        databaseHost: string;
-        databasePort: string;
-        databaseUsername: string;
-        databasePassword: string;
-        databaseName: string;
-      } | null = null;
+      let tenant: GetOSAdminTenantBySubdomainResponseDto['data'] | null = null;
 
       try {
         const response = await this.getOSAdminTenantBySubdomainUseCase.execute({
@@ -112,10 +96,10 @@ export class RepositoryService {
         password: tenant.databasePassword,
         database: tenant.databaseName,
         entities: [__dirname + '/../../**/*.entity.js'], // Removed .ts extension.
-        synchronize: B_DATA_SOURCE_SYNCRONIZE === 'true',
-        logging: B_DATA_SOURCE_LOGGING === 'true',
+        synchronize: DB_SYNCRONIZE === 'true',
+        logging: DB_SQL_LOGGING === 'true',
         ssl:
-          B_DATA_SOURCE_SSL === 'true' ? { rejectUnauthorized: false } : false,
+          tenant.databaseSsl === true ? { rejectUnauthorized: false } : false,
       };
 
       RepositoryService.logger.log(
