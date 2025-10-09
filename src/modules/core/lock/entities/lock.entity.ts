@@ -42,7 +42,7 @@ export class Lock {
 
   // Select false to hide the data field.
   // This is the first raw lockData from TTLock ScanModel after setup the reset button.
-  @Column({ select: false })
+  @Column({ nullable: true, select: false })
   data: string;
 
   @Column({ nullable: true })
