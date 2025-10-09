@@ -17,7 +17,8 @@ export class GetOSAdminTenantBySubdomainUseCase {
   ): Promise<any> {
     try {
       // INPUT DESTRUCTURE
-      const { subdomain } = getOSAdminTenantBySubdomainDto;
+      const { subdomain, includeSensitiveData } =
+        getOSAdminTenantBySubdomainDto;
 
       // INPUT VALIDATION
 
@@ -25,10 +26,13 @@ export class GetOSAdminTenantBySubdomainUseCase {
         throw new BadRequestException('Subdomain is required');
       }
 
+      if (!includeSensitiveData) {
+        throw new BadRequestException('Include sensitive data is required');
+      }
+
       // URL
 
-      const url = `${OSADMIN_SERVICE_URL}/v1/tenants/subdomain/${subdomain}`;
-      console.log('URL', url);
+      const url = `${OSADMIN_SERVICE_URL}/v1/tenants/subdomain/${subdomain}?includeSensitiveData=${includeSensitiveData}`;
 
       // EXECUTE REQUEST
 

@@ -84,6 +84,7 @@ export class RepositoryService {
       try {
         const response = await this.getOSAdminTenantBySubdomainUseCase.execute({
           subdomain: this.tenantId,
+          includeSensitiveData: true, // For internal access to sensitive tenant data. MANDATORY.
         });
         tenant = response.data;
       } catch (error) {
