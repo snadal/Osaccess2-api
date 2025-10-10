@@ -2,7 +2,7 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { PostExtensionSettingsDto } from './post-extension-settings.dto';
 import { PostExtensionSettingsUseCase } from './post-extension-settings.use-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { Roles } from 'src/modules/core/auth/decorators/roles.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 
 @SwaggerDecorator('Core - Extension Settings')

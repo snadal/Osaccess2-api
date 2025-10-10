@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/core/repository/repository.service';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { ExtensionSettings } from '../../entities/extension-settings.entity';
 import { GetExtensionSettingsUseCase } from '../../queries/get-extension-settings/get-extension-settings.use-case';
 import { PutExtensionSettingsDto } from './put-extension-settings.dto';

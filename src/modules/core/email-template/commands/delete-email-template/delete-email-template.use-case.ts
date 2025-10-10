@@ -28,25 +28,16 @@ export class DeleteEmailTemplateUseCase {
         throw new BadRequestException('Email Template ID is required');
       }
 
-      // VALIDATE EMAIL TEMPLATE EXISTS
-
-      const response = await this.getEmailTemplateUseCase.execute({
+      const response = await this.putEmailTemplateUseCase.execute({
         id,
+        isActive: false,
       });
 
-      let emailTemplate = response.data;
-
-      // REPOSITORY
-
-      const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.repositoryService.getRepository(EmailTemplate);
-
-      // SOFT DELETE EMAIL TEMPLATE
-
-      emailTemplate.isActive = false;
-      await emailTemplateRepository.save(emailTemplate);
-
       // RESPONSE
+
+      if (!response) {
+        throw new NotFoundException('Email template not found.');
+      }
 
       return {
         message: `Email template with id ${deleteEmailTemplateDto.id} has been successfully deleted.`,

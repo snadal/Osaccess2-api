@@ -20,20 +20,17 @@ import { SubSpaceModule } from './sub-space/sub-space.module';
 import { TenantModule } from './tenant/tenant.module';
 import { UserModule } from './user/user.module';
 import { ZoneModule } from './zone/zone.module';
-import { EncoderModule } from './encoder/encoder.module';
 import { ExtensionSettingsModule } from './extension-settings/extension-settings.module';
 
 @Module({
   imports: [
     RepositoryModule,
-    AuthModule,
     ExtensionSettingsModule,
     FloorModule,
     ZoneModule,
     EncoderModule,
     EmailTemplateModule,
-    EncoderModule,
-    //ExtensionSettingsModule,
+    ExtensionSettingsModule,
     FloorModule,
     GatewayModule,
     GatewaySlotModule,
@@ -59,7 +56,7 @@ import { ExtensionSettingsModule } from './extension-settings/extension-settings
     RepositoryModule,
     EmailTemplateModule,
     EncoderModule,
-    //ExtensionSettingsModule,
+    ExtensionSettingsModule,
     FloorModule,
     GatewayModule,
     GatewaySlotModule,

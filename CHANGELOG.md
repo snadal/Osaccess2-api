@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.22.0] 10/10/2025
+
+### Added
+
+- feature/88. Implementar OmnilockServiceURL en ves de ENV para DOSAccessService y setup en DOSAdminService.
+- feature/85. Refactorizar metodos PUT y DELETE del Core de DOSAccessService.
+- feature/78b. Desarrollar PUT de Tenant y CRUD de Encoder y ExtensionSettings en DOSAccessService.
+- feature/42. Envio de correo con plantilla al generar Passcodes en DOSAccessService.
+
 ## [0.21.0] 09/10/2025
 
 ### Added
@@ -35,9 +44,7 @@
 ### Added
 
 - feature/41. Grabación de tarjetas por Mifare Classic Fisicas DOSAccessService.
-
 - feature/76. Agregar errores personalizados para mejorar el JSON de respuesta de error de DOSAccessService.
-
 - feature/77. Añadir requestId al Request y que en todos los console logs y en tabla http-log se vea para hacer seguimiento en DOSAdminService. || Borrar this.request.requestId de todo los modulos.
 
 ## [0.15.0] 08/09/2025
@@ -45,7 +52,6 @@
 ### Added
 
 - feature/47. Agregar comando UPDATE a todas las entidades de DOSAccessService.
-
 - feature/62. Añadir requestId al Request y que en todos los console logs y en tabla http-log se vea para hacer seguimiento en DOSAccessService y DOSAdminService.
 
 ## [0.14.0] 07/08/2025
