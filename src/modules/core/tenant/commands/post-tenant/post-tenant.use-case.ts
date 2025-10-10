@@ -35,6 +35,7 @@ export class PostTenantUseCase {
 
         // OMNILOCK
 
+        omnilockServiceUrl = null,
         omnilockId = null,
         omnilockUsername = null,
         omnilockPassword = null,
@@ -60,12 +61,15 @@ export class PostTenantUseCase {
         );
       }
 
-      if (omnilockId) {
-        if (!omnilockUsername || !omnilockPassword) {
-          throw new BadRequestException(
-            `Missing required fields: omnilockUsername, omnilockPassword for omnilockId ${omnilockId}.`,
-          );
-        }
+      if (
+        !omnilockServiceUrl ||
+        !omnilockId ||
+        !omnilockUsername ||
+        !omnilockPassword
+      ) {
+        throw new BadRequestException(
+          `Missing required fields: omnilockServiceUrl, omnilockId, omnilockUsername, omnilockPassword.`,
+        );
       }
 
       // CONFLICT VALIDATION
@@ -108,6 +112,7 @@ export class PostTenantUseCase {
         omnilockHotelDataValidated = null; */
       }
 
+      createdTenantModel.omnilockServiceUrl = omnilockServiceUrl;
       createdTenantModel.omnilockId = omnilockId;
       createdTenantModel.omnilockUsername = omnilockUsername;
       createdTenantModel.omnilockPassword = omnilockPassword;

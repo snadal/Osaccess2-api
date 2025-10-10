@@ -2,8 +2,6 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from '../../../../../core/log/commands/post-http-log/post-http-log.use-case';
 
-import { OMNILOCK_SERVICE_URL } from 'src/config';
-
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
 import { PostOmnilockCardDto } from './post-omnilock-card-add.dto';
@@ -20,6 +18,21 @@ export class PostOmnilockCardUseCase {
   async execute(postOmnilockCardDto: PostOmnilockCardDto): Promise<any> {
     try {
       const now = Date.now();
+
+      // Retrieve tenant information
+      const tenant = this.request.tenant;
+
+      if (!tenant) {
+        throw new Error('Tenant not found on request.');
+      }
+
+      // Retrieve Omnilock service URL from tenant.
+      const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+      if (!omnilockServiceUrl) {
+        throw new Error('Omnilock service URL not found on tenant.');
+      }
+
       // Destructuring DTO fields.
       let {
         clientId,
@@ -50,7 +63,7 @@ export class PostOmnilockCardUseCase {
       }
 
       // Construct the request URL
-      const url = `${OMNILOCK_SERVICE_URL}/api/card/add`;
+      const url = `${omnilockServiceUrl}/api/card/add`;
 
       const query = Object.fromEntries(new URL(url).searchParams.entries());
 

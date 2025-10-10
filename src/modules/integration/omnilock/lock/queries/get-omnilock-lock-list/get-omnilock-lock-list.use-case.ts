@@ -6,7 +6,6 @@ import {
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
-import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { Request } from 'express';
 
@@ -23,6 +22,20 @@ export class GetOmnilockLockListUseCase {
   ): Promise<{ data: OmnilockLockListResponseDto }> {
     try {
       const now = Date.now();
+
+      // Retrieve tenant information
+      const tenant = this.request.tenant;
+
+      if (!tenant) {
+        throw new Error('Tenant not found on request.');
+      }
+
+      // Retrieve Omnilock service URL from tenant.
+      const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+      if (!omnilockServiceUrl) {
+        throw new Error('Omnilock service URL not found on tenant.');
+      }
 
       // Destructuring DTO fields.
       let {
@@ -51,7 +64,7 @@ export class GetOmnilockLockListUseCase {
       }
 
       // Construct the request URL
-      const url = `${OMNILOCK_SERVICE_URL}/api/lock/list?clientId=${clientId}&token=${token}&itemsPerPage=${itemsPerPage}&firstPage=${firstPage}`;
+      const url = `${omnilockServiceUrl}/api/lock/list?clientId=${clientId}&token=${token}&itemsPerPage=${itemsPerPage}&firstPage=${firstPage}`;
 
       const query = Object.fromEntries(new URL(url).searchParams.entries());
 

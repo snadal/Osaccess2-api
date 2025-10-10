@@ -9,7 +9,6 @@ import {
 
 import { PostOmnilockPasswordDto } from './post-omnilock-password.dto';
 import axios from 'axios';
-import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { REQUEST } from '@nestjs/core';
@@ -27,6 +26,20 @@ export class PostOmnilockPasswordUseCase {
   ): Promise<any> {
     try {
       const now = Date.now();
+
+      // Retrieve tenant information
+      const tenant = this.request.tenant;
+
+      if (!tenant) {
+        throw new Error('Tenant not found on request.');
+      }
+
+      // Retrieve Omnilock service URL from tenant.
+      const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+      if (!omnilockServiceUrl) {
+        throw new Error('Omnilock service URL not found on tenant.');
+      }
 
       /* console.log(
         'PostOmnilockPasswordUseCase with postOmnilockPasswordDto:',
@@ -83,7 +96,7 @@ export class PostOmnilockPasswordUseCase {
       };
 
       // Construct the URL.
-      const url = `${OMNILOCK_SERVICE_URL}/api/password`;
+      const url = `${omnilockServiceUrl}/api/password`;
       const query = Object.fromEntries(new URL(url).searchParams.entries());
 
       try {

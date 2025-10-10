@@ -3,7 +3,6 @@ import { Request, Response, NextFunction } from 'express';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { v4 as uuidv4 } from 'uuid';
 import { GetTenantUseCase } from '../queries/get-tenant/get-tenant.use-case';
-import { Tenant } from '../entities/tenant.entity';
 
 @Injectable()
 export class RequestMiddleware implements NestMiddleware {
@@ -14,22 +13,25 @@ export class RequestMiddleware implements NestMiddleware {
 
   async use(req: Request, res: Response, next: NextFunction) {
     try {
-      let tenant: Tenant | null = null;
+      // Assign unique request ID for all requests
+      (req as any).requestId = uuidv4();
 
+      // Skip tenant processing for health check endpoint
+      if (req.path === '/v1/health') {
+        (req as any).tenant = null;
+        return next();
+      }
+
+      // Process tenant for all other routes
       try {
         const response = await this.getTenantUseCase.execute({
           includeSensitiveData: true,
         });
-        tenant = response.data;
+        (req as any).tenant = response.data;
       } catch (error: any) {
         this.logger.error('TenantMiddleware', error.message, error.stack);
-        // throw new BadRequestException(error.message);
+        (req as any).tenant = null;
       }
-
-      (req as any).tenant = tenant;
-
-      // Asignar un UUID único a la request.
-      (req as any).requestId = uuidv4();
 
       next();
     } catch (error) {

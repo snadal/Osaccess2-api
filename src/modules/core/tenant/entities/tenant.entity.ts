@@ -72,6 +72,9 @@ export class Tenant {
 
   // OMNILOCK --------------------
 
+  @Column({ nullable: true })
+  omnilockServiceUrl: string;
+
   @Column({ nullable: true, select: false })
   omnilockId: number;
 

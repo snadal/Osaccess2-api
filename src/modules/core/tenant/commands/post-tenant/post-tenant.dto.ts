@@ -30,6 +30,10 @@ export class PostTenantDto {
   // OMNILOCK
 
   @IsOptional()
+  @IsString()
+  omnilockServiceUrl?: string;
+
+  @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
   omnilockId?: number;

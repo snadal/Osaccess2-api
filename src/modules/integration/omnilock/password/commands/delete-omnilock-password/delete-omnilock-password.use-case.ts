@@ -6,10 +6,8 @@ import {
   Inject,
   ConflictException,
 } from '@nestjs/common';
-
 import { DeleteOmnilockPasswordDto } from './delete-omnilock-password.dto';
 import axios from 'axios';
-import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { REQUEST } from '@nestjs/core';
@@ -27,6 +25,20 @@ export class DeleteOmnilockPasswordUseCase {
     deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,
   ): Promise<any> {
     const now = Date.now();
+
+    // Retrieve tenant information
+    const tenant = this.request.tenant;
+
+    if (!tenant) {
+      throw new Error('Tenant not found on request.');
+    }
+
+    // Retrieve Omnilock service URL from tenant.
+    const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+    if (!omnilockServiceUrl) {
+      throw new Error('Omnilock service URL not found on tenant.');
+    }
 
     let { ID, passID, reference, clientId, token, type } =
       deleteOmnilockPasswordDto;
@@ -58,7 +70,7 @@ export class DeleteOmnilockPasswordUseCase {
       token,
     });
 
-    const url = `${OMNILOCK_SERVICE_URL}/api/password`;
+    const url = `${omnilockServiceUrl}/api/password`;
 
     try {
       const response = await axios.delete(url, {

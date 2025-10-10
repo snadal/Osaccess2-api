@@ -8,7 +8,6 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import {
   GetOmnilockLockDateDto,
@@ -28,6 +27,20 @@ export class GetOmnilockLockDateUseCase {
     getOmnilockLockDateDto: GetOmnilockLockDateDto,
   ): Promise<{ data: OmnilockLockDateResponseDto }> {
     const now = Date.now();
+
+    // Retrieve tenant information
+    const tenant = this.request.tenant;
+
+    if (!tenant) {
+      throw new Error('Tenant not found on request.');
+    }
+
+    // Retrieve Omnilock service URL from tenant.
+    const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+    if (!omnilockServiceUrl) {
+      throw new Error('Omnilock service URL not found on tenant.');
+    }
 
     const { ID } = getOmnilockLockDateDto;
 
@@ -51,7 +64,7 @@ export class GetOmnilockLockDateUseCase {
       }
     }
 
-    const url = `${OMNILOCK_SERVICE_URL}/api/lock/date?clientId=${clientId}&token=${token}&ID=${ID}`;
+    const url = `${omnilockServiceUrl}/api/lock/date?clientId=${clientId}&token=${token}&ID=${ID}`;
 
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 

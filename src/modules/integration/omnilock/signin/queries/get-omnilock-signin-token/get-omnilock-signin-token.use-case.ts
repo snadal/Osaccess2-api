@@ -1,6 +1,5 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { GetOmnilockSigninTokenDto } from './get-omnilock-signin-token.dto';
-import { OMNILOCK_SERVICE_URL } from 'src/config';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
@@ -26,8 +25,22 @@ export class GetOmnilockSigninTokenUseCase {
       throw new Error('Missing required fields');
     }
 
+    // Retrieve tenant information
+    const tenant = this.request.tenant;
+
+    if (!tenant) {
+      throw new Error('Tenant not found on request.');
+    }
+
+    // Retrieve Omnilock service URL from tenant.
+    const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+    if (!omnilockServiceUrl) {
+      throw new Error('Omnilock service URL not found on tenant.');
+    }
+
     // Construct the URL.
-    const url = `${OMNILOCK_SERVICE_URL}/api/signin/token?clientId=${clientId}&clientSecret=${clientSecret}&username=${username}&password=${password}`;
+    const url = `${omnilockServiceUrl}/api/signin/token?clientId=${clientId}&clientSecret=${clientSecret}&username=${username}&password=${password}`;
 
     const queryObject = new URL(url).searchParams;
     const query = {};

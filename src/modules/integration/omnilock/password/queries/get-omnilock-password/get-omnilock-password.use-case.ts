@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 
 import axios from 'axios';
-import { OMNILOCK_SERVICE_URL } from 'src/config';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { REQUEST } from '@nestjs/core';
@@ -25,6 +24,20 @@ export class GetOmnilockPasswordUseCase {
   async execute(getOmnilockPasswordDto: GetOmnilockPasswordDto): Promise<any> {
     try {
       const now = Date.now();
+
+      // Retrieve tenant information
+      const tenant = this.request.tenant;
+
+      if (!tenant) {
+        throw new Error('Tenant not found on request.');
+      }
+
+      // Retrieve Omnilock service URL from tenant.
+      const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+      if (!omnilockServiceUrl) {
+        throw new Error('Omnilock service URL not found on tenant.');
+      }
 
       // Descructure DTO fields.
       const { ID, name, startDate, endDate, reference } =
@@ -63,7 +76,7 @@ export class GetOmnilockPasswordUseCase {
       }
 
       // Construct the URL.
-      const url = `${OMNILOCK_SERVICE_URL}/api/password?clientId=${clientId}&token=${token}&ID=${ID}&type=${type}&name=${name}&startDate=${startDate}&endDate=${endDate}`;
+      const url = `${omnilockServiceUrl}/api/password?clientId=${clientId}&token=${token}&ID=${ID}&type=${type}&name=${name}&startDate=${startDate}&endDate=${endDate}`;
       const query = Object.fromEntries(new URL(url).searchParams.entries());
 
       try {

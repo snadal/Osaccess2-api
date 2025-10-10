@@ -2,7 +2,6 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostHttpLogUseCase } from '../../../../../core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockGatewayListDto } from './get-omnilock-gateway-list.dto';
-import { OMNILOCK_SERVICE_URL } from 'src/config';
 import * as request from 'supertest';
 import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
@@ -21,6 +20,21 @@ export class GetOmnilockGatewayListUseCase {
   ): Promise<any> {
     try {
       const now = Date.now();
+
+      // Retrieve tenant information
+      const tenant = this.request.tenant;
+
+      if (!tenant) {
+        throw new Error('Tenant not found on request.');
+      }
+
+      // Retrieve Omnilock service URL from tenant.
+      const omnilockServiceUrl = tenant.omnilockServiceUrl;
+
+      if (!omnilockServiceUrl) {
+        throw new Error('Omnilock service URL not found on tenant.');
+      }
+
       // Destructuring DTO fields.
       let {
         clientId,
@@ -47,7 +61,7 @@ export class GetOmnilockGatewayListUseCase {
       }
 
       // Construct the request URL
-      const url = `${OMNILOCK_SERVICE_URL}/api/gateway/list?clientId=${clientId}&token=${token}&itemsPerPage=${itemsPerPage}&firstPage=${firstPage}`;
+      const url = `${omnilockServiceUrl}/api/gateway/list?clientId=${clientId}&token=${token}&itemsPerPage=${itemsPerPage}&firstPage=${firstPage}`;
 
       const query = Object.fromEntries(new URL(url).searchParams.entries());
 
