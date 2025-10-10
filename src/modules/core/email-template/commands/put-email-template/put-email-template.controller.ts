@@ -17,7 +17,7 @@ export class PutEmailTemplateController {
   async putEmailTemplate(
     @Param('id') id: string,
     @Body() putEmailTemplateDto: PutEmailTemplateDto,
-  ) {
+  ): Promise<any> {
     putEmailTemplateDto.id = parseInt(id);
     return this.putEmailTemplateUseCase.execute(putEmailTemplateDto);
   }

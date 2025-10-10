@@ -19,7 +19,7 @@ export class GetEmailTemplateController {
   async getEmailTemplateByReference(
     @Param('reference') reference: string,
     @Query() getEmailTemplateDto: GetEmailTemplateDto,
-  ): Promise<EmailTemplate> {
+  ): Promise<{ data: EmailTemplate }> {
     getEmailTemplateDto.reference = reference;
     return this.getEmailTemplateUseCase.execute(getEmailTemplateDto);
   }
@@ -29,7 +29,7 @@ export class GetEmailTemplateController {
   async getEmailTemplate(
     @Param('id') id: number,
     @Query() getEmailTemplateDto: GetEmailTemplateDto,
-  ): Promise<EmailTemplate> {
+  ): Promise<{ data: EmailTemplate }> {
     getEmailTemplateDto.id = id;
     return this.getEmailTemplateUseCase.execute(getEmailTemplateDto);
   }

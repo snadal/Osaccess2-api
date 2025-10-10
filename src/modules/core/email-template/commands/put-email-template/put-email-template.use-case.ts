@@ -44,9 +44,10 @@ export class PutEmailTemplateUseCase {
 
       let existingEmailTemplate: EmailTemplate;
       try {
-        existingEmailTemplate = await this.getEmailTemplateUseCase.execute({
+        const response = await this.getEmailTemplateUseCase.execute({
           id,
         });
+        existingEmailTemplate = response.data;
       } catch (error) {
         this.logger.warn('PUT /email-templates', error.message);
         throw new NotFoundException(`EmailTemplate with ID ${id} not found. `);
