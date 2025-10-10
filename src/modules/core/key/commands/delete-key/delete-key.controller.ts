@@ -1,8 +1,8 @@
 import { Controller, Delete, Param } from '@nestjs/common';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { DeleteKeyUseCase } from './delete-key.use-case';
+import { DeleteKeyUseCase } from 'src/modules/core/key/commands/delete-key/delete-key.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Keys')
 @Controller()

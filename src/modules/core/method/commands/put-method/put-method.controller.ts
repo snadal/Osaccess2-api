@@ -1,10 +1,9 @@
 import { Body, Controller, Param, ParseIntPipe, Put } from '@nestjs/common';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { PutMethodUseCase } from './put-method.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { PutMethodDto } from './put-method.dto';
-import { Method } from '../../entities/method.entity';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutMethodDto } from 'src/modules/core/method/commands/put-method/put-method.dto';
+import { PutMethodUseCase } from 'src/modules/core/method/commands/put-method/put-method.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Methods')
 @Controller()

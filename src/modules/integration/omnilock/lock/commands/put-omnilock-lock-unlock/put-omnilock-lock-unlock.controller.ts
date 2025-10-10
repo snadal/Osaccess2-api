@@ -1,15 +1,15 @@
 import { Body, Controller, Put } from '@nestjs/common';
-import { PutOmnilockLockUnlockUseCase } from './put-omnilock-lock-unlock.use-case';
-import { PutOmnilockLockUnlockDto } from './put-omnilock-lock-unlock.dto';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { PutOmnilockLockUnlockDto } from 'src/modules/integration/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.dto';
+import { PutOmnilockLockUnlockUseCase } from 'src/modules/integration/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.use-case';
 
 @SwaggerDecorator('Services - Omnilock - Lock')
 @Controller()
 export class PutOmnilockLockUnlockController {
   constructor(
-    private readonly PutOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
+    private readonly putOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
@@ -17,7 +17,7 @@ export class PutOmnilockLockUnlockController {
   async putOmnilockLockUnlock(
     @Body() putOmnilockLockUnlockDto: PutOmnilockLockUnlockDto,
   ): Promise<any> {
-    return await this.PutOmnilockLockUnlockUseCase.execute(
+    return await this.putOmnilockLockUnlockUseCase.execute(
       putOmnilockLockUnlockDto,
     );
   }

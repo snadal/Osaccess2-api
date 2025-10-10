@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { GetOmnilockSigninTokenDto } from './get-omnilock-signin-token.dto';
-import { GetOmnilockSigninTokenUseCase } from './get-omnilock-signin-token.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { GetOmnilockSigninTokenDto } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
+import { GetOmnilockSigninTokenUseCase } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
 
 @SwaggerDecorator('Services - Omnilock - Signin')
 @Controller()

@@ -1,19 +1,19 @@
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { Space } from 'src/modules/core/space/entities/space.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
+  Entity,
+  ManyToMany,
   ManyToOne,
   OneToMany,
-  ManyToMany,
+  PrimaryGeneratedColumn,
   RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Space } from '../../space/entities/space.entity';
-import { Permission } from '../../permission/entities/permission.entity';
-import { Method } from '../../method/entities/method.entity';
-import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
-import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class SubSpace {

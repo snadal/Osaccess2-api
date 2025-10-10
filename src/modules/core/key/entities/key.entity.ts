@@ -1,17 +1,17 @@
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { LockSlotActivity } from 'src/modules/core/lock-slot-activity/entities/lock-slot-activity.entity';
+import { Method } from 'src/modules/core/method/entities/method.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
+  Entity,
   ManyToOne,
   OneToMany,
+  PrimaryGeneratedColumn,
   RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Method } from '../../method/entities/method.entity';
-import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { LockSlotActivity } from '../../lock-slot-activity/entities/lock-slot-activity.entity';
 
 @Entity()
 export class Key {

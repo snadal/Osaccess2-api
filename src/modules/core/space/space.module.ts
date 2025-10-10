@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
-import { PostSpaceController } from './commands/post-space/post-space.controller';
-import { GetSpaceController } from './queries/get-space/get-space.controller';
-import { PostSpaceUseCase } from './commands/post-space/post-space.use-case';
-import { GetSpaceUseCase } from './queries/get-space/get-space.use-case';
-import { GetSpaceListController } from './queries/get-space-list/get-space-list.controller';
-import { GetSpaceListUseCase } from './queries/get-space-list/get-space-list.use-case';
-import { LogModule } from '../log/log.module';
+import { FloorModule } from 'src/modules/core/floor/floor.module';
+import { LogModule } from 'src/modules/core/log/log.module';
+import { DeleteSpaceController } from 'src/modules/core/space/commands/delete-space/delete-space.controller';
+import { DeleteSpaceUseCase } from 'src/modules/core/space/commands/delete-space/delete-space.use-case';
+import { PostSpaceController } from 'src/modules/core/space/commands/post-space/post-space.controller';
+import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
+import { PutSpaceController } from 'src/modules/core/space/commands/put-space/put-space.controller';
+import { PutSpaceUseCase } from 'src/modules/core/space/commands/put-space/put-space.use-case';
+import { GetSpaceController } from 'src/modules/core/space/queries/get-space/get-space.controller';
+import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
+import { GetSpaceListController } from 'src/modules/core/space/queries/get-space-list/get-space-list.controller';
+import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { FloorModule } from '../floor/floor.module';
-import { DeleteSpaceController } from './commands/delete-space/delete-space.controller';
-import { DeleteSpaceUseCase } from './commands/delete-space/delete-space.use-case';
-import { PutSpaceController } from './commands/put-space/put-space.controller';
-import { PutSpaceUseCase } from './commands/put-space/put-space.use-case';
 
 @Module({
   imports: [RepositoryModule, FloorModule, LogModule],

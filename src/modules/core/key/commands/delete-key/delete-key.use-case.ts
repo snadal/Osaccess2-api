@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteKeyDto } from './delete-key.dto';
-import { PutKeyUseCase } from '../put-key/put-key.use-case';
+import { DeleteKeyDto } from 'src/modules/core/key/commands/delete-key/delete-key.dto';
+import { PutKeyUseCase } from 'src/modules/core/key/commands/put-key/put-key.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable()
@@ -21,7 +21,6 @@ export class DeleteKeyUseCase {
       const { id } = deleteKeyDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Key ID is required');
       }

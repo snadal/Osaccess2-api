@@ -1,9 +1,9 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { GetPermissionDto } from './get-permission.dto';
-import { GetPermissionUseCase } from './get-permission.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetPermissionDto } from 'src/modules/core/permission/queries/get-permission/get-permission.dto';
+import { GetPermissionUseCase } from 'src/modules/core/permission/queries/get-permission/get-permission.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Permissions')
 @Controller()

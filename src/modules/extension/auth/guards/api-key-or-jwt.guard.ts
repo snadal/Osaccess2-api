@@ -1,14 +1,14 @@
 import {
-  Injectable,
   CanActivate,
   ExecutionContext,
+  Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { IS_API_KEY_PROTECTED } from '../decorators/api-key.decorator';
-import { CustomRequest } from '../dtos/custom-request.interface';
-import { JwtAuthGuard } from './jwt-auth.guard';
-import { ApiKeyAuthGuard } from './api-key-auth.guard';
+import { IS_API_KEY_PROTECTED } from 'src/modules/extension/auth/decorators/api-key.decorator';
+import { CustomRequest } from 'src/modules/extension/auth/dtos/custom-request.interface';
+import { ApiKeyAuthGuard } from 'src/modules/extension/auth/guards/api-key-auth.guard';
+import { JwtAuthGuard } from 'src/modules/extension/auth/guards/jwt-auth.guard';
 
 @Injectable()
 export class ApiKeyOrJwtGuard implements CanActivate {

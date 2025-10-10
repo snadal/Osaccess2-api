@@ -1,8 +1,8 @@
 import { Controller, Delete, Param } from '@nestjs/common';
-import { DeleteGatewayUseCase } from './delete-gateway.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { DeleteGatewayUseCase } from 'src/modules/core/gateway/commands/delete-gateway/delete-gateway.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Gateways')
 @Controller()

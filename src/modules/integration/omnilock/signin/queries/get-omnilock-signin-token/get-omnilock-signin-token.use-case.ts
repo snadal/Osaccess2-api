@@ -1,9 +1,9 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { GetOmnilockSigninTokenDto } from './get-omnilock-signin-token.dto';
-import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
+import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
+import { GetOmnilockSigninTokenDto } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
 
 @Injectable()
 export class GetOmnilockSigninTokenUseCase {
@@ -27,14 +27,12 @@ export class GetOmnilockSigninTokenUseCase {
 
     // Retrieve tenant information
     const tenant = this.request.tenant;
-
     if (!tenant) {
       throw new Error('Tenant not found on request.');
     }
 
     // Retrieve Omnilock service URL from tenant.
     const omnilockServiceUrl = tenant.omnilockServiceUrl;
-
     if (!omnilockServiceUrl) {
       throw new Error('Omnilock service URL not found on tenant.');
     }

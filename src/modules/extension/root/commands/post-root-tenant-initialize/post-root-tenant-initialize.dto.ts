@@ -1,9 +1,14 @@
-import { IsString, IsOptional, IsBoolean, IsEnum } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { IsNumber } from 'class-validator';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostRootTenantInitializeDto {
   // MAIN PROPERTIES

@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteGatewaySlotDto } from './delete-gateway-slot.dto';
-import { PutGatewaySlotUseCase } from '../put-gateway-slot/put-gateway-slot.use-case';
+import { DeleteGatewaySlotDto } from 'src/modules/core/gateway-slot/commands/delete-gateway-slot/delete-gateway-slot.dto';
+import { PutGatewaySlotUseCase } from 'src/modules/core/gateway-slot/commands/put-gateway-slot/put-gateway-slot.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable()
@@ -23,7 +23,6 @@ export class DeleteGatewaySlotUseCase {
       const { id } = deleteGatewaySlotDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Gateway slot ID is required');
       }

@@ -1,9 +1,9 @@
 import { Body, Controller, Param, Put } from '@nestjs/common';
-import { PutEmailTemplateUseCase } from './put-email-template.use-case';
-import { PutEmailTemplateDto } from './put-email-template.dto';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutEmailTemplateDto } from 'src/modules/core/email-template/commands/put-email-template/put-email-template.dto';
+import { PutEmailTemplateUseCase } from 'src/modules/core/email-template/commands/put-email-template/put-email-template.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Email Templates')
 @Controller()

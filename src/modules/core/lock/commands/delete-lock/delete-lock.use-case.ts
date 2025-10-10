@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteLockDto } from './delete-lock.dto';
-import { PutLockUseCase } from '../put-lock/put-lock.use-case';
+import { DeleteLockDto } from 'src/modules/core/lock/commands/delete-lock/delete-lock.dto';
+import { PutLockUseCase } from 'src/modules/core/lock/commands/put-lock/put-lock.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable()
@@ -21,7 +21,6 @@ export class DeleteLockUseCase {
       const { id } = deleteLockDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Lock ID is required');
       }

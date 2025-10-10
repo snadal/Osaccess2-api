@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -6,13 +7,12 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import {
+  EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM,
+  EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ApiProperty } from '@nestjs/swagger';
-import {
-  EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM,
-  EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM,
-} from 'src/lib/constants/enum.constant';
 
 export class GetEmailTemplateListDto extends CommonPaginationDto {
   @ApiProperty({

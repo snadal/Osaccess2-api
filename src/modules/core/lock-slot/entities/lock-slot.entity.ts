@@ -1,19 +1,19 @@
+import { Key } from 'src/modules/core/key/entities/key.entity';
+import { Lock } from 'src/modules/core/lock/entities/lock.entity';
+import { LockSlotActivity } from 'src/modules/core/lock-slot-activity/entities/lock-slot-activity.entity';
+import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  OneToOne,
+  Entity,
   JoinColumn,
+  ManyToOne,
   OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
   RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
-import { SubSpace } from '../../sub-space/entities/sub-space.entity';
-import { Lock } from '../../lock/entities/lock.entity';
-import { Key } from '../../key/entities/key.entity';
-import { LockSlotActivity } from '../../lock-slot-activity/entities/lock-slot-activity.entity';
 
 @Entity()
 export class LockSlot {

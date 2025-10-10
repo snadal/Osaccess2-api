@@ -1,8 +1,8 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { ExtensionSettings } from '../../entities/extension-settings.entity';
+import { Injectable, Scope } from '@nestjs/common';
+import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetExtensionSettingsListUseCase {

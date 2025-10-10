@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PostSESSendEmailController } from './post-ses-send-email/post-ses-send-email.controller';
-import { PostSESSendEmailUseCase } from './post-ses-send-email/post-ses-send-email.use-case';
+import { PostSESSendEmailController } from 'src/modules/integration/aws/ses/post-ses-send-email/post-ses-send-email.controller';
+import { PostSESSendEmailUseCase } from 'src/modules/integration/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 
 @Module({
   controllers: [PostSESSendEmailController],

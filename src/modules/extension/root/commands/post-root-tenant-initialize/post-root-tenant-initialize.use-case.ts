@@ -4,18 +4,16 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PostRootTenantInitializeDto } from './post-root-tenant-initialize.dto';
-import { PostTenantUseCase } from 'src/modules/core/tenant/commands/post-tenant/post-tenant.use-case';
-import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
+import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { LANG_ENUM } from 'src/lib/constants/enum.constant';
-import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
+import { PostTenantUseCase } from 'src/modules/core/tenant/commands/post-tenant/post-tenant.use-case';
 import { PostTenantSeedUseCase } from 'src/modules/core/tenant/commands/post-tenant-seed/post-tenant-seed.use-case';
 import { PutTenantUseCase } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.use-case';
+import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
+import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
+import { PostRootTenantInitializeDto } from 'src/modules/extension/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.dto';
 import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 
 @Injectable()
 export class PostRootTenantInitializeUseCase {
@@ -63,19 +61,16 @@ export class PostRootTenantInitializeUseCase {
       omnilockUsername,
       omnilockPassword,
     } = postRootTenantInitializeDto;
-
     if (!name || !subdomain || !timeZone) {
       throw new BadRequestException(
         'Missing required fields name, subdomain, timeZone',
       );
     }
-
     if (!rootUserName || !rootUserEmail || !adminUserName || !adminUserEmail) {
       throw new BadRequestException(
         'Missing required fields rootUserName, rootUserEmail, adminUserName, adminUserEmail',
       );
     }
-
     if (!omnilockId || !omnilockUsername || !omnilockPassword) {
       throw new BadRequestException(
         `Missing required fields: omnilockId, omnilockUsername, omnilockPassword .`,
@@ -94,11 +89,9 @@ export class PostRootTenantInitializeUseCase {
         this.logger.error('/v1/root/tenant/initialize', error);
       }
     }
-
-    if (tenant && tenant.isFullInitialized) {
+    if (tenant?.isFullInitialized) {
       throw new ConflictException('Tenant is already initialized');
     }
-
     if (!tenant) {
       // Create tenant.
       const response = await this.postTenantUseCase.execute({
@@ -129,7 +122,6 @@ export class PostRootTenantInitializeUseCase {
 
       const omnilockHotelInfo =
         await this.getOmnilockHotelInfoUseCase.execute(omnilockCredentials);
-
       if (!omnilockHotelInfo.hotelInfo) {
         throw new BadRequestException(
           'Failed to retrieve Omnilock hotel data. Error: ' +
@@ -174,7 +166,6 @@ export class PostRootTenantInitializeUseCase {
         error,
       );
     }
-
     if (
       seedResponse.data.rootUserPassword &&
       seedResponse.data.adminUserPassword &&

@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteFloorDto } from './delete-floor.dto';
-import { PutFloorUseCase } from '../put-floor/put-floor.use-case';
+import { DeleteFloorDto } from 'src/modules/core/floor/commands/delete-floor/delete-floor.dto';
+import { PutFloorUseCase } from 'src/modules/core/floor/commands/put-floor/put-floor.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable()
@@ -21,7 +21,6 @@ export class DeleteFloorUseCase {
       const { id } = deleteFloorDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Floor ID is required');
       }

@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteEmailTemplateDto } from './delete-email-template.dto';
-import { PutEmailTemplateUseCase } from '../put-email-template/put-email-template.use-case';
+import { DeleteEmailTemplateDto } from 'src/modules/core/email-template/commands/delete-email-template/delete-email-template.dto';
+import { PutEmailTemplateUseCase } from 'src/modules/core/email-template/commands/put-email-template/put-email-template.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable()
@@ -23,7 +23,6 @@ export class DeleteEmailTemplateUseCase {
       const { id } = deleteEmailTemplateDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Email Template ID is required');
       }
@@ -34,7 +33,6 @@ export class DeleteEmailTemplateUseCase {
       });
 
       // RESPONSE
-
       if (!response) {
         throw new NotFoundException('Email template not found.');
       }

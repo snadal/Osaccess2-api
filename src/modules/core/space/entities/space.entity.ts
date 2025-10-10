@@ -1,20 +1,20 @@
+import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { SpaceTag } from 'src/modules/core/space-tag/entities/space-tag.entity';
+import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
+  Entity,
+  ManyToMany,
   ManyToOne,
   OneToMany,
-  ManyToMany,
+  PrimaryGeneratedColumn,
   RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
-import { SubSpace } from '../../sub-space/entities/sub-space.entity';
-import { SpaceTag } from '../../space-tag/entities/space-tag.entity';
-import { Method } from '../../method/entities/method.entity';
-import { Permission } from '../../permission/entities/permission.entity';
-import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { Floor } from '../../floor/entities/floor.entity';
 
 @Entity()
 export class Space {

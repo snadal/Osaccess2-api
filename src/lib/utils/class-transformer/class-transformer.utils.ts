@@ -4,7 +4,9 @@ export class ClassTransformerUtils {
    * Accepts: "a,b,c", ["a", "b", "c"]
    */
   static transformToStringArray(value: any): string[] {
-    if (!value) return [];
+    if (!value) {
+      return [];
+    }
     return Array.isArray(value)
       ? value
       : value.split(',').map((v: string) => v.trim());
@@ -14,13 +16,15 @@ export class ClassTransformerUtils {
    * Convert a comma-separated string into an array of numbers.
    */
   static transformToNumberArray(value: any): number[] {
-    if (!value) return [];
+    if (!value) {
+      return [];
+    }
     if (Array.isArray(value)) {
       return value.map(val => Number(val)).filter(val => !isNaN(val));
     }
     return value
       .toString()
-      .replace(/[\[\]]/g, '')
+      .replace(/[[\]]/g, '')
       .split(',')
       .map((val: string) => Number(val.trim()))
       .filter((val: number) => !isNaN(val));
@@ -39,14 +43,24 @@ export class ClassTransformerUtils {
    * Accepts: "true", "false", "True", "False", 1, 0, "1", "0".
    */
   static transformToBoolean(value: any): boolean | null {
-    if (typeof value === 'boolean') return value;
+    if (typeof value === 'boolean') {
+      return value;
+    }
     if (typeof value === 'string') {
       const lowerValue = value.toLowerCase();
-      if (lowerValue === 'true' || lowerValue === '1') return true;
-      if (lowerValue === 'false' || lowerValue === '0') return false;
+      if (lowerValue === 'true' || lowerValue === '1') {
+        return true;
+      }
+      if (lowerValue === 'false' || lowerValue === '0') {
+        return false;
+      }
     }
-    if (value === 1) return true;
-    if (value === 0) return false;
+    if (value === 1) {
+      return true;
+    }
+    if (value === 0) {
+      return false;
+    }
     return null;
   }
 
@@ -57,13 +71,17 @@ export class ClassTransformerUtils {
    * Outputs: Date object
    */
   static transformToDate(value: any): Date | null {
-    if (!value) return null;
+    if (!value) {
+      return null;
+    }
 
     // Si es un string numérico o número, tratar como timestamp
     const isNumeric = !isNaN(value) && !isNaN(parseFloat(value));
     if (isNumeric) {
       const timestamp = Number(value);
-      if (timestamp <= 0) return null;
+      if (timestamp <= 0) {
+        return null;
+      }
 
       // Determinar si es en segundos o milisegundos
       // Si el timestamp es menor que 10000000000, asumir que está en segundos
@@ -81,10 +99,14 @@ export class ClassTransformerUtils {
   }
 
   static convertEpochToISO(value: any): string | null {
-    if (!value) return null;
+    if (!value) {
+      return null;
+    }
 
     const epoch = Number(value);
-    if (isNaN(epoch) || epoch <= 0) return null;
+    if (isNaN(epoch) || epoch <= 0) {
+      return null;
+    }
 
     // Determinar si es en segundos o milisegundos
     // Si el timestamp es menor que 10000000000, asumir que está en segundos

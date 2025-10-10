@@ -1,17 +1,17 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-} from 'typeorm';
-import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { Permission } from '../../permission/entities/permission.entity';
-import { Method } from '../../method/entities/method.entity';
+import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity()
 export class User {

@@ -1,9 +1,9 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { GetMethodDto } from './get-method.dto';
-import { GetMethodUseCase } from './get-method.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetMethodDto } from 'src/modules/core/method/queries/get-method/get-method.dto';
+import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Methods')
 @Controller()

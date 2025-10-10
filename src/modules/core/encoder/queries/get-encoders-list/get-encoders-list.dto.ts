@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
-  IsOptional,
   IsArray,
-  IsString,
-  IsNumber,
   IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
 } from 'class-validator';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 

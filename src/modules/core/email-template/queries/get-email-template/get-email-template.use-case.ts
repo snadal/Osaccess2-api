@@ -5,11 +5,11 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { GetEmailTemplateDto } from './get-email-template.dto';
-import { Repository } from 'typeorm';
-import { EmailTemplate } from '../../entities/email-template.entity';
 import { REQUEST } from '@nestjs/core';
+import { EmailTemplate } from 'src/modules/core/email-template/entities/email-template.entity';
+import { GetEmailTemplateDto } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.dto';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetEmailTemplateUseCase {
@@ -21,60 +21,52 @@ export class GetEmailTemplateUseCase {
   async execute(
     getEmailTemplateDto: GetEmailTemplateDto,
   ): Promise<{ data: EmailTemplate }> {
-    try {
-      // INPUT DESTRUCTURE
+    // INPUT DESTRUCTURE
 
-      const { id, reference, fields } = getEmailTemplateDto;
+    const { id, reference, fields } = getEmailTemplateDto;
 
-      // INPUT VALIDATION
-
-      if (!id && !reference) {
-        throw new BadRequestException(
-          `No identifier was provided. Please provide id or reference. `,
-        );
-      }
-
-      // REPOSITORY
-
-      const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.repositoryService.getRepository(EmailTemplate);
-
-      // QUERY BUILDER
-
-      const queryBuilder =
-        emailTemplateRepository.createQueryBuilder('EmailTemplate');
-
-      // FILTERS
-
-      if (id) {
-        queryBuilder.where('EmailTemplate.id = :id', { id });
-      }
-      if (reference) {
-        queryBuilder.orWhere('EmailTemplate.reference = :reference', {
-          reference,
-        });
-      }
-
-      // FIELDS
-
-      if (fields?.length > 0) {
-        const selectedFields = fields.map(field => `EmailTemplate.${field}`);
-        queryBuilder.select(selectedFields);
-      }
-
-      // QUERY EXECUTION
-
-      const emailTemplate = await queryBuilder.getOne();
-
-      if (!emailTemplate) {
-        throw new NotFoundException(`Email template not found.`);
-      }
-
-      // RESPONSE
-
-      return { data: emailTemplate };
-    } catch (error) {
-      throw error;
+    // INPUT VALIDATION
+    if (!id && !reference) {
+      throw new BadRequestException(
+        `No identifier was provided. Please provide id or reference. `,
+      );
     }
+
+    // REPOSITORY
+
+    const emailTemplateRepository: Repository<EmailTemplate> =
+      await this.repositoryService.getRepository(EmailTemplate);
+
+    // QUERY BUILDER
+
+    const queryBuilder =
+      emailTemplateRepository.createQueryBuilder('EmailTemplate');
+
+    // FILTERS
+    if (id) {
+      queryBuilder.where('EmailTemplate.id = :id', { id });
+    }
+    if (reference) {
+      queryBuilder.orWhere('EmailTemplate.reference = :reference', {
+        reference,
+      });
+    }
+
+    // FIELDS
+    if (fields?.length > 0) {
+      const selectedFields = fields.map(field => `EmailTemplate.${field}`);
+      queryBuilder.select(selectedFields);
+    }
+
+    // QUERY EXECUTION
+
+    const emailTemplate = await queryBuilder.getOne();
+    if (!emailTemplate) {
+      throw new NotFoundException(`Email template not found.`);
+    }
+
+    // RESPONSE
+
+    return { data: emailTemplate };
   }
 }

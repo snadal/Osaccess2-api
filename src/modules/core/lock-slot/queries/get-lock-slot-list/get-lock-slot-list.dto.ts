@@ -1,12 +1,12 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsNumber, IsOptional, IsEnum, IsBoolean } from 'class-validator';
-import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   LOCK_SLOT_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ApiProperty } from '@nestjs/swagger';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 export class GetLockSlotListDto extends CommonPaginationDto {
   @ApiProperty({

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PutEncoderUseCase } from '../put-encoder/put-encoder.use-case';
+import { PutEncoderUseCase } from 'src/modules/core/encoder/commands/put-encoder/put-encoder.use-case';
 
 /**
  * This use case is used to delete an existing encoder.

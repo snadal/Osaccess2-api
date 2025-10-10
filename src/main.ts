@@ -1,17 +1,18 @@
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { SwaggerModule } from '@nestjs/swagger';
+import { AppModule } from 'src/app.module';
 import {
-  corsOptions,
   API_VERSION,
+  corsOptions,
+  NODE_ENV,
   PORT,
   swaggerConfig,
   swaggerDocumentOptions,
-  NODE_ENV,
-} from './config';
-import { SwaggerModule } from '@nestjs/swagger';
+} from 'src/config';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
+  const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
 
   // Enable CORS with the configured options.
@@ -41,14 +42,14 @@ async function bootstrap() {
   // Set the versioning.
   /*   app.enableVersioning({
     type: VersioningType.URI,
-    defaultVersion: '1',
+defaultVersion: '1',
   }); */
 
   // App listen.
-  await app.listen(PORT, () =>
-    console.log(
-      `DOSAccessService 2.0 with version ${API_VERSION} server running at http://localhost:${PORT} in ${NODE_ENV} mode.`,
-    ),
+  await app.listen(PORT);
+
+  logger.log(
+    `DOSAccessService 2.0 with version ${API_VERSION} server running at http://localhost:${PORT} in ${NODE_ENV} mode.`,
   );
 }
-bootstrap();
+void bootstrap();

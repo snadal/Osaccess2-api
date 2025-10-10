@@ -3,9 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteMethodDto } from './delete-method.dto';
-import { PutMethodUseCase } from '../put-method/put-method.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { DeleteMethodDto } from 'src/modules/core/method/commands/delete-method/delete-method.dto';
+import { PutMethodUseCase } from 'src/modules/core/method/commands/put-method/put-method.use-case';
 
 @Injectable()
 export class DeleteMethodUseCase {
@@ -23,7 +23,6 @@ export class DeleteMethodUseCase {
       const { id } = deleteMethodDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Method ID is required');
       }

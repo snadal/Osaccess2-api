@@ -1,9 +1,9 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { GetFloorDto } from './get-floor.dto';
-import { GetFloorUseCase } from './get-floor.use-case';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetFloorDto } from 'src/modules/core/floor/queries/get-floor/get-floor.dto';
+import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Floors')
 @Controller()

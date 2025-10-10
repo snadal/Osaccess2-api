@@ -1,9 +1,9 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { GetLockDto } from './get-lock.dto';
-import { GetLockUseCase } from './get-lock.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetLockDto } from 'src/modules/core/lock/queries/get-lock/get-lock.dto';
+import { GetLockUseCase } from 'src/modules/core/lock/queries/get-lock/get-lock.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 /**
  * Future mixed endpoint routes:

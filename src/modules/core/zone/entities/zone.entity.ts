@@ -1,15 +1,15 @@
+import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Permission } from 'src/modules/core/permission/entities/permission.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
+  Entity,
   ManyToMany,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Floor } from '../../floor/entities/floor.entity';
-import { Permission } from '../../permission/entities/permission.entity';
-import { Method } from '../../method/entities/method.entity';
 
 @Entity()
 export class Zone {

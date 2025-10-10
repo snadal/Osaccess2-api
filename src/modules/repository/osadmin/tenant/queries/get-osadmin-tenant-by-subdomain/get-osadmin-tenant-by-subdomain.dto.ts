@@ -1,6 +1,6 @@
+import { Transform } from 'class-transformer';
 import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { Transform } from 'class-transformer';
 
 export class GetOSAdminTenantBySubdomainDto {
   @IsOptional()

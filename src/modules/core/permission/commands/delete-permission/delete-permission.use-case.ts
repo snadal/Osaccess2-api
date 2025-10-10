@@ -3,9 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeletePermissionDto } from './delete-permission.dto';
-import { PutPermissionUseCase } from '../put-permission/put-permission.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { DeletePermissionDto } from 'src/modules/core/permission/commands/delete-permission/delete-permission.dto';
+import { PutPermissionUseCase } from 'src/modules/core/permission/commands/put-permission/put-permission.use-case';
 
 @Injectable()
 export class DeletePermissionUseCase {
@@ -23,7 +23,6 @@ export class DeletePermissionUseCase {
       const { id } = deletePermissionDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Permission ID is required');
       }

@@ -1,9 +1,9 @@
 import { Body, Controller, Param, ParseIntPipe, Put } from '@nestjs/common';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { PutKeyUseCase } from './put-key.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { PutKeyDto } from './put-key.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutKeyDto } from 'src/modules/core/key/commands/put-key/put-key.dto';
+import { PutKeyUseCase } from 'src/modules/core/key/commands/put-key/put-key.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Keys')
 @Controller()

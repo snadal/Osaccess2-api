@@ -5,12 +5,12 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { ExtensionSettings } from '../../entities/extension-settings.entity';
-import { GetExtensionSettingsDto } from './get-extension-settings.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
+import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { GetExtensionSettingsDto } from 'src/modules/core/extension-settings/queries/get-extension-settings/get-extension-settings.dto';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetExtensionSettingsUseCase {
@@ -43,7 +43,6 @@ export class GetExtensionSettingsUseCase {
         await extensionSettingsRepository.findOne({
           where: { id },
         });
-
       if (!existingExtensionSettings) {
         throw new NotFoundException(
           `Extension settings with ID ${id} not found.`,

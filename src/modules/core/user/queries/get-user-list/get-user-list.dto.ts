@@ -1,14 +1,14 @@
-import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
-import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
+import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_FIELDS_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ApiProperty } from '@nestjs/swagger';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 export class GetUserListDto extends CommonPaginationDto {
   @ApiProperty({

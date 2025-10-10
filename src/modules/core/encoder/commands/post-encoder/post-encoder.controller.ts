@@ -1,9 +1,9 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { PostEncoderDto } from './post-encoder.dto';
-import { PostEncoderUseCase } from './post-encoder.use-case';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Post } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PostEncoderDto } from 'src/modules/core/encoder/commands/post-encoder/post-encoder.dto';
+import { PostEncoderUseCase } from 'src/modules/core/encoder/commands/post-encoder/post-encoder.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Encoder')
 @Controller()

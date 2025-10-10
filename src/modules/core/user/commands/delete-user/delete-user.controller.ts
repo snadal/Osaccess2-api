@@ -1,8 +1,8 @@
 import { Controller, Delete, Param, ParseIntPipe } from '@nestjs/common';
-import { DeleteUserUseCase } from './delete-user.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { DeleteUserUseCase } from 'src/modules/core/user/commands/delete-user/delete-user.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Users')
 @Controller()

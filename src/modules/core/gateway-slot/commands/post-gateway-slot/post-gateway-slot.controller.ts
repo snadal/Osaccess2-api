@@ -1,9 +1,9 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { PostGatewaySlotDto } from './post-gateway-slot.dto';
-import { PostGatewaySlotUseCase } from './post-gateway-slot.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Post } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PostGatewaySlotDto } from 'src/modules/core/gateway-slot/commands/post-gateway-slot/post-gateway-slot.dto';
+import { PostGatewaySlotUseCase } from 'src/modules/core/gateway-slot/commands/post-gateway-slot/post-gateway-slot.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - GatewaySlots')
 @Controller()

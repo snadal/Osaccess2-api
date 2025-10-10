@@ -1,17 +1,17 @@
 import {
-  Injectable,
   ConflictException,
+  Inject,
+  Injectable,
   Scope,
   UnprocessableEntityException,
-  Inject,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { PostGatewaySlotDto } from './post-gateway-slot.dto';
-import { GatewaySlot } from '../../entities/gateway-slot.entity';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { PostGatewaySlotDto } from 'src/modules/core/gateway-slot/commands/post-gateway-slot/post-gateway-slot.dto';
+import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewaySlotUseCase {
@@ -42,7 +42,6 @@ export class PostGatewaySlotUseCase {
       const existingGatewaySlot = await gatewaySlotRepository.findOne({
         where: { name },
       });
-
       if (existingGatewaySlot) {
         throw new ConflictException(
           `GatewaySlot with name ${name} already exists.`,

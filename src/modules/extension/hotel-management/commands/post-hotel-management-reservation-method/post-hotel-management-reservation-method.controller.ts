@@ -1,9 +1,9 @@
-import { Controller, Post, Body, Request, Param } from '@nestjs/common';
-import { PostHotelManagementReservationMethodDto } from './post-hotel-management-reservation-method.dto';
-import { PostHotelManagementReservationMethodUseCase } from './post-hotel-management-reservation-method.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Param, Post, Request } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { PostHotelManagementReservationMethodDto } from 'src/modules/extension/hotel-management/commands/post-hotel-management-reservation-method/post-hotel-management-reservation-method.dto';
+import { PostHotelManagementReservationMethodUseCase } from 'src/modules/extension/hotel-management/commands/post-hotel-management-reservation-method/post-hotel-management-reservation-method.use-case';
 
 @SwaggerDecorator('Extensions - Hotel Management')
 @Controller()

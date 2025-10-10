@@ -1,11 +1,10 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
-
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { EmailTemplate } from '../../entities/email-template.entity';
-import { GetEmailTemplateUseCase } from './get-email-template.use-case';
-import { GetEmailTemplateDto } from './get-email-template.dto';
+import { EmailTemplate } from 'src/modules/core/email-template/entities/email-template.entity';
+import { GetEmailTemplateDto } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.dto';
+import { GetEmailTemplateUseCase } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Email Templates')
 @Controller()

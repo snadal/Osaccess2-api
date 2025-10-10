@@ -6,18 +6,16 @@ import {
   Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { GetEmailTemplateUseCase } from '../../queries/get-email-template/get-email-template.use-case';
-import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { extractSchemaFromTemplate } from './utils/handlebars-schema.util';
-
 import * as Handlebars from 'handlebars';
+import { PostEmailTemplateSendDto } from 'src/modules/core/email-template/commands/post-email-template-send/post-email-template-send.dto';
+import { extractSchemaFromTemplate } from 'src/modules/core/email-template/commands/post-email-template-send/utils/handlebars-schema.util';
 import {
   SchemaValidationError,
   validateContentAgainstSchema,
-} from './utils/schema-validate.util';
+} from 'src/modules/core/email-template/commands/post-email-template-send/utils/schema-validate.util';
+import { GetEmailTemplateUseCase } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostSESSendEmailUseCase } from 'src/modules/integration/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
-import { EmailTemplate } from '../../entities/email-template.entity';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateSendUseCase {
@@ -31,46 +29,34 @@ export class PostEmailTemplateSendUseCase {
   async execute(
     postEmailTemplateSendDto: PostEmailTemplateSendDto,
   ): Promise<{ data: { name: string }; body: string }> {
-    try {
-      const { id, content, to } = postEmailTemplateSendDto;
+    const { id, content, to } = postEmailTemplateSendDto;
 
-      // Get email template
-      const templateResponse = await this.getEmailTemplateUseCase.execute({
-        id,
-      });
-      const emailTemplate = templateResponse.data;
-
-      if (!emailTemplate) {
-        throw new NotFoundException('Email template not found.');
-      }
-
-      // Validate content against template schema
-      const templateSchema = extractSchemaFromTemplate(emailTemplate.body);
-      this.validateContent(templateSchema, content ?? {});
-
-      // Render template with variables
-      const renderedBody = this.renderTemplate(
-        emailTemplate.body,
-        content || {},
-      );
-
-      // Generate complete HTML email
-      const htmlEmail = this.generateHtmlEmail(renderedBody);
-
-      // Send email via AWS SES
-      await this.sendEmail(to, emailTemplate.subject, htmlEmail);
-
-      return {
-        data: { name: emailTemplate.name },
-        body: `<div>${renderedBody}</div>`,
-      };
-    } catch (error) {
-      this.logger.warn(
-        'SEND EMAIL TEMPLATE /email-templates/send',
-        error.message,
-      );
-      throw error;
+    // Get email template
+    const templateResponse = await this.getEmailTemplateUseCase.execute({
+      id,
+    });
+    const emailTemplate = templateResponse.data;
+    if (!emailTemplate) {
+      throw new NotFoundException('Email template not found.');
     }
+
+    // Validate content against template schema
+    const templateSchema = extractSchemaFromTemplate(emailTemplate.body);
+    this.validateContent(templateSchema, content ?? {});
+
+    // Render template with variables
+    const renderedBody = this.renderTemplate(emailTemplate.body, content || {});
+
+    // Generate complete HTML email
+    const htmlEmail = this.generateHtmlEmail(renderedBody);
+
+    // Send email via AWS SES
+    await this.sendEmail(to, emailTemplate.subject, htmlEmail);
+
+    return {
+      data: { name: emailTemplate.name },
+      body: `<div>${renderedBody}</div>`,
+    };
   }
 
   /**

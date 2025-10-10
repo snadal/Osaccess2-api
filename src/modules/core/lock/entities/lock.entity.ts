@@ -1,13 +1,13 @@
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
+  Entity,
   OneToOne,
+  PrimaryGeneratedColumn,
   RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
-import { LockSlot } from '../../lock-slot/entities/lock-slot.entity';
 
 @Entity()
 export class Lock {

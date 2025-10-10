@@ -1,9 +1,9 @@
 import { Body, Controller, Param, ParseIntPipe, Put } from '@nestjs/common';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { PutLockSlotUseCase } from './put-lock-slot.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { PutLockSlotDto } from './put-lock-slot.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutLockSlotDto } from 'src/modules/core/lock-slot/commands/put-lock-slot/put-lock-slot.dto';
+import { PutLockSlotUseCase } from 'src/modules/core/lock-slot/commands/put-lock-slot/put-lock-slot.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - LockSlots')
 @Controller()

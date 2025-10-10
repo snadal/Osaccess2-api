@@ -1,13 +1,12 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
-  IsString,
-  IsOptional,
-  IsNumber,
   IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
   IsUrl,
 } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { Transform } from 'class-transformer';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PutExtensionSettingsDto {

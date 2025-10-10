@@ -1,6 +1,6 @@
-import { IsOptional, IsNumber, IsDate, IsBoolean } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
+import { IsBoolean, IsDate, IsNumber, IsOptional } from 'class-validator';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetCardOsAccessCardUpsmParamsDto {

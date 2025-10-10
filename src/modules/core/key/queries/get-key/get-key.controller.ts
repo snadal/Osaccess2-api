@@ -1,10 +1,12 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { GetKeyDto } from './get-key.dto';
-import { GetKeyUseCase } from './get-key.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import {
+  METHOD_ENTITY_TYPE_ENUM,
+  USER_ENTITY_ROLE_ENUM,
+} from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetKeyDto } from 'src/modules/core/key/queries/get-key/get-key.dto';
+import { GetKeyUseCase } from 'src/modules/core/key/queries/get-key/get-key.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Keys')
 @Controller()

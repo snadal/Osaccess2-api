@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
+import { DeleteEncoderController } from 'src/modules/core/encoder/commands/delete-encoder/delete-encoder.controller';
+import { DeleteEncoderUseCase } from 'src/modules/core/encoder/commands/delete-encoder/delete-encoder.use-case';
+import { PostEncoderController } from 'src/modules/core/encoder/commands/post-encoder/post-encoder.controller';
+import { PostEncoderUseCase } from 'src/modules/core/encoder/commands/post-encoder/post-encoder.use-case';
+import { PutEncoderController } from 'src/modules/core/encoder/commands/put-encoder/put-encoder.controller';
+import { PutEncoderUseCase } from 'src/modules/core/encoder/commands/put-encoder/put-encoder.use-case';
+import { GetEncoderController } from 'src/modules/core/encoder/queries/get-encoder/get-encoder.controller';
+import { GetEncoderUseCase } from 'src/modules/core/encoder/queries/get-encoder/get-encoder.use-case';
+import { GetEncoderListController } from 'src/modules/core/encoder/queries/get-encoders-list/get-encoders-list.controller';
+import { GetEncoderListUseCase } from 'src/modules/core/encoder/queries/get-encoders-list/get-encoders-list.use-case';
+import { LogModule } from 'src/modules/core/log/log.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { LogModule } from '../log/log.module';
-import { PostEncoderController } from './commands/post-encoder/post-encoder.controller';
-import { PostEncoderUseCase } from './commands/post-encoder/post-encoder.use-case';
-import { DeleteEncoderController } from './commands/delete-encoder/delete-encoder.controller';
-import { DeleteEncoderUseCase } from './commands/delete-encoder/delete-encoder.use-case';
-import { PutEncoderUseCase } from './commands/put-encoder/put-encoder.use-case';
-import { PutEncoderController } from './commands/put-encoder/put-encoder.controller';
-import { GetEncoderController } from './queries/get-encoder/get-encoder.controller';
-import { GetEncoderUseCase } from './queries/get-encoder/get-encoder.use-case';
-import { GetEncoderListUseCase } from './queries/get-encoders-list/get-encoders-list.use-case';
-import { GetEncoderListController } from './queries/get-encoders-list/get-encoders-list.controller';
 
 @Module({
   imports: [RepositoryModule, LogModule],

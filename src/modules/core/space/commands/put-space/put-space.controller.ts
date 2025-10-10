@@ -1,9 +1,9 @@
 import { Body, Controller, Param, ParseIntPipe, Put } from '@nestjs/common';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { PutSpaceUseCase } from './put-space.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { PutSpaceDto } from './put-space.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutSpaceDto } from 'src/modules/core/space/commands/put-space/put-space.dto';
+import { PutSpaceUseCase } from 'src/modules/core/space/commands/put-space/put-space.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Spaces')
 @Controller()

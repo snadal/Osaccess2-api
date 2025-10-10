@@ -6,8 +6,7 @@ import { API_VERSION } from 'src/config';
 @Injectable()
 export class GetHealthUseCase {
   constructor() {}
-
-  execute() {
+  execute(): any {
     return {
       resource: 'health',
       status: 'ok',

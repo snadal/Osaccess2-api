@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { GetOmnilockGatewayInitializedDto } from './get-omnilock-gateway-initialized.dto';
-import { GetOmnilockGatewayInitializedUseCase } from './get-omnilock-gateway-initialized.use-case';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { GetOmnilockGatewayInitializedDto } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initialized.dto';
+import { GetOmnilockGatewayInitializedUseCase } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initialized.use-case';
 
 @SwaggerDecorator('Service - Omnilock - Gateway')
 @Controller()

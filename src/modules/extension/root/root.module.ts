@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { TenantModule } from 'src/modules/core/tenant/tenant.module';
-import { PostRootTenantInitializeController } from './commands/post-root-tenant-initialize/post-root-tenant-initialize.controller';
-import { PostRootTenantInitializeUseCase } from './commands/post-root-tenant-initialize/post-root-tenant-initialize.use-case';
 import { LogModule } from 'src/modules/core/log/log.module';
+import { TenantModule } from 'src/modules/core/tenant/tenant.module';
+import { PostRootTenantInitializeController } from 'src/modules/extension/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.controller';
+import { PostRootTenantInitializeUseCase } from 'src/modules/extension/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.use-case';
 
 @Module({
   imports: [LogModule, TenantModule],

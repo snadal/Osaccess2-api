@@ -1,16 +1,16 @@
-import {
-  IsString,
-  IsEnum,
-  IsOptional,
-  IsNumber,
-  IsBoolean,
-} from 'class-validator';
-import {
-  USER_ENTITY_ROLE_ENUM,
-  USER_ENTITY_EXTENSION_ENUM,
-} from 'src/lib/constants/enum.constant';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import {
+  USER_ENTITY_EXTENSION_ENUM,
+  USER_ENTITY_ROLE_ENUM,
+} from 'src/lib/constants/enum.constant';
 
 export class PutUserDto {
   @ApiProperty({

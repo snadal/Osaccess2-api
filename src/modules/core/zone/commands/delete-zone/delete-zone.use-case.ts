@@ -3,9 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteZoneDto } from './delete-zone.dto';
-import { PutZoneUseCase } from '../put-zone/put-zone.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { DeleteZoneDto } from 'src/modules/core/zone/commands/delete-zone/delete-zone.dto';
+import { PutZoneUseCase } from 'src/modules/core/zone/commands/put-zone/put-zone.use-case';
 
 @Injectable()
 export class DeleteZoneUseCase {
@@ -21,7 +21,6 @@ export class DeleteZoneUseCase {
       const { id } = deleteZoneDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Zone ID is required');
       }

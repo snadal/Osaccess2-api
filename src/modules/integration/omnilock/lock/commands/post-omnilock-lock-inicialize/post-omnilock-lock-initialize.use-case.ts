@@ -5,15 +5,15 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import axios from 'axios';
 import { REQUEST } from '@nestjs/core';
-import {
-  PostOmnilockLockInitializeDto,
-  OmnilockLockInitializeResponseDto,
-} from './post-omnilock-lock-initialize.dto';
+import axios from 'axios';
 import { Request } from 'express';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
+import {
+  OmnilockLockInitializeResponseDto,
+  PostOmnilockLockInitializeDto,
+} from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.dto';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockLockInitializeUseCase {
@@ -30,36 +30,30 @@ export class PostOmnilockLockInitializeUseCase {
 
     // Retrieve tenant information
     const tenant = this.request.tenant;
-
     if (!tenant) {
       throw new Error('Tenant not found on request.');
     }
 
     // Retrieve Omnilock service URL from tenant.
     const omnilockServiceUrl = tenant.omnilockServiceUrl;
-
     if (!omnilockServiceUrl) {
       throw new Error('Omnilock service URL not found on tenant.');
     }
 
     const { data, alias } = postOmnilockLockInitializeDto;
     let { clientId, token } = postOmnilockLockInitializeDto;
-
     if (!data) {
       throw new NotFoundException(`Missing required field: data.`);
     }
-
     if (!alias) {
       throw new NotFoundException(`Missing required field: Alias. `);
     }
-
     if (!clientId || !token) {
       const credentials = await this.getOmnilockCredentialsUseCase.execute({
         doLogin: true,
       });
       clientId = credentials?.clientId;
       token = credentials?.access_token;
-
       if (!clientId || !token) {
         throw new BadRequestException(
           `Could not retrieve Omnilock credentials.`,
@@ -68,8 +62,6 @@ export class PostOmnilockLockInitializeUseCase {
     }
 
     const url = `${omnilockServiceUrl}/api/lock/initialize`;
-
-    console.log(clientId, token, data, alias);
 
     try {
       const response = await axios.post<OmnilockLockInitializeResponseDto>(
@@ -90,7 +82,7 @@ export class PostOmnilockLockInitializeUseCase {
 
       // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
       if (response.data?.errcode) {
-        const errorData = response.data as OmnilockLockInitializeResponseDto;
+        const errorData = response.data;
         throw new BadRequestException(errorData.errmsg || 'Omnilock API error');
       }
 
@@ -132,14 +124,10 @@ export class PostOmnilockLockInitializeUseCase {
 
       // Determinar el mensaje de error basado en el formato
       let errorMessage = exceptionMessage;
-      if ((responseData as OmnilockLockInitializeResponseDto)?.errmsg) {
-        errorMessage = (responseData as OmnilockLockInitializeResponseDto)
-          .errmsg;
-      } else if (
-        (responseData as OmnilockLockInitializeResponseDto)?.error?.message
-      ) {
-        errorMessage = (responseData as OmnilockLockInitializeResponseDto).error
-          .message;
+      if (responseData?.errmsg) {
+        errorMessage = responseData.errmsg;
+      } else if (responseData?.error?.message) {
+        errorMessage = responseData.error.message;
       }
 
       await this.postHttpLogUseCase.execute({
@@ -155,8 +143,7 @@ export class PostOmnilockLockInitializeUseCase {
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });
-
-      if (statusCode == 401) {
+      if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }
 

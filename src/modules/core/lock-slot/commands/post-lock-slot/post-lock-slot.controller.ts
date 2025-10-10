@@ -1,9 +1,9 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { PostLockSlotDto } from './post-lock-slot.dto';
-import { PostLockSlotUseCase } from './post-lock-slot.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Post } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PostLockSlotDto } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.dto';
+import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 /**
  * Future mixed endpoint routes:

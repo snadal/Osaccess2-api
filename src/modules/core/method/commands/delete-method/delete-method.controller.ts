@@ -1,8 +1,8 @@
 import { Controller, Delete, Param } from '@nestjs/common';
-import { DeleteMethodUseCase } from './delete-method.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { DeleteMethodUseCase } from 'src/modules/core/method/commands/delete-method/delete-method.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Methods')
 @Controller()

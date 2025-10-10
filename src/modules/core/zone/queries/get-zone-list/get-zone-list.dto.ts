@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
@@ -6,7 +7,6 @@ import {
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class GetZoneListDto extends CommonPaginationDto {
   @ApiProperty({

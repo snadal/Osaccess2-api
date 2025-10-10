@@ -1,9 +1,9 @@
-import { Injectable, Scope, BadRequestException, Inject } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { PostEmailTemplateDto } from './post-email-template.dto';
-import { EmailTemplate } from '../../entities/email-template.entity';
-import { Repository } from 'typeorm';
+import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
+import { PostEmailTemplateDto } from 'src/modules/core/email-template/commands/post-email-template/post-email-template.dto';
+import { EmailTemplate } from 'src/modules/core/email-template/entities/email-template.entity';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateUseCase {
@@ -13,40 +13,35 @@ export class PostEmailTemplateUseCase {
   ) {}
 
   async execute(postEmailTemplateDto: PostEmailTemplateDto): Promise<any> {
-    try {
-      // INPUT DESTRUCTURE
+    // INPUT DESTRUCTURE
 
-      const { reference, version, name, subject, body } = postEmailTemplateDto;
+    const { reference, version, name, subject, body } = postEmailTemplateDto;
 
-      // INPUT VALIDATION
-
-      if (!reference || !name || !version || !subject || !body) {
-        throw new BadRequestException(
-          `Missing required fields. Please provide reference, name and version.`,
-        );
-      }
-
-      // REPOSITORY
-
-      const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.repositoryService.getRepository(EmailTemplate);
-
-      // CREATE MODEL
-
-      const createsEmailTemplateModel =
-        emailTemplateRepository.create(postEmailTemplateDto);
-
-      // SAVE MODEL TO DATABASE
-
-      const savedEmailTemplate = await emailTemplateRepository.save(
-        createsEmailTemplateModel,
+    // INPUT VALIDATION
+    if (!reference || !name || !version || !subject || !body) {
+      throw new BadRequestException(
+        `Missing required fields. Please provide reference, name and version.`,
       );
-
-      // RESPONSE
-
-      return savedEmailTemplate;
-    } catch (error) {
-      throw error;
     }
+
+    // REPOSITORY
+
+    const emailTemplateRepository: Repository<EmailTemplate> =
+      await this.repositoryService.getRepository(EmailTemplate);
+
+    // CREATE MODEL
+
+    const createsEmailTemplateModel =
+      emailTemplateRepository.create(postEmailTemplateDto);
+
+    // SAVE MODEL TO DATABASE
+
+    const savedEmailTemplate = await emailTemplateRepository.save(
+      createsEmailTemplateModel,
+    );
+
+    // RESPONSE
+
+    return savedEmailTemplate;
   }
 }

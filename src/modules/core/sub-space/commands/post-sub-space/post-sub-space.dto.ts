@@ -1,7 +1,7 @@
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { Type } from 'class-transformer';
-import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PostSubSpaceDto {
   @ApiProperty({

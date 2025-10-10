@@ -1,18 +1,18 @@
-import { Type, Transform } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
-  IsEnum,
-  IsOptional,
-  IsNumber,
   IsDate,
-  Min,
+  IsEnum,
+  IsNumber,
+  IsOptional,
   IsString,
+  Min,
 } from 'class-validator';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class CommonPaginationDto {
   @ApiProperty({

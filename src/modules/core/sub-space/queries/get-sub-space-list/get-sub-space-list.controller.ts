@@ -1,9 +1,9 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { GetSubSpaceListDto } from './get-sub-space-list.dto';
-import { GetSubSpaceListUseCase } from './get-sub-space-list.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetSubSpaceListDto } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.dto';
+import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 /**
  * Future mixed endpoint routes:

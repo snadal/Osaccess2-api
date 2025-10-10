@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
+import { LogModule } from 'src/modules/core/log/log.module';
+import { DeleteZoneController } from 'src/modules/core/zone/commands/delete-zone/delete-zone.controller';
+import { DeleteZoneUseCase } from 'src/modules/core/zone/commands/delete-zone/delete-zone.use-case';
+import { PostZoneController } from 'src/modules/core/zone/commands/post-zone/post-zone.controller';
+import { PostZoneUseCase } from 'src/modules/core/zone/commands/post-zone/post-zone.use-case';
+import { PutZoneController } from 'src/modules/core/zone/commands/put-zone/put-zone.controller';
+import { PutZoneUseCase } from 'src/modules/core/zone/commands/put-zone/put-zone.use-case';
+import { GetZoneController } from 'src/modules/core/zone/queries/get-zone/get-zone.controller';
+import { GetZoneUseCase } from 'src/modules/core/zone/queries/get-zone/get-zone.use-case';
+import { GetZoneListController } from 'src/modules/core/zone/queries/get-zone-list/get-zone-list.controller';
+import { GetZoneListUseCase } from 'src/modules/core/zone/queries/get-zone-list/get-zone-list.use-case';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { LogModule } from '../log/log.module';
-import { PostZoneController } from './commands/post-zone/post-zone.controller';
-import { GetZoneController } from './queries/get-zone/get-zone.controller';
-import { PostZoneUseCase } from './commands/post-zone/post-zone.use-case';
-import { GetZoneUseCase } from './queries/get-zone/get-zone.use-case';
-import { GetZoneListController } from './queries/get-zone-list/get-zone-list.controller';
-import { GetZoneListUseCase } from './queries/get-zone-list/get-zone-list.use-case';
-import { DeleteZoneUseCase } from './commands/delete-zone/delete-zone.use-case';
-import { DeleteZoneController } from './commands/delete-zone/delete-zone.controller';
-import { PutZoneUseCase } from './commands/put-zone/put-zone.use-case';
-import { PutZoneController } from './commands/put-zone/put-zone.controller';
 
 @Module({
   imports: [RepositoryModule, LogModule],

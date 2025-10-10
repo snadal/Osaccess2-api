@@ -1,18 +1,20 @@
 import {
   BadRequestException,
-  Injectable,
   HttpException,
   HttpStatus,
+  Injectable,
+  Logger,
 } from '@nestjs/common';
+import axios, { AxiosError } from 'axios';
+import { OSADMIN_SERVICE_URL } from 'src/config';
 import {
   GetOSAdminTenantBySubdomainDto,
   GetOSAdminTenantBySubdomainResponseDto,
-} from './get-osadmin-tenant-by-subdomain.dto';
-import { OSADMIN_SERVICE_URL } from 'src/config';
-import axios, { AxiosError } from 'axios';
+} from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
 
 @Injectable()
 export class GetOSAdminTenantBySubdomainUseCase {
+  private readonly logger = new Logger(GetOSAdminTenantBySubdomainUseCase.name);
   constructor() {}
 
   async execute(
@@ -44,12 +46,12 @@ export class GetOSAdminTenantBySubdomainUseCase {
       // RESPONSE VALIDATION
 
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       // Specific axios error handling
       if (axios.isAxiosError(error)) {
         const axiosError = error as AxiosError;
 
-        console.error('Axios Error Details:', {
+        this.logger.error('Axios Error Details:', {
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,
           data: axiosError.response?.data,

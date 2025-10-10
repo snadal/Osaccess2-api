@@ -1,18 +1,18 @@
+import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { Space } from 'src/modules/core/space/entities/space.entity';
+import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
+  Entity,
+  ManyToMany,
   ManyToOne,
   OneToMany,
+  PrimaryGeneratedColumn,
   RelationId,
-  ManyToMany,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Zone } from '../../zone/entities/zone.entity';
-import { Space } from '../../space/entities/space.entity';
-import { Permission } from '../../permission/entities/permission.entity';
-import { Method } from '../../method/entities/method.entity';
 
 @Entity()
 export class Floor {

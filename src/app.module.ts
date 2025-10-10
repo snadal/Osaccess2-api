@@ -1,20 +1,20 @@
 import {
-  Module,
-  ValidationPipe,
-  Scope,
   MiddlewareConsumer,
+  Module,
   RequestMethod,
+  Scope,
+  ValidationPipe,
 } from '@nestjs/common';
-import { CoreModule } from './modules/core/core.module';
-import { IntegrationModule } from './modules/integration/integration.module';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
-import { LoggingExceptionFilter } from './modules/core/log/exception-filter/log.exception-filter';
-import { LoggingInterceptor } from './modules/core/log/interceptor/log.interceptor';
-import { ExtensionModule } from './modules/extension/extension.module';
-import { RolesGuard } from './modules/extension/auth/guards/roles.guard';
-import { ApiKeyOrJwtGuard } from './modules/extension/auth/guards/api-key-or-jwt.guard';
-import { RequestMiddleware } from './modules/core/tenant/middleware/request.middleware';
-import { RepositoryModule } from './modules/repository/repository.module';
+import { CoreModule } from 'src/modules/core/core.module';
+import { LoggingExceptionFilter } from 'src/modules/core/log/exception-filter/log.exception-filter';
+import { LoggingInterceptor } from 'src/modules/core/log/interceptor/log.interceptor';
+import { RequestMiddleware } from 'src/modules/core/tenant/middleware/request.middleware';
+import { ApiKeyOrJwtGuard } from 'src/modules/extension/auth/guards/api-key-or-jwt.guard';
+import { RolesGuard } from 'src/modules/extension/auth/guards/roles.guard';
+import { ExtensionModule } from 'src/modules/extension/extension.module';
+import { IntegrationModule } from 'src/modules/integration/integration.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({
   imports: [RepositoryModule, CoreModule, ExtensionModule, IntegrationModule],
@@ -52,7 +52,7 @@ import { RepositoryModule } from './modules/repository/repository.module';
 export class AppModule {
   // Middleware for adding tenant to request.
   // Middleware for adding requestId to request.
-  configure(consumer: MiddlewareConsumer) {
+  configure(consumer: MiddlewareConsumer): void {
     consumer
       .apply(RequestMiddleware)
       .forRoutes({ path: '*', method: RequestMethod.ALL });

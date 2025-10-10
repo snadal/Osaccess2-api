@@ -1,15 +1,15 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
-  IsString,
-  IsOptional,
-  IsNumber,
   IsBoolean,
   IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
 } from 'class-validator';
+import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { ApiProperty } from '@nestjs/swagger';
-import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 export class PutTenantDto {
   @ApiProperty({

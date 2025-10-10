@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { JWT_SECRET } from 'src/config';
-import { AuthPayloadDto } from '../dtos/auth-payload.dto';
+import { AuthPayloadDto } from 'src/modules/extension/auth/dtos/auth-payload.dto';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -14,7 +14,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: AuthPayloadDto) {
+  async validate(payload: AuthPayloadDto): Promise<any> {
     return {
       id: payload.id,
       name: payload.name,

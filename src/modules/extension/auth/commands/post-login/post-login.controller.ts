@@ -1,8 +1,8 @@
-import { Controller, Post, Body, HttpCode } from '@nestjs/common';
-import { PostLoginUseCase } from './post-login.use-case';
-import { PostLoginDto } from './post-login.dto';
-import { Public } from '../../decorators/public.decorator';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PostLoginDto } from 'src/modules/extension/auth/commands/post-login/post-login.dto';
+import { PostLoginUseCase } from 'src/modules/extension/auth/commands/post-login/post-login.use-case';
+import { Public } from 'src/modules/extension/auth/decorators/public.decorator';
 
 @SwaggerDecorator('Extensions - Auth')
 @Controller()

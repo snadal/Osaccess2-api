@@ -5,16 +5,18 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { GetLockSlotListByInfrastructureDto } from './get-lock-slot-list-by-infrastructure.dto';
-import { LockSlot } from '../../entities/lock-slot.entity';
+import { REQUEST } from '@nestjs/core';
+import {
+  SPACE_ENTITY_INCLUDE_ENUM,
+  SUB_SPACE_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { GetLockSlotListByInfrastructureDto } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.dto';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
-import { Repository } from 'typeorm';
 import { RepositoryService } from 'src/modules/repository/repository.service';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { REQUEST } from '@nestjs/core';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockSlotListByInfrastructureUseCase {
@@ -40,7 +42,6 @@ export class GetLockSlotListByInfrastructureUseCase {
       } = getLockSlotListByInfrastructureDto;
 
       // INPUT VALIDATION
-
       if (
         zoneIds.length === 0 &&
         floorIds.length === 0 &&
@@ -55,7 +56,6 @@ export class GetLockSlotListByInfrastructureUseCase {
       // GET SUBSPACE IDs FROM SPACES IF PROVIDED
 
       let subSpaceIdsListToQuery: number[] = [];
-
       if (spaceIds?.length > 0) {
         const spaceList = await this.getSpaceListUseCase.execute({
           ids: spaceIds,
@@ -68,7 +68,6 @@ export class GetLockSlotListByInfrastructureUseCase {
       }
 
       // MERGE WITH PROVIDED SUBSPACE IDS
-
       if (subSpaceIds?.length > 0) {
         subSpaceIdsListToQuery = [...subSpaceIdsListToQuery, ...subSpaceIds];
       }
@@ -76,7 +75,6 @@ export class GetLockSlotListByInfrastructureUseCase {
       // REMOVE DUPLICATES
 
       subSpaceIdsListToQuery = [...new Set(subSpaceIdsListToQuery)];
-
       if (subSpaceIdsListToQuery.length === 0) {
         return [];
       }
@@ -97,7 +95,6 @@ export class GetLockSlotListByInfrastructureUseCase {
           ),
         ),
       ];
-
       if (lockSlotIdList.length === 0) {
         throw new NotFoundException(
           `No lock slots found for the given criteria. `,
@@ -115,7 +112,6 @@ export class GetLockSlotListByInfrastructureUseCase {
         .where('LockSlot.id IN (:...lockSlotIdList)', { lockSlotIdList })
         .leftJoinAndSelect('LockSlot.lock', 'lock')
         .getMany();
-
       if (!lockSlotList.length) {
         throw new NotFoundException(
           `No lock slots found matching the given criteria.`,
@@ -127,12 +123,12 @@ export class GetLockSlotListByInfrastructureUseCase {
       // TRANSFORM RESPONSE
 
       /* return lockSlotList.map(lockSlot => ({
-        id: lockSlot.id,
-        name: lockSlot.name,
-        lock: lockSlot.lock
+id: lockSlot.id,
+name: lockSlot.name,
+lock: lockSlot.lock
           ? {
-              id: lockSlot.lock.id,
-              externalId: lockSlot.lock.externalId,
+id: lockSlot.lock.id,
+externalId: lockSlot.lock.externalId,
             }
           : undefined,
       })); */

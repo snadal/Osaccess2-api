@@ -1,15 +1,15 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsString,
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsOptional,
-  IsBoolean,
+  IsString,
 } from 'class-validator';
 import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { ApiProperty } from '@nestjs/swagger';
 
 // Administrator, delegate, and auditor users must specify their name, email, and password.
 // Guest users only need to specify the guest role.

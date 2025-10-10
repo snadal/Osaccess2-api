@@ -1,9 +1,9 @@
-import { Controller, Post, Body, Request } from '@nestjs/common';
-import { PostMethodDto } from './post-method.dto';
-import { PostMethodUseCase } from './post-method.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Post, Request } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PostMethodDto } from 'src/modules/core/method/commands/post-method/post-method.dto';
+import { PostMethodUseCase } from 'src/modules/core/method/commands/post-method/post-method.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Methods')
 @Controller()

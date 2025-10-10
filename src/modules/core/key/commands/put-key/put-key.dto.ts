@@ -1,15 +1,15 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsDateString,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
-  IsDateString,
-  IsEnum,
 } from 'class-validator';
-import { Transform, Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PutKeyDto {
   @ApiProperty({

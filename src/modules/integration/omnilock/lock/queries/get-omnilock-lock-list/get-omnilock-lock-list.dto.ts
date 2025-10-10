@@ -1,4 +1,4 @@
-import { IsString, IsOptional } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 // If no parameter is provided, the Omnilock manager obtains the credentials from the database.
 

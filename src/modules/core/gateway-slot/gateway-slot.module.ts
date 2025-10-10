@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
-import { GetGatewaySlotListController } from './queries/get-gateway-slot-list/get-gateway-slot-list.controller';
-import { GetGatewaySlotController } from './queries/get-gateway-slot/get-gateway-slot.controller';
-import { PostGatewaySlotController } from './commands/post-gateway-slot/post-gateway-slot.controller';
-import { LogModule } from '../log/log.module';
-import { GetGatewaySlotListUseCase } from './queries/get-gateway-slot-list/get-gateway-slot-list.user-case';
-import { GetGatewaySlotUseCase } from './queries/get-gateway-slot/get-gateway-slot.use-case';
-import { PostGatewaySlotUseCase } from './commands/post-gateway-slot/post-gateway-slot.use-case';
-import { DeleteGatewaySlotController } from './commands/delete-gateway-slot/delete-gateway-slot.controller';
-import { DeleteGatewaySlotUseCase } from './commands/delete-gateway-slot/delete-gateway-slot.use-case';
-import { PutGatewaySlotController } from './commands/put-gateway-slot/put-gateway-slot.controller';
-import { PutGatewaySlotUseCase } from './commands/put-gateway-slot/put-gateway-slot.use-case';
+import { DeleteGatewaySlotController } from 'src/modules/core/gateway-slot/commands/delete-gateway-slot/delete-gateway-slot.controller';
+import { DeleteGatewaySlotUseCase } from 'src/modules/core/gateway-slot/commands/delete-gateway-slot/delete-gateway-slot.use-case';
+import { PostGatewaySlotController } from 'src/modules/core/gateway-slot/commands/post-gateway-slot/post-gateway-slot.controller';
+import { PostGatewaySlotUseCase } from 'src/modules/core/gateway-slot/commands/post-gateway-slot/post-gateway-slot.use-case';
+import { PutGatewaySlotController } from 'src/modules/core/gateway-slot/commands/put-gateway-slot/put-gateway-slot.controller';
+import { PutGatewaySlotUseCase } from 'src/modules/core/gateway-slot/commands/put-gateway-slot/put-gateway-slot.use-case';
+import { GetGatewaySlotController } from 'src/modules/core/gateway-slot/queries/get-gateway-slot/get-gateway-slot.controller';
+import { GetGatewaySlotUseCase } from 'src/modules/core/gateway-slot/queries/get-gateway-slot/get-gateway-slot.use-case';
+import { GetGatewaySlotListController } from 'src/modules/core/gateway-slot/queries/get-gateway-slot-list/get-gateway-slot-list.controller';
+import { GetGatewaySlotListUseCase } from 'src/modules/core/gateway-slot/queries/get-gateway-slot-list/get-gateway-slot-list.user-case';
+import { LogModule } from 'src/modules/core/log/log.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({

@@ -1,7 +1,7 @@
-import { IsOptional, IsNumber, IsDate, IsBoolean } from 'class-validator';
-import { Transform, Type } from 'class-transformer';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsDate, IsNumber, IsOptional } from 'class-validator';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostPermissionDto {
   // It comes from the token.

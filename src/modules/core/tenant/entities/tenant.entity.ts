@@ -1,12 +1,12 @@
+import { LANG_ENUM } from 'src/lib/constants/enum.constant';
+import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
-import { LANG_ENUM } from 'src/lib/constants/enum.constant';
 
 @Entity()
 export class Tenant {

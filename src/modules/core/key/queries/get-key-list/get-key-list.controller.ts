@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { GetKeyListDto } from './get-key-list.dto';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { GetKeyListUseCase } from './get-key-list.user-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetKeyListDto } from 'src/modules/core/key/queries/get-key-list/get-key-list.dto';
+import { GetKeyListUseCase } from 'src/modules/core/key/queries/get-key-list/get-key-list.user-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 /**
  * To implement:

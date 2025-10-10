@@ -1,3 +1,5 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
@@ -6,12 +8,10 @@ import {
   IsString,
 } from 'class-validator';
 import {
-  ZONE_ENTITY_INCLUDE_ENUM,
   ZONE_ENTITY_FIELDS_ENUM,
+  ZONE_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { Transform, Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class GetZoneDto {
   @IsOptional()

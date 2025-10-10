@@ -1,11 +1,14 @@
 /* valida que content cumpla el esquema (faltantes, tipos, arrays de objetos) y opcionalmente prohíbe extras. */
 
 // utils/schema-validate.util.ts
-import { TemplateSchema, Schema } from './handlebars-schema.util';
+import {
+  type Schema,
+  type TemplateSchema,
+} from 'src/modules/core/email-template/commands/post-email-template-send/utils/handlebars-schema.util';
 
-export type ValidationOptions = {
+export interface ValidationOptions {
   allowExtraProps?: boolean;
-};
+}
 
 export class SchemaValidationError extends Error {
   constructor(
@@ -29,7 +32,7 @@ export function validateContentAgainstSchema(
     typeErrors: [] as string[],
     extra: [] as string[],
   },
-) {
+): void {
   if (
     schema.type !== 'object' ||
     typeof content !== 'object' ||
@@ -43,8 +46,7 @@ export function validateContentAgainstSchema(
   // Requeridos + tipos
   for (const [key, propSchema] of Object.entries(schema.props)) {
     const p = path ? `${path}.${key}` : key;
-    const value = (content as any)[key];
-
+    const value = content[key];
     if (value === undefined) {
       acc.missing.push(p);
       continue;

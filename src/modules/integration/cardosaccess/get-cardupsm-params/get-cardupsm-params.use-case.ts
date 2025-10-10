@@ -1,20 +1,20 @@
 import {
   Inject,
   Injectable,
-  Scope,
   NotFoundException,
   NotImplementedException,
+  Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
-import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { GetCardOsAccessCardUpsmParamsDto } from './get-cardupsm-params.dto';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor';
+import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
+import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integration/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
 
 /**
  * Use case steps:
@@ -35,7 +35,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
 
   async execute(
     getCardOsAccessCardUpsmParamsDto: GetCardOsAccessCardUpsmParamsDto,
-  ) {
+  ): Promise<any> {
     try {
       // Extract and validate DTO data
       const {
@@ -88,7 +88,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         ) {
           throw new Error('Response signature encryption failed');
         }
-      } catch (encryptError) {
+      } catch {
         throw new NotFoundException('Failed to encrypt response signature.');
       }
 
@@ -131,7 +131,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     if (!validFrom || !validTo) {
       throw new NotFoundException('validFrom and validTo are required.');
     }
-
     if (!(validFrom instanceof Date) || !(validTo instanceof Date)) {
       throw new NotFoundException(
         'validFrom and validTo must be valid Date objects.',
@@ -158,7 +157,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     if (allowLockOut === undefined || allowLockOut === null) {
       throw new NotFoundException('allowLockOut is required.');
     }
-
     if (allowLockOut !== true && allowLockOut !== false) {
       throw new NotFoundException(
         'allowLockOut must be true or false, not 1 or 0.',
@@ -168,11 +166,9 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
 
   private getTenantFromRequest(): Tenant {
     const tenant: Tenant = (this.request as any).tenant;
-
     if (!tenant) {
       throw new NotFoundException('Tenant not found on request.');
     }
-
     if (!tenant.omnilockHotelData) {
       throw new NotFoundException(
         'omnilockHotelData is not defined in tenant.',
@@ -207,7 +203,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     if (!Array.isArray(lockSlotIds)) {
       throw new NotFoundException('lockSlotIds must be an array.');
     }
-
     if (lockSlotIds.length === 0) {
       throw new NotImplementedException(
         'No lock slots provided, assuming zone/floor approach - not implemented',
@@ -245,7 +240,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     }
 
     const lockSlots = lockSlotResponse.data || [];
-
     if (lockSlots.length === 0) {
       throw new NotFoundException(
         'No lock slots found for the provided parameters',
@@ -262,7 +256,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     }
 
     // Validate invalid locks
-    const invalidLocks = lockSlots.filter(lockSlot => lockSlot.lock == null);
+    const invalidLocks = lockSlots.filter(lockSlot => lockSlot.lock === null);
     if (!skipWarning && invalidLocks.length > 0) {
       const invalidLockSlotIds = invalidLocks.map(lockSlot => lockSlot.id);
       throw new NotFoundException(
@@ -319,7 +313,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         if (!encryptedIcKey || typeof encryptedIcKey !== 'string') {
           throw new Error('Encryption failed or returned invalid result');
         }
-      } catch (encryptError) {
+      } catch {
         throw new NotFoundException('Failed to encrypt icKey.');
       }
 
@@ -352,11 +346,9 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     if (!hotelInfo || typeof hotelInfo !== 'string') {
       throw new NotFoundException('hotelInfo must be a valid string.');
     }
-
     if (!(validTo instanceof Date) || isNaN(validTo.getTime())) {
       throw new NotFoundException('validTo must be a valid Date.');
     }
-
     if (
       !Number.isInteger(allowLockOut) ||
       (allowLockOut !== 0 && allowLockOut !== 1)
@@ -372,7 +364,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     this.validateLockSlotsData(lockSlots);
 
     const validLockSlots = lockSlots.filter(lockSlot => lockSlot.lock !== null);
-
     if (validLockSlots.length === 0) {
       throw new NotFoundException('No valid lockSlots found after validation.');
     }
@@ -396,7 +387,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
           upkeySectors: cardEncoderSectors,
           signature: defaultSignature,
           list: validLockSlots.map(lockSlot => {
-            const lock = lockSlot.lock!;
+            const lock = lockSlot.lock;
 
             // Validate that all required fields are present
             if (
@@ -436,7 +427,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
               ) {
                 throw new Error('Signature encryption failed');
               }
-            } catch (encryptError) {
+            } catch {
               throw new NotFoundException(
                 `Failed to encrypt signature for LockSlot ${lockSlot.id}.`,
               );
@@ -475,7 +466,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         isNaN(Number(lockSlot.lock?.buildNo)) ||
         isNaN(Number(lockSlot.lock?.floorNo)),
     );
-
     if (invalidBuildFloor.length > 0) {
       const ids = invalidBuildFloor.map(lockSlot => lockSlot.id).join(', ');
       throw new NotFoundException(
@@ -488,7 +478,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
       lockSlot =>
         lockSlot.lock?.externalId === null || !lockSlot.lock?.macAddress,
     );
-
     if (invalidMac.length > 0) {
       const ids = invalidMac.map(lockSlot => lockSlot.id).join(', ');
       throw new NotFoundException(
@@ -504,7 +493,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         lockSlot.lock?.timezoneOffset === undefined ||
         isNaN(Number(lockSlot.lock?.timezoneOffset)),
     );
-
     if (invalidTimezone.length > 0) {
       const ids = invalidTimezone.map(lockSlot => lockSlot.id).join(', ');
       throw new NotFoundException(

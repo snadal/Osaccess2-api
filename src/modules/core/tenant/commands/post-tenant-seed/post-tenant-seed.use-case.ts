@@ -1,20 +1,20 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
-import { PostTenantSeedDto } from './post-tenant-seed.dto';
-import { PostUserUseCase } from 'src/modules/core/user/commands/post-user/post-user.use-case';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 import {
   SPACE_ENTITY_TYPE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/enum.constant';
-import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
-import { PostZoneUseCase } from 'src/modules/core/zone/commands/post-zone/post-zone.use-case';
 import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
+import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
+import { PostTenantSeedDto } from 'src/modules/core/tenant/commands/post-tenant-seed/post-tenant-seed.dto';
+import { PostUserUseCase } from 'src/modules/core/user/commands/post-user/post-user.use-case';
+import { PostZoneUseCase } from 'src/modules/core/zone/commands/post-zone/post-zone.use-case';
 
 /**
  * This use case is used to create a tenant seed.
@@ -78,7 +78,7 @@ export class PostTenantSeedUseCase {
 
       // INFRASTRUCTURE
 
-      let infrastructureResponse: any = {
+      const infrastructureResponse: any = {
         spaces: [],
         subSpaces: [],
         lockSlots: [],
@@ -93,7 +93,10 @@ export class PostTenantSeedUseCase {
         });
         const exampleZone = exampleZoneResponse.data;
 
-        console.log('exampleZone', exampleZone);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example zone created: ${JSON.stringify(exampleZone)}`,
+        );
 
         infrastructureResponse.zone = exampleZone;
 
@@ -106,7 +109,10 @@ export class PostTenantSeedUseCase {
         });
         const exampleFloor = exampleFloorResponse.data;
 
-        console.log('exampleFloor', exampleFloor);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example floor created: ${JSON.stringify(exampleFloor)}`,
+        );
 
         infrastructureResponse.floor = exampleFloor;
 
@@ -121,7 +127,10 @@ export class PostTenantSeedUseCase {
           });
         const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
 
-        console.log('exampleSpaceTypeRoom', exampleSpaceTypeRoom);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example space type room created: ${JSON.stringify(exampleSpaceTypeRoom)}`,
+        );
 
         infrastructureResponse.spaces.push(exampleSpaceTypeRoom);
 
@@ -134,7 +143,10 @@ export class PostTenantSeedUseCase {
         });
         const exampleSubSpace = exampleSubSpaceResponse.data;
 
-        console.log('exampleSubSpace', exampleSubSpace);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example sub space created: ${JSON.stringify(exampleSubSpace)}`,
+        );
 
         infrastructureResponse.subSpaces.push(exampleSubSpace);
 
@@ -145,7 +157,10 @@ export class PostTenantSeedUseCase {
         });
         const exampleLockSlot = exampleLockSlotResponse.data;
 
-        console.log('exampleLockSlot', exampleLockSlot);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example lock slot created: ${JSON.stringify(exampleLockSlot)}`,
+        );
 
         infrastructureResponse.lockSlots.push(exampleLockSlot);
 
@@ -161,7 +176,10 @@ export class PostTenantSeedUseCase {
         const exampleSpaceTypeCommonArea =
           exampleSpaceTypeCommonAreaResponse.data;
 
-        console.log('exampleSpaceTypeCommonArea', exampleSpaceTypeCommonArea);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example space type common area created: ${JSON.stringify(exampleSpaceTypeCommonArea)}`,
+        );
 
         infrastructureResponse.spaces.push(exampleSpaceTypeCommonArea);
 
@@ -176,7 +194,10 @@ export class PostTenantSeedUseCase {
         );
         const exampleSubSpace2 = exampleSubSpaceResponse2.data;
 
-        console.log('exampleSubSpace2', exampleSubSpace2);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example sub space 2 created: ${JSON.stringify(exampleSubSpace2)}`,
+        );
 
         infrastructureResponse.subSpaces.push(exampleSubSpace2);
 
@@ -189,7 +210,10 @@ export class PostTenantSeedUseCase {
         );
         const exampleLockSlot2 = exampleLockSlotResponse2.data;
 
-        console.log('exampleLockSlot2', exampleLockSlot2);
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example lock slot 2 created: ${JSON.stringify(exampleLockSlot2)}`,
+        );
 
         infrastructureResponse.lockSlots.push(exampleLockSlot2);
       } catch (error) {

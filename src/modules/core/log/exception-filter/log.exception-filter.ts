@@ -1,22 +1,20 @@
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  BadRequestException,
+  Catch,
+  ConflictException,
+  ExceptionFilter,
   HttpException,
   HttpStatus,
-  Logger,
-  UnauthorizedException,
-  BadRequestException,
-  NotFoundException,
-  ConflictException,
-  ServiceUnavailableException,
   InternalServerErrorException,
+  NotFoundException,
+  ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { PostHttpLogUseCase } from '../commands/post-http-log/post-http-log.use-case';
-import { PostHttpLogDto } from '../commands/post-http-log/post-http-log.dto';
-import { ConsoleLoggerUseCase } from '../console-logger/console-logger.use-case';
-import axios from 'axios';
+import { PostHttpLogDto } from 'src/modules/core/log/commands/post-http-log/post-http-log.dto';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Catch()
 export class LoggingExceptionFilter implements ExceptionFilter {
@@ -25,7 +23,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
     private readonly logger: ConsoleLoggerUseCase,
   ) {}
 
-  async catch(exception: unknown, host: ArgumentsHost) {
+  async catch(exception: unknown, host: ArgumentsHost): Promise<void> {
     try {
       const now = Date.now();
       const ctx = host.switchToHttp();
@@ -49,7 +47,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       const urlWithoutQuery = url.split('?')[0];
       const responseData = response.locals?.data || null;
 
-      function isKnownException(error: any): boolean {
+      const isKnownException = (error: any): boolean => {
         return (
           error instanceof UnauthorizedException ||
           error instanceof BadRequestException ||
@@ -57,7 +55,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
           error instanceof ConflictException ||
           error instanceof ServiceUnavailableException
         );
-      }
+      };
 
       // Logger - Solo un log según el tipo de excepción
       if (isKnownException(exception)) {
@@ -82,7 +80,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         source = headers['x-source-id'] as string;
       }
       if (headers['user-agent']) {
-        source = headers['user-agent'] as string;
+        source = headers['user-agent'];
       }
 
       const postHttpLogDto: PostHttpLogDto = {
@@ -127,12 +125,12 @@ export class LoggingExceptionFilter implements ExceptionFilter {
             : exceptionResponse,
       });
 
-      function isReportException(error: any): boolean {
+      const isReportException = (error: any): boolean => {
         return (
           error instanceof ServiceUnavailableException ||
           error instanceof InternalServerErrorException
         );
-      }
+      };
 
       // If service is unavailable, do not try to save log on tenant.
       if (isReportException(exception)) {

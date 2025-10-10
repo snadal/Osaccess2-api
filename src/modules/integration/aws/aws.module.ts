@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { SESModule } from './ses/ses.module';
+import { SESModule } from 'src/modules/integration/aws/ses/ses.module';
 
 @Module({
   imports: [SESModule],

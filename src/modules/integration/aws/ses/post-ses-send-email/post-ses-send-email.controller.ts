@@ -1,9 +1,9 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { PostSESSendEmailDto } from './post-ses-send-email.dto';
-import { PostSESSendEmailUseCase } from './post-ses-send-email.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Post } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { PostSESSendEmailDto } from 'src/modules/integration/aws/ses/post-ses-send-email/post-ses-send-email.dto';
+import { PostSESSendEmailUseCase } from 'src/modules/integration/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 
 @SwaggerDecorator('Integrations - AWS - SES')
 @Controller()

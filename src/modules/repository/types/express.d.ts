@@ -1,4 +1,4 @@
-import { Tenant } from '../modules/core/tenant/entities/tenant.entity';
+import { type Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 
 declare global {
   namespace Express {

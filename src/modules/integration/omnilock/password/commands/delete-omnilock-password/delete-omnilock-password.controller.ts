@@ -1,9 +1,9 @@
-import { Controller, Body, Delete } from '@nestjs/common';
-import { DeleteOmnilockPasswordDto } from './delete-omnilock-password.dto';
-import { DeleteOmnilockPasswordUseCase } from './delete-omnilock-password.use-case';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Body, Controller, Delete } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { DeleteOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.dto';
+import { DeleteOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.use-case';
 
 @SwaggerDecorator('Services - Omnilock - Password')
 @Controller()

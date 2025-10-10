@@ -6,14 +6,14 @@ import {
   Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import axios from 'axios';
+import { Request } from 'express';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import {
   GetOmnilockLockDateDto,
   OmnilockLockDateResponseDto,
-} from './get-omnilock-lock-date.dto';
-import { Request } from 'express';
+} from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-date/get-omnilock-lock-date.dto';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockDateUseCase {
@@ -30,33 +30,27 @@ export class GetOmnilockLockDateUseCase {
 
     // Retrieve tenant information
     const tenant = this.request.tenant;
-
     if (!tenant) {
       throw new Error('Tenant not found on request.');
     }
 
     // Retrieve Omnilock service URL from tenant.
     const omnilockServiceUrl = tenant.omnilockServiceUrl;
-
     if (!omnilockServiceUrl) {
       throw new Error('Omnilock service URL not found on tenant.');
     }
 
-    const { ID } = getOmnilockLockDateDto;
-
     let { clientId, token } = getOmnilockLockDateDto;
-
+    const { ID } = getOmnilockLockDateDto;
     if (!ID) {
       throw new NotFoundException(`Missing required field: ID.`);
     }
-
     if (!clientId || !token) {
       const credentials = await this.getOmnilockCredentialsUseCase.execute({
         doLogin: true,
       });
       clientId = credentials?.clientId;
       token = credentials?.access_token;
-
       if (!clientId || !token) {
         throw new BadRequestException(
           `Could not retrieve Omnilock credentials.`,
@@ -74,7 +68,7 @@ export class GetOmnilockLockDateUseCase {
 
       // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
       if (response.data?.errcode) {
-        const errorData = response.data as OmnilockLockDateResponseDto;
+        const errorData = response.data;
         throw new BadRequestException(errorData.errmsg || 'Omnilock API error');
       }
 
@@ -135,8 +129,7 @@ export class GetOmnilockLockDateUseCase {
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });
-
-      if (statusCode == 401) {
+      if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }
 

@@ -20,10 +20,10 @@ export function extractSchemaFromTemplate(template: string): TemplateSchema {
   const ast = Handlebars.parse(template);
   const root: TemplateSchema = { type: 'object', props: {} };
 
-  const setPrimitive = (obj: TemplateSchema, key: string) => {
+  const setPrimitive = (obj: TemplateSchema, key: string): void => {
     obj.props[key] = { type: 'string' }; // por defecto: string
   };
-  const ensureObject = (obj: TemplateSchema, key: string) => {
+  const ensureObject = (obj: TemplateSchema, key: string): TemplateSchema => {
     if (!obj.props[key] || (obj.props[key] as any).type !== 'object') {
       obj.props[key] = { type: 'object', props: {} };
     }
@@ -34,7 +34,7 @@ export function extractSchemaFromTemplate(template: string): TemplateSchema {
     node: any,
     ctx: TemplateSchema,
     scope: TemplateSchema[] = [ctx],
-  ) => {
+  ): void => {
     switch (node.type) {
       case 'Program':
         node.body?.forEach((n: any) => walk(n, ctx, scope));
@@ -50,8 +50,11 @@ export function extractSchemaFromTemplate(template: string): TemplateSchema {
             let cur = scope[scope.length - 1];
             for (let i = 0; i < parts.length; i++) {
               const k = parts[i];
-              if (i === parts.length - 1) setPrimitive(cur, k);
-              else cur = ensureObject(cur, k);
+              if (i === parts.length - 1) {
+                setPrimitive(cur, k);
+              } else {
+                cur = ensureObject(cur, k);
+              }
             }
           }
         }
@@ -78,25 +81,35 @@ export function extractSchemaFromTemplate(template: string): TemplateSchema {
               ...scope,
               (itemSchema as any).items as TemplateSchema,
             ];
-            node.program && walk(node.program, ctx, newScope);
-            node.inverse && walk(node.inverse, ctx, newScope);
+            if (node.program) {
+              walk(node.program, ctx, newScope);
+            }
+            if (node.inverse) {
+              walk(node.inverse, ctx, newScope);
+            }
             break;
           }
         }
-        node.program && walk(node.program, ctx, scope);
-        node.inverse && walk(node.inverse, ctx, scope);
+        if (node.program) {
+          walk(node.program, ctx, scope);
+        }
+        if (node.inverse) {
+          walk(node.inverse, ctx, scope);
+        }
         break;
       }
-
       default:
         Object.values(node).forEach((v: any) => {
-          if (Array.isArray(v)) v.forEach(c => c?.type && walk(c, ctx, scope));
-          else if (v && typeof v === 'object' && v.type) walk(v, ctx, scope);
+          if (Array.isArray(v)) {
+            v.forEach(c => c?.type && walk(c, ctx, scope));
+          } else if (v && typeof v === 'object' && v.type) {
+            walk(v, ctx, scope);
+          }
         });
     }
   };
 
-  const ensureArrayOfObject = (rootObj: TemplateSchema, path: string) => {
+  const ensureArrayOfObject = (rootObj: TemplateSchema, path: string): void => {
     const parts = path.split('.');
     let cur = rootObj;
     for (let i = 0; i < parts.length; i++) {
@@ -119,13 +132,16 @@ export function extractSchemaFromTemplate(template: string): TemplateSchema {
     const parts = path.split('.');
     let cur: Schema = rootObj;
     for (const part of parts) {
-      if ((cur as any).type !== 'object') return undefined;
+      if ((cur as any).type !== 'object') {
+        return undefined;
+      }
       cur = (cur as any).props[part];
-      if (!cur) return undefined;
+      if (!cur) {
+        return undefined;
+      }
     }
     return cur;
   };
-
   walk(ast, root);
   return root;
 }

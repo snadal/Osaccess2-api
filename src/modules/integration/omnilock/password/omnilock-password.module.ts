@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { PostOmnilockPasswordController } from './commands/post-omnilock-password/post-omnilock-password.controller';
-import { PostOmnilockPasswordUseCase } from './commands/post-omnilock-password/post-omnilock-password.use-case';
 import { LogModule } from 'src/modules/core/log/log.module';
-import { OmnilockManagerModule } from '../manager/get-omnilock-credentials/omnilock-manager.module';
-import { GetOmnilockPasswordController } from './queries/get-omnilock-password/get-omnilock-password.controller';
-import { GetOmnilockPasswordUseCase } from './queries/get-omnilock-password/get-omnilock-password.use-case';
-import { PutOmnilockPasswordController } from './commands/put-omnilock-password/put-omnilock-password.controller';
-import { PutOmnilockPasswordUseCase } from './commands/put-omnilock-password/put-omnilock-password.use-case';
-import { DeleteOmnilockPasswordController } from './commands/delete-omnilock-password/delete-omnilock-password.controller';
-import { DeleteOmnilockPasswordUseCase } from './commands/delete-omnilock-password/delete-omnilock-password.use-case';
+import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
+import { DeleteOmnilockPasswordController } from 'src/modules/integration/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.controller';
+import { DeleteOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.use-case';
+import { PostOmnilockPasswordController } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.controller';
+import { PostOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
+import { PutOmnilockPasswordController } from 'src/modules/integration/omnilock/password/commands/put-omnilock-password/put-omnilock-password.controller';
+import { PutOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/put-omnilock-password/put-omnilock-password.use-case';
+import { GetOmnilockPasswordController } from 'src/modules/integration/omnilock/password/queries/get-omnilock-password/get-omnilock-password.controller';
+import { GetOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/queries/get-omnilock-password/get-omnilock-password.use-case';
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],

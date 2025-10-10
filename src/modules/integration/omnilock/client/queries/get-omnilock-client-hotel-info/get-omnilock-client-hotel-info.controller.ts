@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { GetOmnilockClientHotelInfoUseCase } from './get-omnilock-client-hotel-info.use-case';
-import { GetOmnilockClientHotelInfoDto } from './get-omnilock-client-hotel-info.dto';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { GetOmnilockClientHotelInfoDto } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.dto';
+import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
 
 @SwaggerDecorator('Service - Omnilock - Client')
 @Controller()

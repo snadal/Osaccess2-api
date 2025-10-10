@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PostHttpLogUseCase } from './commands/post-http-log/post-http-log.use-case';
-import { ConsoleLoggerUseCase } from './console-logger/console-logger.use-case';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({

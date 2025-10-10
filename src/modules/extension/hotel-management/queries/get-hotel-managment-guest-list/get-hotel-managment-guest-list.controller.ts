@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { GetHotelManagmentGuestListDto } from './get-hotel-managment-guest-list.dto';
-import { GetHotelManagmentGuestListUseCase } from './get-hotel-managment-guest-list.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { GetHotelManagmentGuestListDto } from 'src/modules/extension/hotel-management/queries/get-hotel-managment-guest-list/get-hotel-managment-guest-list.dto';
+import { GetHotelManagmentGuestListUseCase } from 'src/modules/extension/hotel-management/queries/get-hotel-managment-guest-list/get-hotel-managment-guest-list.use-case';
 
 @SwaggerDecorator('Extensions - Hotel Management')
 @Controller()

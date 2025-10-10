@@ -1,11 +1,9 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { Repository } from 'typeorm';
-
-import { ExtensionSettings } from '../../entities/extension-settings.entity';
-import { PostExtensionSettingsDto } from './post-extension-settings.dto';
+import { Injectable, Scope } from '@nestjs/common';
+import { PostExtensionSettingsDto } from 'src/modules/core/extension-settings/commands/post-extension-settings/post-extension-settings.dto';
+import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostExtensionSettingsUseCase {
@@ -17,33 +15,29 @@ export class PostExtensionSettingsUseCase {
   async execute(
     postExtensionSettingsDto: PostExtensionSettingsDto,
   ): Promise<{ data: ExtensionSettings }> {
-    try {
-      // INPUT DESTRUCTURE
-      const { hotelManagementCheckInDefaultReservationDays, ...rest } =
-        postExtensionSettingsDto;
+    // INPUT DESTRUCTURE
+    const { hotelManagementCheckInDefaultReservationDays, ...rest } =
+      postExtensionSettingsDto;
 
-      // REPOSITORY
-      const extensionSettingsRepository: Repository<ExtensionSettings> =
-        await this.repositoryService.getRepository(ExtensionSettings);
+    // REPOSITORY
+    const extensionSettingsRepository: Repository<ExtensionSettings> =
+      await this.repositoryService.getRepository(ExtensionSettings);
 
-      // CREATE MODEL
-      const createdExtensionSettingsModel = extensionSettingsRepository.create({
-        hotelManagementCheckInDefaultReservationDays,
-        ...rest,
-        isActive: true,
-      });
+    // CREATE MODEL
+    const createdExtensionSettingsModel = extensionSettingsRepository.create({
+      hotelManagementCheckInDefaultReservationDays,
+      ...rest,
+      isActive: true,
+    });
 
-      // SAVE MODEL TO DATABASE
-      const savedExtensionSettings = await extensionSettingsRepository.save(
-        createdExtensionSettingsModel,
-      );
+    // SAVE MODEL TO DATABASE
+    const savedExtensionSettings = await extensionSettingsRepository.save(
+      createdExtensionSettingsModel,
+    );
 
-      // RESPONSE
-      return {
-        data: savedExtensionSettings,
-      };
-    } catch (error) {
-      throw error;
-    }
+    // RESPONSE
+    return {
+      data: savedExtensionSettings,
+    };
   }
 }

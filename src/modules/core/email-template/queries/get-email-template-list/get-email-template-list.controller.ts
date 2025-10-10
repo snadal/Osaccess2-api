@@ -1,10 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { GetEmailTemplateListUseCase } from './get-email-template-list.use-case';
-import { GetEmailTemplateListDto } from './get-email-template-list.dto';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { GetEmailTemplateListDto } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.dto';
+import { GetEmailTemplateListUseCase } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Email Templates')
 @Controller()
@@ -17,7 +16,7 @@ export class GetEmailTemplateListController {
   @Get('v1/email-templates')
   async getEmailTemplateList(
     @Query() getEmailTemplateListDto: GetEmailTemplateListDto,
-  ) {
+  ): Promise<any> {
     return this.getEmailTemplateListUseCase.execute(getEmailTemplateListDto);
   }
 }

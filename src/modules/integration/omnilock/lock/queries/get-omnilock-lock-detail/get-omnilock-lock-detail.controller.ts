@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { GetOmnilockLockDetailDto } from './get-omnilock-lock-detail.dto';
-import { GetOmnilockLockDetailUseCase } from './get-omnilock-lock-detail.use-case';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { GetOmnilockLockDetailDto } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.dto';
+import { GetOmnilockLockDetailUseCase } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
 
 @SwaggerDecorator('Integrations - Omnilock - Lock')
 @Controller()

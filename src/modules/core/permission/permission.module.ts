@@ -1,22 +1,22 @@
 import { Module } from '@nestjs/common';
-import { GetPermissionController } from './queries/get-permission/get-permission.controller';
-import { GetPermissionUseCase } from './queries/get-permission/get-permission.use-case';
-import { UserModule } from '../user/user.module';
-import { SpaceModule } from '../space/space.module';
-import { SubSpaceModule } from '../sub-space/sub-space.module';
-import { GetPermissionListController } from './queries/get-permission-list/get-permission-list.controller';
-import { GetPermissionListUseCase } from './queries/get-permission-list/get-permission-list.use-case';
-import { LogModule } from '../log/log.module';
-import { LockSlotModule } from '../lock-slot/lock-slot.module';
+import { FloorModule } from 'src/modules/core/floor/floor.module';
+import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { LogModule } from 'src/modules/core/log/log.module';
+import { DeletePermissionController } from 'src/modules/core/permission/commands/delete-permission/delete-permission.controller';
+import { DeletePermissionUseCase } from 'src/modules/core/permission/commands/delete-permission/delete-permission.use-case';
+import { PostPermissionController } from 'src/modules/core/permission/commands/post-permission/post-permission.controller';
+import { PostPermissionUseCase } from 'src/modules/core/permission/commands/post-permission/post-permission.use-case';
+import { PutPermissionController } from 'src/modules/core/permission/commands/put-permission/put-permission.controller';
+import { PutPermissionUseCase } from 'src/modules/core/permission/commands/put-permission/put-permission.use-case';
+import { GetPermissionController } from 'src/modules/core/permission/queries/get-permission/get-permission.controller';
+import { GetPermissionUseCase } from 'src/modules/core/permission/queries/get-permission/get-permission.use-case';
+import { GetPermissionListController } from 'src/modules/core/permission/queries/get-permission-list/get-permission-list.controller';
+import { GetPermissionListUseCase } from 'src/modules/core/permission/queries/get-permission-list/get-permission-list.use-case';
+import { SpaceModule } from 'src/modules/core/space/space.module';
+import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
+import { UserModule } from 'src/modules/core/user/user.module';
+import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { FloorModule } from '../floor/floor.module';
-import { ZoneModule } from '../zone/zone.module';
-import { DeletePermissionController } from './commands/delete-permission/delete-permission.controller';
-import { DeletePermissionUseCase } from './commands/delete-permission/delete-permission.use-case';
-import { PostPermissionController } from './commands/post-permission/post-permission.controller';
-import { PostPermissionUseCase } from './commands/post-permission/post-permission.use-case';
-import { PutPermissionController } from './commands/put-permission/put-permission.controller';
-import { PutPermissionUseCase } from './commands/put-permission/put-permission.use-case';
 
 @Module({
   imports: [

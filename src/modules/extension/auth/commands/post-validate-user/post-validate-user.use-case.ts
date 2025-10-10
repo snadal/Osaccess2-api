@@ -1,18 +1,18 @@
 import {
+  ForbiddenException,
   Inject,
   Injectable,
-  ForbiddenException,
   NotFoundException,
   UnauthorizedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
-import { PostLoginDto } from '../post-login/post-login.dto';
-import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { User } from 'src/modules/core/user/entities/user.entity';
-import { REQUEST } from '@nestjs/core';
+import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
+import { PostLoginDto } from 'src/modules/extension/auth/commands/post-login/post-login.dto';
 
 @Injectable()
 export class PostValidateUserUseCase {
@@ -46,7 +46,6 @@ export class PostValidateUserUseCase {
         throw error; // Service Unavailable.
       }
     }
-
     if (!user) {
       throw new UnprocessableEntityException(
         `Invalid credentials. User not found.`,
@@ -58,7 +57,6 @@ export class PostValidateUserUseCase {
       postLoginDto.password,
       user.password,
     );
-
     if (!isPasswordValid) {
       throw new UnauthorizedException(
         `Invalid credentials. Password is incorrect.`,

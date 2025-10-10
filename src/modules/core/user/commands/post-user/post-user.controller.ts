@@ -1,10 +1,10 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { PostUserUseCase } from './post-user.use-case';
-import { PostUserDto } from './post-user.dto';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Post } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiKey } from 'src/modules/extension/auth/decorators/api-key.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PostUserDto } from 'src/modules/core/user/commands/post-user/post-user.dto';
+import { PostUserUseCase } from 'src/modules/core/user/commands/post-user/post-user.use-case';
+import { ApiKey } from 'src/modules/extension/auth/decorators/api-key.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Users')
 @Controller()

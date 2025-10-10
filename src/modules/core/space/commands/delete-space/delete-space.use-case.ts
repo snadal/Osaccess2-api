@@ -3,9 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteSpaceDto } from './delete-space.dto';
-import { PutSpaceUseCase } from '../put-space/put-space.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { DeleteSpaceDto } from 'src/modules/core/space/commands/delete-space/delete-space.dto';
+import { PutSpaceUseCase } from 'src/modules/core/space/commands/put-space/put-space.use-case';
 
 @Injectable()
 export class DeleteSpaceUseCase {
@@ -21,7 +21,6 @@ export class DeleteSpaceUseCase {
       const { id } = deleteSpaceDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Space ID is required');
       }

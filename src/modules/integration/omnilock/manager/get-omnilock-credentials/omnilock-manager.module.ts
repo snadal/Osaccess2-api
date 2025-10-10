@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { LogModule } from 'src/modules/core/log/log.module';
-import { GetOmnilockCredentialsController } from './get-omnilock-credentials.controller';
-import { GetOmnilockCredentialsUseCase } from './get-omnilock-credentials.use-case';
-import { OmnilockSigninModule } from '../../signin/omnilock-signin.module';
+import { GetOmnilockCredentialsController } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.controller';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { OmnilockSigninModule } from 'src/modules/integration/omnilock/signin/omnilock-signin.module';
 
 @Module({
   imports: [OmnilockSigninModule, LogModule],

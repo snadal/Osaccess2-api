@@ -1,15 +1,15 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
-  IsEnum,
-  IsOptional,
-  IsNumber,
   IsBoolean,
   IsEmail,
+  IsEnum,
+  IsNumber,
+  IsOptional,
   IsString,
 } from 'class-validator';
-import { Transform, Type } from 'class-transformer';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { ApiProperty } from '@nestjs/swagger';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class PostHotelManagementReservationMethodDto {
   @IsOptional()
@@ -48,27 +48,27 @@ export class PostHotelManagementReservationMethodDto {
   /* @IsOptional()
     @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
     @IsDate()
-    validFrom: Date;
+validFrom: Date;
   
     @IsOptional()
     @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
     @IsDate()
-    validTo: Date;
+validTo: Date;
   
     @IsOptional()
     @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
     @IsNumber({}, { each: true })
-    blockIds?: number[];
+blockIds?: number[];
   
     @IsOptional()
     @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
     @IsNumber({}, { each: true })
-    spaceIds?: number[];
+spaceIds?: number[];
   
     @IsOptional()
     @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
     @IsNumber({}, { each: true })
-    subSpaceIds?: number[]; */
+subSpaceIds?: number[]; */
 
   @ApiProperty({
     type: Boolean,

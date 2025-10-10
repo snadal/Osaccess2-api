@@ -1,20 +1,20 @@
 import { Module } from '@nestjs/common';
-import { MethodModule } from '../method/method.module';
-import { LockSlotModule } from '../lock-slot/lock-slot.module';
-import { PostKeyController } from './commands/post-key/post-key.controller';
-import { PostKeyUseCase } from './commands/post-key/post-key.use-case';
-import { OmnilockModule } from 'src/modules/integration/omnilock/omnilock.module';
+import { DeleteKeyController } from 'src/modules/core/key/commands/delete-key/delete-key.controller';
+import { DeleteKeyUseCase } from 'src/modules/core/key/commands/delete-key/delete-key.use-case';
+import { PostKeyController } from 'src/modules/core/key/commands/post-key/post-key.controller';
+import { PostKeyUseCase } from 'src/modules/core/key/commands/post-key/post-key.use-case';
+import { PutKeyController } from 'src/modules/core/key/commands/put-key/put-key.controller';
+import { PutKeyUseCase } from 'src/modules/core/key/commands/put-key/put-key.use-case';
+import { GetKeyController } from 'src/modules/core/key/queries/get-key/get-key.controller';
+import { GetKeyUseCase } from 'src/modules/core/key/queries/get-key/get-key.use-case';
+import { GetKeyListController } from 'src/modules/core/key/queries/get-key-list/get-key-list.controller';
+import { GetKeyListUseCase } from 'src/modules/core/key/queries/get-key-list/get-key-list.user-case';
+import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { LogModule } from 'src/modules/core/log/log.module';
+import { MethodModule } from 'src/modules/core/method/method.module';
 import { AWSModule } from 'src/modules/integration/aws/aws.module';
-import { GetKeyController } from './queries/get-key/get-key.controller';
-import { GetKeyUseCase } from './queries/get-key/get-key.use-case';
-import { GetKeyListController } from './queries/get-key-list/get-key-list.controller';
-import { GetKeyListUseCase } from './queries/get-key-list/get-key-list.user-case';
-import { LogModule } from '../log/log.module';
+import { OmnilockModule } from 'src/modules/integration/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { DeleteKeyController } from './commands/delete-key/delete-key.controller';
-import { DeleteKeyUseCase } from './commands/delete-key/delete-key.use-case';
-import { PutKeyController } from './commands/put-key/put-key.controller';
-import { PutKeyUseCase } from './commands/put-key/put-key.use-case';
 
 @Module({
   imports: [

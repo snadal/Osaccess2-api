@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
+import { DeleteFloorController } from 'src/modules/core/floor/commands/delete-floor/delete-floor.controller';
+import { DeleteFloorUseCase } from 'src/modules/core/floor/commands/delete-floor/delete-floor.use-case';
+import { PostFloorController } from 'src/modules/core/floor/commands/post-floor/post-floor.controller';
+import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
+import { PutFloorController } from 'src/modules/core/floor/commands/put-floor/put-floor.controller';
+import { PutFloorUseCase } from 'src/modules/core/floor/commands/put-floor/put-floor.use-case';
+import { GetFloorController } from 'src/modules/core/floor/queries/get-floor/get-floor.controller';
+import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
+import { GetFloorListController } from 'src/modules/core/floor/queries/get-floor-list/get-floor-list.controller';
+import { GetFloorListUseCase } from 'src/modules/core/floor/queries/get-floor-list/get-floor-list.use-case';
+import { LogModule } from 'src/modules/core/log/log.module';
+import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { LogModule } from '../log/log.module';
-import { ZoneModule } from '../zone/zone.module';
-import { GetFloorUseCase } from './queries/get-floor/get-floor.use-case';
-import { PostFloorController } from './commands/post-floor/post-floor.controller';
-import { GetFloorController } from './queries/get-floor/get-floor.controller';
-import { PostFloorUseCase } from './commands/post-floor/post-floor.use-case';
-import { DeleteFloorController } from './commands/delete-floor/delete-floor.controller';
-import { DeleteFloorUseCase } from './commands/delete-floor/delete-floor.use-case';
-import { GetFloorListController } from './queries/get-floor-list/get-floor-list.controller';
-import { GetFloorListUseCase } from './queries/get-floor-list/get-floor-list.use-case';
-import { PutFloorController } from './commands/put-floor/put-floor.controller';
-import { PutFloorUseCase } from './commands/put-floor/put-floor.use-case';
 
 @Module({
   imports: [RepositoryModule, LogModule, ZoneModule],

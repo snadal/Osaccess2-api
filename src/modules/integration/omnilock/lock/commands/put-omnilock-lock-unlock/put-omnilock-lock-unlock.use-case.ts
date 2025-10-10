@@ -6,11 +6,11 @@ import {
   Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { GetOmnilockCredentialsUseCase } from '../../../manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { PutOmnilockLockUnlockDto } from './put-omnilock-lock-unlock.dto';
 import axios from 'axios';
 import { Request } from 'express';
+import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
+import { PutOmnilockLockUnlockDto } from 'src/modules/integration/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.dto';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutOmnilockLockUnlockUseCase {
@@ -27,14 +27,12 @@ export class PutOmnilockLockUnlockUseCase {
 
     // Retrieve tenant information
     const tenant = this.request.tenant;
-
     if (!tenant) {
       throw new Error('Tenant not found on request.');
     }
 
     // Retrieve Omnilock service URL from tenant.
     const omnilockServiceUrl = tenant.omnilockServiceUrl;
-
     if (!omnilockServiceUrl) {
       throw new Error('Omnilock service URL not found on tenant.');
     }
@@ -42,18 +40,15 @@ export class PutOmnilockLockUnlockUseCase {
     const { ID } = putOmnilockLockUnlockDto;
 
     let { clientId, token } = putOmnilockLockUnlockDto;
-
     if (!ID) {
       throw new NotFoundException(`Missing required field: ID.`);
     }
-
     if (!clientId || !token) {
       const credentials = await this.getOmnilockCredentialsUseCase.execute({
         doLogin: true,
       });
       clientId = credentials?.clientId;
       token = credentials?.access_token;
-
       if (!clientId || !token) {
         throw new BadRequestException(
           `Could not retrieve Omnilock credentials.`,
@@ -79,7 +74,6 @@ export class PutOmnilockLockUnlockUseCase {
           },
         },
       );
-
       if (response.data?.errcode && response.data.errocode !== 0) {
         throw new BadRequestException(
           response.data.errmsg || 'Unknown Omnilock error',

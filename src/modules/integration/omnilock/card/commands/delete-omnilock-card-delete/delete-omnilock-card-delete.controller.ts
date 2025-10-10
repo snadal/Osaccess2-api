@@ -1,9 +1,9 @@
 import { Body, Controller, Delete } from '@nestjs/common';
-import { DeleteOmnilockCardDeleteDto } from './delete-omnilock-card-delete.dto';
-import { DeleteOmnilockCardDeleteUseCase } from './delete-omnilock-card-delete.use-case';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { DeleteOmnilockCardDeleteDto } from 'src/modules/integration/omnilock/card/commands/delete-omnilock-card-delete/delete-omnilock-card-delete.dto';
+import { DeleteOmnilockCardDeleteUseCase } from 'src/modules/integration/omnilock/card/commands/delete-omnilock-card-delete/delete-omnilock-card-delete.use-case';
 
 @SwaggerDecorator('Service - Omnilock - Card')
 @Controller()

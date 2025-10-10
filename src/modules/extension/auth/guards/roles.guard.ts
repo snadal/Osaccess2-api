@@ -1,13 +1,12 @@
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { ROLES_KEY } from '../decorators/roles.decorator';
-import { CustomRequest } from '../dtos/custom-request.interface';
+import { ROLES_KEY } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { CustomRequest } from 'src/modules/extension/auth/dtos/custom-request.interface';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
-
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles = this.reflector.getAllAndOverride<
       USER_ENTITY_ROLE_ENUM[]
@@ -18,7 +17,9 @@ export class RolesGuard implements CanActivate {
       .getRequest<CustomRequest>();
 
     // Skip role check if it's an API key request or is public.
-    if (skipRolesGuard) return true;
+    if (skipRolesGuard) {
+      return true;
+    }
 
     // Global Root and Admin access: always allowed.
     if (

@@ -1,17 +1,17 @@
 import {
   Body,
   Controller,
-  Param,
-  Put,
-  ParseIntPipe,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Put,
 } from '@nestjs/common';
-import { PutTenantDto } from './put-tenant.dto';
-import { PutTenantUseCase } from './put-tenant.use-case';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutTenantDto } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.dto';
+import { PutTenantUseCase } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Tenant')
 @Controller()

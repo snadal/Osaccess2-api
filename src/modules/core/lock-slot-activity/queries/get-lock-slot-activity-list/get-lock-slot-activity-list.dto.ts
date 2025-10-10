@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -7,14 +8,13 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ApiProperty } from '@nestjs/swagger';
 import {
   LOCK_SLOT_ACTIVITY_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_ACTIVITY_ENTITY_INCLUDE_ENUM,
   LOCK_SLOT_ACTIVITY_ENTITY_RECORD_TYPE_ENUM,
 } from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 export class GetLockSlotActivityListDto extends CommonPaginationDto {
   @ApiProperty({

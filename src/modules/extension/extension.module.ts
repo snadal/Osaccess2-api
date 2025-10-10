@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from './auth/auth.module';
-import { HotelManagementModule } from './hotel-management/hotel-management.module';
-import { PasscodeMethodModule } from './passcode-method/passcode-method.module';
-import { RootModule } from './root/root.module';
+import { AuthModule } from 'src/modules/extension/auth/auth.module';
+import { HotelManagementModule } from 'src/modules/extension/hotel-management/hotel-management.module';
+import { PasscodeMethodModule } from 'src/modules/extension/passcode-method/passcode-method.module';
+import { RootModule } from 'src/modules/extension/root/root.module';
 
 @Module({
   imports: [

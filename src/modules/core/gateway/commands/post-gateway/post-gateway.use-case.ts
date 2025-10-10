@@ -1,21 +1,21 @@
 import {
-  Injectable,
-  Scope,
   BadRequestException,
-  NotFoundException,
   ConflictException,
   Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { PostGatewayDto } from './post-gateway.dto';
-import { Gateway } from '../../entities/gateway.entity';
-import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { PostGatewayDto } from 'src/modules/core/gateway/commands/post-gateway/post-gateway.dto';
+import { Gateway } from 'src/modules/core/gateway/entities/gateway.entity';
+import { GetGatewayUseCase } from 'src/modules/core/gateway/queries/get-gateway/get-gateway.use-case';
+import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
 import { GetGatewaySlotUseCase } from 'src/modules/core/gateway-slot/queries/get-gateway-slot/get-gateway-slot.use-case';
-import { GetGatewayUseCase } from '../../queries/get-gateway/get-gateway.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostGatewayUseCase {
@@ -36,7 +36,6 @@ export class PostGatewayUseCase {
       if (!macAddress) {
         throw new BadRequestException(`MAC address is required.`);
       }
-
       if (!gatewaySlotId) {
         throw new BadRequestException(`Gateway slot ID is required.`);
       }
@@ -48,7 +47,6 @@ export class PostGatewayUseCase {
       });
 
       const existingGateway = response.data;
-
       if (existingGateway) {
         throw new ConflictException(
           `Gateway with MAC address ${macAddress} already exists.`,
@@ -60,10 +58,10 @@ export class PostGatewayUseCase {
       let gatewaySlot: GatewaySlot | null = null;
 
       try {
-        const response = await this.getGatewaySlotUseCase.execute({
+        const gatewaySlotResponse = await this.getGatewaySlotUseCase.execute({
           id: gatewaySlotId,
         });
-        gatewaySlot = response.data;
+        gatewaySlot = gatewaySlotResponse.data;
       } catch (error) {
         if (error instanceof NotFoundException) {
           throw new NotFoundException(
@@ -71,7 +69,6 @@ export class PostGatewayUseCase {
           );
         }
       }
-
       if (!gatewaySlot) {
         throw new NotFoundException(
           `GatewaySlot with id ${gatewaySlotId} not found.`,
@@ -79,7 +76,6 @@ export class PostGatewayUseCase {
       }
 
       // CONFLICT VALIDATION
-
       if (gatewaySlot.gateway) {
         throw new ConflictException(
           `GatewaySlot with id ${gatewaySlotId} is already associated with a gateway. `,

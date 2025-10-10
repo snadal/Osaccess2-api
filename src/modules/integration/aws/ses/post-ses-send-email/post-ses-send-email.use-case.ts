@@ -1,13 +1,13 @@
+import { SendRawEmailCommand, SESClient } from '@aws-sdk/client-ses';
 import { Inject, Injectable } from '@nestjs/common';
-import { SESClient, SendRawEmailCommand } from '@aws-sdk/client-ses';
-import { PostSESSendEmailDto } from './post-ses-send-email.dto';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 import {
   AWS_ACCESS_KEY_ID,
   AWS_REGION,
   AWS_SECRET_ACCESS_KEY,
 } from 'src/config';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { PostSESSendEmailDto } from 'src/modules/integration/aws/ses/post-ses-send-email/post-ses-send-email.dto';
 
 @Injectable()
 export class PostSESSendEmailUseCase {
@@ -23,7 +23,7 @@ export class PostSESSendEmailUseCase {
     });
   }
 
-  async execute(postSESSendEmailDto: PostSESSendEmailDto) {
+  async execute(postSESSendEmailDto: PostSESSendEmailDto): Promise<any> {
     try {
       const { to, subject, content } = postSESSendEmailDto;
 
@@ -66,7 +66,7 @@ export class PostSESSendEmailUseCase {
       //console.log(`Email successfully sent to ${to}`);
 
       return { status: 'ok' };
-    } catch (error) {
+    } catch {
       //console.error('Error sending email:', error);
       throw new Error('Failed to send email');
     }

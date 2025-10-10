@@ -25,70 +25,16 @@ class ScienerTTLockHotel {
   private hotelNumber: number = 0;
   private icKey: string = '';
   private aesKey: string = '';
-
   constructor(hotelNumber?: number, icKey?: string, aesKey?: string) {
-    if (hotelNumber !== undefined) this.hotelNumber = hotelNumber;
-    if (icKey !== undefined) this.icKey = icKey;
-    if (aesKey !== undefined) this.aesKey = aesKey;
-  }
-
-  /**
-   * Genera y retorna la información codificada del hotel.
-   * @returns {string} - Información del hotel codificada y en Base64.
-   */
-  getHotelInfo(): string {
-    // Obtiene el tiempo actual en UTC en minutos
-    const nowUtc = new Date(
-      Date.UTC(
-        new Date().getUTCFullYear(),
-        new Date().getUTCMonth(),
-        new Date().getUTCDate(),
-        new Date().getUTCHours(),
-        new Date().getUTCMinutes(),
-        new Date().getUTCSeconds(),
-        new Date().getUTCMilliseconds(),
-      ),
-    );
-    const utcMinutes = Math.floor(nowUtc.getTime() / 60000);
-    // Crea la cadena con la información del hotel
-    const hotelInfoStr = `${this.hotelNumber},${this.icKey},${this.aesKey},${utcMinutes}`;
-    // Codifica y retorna la información
-    return encodeScienerPassword(hotelInfoStr);
-  }
-
-  /**
-   * Genera y retorna los datos codificados del hotel.
-   * @returns {string} - Datos del hotel codificados y en Base64.
-   */
-  getHotelData(): string {
-    const hotelDataStr = `${this.hotelNumber},${this.icKey},${this.aesKey}`;
-    return encodeScienerPassword(hotelDataStr);
-  }
-
-  // Métodos para establecer propiedades (setters)
-  setHotelNumber(number: number): void {
-    this.hotelNumber = number;
-  }
-
-  setIcKey(icKey: string): void {
-    this.icKey = icKey;
-  }
-
-  setAesKey(aesKey: string): void {
-    this.aesKey = aesKey;
-  }
-
-  // Métodos para obtener propiedades (getters)
-  getHotelNumber(): number {
-    return this.hotelNumber;
-  }
-
-  getIcKey(): string {
-    return this.icKey;
-  }
-
-  getAesKey(): string {
-    return this.aesKey;
+    if (hotelNumber !== undefined) {
+      this.hotelNumber = hotelNumber;
+    }
+    if (icKey !== undefined) {
+      this.icKey = icKey;
+    }
+    if (aesKey !== undefined) {
+      this.aesKey = aesKey;
+    }
   }
 
   /**
@@ -154,6 +100,61 @@ class ScienerTTLockHotel {
       throw new Error('Invalid hotel data');
     }
     return hotel.getIcKey();
+  }
+
+  /**
+   * Genera y retorna la información codificada del hotel.
+   * @returns {string} - Información del hotel codificada y en Base64.
+   */
+  getHotelInfo(): string {
+    // Obtiene el tiempo actual en UTC en minutos
+    const nowUtc = new Date(
+      Date.UTC(
+        new Date().getUTCFullYear(),
+        new Date().getUTCMonth(),
+        new Date().getUTCDate(),
+        new Date().getUTCHours(),
+        new Date().getUTCMinutes(),
+        new Date().getUTCSeconds(),
+        new Date().getUTCMilliseconds(),
+      ),
+    );
+    const utcMinutes = Math.floor(nowUtc.getTime() / 60000);
+    // Crea la cadena con la información del hotel
+    const hotelInfoStr = `${this.hotelNumber},${this.icKey},${this.aesKey},${utcMinutes}`;
+    // Codifica y retorna la información
+    return encodeScienerPassword(hotelInfoStr);
+  }
+
+  /**
+   * Genera y retorna los datos codificados del hotel.
+   * @returns {string} - Datos del hotel codificados y en Base64.
+   */
+  getHotelData(): string {
+    const hotelDataStr = `${this.hotelNumber},${this.icKey},${this.aesKey}`;
+    return encodeScienerPassword(hotelDataStr);
+  }
+
+  // Métodos para establecer propiedades (setters)
+  setHotelNumber(number: number): void {
+    this.hotelNumber = number;
+  }
+  setIcKey(icKey: string): void {
+    this.icKey = icKey;
+  }
+  setAesKey(aesKey: string): void {
+    this.aesKey = aesKey;
+  }
+
+  // Métodos para obtener propiedades (getters)
+  getHotelNumber(): number {
+    return this.hotelNumber;
+  }
+  getIcKey(): string {
+    return this.icKey;
+  }
+  getAesKey(): string {
+    return this.aesKey;
   }
 }
 
@@ -259,10 +260,10 @@ function decodePassword(sourceBytes: number[]): Buffer {
 // Ejemplo de uso:
 
 // Datos del hotel codificados (ejemplo)
-const encodedHotelInfo: string =
+const _encodedHotelInfo: string =
   'LTU0LC02MCwtNTIsLTUxLC00OCwtNTIsLTk5LC0xMDMsLTUzLC01NCwtOTgsLTUyLC0xMDIsLTU2LC0xMDQsLTk3LC01MSwtNDgsLTYwLC0xMDIsLTYwLC05OSwtNTAsLTUyLC0xMDQsLTk3LC02MCwtNTAsLTEwMywtOTgsLTEwMiwtNTAsLTYwLC0xMDIsLTUwLC01MCwtNTksLTk4LC01OSwtNTQsLTk4LC00OSwtNTUsLTk3LC00OSwtMTA0LC0xMDIsLTU5LC05OCwtNTMsLTQ4LC01MCwtNTksLTUxLC00OSwtNTMsLTUzLC01NSwtNTIsOTg'; // Esto es '123,icKeyExample,aesKeyExample,DateUTCasMinutes' en Base64
 
-const encodedHotelData: string =
+const _encodedHotelData: string =
   'OTAsODUsOTMsODUsNjQsOTAsMTUsOTEsMTAsMTAsOTEsMTQsODgsODgsODgsOCwxMyw2NCwxMCw4LDkyLDk0LDkzLDEzLDkyLDkxLDg0LDgsOTQsMTQsMTMsMTAsOTAsOTIsOTEsMTUsMTAsOTEsODUsOTMsOTEsOTAsOTQsMTQsODUsOTQsOSw5Myw5Miw5MSwxMTA='; // Esto es '123,icKeyExample,aesKeyExample' en Base64
 
 /* try {
@@ -299,7 +300,7 @@ const encodedHotelData: string =
 } */
 
 /*
-  Notas:
+Notas:
   - La clase Hotel representa la información de un hotel.
   - La información del hotel se compone de un número de hotel, una clave IC y una clave AES.
   - La información del hotel se codifica en Base64.
@@ -308,11 +309,11 @@ const encodedHotelData: string =
 
 // Exportar las funciones y clases para uso en otros módulos
 export {
-  ScienerTTLockHotel,
-  encodeScienerPassword,
+  decodePassword,
   decodeScienerPassword,
-  encodeSharedKeyValue,
   decodeSharedKeyValue,
   encodePassword,
-  decodePassword,
+  encodeScienerPassword,
+  encodeSharedKeyValue,
+  ScienerTTLockHotel,
 };

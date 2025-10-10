@@ -1,13 +1,13 @@
+import { Space } from 'src/modules/core/space/entities/space.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToMany,
+  Entity,
   JoinTable,
+  ManyToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Space } from '../../space/entities/space.entity';
 
 @Entity()
 export class SpaceTag {

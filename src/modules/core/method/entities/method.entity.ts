@@ -1,23 +1,23 @@
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { Key } from 'src/modules/core/key/entities/key.entity';
+import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { Space } from 'src/modules/core/space/entities/space.entity';
+import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
+import { User } from 'src/modules/core/user/entities/user.entity';
+import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  ManyToMany,
+  Entity,
   JoinTable,
+  ManyToMany,
+  ManyToOne,
   OneToMany,
+  PrimaryGeneratedColumn,
   RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Permission } from '../../permission/entities/permission.entity';
-import { User } from '../../user/entities/user.entity';
-import { SubSpace } from '../../sub-space/entities/sub-space.entity';
-import { Space } from '../../space/entities/space.entity';
-import { Key } from '../../key/entities/key.entity';
-import { Floor } from '../../floor/entities/floor.entity';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
-import { Zone } from '../../zone/entities/zone.entity';
 
 @Entity()
 export class Method {

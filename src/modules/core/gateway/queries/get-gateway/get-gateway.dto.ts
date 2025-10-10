@@ -1,3 +1,5 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
@@ -5,14 +7,12 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { Transform, Type } from 'class-transformer';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { ApiProperty } from '@nestjs/swagger';
 import {
+  COMMON_PAGINATION_SORT_ENUM,
   GATEWAY_ENTITY_FIELDS_ENUM,
   GATEWAY_ENTITY_INCLUDE_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/enum.constant';
+import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetGatewayDto {
   @ApiProperty({

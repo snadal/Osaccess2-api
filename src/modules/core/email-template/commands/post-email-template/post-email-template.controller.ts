@@ -1,9 +1,9 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { PostEmailTemplateUseCase } from './post-email-template.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { PostEmailTemplateDto } from './post-email-template.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PostEmailTemplateDto } from 'src/modules/core/email-template/commands/post-email-template/post-email-template.dto';
+import { PostEmailTemplateUseCase } from 'src/modules/core/email-template/commands/post-email-template/post-email-template.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Email Templates')
 @Controller()

@@ -1,21 +1,21 @@
+import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Space } from 'src/modules/core/space/entities/space.entity';
+import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
+import { User } from 'src/modules/core/user/entities/user.entity';
+import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  ManyToMany,
+  Entity,
   JoinTable,
+  ManyToMany,
+  ManyToOne,
   OneToMany,
+  PrimaryGeneratedColumn,
   RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Method } from '../../method/entities/method.entity';
-import { User } from '../../user/entities/user.entity';
-import { SubSpace } from '../../sub-space/entities/sub-space.entity';
-import { Space } from '../../space/entities/space.entity';
-import { Floor } from '../../floor/entities/floor.entity';
-import { Zone } from '../../zone/entities/zone.entity';
 
 @Entity()
 export class Permission {

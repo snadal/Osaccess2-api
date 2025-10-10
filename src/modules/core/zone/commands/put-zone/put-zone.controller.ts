@@ -1,9 +1,9 @@
 import { Body, Controller, Param, ParseIntPipe, Put } from '@nestjs/common';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
-import { PutZoneUseCase } from './put-zone.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { PutZoneDto } from './put-zone.dto';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutZoneDto } from 'src/modules/core/zone/commands/put-zone/put-zone.dto';
+import { PutZoneUseCase } from 'src/modules/core/zone/commands/put-zone/put-zone.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Zones')
 @Controller()

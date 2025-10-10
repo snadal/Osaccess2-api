@@ -1,12 +1,12 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { SpaceTag } from '../../entities/space-tag.entity';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { GetSpaceTagListDto } from './space-tag-list.dto';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { SpaceTag } from 'src/modules/core/space-tag/entities/space-tag.entity';
+import { GetSpaceTagListDto } from 'src/modules/core/space-tag/queries/space-tag-list/space-tag-list.dto';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceTagListUseCase {
@@ -32,7 +32,6 @@ export class GetSpaceTagListUseCase {
     queryBuilder.skip(skip).take(limit);
 
     const [data, total] = await queryBuilder.getManyAndCount();
-
     if (!data.length) {
       throw new NotFoundException(`No space tags found.`);
     }

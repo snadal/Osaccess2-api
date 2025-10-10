@@ -1,13 +1,13 @@
+import { Gateway } from 'src/modules/core/gateway/entities/gateway.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  OneToOne,
+  Entity,
   JoinColumn,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Gateway } from '../../gateway/entities/gateway.entity';
 
 @Entity()
 export class GatewaySlot {

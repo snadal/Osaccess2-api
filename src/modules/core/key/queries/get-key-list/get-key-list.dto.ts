@@ -1,4 +1,5 @@
-import { Transform, Type } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   KEY_ENTITY_FIELDS_ENUM,
@@ -7,7 +8,6 @@ import {
 } from 'src/lib/constants/enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ApiProperty } from '@nestjs/swagger';
 
 export class GetKeyListDto extends CommonPaginationDto {
   @IsOptional()

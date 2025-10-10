@@ -1,7 +1,6 @@
+import { type CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
+import { DocumentBuilder, type SwaggerDocumentOptions } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
-import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
-import { DocumentBuilder } from '@nestjs/swagger';
-import { SwaggerDocumentOptions } from '@nestjs/swagger';
 
 // Load environment variables from .env file.
 dotenv.config();
@@ -43,13 +42,13 @@ export const corsOptions: CorsOptions = {
     ];
 
     // Validate domains ending in .localhost:56221
-    if (origin && origin.endsWith('.localhost:56221')) {
+    if (origin?.endsWith('.localhost:56221')) {
       callback(null, true);
       return;
     }
 
     // Validate domains ending in .osaccess.cloud
-    if (origin && origin.endsWith('.osaccess.cloud')) {
+    if (origin?.endsWith('.osaccess.cloud')) {
       callback(null, true);
       return;
     }

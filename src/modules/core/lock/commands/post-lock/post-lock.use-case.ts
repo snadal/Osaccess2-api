@@ -1,24 +1,23 @@
 import {
-  Injectable,
-  ConflictException,
-  Scope,
-  NotFoundException,
   BadRequestException,
-  UnprocessableEntityException,
+  ConflictException,
   Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+  UnprocessableEntityException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { PostLockDto } from './post-lock.dto';
-import { Lock } from '../../entities/lock.entity';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
-import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { PostOmnilockLockInitializeUseCase } from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { PostLockDto } from 'src/modules/core/lock/commands/post-lock/post-lock.dto';
+import { Lock } from 'src/modules/core/lock/entities/lock.entity';
+import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { PostOmnilockLockInitializeUseCase } from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 import { GetOmnilockLockDetailUseCase } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockUseCase {
@@ -32,134 +31,128 @@ export class PostLockUseCase {
   ) {}
 
   async execute(postLockDto: PostLockDto): Promise<{ data: Lock }> {
+    // INPUT DESTRUCTURE
+
+    const {
+      lockSlotId,
+      data,
+      shouldOverride = false,
+      manualExternalId,
+    } = postLockDto;
+
+    // INPUT VALIDATION
+    if (!lockSlotId || (!data && !manualExternalId)) {
+      throw new BadRequestException(
+        'Missing required fields. Please provide lockSlotId and data.',
+      );
+    }
+
+    // RELATIONS VALIDATION
+
+    let lockSlot: LockSlot = null;
+
     try {
-      // INPUT DESTRUCTURE
-
-      const {
-        lockSlotId,
-        data,
-        shouldOverride = false,
-        manualExternalId,
-      } = postLockDto;
-
-      // INPUT VALIDATION
-
-      if (!lockSlotId || (!data && !manualExternalId)) {
-        throw new BadRequestException(
-          'Missing required fields. Please provide lockSlotId and data.',
-        );
+      const response = await this.getLockSlotUseCase.execute({
+        id: lockSlotId,
+        includeNestedParents: true,
+      });
+      lockSlot = response.data;
+      this.logger.info(
+        'POST /locks',
+        `Lock slot found: ${JSON.stringify(lockSlot)}`,
+      );
+    } catch (error) {
+      if (!(error instanceof NotFoundException)) {
+        this.logger.warn('POST /locks', error.message);
       }
+    }
+    if (!lockSlot) {
+      throw new UnprocessableEntityException(
+        'LockSlot are required to create a Lock.',
+      );
+    }
 
-      // RELATIONS VALIDATION
+    // CONFLICT VALIDATION
+    if (lockSlot.lock && !shouldOverride) {
+      throw new ConflictException(
+        `LockSlot with id ${lockSlotId} is already assigned to another Lock.`,
+      );
+    }
 
-      let lockSlot: LockSlot = null;
+    // DECODE DATA
 
+    const _decodedData: any = null;
+
+    // POST OMNILLOCK LOCK INITIALIZE
+
+    let externalId = null;
+    if (manualExternalId) {
+      externalId = manualExternalId;
+    } else {
       try {
-        const response = await this.getLockSlotUseCase.execute({
-          id: lockSlotId,
-          includeNestedParents: true,
+        const response = await this.postOmnilockLockInitializeUseCase.execute({
+          data,
+          alias: lockSlot.name,
         });
-        lockSlot = response.data;
-        console.log(lockSlot);
-      } catch (error) {
-        if (!(error instanceof NotFoundException)) {
-          this.logger.warn('POST /locks', error.message);
-        }
-      }
 
-      if (!lockSlot) {
-        throw new UnprocessableEntityException(
-          'LockSlot are required to create a Lock.',
-        );
-      }
-
-      // CONFLICT VALIDATION
-
-      if (lockSlot.lock && !shouldOverride) {
-        throw new ConflictException(
-          `LockSlot with id ${lockSlotId} is already assigned to another Lock.`,
-        );
-      }
-
-      // DECODE DATA
-
-      let decodedData: any = null;
-
-      // POST OMNILLOCK LOCK INITIALIZE
-
-      let externalId = null;
-
-      if (manualExternalId) {
-        externalId = manualExternalId;
-      } else {
-        try {
-          const response = await this.postOmnilockLockInitializeUseCase.execute(
-            {
-              data,
-              alias: lockSlot.name,
-            },
-          );
-
-          externalId = response.data.lockId;
-        } catch (error) {
-          this.logger.warn('POST /locks', error.message);
-        }
-      }
-
-      if (!externalId) {
-        throw new UnprocessableEntityException(
-          `Failed to initialize lock on Omnilock.`,
-        );
-      }
-
-      // REPOSITORY
-
-      const lockRepository: Repository<Lock> =
-        await this.repositoryService.getRepository(Lock);
-
-      // CREATE MODEL
-
-      const createdLockModel = lockRepository.create(postLockDto);
-
-      createdLockModel.lockSlot = lockSlot;
-      createdLockModel.externalId = externalId;
-      // All decoded data is stored in the lock. Or call the omnilock lock details.
-
-      let lockDetails: any = null;
-
-      try {
-        const response = await this.getOmnilockLockDetailUseCase.execute({
-          ID: externalId,
-        });
-        lockDetails = response;
-        console.log(response);
+        externalId = response.data.lockId;
       } catch (error) {
         this.logger.warn('POST /locks', error.message);
       }
-
-      if (lockDetails) {
-        createdLockModel.featureValue = lockDetails.featureValue;
-        createdLockModel.specialValue = lockDetails.specialValue;
-        createdLockModel.autoLockTime = lockDetails.autoLockTime;
-        createdLockModel.firmwareRevision = lockDetails.firmwareRevision;
-        createdLockModel.name = lockDetails.lockName;
-        createdLockModel.macAddress = lockDetails.lockMac;
-        createdLockModel.hasSound = lockDetails.lockSound === 1;
-        createdLockModel.timezoneOffset = lockDetails.timezoneRawOffset;
-        createdLockModel.buildNo = lockSlot.subSpace.space.floor.zone.buildNo;
-        createdLockModel.floorNo = lockSlot.subSpace.space.floor.floorNo;
-        //createdLockModel.type =
-      }
-
-      // SAVE MODEL TO DATABASE
-
-      const savedLock = await lockRepository.save(createdLockModel);
-
-      // RESPONSE
-
-      return { data: savedLock };
-    } catch (error) {
-      throw error;
     }
+    if (!externalId) {
+      throw new UnprocessableEntityException(
+        `Failed to initialize lock on Omnilock.`,
+      );
+    }
+
+    // REPOSITORY
+
+    const lockRepository: Repository<Lock> =
+      await this.repositoryService.getRepository(Lock);
+
+    // CREATE MODEL
+
+    const createdLockModel = lockRepository.create(postLockDto);
+
+    createdLockModel.lockSlot = lockSlot;
+    createdLockModel.externalId = externalId;
+    // All decoded data is stored in the lock. Or call the omnilock lock details.
+
+    let lockDetails: any = null;
+
+    try {
+      const response = await this.getOmnilockLockDetailUseCase.execute({
+        ID: externalId,
+      });
+      lockDetails = response;
+      this.logger.info(
+        'POST /locks',
+        `Lock details received: ${JSON.stringify(response)}`,
+      );
+    } catch (error) {
+      this.logger.warn('POST /locks', error.message);
+    }
+    if (lockDetails) {
+      createdLockModel.featureValue = lockDetails.featureValue;
+      createdLockModel.specialValue = lockDetails.specialValue;
+      createdLockModel.autoLockTime = lockDetails.autoLockTime;
+      createdLockModel.firmwareRevision = lockDetails.firmwareRevision;
+      createdLockModel.name = lockDetails.lockName;
+      createdLockModel.macAddress = lockDetails.lockMac;
+      createdLockModel.hasSound = lockDetails.lockSound === 1;
+      createdLockModel.timezoneOffset = lockDetails.timezoneRawOffset;
+      createdLockModel.buildNo = lockSlot.subSpace.space.floor.zone.buildNo;
+      createdLockModel.floorNo = lockSlot.subSpace.space.floor.floorNo;
+      //createdLockModel.type =
+    }
+
+    // SAVE MODEL TO DATABASE
+
+    const savedLock = await lockRepository.save(createdLockModel);
+
+    // RESPONSE
+
+    return { data: savedLock };
   }
 }

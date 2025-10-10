@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { RepositoryService } from './repository.service';
 import { OSAdminTenantModule } from 'src/modules/repository/osadmin/tenant/osadmin-tenant.module';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 
 @Module({
   imports: [OSAdminTenantModule],

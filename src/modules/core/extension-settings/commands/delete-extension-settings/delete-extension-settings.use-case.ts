@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PutExtensionSettingsUseCase } from '../put-extension-settings/put-extension-settings.use-case';
+import { PutExtensionSettingsUseCase } from 'src/modules/core/extension-settings/commands/put-extension-settings/put-extension-settings.use-case';
 
 /**
  * This use case is used to delete an existing extension settings.

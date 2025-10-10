@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteLockSlotDto } from './delete-lock-slot.dto';
-import { PutLockSlotUseCase } from '../put-lock-slot/put-lock-slot.use-case';
+import { DeleteLockSlotDto } from 'src/modules/core/lock-slot/commands/delete-lock-slot/delete-lock-slot.dto';
+import { PutLockSlotUseCase } from 'src/modules/core/lock-slot/commands/put-lock-slot/put-lock-slot.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
 @Injectable()
@@ -23,7 +23,6 @@ export class DeleteLockSlotUseCase {
       const { id } = deleteLockSlotDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Lock slot ID is required');
       }

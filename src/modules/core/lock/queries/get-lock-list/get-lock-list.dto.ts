@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsArray,
+  IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
-  IsArray,
-  IsBoolean,
 } from 'class-validator';
 import {
   LOCK_ENTITY_FIELDS_ENUM,

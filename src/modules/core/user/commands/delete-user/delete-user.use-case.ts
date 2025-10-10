@@ -3,9 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteUserDto } from './delete-user.dto';
-import { PutUserUseCase } from '../put-user/put-user.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { DeleteUserDto } from 'src/modules/core/user/commands/delete-user/delete-user.dto';
+import { PutUserUseCase } from 'src/modules/core/user/commands/put-user/put-user.use-case';
 
 @Injectable()
 export class DeleteUserUseCase {
@@ -21,7 +21,6 @@ export class DeleteUserUseCase {
       const { id } = deleteUserDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('User ID is required');
       }

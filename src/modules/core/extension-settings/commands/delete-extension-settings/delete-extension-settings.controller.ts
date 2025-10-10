@@ -1,7 +1,7 @@
 import { Controller, Delete, Param, ParseIntPipe } from '@nestjs/common';
-import { DeleteExtensionSettingsUseCase } from './delete-extension-settings.use-case';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { DeleteExtensionSettingsUseCase } from 'src/modules/core/extension-settings/commands/delete-extension-settings/delete-extension-settings.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Extension Settings')

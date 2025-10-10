@@ -1,17 +1,16 @@
 import {
   BadRequestException,
-  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { User } from '../../entities/user.entity';
-import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
-import { PutUserDto } from './put-user.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { PutUserDto } from 'src/modules/core/user/commands/put-user/put-user.dto';
+import { User } from 'src/modules/core/user/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
@@ -24,65 +23,58 @@ export class PutUserUseCase {
   ) {}
 
   async execute(putUserDto: PutUserDto): Promise<{ data: User }> {
+    // INPUT DESTRUCTURE
+
+    const { id, ...updateData } = putUserDto;
+
+    // INPUT VALIDATION
+    if (!id) {
+      throw new BadRequestException(
+        `No identifier was provided. Please provide id.`,
+      );
+    }
+
+    // GET EXISTING USER
+
+    let existingUser: User;
     try {
-      // INPUT DESTRUCTURE
+      const response = await this.getUserUseCase.execute({ id });
+      existingUser = response.data;
+    } catch (error) {
+      this.logger.warn('PUT /users', error.message);
+      throw new NotFoundException(`User not found.`);
+    }
 
-      const { id, ...updateData } = putUserDto;
-
-      // INPUT VALIDATION
-
-      if (!id) {
+    // VALIDATE ISACTIVE STATE
+    if (updateData.isActive !== undefined) {
+      if (updateData.isActive === existingUser.isActive) {
         throw new BadRequestException(
-          `No identifier was provided. Please provide id.`,
+          `User is already ${updateData.isActive ? 'active' : 'inactive'}.`,
         );
       }
-
-      // GET EXISTING USER
-
-      let existingUser: User;
-      try {
-        const response = await this.getUserUseCase.execute({ id });
-        existingUser = response.data;
-      } catch (error) {
-        this.logger.warn('PUT /users', error.message);
-        throw new NotFoundException(`User not found.`);
-      }
-
-      // VALIDATE ISACTIVE STATE
-
-      if (updateData.isActive !== undefined) {
-        if (updateData.isActive === existingUser.isActive) {
-          throw new BadRequestException(
-            `User is already ${updateData.isActive ? 'active' : 'inactive'}.`,
-          );
-        }
-      }
-
-      // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
-
-      // CHECK THAT THERE IS DATA TO UPDATE
-
-      if (Object.keys(updateData).length === 0) {
-        throw new BadRequestException(`No data was provided for updating.`);
-      }
-
-      // REPOSITORY
-
-      const userRepository: Repository<User> =
-        await this.repositoryService.getRepository(User);
-
-      // UPDATE
-
-      const updatedUser = await userRepository.save({
-        ...existingUser,
-        ...updateData,
-      } as User);
-
-      // RESPONSE
-
-      return { data: updatedUser };
-    } catch (error) {
-      throw error;
     }
+
+    // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
+
+    // CHECK THAT THERE IS DATA TO UPDATE
+    if (Object.keys(updateData).length === 0) {
+      throw new BadRequestException(`No data was provided for updating.`);
+    }
+
+    // REPOSITORY
+
+    const userRepository: Repository<User> =
+      await this.repositoryService.getRepository(User);
+
+    // UPDATE
+
+    const updatedUser = await userRepository.save({
+      ...existingUser,
+      ...updateData,
+    } as User);
+
+    // RESPONSE
+
+    return { data: updatedUser };
   }
 }

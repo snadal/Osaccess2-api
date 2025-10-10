@@ -1,9 +1,9 @@
 import { Body, Controller, Param, Put } from '@nestjs/common';
-import { PutFloorUseCase } from './put-floor.use-case';
-import { PutFloorDto } from './put-floor.dto';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutFloorDto } from 'src/modules/core/floor/commands/put-floor/put-floor.dto';
+import { PutFloorUseCase } from 'src/modules/core/floor/commands/put-floor/put-floor.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Floors')
 @Controller()

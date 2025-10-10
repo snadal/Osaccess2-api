@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
-import { GetLockSlotListDto } from './get-lock-slot-list.dto';
-import { GetLockSlotListUseCase } from './get-lock-slot-list.use-case';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { GetLockSlotListDto } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.dto';
+import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 /**
  * Future mixed endpoint routes:
@@ -19,7 +19,9 @@ export class GetLockSlotListController {
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('v1/lock-slots')
-  async getLockSlotList(@Query() getLockSlotListDto: GetLockSlotListDto) {
+  async getLockSlotList(
+    @Query() getLockSlotListDto: GetLockSlotListDto,
+  ): Promise<any> {
     return this.getLockSlotListUseCase.execute(getLockSlotListDto);
   }
 }

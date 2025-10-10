@@ -1,9 +1,9 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { PostOmnilockPasswordDto } from './post-omnilock-password.dto';
-import { PostOmnilockPasswordUseCase } from './post-omnilock-password.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Body, Controller, Post } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { PostOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.dto';
+import { PostOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
 
 @SwaggerDecorator('Services - Omnilock - Password')
 @Controller()

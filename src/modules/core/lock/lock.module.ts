@@ -1,22 +1,22 @@
 import { Module } from '@nestjs/common';
-import { LockSlotModule } from '../lock-slot/lock-slot.module';
-import { GetLockController } from './queries/get-lock/get-lock.controller';
-import { GetLockUseCase } from './queries/get-lock/get-lock.use-case';
-import { PostLockController } from './commands/post-lock/post-lock.controller';
-import { PostLockUseCase } from './commands/post-lock/post-lock.use-case';
-import { GetLockListController } from './queries/get-lock-list/get-lock-list.controller';
-import { GetLockListUseCase } from './queries/get-lock-list/get-lock-list.user-case';
-import { LogModule } from '../log/log.module';
+import { FloorModule } from 'src/modules/core/floor/floor.module';
+import { DeleteLockController } from 'src/modules/core/lock/commands/delete-lock/delete-lock.controller';
+import { DeleteLockUseCase } from 'src/modules/core/lock/commands/delete-lock/delete-lock.use-case';
+import { PostLockController } from 'src/modules/core/lock/commands/post-lock/post-lock.controller';
+import { PostLockUseCase } from 'src/modules/core/lock/commands/post-lock/post-lock.use-case';
+import { PutLockController } from 'src/modules/core/lock/commands/put-lock/put-lock.controller';
+import { PutLockUseCase } from 'src/modules/core/lock/commands/put-lock/put-lock.use-case';
+import { GetLockController } from 'src/modules/core/lock/queries/get-lock/get-lock.controller';
+import { GetLockUseCase } from 'src/modules/core/lock/queries/get-lock/get-lock.use-case';
+import { GetLockListController } from 'src/modules/core/lock/queries/get-lock-list/get-lock-list.controller';
+import { GetLockListUseCase } from 'src/modules/core/lock/queries/get-lock-list/get-lock-list.user-case';
+import { GetLockParamsController } from 'src/modules/core/lock/queries/get-lock-params/get-lock-params.controller';
+import { GetLockParamsUseCase } from 'src/modules/core/lock/queries/get-lock-params/get-lock-params.use-case';
+import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { LogModule } from 'src/modules/core/log/log.module';
+import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { OmnilockModule } from 'src/modules/integration/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { FloorModule } from '../floor/floor.module';
-import { ZoneModule } from '../zone/zone.module';
-import { DeleteLockController } from './commands/delete-lock/delete-lock.controller';
-import { DeleteLockUseCase } from './commands/delete-lock/delete-lock.use-case';
-import { PutLockController } from './commands/put-lock/put-lock.controller';
-import { PutLockUseCase } from './commands/put-lock/put-lock.use-case';
-import { GetLockParamsController } from './queries/get-lock-params/get-lock-params.controller';
-import { GetLockParamsUseCase } from './queries/get-lock-params/get-lock-params.use-case';
 
 @Module({
   imports: [

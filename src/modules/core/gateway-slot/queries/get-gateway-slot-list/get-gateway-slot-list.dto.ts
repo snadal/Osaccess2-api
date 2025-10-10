@@ -1,16 +1,16 @@
-import { IsOptional, IsString, IsNumber, IsEnum } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  COMMON_PAGINATION_SORT_ENUM,
+  GATEWAY_SLOT_ENTITY_FIELDS_ENUM,
+  GATEWAY_SLOT_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/enum.constant';
 import {
   ClassTransformerUtils,
   ClassTransformerUtils as CTU,
 } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import {
-  GATEWAY_SLOT_ENTITY_FIELDS_ENUM,
-  GATEWAY_SLOT_ENTITY_INCLUDE_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/enum.constant';
-import { ApiProperty } from '@nestjs/swagger';
+import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 
 export class GetGatewaySlotListDto extends CommonPaginationDto {
   @IsOptional()

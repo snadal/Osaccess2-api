@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { GetOmnilockSigninTokenController } from './queries/get-omnilock-signin-token/get-omnilock-signin-token.controller';
-import { GetOmnilockSigninTokenUseCase } from './queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
 import { LogModule } from 'src/modules/core/log/log.module';
+import { GetOmnilockSigninTokenController } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.controller';
+import { GetOmnilockSigninTokenUseCase } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
 
 @Module({
   imports: [LogModule],

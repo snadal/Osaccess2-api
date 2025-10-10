@@ -1,22 +1,22 @@
 import { Module } from '@nestjs/common';
-import { SubSpaceModule } from '../sub-space/sub-space.module';
-import { GetLockSlotController } from './queries/get-lock-slot/get-lock-slot.controller';
-import { GetLockSlotUseCase } from './queries/get-lock-slot/get-lock-slot.use-case';
-import { PostLockSlotUseCase } from './commands/post-lock-slot/post-lock-slot.use-case';
-import { PostLockSlotController } from './commands/post-lock-slot/post-lock-slot.controller';
-import { GetLockSlotListByInfrastructureController } from './queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.controller';
-import { GetLockSlotListByInfrastructureUseCase } from './queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
-import { SpaceModule } from '../space/space.module';
-import { GetLockSlotListController } from './queries/get-lock-slot-list/get-lock-slot-list.controller';
-import { GetLockSlotListUseCase } from './queries/get-lock-slot-list/get-lock-slot-list.use-case';
-import { LogModule } from '../log/log.module';
+import { FloorModule } from 'src/modules/core/floor/floor.module';
+import { DeleteLockSlotController } from 'src/modules/core/lock-slot/commands/delete-lock-slot/delete-lock-slot.controller';
+import { DeleteLockSlotUseCase } from 'src/modules/core/lock-slot/commands/delete-lock-slot/delete-lock-slot.use-case';
+import { PostLockSlotController } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.controller';
+import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
+import { PutLockSlotController } from 'src/modules/core/lock-slot/commands/put-lock-slot/put-lock-slot.controller';
+import { PutLockSlotUseCase } from 'src/modules/core/lock-slot/commands/put-lock-slot/put-lock-slot.use-case';
+import { GetLockSlotController } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.controller';
+import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
+import { GetLockSlotListController } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.controller';
+import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
+import { GetLockSlotListByInfrastructureController } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.controller';
+import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
+import { LogModule } from 'src/modules/core/log/log.module';
+import { SpaceModule } from 'src/modules/core/space/space.module';
+import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
+import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
-import { FloorModule } from '../floor/floor.module';
-import { ZoneModule } from '../zone/zone.module';
-import { DeleteLockSlotController } from './commands/delete-lock-slot/delete-lock-slot.controller';
-import { DeleteLockSlotUseCase } from './commands/delete-lock-slot/delete-lock-slot.use-case';
-import { PutLockSlotController } from './commands/put-lock-slot/put-lock-slot.controller';
-import { PutLockSlotUseCase } from './commands/put-lock-slot/put-lock-slot.use-case';
 
 @Module({
   imports: [

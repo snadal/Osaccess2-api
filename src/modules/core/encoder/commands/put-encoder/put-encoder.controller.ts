@@ -1,17 +1,17 @@
 import {
   Body,
   Controller,
-  Param,
-  Put,
-  ParseIntPipe,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Put,
 } from '@nestjs/common';
-import { PutEncoderUseCase } from './put-encoder.use-case';
-import { PutEncoderDto } from './put-encoder.dto';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutEncoderDto } from 'src/modules/core/encoder/commands/put-encoder/put-encoder.dto';
+import { PutEncoderUseCase } from 'src/modules/core/encoder/commands/put-encoder/put-encoder.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Encoder')
 @Controller()

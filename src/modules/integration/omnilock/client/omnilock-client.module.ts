@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { LogModule } from 'src/modules/core/log/log.module';
-import { GetOmnilockClientHotelInfoController } from './queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.controller';
-import { GetOmnilockClientHotelInfoUseCase } from './queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
-import { OmnilockManagerModule } from '../manager/get-omnilock-credentials/omnilock-manager.module';
+import { GetOmnilockClientHotelInfoController } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.controller';
+import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
+import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],

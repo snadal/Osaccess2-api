@@ -24,40 +24,11 @@ export class AESNodeCryptor {
   }
 
   /**
-   * Derives the key and IV using OpenSSL's EVP_BytesToKey method with MD5.
-   * @param password - The password buffer.
-   * @param keyLen - The desired key length.
-   * @param ivLen - The desired IV length.
-   * @returns An object containing the key and IV.
-   */
-  private evpBytesToKey(
-    password: Buffer,
-    keyLen: number,
-    ivLen: number,
-  ): { key: Buffer; iv: Buffer } {
-    let dtot = Buffer.alloc(0);
-    let d = Buffer.alloc(0);
-
-    while (dtot.length < keyLen + ivLen) {
-      d = crypto
-        .createHash('md5')
-        .update(Buffer.concat([d, password]))
-        .digest();
-      dtot = Buffer.concat([dtot, d]);
-    }
-
-    return {
-      key: dtot.slice(0, keyLen),
-      iv: dtot.slice(keyLen, keyLen + ivLen),
-    };
-  }
-
-  /**
    * Encrypts data using AES-256-CBC and encodes the result with Base64.
    * @param data - The plaintext string to encrypt.
    * @returns Base64-encoded ciphertext.
    */
-  public encrypt(data: string): string {
+  encrypt(data: string): string {
     const cipher = crypto.createCipheriv('aes-256-cbc', this.key, this.iv);
     const encrypted = Buffer.concat([
       cipher.update(data, 'utf8'),
@@ -71,7 +42,7 @@ export class AESNodeCryptor {
    * @param encryptedData - Base64-encoded ciphertext.
    * @returns Decrypted plaintext string.
    */
-  public decrypt(encryptedData: string): string {
+  decrypt(encryptedData: string): string {
     try {
       const encryptedBytes = Buffer.from(encryptedData, 'base64');
       const decipher = crypto.createDecipheriv(
@@ -88,6 +59,35 @@ export class AESNodeCryptor {
       console.error(`Decryption error: ${error.message}`);
       throw new Error('Decryption failed.');
     }
+  }
+
+  /**
+   * Derives the key and IV using OpenSSL's EVP_BytesToKey method with MD5.
+   * @param password - The password buffer.
+   * @param keyLen - The desired key length.
+   * @param ivLen - The desired IV length.
+   * @returns An object containing the key and IV.
+   */
+  private evpBytesToKey(
+    password: Buffer,
+    keyLen: number,
+    ivLen: number,
+  ): { key: Buffer; iv: Buffer } {
+    let dtot: Buffer = Buffer.alloc(0);
+    let d: Buffer = Buffer.alloc(0);
+
+    while (dtot.length < keyLen + ivLen) {
+      d = crypto
+        .createHash('md5')
+        .update(Buffer.concat([d, password]))
+        .digest();
+      dtot = Buffer.concat([dtot, d]);
+    }
+
+    return {
+      key: dtot.slice(0, keyLen),
+      iv: dtot.slice(keyLen, keyLen + ivLen),
+    };
   }
 }
 

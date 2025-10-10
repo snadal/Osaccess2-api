@@ -3,9 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DeleteSubSpaceDto } from './delete-sub-space.dto';
-import { PutSubSpaceUseCase } from '../put-sub-space/put-sub-space.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { DeleteSubSpaceDto } from 'src/modules/core/sub-space/commands/delete-sub-space/delete-sub-space.dto';
+import { PutSubSpaceUseCase } from 'src/modules/core/sub-space/commands/put-sub-space/put-sub-space.use-case';
 
 @Injectable()
 export class DeleteSubSpaceUseCase {
@@ -23,7 +23,6 @@ export class DeleteSubSpaceUseCase {
       const { id } = deleteSubSpaceDto;
 
       // INPUT VALIDATION
-
       if (!id) {
         throw new BadRequestException('Sub space ID is required');
       }

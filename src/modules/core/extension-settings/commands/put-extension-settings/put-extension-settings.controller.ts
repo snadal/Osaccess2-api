@@ -1,17 +1,17 @@
 import {
   Body,
   Controller,
-  Param,
-  Put,
-  ParseIntPipe,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Put,
 } from '@nestjs/common';
-import { PutExtensionSettingsUseCase } from './put-extension-settings.use-case';
-import { PutExtensionSettingsDto } from './put-extension-settings.dto';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
+import { PutExtensionSettingsDto } from 'src/modules/core/extension-settings/commands/put-extension-settings/put-extension-settings.dto';
+import { PutExtensionSettingsUseCase } from 'src/modules/core/extension-settings/commands/put-extension-settings/put-extension-settings.use-case';
+import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 
 @SwaggerDecorator('Core - Extension Settings')
 @Controller()
