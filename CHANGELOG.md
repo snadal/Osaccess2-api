@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.23.0] 10/10/2025
+
+### Added
+
+- feature/89. Nuevas reglas ESLINT para todo.
+
 ## [0.22.0] 10/10/2025
 
 ### Added
