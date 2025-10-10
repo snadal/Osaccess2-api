@@ -44,7 +44,17 @@ export class PutMethodUseCase {
         existingMethod = response.data;
       } catch (error) {
         this.logger.warn('PUT /methods', error.message);
-        throw new NotFoundException(`Method with ID ${id} not found.  `);
+        throw new NotFoundException(`Method not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingMethod.isActive) {
+          throw new BadRequestException(
+            `Method is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // VALIDATE DATES

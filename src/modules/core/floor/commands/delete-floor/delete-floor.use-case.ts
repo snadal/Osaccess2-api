@@ -1,27 +1,17 @@
 import {
-  Injectable,
-  Scope,
   BadRequestException,
+  Injectable,
   NotFoundException,
-  Inject,
 } from '@nestjs/common';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { GetFloorUseCase } from '../../queries/get-floor/get-floor.use-case';
 import { DeleteFloorDto } from './delete-floor.dto';
-import { Floor } from '../../entities/floor.entity';
-import { Repository } from 'typeorm';
-import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { PutFloorUseCase } from '../put-floor/put-floor.use-case';
+import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteFloorUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly repositoryService: RepositoryService,
-    private readonly getFloorUseCase: GetFloorUseCase,
+    private readonly putFloorUseCase: PutFloorUseCase,
   ) {}
 
   async execute(deleteFloorDto: DeleteFloorDto): Promise<{ message: string }> {
@@ -36,39 +26,26 @@ export class DeleteFloorUseCase {
         throw new BadRequestException('Floor ID is required');
       }
 
-      // SEARCH
-
-      const response = await this.getFloorUseCase.execute({
+      // Prepare update DTO for soft delete
+      const updateDto = {
         id,
-        include: [FLOOR_ENTITY_INCLUDE_ENUM.SPACES],
-      });
+        isActive: false,
+      };
 
-      const floor = response.data;
-
-      if (!floor) {
-        throw new NotFoundException(
-          `Floor with id ${id} not found or already deleted.`,
-        );
-      }
-
-      // REPOSITORY
-
-      const floorRepository: Repository<Floor> =
-        await this.repositoryService.getRepository(Floor);
-
-      floor.isActive = false;
-
-      // SAVE
-
-      await floorRepository.save(floor);
-
-      // RESPONSE
+      // Use putFloorUseCase to perform the soft delete
+      await this.putFloorUseCase.execute(updateDto);
 
       return {
-        message: `Floor with id ${id} has been successfully deleted.`,
+        message: `Floor with id ${deleteFloorDto.id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /floor', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('Floor not found.');
+      }
+
       throw error;
     }
   }

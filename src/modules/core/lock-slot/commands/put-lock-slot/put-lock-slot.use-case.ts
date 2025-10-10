@@ -45,7 +45,17 @@ export class PutLockSlotUseCase {
         existingLockSlot = response.data;
       } catch (error) {
         this.logger.warn('PUT /lock-slots', error.message);
-        throw new NotFoundException(`LockSlot with ID ${id} not found.  `);
+        throw new NotFoundException(`Lock slot not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingLockSlot.isActive) {
+          throw new BadRequestException(
+            `Lock slot is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // NAME CONFLICT VALIDATION

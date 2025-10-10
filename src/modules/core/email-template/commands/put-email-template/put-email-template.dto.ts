@@ -7,15 +7,6 @@ export class PutEmailTemplateDto {
   id?: number;
 
   @ApiProperty({
-    type: Boolean,
-    required: false,
-    example: true,
-  })
-  @IsBoolean()
-  @IsOptional()
-  isActive?: boolean;
-
-  @ApiProperty({
     type: String,
     required: false,
   })
@@ -67,4 +58,12 @@ export class PutEmailTemplateDto {
   @IsString()
   @IsOptional()
   version?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
 }

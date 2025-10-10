@@ -36,7 +36,7 @@ export class PutZoneUseCase {
         );
       }
 
-      // 3) GET EXISTING ZONE
+      // GET EXISTING ZONE
 
       let existingZone: Zone;
       try {
@@ -44,7 +44,17 @@ export class PutZoneUseCase {
         existingZone = response.data;
       } catch (error) {
         this.logger.warn('PUT /zones', error.message);
-        throw new NotFoundException(`Zone with ID ${id} not found. `);
+        throw new NotFoundException(`Zone not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingZone.isActive) {
+          throw new BadRequestException(
+            `Zone is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // CHECK THAT THERE IS DATA TO UPDATE

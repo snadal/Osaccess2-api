@@ -1,5 +1,4 @@
-import { Controller, Delete, Param, Body } from '@nestjs/common';
-import { DeletePermissionDto } from './delete-permission.dto';
+import { Controller, Delete, Param } from '@nestjs/common';
 import { DeletePermissionUseCase } from './delete-permission.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
@@ -16,9 +15,8 @@ export class DeletePermissionController {
   @Delete('v1/permissions/:id')
   async deletePermission(
     @Param('id') id: string,
-    @Body() deletePermissionDto: DeletePermissionDto,
   ): Promise<{ message: string }> {
-    deletePermissionDto.id = parseInt(id);
+    const deletePermissionDto = { id: parseInt(id) };
     return await this.deletePermissionUseCase.execute(deletePermissionDto);
   }
 }

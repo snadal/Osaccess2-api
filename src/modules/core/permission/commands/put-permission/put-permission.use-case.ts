@@ -46,7 +46,17 @@ export class PutPermissionUseCase {
         existingPermission = response.data;
       } catch (error) {
         this.logger.warn('PUT /permissions', error.message);
-        throw new NotFoundException(`Permission with ID ${id} not found.`);
+        throw new NotFoundException(`Permission not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingPermission.isActive) {
+          throw new BadRequestException(
+            `Permission is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // CHECK THAT THERE IS DATA TO UPDATE

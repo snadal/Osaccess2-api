@@ -1,19 +1,17 @@
-import { Injectable, Scope, BadRequestException, Inject } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DeleteEmailTemplateDto } from './delete-email-template.dto';
-import { EmailTemplate } from '../../entities/email-template.entity';
-import { GetEmailTemplateUseCase } from '../../queries/get-email-template/get-email-template.use-case';
+import { PutEmailTemplateUseCase } from '../put-email-template/put-email-template.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteEmailTemplateUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
+    private readonly putEmailTemplateUseCase: PutEmailTemplateUseCase,
   ) {}
 
   async execute(
@@ -27,32 +25,29 @@ export class DeleteEmailTemplateUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(`Email template ID is required.`);
+        throw new BadRequestException('Email Template ID is required');
       }
 
-      // VALIDATE EMAIL TEMPLATE EXISTS
-
-      const emailTemplate = await this.getEmailTemplateUseCase.execute({
+      // Prepare update DTO for soft delete
+      const updateDto = {
         id,
-      });
+        isActive: false,
+      };
 
-      // REPOSITORY
-
-      const emailTemplateRepository: Repository<EmailTemplate> =
-        await this.repositoryService.getRepository(EmailTemplate);
-
-      // SOFT DELETE EMAIL TEMPLATE
-
-      emailTemplate.isActive = false;
-      await emailTemplateRepository.save(emailTemplate);
-
-      // RESPONSE
+      // Use putEmailTemplateUseCase to perform the soft delete
+      await this.putEmailTemplateUseCase.execute(updateDto);
 
       return {
-        message: `Email template with id ${id} has been successfully deleted.`,
+        message: `Email template with id ${deleteEmailTemplateDto.id} has been successfully deleted.`,
       };
     } catch (error) {
-      this.logger.warn('DELETE /email-templates', error.message);
+      this.logger.warn('DELETE /email-template', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('Email template not found.');
+      }
+
       throw error;
     }
   }

@@ -1,114 +1,51 @@
 import {
-  Injectable,
-  Scope,
-  NotFoundException,
   BadRequestException,
-  Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteUserDto } from './delete-user.dto';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
-import { Method } from 'src/modules/core/method/entities/method.entity';
-import { User } from '../../entities/user.entity';
-import { GetUserUseCase } from '../../queries/get-user/get-user.use-case';
-import { USER_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { PutUserUseCase } from '../put-user/put-user.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteUserUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
-    private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly getUserUseCase: GetUserUseCase,
+    private readonly putUserUseCase: PutUserUseCase,
   ) {}
 
   async execute(deleteUserDto: DeleteUserDto): Promise<{ message: string }> {
     try {
       // INPUT DESTRUCTURE
 
-      const { id, cascade = true } = deleteUserDto;
+      const { id } = deleteUserDto;
 
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(`User ID is required.`);
+        throw new BadRequestException('User ID is required');
       }
 
-      // VALIDATE USER EXISTS AND GET WITH RELATIONS
-
-      const include = [
-        USER_ENTITY_INCLUDE_ENUM.CREATED_PERMISSIONS,
-        USER_ENTITY_INCLUDE_ENUM.OWN_PERMISSIONS,
-        USER_ENTITY_INCLUDE_ENUM.CREATED_METHODS,
-      ];
-
-      //VALIDATE USER EXISTS
-      const response = await this.getUserUseCase.execute({
+      // Prepare update DTO for soft delete
+      const updateDto = {
         id,
-        include,
-      });
-      const user = response.data;
+        isActive: false,
+      };
 
-      // REPOSITORIES
-
-      const userRepository: Repository<User> =
-        await this.repositoryService.getRepository(User);
-
-      const permissionRepository: Repository<Permission> =
-        await this.repositoryService.getRepository(Permission);
-
-      const methodRepository: Repository<Method> =
-        await this.repositoryService.getRepository(Method);
-
-      // SOFT DELETE USER
-
-      user.isActive = false;
-      await userRepository.save(user);
-
-      // CASCADE DELETE RELATED ENTITIES
-
-      if (cascade) {
-        // Soft delete created permissions
-        if (user.createdPermissions?.length > 0) {
-          for (const permission of user.createdPermissions) {
-            if (permission.isActive) {
-              permission.isActive = false;
-              await permissionRepository.save(permission);
-            }
-          }
-        }
-
-        // Soft delete own permissions
-        if (user.ownPermissions?.length > 0) {
-          for (const permission of user.ownPermissions) {
-            if (permission.isActive) {
-              permission.isActive = false;
-              await permissionRepository.save(permission);
-            }
-          }
-        }
-
-        // Soft delete created methods
-        if (user.createdMethods?.length > 0) {
-          for (const method of user.createdMethods) {
-            if (method.isActive) {
-              method.isActive = false;
-              await methodRepository.save(method);
-            }
-          }
-        }
-      }
-
-      // RESPONSE
+      // Use putUserUseCase to perform the soft delete
+      await this.putUserUseCase.execute(updateDto);
 
       return {
-        message: `User with id ${id} has been successfully deleted${cascade ? ' along with its related entities' : ''}.`,
+        message: `User with id ${deleteUserDto.id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /users', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('User not found.');
+      }
+
       throw error;
     }
   }

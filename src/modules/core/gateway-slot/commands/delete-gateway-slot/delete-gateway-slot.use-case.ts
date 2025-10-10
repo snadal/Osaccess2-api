@@ -1,26 +1,17 @@
 import {
-  Injectable,
-  Scope,
-  NotFoundException,
   BadRequestException,
-  Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteGatewaySlotDto } from './delete-gateway-slot.dto';
-import { GatewaySlot } from '../../entities/gateway-slot.entity';
-import { GetGatewaySlotUseCase } from '../../queries/get-gateway-slot/get-gateway-slot.use-case';
+import { PutGatewaySlotUseCase } from '../put-gateway-slot/put-gateway-slot.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteGatewaySlotUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly repositoryService: RepositoryService,
-    private readonly getGatewaySlotUseCase: GetGatewaySlotUseCase,
+    private readonly putGatewaySlotUseCase: PutGatewaySlotUseCase,
   ) {}
 
   async execute(
@@ -34,43 +25,29 @@ export class DeleteGatewaySlotUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException('Gateway slot ID is required.');
+        throw new BadRequestException('Gateway slot ID is required');
       }
 
-      // REPOSITORIES
-
-      const gatewaySlotRepository: Repository<GatewaySlot> =
-        await this.repositoryService.getRepository(GatewaySlot);
-
-      // VALIDATE GATEWAY SLOT EXISTS
-
-      const response = await this.getGatewaySlotUseCase.execute({
+      // Prepare update DTO for soft delete
+      const updateDto = {
         id,
-      });
+        isActive: false,
+      };
 
-      const gatewaySlot = response.data;
-
-      if (!gatewaySlot) {
-        throw new NotFoundException(
-          `GatewaySlot with id ${id} not found or already deleted.`,
-        );
-      }
-
-      // UPDATE
-
-      gatewaySlot.isActive = false;
-
-      // SAVE
-
-      await gatewaySlotRepository.save(gatewaySlot);
-
-      // RESPONSE
+      // Use putGatewaySlotUseCase to perform the soft delete
+      await this.putGatewaySlotUseCase.execute(updateDto);
 
       return {
-        message: `GatewaySlot with id ${id} has been successfully deleted.`,
+        message: `Gateway slot with id ${deleteGatewaySlotDto.id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /gateway-slots', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('Gateway slot not found.');
+      }
+
       throw error;
     }
   }

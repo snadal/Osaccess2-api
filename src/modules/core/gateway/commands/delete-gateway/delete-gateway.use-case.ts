@@ -1,26 +1,17 @@
 import {
-  Injectable,
-  Scope,
-  NotFoundException,
   BadRequestException,
-  Inject,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { RepositoryService } from 'src/modules/repository/repository.service';
 import { DeleteGatewayDto } from './delete-gateway.dto';
-import { Gateway } from '../../entities/gateway.entity';
-import { GetGatewayUseCase } from '../../queries/get-gateway/get-gateway.use-case';
+import { PutGatewayUseCase } from '../put-gateway/put-gateway.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 
-@Injectable({ scope: Scope.REQUEST })
+@Injectable()
 export class DeleteGatewayUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerUseCase,
-    private readonly repositoryService: RepositoryService,
-    private readonly getGatewayUseCase: GetGatewayUseCase,
+    private readonly putGatewayUseCase: PutGatewayUseCase,
   ) {}
 
   async execute(
@@ -34,41 +25,29 @@ export class DeleteGatewayUseCase {
       // INPUT VALIDATION
 
       if (!id) {
-        throw new BadRequestException(`Gateway ID is required.`);
+        throw new BadRequestException('Gateway ID is required');
       }
 
-      // REPOSITORIES
+      // Prepare update DTO for soft delete
+      const updateDto = {
+        id,
+        isActive: false,
+      };
 
-      const gatewayRepository: Repository<Gateway> =
-        await this.repositoryService.getRepository(Gateway);
-
-      // VALIDATE GATEWAY EXISTS
-
-      const response = await this.getGatewayUseCase.execute({ id });
-
-      const gateway = response.data;
-
-      if (!gateway) {
-        throw new NotFoundException(
-          `Gateway with id ${id} not found or already deleted.`,
-        );
-      }
-
-      // UPDATE
-
-      gateway.isActive = false;
-
-      // SAVE
-
-      await gatewayRepository.save(gateway);
-
-      // RESPONSE
+      // Use putGatewayUseCase to perform the soft delete
+      await this.putGatewayUseCase.execute(updateDto);
 
       return {
-        message: `Gateway with id ${id} has been successfully deleted.`,
+        message: `Gateway with id ${deleteGatewayDto.id} has been successfully deleted.`,
       };
     } catch (error) {
       this.logger.warn('DELETE /gateways', error.message);
+
+      // If it's a NotFoundException, throw with delete-specific message
+      if (error.name === 'NotFoundException') {
+        throw new NotFoundException('Gateway not found.');
+      }
+
       throw error;
     }
   }

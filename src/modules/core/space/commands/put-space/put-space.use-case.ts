@@ -44,7 +44,17 @@ export class PutSpaceUseCase {
         existingSpace = response.data;
       } catch (error) {
         this.logger.warn('PUT /spaces', error.message);
-        throw new NotFoundException(`Space with ID ${id} not found.`);
+        throw new NotFoundException(`Space not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingSpace.isActive) {
+          throw new BadRequestException(
+            `Space is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // CHECK THAT THERE IS DATA TO UPDATE

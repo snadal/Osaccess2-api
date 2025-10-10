@@ -44,7 +44,17 @@ export class PutSubSpaceUseCase {
         existingSubSpace = await this.getSubSpaceUseCase.execute({ id });
       } catch (error) {
         this.logger.warn('PUT /sub-spaces', error.message);
-        throw new NotFoundException(`SubSpace with ID ${id} not found.`);
+        throw new NotFoundException(`Sub space not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingSubSpace.data.isActive) {
+          throw new BadRequestException(
+            `Sub space is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // NAME CONFLICT VALIDATION

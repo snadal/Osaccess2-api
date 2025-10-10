@@ -47,7 +47,17 @@ export class PutKeyUseCase {
         existingKey = response.data;
       } catch (error) {
         this.logger.warn('PUT /keys', error.message);
-        throw new NotFoundException(`Key with ID ${id} not found.`);
+        throw new NotFoundException(`Key not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingKey.isActive) {
+          throw new BadRequestException(
+            `Key is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // VALIDATE RELATIONS

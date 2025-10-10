@@ -1,5 +1,4 @@
-import { Controller, Delete, Param, Body, ParseIntPipe } from '@nestjs/common';
-import { DeleteUserDto } from './delete-user.dto';
+import { Controller, Delete, Param, ParseIntPipe } from '@nestjs/common';
 import { DeleteUserUseCase } from './delete-user.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
@@ -14,9 +13,8 @@ export class DeleteUserController {
   @Delete('v1/users/:id')
   async deleteUser(
     @Param('id', ParseIntPipe) id: number,
-    @Body() deleteUserDto: DeleteUserDto,
   ): Promise<{ message: string }> {
-    deleteUserDto.id = id;
+    const deleteUserDto = { id };
     return await this.deleteUserUseCase.execute(deleteUserDto);
   }
 }

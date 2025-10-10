@@ -1,5 +1,4 @@
-import { Controller, Delete, Param, Body, ParseIntPipe } from '@nestjs/common';
-import { DeleteEmailTemplateDto } from './delete-email-template.dto';
+import { Controller, Delete, Param } from '@nestjs/common';
 import { DeleteEmailTemplateUseCase } from './delete-email-template.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
@@ -16,9 +15,9 @@ export class DeleteEmailTemplateController {
   @Delete('v1/email-templates/:id')
   async deleteEmailTemplate(
     @Param('id') id: string,
-    @Body() deleteEmailTemplateDto: DeleteEmailTemplateDto,
   ): Promise<{ message: string }> {
-    deleteEmailTemplateDto.id = parseInt(id);
+    const deleteEmailTemplateDto = { id: parseInt(id) };
+
     return await this.deleteEmailTemplateUseCase.execute(
       deleteEmailTemplateDto,
     );

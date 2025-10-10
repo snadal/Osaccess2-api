@@ -47,7 +47,17 @@ export class PutFloorUseCase {
         existingFloor = response.data;
       } catch (error) {
         this.logger.warn('PUT /floors', error.message);
-        throw new NotFoundException(`Floor with ID ${id} not found.`);
+        throw new NotFoundException(`Floor not found.`);
+      }
+
+      // VALIDATE ISACTIVE STATE
+
+      if (updateData.isActive !== undefined) {
+        if (updateData.isActive === existingFloor.isActive) {
+          throw new BadRequestException(
+            `Floor is already ${updateData.isActive ? 'active' : 'inactive'}.`,
+          );
+        }
       }
 
       // NAME CONFLICT VALIDATION
