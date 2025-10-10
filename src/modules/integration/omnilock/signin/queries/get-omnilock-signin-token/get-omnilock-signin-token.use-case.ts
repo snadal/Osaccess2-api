@@ -3,7 +3,10 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { GetOmnilockSigninTokenDto } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
+import {
+  GetOmnilockSigninTokenDto,
+  OmnilockSigninTokenResponseDto,
+} from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
 
 @Injectable()
 export class GetOmnilockSigninTokenUseCase {
@@ -13,7 +16,7 @@ export class GetOmnilockSigninTokenUseCase {
   ) {}
   async execute(
     getOmnilockSigninTokenDto: GetOmnilockSigninTokenDto,
-  ): Promise<any> {
+  ): Promise<{ data: OmnilockSigninTokenResponseDto }> {
     const now = Date.now();
 
     // Descructure DTO fields.
@@ -22,7 +25,9 @@ export class GetOmnilockSigninTokenUseCase {
 
     // Validate the required fields.
     if (!clientId || !clientSecret || !username || !password) {
-      throw new Error('Missing required fields');
+      throw new Error(
+        `Missing required fields: clientId, clientSecret, username, password`,
+      );
     }
 
     // Retrieve tenant information
@@ -49,7 +54,7 @@ export class GetOmnilockSigninTokenUseCase {
     // Make the request.
     try {
       // Make the request to Omnilock API.
-      const response = await axios.get(url);
+      const response = await axios.get<OmnilockSigninTokenResponseDto>(url);
 
       // Save success log.
       await this.postHttpLogUseCase.execute({
@@ -60,19 +65,27 @@ export class GetOmnilockSigninTokenUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: (Date.now() - now).toString() + 'ms',
       });
 
       // Return the response data.
-      return response.data;
+      return { data: response.data };
     } catch (error) {
       // Extract relevant error information
       const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || error.message;
       const exceptionMessage = error.response?.statusText || error.message;
 
+      // Determinar el mensaje de error basado en el formato de respuesta
+
+      let errorMessage = exceptionMessage;
+      if (responseData?.errmsg) {
+        errorMessage = responseData.errmsg;
+      } else if (responseData?.error?.message) {
+        errorMessage = responseData.error.message;
+      }
       // Save error log.
       await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
@@ -80,10 +93,10 @@ export class GetOmnilockSigninTokenUseCase {
         method: 'GET',
         url: url.split('?')[0],
         statusCode,
-        message: responseData.error.message,
+        message: errorMessage,
         query,
         body: this.request.body,
-        response: responseData,
+        response: JSON.stringify(responseData),
         exception: exceptionMessage,
         responseTime: (Date.now() - now).toString() + 'ms',
       });

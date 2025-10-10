@@ -18,6 +18,7 @@ export class GetOmnilockCredentialsUseCase {
   async execute(
     getOmnilockCredentialsDto: GetOmnilockCredentialsDto,
   ): Promise<GetOmnilockCredentialsResDto> {
+    // Destructure DTO fields
     const { omnilockId, doLogin } = getOmnilockCredentialsDto;
 
     // Retrieve tenant information
@@ -64,12 +65,12 @@ export class GetOmnilockCredentialsUseCase {
       const accessToken = await this.getOmnilockSigninTokenUseCase.execute(
         getOmnilockCredentialsResDto,
       );
-      if (accessToken?.errcode) {
+      if (accessToken?.data?.errcode) {
         throw new BadRequestException('Bad Omnilock credentials from db.');
       }
 
       (getOmnilockCredentialsResDto as any).access_token =
-        accessToken.access_token;
+        accessToken.data.access_token;
     }
 
     return getOmnilockCredentialsResDto;
