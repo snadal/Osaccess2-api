@@ -18,6 +18,11 @@ export class LoggingInterceptor implements NestInterceptor {
     const now = Date.now();
     const request = context.switchToHttp().getRequest();
 
+    // Skip logging for health check endpoint
+    if (request.path === '/api/v1/health') {
+      return next.handle();
+    }
+
     return next.handle().pipe(
       tap({
         next: (responseData: any) => {

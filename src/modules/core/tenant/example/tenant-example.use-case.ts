@@ -26,39 +26,12 @@ export class TenantExampleUseCase {
         timeZone: tenant.timeZone,
         preferredLanguage: tenant.preferredLanguage,
       },
-      extensions: {
-        hasStaffExtension: tenant.hasStaffManagementExtension,
-        hasHotelExtension: tenant.hasHotelManagementExtension,
-        hasOfficeExtension: tenant.hasOfficeManagementExtension,
-        hasMifareClassicCardExtension:
-          tenant.hasMifareClassicCardMethodExtension,
-        hasMifareDesfireCardExtension:
-          tenant.hasMifareDesfireCardMethodExtension,
-        hasEkeyExtension: tenant.hasEkeyMethodExtension,
-        hasPasscodeExtension: tenant.hasPasscodeMethodExtension,
-        hasWalletExtension: tenant.hasWalletMethodExtension,
-        hasEmailNotificationExtension: tenant.hasEmailNotificationExtension,
-        hasWhatsappNotificationExtension:
-          tenant.hasWhatsappNotificationExtension,
-        hasSMSNotificationExtension: tenant.hasSMSNotificationExtension,
-        hasCustomEmailTemplatesExtension:
-          tenant.hasCustomEmailTemplatesPluginExtension,
-        hasCardOSAccessV2Extension: tenant.hasCardOSAccessV2PluginExtension,
-        hasNetEncoderExtension: tenant.hasNetEncoderPluginExtension,
-        hasMewsIntegrationExtension: tenant.hasMewsPmsIntegrationExtension,
-        hasCloudBedsIntegrationExtension:
-          tenant.hasCloudBedsPmsIntegrationExtension,
-      },
     };
 
     return {
       message: 'Tenant information processed successfully',
       tenantId,
       tenant: tenantInfo,
-      summary: {
-        totalExtensions: Object.values(tenantInfo.extensions).filter(ext => ext)
-          .length,
-      },
     };
   }
 }

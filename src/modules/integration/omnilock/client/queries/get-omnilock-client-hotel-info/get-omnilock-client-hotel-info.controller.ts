@@ -13,7 +13,7 @@ export class GetOmnilockClientHotelInfoController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/client/hotel-info')
+  @Get('v1/integrations/omnilock/client/hotel-info')
   async getClientHotelInfo(
     @Query() getOmnilockClientHotelInfoDto: GetOmnilockClientHotelInfoDto,
   ): Promise<any> {

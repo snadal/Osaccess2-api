@@ -1,6 +1,10 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class GetOmnilockSigninTokenDto {
+  @IsOptional()
+  @IsString()
+  omnilockServiceUrl?: string;
+
   @IsString()
   @IsNotEmpty()
   clientId: string;

@@ -25,6 +25,12 @@ export class RepositoryService {
     // Read TENANT_HEADER directly from headers.
     this.tenantId = this.request.headers[TENANT_HEADER] as string;
 
+    // Skip tenant validation for health check endpoint
+    if (this.request.path === '/api/v1/health') {
+      this.tenantId = 'health-check';
+      return;
+    }
+
     if (!this.tenantId) {
       throw new BadRequestException(
         `Tenant header '${TENANT_HEADER}' is missing. Cannot determine tenant.`,

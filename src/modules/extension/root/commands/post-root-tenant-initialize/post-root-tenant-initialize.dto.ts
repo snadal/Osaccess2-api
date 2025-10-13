@@ -22,19 +22,13 @@ export class PostRootTenantInitializeDto {
   @IsEnum(TIME_ZONE_ENUM)
   timeZone: TIME_ZONE_ENUM;
 
-  // OMNILOCK
-
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
-  @IsNumber()
-  omnilockId?: number;
+  // OSACCESS - SEED USERS
 
   @IsString()
-  omnilockUsername?: string;
+  osaccessServiceUrl: string;
 
   @IsString()
-  omnilockPassword?: string;
-
-  // ROOT AND ADMIN USER CREDENTIALS
+  osaccessWebUrl: string;
 
   @IsString()
   rootUserName: string;
@@ -48,14 +42,27 @@ export class PostRootTenantInitializeDto {
   @IsString()
   adminUserEmail: string;
 
-  // LOCAL LOG SERVICE
+  // OMNILOCK
+
+  @IsString()
+  omnilockServiceUrl: string;
+
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  omnilockId: number;
+
+  @IsString()
+  omnilockUsername: string;
+
+  @IsString()
+  omnilockPassword: string;
+
+  // LOG SERVICE - OPTIONAL
 
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   useLocalLogService?: boolean;
-
-  // EXTERNAL LOG SERVICE
 
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
@@ -66,7 +73,7 @@ export class PostRootTenantInitializeDto {
   @IsString()
   externalLogServiceUrl?: string;
 
-  // SETTINGS
+  // SETTINGS - OPTIONAL
 
   @IsOptional()
   @IsEnum(LANG_ENUM)

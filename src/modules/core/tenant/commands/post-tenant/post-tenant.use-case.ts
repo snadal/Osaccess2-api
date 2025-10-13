@@ -14,6 +14,11 @@ import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 
+/**
+ * This use case is used to create a tenant.
+ * Only used by Root extension, called by OSAdmin Service.
+ */
+
 @Injectable({ scope: Scope.REQUEST })
 export class PostTenantUseCase {
   constructor(
@@ -28,34 +33,33 @@ export class PostTenantUseCase {
     const {
       // MAIN PROPERTIES
 
-      name = null,
-      subdomain = null,
-      timeZone = null,
+      name,
+      subdomain,
+      timeZone,
+
+      // OSACCESS
+
+      osaccessServiceUrl,
+      osaccessWebUrl,
 
       // OMNILOCK
 
-      omnilockServiceUrl = null,
-      omnilockId = null,
-      omnilockUsername = null,
-      omnilockPassword = null,
-      omnilockHotelData = null,
-
-      // LOCAL LOG SERVICE
-      //useLocalLogService = true,
-
-      // EXTERNAL LOG SERVICE
-      //useExternalLogService = false,
-      //externalLogServiceUrl = null,
-
-      // SETTINGS
-      //preferredLanguage = LANG_ENUM.EN, // No se valida.
-      //infrastructureCodeDigitsForRoomSpaces = 4, // No se valida.
+      omnilockServiceUrl,
+      omnilockId,
+      omnilockUsername,
+      omnilockPassword,
     } = postTenantDto;
 
     // INPUT VALIDATION
+
     if (!name || !subdomain || !timeZone) {
       throw new BadRequestException(
         `Missing required fields: name, subdomain, timeZone. `,
+      );
+    }
+    if (!osaccessServiceUrl || !osaccessWebUrl) {
+      throw new BadRequestException(
+        `Missing required fields: osaccessServiceUrl, osaccessWebUrl.`,
       );
     }
     if (
@@ -94,39 +98,11 @@ export class PostTenantUseCase {
 
     const createdTenantModel = tenantRepository.create(postTenantDto);
 
-    // OMNILOCK ADMIN CREDENTIALS FOR CLIENT
-
-    let omnilockHotelDataValidated: string = null;
-    if (omnilockHotelData) {
-      omnilockHotelDataValidated = omnilockHotelData;
-    } else {
-      /* // Get next omnilockId from API Omnilock.
-        const omnilockClientHotelInfo =
-          await this.getOmnilockClientHotelInfoUseCase.execute({});
-        omnilockHotelDataValidated = omnilockClientHotelInfo.data;
-        omnilockHotelDataValidated = null; */
-    }
-
-    createdTenantModel.omnilockServiceUrl = omnilockServiceUrl;
-    createdTenantModel.omnilockId = omnilockId;
-    createdTenantModel.omnilockUsername = omnilockUsername;
-    createdTenantModel.omnilockPassword = omnilockPassword;
-    createdTenantModel.omnilockHotelData = omnilockHotelDataValidated;
-
     // SAVE MODEL TO DATABASE
 
     const savedTenant = await tenantRepository.save(createdTenantModel);
 
     // RESPONSE
-
-    this.logger.info(
-      'Successfully created tenant',
-      JSON.stringify({
-        tenant: savedTenant,
-      }),
-    );
-
-    // RESPONSE.
 
     return {
       data: savedTenant,

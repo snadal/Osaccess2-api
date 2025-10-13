@@ -5,7 +5,7 @@ import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockSigninTokenDto } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
 import { GetOmnilockSigninTokenUseCase } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
 
-@SwaggerDecorator('Services - Omnilock - Signin')
+@SwaggerDecorator('Integrations - Omnilock - Signin')
 @Controller()
 export class GetOmnilockSigninTokenController {
   constructor(
@@ -13,7 +13,7 @@ export class GetOmnilockSigninTokenController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/signin/token')
+  @Get('v1/integrations/omnilock/signin/token')
   async getSigninToken(
     @Query() getOmnilockSigninTokenUseDto: GetOmnilockSigninTokenDto,
   ): Promise<any> {

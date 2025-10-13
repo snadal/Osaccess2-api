@@ -16,12 +16,6 @@ export class RequestMiddleware implements NestMiddleware {
       // Assign unique request ID for all requests
       (req as any).requestId = uuidv4();
 
-      // Skip tenant processing for health check endpoint
-      if (req.path === '/v1/health') {
-        (req as any).tenant = null;
-        return next();
-      }
-
       // Process tenant for all other routes
       try {
         const response = await this.getTenantUseCase.execute({
