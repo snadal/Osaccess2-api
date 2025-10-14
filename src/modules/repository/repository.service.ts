@@ -30,12 +30,6 @@ export class RepositoryService {
       this.tenantId = 'health-check';
       return;
     }
-
-    if (!this.tenantId) {
-      throw new BadRequestException(
-        `Tenant header '${TENANT_HEADER}' is missing. Cannot determine tenant.`,
-      );
-    }
   }
 
   /**
@@ -44,6 +38,9 @@ export class RepositoryService {
    * fetched from the external service.
    */
   async getDataSource(): Promise<DataSource> {
+    // Validate tenant before proceeding
+    this.validateTenant();
+
     // Check if a DataSource already exists for the tenant.
     if (RepositoryService.dataSourceMap.has(this.tenantId)) {
       /* RepositoryService.logger.log(
@@ -117,5 +114,13 @@ export class RepositoryService {
   async getRepository<T>(entity: new () => T): Promise<Repository<T>> {
     const dataSource: DataSource = await this.getDataSource();
     return dataSource.getRepository(entity);
+  }
+
+  private validateTenant(): void {
+    if (!this.tenantId) {
+      throw new BadRequestException(
+        `Tenant header '${TENANT_HEADER}' is missing. Cannot determine tenant.`,
+      );
+    }
   }
 }

@@ -58,3 +58,9 @@ export class AppModule {
       .forRoutes({ path: '*', method: RequestMethod.ALL });
   }
 }
+
+/*
+Request → Middleware → Guards → Interceptors → Pipes → Controller → Response
+                ↓
+         Exception Filter (si hay errores)
+*/
