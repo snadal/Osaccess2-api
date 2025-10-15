@@ -11,6 +11,8 @@ import { GetOmnilockLockDetailUseCase } from 'src/modules/integration/omnilock/l
 import { GetOmnilockLockListController } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-list/get-omnilock-lock-list.controller';
 import { GetOmnilockLockListUseCase } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-list/get-omnilock-lock-list.use-case';
 import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
+import { PutOmnilockLockRenameController } from './commands/put-omnilock-lock-rename/put-omnilock-lock-rename.controller';
+import { PutOmnilockLockRenameUseCase } from './commands/put-omnilock-lock-rename/put-omnilock-lock-rename.use-case';
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],
@@ -18,6 +20,7 @@ import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/
     GetOmnilockLockListController,
     GetOmnilockLockDetailController,
     PutOmnilockLockUnlockController,
+    PutOmnilockLockRenameController,
     GetOmnilockLockDateController,
     PostOmnilockLockInitializeController,
   ],
@@ -25,6 +28,8 @@ import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/
     GetOmnilockLockListUseCase,
     GetOmnilockLockDetailUseCase,
     PutOmnilockLockUnlockUseCase,
+    PutOmnilockLockRenameUseCase,
+
     GetOmnilockLockDateUseCase,
     PostOmnilockLockInitializeUseCase,
   ],
@@ -32,6 +37,7 @@ import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/
     GetOmnilockLockListUseCase,
     GetOmnilockLockDetailUseCase,
     PutOmnilockLockUnlockUseCase,
+    PutOmnilockLockRenameUseCase,
     GetOmnilockLockDateUseCase,
     PostOmnilockLockInitializeUseCase,
   ],
