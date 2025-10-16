@@ -2,10 +2,13 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import { GetOmnilockGatewayListByLockDto } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-list-by-lock/get-omnilock-gateway-list-by-lock.dto';
-import { GetOmnilockGatewayListByLockUseCase } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-list-by-lock/get-omnilock-gateway-list-by-lock.use-case';
+import {
+  GetOmnilockGatewayListByLockDto,
+  GetOmnilockGatewayListByLockResponseDto,
+} from './get-omnilock-gateway-list-by-lock.dto';
+import { GetOmnilockGatewayListByLockUseCase } from './get-omnilock-gateway-list-by-lock.use-case';
 
-@SwaggerDecorator('Service - Omnilock - Gateway')
+@SwaggerDecorator('Integrations - Omnilock - Gateway')
 @Controller()
 export class GetOmnilockGatewayListByLockController {
   constructor(
@@ -13,10 +16,10 @@ export class GetOmnilockGatewayListByLockController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/gateway/list-by-lock')
-  async getGatewayByLock(
+  @Get('v1/integrations/omnilock/gateway/listByLock')
+  async getGatewayListByLock(
     @Query() getOmnilockGatewayListByLockDto: GetOmnilockGatewayListByLockDto,
-  ): Promise<any> {
+  ): Promise<{ data: GetOmnilockGatewayListByLockResponseDto }> {
     return this.getOmnilockGatewayListByLockUseCase.execute(
       getOmnilockGatewayListByLockDto,
     );

@@ -3,7 +3,10 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { GetOmnilockGatewayInitializedDto } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initialized.dto';
+import {
+  GetOmnilockGatewayInitializedDto,
+  GetOmnilockGatewayInitializedResponseDto,
+} from './get-omnilock-gateway-initialized.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -16,7 +19,7 @@ export class GetOmnilockGatewayInitializedUseCase {
 
   async execute(
     getOmnilockGatewayInitializedDto: GetOmnilockGatewayInitializedDto,
-  ): Promise<any> {
+  ): Promise<{ data: GetOmnilockGatewayInitializedResponseDto }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -31,9 +34,9 @@ export class GetOmnilockGatewayInitializedUseCase {
       throw new Error('Omnilock service URL not found on tenant.');
     }
 
-    // Destructuring DTO fields.
     let { clientId, token } = getOmnilockGatewayInitializedDto;
     const { MAC } = getOmnilockGatewayInitializedDto;
+    
     if (!clientId || !token) {
       const omnilockCredentials =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
@@ -46,24 +49,18 @@ export class GetOmnilockGatewayInitializedUseCase {
         );
       }
     }
+    
+    if (!MAC) {
+      throw new BadRequestException('Missing required field: MAC.');
+    }
 
-    // Construct the request URL
     const url = `${omnilockServiceUrl}/api/gateway/initialized?clientId=${clientId}&token=${token}&MAC=${MAC}`;
-
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 
-    const _body = {
-      clientId,
-      token,
-      MAC,
-    };
-    // ---------
-
     try {
-      // Send request to Omnilock API
-      const response = await axios.get(url);
+      // Enviar Solicitud a Omnilock API
+      const response = await axios.get<GetOmnilockGatewayInitializedResponseDto>(url);
 
-      // Log successful request
       await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
@@ -72,44 +69,66 @@ export class GetOmnilockGatewayInitializedUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
 
-      return response.data;
+      // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
+      if (response.data?.errcode) {
+        const errorData = response.data;
+        throw new BadRequestException(errorData.errmsg || 'Omnilock API error');
+      }
+
+      // Validar si la respuesta contiene un error (formato 2: error object)
+      if (response.data?.error) {
+        const errorData = response.data.error;
+        throw new BadRequestException(
+          errorData.message || 'Omnilock API error',
+        );
+      }
+
+      // Validar que la respuesta tenga los datos esperados
+      if (!response.data || typeof response.data !== 'object') {
+        throw new BadRequestException(
+          'Invalid response format from Omnilock API',
+        );
+      }
+
+      return { data: response.data };
     } catch (error) {
-      // Extract error details
       const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
 
-      // Log error details
+      // Determinar el mensaje de error basado en el formato
+      let errorMessage = exceptionMessage;
+      if (responseData?.errmsg) {
+        errorMessage = responseData.errmsg;
+      } else if (responseData?.error?.message) {
+        errorMessage = responseData.error.message;
+      }
+
       await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
         source: 'omnilock',
         method: 'GET',
         url: url.split('?')[0],
         statusCode,
-        message: responseData?.error?.message || exceptionMessage,
+        message: errorMessage,
         query,
         body: this.request.body,
-        response: responseData,
+        response: JSON.stringify(responseData),
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });
-
-      // Throw appropriate error
+      
       if (statusCode === 401) {
-        throw new BadRequestException(
-          responseData?.error?.message || 'Unauthorized access.',
-        );
+        throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }
 
       throw new BadRequestException(exceptionMessage);
     }
-
-    // --
   }
 }

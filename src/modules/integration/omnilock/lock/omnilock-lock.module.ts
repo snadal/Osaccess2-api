@@ -13,6 +13,8 @@ import { GetOmnilockLockListUseCase } from 'src/modules/integration/omnilock/loc
 import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
 import { PutOmnilockLockRenameController } from './commands/put-omnilock-lock-rename/put-omnilock-lock-rename.controller';
 import { PutOmnilockLockRenameUseCase } from './commands/put-omnilock-lock-rename/put-omnilock-lock-rename.use-case';
+import { PutOmnilockLockTransferUseCase } from './commands/put-omnilock-lock-transfer/put-omnilock-lock-transfer.use-case';
+import { PutOmnilockLockTransferController } from './commands/put-omnilock-lock-transfer/put-omnilock-lock-transfer.controller';
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],
@@ -23,13 +25,14 @@ import { PutOmnilockLockRenameUseCase } from './commands/put-omnilock-lock-renam
     PutOmnilockLockRenameController,
     GetOmnilockLockDateController,
     PostOmnilockLockInitializeController,
+    PutOmnilockLockTransferController,
   ],
   providers: [
     GetOmnilockLockListUseCase,
     GetOmnilockLockDetailUseCase,
     PutOmnilockLockUnlockUseCase,
     PutOmnilockLockRenameUseCase,
-
+    PutOmnilockLockTransferUseCase,
     GetOmnilockLockDateUseCase,
     PostOmnilockLockInitializeUseCase,
   ],
@@ -40,6 +43,7 @@ import { PutOmnilockLockRenameUseCase } from './commands/put-omnilock-lock-renam
     PutOmnilockLockRenameUseCase,
     GetOmnilockLockDateUseCase,
     PostOmnilockLockInitializeUseCase,
+    PutOmnilockLockTransferUseCase,
   ],
 })
 export class OmnilockLockModule {}

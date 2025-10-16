@@ -9,6 +9,10 @@ import { GetOmnilockGatewayListByLockUseCase } from 'src/modules/integration/omn
 import { GetOmnilockGatewayLockController } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-locks/get-omnilock-gateway-list.controller';
 import { GetOmnilockGatewayLockUseCase } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-locks/get-omnilock-gateway-list.use-case';
 import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
+import { PutOmnilockGatewayRenameController } from './commands/put-omnilock-gateway-rename/put-omnilock-gateway-rename.controller';
+import { PutOmnilockGatewayRenameUseCase } from './commands/put-omnilock-gateway-rename/put-omnilock-gateway-rename.use-case';
+import { PutOmnilockGatewayTransferController } from './commands/put-omnilock-gateway-transfer/put-omnilock-gateway-transfer.controller';
+import { PutOmnilockGatewayTransferUseCase } from './commands/put-omnilock-gateway-transfer/put-omnilock-gateway-transfer.use-case';
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],
@@ -17,18 +21,24 @@ import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/
     GetOmnilockGatewayListByLockController,
     GetOmnilockGatewayLockController,
     GetOmnilockGatewayInitializedController,
+    PutOmnilockGatewayRenameController,
+    PutOmnilockGatewayTransferController,
   ],
   providers: [
     GetOmnilockGatewayListUseCase,
     GetOmnilockGatewayListByLockUseCase,
     GetOmnilockGatewayLockUseCase,
     GetOmnilockGatewayInitializedUseCase,
+    PutOmnilockGatewayRenameUseCase,
+    PutOmnilockGatewayTransferUseCase,
   ],
   exports: [
     GetOmnilockGatewayListUseCase,
     GetOmnilockGatewayListByLockUseCase,
     GetOmnilockGatewayLockUseCase,
     GetOmnilockGatewayInitializedUseCase,
+    PutOmnilockGatewayRenameUseCase,
+    PutOmnilockGatewayTransferUseCase,
   ],
 })
 export class OmnilockGatewayModule {}
