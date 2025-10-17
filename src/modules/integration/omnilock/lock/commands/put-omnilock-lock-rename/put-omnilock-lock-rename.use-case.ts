@@ -64,7 +64,7 @@ export class PutOmnilockLockRenameUseCase {
     const query = {};
 
     try {
-      // Body x-www-form-urlencoded (como tu cURL)
+      // Body x-www-form-urlencoded (exactamente como el cURL que funciona)
       const form = new URLSearchParams();
       form.set('clientId', clientId);
       form.set('token', token);
@@ -78,6 +78,10 @@ export class PutOmnilockLockRenameUseCase {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Accept: 'application/json',
+            // Agregar Authorization header si está disponible en el request
+            ...(this.request.headers.authorization && {
+              Authorization: this.request.headers.authorization,
+            }),
           },
         },
       );

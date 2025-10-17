@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class PutOmnilockLockRenameDto {
   @IsOptional()
@@ -9,9 +9,11 @@ export class PutOmnilockLockRenameDto {
   @IsString()
   token?: string;
 
+  @IsNotEmpty()
   @IsString()
   ID: string;
 
+  @IsNotEmpty()
   @IsString()
   name: string;
 }
