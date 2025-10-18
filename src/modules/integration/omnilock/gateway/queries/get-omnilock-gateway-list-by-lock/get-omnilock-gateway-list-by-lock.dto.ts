@@ -15,24 +15,13 @@ export class GetOmnilockGatewayListByLockDto {
 
 export interface GetOmnilockGatewayListByLockResponseDto {
   // Success response - Array of gateways
-  data?: Array<{
-    gatewayId?: number;
-    gatewayName?: string;
-    gatewayMac?: string;
-    gatewayIp?: string;
-    gatewayStatus?: number;
-    lockId?: number;
-    lockName?: string;
-    lockMac?: string;
-    connectionStatus?: number;
-    lastSeen?: string;
-    batteryLevel?: number;
-    signalStrength?: number;
-    firmwareVersion?: string;
-    hardwareVersion?: string;
-    createdAt?: string;
-    updatedAt?: string;
-  }>;
+  data?: {
+    list?: {
+      rssi?: number;
+      gatewayMac?: string;
+      gatewayId?: number;
+    }[];
+  };
 
   // Error response format 1
   errcode?: number;
