@@ -3,9 +3,10 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockGatewayListDto } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-list/get-omnilock-gateway-list.dto';
+import { GetOmnilockGatewayListResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockGatewayListUseCase } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-list/get-omnilock-gateway-list.use-case';
 
-@SwaggerDecorator('Service - Omnilock - Gateway')
+@SwaggerDecorator('Integrations - Omnilock - Gateway')
 @Controller()
 export class GetOmnilockGatewayListController {
   constructor(
@@ -13,10 +14,10 @@ export class GetOmnilockGatewayListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/gateway/list')
+  @Get('v1/integrations/omnilock/gateway/list')
   async getGatewayList(
     @Query() getOmnilockGatewayListDto: GetOmnilockGatewayListDto,
-  ): Promise<any> {
+  ): Promise<{ data: GetOmnilockGatewayListResponseData }> {
     return this.getOmnilockGatewayListUseCase.execute(
       getOmnilockGatewayListDto,
     );

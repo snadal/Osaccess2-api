@@ -4,8 +4,9 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { DeleteOmnilockCardDeleteByUidDto } from 'src/modules/integration/omnilock/card/commands/delete-omnilock-card-delete-by-id/delete-omnilock-card-delete-by-id.dto';
 import { DeleteOmnilockCardDeleteByUidUseCase } from 'src/modules/integration/omnilock/card/commands/delete-omnilock-card-delete-by-id/delete-omnilock-card-delete-by-id.use-case';
+import { DeleteOmnilockCardDeleteByIdResponseData } from '../../../common/omnilock-build-response';
 
-@SwaggerDecorator('Service - Omnilock - Card')
+@SwaggerDecorator('Integrations - Omnilock - Card')
 @Controller()
 export class DeleteOmnilockCardDeleteByUidController {
   constructor(
@@ -13,10 +14,10 @@ export class DeleteOmnilockCardDeleteByUidController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('v1/services/omnilock/card/deleteByUid')
+  @Delete('v1/integrations/omnilock/card/deleteByUid')
   async deleteOmnilocCardDelete(
     @Body() deleteOmnilockCardDeleteByUidDto: DeleteOmnilockCardDeleteByUidDto,
-  ): Promise<any> {
+  ): Promise<{ data: DeleteOmnilockCardDeleteByIdResponseData }> {
     return this.deleteOmnilockCardDeleteByUidUseCase.execute(
       deleteOmnilockCardDeleteByUidDto,
     );

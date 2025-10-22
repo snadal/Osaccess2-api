@@ -3,10 +3,8 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  GetOmnilockSigninTokenDto,
-  OmnilockSigninTokenResponseDto,
-} from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
+import { GetOmnilockSigninTokenDto } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
+import { GetOmnilockSigninTokenResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable()
 export class GetOmnilockSigninTokenUseCase {
@@ -16,10 +14,10 @@ export class GetOmnilockSigninTokenUseCase {
   ) {}
   async execute(
     getOmnilockSigninTokenDto: GetOmnilockSigninTokenDto,
-  ): Promise<{ data: OmnilockSigninTokenResponseDto }> {
+  ): Promise<GetOmnilockSigninTokenResponseData> {
     const now = Date.now();
 
-    // Descructure DTO fields.
+    // Destructure DTO fields.
     const { clientId, clientSecret, username, password } =
       getOmnilockSigninTokenDto;
 
@@ -54,7 +52,7 @@ export class GetOmnilockSigninTokenUseCase {
     // Make the request.
     try {
       // Make the request to Omnilock API.
-      const response = await axios.get<OmnilockSigninTokenResponseDto>(url);
+      const response = await axios.get<GetOmnilockSigninTokenResponseData>(url);
 
       // Save success log.
       await this.postHttpLogUseCase.execute({

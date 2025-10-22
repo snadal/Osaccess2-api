@@ -119,8 +119,8 @@ export class PutOmnilockKeySendUseCase {
       const payload = response.data;
 
       const keyId =
-        typeof payload?.data?.keyId === 'number' 
-          ? payload.data.keyId 
+        typeof payload?.data?.keyId === 'number'
+          ? payload.data.keyId
           : typeof payload?.keyId === 'number'
             ? payload.keyId
             : 0;

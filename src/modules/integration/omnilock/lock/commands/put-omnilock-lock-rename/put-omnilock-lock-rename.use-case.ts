@@ -9,10 +9,8 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  PutOmnilockLockRenameDto,
-  PutOmnilockLockRenameResponseDto,
-} from './put-omnilock-lock-rename.dto';
+import { PutOmnilockLockRenameDto } from './put-omnilock-lock-rename.dto';
+import { PutOmnilockLockRenameResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -25,7 +23,7 @@ export class PutOmnilockLockRenameUseCase {
 
   async execute(
     putOmnilockLockRenameDto: PutOmnilockLockRenameDto,
-  ): Promise<PutOmnilockLockRenameResponseDto> {
+  ): Promise<{ data: PutOmnilockLockRenameResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -71,7 +69,7 @@ export class PutOmnilockLockRenameUseCase {
       form.set('ID', ID);
       form.set('name', name);
 
-      const response = await axios.put<PutOmnilockLockRenameResponseDto>(
+      const response = await axios.put<PutOmnilockLockRenameResponseData>(
         url,
         form.toString(), // Datos en formato x-www-form-urlencoded
         {

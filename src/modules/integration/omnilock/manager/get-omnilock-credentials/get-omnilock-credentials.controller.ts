@@ -4,8 +4,9 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockCredentialsDto } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { GetOmnilockCredentialsResponseData } from '../../common/omnilock-build-response';
 
-@SwaggerDecorator('Services - Omnilock - Manager')
+@SwaggerDecorator('Integrations - Omnilock - Manager')
 @Controller()
 export class GetOmnilockCredentialsController {
   constructor(
@@ -13,10 +14,10 @@ export class GetOmnilockCredentialsController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/credentials')
+  @Get('v1/integrations/omnilock/credentials')
   async getCredentials(
     @Query() getOmnilockCredentialsDto: GetOmnilockCredentialsDto,
-  ): Promise<any> {
+  ): Promise<GetOmnilockCredentialsResponseData> {
     return this.getOmnilockCredentialsUseCase.execute(
       getOmnilockCredentialsDto,
     );

@@ -3,6 +3,7 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockLockDateDto } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-date/get-omnilock-lock-date.dto';
+import { GetOmnilockLockDateResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockLockDateUseCase } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-date/get-omnilock-lock-date.use-case';
 
 @SwaggerDecorator('Integrations - Omnilock - Lock')
@@ -17,7 +18,7 @@ export class GetOmnilockLockDateController {
   async getOmnilockLockDate(
     @Query()
     getOmnilockLockDateDto: GetOmnilockLockDateDto,
-  ): Promise<any> {
+  ): Promise<{ data: GetOmnilockLockDateResponseData }> {
     return await this.getOmnilockLockDateUseCase.execute(
       getOmnilockLockDateDto,
     );

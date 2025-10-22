@@ -4,8 +4,9 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockCardListDto } from 'src/modules/integration/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.dto';
 import { GetOmnilockCardListUseCase } from 'src/modules/integration/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.use-case';
+import { GetOmnilockCardListResponseData } from '../../../common/omnilock-build-response';
 
-@SwaggerDecorator('Service - Omnilock - Card')
+@SwaggerDecorator('Integrations - Omnilock - Card')
 @Controller()
 export class GetOmnilockCardListController {
   constructor(
@@ -13,10 +14,10 @@ export class GetOmnilockCardListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/card/list')
+  @Get('v1/integrations/omnilock/card/list')
   async getCardList(
     @Query() getOmnilockCardListDto: GetOmnilockCardListDto,
-  ): Promise<any> {
+  ): Promise<{ data: GetOmnilockCardListResponseData }> {
     return this.getOmnilockCardListUseCase.execute(getOmnilockCardListDto);
   }
 }

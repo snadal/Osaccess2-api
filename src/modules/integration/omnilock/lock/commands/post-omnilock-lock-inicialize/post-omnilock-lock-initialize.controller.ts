@@ -4,6 +4,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { PostOmnilockLockInitializeDto } from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.dto';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
+import { PostOmnilockLockInitializeResponseData } from '../../../common/omnilock-build-response';
 
 @SwaggerDecorator('Integrations - Omnilock - Lock')
 @Controller()
@@ -16,7 +17,7 @@ export class PostOmnilockLockInitializeController {
   @Post('v1/integrations/omnilock/lock/initialize')
   async postOmnilockLockInitialize(
     @Body() postOmnilockLockInitializeDto: PostOmnilockLockInitializeDto,
-  ): Promise<any> {
+  ): Promise<{ data: PostOmnilockLockInitializeResponseData }> {
     return await this.postOmnilockLockInitializeUseCase.execute(
       postOmnilockLockInitializeDto,
     );

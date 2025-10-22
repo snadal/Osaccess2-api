@@ -4,8 +4,9 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { PostOmnilockCardDto } from 'src/modules/integration/omnilock/card/commands/post-omnilock-card-add/post-omnilock-card-add.dto';
 import { PostOmnilockCardUseCase } from 'src/modules/integration/omnilock/card/commands/post-omnilock-card-add/post-omnilock-card-add.use-case';
+import { PostOmnilockCardAddResponseData } from '../../../common/omnilock-build-response';
 
-@SwaggerDecorator('Service - Omnilock - Card')
+@SwaggerDecorator('Integrations - Omnilock - Card')
 @Controller()
 export class PostOmnilockCardController {
   constructor(
@@ -13,10 +14,10 @@ export class PostOmnilockCardController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('v1/services/omnilock/card/add')
+  @Post('v1/integrations/omnilock/card/add')
   async postOmnilockCard(
     @Body() postOmnilockCardDto: PostOmnilockCardDto,
-  ): Promise<any> {
+  ): Promise<{ data: PostOmnilockCardAddResponseData }> {
     return this.postOmnilockCardUseCase.execute(postOmnilockCardDto);
   }
 }

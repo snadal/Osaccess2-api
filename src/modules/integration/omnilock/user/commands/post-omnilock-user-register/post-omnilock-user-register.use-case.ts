@@ -10,11 +10,9 @@ import axios from 'axios';
 import { Request } from 'express';
 
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  PostOmnilockUserRegisterDto,
-  OmnilockUserRegisterResponseDto,
-} from './post-omnilock-user-register.dto';
+import { PostOmnilockUserRegisterDto } from './post-omnilock-user-register.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { PostOmnilockUserRegisterResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockUserRegisterUseCase {
@@ -28,7 +26,7 @@ export class PostOmnilockUserRegisterUseCase {
 
   async execute(
     postOmnilockUserRegisterDto: PostOmnilockUserRegisterDto,
-  ): Promise<{ data: OmnilockUserRegisterResponseDto }> {
+  ): Promise<{ data: PostOmnilockUserRegisterResponseData }> {
     const now = Date.now();
 
     // 1) Validación mínima requerida por la API (como lock-initialize)
@@ -40,12 +38,17 @@ export class PostOmnilockUserRegisterUseCase {
 
     // 1.1) Credenciales por defecto si no vienen por query (como en otros endpoints)
     if (!clientId || !token) {
-      const omnilockCredentials = await this.getOmnilockCredentialsUseCase.execute({ doLogin: false } as any);
+      const omnilockCredentials =
+        await this.getOmnilockCredentialsUseCase.execute({
+          doLogin: false,
+        } as any);
       if (omnilockCredentials?.clientId && omnilockCredentials?.clientSecret) {
         clientId = clientId || omnilockCredentials.clientId;
         token = token || omnilockCredentials.clientSecret; // mapear a clientSecret
       } else {
-        throw new BadRequestException('Failed to retrieve Omnilock credentials.');
+        throw new BadRequestException(
+          'Failed to retrieve Omnilock credentials.',
+        );
       }
     }
 
@@ -61,7 +64,7 @@ export class PostOmnilockUserRegisterUseCase {
 
     try {
       // 3) Llamada idéntica al cURL
-      const response = await axios.post<OmnilockUserRegisterResponseDto>(
+      const response = await axios.post<PostOmnilockUserRegisterResponseData>(
         this.url,
         body,
         {
@@ -107,9 +110,9 @@ export class PostOmnilockUserRegisterUseCase {
       return { data: response.data };
     } catch (error) {
       const statusCode: number = error?.response?.status ?? 500;
-      const responseData: Partial<OmnilockUserRegisterResponseDto> =
-        (error?.response?.data as Partial<OmnilockUserRegisterResponseDto>) ??
-        {};
+      const responseData: Partial<PostOmnilockUserRegisterResponseData> =
+        (error?.response
+          ?.data as Partial<PostOmnilockUserRegisterResponseData>) ?? {};
       const exceptionMessage: string =
         error?.response?.statusText || error?.message || 'Unknown error';
 

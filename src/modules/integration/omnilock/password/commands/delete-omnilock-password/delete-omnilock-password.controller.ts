@@ -3,9 +3,10 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { DeleteOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.dto';
+import { DeleteOmnilockPasswordResponseData } from '../../../common/omnilock-build-response';
 import { DeleteOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.use-case';
 
-@SwaggerDecorator('Services - Omnilock - Password')
+@SwaggerDecorator('Integrations - Omnilock - Password')
 @Controller()
 export class DeleteOmnilockPasswordController {
   constructor(
@@ -13,10 +14,10 @@ export class DeleteOmnilockPasswordController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('v1/services/omnilock/password')
+  @Delete('v1/integrations/omnilock/password')
   async deleteOmnilockPassword(
     @Body() deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,
-  ): Promise<any> {
+  ): Promise<{ data: DeleteOmnilockPasswordResponseData }> {
     return await this.deleteOmnilockPasswordUseCase.execute(
       deleteOmnilockPasswordDto,
     );

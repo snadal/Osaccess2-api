@@ -2,11 +2,9 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { OMNILOCK_KEYS } from 'src/lib/constants/omnilock-keys.constant';
-import {
-  GetOmnilockCredentialsDto,
-  GetOmnilockCredentialsResDto,
-} from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.dto';
+import { GetOmnilockCredentialsDto } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.dto';
 import { GetOmnilockSigninTokenUseCase } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
+import { GetOmnilockCredentialsResponseData } from '../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockCredentialsUseCase {
@@ -17,7 +15,7 @@ export class GetOmnilockCredentialsUseCase {
 
   async execute(
     getOmnilockCredentialsDto: GetOmnilockCredentialsDto,
-  ): Promise<GetOmnilockCredentialsResDto> {
+  ): Promise<GetOmnilockCredentialsResponseData> {
     // Destructure DTO fields
     const { omnilockId, doLogin } = getOmnilockCredentialsDto;
 
@@ -53,7 +51,7 @@ export class GetOmnilockCredentialsUseCase {
     }
 
     // Construct response DTO
-    const getOmnilockCredentialsResDto: GetOmnilockCredentialsResDto = {
+    const getOmnilockCredentialsResDto: GetOmnilockCredentialsResponseData = {
       clientId: omnilockCredentials.clientId,
       clientSecret: omnilockCredentials.clientSecret,
       username: tenant?.omnilockUsername || '',
@@ -70,7 +68,7 @@ export class GetOmnilockCredentialsUseCase {
       }
 
       (getOmnilockCredentialsResDto as any).access_token =
-        accessToken.data.access_token;
+        accessToken.data?.access_token;
     }
 
     return getOmnilockCredentialsResDto;

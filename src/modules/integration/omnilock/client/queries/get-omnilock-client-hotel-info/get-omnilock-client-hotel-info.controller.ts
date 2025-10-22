@@ -4,8 +4,9 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockClientHotelInfoDto } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.dto';
 import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
+import { GetOmnilockClientHotelInfoResponseData } from '../../../common/omnilock-build-response';
 
-@SwaggerDecorator('Service - Omnilock - Client')
+@SwaggerDecorator('Integrations - Omnilock - Client')
 @Controller()
 export class GetOmnilockClientHotelInfoController {
   constructor(
@@ -13,10 +14,10 @@ export class GetOmnilockClientHotelInfoController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/services/omnilock/client/hotel-info')
+  @Get('v1/integrations/omnilock/client/hotel-info')
   async getClientHotelInfo(
     @Query() getOmnilockClientHotelInfoDto: GetOmnilockClientHotelInfoDto,
-  ): Promise<any> {
+  ): Promise<GetOmnilockClientHotelInfoResponseData> {
     return this.getOmnilockClientHotelInfoUseCase.execute(
       getOmnilockClientHotelInfoDto,
     );

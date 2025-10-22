@@ -12,6 +12,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { DeleteOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.dto';
+import { DeleteOmnilockPasswordResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteOmnilockPasswordUseCase {
@@ -23,7 +24,7 @@ export class DeleteOmnilockPasswordUseCase {
 
   async execute(
     deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,
-  ): Promise<any> {
+  ): Promise<{ data: DeleteOmnilockPasswordResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -69,13 +70,16 @@ export class DeleteOmnilockPasswordUseCase {
     const url = `${omnilockServiceUrl}/api/password`;
 
     try {
-      const response = await axios.delete(url, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
+      const response = await axios.delete<DeleteOmnilockPasswordResponseData>(
+        url,
+        {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+          },
+          data: body.toString(),
         },
-        data: body.toString(),
-      });
+      );
       if (response?.data) {
         switch (response.data.errcode) {
           case -3007:
@@ -83,7 +87,7 @@ export class DeleteOmnilockPasswordUseCase {
           case 20009:
             throw new NotFoundException(`Invalid lockid.`);
           default:
-            return response.data;
+            return { data: response.data };
         }
       }
 
@@ -95,12 +99,12 @@ export class DeleteOmnilockPasswordUseCase {
         statusCode: response.status,
         query: {}, // No query in DELETE
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
 
-      return response.data;
+      return { data: response.data };
     } catch (error) {
       const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};

@@ -3,11 +3,9 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  GetOmnilockGatewayInitializedDto,
-  GetOmnilockGatewayInitializedResponseDto,
-} from './get-omnilock-gateway-initialized.dto';
+import { GetOmnilockGatewayInitializedDto } from './get-omnilock-gateway-initialized.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { GetOmnilockGatewayInitializedResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockGatewayInitializedUseCase {
@@ -19,7 +17,7 @@ export class GetOmnilockGatewayInitializedUseCase {
 
   async execute(
     getOmnilockGatewayInitializedDto: GetOmnilockGatewayInitializedDto,
-  ): Promise<{ data: GetOmnilockGatewayInitializedResponseDto }> {
+  ): Promise<{ data: GetOmnilockGatewayInitializedResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -36,7 +34,7 @@ export class GetOmnilockGatewayInitializedUseCase {
 
     let { clientId, token } = getOmnilockGatewayInitializedDto;
     const { MAC } = getOmnilockGatewayInitializedDto;
-    
+
     if (!clientId || !token) {
       const omnilockCredentials =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
@@ -49,7 +47,7 @@ export class GetOmnilockGatewayInitializedUseCase {
         );
       }
     }
-    
+
     if (!MAC) {
       throw new BadRequestException('Missing required field: MAC.');
     }
@@ -59,7 +57,8 @@ export class GetOmnilockGatewayInitializedUseCase {
 
     try {
       // Enviar Solicitud a Omnilock API
-      const response = await axios.get<GetOmnilockGatewayInitializedResponseDto>(url);
+      const response =
+        await axios.get<GetOmnilockGatewayInitializedResponseData>(url);
 
       await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
@@ -123,7 +122,7 @@ export class GetOmnilockGatewayInitializedUseCase {
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });
-      
+
       if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }

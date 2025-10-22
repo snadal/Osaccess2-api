@@ -9,10 +9,8 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  PutOmnilockGatewayRenameDto,
-  PutOmnilockGatewayRenameResponseDto,
-} from './put-omnilock-gateway-rename.dto';
+import { PutOmnilockGatewayRenameDto } from './put-omnilock-gateway-rename.dto';
+import { PutOmnilockGatewayRenameResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -25,7 +23,7 @@ export class PutOmnilockGatewayRenameUseCase {
 
   async execute(
     putOmnilockGatewayRenameDto: PutOmnilockGatewayRenameDto,
-  ): Promise<PutOmnilockGatewayRenameResponseDto> {
+  ): Promise<{ data: PutOmnilockGatewayRenameResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -44,8 +42,10 @@ export class PutOmnilockGatewayRenameUseCase {
 
     let { clientId, token } = putOmnilockGatewayRenameDto;
 
-    if (!gatewayId) throw new NotFoundException('Missing required field: gatewayId.');
-    if (!newName) throw new NotFoundException('Missing required field: newName.');
+    if (!gatewayId)
+      throw new NotFoundException('Missing required field: gatewayId.');
+    if (!newName)
+      throw new NotFoundException('Missing required field: newName.');
 
     if (!clientId || !token) {
       const credentials = await this.getOmnilockCredentialsUseCase.execute({
@@ -64,16 +64,14 @@ export class PutOmnilockGatewayRenameUseCase {
     const query = {};
 
     try {
-      // Body x-www-form-urlencoded (como tu cURL)
-      const form = new URLSearchParams();
-      form.set('clientId', clientId);
-      form.set('token', token);
-      form.set('gatewayId', gatewayId);
-      form.set('newName', newName);
-
-      const response = await axios.put<PutOmnilockGatewayRenameResponseDto>(
+      const response = await axios.put<PutOmnilockGatewayRenameResponseData>(
         url,
-        form.toString(), // Datos en formato x-www-form-urlencoded
+        {
+          clientId,
+          token,
+          gatewayId,
+          newName,
+        },
         {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -82,21 +80,12 @@ export class PutOmnilockGatewayRenameUseCase {
         },
       );
 
-      // 2) Validar todos los formatos de error
+      // Validar todos los formatos de error
       const payload = response.data;
 
-      const errcode =
-        typeof payload?.data?.errcode === 'number'
-          ? payload.data.errcode
-          : typeof payload?.errcode === 'number'
-            ? payload.errcode
-            : 0;
+      const errcode = payload?.data?.errcode || 0;
 
-      const errmsg =
-        payload?.data?.errmsg ||
-        payload?.errmsg ||
-        payload?.error?.message ||
-        null;
+      const errmsg = payload?.data?.errmsg || payload?.error?.message || null;
 
       if (errcode !== 0 || payload?.error) {
         throw new BadRequestException(errmsg || 'Omnilock API error');

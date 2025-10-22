@@ -20,8 +20,6 @@ export class DeleteOmnilockKeyController {
   async deleteOmnilockKey(
     @Body() deleteOmnilockKeyDto: DeleteOmnilockKeyDto,
   ): Promise<DeleteOmnilockKeyResponseDto> {
-    return await this.deleteOmnilockKeyUseCase.execute(
-      deleteOmnilockKeyDto,
-    );
+    return await this.deleteOmnilockKeyUseCase.execute(deleteOmnilockKeyDto);
   }
 }

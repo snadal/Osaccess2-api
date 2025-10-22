@@ -3,11 +3,9 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  GetOmnilockClientHotelInfoDto,
-  GetOmnilockClientHotelInfoResDto,
-} from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.dto';
+import { GetOmnilockClientHotelInfoDto } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { GetOmnilockClientHotelInfoResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockClientHotelInfoUseCase {
@@ -19,7 +17,7 @@ export class GetOmnilockClientHotelInfoUseCase {
 
   async execute(
     getOmnilockClientHotelInfoDto: GetOmnilockClientHotelInfoDto,
-  ): Promise<GetOmnilockClientHotelInfoResDto> {
+  ): Promise<GetOmnilockClientHotelInfoResponseData> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -56,7 +54,8 @@ export class GetOmnilockClientHotelInfoUseCase {
 
     try {
       // Send request to Omnilock API
-      const response = await axios.get(url);
+      const response =
+        await axios.get<GetOmnilockClientHotelInfoResponseData>(url);
 
       // Log successful request
       await this.postHttpLogUseCase.execute({
@@ -68,7 +67,7 @@ export class GetOmnilockClientHotelInfoUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
@@ -92,7 +91,7 @@ export class GetOmnilockClientHotelInfoUseCase {
         message: responseData?.error?.message || exceptionMessage,
         query,
         body: this.request.body,
-        response: responseData,
+        response: JSON.stringify(responseData),
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });

@@ -3,9 +3,10 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { PostOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.dto';
+import { PostOmnilockPasswordResponseData } from '../../../common/omnilock-build-response';
 import { PostOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
 
-@SwaggerDecorator('Services - Omnilock - Password')
+@SwaggerDecorator('Integrations - Omnilock - Password')
 @Controller()
 export class PostOmnilockPasswordController {
   constructor(
@@ -13,10 +14,10 @@ export class PostOmnilockPasswordController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('v1/services/omnilock/password')
+  @Post('v1/integrations/omnilock/password')
   async postOmnilockPassword(
     @Body() postOmnilockPasswordDto: PostOmnilockPasswordDto,
-  ): Promise<any> {
+  ): Promise<{ data: PostOmnilockPasswordResponseData }> {
     return await this.postOmnilockPasswordUseCase.execute(
       postOmnilockPasswordDto,
     );

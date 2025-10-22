@@ -5,6 +5,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCardListDto } from 'src/modules/integration/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { GetOmnilockCardListResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockCardListUseCase {
@@ -14,7 +15,9 @@ export class GetOmnilockCardListUseCase {
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
-  async execute(getOmnilockCardListDto: GetOmnilockCardListDto): Promise<any> {
+  async execute(
+    getOmnilockCardListDto: GetOmnilockCardListDto,
+  ): Promise<{ data: GetOmnilockCardListResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -60,7 +63,7 @@ export class GetOmnilockCardListUseCase {
 
     try {
       // Send request to Omnilock API
-      const response = await axios.get(url);
+      const response = await axios.get<GetOmnilockCardListResponseData>(url);
 
       // Log successful request
       await this.postHttpLogUseCase.execute({
@@ -71,12 +74,12 @@ export class GetOmnilockCardListUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
 
-      return response.data;
+      return { data: response.data };
     } catch (error) {
       // Extract error details
       const statusCode = error.response?.status || 500;
@@ -94,7 +97,7 @@ export class GetOmnilockCardListUseCase {
         message: responseData?.error?.message || exceptionMessage,
         query,
         body: this.request.body,
-        response: responseData,
+        response: JSON.stringify(responseData),
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });

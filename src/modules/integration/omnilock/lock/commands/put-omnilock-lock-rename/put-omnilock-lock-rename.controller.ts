@@ -2,10 +2,8 @@ import { Body, Controller, Put } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import {
-  PutOmnilockLockRenameDto,
-  PutOmnilockLockRenameResponseDto,
-} from './put-omnilock-lock-rename.dto';
+import { PutOmnilockLockRenameDto } from './put-omnilock-lock-rename.dto';
+import { PutOmnilockLockRenameResponseData } from '../../../common/omnilock-build-response';
 import { PutOmnilockLockRenameUseCase } from './put-omnilock-lock-rename.use-case';
 
 @SwaggerDecorator('Integrations - Omnilock - Lock')
@@ -19,7 +17,7 @@ export class PutOmnilockLockRenameController {
   @Put('v1/integrations/omnilock/lock/rename')
   async putOmnilockLockRename(
     @Body() putOmnilockLockRenameDto: PutOmnilockLockRenameDto,
-  ): Promise<PutOmnilockLockRenameResponseDto> {
+  ): Promise<{ data: PutOmnilockLockRenameResponseData }> {
     return await this.putOmnilockLockRenameUseCase.execute(
       putOmnilockLockRenameDto,
     );

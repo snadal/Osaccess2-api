@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockGatewayListDto } from 'src/modules/integration/omnilock/gateway/queries/get-omnilock-gateway-list/get-omnilock-gateway-list.dto';
+import { GetOmnilockGatewayListResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -16,7 +17,7 @@ export class GetOmnilockGatewayListUseCase {
 
   async execute(
     getOmnilockGatewayListDto: GetOmnilockGatewayListDto,
-  ): Promise<any> {
+  ): Promise<{ data: GetOmnilockGatewayListResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -58,11 +59,10 @@ export class GetOmnilockGatewayListUseCase {
       itemsPerPage,
       firstPage,
     };
-    // ---------
 
     try {
       // Send request to Omnilock API
-      const response = await axios.get(url);
+      const response = await axios.get<GetOmnilockGatewayListResponseData>(url);
 
       // Log successful request
       await this.postHttpLogUseCase.execute({
@@ -73,12 +73,12 @@ export class GetOmnilockGatewayListUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
 
-      return response.data;
+      return { data: response.data };
     } catch (error) {
       // Extract error details
       const statusCode = error.response?.status || 500;

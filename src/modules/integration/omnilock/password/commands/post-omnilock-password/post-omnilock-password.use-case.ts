@@ -12,6 +12,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.dto';
+import { PostOmnilockPasswordResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockPasswordUseCase {
@@ -23,7 +24,7 @@ export class PostOmnilockPasswordUseCase {
 
   async execute(
     postOmnilockPasswordDto: PostOmnilockPasswordDto,
-  ): Promise<any> {
+  ): Promise<{ data: PostOmnilockPasswordResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -43,7 +44,7 @@ export class PostOmnilockPasswordUseCase {
         postOmnilockPasswordDto,
       ); */
 
-    // Descructure DTO fields.
+    // Destructure DTO fields.
     const { ID, password, name, startDate, endDate, reference } =
       postOmnilockPasswordDto;
 
@@ -94,12 +95,16 @@ export class PostOmnilockPasswordUseCase {
 
     try {
       // Make the request.
-      const response = await axios.post(url, body, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
+      const response = await axios.post<PostOmnilockPasswordResponseData>(
+        url,
+        body,
+        {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+          },
         },
-      });
+      );
 
       // Switch on error.
       if (response?.data) {
@@ -109,7 +114,7 @@ export class PostOmnilockPasswordUseCase {
           case 20009:
             throw new NotFoundException(`Invalid lockid.`);
           default:
-            return response.data;
+            return { data: response.data };
         }
       }
 
@@ -122,7 +127,7 @@ export class PostOmnilockPasswordUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });

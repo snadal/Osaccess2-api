@@ -132,7 +132,7 @@ export class PostKeyUseCase {
           'POST /keys',
           `Omnilock result: ${JSON.stringify(omnilockResult)}`,
         );
-        if (omnilockResult.keyboardPwdId) {
+        if (omnilockResult.data?.keyboardPwdId) {
           keyResult = {
             isOperative: true,
             value: passcode,
@@ -144,7 +144,7 @@ export class PostKeyUseCase {
           this.logger.error(
             'POST /keys',
             'Omnilock error sending passcode to lock',
-            omnilockResult,
+            JSON.stringify(omnilockResult),
           );
         }
       } catch (error) {

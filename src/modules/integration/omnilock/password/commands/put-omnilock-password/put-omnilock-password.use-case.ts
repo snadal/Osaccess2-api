@@ -12,6 +12,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PutOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/put-omnilock-password/put-omnilock-password.dto';
+import { PutOmnilockPasswordResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutOmnilockPasswordUseCase {
@@ -21,7 +22,9 @@ export class PutOmnilockPasswordUseCase {
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
-  async execute(putOmnilockPasswordDto: PutOmnilockPasswordDto): Promise<any> {
+  async execute(
+    putOmnilockPasswordDto: PutOmnilockPasswordDto,
+  ): Promise<{ data: PutOmnilockPasswordResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -41,7 +44,7 @@ export class PutOmnilockPasswordUseCase {
         PutOmnilockPasswordDto,
       ); */
 
-    // Descructure DTO fields.
+    // Destructure DTO fields.
     let { clientId, token, type } = putOmnilockPasswordDto;
     const { ID, password, passID, startDate, endDate, reference } =
       putOmnilockPasswordDto;
@@ -90,12 +93,16 @@ export class PutOmnilockPasswordUseCase {
 
     try {
       // Make the request.
-      const response = await axios.put(url, body, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
+      const response = await axios.put<PutOmnilockPasswordResponseData>(
+        url,
+        body,
+        {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+          },
         },
-      });
+      );
 
       // Switch on error.
       if (response?.data) {
@@ -105,7 +112,7 @@ export class PutOmnilockPasswordUseCase {
           case 20009:
             throw new NotFoundException(`Invalid lockid. `);
           default:
-            return response.data;
+            return { data: response.data };
         }
       }
 
@@ -118,7 +125,7 @@ export class PutOmnilockPasswordUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });

@@ -9,10 +9,8 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  PutOmnilockGatewayTransferDto,
-  PutOmnilockGatewayTransferResponseDto,
-} from './put-omnilock-gateway-transfer.dto';
+import { PutOmnilockGatewayTransferDto } from './put-omnilock-gateway-transfer.dto';
+import { PutOmnilockGatewayTransferResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -25,7 +23,7 @@ export class PutOmnilockGatewayTransferUseCase {
 
   async execute(
     putOmnilockGatewayTransferDto: PutOmnilockGatewayTransferDto,
-  ): Promise<PutOmnilockGatewayTransferResponseDto> {
+  ): Promise<{ data: PutOmnilockGatewayTransferResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -46,7 +44,9 @@ export class PutOmnilockGatewayTransferUseCase {
 
     if (!user) throw new NotFoundException('Missing required field: user.');
     if (!IDs || !Array.isArray(IDs) || IDs.length === 0) {
-      throw new NotFoundException('Missing required field: IDs (array of gateway IDs).');
+      throw new NotFoundException(
+        'Missing required field: IDs (array of gateway IDs).',
+      );
     }
 
     if (!clientId || !token) {
@@ -67,15 +67,14 @@ export class PutOmnilockGatewayTransferUseCase {
 
     try {
       // Body x-www-form-urlencoded (como tu cURL)
-      const form = new URLSearchParams();
-      form.set('clientId', clientId);
-      form.set('token', token);
-      form.set('user', user);
-      form.set('IDs', JSON.stringify(IDs)); // Array como string JSON
-
-      const response = await axios.put<PutOmnilockGatewayTransferResponseDto>(
+      const response = await axios.put<PutOmnilockGatewayTransferResponseData>(
         url,
-        form.toString(), // Datos en formato x-www-form-urlencoded
+        {
+          clientId,
+          token,
+          user,
+          IDs,
+        },
         {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -84,21 +83,12 @@ export class PutOmnilockGatewayTransferUseCase {
         },
       );
 
-      // 2) Validar todos los formatos de error
+      // Validar todos los formatos de error
       const payload = response.data;
 
-      const errcode =
-        typeof payload?.data?.errcode === 'number'
-          ? payload.data.errcode
-          : typeof payload?.errcode === 'number'
-            ? payload.errcode
-            : 0;
+      const errcode = payload?.data?.errcode || 0;
 
-      const errmsg =
-        payload?.data?.errmsg ||
-        payload?.errmsg ||
-        payload?.error?.message ||
-        null;
+      const errmsg = payload?.data?.errmsg || payload?.error?.message || null;
 
       if (errcode !== 0 || payload?.error) {
         throw new BadRequestException(errmsg || 'Omnilock API error');

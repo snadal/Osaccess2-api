@@ -3,10 +3,8 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  GetOmnilockLockDetailDto,
-  OmnilockLockDetailResponseDto,
-} from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.dto';
+import { GetOmnilockLockDetailDto } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.dto';
+import { GetOmnilockLockDetailResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -19,7 +17,7 @@ export class GetOmnilockLockDetailUseCase {
 
   async execute(
     getOmnilockLockDto: GetOmnilockLockDetailDto,
-  ): Promise<{ data: OmnilockLockDetailResponseDto }> {
+  ): Promise<{ data: GetOmnilockLockDetailResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -57,7 +55,7 @@ export class GetOmnilockLockDetailUseCase {
 
     try {
       // Enviar Solicitud a Omnilock API
-      const response = await axios.get<OmnilockLockDetailResponseDto>(url);
+      const response = await axios.get<GetOmnilockLockDetailResponseData>(url);
 
       await this.postHttpLogUseCase.execute({
         direction: 'outgoing',

@@ -10,6 +10,7 @@ import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { PutOmnilockLockUnlockDto } from 'src/modules/integration/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.dto';
+import { PutOmnilockLockUnlockResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -22,7 +23,7 @@ export class PutOmnilockLockUnlockUseCase {
 
   async execute(
     putOmnilockLockUnlockDto: PutOmnilockLockUnlockDto,
-  ): Promise<any> {
+  ): Promise<{ data: PutOmnilockLockUnlockResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -60,7 +61,7 @@ export class PutOmnilockLockUnlockUseCase {
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 
     try {
-      const response = await axios.put(
+      const response = await axios.put<PutOmnilockLockUnlockResponseData>(
         url,
         {
           clientId,
@@ -74,7 +75,7 @@ export class PutOmnilockLockUnlockUseCase {
           },
         },
       );
-      if (response.data?.errcode && response.data.errocode !== 0) {
+      if (response.data?.errcode && response.data.errcode !== 0) {
         throw new BadRequestException(
           response.data.errmsg || 'Unknown Omnilock error',
         );
@@ -88,12 +89,12 @@ export class PutOmnilockLockUnlockUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
 
-      return response.data;
+      return { data: response.data };
     } catch (error) {
       const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};

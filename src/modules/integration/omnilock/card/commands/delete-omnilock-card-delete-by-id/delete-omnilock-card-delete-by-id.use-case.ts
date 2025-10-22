@@ -5,6 +5,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { DeleteOmnilockCardDeleteByUidDto } from 'src/modules/integration/omnilock/card/commands/delete-omnilock-card-delete-by-id/delete-omnilock-card-delete-by-id.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { DeleteOmnilockCardDeleteByIdResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteOmnilockCardDeleteByUidUseCase {
@@ -16,7 +17,7 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
 
   async execute(
     deleteOmnilockCardDeleteByUidDto: DeleteOmnilockCardDeleteByUidDto,
-  ): Promise<any> {
+  ): Promise<{ data: DeleteOmnilockCardDeleteByIdResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -61,13 +62,14 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
 
     try {
       // Send request to Omnilock API
-      const response = await axios.delete(url, {
-        data: body,
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
-        },
-      });
+      const response =
+        await axios.delete<DeleteOmnilockCardDeleteByIdResponseData>(url, {
+          data: body,
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+          },
+        });
 
       // Log successful request
       await this.postHttpLogUseCase.execute({
@@ -78,12 +80,12 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });
 
-      return response.data;
+      return { data: response.data };
     } catch (error) {
       // Extract error details
       const statusCode = error.response?.status || 500;
@@ -101,7 +103,7 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
         message: responseData?.error?.message || exceptionMessage,
         query,
         body: this.request.body,
-        response: responseData,
+        response: JSON.stringify(responseData),
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });

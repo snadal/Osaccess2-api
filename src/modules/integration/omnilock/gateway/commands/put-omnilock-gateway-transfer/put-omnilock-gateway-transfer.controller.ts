@@ -2,10 +2,8 @@ import { Body, Controller, Put } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import {
-  PutOmnilockGatewayTransferDto,
-  PutOmnilockGatewayTransferResponseDto,
-} from './put-omnilock-gateway-transfer.dto';
+import { PutOmnilockGatewayTransferDto } from './put-omnilock-gateway-transfer.dto';
+import { PutOmnilockGatewayTransferResponseData } from '../../../common/omnilock-build-response';
 import { PutOmnilockGatewayTransferUseCase } from './put-omnilock-gateway-transfer.use-case';
 
 @SwaggerDecorator('Integrations - Omnilock - Gateway')
@@ -19,7 +17,7 @@ export class PutOmnilockGatewayTransferController {
   @Put('v1/integrations/omnilock/gateway/transfer')
   async putOmnilockGatewayTransfer(
     @Body() putOmnilockGatewayTransferDto: PutOmnilockGatewayTransferDto,
-  ): Promise<PutOmnilockGatewayTransferResponseDto> {
+  ): Promise<{ data: PutOmnilockGatewayTransferResponseData }> {
     return await this.putOmnilockGatewayTransferUseCase.execute(
       putOmnilockGatewayTransferDto,
     );

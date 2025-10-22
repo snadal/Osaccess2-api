@@ -18,24 +18,3 @@ export class PostOmnilockUserRegisterDto {
   @IsNotEmpty()
   password: string;
 }
-
-export interface OmnilockUserRegisterResponseDto {
-  // Success fields (observados en distintas respuestas)
-  username?: string;
-
-  // Error response format 1 (simple error object)
-  error?: {
-    statusCode?: number;
-    message?: string;
-    name?: string;
-    code?: string;
-  };
-
-  // Error response format 2 (errcode/errmsg)
-  errcode?: number;
-  errmsg?: string;
-  description?: string;
-
-  // Permitir campos adicionales sin tipar estrictamente
-  [key: string]: any;
-}

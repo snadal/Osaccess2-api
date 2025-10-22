@@ -3,11 +3,9 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  GetOmnilockGatewayListByLockDto,
-  GetOmnilockGatewayListByLockResponseDto,
-} from './get-omnilock-gateway-list-by-lock.dto';
+import { GetOmnilockGatewayListByLockDto } from './get-omnilock-gateway-list-by-lock.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { GetOmnilockGatewayListByLockResponseDto } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockGatewayListByLockUseCase {
@@ -36,7 +34,7 @@ export class GetOmnilockGatewayListByLockUseCase {
 
     let { clientId, token } = getOmnilockGatewayListByLockDto;
     const { ID } = getOmnilockGatewayListByLockDto;
-    
+
     if (!clientId || !token) {
       const omnilockCredentials =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
@@ -49,7 +47,7 @@ export class GetOmnilockGatewayListByLockUseCase {
         );
       }
     }
-    
+
     if (!ID) {
       throw new BadRequestException('Missing required field: ID.');
     }
@@ -59,7 +57,8 @@ export class GetOmnilockGatewayListByLockUseCase {
 
     try {
       // Enviar Solicitud a Omnilock API
-      const response = await axios.get<GetOmnilockGatewayListByLockResponseDto>(url);
+      const response =
+        await axios.get<GetOmnilockGatewayListByLockResponseDto>(url);
 
       await this.postHttpLogUseCase.execute({
         direction: 'outgoing',
@@ -123,7 +122,7 @@ export class GetOmnilockGatewayListByLockUseCase {
         exception: exceptionMessage,
         responseTime: `${Date.now() - now}ms`,
       });
-      
+
       if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }

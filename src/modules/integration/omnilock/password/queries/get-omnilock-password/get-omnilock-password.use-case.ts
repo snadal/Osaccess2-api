@@ -12,6 +12,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { GetOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/queries/get-omnilock-password/get-omnilock-password.dto';
+import { GetOmnilockPasswordResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockPasswordUseCase {
@@ -21,7 +22,9 @@ export class GetOmnilockPasswordUseCase {
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
-  async execute(getOmnilockPasswordDto: GetOmnilockPasswordDto): Promise<any> {
+  async execute(
+    getOmnilockPasswordDto: GetOmnilockPasswordDto,
+  ): Promise<{ data: GetOmnilockPasswordResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -36,7 +39,7 @@ export class GetOmnilockPasswordUseCase {
       throw new Error('Omnilock service URL not found on tenant.');
     }
 
-    // Descructure DTO fields.
+    // Destructure DTO fields.
     const {
       ID,
       name,
@@ -79,7 +82,7 @@ export class GetOmnilockPasswordUseCase {
 
     try {
       // Make the request.
-      const response = await axios.get(url, {
+      const response = await axios.get<GetOmnilockPasswordResponseData>(url, {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Accept: 'application/json',
@@ -94,7 +97,7 @@ export class GetOmnilockPasswordUseCase {
           case 20009:
             throw new NotFoundException(`Invalid lockid.`);
           default:
-            return response.data;
+            return { data: response.data };
         }
       }
 
@@ -107,7 +110,7 @@ export class GetOmnilockPasswordUseCase {
         statusCode: response.status,
         query,
         body: this.request.body,
-        response: response.data,
+        response: JSON.stringify(response.data),
         exception: null,
         responseTime: `${Date.now() - now}ms`,
       });

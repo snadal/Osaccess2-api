@@ -9,11 +9,9 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  PutOmnilockLockTransferDto,
-  PutOmnilockLockTransferResponseDto,
-} from './put-omnilock-lock-transfer.dto';
+import { PutOmnilockLockTransferDto } from './put-omnilock-lock-transfer.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { PutOmnilockLockTransferResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutOmnilockLockTransferUseCase {
@@ -25,7 +23,7 @@ export class PutOmnilockLockTransferUseCase {
 
   async execute(
     putOmnilockLockTransferDto: PutOmnilockLockTransferDto,
-  ): Promise<PutOmnilockLockTransferResponseDto> {
+  ): Promise<{ data: PutOmnilockLockTransferResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -46,7 +44,9 @@ export class PutOmnilockLockTransferUseCase {
 
     if (!user) throw new NotFoundException('Missing required field: user.');
     if (!IDs || !Array.isArray(IDs) || IDs.length === 0) {
-      throw new NotFoundException('Missing required field: IDs (array of lock IDs).');
+      throw new NotFoundException(
+        'Missing required field: IDs (array of lock IDs).',
+      );
     }
 
     if (!clientId || !token) {
@@ -73,7 +73,7 @@ export class PutOmnilockLockTransferUseCase {
       form.set('user', user);
       form.set('IDs', JSON.stringify(IDs)); // Array como string JSON
 
-      const response = await axios.put<PutOmnilockLockTransferResponseDto>(
+      const response = await axios.put<PutOmnilockLockTransferResponseData>(
         url,
         form.toString(), // Datos en formato x-www-form-urlencoded
         {

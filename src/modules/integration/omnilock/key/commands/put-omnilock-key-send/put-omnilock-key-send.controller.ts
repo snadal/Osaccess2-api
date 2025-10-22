@@ -2,7 +2,10 @@ import { Body, Controller, Put } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import { PutOmnilockKeySendDto, PutOmnilockKeySendResponseDto } from './put-omnilock-key-send.dto';
+import {
+  PutOmnilockKeySendDto,
+  PutOmnilockKeySendResponseDto,
+} from './put-omnilock-key-send.dto';
 import { PutOmnilockKeySendUseCase } from './put-omnilock-key-send.use-case';
 
 @SwaggerDecorator('Integrations - Omnilock - Key')
@@ -17,8 +20,6 @@ export class PutOmnilockKeySendController {
   async putOmnilockKeySend(
     @Body() putOmnilockKeySendDto: PutOmnilockKeySendDto,
   ): Promise<PutOmnilockKeySendResponseDto> {
-    return await this.putOmnilockKeySendUseCase.execute(
-      putOmnilockKeySendDto,
-    );
+    return await this.putOmnilockKeySendUseCase.execute(putOmnilockKeySendDto);
   }
 }

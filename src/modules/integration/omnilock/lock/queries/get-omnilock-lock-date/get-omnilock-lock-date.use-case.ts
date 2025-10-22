@@ -9,10 +9,8 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  GetOmnilockLockDateDto,
-  OmnilockLockDateResponseDto,
-} from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-date/get-omnilock-lock-date.dto';
+import { GetOmnilockLockDateDto } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-date/get-omnilock-lock-date.dto';
+import { GetOmnilockLockDateResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -25,7 +23,7 @@ export class GetOmnilockLockDateUseCase {
 
   async execute(
     getOmnilockLockDateDto: GetOmnilockLockDateDto,
-  ): Promise<{ data: OmnilockLockDateResponseDto }> {
+  ): Promise<{ data: GetOmnilockLockDateResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -64,7 +62,7 @@ export class GetOmnilockLockDateUseCase {
 
     try {
       // Enviar Solicitud a Omnilock API
-      const response = await axios.get<OmnilockLockDateResponseDto>(url);
+      const response = await axios.get<GetOmnilockLockDateResponseData>(url);
 
       // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
       if (response.data?.errcode) {

@@ -9,11 +9,9 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import {
-  OmnilockLockInitializeResponseDto,
-  PostOmnilockLockInitializeDto,
-} from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.dto';
+import { PostOmnilockLockInitializeDto } from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { PostOmnilockLockInitializeResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockLockInitializeUseCase {
@@ -25,7 +23,7 @@ export class PostOmnilockLockInitializeUseCase {
 
   async execute(
     postOmnilockLockInitializeDto: PostOmnilockLockInitializeDto,
-  ): Promise<{ data: OmnilockLockInitializeResponseDto }> {
+  ): Promise<{ data: PostOmnilockLockInitializeResponseData }> {
     const now = Date.now();
 
     // Retrieve tenant information
@@ -64,7 +62,7 @@ export class PostOmnilockLockInitializeUseCase {
     const url = `${omnilockServiceUrl}/api/lock/initialize`;
 
     try {
-      const response = await axios.post<OmnilockLockInitializeResponseDto>(
+      const response = await axios.post<PostOmnilockLockInitializeResponseData>(
         url,
         {
           clientId,
@@ -118,7 +116,7 @@ export class PostOmnilockLockInitializeUseCase {
     } catch (error) {
       const statusCode = error.response?.status || 500;
       const responseData =
-        (error.response?.data as OmnilockLockInitializeResponseDto) || {};
+        (error.response?.data as PostOmnilockLockInitializeResponseData) || {};
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
 
