@@ -12,8 +12,8 @@ export const {
   PORT = 56220,
   TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_ENV = 'local', // 'local' or 'production' replace it with ENV.
-  OSADMIN_SERVICE_URL_PRODUCTION = 'https://service.osadmin.cloud/api',
-  OSADMIN_SERVICE_URL_LOCAL = 'http://localhost:56210/api',
+  OSADMIN_SERVICE_URL_PRODUCTION = 'https://service.osadmin.cloud',
+  OSADMIN_SERVICE_URL_LOCAL = 'http://localhost:56210',
   OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://localhost:3009',
   OSQUEUE_SERVICE_URL = '',
   JWT_SECRET = 'your_jwt_secret',
