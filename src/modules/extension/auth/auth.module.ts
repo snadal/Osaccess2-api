@@ -24,7 +24,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
       useFactory: () => ({
         secret: JWT_SECRET,
         signOptions: {
-          expiresIn: JWT_EXPIRES_IN,
+          expiresIn: JWT_EXPIRES_IN as any,
         },
       }),
     }),
