@@ -6,6 +6,8 @@
 
 - feature/90. Completar el flujo de creación de Clusters, Tenants e inicialización con Seed para todos + Indicaciones Javier + Refactor general de Admin Service.
 
+- featrue/87. Implementar endpoints de Omnilock para Keys y otros en DOSAccessService.
+
 ## [0.23.0] 10/10/2025
 
 ### Added
