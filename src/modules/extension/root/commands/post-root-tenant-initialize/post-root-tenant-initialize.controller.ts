@@ -4,7 +4,7 @@ import { Public } from 'src/modules/extension/auth/decorators/public.decorator';
 import { PostRootTenantInitializeDto } from 'src/modules/extension/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.dto';
 import { PostRootTenantInitializeUseCase } from 'src/modules/extension/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.use-case';
 
-@SwaggerDecorator('Core - Tenant')
+@SwaggerDecorator('Extensions - Root')
 @Controller()
 export class PostRootTenantInitializeController {
   constructor(
@@ -12,7 +12,7 @@ export class PostRootTenantInitializeController {
   ) {}
 
   @Public()
-  @Post('v1/root/tenant/initialize')
+  @Post('v1/extensions/root/tenant/initialize')
   async postRootTenantInitialize(
     @Body() postTenantInitializeDto: PostRootTenantInitializeDto,
   ): Promise<any> {

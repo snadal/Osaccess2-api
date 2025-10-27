@@ -22,6 +22,17 @@ export class GetTenantUseCase {
 
     // INPUT VALIDATION
 
+    // ROLE VALIDATION
+
+    /* if (includeSensitiveData) {
+      const user = this.request.user;
+      if (user.role !== USER_ENTITY_ROLE_ENUM.ADMIN) {
+        throw new ForbiddenException(
+          'You are not authorized to access this resource.',
+        );
+      }
+    } */
+
     // REPOSITORY
 
     const tenantRepository: Repository<Tenant> =
@@ -34,6 +45,7 @@ export class GetTenantUseCase {
     // FILTERS
 
     // FIELDS
+
     if (fields?.length) {
       const selectedFields = fields.map(field => `Tenant.${field}`);
       queryBuilder.select(selectedFields);
@@ -45,6 +57,7 @@ export class GetTenantUseCase {
     }
 
     // FOR ADMIN/INTERNAL ACCESS
+
     if (includeSensitiveData) {
       queryBuilder.select('Tenant');
       // Check that the fields exist in the entity before adding to select
@@ -54,6 +67,7 @@ export class GetTenantUseCase {
         'omnilockPassword',
         'omnilockHotelData',
       ];
+
       const entityFields = Object.keys(tenantRepository.metadata.propertiesMap);
 
       const missingFields = hiddenFields.filter(
@@ -74,6 +88,7 @@ export class GetTenantUseCase {
     // QUERY EXECUTION
 
     const tenant: Tenant | null = await queryBuilder.getOne();
+
     if (!tenant) {
       throw new NotFoundException(`Tenant not found on OSAccess database.`);
     }

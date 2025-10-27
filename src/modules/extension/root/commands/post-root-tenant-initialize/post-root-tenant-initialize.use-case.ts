@@ -15,32 +15,46 @@ import { PostRootTenantInitializeDto } from 'src/modules/extension/root/commands
 import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integration/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
+/**
+ * This use case is used to create and initialize a tenant.
+ * Called by OSAdmin Service.
+ */
+
 @Injectable()
 export class PostRootTenantInitializeUseCase {
   constructor(
     private readonly logger: ConsoleLoggerUseCase,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly postTenantUseCase: PostTenantUseCase,
-    private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
     private readonly putTenantUseCase: PutTenantUseCase,
-    private readonly getOmnilockHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+    private readonly getOmnilockHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
+    private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
   ) {}
 
   async execute(
     postRootTenantInitializeDto: PostRootTenantInitializeDto,
   ): Promise<any> {
+    // INPUT DESTRUCTURE
+
     const {
       // MAIN PROPERTIES
 
       name,
       subdomain,
-
-      // SETTINGS
-
       timeZone,
-      preferredLanguage,
-      infrastructureCodeDigitsForRoomSpaces = 4,
+
+      // OSACCESS
+
+      osaccessServiceUrl,
+      osaccessWebUrl,
+
+      // OMNILOCK
+
+      omnilockServiceUrl,
+      omnilockId,
+      omnilockUsername,
+      omnilockPassword,
 
       // USER CREDENTIALS
 
@@ -48,80 +62,94 @@ export class PostRootTenantInitializeUseCase {
       rootUserEmail,
       adminUserName,
       adminUserEmail,
-
-      // LOCAL LOG SERVICE
-
-      useLocalLogService = true,
-      useExternalLogService = false,
-      externalLogServiceUrl,
-
-      // OMNILOCK - COMES FROM OSADMIN SERVICE
-
-      omnilockId,
-      omnilockUsername,
-      omnilockPassword,
     } = postRootTenantInitializeDto;
+
+    // INPUT VALIDATION
+
     if (!name || !subdomain || !timeZone) {
       throw new BadRequestException(
         'Missing required fields name, subdomain, timeZone',
       );
     }
-    if (!rootUserName || !rootUserEmail || !adminUserName || !adminUserEmail) {
+    if (
+      !osaccessServiceUrl ||
+      !osaccessWebUrl ||
+      !rootUserName ||
+      !rootUserEmail ||
+      !adminUserName ||
+      !adminUserEmail
+    ) {
       throw new BadRequestException(
-        'Missing required fields rootUserName, rootUserEmail, adminUserName, adminUserEmail',
+        'Missing required fields osaccessServiceUrl, osaccessWebUrl, rootUserName, rootUserEmail, adminUserName, adminUserEmail',
       );
     }
-    if (!omnilockId || !omnilockUsername || !omnilockPassword) {
+    if (
+      !omnilockServiceUrl ||
+      !omnilockId ||
+      !omnilockUsername ||
+      !omnilockPassword
+    ) {
       throw new BadRequestException(
-        `Missing required fields: omnilockId, omnilockUsername, omnilockPassword .`,
+        `Missing required fields: omnilockServiceUrl, omnilockId, omnilockUsername, omnilockPassword .`,
       );
     }
 
-    // Search tenant, if not exists, create it. If exists, verify if it is initialized.
+    // CONFLICT VALIDATION
+    // Create tenant if not exists.
+    // if exists, verify if it is initialized. If not, initialize it.
 
     let tenant: Tenant | null = null;
 
     try {
       const response = await this.getTenantUseCase.execute({});
       tenant = response.data;
+
+      this.logger.info(
+        'PostRootTenantInitializeUseCase',
+        `Tenant found: ${JSON.stringify(tenant)} with isFullInitialized: ${tenant.isFullInitialized}`,
+      );
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
         this.logger.error('/v1/root/tenant/initialize', error);
       }
     }
+
     if (tenant?.isFullInitialized) {
       throw new ConflictException('Tenant is already initialized');
     }
+
     if (!tenant) {
       // Create tenant.
-      const response = await this.postTenantUseCase.execute({
-        isFullInitialized: false,
-        name,
-        subdomain,
-        timeZone,
-        preferredLanguage, // Optional.
-        infrastructureCodeDigitsForRoomSpaces, // Optional.
-        useLocalLogService, // Optional.
-        useExternalLogService, // Optional.
-        externalLogServiceUrl, // Optional.
-        omnilockId,
-        omnilockUsername,
-        omnilockPassword,
-      });
+      const response = await this.postTenantUseCase.execute(
+        postRootTenantInitializeDto,
+      );
       tenant = response.data;
+
+      this.logger.info(
+        'PostRootTenantInitializeUseCase',
+        `Tenant created: ${JSON.stringify(tenant)}`,
+      );
     }
 
     // Here we have a tenant created or retrieved.
-    // But remember that request.tenant is NOT updated yet.
+    // But remember that though the request. tenant.tenant is NOT updated yet.
+    // We need to pass the tenant to the next steps.
 
-    // Get Omnilock hotel data.
-    if (!tenant?.omnilockHotelData) {
-      // Get from Omnilock.
+    // OMNILOCK
+
+    // Get Omnilock hotel data from Omnilock.
+    if (!tenant.omnilockHotelData) {
       const omnilockCredentials =
-        await this.getOmnilockCredentialsUseCase.execute({ omnilockId });
+        await this.getOmnilockCredentialsUseCase.execute({
+          omnilockServiceUrl,
+          omnilockId,
+        });
 
-      const omnilockHotelInfo =
-        await this.getOmnilockHotelInfoUseCase.execute(omnilockCredentials);
+      const omnilockHotelInfo = await this.getOmnilockHotelInfoUseCase.execute({
+        omnilockServiceUrl,
+        ...omnilockCredentials,
+      });
+
       if (!omnilockHotelInfo.hotelInfo) {
         throw new BadRequestException(
           'Failed to retrieve Omnilock hotel data. Error: ' +
@@ -140,13 +168,13 @@ export class PostRootTenantInitializeUseCase {
         await this.putTenantUseCase.execute(tenant);
       } catch (error) {
         this.logger.error(
-          'Error updating tenant with Omnilock hotel data',
+          'Error updating tenant with Omnilock Hotel Data',
           error,
         );
       }
     }
 
-    // Initialize tenant.
+    // TENANT - INITIAL SETUP - SEED
 
     // Launch seed.
 

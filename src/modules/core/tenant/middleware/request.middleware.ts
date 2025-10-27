@@ -13,14 +13,8 @@ export class RequestMiddleware implements NestMiddleware {
 
   async use(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      // Assign unique request ID for all requests
+      // Assign unique request ID for all requests FIRST
       (req as any).requestId = uuidv4();
-
-      // Skip tenant processing for health check endpoint
-      if (req.path === '/v1/health') {
-        (req as any).tenant = null;
-        return next();
-      }
 
       // Process tenant for all other routes
       try {

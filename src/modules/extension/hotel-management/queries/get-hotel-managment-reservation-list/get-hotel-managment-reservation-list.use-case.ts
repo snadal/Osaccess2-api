@@ -27,9 +27,6 @@ export class GetHotelManagmentReservationListUseCase {
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
     }
-    if (!tenant.hasHotelManagementExtension) {
-      throw new BadRequestException('Hotel management extension not found');
-    }
 
     const {
       ids,

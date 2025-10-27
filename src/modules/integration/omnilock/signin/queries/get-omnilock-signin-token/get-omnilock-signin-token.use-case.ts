@@ -18,7 +18,7 @@ export class GetOmnilockSigninTokenUseCase {
     const now = Date.now();
 
     // Destructure DTO fields.
-    const { clientId, clientSecret, username, password } =
+    const { omnilockServiceUrl, clientId, clientSecret, username, password } =
       getOmnilockSigninTokenDto;
 
     // Validate the required fields.
@@ -35,13 +35,14 @@ export class GetOmnilockSigninTokenUseCase {
     }
 
     // Retrieve Omnilock service URL from tenant.
-    const omnilockServiceUrl = tenant.omnilockServiceUrl;
-    if (!omnilockServiceUrl) {
+    const effectiveOmnilockServiceUrl =
+      omnilockServiceUrl || tenant?.omnilockServiceUrl;
+    if (!effectiveOmnilockServiceUrl) {
       throw new Error('Omnilock service URL not found on tenant.');
     }
 
     // Construct the URL.
-    const url = `${omnilockServiceUrl}/api/signin/token?clientId=${clientId}&clientSecret=${clientSecret}&username=${username}&password=${password}`;
+    const url = `${effectiveOmnilockServiceUrl}/api/signin/token?clientId=${clientId}&clientSecret=${clientSecret}&username=${username}&password=${password}`;
 
     const queryObject = new URL(url).searchParams;
     const query = {};

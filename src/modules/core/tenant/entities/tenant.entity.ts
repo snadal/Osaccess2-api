@@ -28,12 +28,12 @@ export class Tenant {
 
   /* PROPERTIES */
 
-  // INITIAL SETUP --------------------
+  // INITIAL SETUP - SEED
 
   @Column({ nullable: false, default: false })
   isFullInitialized: boolean;
 
-  // GENERAL --------------------
+  // MAIN PROPERTIES
 
   @Column({ nullable: true })
   name: string;
@@ -44,33 +44,15 @@ export class Tenant {
   @Column({ nullable: true, default: null })
   timeZone: TIME_ZONE_ENUM;
 
-  // SETTINGS --------------------
-
-  @Column({ nullable: true, default: LANG_ENUM.ENGLISH })
-  preferredLanguage: LANG_ENUM;
-
-  // Default value is for 16 sectors, the first sector is the default sector for the card encoder.
-  // Used for initialize locks and encode cards. 0111111111111111 is the default value.
-  @Column({ nullable: true, default: '0111111111111111' })
-  cardEncoderSectors: string;
-
-  @Column({ nullable: true, default: 4 })
-  infrastructureCodeDigitsForRoomSpaces: number;
-
-  // LOCAL LOG --------------------
-
-  @Column({ nullable: false, default: true })
-  useLocalLogService: boolean;
-
-  // EXTERNAL LOG SERVICE --------------------
-
-  @Column({ nullable: false, default: false })
-  useExternalLogService: boolean;
+  // OSACCESS
 
   @Column({ nullable: true })
-  externalLogServiceUrl: string;
+  osaccessServiceUrl: string;
 
-  // OMNILOCK --------------------
+  @Column({ nullable: true })
+  osaccessWebUrl: string;
+
+  // OMNILOCK
 
   @Column({ nullable: true })
   omnilockServiceUrl: string;
@@ -87,63 +69,27 @@ export class Tenant {
   @Column({ nullable: true, select: false })
   omnilockHotelData: string;
 
-  // EXTENSIONS --------------------
-
-  // MANAGEMENT EXTENSIONS
+  // LOG SERVICE - OPTIONAL
 
   @Column({ nullable: false, default: true })
-  hasStaffManagementExtension: boolean;
+  useLocalLogService: boolean;
 
   @Column({ nullable: false, default: false })
-  hasHotelManagementExtension: boolean;
+  useExternalLogService: boolean;
 
-  @Column({ nullable: false, default: false })
-  hasOfficeManagementExtension: boolean;
+  @Column({ nullable: true })
+  externalLogServiceUrl: string;
 
-  // METHODS EXTENSIONS
+  // SETTINGS - OPTIONAL
 
-  @Column({ nullable: false, default: false })
-  hasMifareClassicCardMethodExtension: boolean;
+  @Column({ nullable: true, default: LANG_ENUM.ENGLISH })
+  preferredLanguage: LANG_ENUM;
 
-  @Column({ nullable: false, default: false })
-  hasMifareDesfireCardMethodExtension: boolean;
+  @Column({ nullable: true, default: 4 })
+  infrastructureCodeDigitsForRoomSpaces: number;
 
-  @Column({ nullable: false, default: false })
-  hasPasscodeMethodExtension: boolean;
-
-  @Column({ nullable: false, default: false })
-  hasEkeyMethodExtension: boolean;
-
-  @Column({ nullable: false, default: false })
-  hasWalletMethodExtension: boolean;
-
-  // NOTIFICATIONS EXTENSIONS
-
-  @Column({ nullable: false, default: false })
-  hasEmailNotificationExtension: boolean;
-
-  @Column({ nullable: false, default: false })
-  hasWhatsappNotificationExtension: boolean;
-
-  @Column({ nullable: false, default: false })
-  hasSMSNotificationExtension: boolean;
-
-  // PLUGINS EXTENSIONS
-
-  @Column({ nullable: false, default: false })
-  hasCustomEmailTemplatesPluginExtension: boolean;
-
-  @Column({ nullable: false, default: false })
-  hasCardOSAccessV2PluginExtension: boolean;
-
-  @Column({ nullable: false, default: false })
-  hasNetEncoderPluginExtension: boolean;
-
-  // PMS EXTENSIONS
-
-  @Column({ nullable: false, default: false })
-  hasMewsPmsIntegrationExtension: boolean;
-
-  @Column({ nullable: false, default: false })
-  hasCloudBedsPmsIntegrationExtension: boolean;
+  // Default value is for 16 sectors, the first sector is the default sector for the card encoder.
+  // Used for initialize locks and encode cards. 0111111111111111 is the default value.
+  @Column({ nullable: true, default: '0111111111111111' })
+  cardEncoderSectors: string;
 }

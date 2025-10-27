@@ -25,10 +25,10 @@ export class RepositoryService {
     // Read TENANT_HEADER directly from headers.
     this.tenantId = this.request.headers[TENANT_HEADER] as string;
 
-    if (!this.tenantId) {
-      throw new BadRequestException(
-        `Tenant header '${TENANT_HEADER}' is missing. Cannot determine tenant.`,
-      );
+    // Skip tenant validation for health check endpoint
+    if (this.request.path === '/api/v1/health') {
+      this.tenantId = 'health-check';
+      return;
     }
   }
 
@@ -38,6 +38,9 @@ export class RepositoryService {
    * fetched from the external service.
    */
   async getDataSource(): Promise<DataSource> {
+    // Validate tenant before proceeding
+    this.validateTenant();
+
     // Check if a DataSource already exists for the tenant.
     if (RepositoryService.dataSourceMap.has(this.tenantId)) {
       /* RepositoryService.logger.log(
@@ -62,7 +65,6 @@ export class RepositoryService {
     try {
       const response = await this.getOSAdminTenantBySubdomainUseCase.execute({
         subdomain: this.tenantId,
-        includeSensitiveData: true, // For internal access to sensitive tenant data. MANDATORY.
       });
       tenant = response.data;
     } catch (error) {
@@ -111,5 +113,13 @@ export class RepositoryService {
   async getRepository<T>(entity: new () => T): Promise<Repository<T>> {
     const dataSource: DataSource = await this.getDataSource();
     return dataSource.getRepository(entity);
+  }
+
+  private validateTenant(): void {
+    if (!this.tenantId) {
+      throw new BadRequestException(
+        `Tenant header '${TENANT_HEADER}' is missing. Cannot determine tenant.`,
+      );
+    }
   }
 }

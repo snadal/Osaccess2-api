@@ -18,22 +18,27 @@ export class GetOmnilockClientHotelInfoUseCase {
   async execute(
     getOmnilockClientHotelInfoDto: GetOmnilockClientHotelInfoDto,
   ): Promise<GetOmnilockClientHotelInfoResponseData> {
+    // INPUT DESTRUCTURE
+
+    const { omnilockServiceUrl } = getOmnilockClientHotelInfoDto;
+    let { clientId, clientSecret } = getOmnilockClientHotelInfoDto;
+
     const now = Date.now();
 
     // Retrieve tenant information
     const tenant = this.request.tenant;
-    if (!tenant) {
-      throw new Error('Tenant not found on request.');
-    }
 
     // Retrieve Omnilock service URL from tenant.
-    const omnilockServiceUrl = tenant.omnilockServiceUrl;
-    if (!omnilockServiceUrl) {
-      throw new Error('Omnilock service URL not found on tenant.');
+    const effectiveOmnilockServiceUrl =
+      omnilockServiceUrl || tenant.omnilockServiceUrl;
+
+    if (!effectiveOmnilockServiceUrl) {
+      throw new BadRequestException(
+        'Omnilock service URL not found on tenant.',
+      );
     }
 
     // Destructuring DTO fields.
-    let { clientId, clientSecret } = getOmnilockClientHotelInfoDto;
     if (!clientId || !clientSecret) {
       const omnilockCredentials =
         await this.getOmnilockCredentialsUseCase.execute({});
@@ -48,7 +53,7 @@ export class GetOmnilockClientHotelInfoUseCase {
     }
 
     // Construct the request URL
-    const url = `${omnilockServiceUrl}/api/clients/hotelInfo?clientId=${clientId}&clientSecret=${clientSecret}`;
+    const url = `${effectiveOmnilockServiceUrl}/api/clients/hotelInfo?clientId=${clientId}&clientSecret=${clientSecret}`;
 
     const query = Object.fromEntries(new URL(url).searchParams.entries());
 

@@ -26,6 +26,66 @@ export class ExtensionSettings {
 
   /* PROPERTIES */
 
+  // EXTENSIONS --------------------
+
+  // MANAGEMENT EXTENSIONS
+
+  @Column({ nullable: false, default: true })
+  hasStaffManagementExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasHotelManagementExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasOfficeManagementExtension: boolean;
+
+  // METHODS EXTENSIONS
+
+  @Column({ nullable: false, default: false })
+  hasMifareClassicCardMethodExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasMifareDesfireCardMethodExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasPasscodeMethodExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasEkeyMethodExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasWalletMethodExtension: boolean;
+
+  // NOTIFICATIONS EXTENSIONS
+
+  @Column({ nullable: false, default: false })
+  hasEmailNotificationExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasWhatsappNotificationExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasSMSNotificationExtension: boolean;
+
+  // PLUGINS EXTENSIONS
+
+  @Column({ nullable: false, default: false })
+  hasCustomEmailTemplatesPluginExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasCardOSAccessV2PluginExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasNetEncoderPluginExtension: boolean;
+
+  // PMS EXTENSIONS
+
+  @Column({ nullable: false, default: false })
+  hasMewsPmsIntegrationExtension: boolean;
+
+  @Column({ nullable: false, default: false })
+  hasCloudBedsPmsIntegrationExtension: boolean;
+
   // MANAGEMENT EXTENSION SETTINGS --------------------
 
   // HOTEL SETTINGS

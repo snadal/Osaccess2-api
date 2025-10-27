@@ -1,10 +1,14 @@
-import { IsNotEmpty, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 /**
  * DTO for obtaining Omnilock authentication token
  */
 export class GetOmnilockSigninTokenDto {
+  @IsOptional()
+  @IsString()
+  omnilockServiceUrl?: string;
+
   @ApiProperty({
     description: 'Omnilock client ID',
   })

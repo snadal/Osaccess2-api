@@ -37,22 +37,11 @@ export enum TENANT_ENTITY_FIELDS_ENUM {
   USE_LOCAL_LOG_SERVICE = 'useLocalLogService',
   USE_EXTERNAL_LOG_SERVICE = 'useExternalLogService',
   EXTERNAL_LOG_SERVICE_URL = 'externalLogServiceUrl',
-  HAS_STAFF_MANAGEMENT_EXTENSION = 'hasStaffManagementExtension',
-  HAS_HOTEL_MANAGEMENT_EXTENSION = 'hasHotelManagementExtension',
-  HAS_OFFICE_MANAGEMENT_EXTENSION = 'hasOfficeManagementExtension',
-  HAS_MIFARE_CLASSIC_CARD_METHOD_EXTENSION = 'hasMifareClassicCardMethodExtension',
-  HAS_MIFARE_DESFIRE_CARD_METHOD_EXTENSION = 'hasMifareDesfireCardMethodExtension',
-  HAS_PASSCODE_METHOD_EXTENSION = 'hasPasscodeMethodExtension',
-  HAS_E_KEY_METHOD_EXTENSION = 'hasEkeyMethodExtension',
-  HAS_WALLET_METHOD_EXTENSION = 'hasWalletMethodExtension',
-  HAS_EMAIL_NOTIFICATION_EXTENSION = 'hasEmailNotificationExtension',
-  HAS_WHATSAPP_NOTIFICATION_EXTENSION = 'hasWhatsappNotificationExtension',
-  HAS_SMS_NOTIFICATION_EXTENSION = 'hasSMSNotificationExtension',
-  HAS_CUSTOM_EMAIL_TEMPLATES_PLUGIN_EXTENSION = 'hasCustomEmailTemplatesPluginExtension',
-  HAS_CARDOSACCESS_V2_PLUGIN_EXTENSION = 'hasCardOSAccessV2PluginExtension',
-  HAS_NET_ENCODER_PLUGIN_EXTENSION = 'hasNetEncoderPluginExtension',
-  HAS_MEWS_PMS_INTEGRATION_EXTENSION = 'hasMewsPmsIntegrationExtension',
-  HAS_CLOUDBEDS_PMS_INTEGRATION_EXTENSION = 'hasCloudBedsPmsIntegrationExtension',
+  OSACCESS_SERVICE_URL = 'osaccessServiceUrl',
+  OSACCESS_WEB_URL = 'osaccessWebUrl',
+  OMNILOCK_SERVICE_URL = 'omnilockServiceUrl',
+  CARD_ENCODER_SECTORS = 'cardEncoderSectors',
+  IS_FULL_INITIALIZED = 'isFullInitialized',
 }
 
 // USER ENTITY
@@ -385,3 +374,55 @@ export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
 
 // No hasincludes for now.
 export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
+
+// EXTENSION SETTINGS ENTITY
+
+export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  // MANAGEMENT EXTENSIONS
+  HAS_STAFF_MANAGEMENT_EXTENSION = 'hasStaffManagementExtension',
+  HAS_HOTEL_MANAGEMENT_EXTENSION = 'hasHotelManagementExtension',
+  HAS_OFFICE_MANAGEMENT_EXTENSION = 'hasOfficeManagementExtension',
+  // METHODS EXTENSIONS
+  HAS_MIFARE_CLASSIC_CARD_METHOD_EXTENSION = 'hasMifareClassicCardMethodExtension',
+  HAS_MIFARE_DESFIRE_CARD_METHOD_EXTENSION = 'hasMifareDesfireCardMethodExtension',
+  HAS_PASSCODE_METHOD_EXTENSION = 'hasPasscodeMethodExtension',
+  HAS_EKEY_METHOD_EXTENSION = 'hasEkeyMethodExtension',
+  HAS_WALLET_METHOD_EXTENSION = 'hasWalletMethodExtension',
+  // NOTIFICATIONS EXTENSIONS
+  HAS_EMAIL_NOTIFICATION_EXTENSION = 'hasEmailNotificationExtension',
+  HAS_WHATSAPP_NOTIFICATION_EXTENSION = 'hasWhatsappNotificationExtension',
+  HAS_SMS_NOTIFICATION_EXTENSION = 'hasSMSNotificationExtension',
+  // PLUGINS EXTENSIONS
+  HAS_CUSTOM_EMAIL_TEMPLATES_PLUGIN_EXTENSION = 'hasCustomEmailTemplatesPluginExtension',
+  HAS_CARDOSACCESS_V2_PLUGIN_EXTENSION = 'hasCardOSAccessV2PluginExtension',
+  HAS_NET_ENCODER_PLUGIN_EXTENSION = 'hasNetEncoderPluginExtension',
+  // PMS EXTENSIONS
+  HAS_MEWS_PMS_INTEGRATION_EXTENSION = 'hasMewsPmsIntegrationExtension',
+  HAS_CLOUDBEDS_PMS_INTEGRATION_EXTENSION = 'hasCloudBedsPmsIntegrationExtension',
+  // HOTEL SETTINGS
+  HOTEL_MANAGEMENT_CHECK_IN_DEFAULT_RESERVATION_DAYS = 'hotelManagementCheckInDefaultReservationDays',
+  HOTEL_MANAGEMENT_CHECK_IN_DEFAULT_RESERVATION_CHECK_IN_TIME = 'hotelManagementCheckInDefaultReservationCheckInTime',
+  HOTEL_MANAGEMENT_CHECK_IN_DEFAULT_RESERVATION_CHECK_OUT_TIME = 'hotelManagementCheckInDefaultReservationCheckOutTime',
+  HOTEL_MANAGEMENT_CHECK_IN_SHOW_PASSCODES_AFTER_GENERATE = 'hotelManagementCheckInShowPasscodesAfterGenerate',
+  HOTEL_MANAGEMENT_CHECK_IN_GUEST_DIGITS_FOR_PASSCODE = 'hotelManagementCheckInGuestDigitsForPasscode',
+  // STAFF SETTINGS
+  STAFF_MANAGEMENT_MEMBER_DIGITS_FOR_PASSCODE = 'staffManagementMemberDigitsForPasscode',
+  // MIFARE CLASSIC CARD SETTINGS
+  MIFARE_CLASSIC_CARD_METHOD_SHOW_FULL_CARD_UID = 'mifareClassicCardMethodShowFullCardUid',
+  // MIFARE DESFIRE CARD SETTINGS
+  MIFARE_DESFIRE_CARD_METHOD_SHOW_FULL_CARD_UID = 'mifareDesfireCardMethodShowFullCardUid',
+  // EKEY SETTINGS
+  EKEY_METHOD_MOVILE_APP_IOS_URL = 'ekeyMethodMovileAppIOSURL',
+  EKEY_METHOD_MOVILE_APP_ANDROID_URL = 'ekeyMethodMovileAppAndroidURL',
+  // CARDOSACCESS SETTINGS
+  CARDOSACCESS_V2_PLUGIN_URL = 'cardOSAccessV2PluginURL',
+  CARDOSACCESS_V2_PLUGIN_IS_ACR = 'cardOSAccessV2PluginIsACR',
+  // NET CARD ENCODER SETTINGS
+  NET_CARD_ENCODER_PLUGIN_URL = 'netCardEncoderPluginURL',
+}
+
+export enum EXTENSION_SETTINGS_ENTITY_INCLUDE_ENUM {}
