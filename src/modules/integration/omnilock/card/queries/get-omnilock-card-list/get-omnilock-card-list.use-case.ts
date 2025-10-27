@@ -5,6 +5,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCardListDto } from 'src/modules/integration/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
 import { GetOmnilockCardListResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })

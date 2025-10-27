@@ -3,8 +3,9 @@ import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { PutOmnilockLockUnlockDto } from 'src/modules/integration/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.dto';
-import { PutOmnilockLockUnlockResponseData } from '../../../common/omnilock-build-response';
 import { PutOmnilockLockUnlockUseCase } from 'src/modules/integration/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.use-case';
+
+import { PutOmnilockLockUnlockResponseData } from '../../../common/omnilock-build-response';
 
 @SwaggerDecorator('Integrations - Omnilock - Lock')
 @Controller()

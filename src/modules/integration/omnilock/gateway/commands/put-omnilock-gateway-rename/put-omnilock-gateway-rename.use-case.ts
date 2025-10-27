@@ -9,9 +9,10 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { PutOmnilockGatewayRenameDto } from './put-omnilock-gateway-rename.dto';
-import { PutOmnilockGatewayRenameResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
+import { PutOmnilockGatewayRenameResponseData } from '../../../common/omnilock-build-response';
+import { PutOmnilockGatewayRenameDto } from './put-omnilock-gateway-rename.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutOmnilockGatewayRenameUseCase {
@@ -42,10 +43,12 @@ export class PutOmnilockGatewayRenameUseCase {
 
     let { clientId, token } = putOmnilockGatewayRenameDto;
 
-    if (!gatewayId)
+    if (!gatewayId) {
       throw new NotFoundException('Missing required field: gatewayId.');
-    if (!newName)
+    }
+    if (!newName) {
       throw new NotFoundException('Missing required field: newName.');
+    }
 
     if (!clientId || !token) {
       const credentials = await this.getOmnilockCredentialsUseCase.execute({

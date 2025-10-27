@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.24.0] 27/10/2025
+
+### Added
+
+- feature/90. Completar el flujo de creación de Clusters, Tenants e inicialización con Seed para todos + Indicaciones Javier + Refactor general de Admin Service.
+
 ## [0.23.0] 10/10/2025
 
 ### Added

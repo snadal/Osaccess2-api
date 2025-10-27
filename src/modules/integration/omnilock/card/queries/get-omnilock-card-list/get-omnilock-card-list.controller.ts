@@ -4,6 +4,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockCardListDto } from 'src/modules/integration/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.dto';
 import { GetOmnilockCardListUseCase } from 'src/modules/integration/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.use-case';
+
 import { GetOmnilockCardListResponseData } from '../../../common/omnilock-build-response';
 
 @SwaggerDecorator('Integrations - Omnilock - Card')

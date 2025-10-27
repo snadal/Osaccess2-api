@@ -4,6 +4,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { DeleteOmnilockCardDeleteDto } from 'src/modules/integration/omnilock/card/commands/delete-omnilock-card-delete/delete-omnilock-card-delete.dto';
 import { DeleteOmnilockCardDeleteUseCase } from 'src/modules/integration/omnilock/card/commands/delete-omnilock-card-delete/delete-omnilock-card-delete.use-case';
+
 import { DeleteOmnilockCardDeleteResponseData } from '../../../common/omnilock-build-response';
 
 @SwaggerDecorator('Integrations - Omnilock - Card')

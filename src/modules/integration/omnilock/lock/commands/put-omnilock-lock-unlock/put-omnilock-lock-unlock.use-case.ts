@@ -10,8 +10,9 @@ import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { PutOmnilockLockUnlockDto } from 'src/modules/integration/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.dto';
-import { PutOmnilockLockUnlockResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
+import { PutOmnilockLockUnlockResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutOmnilockLockUnlockUseCase {

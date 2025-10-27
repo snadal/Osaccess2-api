@@ -12,6 +12,7 @@ import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PutOmnilockPasswordDto } from 'src/modules/integration/omnilock/password/commands/put-omnilock-password/put-omnilock-password.dto';
+
 import { PutOmnilockPasswordResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })

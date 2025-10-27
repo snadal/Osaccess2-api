@@ -9,11 +9,12 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
 import {
   DeleteOmnilockKeyDto,
   DeleteOmnilockKeyResponseDto,
 } from './delete-omnilock-key.dto';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteOmnilockKeyUseCase {
@@ -45,7 +46,9 @@ export class DeleteOmnilockKeyUseCase {
     let { clientId, token } = deleteOmnilockKeyDto;
 
     // Validar campos requeridos
-    if (!key) throw new NotFoundException('Missing required field: key.');
+    if (!key) {
+      throw new NotFoundException('Missing required field: key.');
+    }
 
     // Obtener credenciales si no están proporcionadas
     if (!clientId || !token) {

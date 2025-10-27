@@ -4,6 +4,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { PostOmnilockCardDto } from 'src/modules/integration/omnilock/card/commands/post-omnilock-card-add/post-omnilock-card-add.dto';
 import { PostOmnilockCardUseCase } from 'src/modules/integration/omnilock/card/commands/post-omnilock-card-add/post-omnilock-card-add.use-case';
+
 import { PostOmnilockCardAddResponseData } from '../../../common/omnilock-build-response';
 
 @SwaggerDecorator('Integrations - Omnilock - Card')

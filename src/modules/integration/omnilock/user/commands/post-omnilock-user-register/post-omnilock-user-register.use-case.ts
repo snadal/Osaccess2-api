@@ -8,11 +8,11 @@ import {
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { PostOmnilockUserRegisterDto } from './post-omnilock-user-register.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
 import { PostOmnilockUserRegisterResponseData } from '../../../common/omnilock-build-response';
+import { PostOmnilockUserRegisterDto } from './post-omnilock-user-register.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostOmnilockUserRegisterUseCase {
@@ -30,11 +30,15 @@ export class PostOmnilockUserRegisterUseCase {
     const now = Date.now();
 
     // 1) Validación mínima requerida por la API (como lock-initialize)
-    let { clientId, token, username, password } = postOmnilockUserRegisterDto;
-    if (!username)
+    const { username, password } = postOmnilockUserRegisterDto;
+    let { clientId, token } = postOmnilockUserRegisterDto;
+
+    if (!username) {
       throw new NotFoundException('Missing required field: username.');
-    if (!password)
+    }
+    if (!password) {
       throw new NotFoundException('Missing required field: password.');
+    }
 
     // 1.1) Credenciales por defecto si no vienen por query (como en otros endpoints)
     if (!clientId || !token) {
@@ -58,8 +62,12 @@ export class PostOmnilockUserRegisterUseCase {
     form.set('username', username);
     form.set('password', password);
     // Opcionales si vienen por query o desde fallback
-    if (clientId) form.set('clientId', clientId);
-    if (token) form.set('clientSecret', token);
+    if (clientId) {
+      form.set('clientId', clientId);
+    }
+    if (token) {
+      form.set('clientSecret', token);
+    }
     const body = form.toString();
 
     try {

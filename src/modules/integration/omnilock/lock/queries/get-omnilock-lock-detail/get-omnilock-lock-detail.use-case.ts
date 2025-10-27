@@ -4,8 +4,9 @@ import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockLockDetailDto } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.dto';
-import { GetOmnilockLockDetailResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
+import { GetOmnilockLockDetailResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockLockDetailUseCase {

@@ -3,9 +3,10 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { GetOmnilockGatewayListByLockDto } from './get-omnilock-gateway-list-by-lock.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
 import { GetOmnilockGatewayListByLockResponseDto } from '../../../common/omnilock-build-response';
+import { GetOmnilockGatewayListByLockDto } from './get-omnilock-gateway-list-by-lock.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockGatewayListByLockUseCase {

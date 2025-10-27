@@ -9,11 +9,12 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
 import {
   PutOmnilockKeySendDto,
   PutOmnilockKeySendResponseDto,
 } from './put-omnilock-key-send.dto';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutOmnilockKeySendUseCase {
@@ -59,8 +60,12 @@ export class PutOmnilockKeySendUseCase {
     let { clientId, token } = putOmnilockKeySendDto;
 
     // Validar campos requeridos
-    if (!ID) throw new NotFoundException('Missing required field: ID.');
-    if (!user) throw new NotFoundException('Missing required field: user.');
+    if (!ID) {
+      throw new NotFoundException('Missing required field: ID.');
+    }
+    if (!user) {
+      throw new NotFoundException('Missing required field: user.');
+    }
 
     // Obtener credenciales si no están proporcionadas
     if (!clientId || !token) {
@@ -88,17 +93,39 @@ export class PutOmnilockKeySendUseCase {
       form.set('user', user);
 
       // Agregar campos opcionales solo si están presentes
-      if (keyName !== undefined) form.set('keyName', keyName);
-      if (startDate !== undefined) form.set('startDate', startDate.toString());
-      if (endDate !== undefined) form.set('endDate', endDate.toString());
-      if (details !== undefined) form.set('details', details);
-      if (remote !== undefined) form.set('remote', remote.toString());
-      if (keyRight !== undefined) form.set('keyRight', keyRight.toString());
-      if (keyType !== undefined) form.set('keyType', keyType.toString());
-      if (weekDays !== undefined) form.set('weekDays', weekDays);
-      if (startDay !== undefined) form.set('startDay', startDay.toString());
-      if (endDay !== undefined) form.set('endDay', endDay.toString());
-      if (reference !== undefined) form.set('reference', reference);
+      if (keyName !== undefined) {
+        form.set('keyName', keyName);
+      }
+      if (startDate !== undefined) {
+        form.set('startDate', startDate.toString());
+      }
+      if (endDate !== undefined) {
+        form.set('endDate', endDate.toString());
+      }
+      if (details !== undefined) {
+        form.set('details', details);
+      }
+      if (remote !== undefined) {
+        form.set('remote', remote.toString());
+      }
+      if (keyRight !== undefined) {
+        form.set('keyRight', keyRight.toString());
+      }
+      if (keyType !== undefined) {
+        form.set('keyType', keyType.toString());
+      }
+      if (weekDays !== undefined) {
+        form.set('weekDays', weekDays);
+      }
+      if (startDay !== undefined) {
+        form.set('startDay', startDay.toString());
+      }
+      if (endDay !== undefined) {
+        form.set('endDay', endDay.toString());
+      }
+      if (reference !== undefined) {
+        form.set('reference', reference);
+      }
 
       const response = await axios.put<PutOmnilockKeySendResponseDto>(
         url,

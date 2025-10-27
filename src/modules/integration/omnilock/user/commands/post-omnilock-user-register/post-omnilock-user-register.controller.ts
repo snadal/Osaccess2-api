@@ -1,11 +1,11 @@
 import { Controller, Post, Query } from '@nestjs/common';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 
+import { PostOmnilockUserRegisterResponseData } from '../../../common/omnilock-build-response';
 import { PostOmnilockUserRegisterDto } from './post-omnilock-user-register.dto';
 import { PostOmnilockUserRegisterUseCase } from './post-omnilock-user-register.use-case';
-import { PostOmnilockUserRegisterResponseData } from '../../../common/omnilock-build-response';
 
 @SwaggerDecorator('Integrations - Omnilock - User')
 @Controller()

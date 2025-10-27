@@ -2,8 +2,9 @@ import { Body, Controller, Put } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
-import { PutOmnilockGatewayTransferDto } from './put-omnilock-gateway-transfer.dto';
+
 import { PutOmnilockGatewayTransferResponseData } from '../../../common/omnilock-build-response';
+import { PutOmnilockGatewayTransferDto } from './put-omnilock-gateway-transfer.dto';
 import { PutOmnilockGatewayTransferUseCase } from './put-omnilock-gateway-transfer.use-case';
 
 @SwaggerDecorator('Integrations - Omnilock - Gateway')

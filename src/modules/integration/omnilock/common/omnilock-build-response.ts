@@ -377,12 +377,12 @@ export interface PutOmnilockGatewayTransferResponseData {
 export interface GetOmnilockGatewayListResponseData {
   // Success response
   data?: {
-    list?: {
+    list?: Array<{
       gatewayId?: number;
       gatewayMac?: string;
       gatewayName?: string;
       rssi?: number;
-    }[];
+    }>;
     totalCount?: number;
     pageNo?: number;
     pages?: number;
@@ -408,7 +408,7 @@ export interface GetOmnilockGatewayListResponseData {
 export interface GetOmnilockGatewayLocksResponseData {
   // Success response
   data?: {
-    list?: {
+    list?: Array<{
       lockId?: number;
       lockMac?: string;
       lockName?: string;
@@ -425,7 +425,7 @@ export interface GetOmnilockGatewayLocksResponseData {
       timezoneRawOffset?: number;
       userType?: number;
       remarks?: string;
-    }[];
+    }>;
     totalCount?: number;
     pageNo?: number;
     pages?: number;
@@ -474,11 +474,11 @@ export interface GetOmnilockGatewayInitializedResponseData {
 export interface GetOmnilockGatewayListByLockResponseDto {
   // Success response
   data?: {
-    list?: {
+    list?: Array<{
       rssi?: number;
       gatewayMac?: string;
       gatewayId?: number;
-    }[];
+    }>;
   };
 
   // Error response (standard format)
@@ -523,6 +523,9 @@ export interface DeleteOmnilockKeyDeleteResponseData {
  * Response for getting client hotel info
  */
 export interface GetOmnilockClientHotelInfoResponseData {
+  // Allow additional fields
+  [key: string]: any;
+
   // Success response
   hotelInfo?: string;
 
@@ -538,9 +541,6 @@ export interface GetOmnilockClientHotelInfoResponseData {
   errcode?: number;
   errmsg?: string;
   description?: string;
-
-  // Allow additional fields
-  [key: string]: any;
 }
 
 // ============================================================================
@@ -551,6 +551,9 @@ export interface GetOmnilockClientHotelInfoResponseData {
  * Response for adding a card
  */
 export interface PostOmnilockCardAddResponseData {
+  // Allow additional fields
+  [key: string]: any;
+
   // Success response
   cardId?: number;
   cardNumber?: string;
@@ -568,15 +571,15 @@ export interface PostOmnilockCardAddResponseData {
   errcode?: number;
   errmsg?: string;
   description?: string;
-
-  // Allow additional fields
-  [key: string]: any;
 }
 
 /**
  * Response for deleting a card
  */
 export interface DeleteOmnilockCardDeleteResponseData {
+  // Allow additional fields
+  [key: string]: any;
+
   // Success response
   success?: boolean;
 
@@ -592,15 +595,15 @@ export interface DeleteOmnilockCardDeleteResponseData {
   errcode?: number;
   errmsg?: string;
   description?: string;
-
-  // Allow additional fields
-  [key: string]: any;
 }
 
 /**
  * Response for deleting a card by ID
  */
 export interface DeleteOmnilockCardDeleteByIdResponseData {
+  // Allow additional fields
+  [key: string]: any;
+
   // Success response
   success?: boolean;
 
@@ -616,17 +619,18 @@ export interface DeleteOmnilockCardDeleteByIdResponseData {
   errcode?: number;
   errmsg?: string;
   description?: string;
-
-  // Allow additional fields
-  [key: string]: any;
 }
 
 /**
  * Response for getting card list
  */
 export interface GetOmnilockCardListResponseData {
+  // Allow additional fields
+  [key: string]: any;
+
   // Success response
   list?: Array<{
+    [key: string]: any;
     cardId?: number;
     cardNumber?: string;
     cardName?: string;
@@ -634,7 +638,6 @@ export interface GetOmnilockCardListResponseData {
     startDate?: number;
     endDate?: number;
     type?: number;
-    [key: string]: any;
   }>;
 
   // Error response (standard format)
@@ -649,9 +652,6 @@ export interface GetOmnilockCardListResponseData {
   errcode?: number;
   errmsg?: string;
   description?: string;
-
-  // Allow additional fields
-  [key: string]: any;
 }
 
 // ============================================================================
@@ -662,6 +662,9 @@ export interface GetOmnilockCardListResponseData {
  * Response for registering a user
  */
 export interface PostOmnilockUserRegisterResponseData {
+  // Allow additional fields
+  [key: string]: any;
+
   // Success response
   username?: string;
 
@@ -677,9 +680,6 @@ export interface PostOmnilockUserRegisterResponseData {
   errcode?: number;
   errmsg?: string;
   description?: string;
-
-  // Allow additional fields
-  [key: string]: any;
 }
 
 // ============================================================================

@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { LogModule } from 'src/modules/core/log/log.module';
+
 import { OmnilockManagerModule } from '../manager/get-omnilock-credentials/omnilock-manager.module';
-import { PostOmnilockUserRegisterUseCase } from './commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
 import { PostOmnilockUserRegisterController } from './commands/post-omnilock-user-register/post-omnilock-user-register.controller';
+import { PostOmnilockUserRegisterUseCase } from './commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],

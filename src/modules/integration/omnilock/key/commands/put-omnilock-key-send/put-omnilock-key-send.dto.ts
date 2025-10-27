@@ -1,9 +1,9 @@
 import {
+  IsBoolean,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
-  IsNumber,
-  IsBoolean,
 } from 'class-validator';
 
 export class PutOmnilockKeySendDto {

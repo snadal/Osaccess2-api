@@ -1,7 +1,7 @@
-import { Injectable, Scope, Inject } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import axios, { AxiosResponse } from 'axios';
+import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
@@ -41,6 +41,49 @@ export class OmnilockCommonResponseService {
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
     private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
+
+  /**
+   * Obtiene credenciales de Omnilock si no están disponibles
+   */
+  async ensureCredentials(
+    clientId?: string,
+    token?: string,
+  ): Promise<{
+    clientId: string;
+    token: string;
+  }> {
+    if (!clientId || !token) {
+      const credentials = await this.getOmnilockCredentialsUseCase.execute({
+        doLogin: true,
+      });
+      if (credentials?.clientId && credentials?.access_token) {
+        return {
+          clientId: credentials.clientId,
+          token: credentials.access_token,
+        };
+      } else {
+        throw new Error('Failed to retrieve Omnilock credentials.');
+      }
+    }
+    return { clientId, token };
+  }
+
+  /**
+   * Construye URL base para endpoints de Omnilock
+   */
+  getOmnilockBaseUrl(): string {
+    const tenant = this.request.tenant;
+    if (!tenant) {
+      throw new Error('Tenant not found on request.');
+    }
+
+    const omnilockServiceUrl = tenant.omnilockServiceUrl;
+    if (!omnilockServiceUrl) {
+      throw new Error('Omnilock service URL not found on tenant.');
+    }
+
+    return omnilockServiceUrl;
+  }
 
   /**
    * Maneja respuestas GET para endpoints de Gateway
@@ -185,48 +228,5 @@ export class OmnilockCommonResponseService {
     });
 
     throw new Error(exceptionMessage);
-  }
-
-  /**
-   * Obtiene credenciales de Omnilock si no están disponibles
-   */
-  async ensureCredentials(
-    clientId?: string,
-    token?: string,
-  ): Promise<{
-    clientId: string;
-    token: string;
-  }> {
-    if (!clientId || !token) {
-      const credentials = await this.getOmnilockCredentialsUseCase.execute({
-        doLogin: true,
-      });
-      if (credentials?.clientId && credentials?.access_token) {
-        return {
-          clientId: credentials.clientId,
-          token: credentials.access_token,
-        };
-      } else {
-        throw new Error('Failed to retrieve Omnilock credentials.');
-      }
-    }
-    return { clientId, token };
-  }
-
-  /**
-   * Construye URL base para endpoints de Omnilock
-   */
-  getOmnilockBaseUrl(): string {
-    const tenant = this.request.tenant;
-    if (!tenant) {
-      throw new Error('Tenant not found on request.');
-    }
-
-    const omnilockServiceUrl = tenant.omnilockServiceUrl;
-    if (!omnilockServiceUrl) {
-      throw new Error('Omnilock service URL not found on tenant.');
-    }
-
-    return omnilockServiceUrl;
   }
 }

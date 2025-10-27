@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockSigninTokenDto } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
+
 import { GetOmnilockSigninTokenResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable()

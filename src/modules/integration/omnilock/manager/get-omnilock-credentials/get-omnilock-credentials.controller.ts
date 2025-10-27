@@ -4,6 +4,7 @@ import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
 import { GetOmnilockCredentialsDto } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
 import { GetOmnilockCredentialsResponseData } from '../../common/omnilock-build-response';
 
 @SwaggerDecorator('Integrations - Omnilock - Manager')

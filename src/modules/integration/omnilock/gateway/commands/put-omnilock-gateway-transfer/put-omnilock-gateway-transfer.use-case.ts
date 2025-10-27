@@ -9,9 +9,10 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
-import { PutOmnilockGatewayTransferDto } from './put-omnilock-gateway-transfer.dto';
-import { PutOmnilockGatewayTransferResponseData } from '../../../common/omnilock-build-response';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
+import { PutOmnilockGatewayTransferResponseData } from '../../../common/omnilock-build-response';
+import { PutOmnilockGatewayTransferDto } from './put-omnilock-gateway-transfer.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PutOmnilockGatewayTransferUseCase {
@@ -42,7 +43,9 @@ export class PutOmnilockGatewayTransferUseCase {
 
     let { clientId, token } = putOmnilockGatewayTransferDto;
 
-    if (!user) throw new NotFoundException('Missing required field: user.');
+    if (!user) {
+      throw new NotFoundException('Missing required field: user.');
+    }
     if (!IDs || !Array.isArray(IDs) || IDs.length === 0) {
       throw new NotFoundException(
         'Missing required field: IDs (array of gateway IDs).',

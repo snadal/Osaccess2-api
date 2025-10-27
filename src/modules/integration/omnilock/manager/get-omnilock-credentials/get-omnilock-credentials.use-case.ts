@@ -4,6 +4,7 @@ import { Request } from 'express';
 import { OMNILOCK_KEYS } from 'src/lib/constants/omnilock-keys.constant';
 import { GetOmnilockCredentialsDto } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.dto';
 import { GetOmnilockSigninTokenUseCase } from 'src/modules/integration/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
+
 import { GetOmnilockCredentialsResponseData } from '../../common/omnilock-build-response';
 
 @Injectable({ scope: Scope.REQUEST })

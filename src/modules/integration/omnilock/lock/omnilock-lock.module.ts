@@ -11,10 +11,11 @@ import { GetOmnilockLockDetailUseCase } from 'src/modules/integration/omnilock/l
 import { GetOmnilockLockListController } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-list/get-omnilock-lock-list.controller';
 import { GetOmnilockLockListUseCase } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-list/get-omnilock-lock-list.use-case';
 import { OmnilockManagerModule } from 'src/modules/integration/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
+
 import { PutOmnilockLockRenameController } from './commands/put-omnilock-lock-rename/put-omnilock-lock-rename.controller';
 import { PutOmnilockLockRenameUseCase } from './commands/put-omnilock-lock-rename/put-omnilock-lock-rename.use-case';
-import { PutOmnilockLockTransferUseCase } from './commands/put-omnilock-lock-transfer/put-omnilock-lock-transfer.use-case';
 import { PutOmnilockLockTransferController } from './commands/put-omnilock-lock-transfer/put-omnilock-lock-transfer.controller';
+import { PutOmnilockLockTransferUseCase } from './commands/put-omnilock-lock-transfer/put-omnilock-lock-transfer.use-case';
 
 @Module({
   imports: [LogModule, OmnilockManagerModule],
