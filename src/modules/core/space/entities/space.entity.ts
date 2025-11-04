@@ -1,4 +1,4 @@
-import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 import { Method } from 'src/modules/core/method/entities/method.entity';
 import { Permission } from 'src/modules/core/permission/entities/permission.entity';

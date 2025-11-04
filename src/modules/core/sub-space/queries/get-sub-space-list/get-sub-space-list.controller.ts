@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { GetSubSpaceListDto } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.dto';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';

@@ -1,5 +1,5 @@
 import { Controller, Delete, Param } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { DeleteZoneUseCase } from 'src/modules/core/zone/commands/delete-zone/delete-zone.use-case';
 import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';

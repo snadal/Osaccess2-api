@@ -1,5 +1,5 @@
 import { Body, Controller, Param, ParseIntPipe, Put } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { PutSubSpaceDto } from 'src/modules/core/sub-space/commands/put-sub-space/put-sub-space.dto';
 import { PutSubSpaceUseCase } from 'src/modules/core/sub-space/commands/put-sub-space/put-sub-space.use-case';

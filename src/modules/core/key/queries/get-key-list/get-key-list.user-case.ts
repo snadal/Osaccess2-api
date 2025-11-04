@@ -4,7 +4,7 @@ import { Request } from 'express';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 import { Key } from 'src/modules/core/key/entities/key.entity';
 import { GetKeyListDto } from 'src/modules/core/key/queries/get-key-list/get-key-list.dto';

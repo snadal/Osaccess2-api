@@ -12,7 +12,7 @@ import {
   METHOD_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
   PERMISSION_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';

@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 import { Gateway } from 'src/modules/core/gateway/entities/gateway.entity';
 import { GetGatewayListDto } from 'src/modules/core/gateway/queries/get-gateway-list/get-gateway-list.dto';

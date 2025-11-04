@@ -4,7 +4,7 @@ import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   PERMISSION_ENTITY_FIELDS_ENUM,
   PERMISSION_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetPermissionDto {

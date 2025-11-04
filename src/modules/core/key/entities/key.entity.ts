@@ -1,4 +1,4 @@
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/enum.constant';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { LockSlotActivity } from 'src/modules/core/lock-slot-activity/entities/lock-slot-activity.entity';
 import { Method } from 'src/modules/core/method/entities/method.entity';

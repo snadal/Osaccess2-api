@@ -2,7 +2,7 @@ import { Injectable, Scope } from '@nestjs/common';
 import {
   LOCK_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { LOCK_ACTIVITY_TYPE } from 'src/lib/constants/lock-activity-type.constant';
 import { Key } from 'src/modules/core/key/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/key/queries/get-key/get-key.use-case';

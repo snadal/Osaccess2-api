@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { GetMethodDto } from 'src/modules/core/method/queries/get-method/get-method.dto';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';

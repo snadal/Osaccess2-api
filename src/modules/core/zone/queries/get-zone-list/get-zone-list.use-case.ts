@@ -4,7 +4,7 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
   ZONE_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import { GetZoneListDto } from 'src/modules/core/zone/queries/get-zone-list/get-zone-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';

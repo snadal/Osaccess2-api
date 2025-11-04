@@ -10,14 +10,13 @@ import { KeyModule } from 'src/modules/core/key/key.module';
 import { LockModule } from 'src/modules/core/lock/lock.module';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
 import { LockSlotActivityModule } from 'src/modules/core/lock-slot-activity/lock-slot-activity.module';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { MethodModule } from 'src/modules/core/method/method.module';
 import { PermissionModule } from 'src/modules/core/permission/permission.module';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SpaceTagModule } from 'src/modules/core/space-tag/space-tag.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
 import { TenantModule } from 'src/modules/core/tenant/tenant.module';
-import { UserModule } from 'src/modules/core/user/user.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
@@ -36,14 +35,13 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     LockModule,
     LockSlotModule,
     LockSlotActivityModule,
-    LogModule,
     MethodModule,
     PermissionModule,
     SpaceModule,
     SpaceTagModule,
     SubSpaceModule,
     TenantModule,
-    UserModule,
+    UsersModule,
   ],
   controllers: [],
   providers: [],
@@ -60,14 +58,13 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     LockModule,
     LockSlotModule,
     LockSlotActivityModule,
-    LogModule,
     MethodModule,
     PermissionModule,
     SpaceModule,
     SpaceTagModule,
     SubSpaceModule,
     TenantModule,
-    UserModule,
+    UsersModule,
     ZoneModule,
   ],
 })

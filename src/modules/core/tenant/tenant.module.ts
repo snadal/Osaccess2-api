@@ -17,7 +17,7 @@ import { GetTenantController } from 'src/modules/core/tenant/queries/get-tenant/
 import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
 import { UserModule } from 'src/modules/core/user/user.module';
 import { ZoneModule } from 'src/modules/core/zone/zone.module';
-import { IntegrationModule } from 'src/modules/integration/integration.module';
+import { IntegrationModule } from 'src/modules/integrations/integrations.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({

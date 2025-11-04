@@ -3,7 +3,7 @@ import { REQUEST } from '@nestjs/core';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { Lock } from 'src/modules/core/lock/entities/lock.entity';
 import { GetLockListDto } from 'src/modules/core/lock/queries/get-lock-list/get-lock-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';

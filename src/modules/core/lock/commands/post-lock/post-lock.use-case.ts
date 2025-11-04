@@ -14,8 +14,8 @@ import { Lock } from 'src/modules/core/lock/entities/lock.entity';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { PostOmnilockLockInitializeUseCase } from 'src/modules/integration/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
-import { GetOmnilockLockDetailUseCase } from 'src/modules/integration/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
+import { PostOmnilockLockInitializeUseCase } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
+import { GetOmnilockLockDetailUseCase } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 

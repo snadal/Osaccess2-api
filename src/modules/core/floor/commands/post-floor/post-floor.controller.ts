@@ -1,5 +1,5 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { PostFloorDto } from 'src/modules/core/floor/commands/post-floor/post-floor.dto';
 import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';

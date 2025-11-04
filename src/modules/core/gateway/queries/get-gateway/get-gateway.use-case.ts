@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/enum.constant';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Gateway } from 'src/modules/core/gateway/entities/gateway.entity';
 import { GetGatewayDto } from 'src/modules/core/gateway/queries/get-gateway/get-gateway.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';

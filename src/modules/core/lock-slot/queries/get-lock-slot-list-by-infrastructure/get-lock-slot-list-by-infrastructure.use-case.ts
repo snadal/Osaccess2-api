@@ -9,7 +9,7 @@ import { REQUEST } from '@nestjs/core';
 import {
   SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureDto } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';

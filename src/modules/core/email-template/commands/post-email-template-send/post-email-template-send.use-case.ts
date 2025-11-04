@@ -15,7 +15,7 @@ import {
 } from 'src/modules/core/email-template/commands/post-email-template-send/utils/schema-validate.util';
 import { GetEmailTemplateUseCase } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { PostSESSendEmailUseCase } from 'src/modules/integration/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
+import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateSendUseCase {

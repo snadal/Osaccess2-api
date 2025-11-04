@@ -12,7 +12,7 @@ import { GetEmailTemplateUseCase } from 'src/modules/core/email-template/queries
 import { GetEmailTemplateListController } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.controller';
 import { GetEmailTemplateListUseCase } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.use-case';
 import { LogModule } from 'src/modules/core/log/log.module';
-import { SESModule } from 'src/modules/integration/aws/ses/ses.module';
+import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({

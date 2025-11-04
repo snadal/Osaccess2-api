@@ -4,7 +4,7 @@ import { Request } from 'express';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Permission } from 'src/modules/core/permission/entities/permission.entity';

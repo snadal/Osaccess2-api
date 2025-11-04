@@ -11,7 +11,7 @@ import { Request } from 'express';
 import {
   SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';

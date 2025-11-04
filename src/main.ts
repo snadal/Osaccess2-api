@@ -1,4 +1,4 @@
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from 'src/app.module';
@@ -18,32 +18,24 @@ async function bootstrap(): Promise<void> {
   // Enable CORS with the configured options.
   app.enableCors(corsOptions);
 
-  // Pipes.
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true, // Transform input payload into class instances.
-      whitelist: true, // Remove unknown fields from the DTO.
-      forbidNonWhitelisted: true, // Throw an error if there are unallowed fields.
-      validationError: { target: false }, // Do not include the validated object in errors.
-    }),
-  );
-
-  // Swagger.
+  // Configure Swagger API documentation
   const document = SwaggerModule.createDocument(
     app,
     swaggerConfig,
     swaggerDocumentOptions,
   );
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true, // Persist authorization across page refreshes
+    },
+  });
 
-  // Set the global prefix. // URL/api/v1/resourses
-  app.setGlobalPrefix('api');
-
-  // Set the versioning.
-  /*   app.enableVersioning({
-    type: VersioningType.URI,
-defaultVersion: '1',
-  }); */
+  // Set global API prefix and versioning
+  app.setGlobalPrefix('api'); // All routes will be prefixed with /api
+  app.enableVersioning({
+    type: VersioningType.URI, // Version in URL path (e.g., /api/v1/tenants)
+    defaultVersion: '1', // Default version when none specified
+  });
 
   // App listen.
   await app.listen(PORT);

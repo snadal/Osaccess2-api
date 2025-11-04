@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { GetLockSlotActivityListDto } from 'src/modules/core/lock-slot-activity/queries/get-lock-slot-activity-list/get-lock-slot-activity-list.dto';
 import { GetLockSlotActivityListUseCase } from 'src/modules/core/lock-slot-activity/queries/get-lock-slot-activity-list/get-lock-slot-activity-list.use-case';

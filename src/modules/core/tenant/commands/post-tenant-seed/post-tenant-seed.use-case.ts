@@ -6,7 +6,7 @@ import {
   SUB_SPACE_ENTITY_TYPE_ENUM,
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';

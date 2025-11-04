@@ -5,7 +5,7 @@ import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { PostKeyDto } from 'src/modules/core/key/commands/post-key/post-key.dto';
 import { Key } from 'src/modules/core/key/entities/key.entity';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
@@ -13,7 +13,7 @@ import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-
 import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Method } from 'src/modules/core/method/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
-import { PostOmnilockPasswordUseCase } from 'src/modules/integration/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
+import { PostOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 

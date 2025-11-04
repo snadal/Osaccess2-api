@@ -1,0 +1,139 @@
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
+import { Request, Response } from 'express';
+import { Observable } from 'rxjs';
+import { map, tap } from 'rxjs/operators';
+import { API_VERSION } from 'src/config';
+
+/**
+ * Unified HTTP Response Interceptor
+ *
+ * Combines the functionality of both HttpLoggingInterceptor and TraceIdInterceptor:
+ * - Logs successful HTTP requests with complete request/response data
+ * - Measures response time for performance monitoring
+ * - Captures user context (JWT/API Key) for audit trails
+ * - Adds traceId and metadata to successful responses
+ * - Provides trace correlation for distributed logging
+ * - Complements exception filter for complete request coverage
+ */
+@Injectable()
+export class HttpResponseInterceptor implements NestInterceptor {
+  constructor(private readonly createHttpLogUseCase: CreateHttpLogUseCase) {}
+
+  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    const ctx = context.switchToHttp();
+    const request = ctx.getRequest<Request>();
+    const response = ctx.getResponse<Response>();
+    const startTime = Date.now();
+
+    return next.handle().pipe(
+      tap(data => {
+        // Execute logging asynchronously to avoid blocking the response
+        this.logSuccessfulRequest(request, response, data, startTime).catch(
+          error => {
+            // Silent error handling to prevent logging failures from breaking responses
+            console.error(
+              'HttpResponseInterceptor logging error:',
+              error.message,
+            );
+          },
+        );
+      }),
+      map(data => {
+        // Add traceId and metadata to successful responses
+        return this.enrichResponseWithMetadata(data, request);
+      }),
+    );
+  }
+
+  /**
+   * Enriches response with traceId and metadata
+   * Ensures traceability consistency across all API responses
+   */
+  private enrichResponseWithMetadata(data: any, request: Request): any {
+    const traceId = (request as any).traceId;
+
+    if (data && typeof data === 'object') {
+      // Check if response already has meta (from LIST endpoints)
+      const hasMeta = data.meta && typeof data.meta === 'object';
+
+      return {
+        ...data,
+        // Add basic metadata if not present (for GET individual endpoints)
+        ...(hasMeta
+          ? {}
+          : {
+              meta: {
+                timestamp: new Date().toISOString(),
+                version: API_VERSION,
+              },
+            }),
+        traceId,
+      };
+    }
+    return data;
+  }
+
+  /**
+   * Logs successful HTTP request with complete context
+   * Extracts all necessary information for audit and monitoring purposes
+   */
+  private async logSuccessfulRequest(
+    request: Request,
+    response: Response,
+    responseData: any,
+    startTime: number,
+  ): Promise<void> {
+    const { method, url, ip, headers, body, user, query } = request;
+
+    const requestTraceId = (request as any).traceId;
+    const urlWithoutQuery = url.split('?')[0];
+    const statusCode = response.statusCode;
+    const responseTime = Date.now() - startTime;
+
+    const httpLogDto: CreateHttpLogDto = {
+      method,
+      url: urlWithoutQuery,
+      statusCode,
+      responseTime,
+      userAgent: headers['user-agent'] || null,
+      ipAddress: ip,
+      requestBody: body ? JSON.stringify(body) : null,
+      responseBody: responseData ? JSON.stringify(responseData) : null,
+      queryParams:
+        query && Object.keys(query).length > 0 ? JSON.stringify(query) : null,
+      errorMessage: null, // Successful requests have no errors
+      userId: this.extractUserId(user),
+      apiKeyId: this.extractApiKeyId(user),
+      traceId: requestTraceId,
+    };
+
+    await this.createHttpLogUseCase.execute(httpLogDto);
+  }
+
+  /**
+   * Extracts user ID from authenticated user context
+   * Handles both JWT and API Key authentication types
+   */
+  private extractUserId(user: any): number | null {
+    if (!user) {
+      return null;
+    }
+    return user.authType === 'apikey' ? null : user.id || null;
+  }
+
+  /**
+   * Extracts API Key ID from authenticated user context
+   * Only applicable for API Key authentication
+   */
+  private extractApiKeyId(user: any): number | null {
+    if (!user) {
+      return null;
+    }
+    return user.authType === 'apikey' ? user.apiKeyId || null : null;
+  }
+}

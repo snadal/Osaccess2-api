@@ -1,5 +1,5 @@
 import { Body, Controller, Param, ParseIntPipe, Put } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { PutLockDto } from 'src/modules/core/lock/commands/put-lock/put-lock.dto';
 import { PutLockUseCase } from 'src/modules/core/lock/commands/put-lock/put-lock.use-case';

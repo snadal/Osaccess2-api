@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/enum.constant';
+import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { PostLockSlotDto } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.dto';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';

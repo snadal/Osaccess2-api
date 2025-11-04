@@ -2,39 +2,36 @@ import { type CorsOptions } from '@nestjs/common/interfaces/external/cors-option
 import { DocumentBuilder, type SwaggerDocumentOptions } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 
-// Load environment variables from .env file.
+// Load environment variables from .env file
 dotenv.config();
 
-// Load environment variables.
+// Load environment variables
 export const {
   API_VERSION = '0.24.0',
   NODE_ENV = 'development',
   PORT = 56220,
-  TENANT_HEADER = 'x-tenant-id',
   OSADMIN_SERVICE_ENV = 'local', // 'local' or 'production' replace it with ENV.
   OSADMIN_SERVICE_URL_PRODUCTION = 'https://service.osadmin.cloud',
   OSADMIN_SERVICE_URL_LOCAL = 'http://localhost:56210',
-  OMNILOCK_SERVICE_URL = 'https://api.rentandpass.com', //'http://localhost:3009',
-  OSQUEUE_SERVICE_URL = '',
-  JWT_SECRET = 'your_jwt_secret',
-  JWT_EXPIRES_IN = '30d',
   DB_SYNCRONIZE = 'false',
   DB_SQL_LOGGING = 'false',
+  JWT_SECRET = 'your_jwt_secret',
+  JWT_EXPIRES_IN = '30d',
   AWS_ACCESS_KEY_ID = '************',
   AWS_SECRET_ACCESS_KEY = '********************************',
   AWS_REGION = 'us-east-1',
 } = process.env;
 
-// OSADMIN_SERVICE_URL.
+// OSADMIN_SERVICE_URL
 export const OSADMIN_SERVICE_URL =
   OSADMIN_SERVICE_ENV === 'production'
     ? OSADMIN_SERVICE_URL_PRODUCTION
     : OSADMIN_SERVICE_URL_LOCAL;
 
-// CORS options.
+// CORS options
 export const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
-    // Allow localhost and specific domains.
+    // Allow localhost and specific domains
     const allowedOrigins = [
       'https://d8xu27di2wrb6.cloudfront.net',
       'http://osaccess-web-2.s3-website.eu-south-2.amazonaws.com',
@@ -53,7 +50,7 @@ export const corsOptions: CorsOptions = {
       return;
     }
 
-    // Validate other allowed origins.
+    // Validate other allowed origins
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
       return;
@@ -66,7 +63,7 @@ export const corsOptions: CorsOptions = {
   credentials: true,
 };
 
-// Swagger configuration.
+// Swagger configuration
 export const swaggerConfig = new DocumentBuilder()
   .setTitle('OSAccess API Documentation')
   .setDescription('The API description')

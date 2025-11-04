@@ -3,7 +3,7 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
   KEY_ENTITY_FIELDS_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { Key } from 'src/modules/core/key/entities/key.entity';
 import { GetKeyListUseCase } from 'src/modules/core/key/queries/get-key-list/get-key-list.user-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';

@@ -3,7 +3,7 @@ import { REQUEST } from '@nestjs/core';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { EmailTemplate } from 'src/modules/core/email-template/entities/email-template.entity';
 import { GetEmailTemplateListDto } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';

@@ -1,5 +1,5 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/enum.constant';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { PostSpaceDto } from 'src/modules/core/space/commands/post-space/post-space.dto';
 import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';

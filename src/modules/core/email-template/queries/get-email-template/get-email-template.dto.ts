@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM } from 'src/lib/constants/enum.constant';
+import { EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM } from 'src/lib/constants/entity-enum.constant';
 
 export class GetEmailTemplateDto {
   @IsOptional()

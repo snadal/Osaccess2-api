@@ -10,7 +10,7 @@ import {
 import {
   LOCK_SLOT_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/enum.constant';
+} from 'src/lib/constants/entity-enum.constant';
 import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
 
 export class GetLockSlotDto {

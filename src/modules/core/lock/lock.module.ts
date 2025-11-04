@@ -15,7 +15,7 @@ import { GetLockParamsUseCase } from 'src/modules/core/lock/queries/get-lock-par
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
 import { LogModule } from 'src/modules/core/log/log.module';
 import { ZoneModule } from 'src/modules/core/zone/zone.module';
-import { OmnilockModule } from 'src/modules/integration/omnilock/omnilock.module';
+import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 @Module({

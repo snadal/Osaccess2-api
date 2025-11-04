@@ -1,0 +1,5 @@
+import { SetMetadata } from '@nestjs/common';
+
+export const IS_API_KEY_KEY = 'isApiKey';
+export const ApiKey = (): PropertyDecorator =>
+  SetMetadata(IS_API_KEY_KEY, true);
