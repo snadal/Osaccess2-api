@@ -8,6 +8,8 @@ import { Request, Response } from 'express';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { API_VERSION } from 'src/config';
+import { CreateHttpLogDto } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.dto';
+import { CreateHttpLogUseCase } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.use-case';
 
 /**
  * Unified HTTP Response Interceptor

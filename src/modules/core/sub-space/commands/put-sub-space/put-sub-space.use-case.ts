@@ -7,11 +7,11 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PutSubSpaceDto } from 'src/modules/core/sub-space/commands/put-sub-space/put-sub-space.dto';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
@@ -20,7 +20,7 @@ export class PutSubSpaceUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(putSubSpaceDto: PutSubSpaceDto): Promise<{ data: SubSpace }> {

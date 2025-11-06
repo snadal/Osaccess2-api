@@ -6,8 +6,8 @@ import {
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+import { CommonPaginationDto } from 'src/shared/common/dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class GetSubSpaceListDto extends CommonPaginationDto {
   @ApiProperty({

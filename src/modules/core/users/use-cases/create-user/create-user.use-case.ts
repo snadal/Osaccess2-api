@@ -1,0 +1,87 @@
+import { Injectable, Scope } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
+import { Repository } from 'typeorm';
+
+import { User } from '../../entities/user.entity';
+import { CreateUserDto } from './create-user.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class CreateUserUseCase {
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
+  ) {}
+
+  async execute(
+    createUserDto: CreateUserDto,
+  ): Promise<CommonSingleResponseDto<User>> {
+    // INPUT DESTRUCTURING
+
+    const { role, email, password, name, ...rest } = createUserDto;
+
+    // INPUT VALIDATION
+
+    // If Guest, dont need email and password.
+    if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
+      ValidationUtils.validateRequiredFields({
+        email,
+        password,
+        name,
+      });
+    }
+
+    // REPOSITORY
+    const userRepository: Repository<User> =
+      await this.repositoryService.getRepository(User);
+
+    // CONFLICT VALIDATION
+
+    await RepositoryUtils.checkEmailConflict({
+      repository: userRepository,
+      email,
+      fieldName: 'email',
+      logger: this.logger,
+    });
+
+    // ENCRYPTION
+
+    let hashedPassword: string | null = null;
+
+    if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
+      hashedPassword = await bcrypt.hash(password, 10);
+    }
+
+    // CREATE MODEL
+
+    const createdUserModel = userRepository.create({
+      name,
+      email,
+      password: hashedPassword,
+      role,
+      ...rest,
+    });
+
+    // SAVE NEW MODEL TO DATABASE
+
+    const savedUser = await RepositoryUtils.save({
+      repository: userRepository,
+      entity: createdUserModel,
+      operation: 'creating',
+      logger: this.logger,
+    });
+
+    // REMOVE SENSITIVE DATA FROM RESPONSE
+
+    delete savedUser.password;
+
+    // RESPONSE
+
+    return { data: savedUser };
+  }
+}

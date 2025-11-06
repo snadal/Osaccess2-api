@@ -1,9 +1,9 @@
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { AuthPayloadDto } from 'src/modules/extensions/auth/dtos/auth-payload.dto';
 import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
 import { PostValidateUserUseCase } from 'src/modules/extensions/auth/use-cases/post-validate-user/post-validate-user.use-case';
-import { AuthPayloadDto } from 'src/modules/extensions/auth/dtos/auth-payload.dto';
 
 @Injectable()
 export class PostLoginUseCase {

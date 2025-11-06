@@ -12,17 +12,17 @@ import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.con
 import { PostLockSlotDto } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.dto';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLockSlotUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,

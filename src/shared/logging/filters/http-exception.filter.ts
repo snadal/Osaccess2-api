@@ -307,7 +307,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
 
     const problemType = getProblemType(statusCode);
     const problem: ProblemDetails = {
-      type: `https://api.dosadmin.com/problems/${problemType}`,
+      type: `https://developers.osaccess.cloud/problems/${problemType}`,
       title: getProblemTitle(statusCode),
       status: statusCode,
       detail: getProblemDetail(message),

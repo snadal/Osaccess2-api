@@ -11,12 +11,12 @@ import { GetEmailTemplateController } from 'src/modules/core/email-template/quer
 import { GetEmailTemplateUseCase } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.use-case';
 import { GetEmailTemplateListController } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.controller';
 import { GetEmailTemplateListUseCase } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.use-case';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule, SESModule],
+  imports: [RepositoryModule, ConsoleLoggerModule, SESModule],
   controllers: [
     PostEmailTemplateController,
     PostEmailTemplateSendController,

@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { DeleteZoneController } from 'src/modules/core/zone/commands/delete-zone/delete-zone.controller';
 import { DeleteZoneUseCase } from 'src/modules/core/zone/commands/delete-zone/delete-zone.use-case';
 import { PostZoneController } from 'src/modules/core/zone/commands/post-zone/post-zone.controller';
@@ -11,9 +10,10 @@ import { GetZoneUseCase } from 'src/modules/core/zone/queries/get-zone/get-zone.
 import { GetZoneListController } from 'src/modules/core/zone/queries/get-zone-list/get-zone-list.controller';
 import { GetZoneListUseCase } from 'src/modules/core/zone/queries/get-zone-list/get-zone-list.use-case';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule],
+  imports: [RepositoryModule, ConsoleLoggerModule],
   controllers: [
     PostZoneController,
     GetZoneController,

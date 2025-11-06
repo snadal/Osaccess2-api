@@ -9,16 +9,16 @@ import {
 import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
 import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { User } from 'src/modules/core/user/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
+import { User } from 'src/modules/core/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class PostValidateUserUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: any,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
   ) {}
 

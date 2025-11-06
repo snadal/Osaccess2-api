@@ -9,7 +9,7 @@ import {
   IsString,
 } from 'class-validator';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class PostHotelManagementReservationMethodDto {
   @IsOptional()

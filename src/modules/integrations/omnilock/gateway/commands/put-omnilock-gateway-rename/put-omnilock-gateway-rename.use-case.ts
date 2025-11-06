@@ -8,7 +8,6 @@ import {
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 import { PutOmnilockGatewayRenameResponseData } from '../../../common/omnilock-build-response';
@@ -19,14 +18,11 @@ export class PutOmnilockGatewayRenameUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
     putOmnilockGatewayRenameDto: PutOmnilockGatewayRenameDto,
   ): Promise<{ data: PutOmnilockGatewayRenameResponseData }> {
-    const now = Date.now();
-
     // Retrieve tenant information
     const tenant = this.request.tenant;
     if (!tenant) {
@@ -101,19 +97,6 @@ export class PutOmnilockGatewayRenameUseCase {
         );
       }
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'PUT',
-        url: url, // URL base sin query params para el log
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       return { data: response.data };
     } catch (error) {
       const statusCode = error.response?.status || 500;
@@ -131,20 +114,6 @@ export class PutOmnilockGatewayRenameUseCase {
       } else if (responseData?.error?.message) {
         errorMessage = responseData.error.message;
       }
-
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'PUT',
-        url: url, // URL base sin query params para el log
-        statusCode,
-        message: errorMessage,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(responseData),
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}`,
-      });
 
       throw new BadRequestException(exceptionMessage);
     }

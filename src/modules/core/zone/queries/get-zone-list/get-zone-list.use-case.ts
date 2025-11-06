@@ -8,6 +8,8 @@ import {
 import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import { GetZoneListDto } from 'src/modules/core/zone/queries/get-zone-list/get-zone-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { buildListResponse } from 'src/shared/common/utils/build-list-response.util';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -17,7 +19,9 @@ export class GetZoneListUseCase {
     @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(getZoneListDto: GetZoneListDto): Promise<any> {
+  async execute(
+    getZoneListDto: GetZoneListDto,
+  ): Promise<CommonListResponseDto<Zone>> {
     // INPUT DESTRUCTURE
 
     const {
@@ -134,15 +138,13 @@ export class GetZoneListUseCase {
 
     // RESPONSE
 
-    return {
+    return buildListResponse({
       data,
-      pagination: {
-        resource: 'zone',
-        total,
-        page,
-        limit,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
+      total,
+      page,
+      limit,
+      sort,
+      order,
+    });
   }
 }

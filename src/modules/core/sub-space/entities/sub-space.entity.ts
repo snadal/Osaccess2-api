@@ -1,7 +1,7 @@
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import {
   Column,

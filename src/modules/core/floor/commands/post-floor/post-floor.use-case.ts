@@ -12,17 +12,17 @@ import { Request } from 'express';
 import { PostFloorDto } from 'src/modules/core/floor/commands/post-floor/post-floor.dto';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import { GetZoneUseCase } from 'src/modules/core/zone/queries/get-zone/get-zone.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostFloorUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,

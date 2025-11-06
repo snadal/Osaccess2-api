@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { PostOmnilockLockInitializeController } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.controller';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 import { PutOmnilockLockUnlockController } from 'src/modules/integrations/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.controller';
@@ -18,7 +17,7 @@ import { PutOmnilockLockTransferController } from './commands/put-omnilock-lock-
 import { PutOmnilockLockTransferUseCase } from './commands/put-omnilock-lock-transfer/put-omnilock-lock-transfer.use-case';
 
 @Module({
-  imports: [LogModule, OmnilockManagerModule],
+  imports: [OmnilockManagerModule],
   controllers: [
     GetOmnilockLockListController,
     GetOmnilockLockDetailController,

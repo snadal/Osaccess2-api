@@ -9,7 +9,6 @@ import {
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { DeleteOmnilockPasswordDto } from 'src/modules/integrations/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.dto';
 
@@ -20,14 +19,11 @@ export class DeleteOmnilockPasswordUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
     deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,
   ): Promise<{ data: DeleteOmnilockPasswordResponseData }> {
-    const now = Date.now();
-
     // Retrieve tenant information
     const tenant = this.request.tenant;
     if (!tenant) {
@@ -92,39 +88,12 @@ export class DeleteOmnilockPasswordUseCase {
         }
       }
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'DELETE',
-        url,
-        statusCode: response.status,
-        query: {}, // No query in DELETE
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       return { data: response.data };
     } catch (error) {
       const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
-
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'DELETE',
-        url,
-        statusCode,
-        message: responseData?.error?.message || exceptionMessage,
-        query: {},
-        body: this.request.body,
-        response: responseData,
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}ms`,
-      });
 
       throw new BadRequestException(exceptionMessage);
     }

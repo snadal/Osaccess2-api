@@ -10,15 +10,15 @@ import { Request } from 'express';
 import { PutLockSlotDto } from 'src/modules/core/lock-slot/commands/put-lock-slot/put-lock-slot.dto';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
 export class PutLockSlotUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
   ) {}

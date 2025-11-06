@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { FloorModule } from 'src/modules/core/floor/floor.module';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
 import { PostTenantController } from 'src/modules/core/tenant/commands/post-tenant/post-tenant.controller';
@@ -15,22 +14,23 @@ import { TenantExampleUseCase } from 'src/modules/core/tenant/example/tenant-exa
 import { RequestMiddleware } from 'src/modules/core/tenant/middleware/request.middleware';
 import { GetTenantController } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.controller';
 import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
-import { UserModule } from 'src/modules/core/user/user.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZoneModule } from 'src/modules/core/zone/zone.module';
-import { IntegrationModule } from 'src/modules/integrations/integrations.module';
+import { IntegrationsModule } from 'src/modules/integrations/integrations.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
   imports: [
     RepositoryModule,
-    LogModule,
-    UserModule,
+    ConsoleLoggerModule,
+    UsersModule,
     SpaceModule,
     ZoneModule,
     FloorModule,
     SubSpaceModule,
     LockSlotModule,
-    IntegrationModule,
+    IntegrationsModule,
   ],
   controllers: [
     PostTenantController,
@@ -56,7 +56,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     PutTenantUseCase,
     SubSpaceModule,
     LockSlotModule,
-    IntegrationModule,
+    IntegrationsModule,
   ],
 })
 export class TenantModule {}

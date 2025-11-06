@@ -3,14 +3,14 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { GetLockParamsDto } from 'src/modules/core/lock/queries/get-lock-params/get-lock-params.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockParamsUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 

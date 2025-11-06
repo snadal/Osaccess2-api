@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Module, Scope } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { HttpLogsModule } from 'src/modules/core/http-logs/http-logs.module';
 
@@ -34,6 +34,7 @@ import { HttpResponseInterceptor } from './interceptors';
     LoggingExceptionFilter, // Global exception filter for standardized error responses
     {
       provide: APP_FILTER,
+      scope: Scope.REQUEST,
       useClass: LoggingExceptionFilter, // Apply exception handling globally
     },
 
@@ -41,6 +42,7 @@ import { HttpResponseInterceptor } from './interceptors';
     HttpResponseInterceptor, // Unified interceptor for logging and trace ID injection
     {
       provide: APP_INTERCEPTOR,
+      scope: Scope.REQUEST,
       useClass: HttpResponseInterceptor, // Apply unified logging and tracing globally
     },
   ],

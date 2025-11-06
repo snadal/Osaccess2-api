@@ -9,11 +9,11 @@ import { GetGatewaySlotController } from 'src/modules/core/gateway-slot/queries/
 import { GetGatewaySlotUseCase } from 'src/modules/core/gateway-slot/queries/get-gateway-slot/get-gateway-slot.use-case';
 import { GetGatewaySlotListController } from 'src/modules/core/gateway-slot/queries/get-gateway-slot-list/get-gateway-slot-list.controller';
 import { GetGatewaySlotListUseCase } from 'src/modules/core/gateway-slot/queries/get-gateway-slot-list/get-gateway-slot-list.user-case';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule],
+  imports: [RepositoryModule, ConsoleLoggerModule],
   controllers: [
     GetGatewaySlotListController,
     GetGatewaySlotController,

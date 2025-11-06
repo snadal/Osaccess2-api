@@ -10,15 +10,15 @@ import { Request } from 'express';
 import { PutGatewayDto } from 'src/modules/core/gateway/commands/put-gateway/put-gateway.dto';
 import { Gateway } from 'src/modules/core/gateway/entities/gateway.entity';
 import { GetGatewayUseCase } from 'src/modules/core/gateway/queries/get-gateway/get-gateway.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
 export class PutGatewayUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getGatewayUseCase: GetGatewayUseCase,
   ) {}

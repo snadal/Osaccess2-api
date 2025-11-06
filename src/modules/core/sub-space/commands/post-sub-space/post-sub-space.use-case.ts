@@ -12,19 +12,19 @@ import {
   SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
 import { PostSubSpaceDto } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.dto';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSubSpaceUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
   ) {}

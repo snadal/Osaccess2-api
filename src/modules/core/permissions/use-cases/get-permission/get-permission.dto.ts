@@ -1,0 +1,44 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
+import {
+  PERMISSION_ENTITY_FIELDS_ENUM,
+  PERMISSION_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/entity-enum.constant';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+export class GetPermissionDto {
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional() // Optional for url path parameters
+  @Type(() => Number)
+  @IsNumber()
+  id?: number;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeDeleted?: boolean;
+
+  @ApiPropertyOptional({
+    enum: PERMISSION_ENTITY_FIELDS_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(PERMISSION_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: PERMISSION_ENTITY_FIELDS_ENUM[];
+
+  @ApiPropertyOptional({
+    enum: PERMISSION_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(PERMISSION_ENTITY_INCLUDE_ENUM, { each: true })
+  includeRelations?: PERMISSION_ENTITY_INCLUDE_ENUM[];
+}

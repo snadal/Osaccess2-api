@@ -11,18 +11,18 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostSpaceDto } from 'src/modules/core/space/commands/post-space/post-space.dto';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostSpaceUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,

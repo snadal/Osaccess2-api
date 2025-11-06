@@ -34,13 +34,13 @@ export class HttpLog {
   @Column({ nullable: true })
   apiKeyId?: number;
 
-  @Column()
+  @Column({ nullable: true })
   method: string;
 
-  @Column()
+  @Column({ nullable: true })
   url: string;
 
-  @Column()
+  @Column({ nullable: true })
   statusCode: number;
 
   @Column({ type: 'text', nullable: true })
@@ -61,6 +61,6 @@ export class HttpLog {
   @Column({ nullable: true })
   userAgent?: string;
 
-  @Column()
+  @Column({ nullable: true })
   responseTime: number;
 }

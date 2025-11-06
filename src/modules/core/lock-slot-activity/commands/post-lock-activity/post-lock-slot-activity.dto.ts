@@ -1,6 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import { IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils as CTU } from 'src/shared/common/utils/class-transformer.utils';
 
 export class PostLockSlotActivityDto {
   @IsOptional()

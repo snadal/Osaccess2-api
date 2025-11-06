@@ -1,13 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class PutZoneDto {
   @ApiProperty({
     type: Number,
     required: false,
-    description: 'ID de la zona (solo para identificación)',
+    description: 'Zone identifier',
   })
   @IsOptional()
   @Type(() => Number)
@@ -17,7 +17,7 @@ export class PutZoneDto {
   @ApiProperty({
     type: Boolean,
     required: false,
-    description: 'Estado activo de la zona',
+    description: 'Active state of the zone',
     example: true,
   })
   @IsOptional()
@@ -28,7 +28,7 @@ export class PutZoneDto {
   @ApiProperty({
     type: String,
     required: false,
-    description: 'Nombre de la zona',
+    description: 'Name of the zone',
     example: 'Zona Principal',
   })
   @IsOptional()

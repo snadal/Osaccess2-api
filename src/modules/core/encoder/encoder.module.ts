@@ -9,11 +9,11 @@ import { GetEncoderController } from 'src/modules/core/encoder/queries/get-encod
 import { GetEncoderUseCase } from 'src/modules/core/encoder/queries/get-encoder/get-encoder.use-case';
 import { GetEncoderListController } from 'src/modules/core/encoder/queries/get-encoders-list/get-encoders-list.controller';
 import { GetEncoderListUseCase } from 'src/modules/core/encoder/queries/get-encoders-list/get-encoders-list.use-case';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule],
+  imports: [RepositoryModule, ConsoleLoggerModule],
   controllers: [
     PostEncoderController,
     PutEncoderController,

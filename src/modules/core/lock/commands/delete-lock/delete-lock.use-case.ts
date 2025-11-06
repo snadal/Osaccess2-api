@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import { DeleteLockDto } from 'src/modules/core/lock/commands/delete-lock/delete-lock.dto';
 import { PutLockUseCase } from 'src/modules/core/lock/commands/put-lock/put-lock.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteLockUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putLockUseCase: PutLockUseCase,
   ) {}
 

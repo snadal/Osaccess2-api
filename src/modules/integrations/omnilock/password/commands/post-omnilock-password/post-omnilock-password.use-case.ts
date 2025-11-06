@@ -9,7 +9,6 @@ import {
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { PostOmnilockPasswordDto } from 'src/modules/integrations/omnilock/password/commands/post-omnilock-password/post-omnilock-password.dto';
 
@@ -20,14 +19,11 @@ export class PostOmnilockPasswordUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
     postOmnilockPasswordDto: PostOmnilockPasswordDto,
   ): Promise<{ data: PostOmnilockPasswordResponseData }> {
-    const now = Date.now();
-
     // Retrieve tenant information
     const tenant = this.request.tenant;
     if (!tenant) {
@@ -118,41 +114,12 @@ export class PostOmnilockPasswordUseCase {
             return { data: response.data };
         }
       }
-
-      // Log successful request
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: response.config.method?.toUpperCase() || 'POST',
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
     } catch (error) {
       // Extract error details
       const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
-
-      // Log error details
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'POST',
-        url: url.split('?')[0],
-        statusCode,
-        message: responseData?.error?.message || exceptionMessage,
-        query,
-        body: this.request.body,
-        response: responseData,
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}ms`,
-      });
 
       // Throw appropriate error
       if (statusCode === 401) {

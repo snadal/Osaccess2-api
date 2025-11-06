@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import { DeleteGatewaySlotDto } from 'src/modules/core/gateway-slot/commands/delete-gateway-slot/delete-gateway-slot.dto';
 import { PutGatewaySlotUseCase } from 'src/modules/core/gateway-slot/commands/put-gateway-slot/put-gateway-slot.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteGatewaySlotUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putGatewaySlotUseCase: PutGatewaySlotUseCase,
   ) {}
 

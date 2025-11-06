@@ -2,8 +2,9 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Scope,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -13,11 +14,10 @@ import { Repository } from 'typeorm';
 import { HttpLog } from '../../entities/http-log.entity';
 import { GetHttpLogDto } from './get-http-log.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class GetHttpLogUseCase {
   constructor(
-    @InjectRepository(HttpLog)
-    private readonly httpLogRepository: Repository<HttpLog>,
+    private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -38,9 +38,14 @@ export class GetHttpLogUseCase {
       );
     }
 
+    // REPOSITORY
+
+    const httpLogRepository: Repository<HttpLog> =
+      await this.repositoryService.getRepository(HttpLog);
+
     // BUILD QUERY
 
-    const queryBuilder = this.httpLogRepository.createQueryBuilder('httpLog');
+    const queryBuilder = httpLogRepository.createQueryBuilder('httpLog');
 
     // WHERE CONDITIONS
 
@@ -73,7 +78,7 @@ export class GetHttpLogUseCase {
       const sensitiveFields = ['requestBody', 'responseBody', 'queryParams']; // Define per entity
       const validSensitiveFields =
         ValidationUtils.validateEntitySensitiveFields(
-          this.httpLogRepository,
+          httpLogRepository,
           sensitiveFields,
           'HttpLog',
         );
@@ -88,7 +93,7 @@ export class GetHttpLogUseCase {
 
     if (includeRelations?.length > 0) {
       const validIncludeRelations = ValidationUtils.validateEntityRelations(
-        this.httpLogRepository,
+        httpLogRepository,
         includeRelations,
         'HttpLog',
       );
@@ -99,11 +104,11 @@ export class GetHttpLogUseCase {
 
     // EXECUTE QUERY
 
-    const httpLog = await RepositoryUtils.get<HttpLog>(
+    const httpLog = await RepositoryUtils.get<HttpLog>({
       queryBuilder,
-      'http-log',
-      this.logger,
-    );
+      entityName: 'http-log',
+      logger: this.logger,
+    });
 
     if (!httpLog) {
       throw new NotFoundException(

@@ -1,30 +1,31 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockSigninTokenDto } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.dto';
 
 import { GetOmnilockSigninTokenResponseData } from '../../../common/omnilock-build-response';
 
 @Injectable()
 export class GetOmnilockSigninTokenUseCase {
-  constructor(
-    @Inject(REQUEST) private readonly request: Request,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
-  ) {}
+  constructor(@Inject(REQUEST) private readonly request: Request) {}
   async execute(
     getOmnilockSigninTokenDto: GetOmnilockSigninTokenDto,
   ): Promise<GetOmnilockSigninTokenResponseData> {
-    const now = Date.now();
+    // INPUT DESTRUCTURING
 
-    // Destructure DTO fields.
     const { omnilockServiceUrl, clientId, clientSecret, username, password } =
       getOmnilockSigninTokenDto;
 
-    // Validate the required fields.
+    // INPUT VALIDATION
+
     if (!clientId || !clientSecret || !username || !password) {
-      throw new Error(
+      throw new NotFoundException(
         `Missing required fields: clientId, clientSecret, username, password`,
       );
     }
@@ -56,20 +57,6 @@ export class GetOmnilockSigninTokenUseCase {
       // Make the request to Omnilock API.
       const response = await axios.get<GetOmnilockSigninTokenResponseData>(url);
 
-      // Save success log.
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: response.config.method.toUpperCase(),
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: (Date.now() - now).toString() + 'ms',
-      });
-
       // Return the response data.
       return { data: response.data };
     } catch (error) {
@@ -86,24 +73,10 @@ export class GetOmnilockSigninTokenUseCase {
       } else if (responseData?.error?.message) {
         errorMessage = responseData.error.message;
       }
-      // Save error log.
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'GET',
-        url: url.split('?')[0],
-        statusCode,
-        message: errorMessage,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(responseData),
-        exception: exceptionMessage,
-        responseTime: (Date.now() - now).toString() + 'ms',
-      });
 
       // Propagate the error.
       if (statusCode === 401) {
-        throw new BadRequestException(responseData.error.message);
+        throw new BadRequestException(errorMessage);
       }
 
       throw error;

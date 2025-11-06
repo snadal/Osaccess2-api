@@ -1,26 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
+import { IsNumber, IsOptional } from 'class-validator';
 
 export class DeleteUserDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
-    example: 1,
-    description: 'ID of the user to delete',
   })
-  @IsOptional()
+  @IsOptional() // Optional for url path parameters
   @Type(() => Number)
   @IsNumber()
-  id: number;
-
-  @ApiProperty({
-    type: Boolean,
-    required: false,
-    default: true,
-    description: 'Whether to cascade delete related entities',
-  })
-  @IsOptional()
-  @IsBoolean()
-  @Type(() => Boolean)
-  cascade?: boolean = true;
+  id?: number;
 }

@@ -12,9 +12,9 @@ import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 /**
  * Use case steps:
@@ -30,7 +30,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getLockSlotListUseCase: GetLockSlotListUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(

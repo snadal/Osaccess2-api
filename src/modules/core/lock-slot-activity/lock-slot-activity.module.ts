@@ -6,11 +6,17 @@ import { PostLockSlotActivityController } from 'src/modules/core/lock-slot-activ
 import { PostLockSlotActivityUseCase } from 'src/modules/core/lock-slot-activity/commands/post-lock-activity/post-lock-slot-activity.use-case';
 import { GetLockSlotActivityListController } from 'src/modules/core/lock-slot-activity/queries/get-lock-slot-activity-list/get-lock-slot-activity-list.controller';
 import { GetLockSlotActivityListUseCase } from 'src/modules/core/lock-slot-activity/queries/get-lock-slot-activity-list/get-lock-slot-activity-list.use-case';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, LockModule, LockSlotModule, KeyModule, LogModule],
+  imports: [
+    RepositoryModule,
+    LockModule,
+    LockSlotModule,
+    KeyModule,
+    ConsoleLoggerModule,
+  ],
   controllers: [
     PostLockSlotActivityController,
     GetLockSlotActivityListController,

@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { OmnilockManagerModule } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
 import { DeleteOmnilockPasswordController } from 'src/modules/integrations/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.controller';
 import { DeleteOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.use-case';
@@ -11,7 +10,7 @@ import { GetOmnilockPasswordController } from 'src/modules/integrations/omnilock
 import { GetOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/queries/get-omnilock-password/get-omnilock-password.use-case';
 
 @Module({
-  imports: [LogModule, OmnilockManagerModule],
+  imports: [OmnilockManagerModule],
   controllers: [
     PostOmnilockPasswordController,
     GetOmnilockPasswordController,

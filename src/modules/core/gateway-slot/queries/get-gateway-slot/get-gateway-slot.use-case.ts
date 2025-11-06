@@ -10,15 +10,15 @@ import { Request } from 'express';
 import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
 import { GetGatewaySlotDto } from 'src/modules/core/gateway-slot/queries/get-gateway-slot/get-gateway-slot.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 

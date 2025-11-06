@@ -6,11 +6,12 @@ import {
   Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PutTenantDto } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.dto';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 /**
@@ -24,10 +25,12 @@ export class PutTenantUseCase {
     @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
-  async execute(putTenantDto: PutTenantDto): Promise<{ data: Tenant }> {
+  async execute(
+    putTenantDto: PutTenantDto,
+  ): Promise<CommonSingleResponseDto<Tenant>> {
     // INPUT DESTRUCTURE
     const { id, ...updateData } = putTenantDto;
 

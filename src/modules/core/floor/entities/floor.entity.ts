@@ -1,5 +1,5 @@
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import {

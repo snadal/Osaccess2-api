@@ -1,8 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { GetExtensionSettingsListUseCase } from 'src/modules/core/extension-settings/queries/get-extension-settings-list/get-extension-settings-list.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 @SwaggerDecorator('Core - Extension Settings')
 @Controller()

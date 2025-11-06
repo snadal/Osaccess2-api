@@ -9,8 +9,8 @@ import { Request } from 'express';
 import { PutExtensionSettingsDto } from 'src/modules/core/extension-settings/commands/put-extension-settings/put-extension-settings.dto';
 import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/queries/get-extension-settings/get-extension-settings.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class PutExtensionSettingsUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getExtensionSettingsUseCase: GetExtensionSettingsUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(

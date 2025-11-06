@@ -12,7 +12,7 @@ import {
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class GetSubSpaceDto {
   @IsOptional()

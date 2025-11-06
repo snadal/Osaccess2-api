@@ -426,3 +426,28 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
 }
 
 export enum EXTENSION_SETTINGS_ENTITY_INCLUDE_ENUM {}
+
+// HTTP_LOG ENTITY ENUMS
+
+export enum HTTP_LOG_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  TRACE_ID = 'traceId',
+  USER_ID = 'userId',
+  USER_ID_RELATION = 'userIdRelation',
+  API_KEY_ID = 'apiKeyId',
+  METHOD = 'method',
+  URL = 'url',
+  STATUS_CODE = 'statusCode',
+  ERROR_MESSAGE = 'errorMessage',
+  QUERY_PARAMS = 'queryParams',
+  REQUEST_BODY = 'requestBody',
+  RESPONSE_BODY = 'responseBody',
+  IP_ADDRESS = 'ipAddress',
+  USER_AGENT = 'userAgent',
+  RESPONSE_TIME = 'responseTime',
+  CREATED_AT = 'createdAt',
+}
+
+export enum HTTP_LOG_ENTITY_INCLUDE_ENUM {
+  USER = 'user',
+}

@@ -9,12 +9,12 @@ import { GetFloorController } from 'src/modules/core/floor/queries/get-floor/get
 import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
 import { GetFloorListController } from 'src/modules/core/floor/queries/get-floor-list/get-floor-list.controller';
 import { GetFloorListUseCase } from 'src/modules/core/floor/queries/get-floor-list/get-floor-list.use-case';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule, ZoneModule],
+  imports: [RepositoryModule, ConsoleLoggerModule, ZoneModule],
   controllers: [
     PostFloorController,
     GetFloorController,

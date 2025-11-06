@@ -6,18 +6,18 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PutMethodDto } from 'src/modules/core/method/commands/put-method/put-method.dto';
 import { Method } from 'src/modules/core/method/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
 export class PutMethodUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
   ) {}

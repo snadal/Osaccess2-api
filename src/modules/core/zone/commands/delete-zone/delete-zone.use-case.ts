@@ -3,14 +3,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { DeleteZoneDto } from 'src/modules/core/zone/commands/delete-zone/delete-zone.dto';
 import { PutZoneUseCase } from 'src/modules/core/zone/commands/put-zone/put-zone.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteZoneUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putZoneUseCase: PutZoneUseCase,
   ) {}
 

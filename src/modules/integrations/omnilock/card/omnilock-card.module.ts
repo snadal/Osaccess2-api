@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { DeleteOmnilockCardDeleteController } from 'src/modules/integrations/omnilock/card/commands/delete-omnilock-card-delete/delete-omnilock-card-delete.controller';
 import { DeleteOmnilockCardDeleteUseCase } from 'src/modules/integrations/omnilock/card/commands/delete-omnilock-card-delete/delete-omnilock-card-delete.use-case';
 import { DeleteOmnilockCardDeleteByUidController } from 'src/modules/integrations/omnilock/card/commands/delete-omnilock-card-delete-by-id/delete-omnilock-card-delete-by-id.controller';
@@ -11,7 +10,7 @@ import { GetOmnilockCardListUseCase } from 'src/modules/integrations/omnilock/ca
 import { OmnilockManagerModule } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
 
 @Module({
-  imports: [LogModule, OmnilockManagerModule],
+  imports: [OmnilockManagerModule],
   controllers: [
     GetOmnilockCardListController,
     DeleteOmnilockCardDeleteController,

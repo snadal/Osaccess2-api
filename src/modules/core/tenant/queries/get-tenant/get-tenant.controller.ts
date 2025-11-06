@@ -1,9 +1,9 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { GetTenantDto } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.dto';
 import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
-import { Roles } from 'src/modules/extension/auth/decorators/roles.decorator';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 @SwaggerDecorator('Core - Tenant')
 @Controller()
@@ -11,7 +11,8 @@ export class GetTenantController {
   constructor(private readonly getTenantUseCase: GetTenantUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/tenant')
+  @Get('tenant')
+  @Version('1')
   async getTenant(@Query() getTenantDto: GetTenantDto): Promise<any> {
     const response = await this.getTenantUseCase.execute(getTenantDto);
 

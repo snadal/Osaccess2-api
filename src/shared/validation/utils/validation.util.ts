@@ -5,19 +5,29 @@ import type { Repository } from 'typeorm';
  * Interface for validation field configuration
  */
 interface ValidationField {
-  value: string | number | boolean | null | undefined;
+  value: string | number | boolean | Date | null | undefined;
   name: string;
 }
 
 /**
  * Type for supported validation values
  */
-type ValidationValue = string | number | boolean | null | undefined;
+type ValidationValue = string | number | boolean | Date | null | undefined;
 
 /**
  * Type for object with string keys and any values
  */
 type ValidationObject = Record<string, ValidationValue>;
+
+/**
+ * Parameters interface for validateEntitySensitiveFields operation
+ */
+export interface ValidateEntitySensitiveFieldsParams<T> {
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** Array of sensitive field names to validate */
+  requestedSensitiveFields: string[];
+}
 
 /**
  * ValidationUtils Class
@@ -54,6 +64,11 @@ export class ValidationUtils {
     // For booleans, only validate that it's not undefined
     if (typeof value === 'boolean') {
       return value === undefined;
+    }
+
+    // For Date objects, only validate that it's not null or undefined
+    if (value instanceof Date) {
+      return value === null || value === undefined;
     }
 
     // For strings and numbers, validate null, undefined and empty strings
@@ -233,7 +248,6 @@ export class ValidationUtils {
    * Validates that all requested relations exist in the entity metadata
    * @param repository TypeORM repository instance
    * @param requestedRelations Array of relation names to validate
-   * @param entityName Name of the entity for error messages (optional)
    * @returns Array of valid relations that exist in the entity
    * @throws BadRequestException if any requested relation doesn't exist
    *
@@ -241,7 +255,6 @@ export class ValidationUtils {
    * const validRelations = ValidationUtils.validateEntityRelations(
    *   this.clusterRepository,
    *   ['createdBy', 'tenants'],
-   *   'Cluster'
    * );
    * // Returns: ['createdBy'] if 'tenants' doesn't exist in Cluster entity
    * // Throws: "The following relations are not valid for Cluster: tenants"
@@ -249,11 +262,13 @@ export class ValidationUtils {
   static validateEntityRelations<T>(
     repository: Repository<T>,
     requestedRelations: string[],
-    entityName?: string,
   ): string[] {
     if (!requestedRelations || requestedRelations.length === 0) {
       return [];
     }
+
+    // Get entity name from repository metadata
+    const entityName = repository.metadata.name || 'Entity';
 
     // Get valid relations from entity metadata
     const entityRelations = repository.metadata.relations.map(
@@ -266,9 +281,8 @@ export class ValidationUtils {
     );
 
     if (invalidRelations.length > 0) {
-      const entityDisplayName = entityName || repository.metadata.name;
       throw new BadRequestException(
-        `The following relations are not valid for ${entityDisplayName}: ${invalidRelations.join(', ')}`,
+        `The following relations are not valid for ${entityName}: ${invalidRelations.join(', ')}`,
       );
     }
 
@@ -282,7 +296,6 @@ export class ValidationUtils {
    * Validates that the requested sort field exists in the entity metadata
    * @param repository TypeORM repository instance
    * @param sortField Field name to validate for sorting
-   * @param entityName Name of the entity for error messages (optional)
    * @returns The validated sort field name
    * @throws BadRequestException if the sort field doesn't exist in the entity
    *
@@ -290,7 +303,6 @@ export class ValidationUtils {
    * const validSortField = ValidationUtils.validateEntitySortField(
    *   this.clusterRepository,
    *   'name',
-   *   'Cluster'
    * );
    * // Returns: 'name' if it exists in Cluster entity
    * // Throws: "Invalid sort field for Cluster: invalidField"
@@ -298,13 +310,15 @@ export class ValidationUtils {
   static validateEntitySortField<T>(
     repository: Repository<T>,
     sortField: string,
-    entityName?: string,
   ): string {
     if (!repository) {
       throw new BadRequestException('Repository is required');
     }
 
     this.validateNonEmptyString(sortField, 'Sort field');
+
+    // Get entity name from repository metadata
+    const entityName = repository.metadata.name || 'Entity';
 
     // Get valid sort fields from entity metadata
     const entityColumns = repository.metadata.columns.map(
@@ -313,9 +327,8 @@ export class ValidationUtils {
 
     // Validate that the sort field exists in the entity
     if (!entityColumns.includes(sortField)) {
-      const entityDisplayName = entityName || repository.metadata.name;
       throw new BadRequestException(
-        `Invalid sort field for ${entityDisplayName}: ${sortField}`,
+        `Invalid sort field for ${entityName}: ${sortField}`,
       );
     }
 
@@ -324,26 +337,25 @@ export class ValidationUtils {
 
   /**
    * Validates and filters sensitive fields that exist in the entity metadata
-   * @param repository TypeORM repository instance
-   * @param requestedSensitiveFields Array of sensitive field names to validate
-   * @param entityName Name of the entity for error messages (optional)
+   * @param params Parameters object
+   * @param params.repository The TypeORM repository instance
+   * @param params.requestedSensitiveFields Array of sensitive field names to validate
    * @returns Array of valid sensitive field names that exist in the entity
    * @throws BadRequestException if any sensitive field doesn't exist in the entity
    *
    * @example
-   * const validSensitiveFields = ValidationUtils.validateEntitySensitiveFields(
-   *   this.clusterRepository,
-   *   ['databasePassword', 'apiKey'],
-   *   'Cluster'
-   * );
+   * const validSensitiveFields = ValidationUtils.validateEntitySensitiveFields({
+   *   repository: this.clusterRepository,
+   *   requestedSensitiveFields: ['databasePassword', 'apiKey'],
+   * });
    * // Returns: ['databasePassword'] if 'apiKey' doesn't exist in Cluster entity
    * // Throws: "The following sensitive fields are not valid for Cluster: apiKey"
    */
   static validateEntitySensitiveFields<T>(
-    repository: Repository<T>,
-    requestedSensitiveFields: string[],
-    entityName?: string,
+    params: ValidateEntitySensitiveFieldsParams<T>,
   ): string[] {
+    const { repository, requestedSensitiveFields } = params;
+
     if (!repository) {
       throw new BadRequestException('Repository is required');
     }
@@ -351,6 +363,9 @@ export class ValidationUtils {
     if (!requestedSensitiveFields || requestedSensitiveFields.length === 0) {
       return [];
     }
+
+    // Get entity name from repository metadata
+    const entityName = repository.metadata.name || 'Entity';
 
     // Get valid fields from entity metadata
     const entityColumns = repository.metadata.columns.map(
@@ -363,9 +378,8 @@ export class ValidationUtils {
     );
 
     if (invalidSensitiveFields.length > 0) {
-      const entityDisplayName = entityName || repository.metadata.name;
       throw new BadRequestException(
-        `The following sensitive fields are not valid for ${entityDisplayName}: ${invalidSensitiveFields.join(', ')}`,
+        `The following sensitive fields are not valid for ${entityName}: ${invalidSensitiveFields.join(', ')}`,
       );
     }
 
@@ -379,7 +393,6 @@ export class ValidationUtils {
    * Validates and filters fields that exist in the entity metadata
    * @param repository TypeORM repository instance
    * @param requestedFields Array of field names to validate
-   * @param entityName Name of the entity for error messages (optional)
    * @returns Array of valid field names that exist in the entity
    * @throws BadRequestException if any field doesn't exist in the entity
    *
@@ -387,7 +400,6 @@ export class ValidationUtils {
    * const validFields = ValidationUtils.validateEntityFields(
    *   this.clusterRepository,
    *   ['name', 'description', 'invalidField'],
-   *   'Cluster'
    * );
    * // Returns: ['name', 'description'] if 'invalidField' doesn't exist in Cluster entity
    * // Throws: "The following fields are not valid for Cluster: invalidField"
@@ -395,7 +407,6 @@ export class ValidationUtils {
   static validateEntityFields<T>(
     repository: Repository<T>,
     requestedFields: string[],
-    entityName?: string,
   ): string[] {
     if (!repository) {
       throw new BadRequestException('Repository is required');
@@ -404,6 +415,9 @@ export class ValidationUtils {
     if (!requestedFields || requestedFields.length === 0) {
       return [];
     }
+
+    // Get entity name from repository metadata
+    const entityName = repository.metadata.name || 'Entity';
 
     // Get valid fields from entity metadata
     const entityColumns = repository.metadata.columns.map(
@@ -416,9 +430,8 @@ export class ValidationUtils {
     );
 
     if (invalidFields.length > 0) {
-      const entityDisplayName = entityName || repository.metadata.name;
       throw new BadRequestException(
-        `The following fields are not valid for ${entityDisplayName}: ${invalidFields.join(', ')}`,
+        `The following fields are not valid for ${entityName}: ${invalidFields.join(', ')}`,
       );
     }
 

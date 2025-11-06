@@ -8,7 +8,6 @@ import {
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { PostOmnilockLockInitializeDto } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
@@ -19,14 +18,11 @@ export class PostOmnilockLockInitializeUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
     postOmnilockLockInitializeDto: PostOmnilockLockInitializeDto,
   ): Promise<{ data: PostOmnilockLockInitializeResponseData }> {
-    const now = Date.now();
-
     // Retrieve tenant information
     const tenant = this.request.tenant;
     if (!tenant) {
@@ -100,19 +96,6 @@ export class PostOmnilockLockInitializeUseCase {
         );
       }
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'POST',
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query: this.request.query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       return { data: response.data };
     } catch (error) {
       const statusCode = error.response?.status || 500;
@@ -129,19 +112,6 @@ export class PostOmnilockLockInitializeUseCase {
         errorMessage = responseData.error.message;
       }
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'POST',
-        url: url.split('?')[0],
-        statusCode,
-        message: errorMessage,
-        query: this.request.query,
-        body: this.request.body,
-        response: JSON.stringify(responseData),
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}ms`,
-      });
       if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }

@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { GetOmnilockGatewayInitializedController } from 'src/modules/integrations/omnilock/gateway/queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initialized.controller';
 import { GetOmnilockGatewayInitializedUseCase } from 'src/modules/integrations/omnilock/gateway/queries/get-omnilock-gateway-initialized/get-omnilock-gateway-initialized.use-case';
 import { GetOmnilockGatewayListController } from 'src/modules/integrations/omnilock/gateway/queries/get-omnilock-gateway-list/get-omnilock-gateway-list.controller';
@@ -16,7 +15,7 @@ import { PutOmnilockGatewayTransferController } from './commands/put-omnilock-ga
 import { PutOmnilockGatewayTransferUseCase } from './commands/put-omnilock-gateway-transfer/put-omnilock-gateway-transfer.use-case';
 
 @Module({
-  imports: [LogModule, OmnilockManagerModule],
+  imports: [OmnilockManagerModule],
   controllers: [
     GetOmnilockGatewayListController,
     GetOmnilockGatewayListByLockController,

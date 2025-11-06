@@ -10,15 +10,15 @@ import { Request } from 'express';
 import { PutLockDto } from 'src/modules/core/lock/commands/put-lock/put-lock.dto';
 import { Lock } from 'src/modules/core/lock/entities/lock.entity';
 import { GetLockUseCase } from 'src/modules/core/lock/queries/get-lock/get-lock.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
 export class PutLockUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getLockUseCase: GetLockUseCase,
   ) {}

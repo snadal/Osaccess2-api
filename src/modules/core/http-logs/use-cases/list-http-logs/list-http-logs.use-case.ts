@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { Injectable, Scope } from '@nestjs/common';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { buildListResponse } from 'src/shared/common/utils/build-list-response.util';
 import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
@@ -14,11 +14,10 @@ import { Repository } from 'typeorm';
 import { HttpLog } from '../../entities/http-log.entity';
 import { ListHttpLogsDto } from './list-http-logs.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class ListHttpLogsUseCase {
   constructor(
-    @InjectRepository(HttpLog)
-    private readonly httpLogRepository: Repository<HttpLog>,
+    private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -38,8 +37,13 @@ export class ListHttpLogsUseCase {
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
     } = listHttpLogsDto;
 
+    // REPOSITORY
+
+    const httpLogRepository: Repository<HttpLog> =
+      await this.repositoryService.getRepository(HttpLog);
+
     // BUILD QUERY
-    const queryBuilder = this.httpLogRepository.createQueryBuilder('httpLog');
+    const queryBuilder = httpLogRepository.createQueryBuilder('httpLog');
 
     // WHERE CONDITIONS
 
@@ -55,7 +59,7 @@ export class ListHttpLogsUseCase {
     if (fields?.length > 0) {
       // Validate that all requested fields exist in the entity
       const validFields = ValidationUtils.validateEntityFields(
-        this.httpLogRepository,
+        httpLogRepository,
         fields,
         'HttpLog',
       );
@@ -77,7 +81,7 @@ export class ListHttpLogsUseCase {
       // Validate and filter sensitive fields using ValidationUtils
       const validSensitiveFields =
         ValidationUtils.validateEntitySensitiveFields(
-          this.httpLogRepository,
+          httpLogRepository,
           sensitiveFields,
           'HttpLog',
         );
@@ -92,7 +96,7 @@ export class ListHttpLogsUseCase {
     // INCLUDE RELATIONS
     if (includeRelations?.length > 0) {
       const validIncludeRelations = ValidationUtils.validateEntityRelations(
-        this.httpLogRepository,
+        httpLogRepository,
         includeRelations,
         'HttpLog',
       );
@@ -103,7 +107,7 @@ export class ListHttpLogsUseCase {
 
     // SORTING & ORDERING
     const validatedSortField = ValidationUtils.validateEntitySortField(
-      this.httpLogRepository,
+      httpLogRepository,
       sort,
       'HttpLog',
     );
@@ -120,11 +124,11 @@ export class ListHttpLogsUseCase {
 
     // EXECUTE QUERIES
 
-    const [httpLogs, total] = await RepositoryUtils.list<HttpLog>(
+    const [httpLogs, total] = await RepositoryUtils.list<HttpLog>({
       queryBuilder,
-      'http-log',
-      this.logger,
-    );
+      entityName: 'http-log',
+      logger: this.logger,
+    });
 
     // BUILD RESPONSE
     return buildListResponse({

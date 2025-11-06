@@ -8,7 +8,6 @@ import {
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { PutOmnilockLockUnlockDto } from 'src/modules/integrations/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
@@ -19,14 +18,11 @@ export class PutOmnilockLockUnlockUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
     putOmnilockLockUnlockDto: PutOmnilockLockUnlockDto,
   ): Promise<{ data: PutOmnilockLockUnlockResponseData }> {
-    const now = Date.now();
-
     // Retrieve tenant information
     const tenant = this.request.tenant;
     if (!tenant) {
@@ -82,38 +78,11 @@ export class PutOmnilockLockUnlockUseCase {
         );
       }
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'PUT',
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       return { data: response.data };
     } catch (error) {
       const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage = responseData?.errmsg || error.message;
-
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'PUT',
-        url: url.split('?')[0],
-        statusCode,
-        message: exceptionMessage,
-        query,
-        body: this.request.body,
-        response: responseData,
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}`,
-      });
 
       throw new BadRequestException(exceptionMessage);
     }

@@ -8,8 +8,8 @@ import {
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { PostOmnilockUserRegisterResponseData } from '../../../common/omnilock-build-response';
 import { PostOmnilockUserRegisterDto } from './post-omnilock-user-register.dto';
@@ -20,18 +20,19 @@ export class PostOmnilockUserRegisterUseCase {
 
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
     postOmnilockUserRegisterDto: PostOmnilockUserRegisterDto,
   ): Promise<{ data: PostOmnilockUserRegisterResponseData }> {
-    const now = Date.now();
+    // INPUT DESTRUCTURING
 
-    // 1) Validación mínima requerida por la API (como lock-initialize)
     const { username, password } = postOmnilockUserRegisterDto;
     let { clientId, token } = postOmnilockUserRegisterDto;
+
+    // INPUT VALIDATION
 
     if (!username) {
       throw new NotFoundException('Missing required field: username.');
@@ -56,7 +57,8 @@ export class PostOmnilockUserRegisterUseCase {
       }
     }
 
-    // 2) Construir body x-www-form-urlencoded (igual al cURL)
+    // CONSTRUCTION OF THE BODY
+
     const form = new URLSearchParams();
     // Campos obligatorios
     form.set('username', username);
@@ -102,18 +104,11 @@ export class PostOmnilockUserRegisterUseCase {
       }
 
       // 5) Logging OK
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'POST',
-        url: this.url,
-        statusCode: response.status,
-        query: this.request.query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
+      this.logger.log(
+        'INFO',
+        'Omnilock user registered successfully',
+        JSON.stringify(response.data),
+      );
 
       return { data: response.data };
     } catch (error) {
@@ -133,19 +128,11 @@ export class PostOmnilockUserRegisterUseCase {
       }
 
       // Logging KO
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'POST',
-        url: this.url,
-        statusCode,
-        message: errorMessage,
-        query: this.request.query,
-        body: this.request.body,
-        response: JSON.stringify(responseData),
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}ms`,
-      });
+      this.logger.log(
+        'ERROR',
+        'Omnilock user registration failed',
+        JSON.stringify(responseData),
+      );
 
       if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');

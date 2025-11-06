@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
-import { SwaggerDecorator } from 'src/lib/utils/swagger/swagger.decorator';
 import { GetHealthUseCase } from 'src/modules/core/health/queries/get-health/get-health.use-case';
-import { Public } from 'src/modules/extension/auth/decorators/public.decorator';
+import { Public } from 'src/shared/auth/decorators/public.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 @SwaggerDecorator('Core - Health')
 @Controller()

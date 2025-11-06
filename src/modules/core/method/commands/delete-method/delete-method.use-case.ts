@@ -3,14 +3,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { DeleteMethodDto } from 'src/modules/core/method/commands/delete-method/delete-method.dto';
 import { PutMethodUseCase } from 'src/modules/core/method/commands/put-method/put-method.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteMethodUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putMethodUseCase: PutMethodUseCase,
   ) {}
 

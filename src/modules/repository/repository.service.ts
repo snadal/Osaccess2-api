@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { DB_SQL_LOGGING, DB_SYNCRONIZE, TENANT_HEADER } from 'src/config';
+import { DB_SQL_LOGGING, DB_SYNCRONIZE } from 'src/config';
 import { GetOSAdminTenantBySubdomainResponseDto } from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
 import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
@@ -23,7 +23,7 @@ export class RepositoryService {
     private readonly getOSAdminTenantBySubdomainUseCase: GetOSAdminTenantBySubdomainUseCase,
   ) {
     // Read TENANT_HEADER directly from headers.
-    this.tenantId = this.request.headers[TENANT_HEADER] as string;
+    this.tenantId = this.request.headers['x-tenant-id'] as string;
 
     // Skip tenant validation for health check endpoint
     if (this.request.path === '/api/v1/health') {
@@ -118,7 +118,7 @@ export class RepositoryService {
   private validateTenant(): void {
     if (!this.tenantId) {
       throw new BadRequestException(
-        `Tenant header '${TENANT_HEADER}' is missing. Cannot determine tenant.`,
+        `Tenant header 'x-tenant-id' is missing. Cannot determine tenant.`,
       );
     }
   }

@@ -6,11 +6,11 @@ import {
   GATEWAY_SLOT_ENTITY_FIELDS_ENUM,
   GATEWAY_SLOT_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
+import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import {
   ClassTransformerUtils,
   ClassTransformerUtils as CTU,
-} from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+} from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetGatewaySlotListDto extends CommonPaginationDto {
   @IsOptional()

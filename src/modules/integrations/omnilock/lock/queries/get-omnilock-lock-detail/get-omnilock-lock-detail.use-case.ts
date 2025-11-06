@@ -2,7 +2,6 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockLockDetailDto } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
@@ -13,14 +12,11 @@ export class GetOmnilockLockDetailUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
     getOmnilockLockDto: GetOmnilockLockDetailDto,
   ): Promise<{ data: GetOmnilockLockDetailResponseData }> {
-    const now = Date.now();
-
     // Retrieve tenant information
     const tenant = this.request.tenant;
     if (!tenant) {
@@ -58,19 +54,6 @@ export class GetOmnilockLockDetailUseCase {
       // Enviar Solicitud a Omnilock API
       const response = await axios.get<GetOmnilockLockDetailResponseData>(url);
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: response.config.method?.toUpperCase() || 'GET',
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
       if (response.data?.errcode) {
         const errorData = response.data;
@@ -107,19 +90,6 @@ export class GetOmnilockLockDetailUseCase {
         errorMessage = responseData.error.message;
       }
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'GET',
-        url: url.split('?')[0],
-        statusCode,
-        message: errorMessage,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(responseData),
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}ms`,
-      });
       if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }

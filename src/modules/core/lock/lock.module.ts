@@ -13,10 +13,10 @@ import { GetLockListUseCase } from 'src/modules/core/lock/queries/get-lock-list/
 import { GetLockParamsController } from 'src/modules/core/lock/queries/get-lock-params/get-lock-params.controller';
 import { GetLockParamsUseCase } from 'src/modules/core/lock/queries/get-lock-params/get-lock-params.use-case';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
   imports: [
@@ -24,7 +24,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     FloorModule,
     ZoneModule,
     LockSlotModule,
-    LogModule,
+    ConsoleLoggerModule,
     OmnilockModule,
   ],
   controllers: [

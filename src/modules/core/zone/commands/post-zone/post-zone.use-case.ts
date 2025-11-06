@@ -9,18 +9,18 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostZoneDto } from 'src/modules/core/zone/commands/post-zone/post-zone.dto';
 import { Zone } from 'src/modules/core/zone/entities/zone.entity';
 import { GetZoneUseCase } from 'src/modules/core/zone/queries/get-zone/get-zone.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostZoneUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getZoneUseCase: GetZoneUseCase,
   ) {}

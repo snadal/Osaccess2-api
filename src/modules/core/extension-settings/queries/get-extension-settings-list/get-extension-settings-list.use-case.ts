@@ -1,14 +1,14 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetExtensionSettingsListUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(): Promise<{ data: ExtensionSettings[] }> {

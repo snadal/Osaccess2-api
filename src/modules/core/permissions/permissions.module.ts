@@ -1,0 +1,55 @@
+import { Module } from '@nestjs/common';
+import { FloorModule } from 'src/modules/core/floor/floor.module';
+import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { DeletePermissionController } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.controller';
+import { DeletePermissionUseCase } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.use-case';
+import { UpdatePermissionController } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.controller';
+import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
+import { SpaceModule } from 'src/modules/core/space/space.module';
+import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
+import { ZoneModule } from 'src/modules/core/zone/zone.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
+
+import { CreatePermissionController } from './use-cases/create-permission/create-permission.controller';
+import { CreatePermissionUseCase } from './use-cases/create-permission/create-permission.use-case';
+import { GetPermissionController } from './use-cases/get-permission/get-permission.controller';
+import { GetPermissionUseCase } from './use-cases/get-permission/get-permission.use-case';
+import { ListPermissionController } from './use-cases/list-permission/list-permission.controller';
+import { ListPermissionUseCase } from './use-cases/list-permission/list-permission.use-case';
+
+@Module({
+  imports: [
+    RepositoryModule,
+    UsersModule,
+    ZoneModule,
+    FloorModule,
+    SpaceModule,
+    SubSpaceModule,
+    LockSlotModule,
+    ConsoleLoggerModule,
+  ],
+  controllers: [
+    CreatePermissionController,
+    GetPermissionController,
+    ListPermissionController,
+    DeletePermissionController,
+    UpdatePermissionController,
+  ],
+  providers: [
+    CreatePermissionUseCase,
+    GetPermissionUseCase,
+    ListPermissionUseCase,
+    DeletePermissionUseCase,
+    UpdatePermissionUseCase,
+  ],
+  exports: [
+    CreatePermissionUseCase,
+    GetPermissionUseCase,
+    ListPermissionUseCase,
+    DeletePermissionUseCase,
+    UpdatePermissionUseCase,
+  ],
+})
+export class PermissionsModule {}

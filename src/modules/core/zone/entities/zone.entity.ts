@@ -1,6 +1,6 @@
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import {
   Column,
   CreateDateColumn,

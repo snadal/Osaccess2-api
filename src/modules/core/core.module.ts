@@ -6,12 +6,13 @@ import { FloorModule } from 'src/modules/core/floor/floor.module';
 import { GatewayModule } from 'src/modules/core/gateway/gateway.module';
 import { GatewaySlotModule } from 'src/modules/core/gateway-slot/gateway-slot.module';
 import { HealthModule } from 'src/modules/core/health/health.module';
+import { HttpLogsModule } from 'src/modules/core/http-logs/http-logs.module';
 import { KeyModule } from 'src/modules/core/key/key.module';
 import { LockModule } from 'src/modules/core/lock/lock.module';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
 import { LockSlotActivityModule } from 'src/modules/core/lock-slot-activity/lock-slot-activity.module';
 import { MethodModule } from 'src/modules/core/method/method.module';
-import { PermissionModule } from 'src/modules/core/permission/permission.module';
+import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SpaceTagModule } from 'src/modules/core/space-tag/space-tag.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
@@ -31,12 +32,13 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     GatewayModule,
     GatewaySlotModule,
     HealthModule,
+    HttpLogsModule,
     KeyModule,
     LockModule,
     LockSlotModule,
     LockSlotActivityModule,
     MethodModule,
-    PermissionModule,
+    PermissionsModule,
     SpaceModule,
     SpaceTagModule,
     SubSpaceModule,
@@ -54,6 +56,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     GatewayModule,
     GatewaySlotModule,
     HealthModule,
+    HttpLogsModule,
     KeyModule,
     LockModule,
     LockSlotModule,

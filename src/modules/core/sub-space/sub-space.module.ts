@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { DeleteSubSpaceController } from 'src/modules/core/sub-space/commands/delete-sub-space/delete-sub-space.controller';
 import { DeleteSubSpaceUseCase } from 'src/modules/core/sub-space/commands/delete-sub-space/delete-sub-space.use-case';
@@ -12,9 +11,10 @@ import { GetSubSpaceUseCase } from 'src/modules/core/sub-space/queries/get-sub-s
 import { GetSubSpaceListController } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.controller';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, SpaceModule, LogModule],
+  imports: [RepositoryModule, SpaceModule, ConsoleLoggerModule],
   controllers: [
     PostSubSpaceController,
     GetSubSpaceController,

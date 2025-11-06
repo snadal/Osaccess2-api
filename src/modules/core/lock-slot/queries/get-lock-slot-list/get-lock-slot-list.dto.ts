@@ -5,8 +5,8 @@ import {
   LOCK_SLOT_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
-import { CommonPaginationDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetLockSlotListDto extends CommonPaginationDto {
   @ApiProperty({

@@ -3,14 +3,14 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { DeleteSpaceDto } from 'src/modules/core/space/commands/delete-space/delete-space.dto';
 import { PutSpaceUseCase } from 'src/modules/core/space/commands/put-space/put-space.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteSpaceUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putSpaceUseCase: PutSpaceUseCase,
   ) {}
 

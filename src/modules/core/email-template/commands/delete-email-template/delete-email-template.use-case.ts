@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import { DeleteEmailTemplateDto } from 'src/modules/core/email-template/commands/delete-email-template/delete-email-template.dto';
 import { PutEmailTemplateUseCase } from 'src/modules/core/email-template/commands/put-email-template/put-email-template.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteEmailTemplateUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putEmailTemplateUseCase: PutEmailTemplateUseCase,
   ) {}
 

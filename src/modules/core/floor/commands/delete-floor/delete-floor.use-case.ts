@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import { DeleteFloorDto } from 'src/modules/core/floor/commands/delete-floor/delete-floor.dto';
 import { PutFloorUseCase } from 'src/modules/core/floor/commands/put-floor/put-floor.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteFloorUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putFloorUseCase: PutFloorUseCase,
   ) {}
 

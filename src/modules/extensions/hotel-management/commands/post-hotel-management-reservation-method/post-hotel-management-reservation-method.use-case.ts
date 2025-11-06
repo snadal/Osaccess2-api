@@ -8,20 +8,20 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostMethodUseCase } from 'src/modules/core/method/commands/post-method/post-method.use-case';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
-import { GetPermissionUseCase } from 'src/modules/core/permission/queries/get-permission/get-permission.use-case';
-import { User } from 'src/modules/core/user/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
+import { User } from 'src/modules/core/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { PostHotelManagementReservationMethodDto } from 'src/modules/extensions/hotel-management/commands/post-hotel-management-reservation-method/post-hotel-management-reservation-method.dto';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostHotelManagementReservationMethodUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly postMethodUseCase: PostMethodUseCase,

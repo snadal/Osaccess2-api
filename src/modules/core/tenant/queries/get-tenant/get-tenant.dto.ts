@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
 import { TENANT_ENTITY_FIELDS_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetTenantDto {
   @ApiProperty({

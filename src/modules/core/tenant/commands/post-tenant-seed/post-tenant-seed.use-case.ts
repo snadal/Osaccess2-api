@@ -9,12 +9,12 @@ import {
 } from 'src/lib/constants/entity-enum.constant';
 import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
 import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
 import { PostTenantSeedDto } from 'src/modules/core/tenant/commands/post-tenant-seed/post-tenant-seed.dto';
-import { PostUserUseCase } from 'src/modules/core/user/commands/post-user/post-user.use-case';
+import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { PostZoneUseCase } from 'src/modules/core/zone/commands/post-zone/post-zone.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 /**
  * This use case is used to create a tenant seed.
@@ -30,8 +30,8 @@ import { PostZoneUseCase } from 'src/modules/core/zone/commands/post-zone/post-z
 export class PostTenantSeedUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
-    private readonly postUserUseCase: PostUserUseCase,
+    private readonly logger: ConsoleLoggerService,
+    private readonly createUserUseCase: CreateUserUseCase,
     private readonly postZoneUseCase: PostZoneUseCase,
     private readonly postFloorUseCase: PostFloorUseCase,
     private readonly postSpaceUseCase: PostSpaceUseCase,
@@ -50,7 +50,7 @@ export class PostTenantSeedUseCase {
 
       const rootUserPassword = this.generateRandomPassword();
 
-      const rootUser = await this.postUserUseCase.execute({
+      const rootUser = await this.createUserUseCase.execute({
         role: USER_ENTITY_ROLE_ENUM.ROOT,
         extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
         name: postTenantSeedDto.rootUserName,
@@ -65,7 +65,7 @@ export class PostTenantSeedUseCase {
 
       const adminUserPassword = this.generateRandomPassword();
 
-      const adminUser = await this.postUserUseCase.execute({
+      const adminUser = await this.createUserUseCase.execute({
         role: USER_ENTITY_ROLE_ENUM.ADMIN,
         extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
         name: postTenantSeedDto.adminUserName,

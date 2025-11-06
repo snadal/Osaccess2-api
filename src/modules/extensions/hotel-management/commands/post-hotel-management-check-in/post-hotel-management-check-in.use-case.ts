@@ -14,14 +14,14 @@ import {
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
-import { PostPermissionUseCase } from 'src/modules/core/permission/commands/post-permission/post-permission.use-case';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { PostPermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
-import { PostUserUseCase } from 'src/modules/core/users/use-cases/post-user/post-user.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
+import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { PostHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/commands/post-hotel-management-check-in/post-hotel-management-check-in.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -32,7 +32,7 @@ export class PostHotelManagementCheckInUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly postUserUseCase: PostUserUseCase,
+    private readonly createUserUseCase: CreateUserUseCase,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
     private readonly postPermissionUseCase: PostPermissionUseCase,
@@ -129,7 +129,7 @@ export class PostHotelManagementCheckInUseCase {
       `Creating guest user for space code: ${spaceCode}`,
     );
 
-    const guestUserResponse = await this.postUserUseCase.execute({
+    const guestUserResponse = await this.createUserUseCase.execute({
       extension: USER_ENTITY_EXTENSION_ENUM.HOTEL_MANAGEMENT,
       role: USER_ENTITY_ROLE_ENUM.GUEST,
       name:

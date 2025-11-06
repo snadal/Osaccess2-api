@@ -11,11 +11,11 @@ import { GetExtensionSettingsController } from 'src/modules/core/extension-setti
 import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/queries/get-extension-settings/get-extension-settings.use-case';
 import { GetExtensionSettingsListController } from 'src/modules/core/extension-settings/queries/get-extension-settings-list/get-extension-settings-list.controller';
 import { GetExtensionSettingsListUseCase } from 'src/modules/core/extension-settings/queries/get-extension-settings-list/get-extension-settings-list.use-case';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, LogModule],
+  imports: [RepositoryModule, ConsoleLoggerModule],
   controllers: [
     PostExtensionSettingsController,
     PutExtensionSettingsController,

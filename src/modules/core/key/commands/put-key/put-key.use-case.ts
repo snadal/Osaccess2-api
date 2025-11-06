@@ -11,16 +11,16 @@ import { PutKeyDto } from 'src/modules/core/key/commands/put-key/put-key.dto';
 import { Key } from 'src/modules/core/key/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/key/queries/get-key/get-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Method } from 'src/modules/core/method/entities/method.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
 export class PutKeyUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getKeyUseCase: GetKeyUseCase,
   ) {}

@@ -5,10 +5,11 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceListDto } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonListResponseDto } from 'src/shared/common/dto';
+import { buildListResponse } from 'src/shared/common/utils';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -20,7 +21,7 @@ export class GetSubSpaceListUseCase {
 
   async execute(
     getSubSpaceListDto: GetSubSpaceListDto,
-  ): Promise<{ data: SubSpace[]; pagination: CommonPaginationResponseDto }> {
+  ): Promise<CommonListResponseDto<SubSpace>> {
     // INPUT DESTRUCTURE
 
     const {
@@ -139,15 +140,13 @@ export class GetSubSpaceListUseCase {
 
     // RESPONSE
 
-    return {
+    return buildListResponse({
       data,
-      pagination: {
-        resource: 'subSpace',
-        total,
-        page,
-        limit,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
+      total,
+      page,
+      limit,
+      sort,
+      order,
+    });
   }
 }

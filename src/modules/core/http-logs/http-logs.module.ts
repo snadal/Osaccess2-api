@@ -1,8 +1,7 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-import { HttpLog } from './entities/http-log.entity';
 import { CreateHttpLogController } from './use-cases/create-http-log/create-http-log.controller';
 import { CreateHttpLogUseCase } from './use-cases/create-http-log/create-http-log.use-case';
 import { GetHttpLogController } from './use-cases/get-http-log/get-http-log.controller';
@@ -11,7 +10,7 @@ import { ListHttpLogsController } from './use-cases/list-http-logs/list-http-log
 import { ListHttpLogsUseCase } from './use-cases/list-http-logs/list-http-logs.use-case';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([HttpLog]), ConsoleLoggerModule],
+  imports: [RepositoryModule, ConsoleLoggerModule],
   controllers: [
     CreateHttpLogController,
     GetHttpLogController,

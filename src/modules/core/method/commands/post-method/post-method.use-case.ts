@@ -15,15 +15,15 @@ import {
 } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostMethodDto } from 'src/modules/core/method/commands/post-method/post-method.dto';
 import { Method } from 'src/modules/core/method/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
-import { GetPermissionUseCase } from 'src/modules/core/permission/queries/get-permission/get-permission.use-case';
-import { User } from 'src/modules/core/user/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/user/queries/get-user/get-user.use-case';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
+import { User } from 'src/modules/core/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 /**
@@ -46,7 +46,7 @@ import { Repository } from 'typeorm';
 export class PostMethodUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,

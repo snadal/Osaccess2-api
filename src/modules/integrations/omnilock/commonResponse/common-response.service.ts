@@ -2,7 +2,6 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import axios, { AxiosResponse } from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 export interface OmnilockResponseData {
@@ -39,7 +38,6 @@ export class OmnilockCommonResponseService {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   /**
@@ -93,27 +91,12 @@ export class OmnilockCommonResponseService {
     query: Record<string, any>,
     expectedDataKey?: string,
   ): Promise<{ data: T }> {
-    const now = Date.now();
-
     try {
       const response = await axios.get<OmnilockApiResponse<T>>(url);
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'GET',
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       return this.validateAndFormatResponse<T>(response, expectedDataKey);
     } catch (error) {
-      return this.handleError(error, url, query, now);
+      return this.handleError(error, url, query, 0);
     }
   }
 
@@ -126,8 +109,6 @@ export class OmnilockCommonResponseService {
     query: Record<string, any>,
     expectedDataKey?: string,
   ): Promise<{ data: T }> {
-    const now = Date.now();
-
     try {
       const response = await axios.put<OmnilockApiResponse<T>>(url, formData, {
         headers: {
@@ -139,22 +120,9 @@ export class OmnilockCommonResponseService {
         },
       });
 
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'PUT',
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       return this.validateAndFormatResponse<T>(response, expectedDataKey);
     } catch (error) {
-      return this.handleError(error, url, query, now);
+      return this.handleError(error, url, query, 0);
     }
   }
 
@@ -212,20 +180,6 @@ export class OmnilockCommonResponseService {
     } else if (responseData?.error?.message) {
       errorMessage = responseData.error.message;
     }
-
-    await this.postHttpLogUseCase.execute({
-      direction: 'outgoing',
-      source: 'omnilock',
-      method: 'GET',
-      url: url.split('?')[0],
-      statusCode,
-      message: errorMessage,
-      query,
-      body: this.request.body,
-      response: JSON.stringify(responseData),
-      exception: exceptionMessage,
-      responseTime: `${Date.now() - startTime}`,
-    });
 
     throw new Error(exceptionMessage);
   }

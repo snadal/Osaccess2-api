@@ -5,12 +5,12 @@ import {
 } from '@nestjs/common';
 import { DeleteKeyDto } from 'src/modules/core/key/commands/delete-key/delete-key.dto';
 import { PutKeyUseCase } from 'src/modules/core/key/commands/put-key/put-key.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
 export class DeleteKeyUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly putKeyUseCase: PutKeyUseCase,
   ) {}
 

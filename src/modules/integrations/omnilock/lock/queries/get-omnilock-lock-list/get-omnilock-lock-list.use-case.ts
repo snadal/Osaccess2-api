@@ -2,7 +2,6 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostHttpLogUseCase } from 'src/modules/core/log/commands/post-http-log/post-http-log.use-case';
 import { GetOmnilockLockListDto } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-list/get-omnilock-lock-list.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
@@ -13,14 +12,11 @@ export class GetOmnilockLockListUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUsecase: GetOmnilockCredentialsUseCase,
-    private readonly postHttpLogUseCase: PostHttpLogUseCase,
   ) {}
 
   async execute(
     getOmnilockLockListDto: GetOmnilockLockListDto,
   ): Promise<{ data: GetOmnilockLockListResponseData }> {
-    const now = Date.now();
-
     // Retrieve tenant information
     const tenant = this.request.tenant;
     if (!tenant) {
@@ -60,20 +56,6 @@ export class GetOmnilockLockListUseCase {
       // Send request to Omnilock API
       const response = await axios.get<GetOmnilockLockListResponseData>(url);
 
-      // Log successful request
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: response.config.method?.toUpperCase() || 'GET',
-        url: url.split('?')[0],
-        statusCode: response.status,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(response.data),
-        exception: null,
-        responseTime: `${Date.now() - now}ms`,
-      });
-
       // Validar si la respuesta contiene un error (formato 1: errcode/errmsg)
       if (response.data?.errcode) {
         const errorData = response.data;
@@ -110,21 +92,6 @@ export class GetOmnilockLockListUseCase {
       } else if (responseData?.error?.message) {
         errorMessage = responseData.error.message;
       }
-
-      // Log error details
-      await this.postHttpLogUseCase.execute({
-        direction: 'outgoing',
-        source: 'omnilock',
-        method: 'GET',
-        url: url.split('?')[0],
-        statusCode,
-        message: errorMessage,
-        query,
-        body: this.request.body,
-        response: JSON.stringify(responseData),
-        exception: exceptionMessage,
-        responseTime: `${Date.now() - now}ms`,
-      });
 
       // Throw appropriate error
       if (statusCode === 401) {

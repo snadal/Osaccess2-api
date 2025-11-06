@@ -3,7 +3,7 @@ import {
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { Method } from 'src/modules/core/method/entities/method.entity';
-import { Permission } from 'src/modules/core/permission/entities/permission.entity';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import {
   Column,
   CreateDateColumn,
@@ -63,6 +63,9 @@ export class User {
   // Phone number is not required for guests using card methods.
   @Column({ nullable: true })
   phoneNumber: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  lastLoginAt: Date;
 
   // Has OSAccess account.
   @Column({ nullable: false, default: false })

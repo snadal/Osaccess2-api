@@ -7,21 +7,24 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceDto } from 'src/modules/core/sub-space/queries/get-sub-space/get-sub-space.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSubSpaceUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 
-  async execute(getSubSpaceDto: GetSubSpaceDto): Promise<{ data: SubSpace }> {
+  async execute(
+    getSubSpaceDto: GetSubSpaceDto,
+  ): Promise<CommonSingleResponseDto<SubSpace>> {
     // INPUT DESTRUCTURE
 
     const { id, type, name, isActive = true, fields, include } = getSubSpaceDto;

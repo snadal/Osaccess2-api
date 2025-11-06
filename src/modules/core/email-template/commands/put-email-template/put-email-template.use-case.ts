@@ -10,8 +10,8 @@ import { PutEmailTemplateDto } from 'src/modules/core/email-template/commands/pu
 import { EmailTemplate } from 'src/modules/core/email-template/entities/email-template.entity';
 import { GetEmailTemplateUseCase } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.use-case';
 import { GetEmailTemplateListUseCase } from 'src/modules/core/email-template/queries/get-email-template-list/get-email-template-list.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
@@ -21,7 +21,7 @@ export class PutEmailTemplateUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
     private readonly getEmailTemplateListUseCase: GetEmailTemplateListUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(

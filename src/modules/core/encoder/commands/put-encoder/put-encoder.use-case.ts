@@ -9,8 +9,8 @@ import { Request } from 'express';
 import { PutEncoderDto } from 'src/modules/core/encoder/commands/put-encoder/put-encoder.dto';
 import { Encoder } from 'src/modules/core/encoder/entities/encoder.entity';
 import { GetEncoderUseCase } from 'src/modules/core/encoder/queries/get-encoder/get-encoder.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class PutEncoderUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getEncoderUseCase: GetEncoderUseCase,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(putEncoderDto: PutEncoderDto): Promise<{ data: Encoder }> {

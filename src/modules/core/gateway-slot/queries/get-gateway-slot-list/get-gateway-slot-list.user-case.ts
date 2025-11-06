@@ -1,25 +1,29 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/lib/constants/entity-enum.constant';
 import { GatewaySlot } from 'src/modules/core/gateway-slot/entities/gateway-slot.entity';
 import { GetGatewaySlotListDto } from 'src/modules/core/gateway-slot/queries/get-gateway-slot-list/get-gateway-slot-list.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonListResponseDto } from 'src/shared/common/dto';
+import { buildListResponse } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetGatewaySlotListUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 
   async execute(
     getGatewaySlotListDto: GetGatewaySlotListDto,
-  ): Promise<{ data: GatewaySlot[]; pagination: CommonPaginationResponseDto }> {
+  ): Promise<CommonListResponseDto<GatewaySlot>> {
     // INPUT DESTRUCTURE
 
     const {
@@ -30,6 +34,7 @@ export class GetGatewaySlotListUseCase {
       include,
       fields,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
+      order = COMMON_PAGINATION_ORDER_ENUM.ASC,
     } = getGatewaySlotListDto;
 
     // REPOSITORY
@@ -112,15 +117,13 @@ export class GetGatewaySlotListUseCase {
 
     // RESPONSE
 
-    return {
+    return buildListResponse({
       data,
-      pagination: {
-        resource: 'gateway slot',
-        total,
-        page,
-        limit,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
+      total,
+      page,
+      limit,
+      sort,
+      order,
+    });
   }
 }

@@ -5,24 +5,25 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Method } from 'src/modules/core/method/entities/method.entity';
 import { GetMethodListDto } from 'src/modules/core/method/queries/get-method-list/get-method-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { buildListResponse } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetMethodListUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 
   async execute(
     getMethodListDto: GetMethodListDto,
-  ): Promise<{ data: Method[]; pagination: CommonPaginationResponseDto }> {
+  ): Promise<CommonListResponseDto<Method>> {
     // INPUT DESTRUCTURE
     const {
       ids,
@@ -129,15 +130,13 @@ export class GetMethodListUseCase {
     }
 
     // RESPONSE
-    return {
+    return buildListResponse({
       data,
-      pagination: {
-        resource: 'method',
-        total,
-        page,
-        limit,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
+      total,
+      page,
+      limit,
+      sort: COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+      order: COMMON_PAGINATION_ORDER_ENUM.ASC,
+    });
   }
 }

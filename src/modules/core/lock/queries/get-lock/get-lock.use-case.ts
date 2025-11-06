@@ -9,15 +9,15 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { Lock } from 'src/modules/core/lock/entities/lock.entity';
 import { GetLockDto } from 'src/modules/core/lock/queries/get-lock/get-lock.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 

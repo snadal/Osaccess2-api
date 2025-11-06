@@ -1,51 +1,62 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
-import { DeleteUserDto } from 'src/modules/core/user/commands/delete-user/delete-user.dto';
-import { PutUserUseCase } from 'src/modules/core/user/commands/put-user/put-user.use-case';
+import { Inject, Injectable, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { DeleteUserDto } from 'src/modules/core/users/use-cases/delete-user/delete-user.dto';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { ValidationUtils } from 'src/shared/validation/utils';
+import { Repository } from 'typeorm';
 
-@Injectable()
+import { User } from '../../entities/user.entity';
+
+@Injectable({ scope: Scope.REQUEST })
 export class DeleteUserUseCase {
   constructor(
-    private readonly logger: ConsoleLoggerUseCase,
-    private readonly putUserUseCase: PutUserUseCase,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
-  async execute(deleteUserDto: DeleteUserDto): Promise<{ message: string }> {
-    try {
-      // INPUT DESTRUCTURE
+  async execute(
+    deleteUserDto: DeleteUserDto,
+  ): Promise<CommonDeleteResponseDto> {
+    // INPUT DESTRUCTURING
 
-      const { id } = deleteUserDto;
+    const { id } = deleteUserDto;
 
-      // INPUT VALIDATION
-      if (!id) {
-        throw new BadRequestException('User ID is required');
-      }
+    // INPUT VALIDATION
 
-      // Prepare update DTO for soft delete
-      const updateDto = {
-        id,
-        isActive: false,
-      };
+    ValidationUtils.validateRequiredFields({ id });
 
-      // Use putUserUseCase to perform the soft delete
-      await this.putUserUseCase.execute(updateDto);
+    // REPOSITORY
 
-      return {
-        message: `User with id ${deleteUserDto.id} has been successfully deleted.`,
-      };
-    } catch (error) {
-      this.logger.warn('DELETE /users', error.message);
+    const userRepository: Repository<User> =
+      await this.repositoryService.getRepository(User);
 
-      // If it's a NotFoundException, throw with delete-specific message
-      if (error.name === 'NotFoundException') {
-        throw new NotFoundException('User not found.');
-      }
+    // FIND EXISTING MODEL
 
-      throw error;
+    const existingUser = await RepositoryUtils.validateAndGetEntity({
+      repository: userRepository,
+      id,
+      fieldName: 'id',
+      logger: this.logger,
+    });
+
+    // SOFT DELETE MODEL
+
+    if (existingUser.isActive) {
+      existingUser.isActive = false;
+      await RepositoryUtils.save({
+        repository: userRepository,
+        entity: existingUser,
+        operation: 'deleting',
+        logger: this.logger,
+      });
     }
+
+    // RESPONSE
+
+    return { data: { message: 'User deleted successfully' } };
   }
 }

@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsArray, IsNumber, IsOptional } from 'class-validator';
-import { ClassTransformerUtils as CTU } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils as CTU } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetLockSlotListByInfrastructureDto {
   @IsOptional()

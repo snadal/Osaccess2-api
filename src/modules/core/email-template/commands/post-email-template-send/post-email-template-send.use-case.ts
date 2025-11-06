@@ -14,8 +14,8 @@ import {
   validateContentAgainstSchema,
 } from 'src/modules/core/email-template/commands/post-email-template-send/utils/schema-validate.util';
 import { GetEmailTemplateUseCase } from 'src/modules/core/email-template/queries/get-email-template/get-email-template.use-case';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateSendUseCase {
@@ -23,7 +23,7 @@ export class PostEmailTemplateSendUseCase {
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
     private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
     @Inject(REQUEST) private readonly request: any,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(

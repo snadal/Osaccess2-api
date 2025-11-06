@@ -6,24 +6,25 @@ import {
   COMMON_PAGINATION_SORT_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationResponseDto } from 'src/modules/core/common/dto-extend/common-pagination.dto';
-import { ConsoleLoggerUseCase } from 'src/modules/core/log/console-logger/console-logger.use-case';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { GetSpaceListDto } from 'src/modules/core/space/queries/get-space-list/get-space-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { buildListResponse } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceListUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerUseCase,
+    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 
   async execute(
     getSpaceListDto: GetSpaceListDto,
-  ): Promise<{ data: Space[]; pagination: CommonPaginationResponseDto }> {
+  ): Promise<CommonListResponseDto<Space>> {
     // INPUT DESTRUCTURE
 
     const {
@@ -144,15 +145,13 @@ export class GetSpaceListUseCase {
 
     // RESPONSE
 
-    return {
+    return buildListResponse({
       data,
-      pagination: {
-        resource: 'space',
-        total,
-        page,
-        limit,
-        lastPage: Math.ceil(total / limit),
-      },
-    };
+      total,
+      page,
+      limit,
+      sort: COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+      order: COMMON_PAGINATION_ORDER_ENUM.ASC,
+    });
   }
 }

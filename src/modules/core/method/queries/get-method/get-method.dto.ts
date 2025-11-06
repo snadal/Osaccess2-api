@@ -5,7 +5,7 @@ import {
   METHOD_ENTITY_FIELDS_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/lib/utils/class-transformer/class-transformer.utils';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetMethodDto {
   @IsOptional()

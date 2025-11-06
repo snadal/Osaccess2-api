@@ -12,11 +12,11 @@ import { GetLockSlotListController } from 'src/modules/core/lock-slot/queries/ge
 import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
 import { GetLockSlotListByInfrastructureController } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.controller';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
-import { LogModule } from 'src/modules/core/log/log.module';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
 import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
   imports: [
@@ -25,7 +25,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     FloorModule,
     SpaceModule,
     SubSpaceModule,
-    LogModule,
+    ConsoleLoggerModule,
   ],
   controllers: [
     PostLockSlotController,
