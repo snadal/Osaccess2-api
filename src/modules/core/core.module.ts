@@ -11,7 +11,7 @@ import { KeyModule } from 'src/modules/core/key/key.module';
 import { LockModule } from 'src/modules/core/lock/lock.module';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
 import { LockSlotActivityModule } from 'src/modules/core/lock-slot-activity/lock-slot-activity.module';
-import { MethodModule } from 'src/modules/core/method/method.module';
+import { MethodsModule } from 'src/modules/core/methods/methods.module';
 import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SpaceTagModule } from 'src/modules/core/space-tag/space-tag.module';
@@ -37,7 +37,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     LockModule,
     LockSlotModule,
     LockSlotActivityModule,
-    MethodModule,
+    MethodsModule,
     PermissionsModule,
     SpaceModule,
     SpaceTagModule,
@@ -61,8 +61,8 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     LockModule,
     LockSlotModule,
     LockSlotActivityModule,
-    MethodModule,
-    PermissionModule,
+    MethodsModule,
+    PermissionsModule,
     SpaceModule,
     SpaceTagModule,
     SubSpaceModule,

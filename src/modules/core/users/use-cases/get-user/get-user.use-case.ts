@@ -6,13 +6,14 @@ import {
   Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { GetUserDto } from 'src/modules/core/users/use-cases/get-user/get-user.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils';
 import { Repository } from 'typeorm';
+
+import { User } from '../../entities/user.entity';
+import { GetUserDto } from './get-user.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserUseCase {
@@ -22,7 +23,9 @@ export class GetUserUseCase {
     private readonly logger: ConsoleLoggerService,
   ) {}
 
-  async execute(getUserDto: GetUserDto): Promise<{ data: User }> {
+  async execute(
+    getUserDto: GetUserDto,
+  ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
     const {
@@ -62,66 +65,54 @@ export class GetUserUseCase {
 
     // INCLUDE DELETED RECORDS
 
-    if (includeDeleted !== true) {
-      queryBuilder.andWhere('user.isActive = :isActive', {
-        isActive: true, // Only include active records by default
-      });
-    }
+    RepositoryUtils.applyActiveFilter({
+      queryBuilder,
+      alias: 'user',
+      includeDeleted,
+    });
 
     // FIELD SELECTION
 
-    if (fields?.length > 0) {
-      const selectedFields = fields.map(field => `user.${field}`);
-      queryBuilder.select(selectedFields);
-
-      if (!selectedFields.includes('user.id')) {
-        queryBuilder.addSelect('user.id');
-      }
-    } else {
-      queryBuilder.select('user');
-    }
+    RepositoryUtils.applyFieldSelection({
+      queryBuilder,
+      repository: userRepository,
+      alias: 'user',
+      fields,
+    });
 
     // INCLUDE SENSITIVE FIELDS
 
     if (includeSensitiveFields) {
-      const sensitiveFields = ['password']; // Define per entity
-      const validSensitiveFields =
-        ValidationUtils.validateEntitySensitiveFields(
-          userRepository,
-          sensitiveFields,
-          'User',
-        );
-      if (validSensitiveFields.length > 0) {
-        queryBuilder.addSelect(
-          validSensitiveFields.map(field => `user.${field}`),
-        );
-      }
+      const sensitiveFields = ['password'];
+      RepositoryUtils.applySensitiveFields({
+        queryBuilder,
+        repository: userRepository,
+        alias: 'user',
+        sensitiveFields,
+      });
     }
 
     // INCLUDE RELATIONS
 
-    if (includeRelations?.length > 0) {
-      const validIncludeRelations = ValidationUtils.validateEntityRelations(
-        userRepository,
-        includeRelations,
-        'User',
-      );
-      for (const relation of validIncludeRelations) {
-        queryBuilder.leftJoinAndSelect(`user.${relation}`, relation);
-      }
-    }
-
-    // EXECUTE QUERY
-
-    const user = await RepositoryUtils.get<User>({
+    RepositoryUtils.applyRelations({
       queryBuilder,
-      entityName: 'User',
+      repository: userRepository,
+      alias: 'user',
+      relations: includeRelations,
+    });
+
+    // QUERY EXECUTION
+
+    const user = await RepositoryUtils.getEntityByQueryBuilder<User>({
+      queryBuilder,
       logger: this.logger,
     });
 
     if (!user) {
       const identifier = id ? `ID ${id}` : `email ${email}`;
-      throw new NotFoundException(`User with ${identifier} not found.`);
+      throw new NotFoundException(
+        `User with ${identifier} not found. Please provide a valid identifier.`,
+      );
     }
 
     // RESPONSE

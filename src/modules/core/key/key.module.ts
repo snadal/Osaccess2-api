@@ -10,7 +10,7 @@ import { GetKeyUseCase } from 'src/modules/core/key/queries/get-key/get-key.use-
 import { GetKeyListController } from 'src/modules/core/key/queries/get-key-list/get-key-list.controller';
 import { GetKeyListUseCase } from 'src/modules/core/key/queries/get-key-list/get-key-list.user-case';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
-import { MethodModule } from 'src/modules/core/method/method.module';
+import { MethodsModule } from 'src/modules/core/methods/methods.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -19,7 +19,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
 @Module({
   imports: [
     RepositoryModule,
-    MethodModule,
+    MethodsModule,
     LockSlotModule,
     OmnilockModule,
     AWSModule,

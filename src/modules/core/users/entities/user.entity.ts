@@ -2,7 +2,7 @@ import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import {
   Column,
@@ -31,13 +31,13 @@ export class User {
 
   /* RELATIONS */
 
-  @OneToMany(() => Permission, permission => permission.userCreator)
+  @OneToMany(() => Permission, permission => permission.createdBy)
   createdPermissions: Permission[];
 
-  @OneToMany(() => Permission, permission => permission.userOwner)
-  ownPermissions: Permission[];
+  @OneToMany(() => Permission, permission => permission.owner)
+  ownedPermissions: Permission[];
 
-  @OneToMany(() => Method, method => method.userCreator)
+  @OneToMany(() => Method, method => method.createdBy)
   createdMethods: Method[];
 
   /* PROPERTIES */

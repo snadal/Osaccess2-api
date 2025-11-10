@@ -8,7 +8,6 @@ import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto
 import { buildListResponse } from 'src/shared/common/utils/build-list-response.util';
 import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
 import { Repository } from 'typeorm';
 
 import { HttpLog } from '../../entities/http-log.entity';
@@ -58,10 +57,9 @@ export class ListHttpLogsUseCase {
     // FIELD SELECTION
     if (fields?.length > 0) {
       // Validate that all requested fields exist in the entity
-      const validFields = ValidationUtils.validateEntityFields(
+      const validFields = RepositoryUtils.validateEntityFields(
         httpLogRepository,
         fields,
-        'HttpLog',
       );
 
       const selectedFields = validFields.map(field => `httpLog.${field}`);
@@ -80,11 +78,10 @@ export class ListHttpLogsUseCase {
 
       // Validate and filter sensitive fields using ValidationUtils
       const validSensitiveFields =
-        ValidationUtils.validateEntitySensitiveFields(
-          httpLogRepository,
-          sensitiveFields,
-          'HttpLog',
-        );
+        RepositoryUtils.validateEntitySensitiveFields({
+          repository: httpLogRepository,
+          requestedSensitiveFields: sensitiveFields,
+        });
 
       if (validSensitiveFields.length > 0) {
         queryBuilder.addSelect(
@@ -95,10 +92,9 @@ export class ListHttpLogsUseCase {
 
     // INCLUDE RELATIONS
     if (includeRelations?.length > 0) {
-      const validIncludeRelations = ValidationUtils.validateEntityRelations(
+      const validIncludeRelations = RepositoryUtils.validateEntityRelations(
         httpLogRepository,
         includeRelations,
-        'HttpLog',
       );
       for (const relation of validIncludeRelations) {
         queryBuilder.leftJoinAndSelect(`httpLog.${relation}`, relation);
@@ -106,10 +102,9 @@ export class ListHttpLogsUseCase {
     }
 
     // SORTING & ORDERING
-    const validatedSortField = ValidationUtils.validateEntitySortField(
+    const validatedSortField = RepositoryUtils.validateEntitySortField(
       httpLogRepository,
       sort,
-      'HttpLog',
     );
     queryBuilder.orderBy(`httpLog.${validatedSortField}`, order);
 
@@ -124,14 +119,14 @@ export class ListHttpLogsUseCase {
 
     // EXECUTE QUERIES
 
-    const [httpLogs, total] = await RepositoryUtils.list<HttpLog>({
-      queryBuilder,
-      entityName: 'http-log',
-      logger: this.logger,
-    });
+    const [httpLogs, total] =
+      await RepositoryUtils.getEntitiesByQueryBuilder<HttpLog>({
+        queryBuilder,
+        logger: this.logger,
+      });
 
     // BUILD RESPONSE
-    return buildListResponse({
+    return buildListResponse<HttpLog>({
       data: httpLogs,
       total,
       page,

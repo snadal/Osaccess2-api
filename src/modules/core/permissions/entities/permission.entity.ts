@@ -1,5 +1,5 @@
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
-import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
@@ -44,7 +44,7 @@ export class Permission {
   @RelationId((permission: Permission) => permission.createdBy)
   createdById: number;
 
-  @ManyToOne(() => User, user => user.ownPermissions, { nullable: false })
+  @ManyToOne(() => User, user => user.ownedPermissions, { nullable: false })
   owner: User;
 
   @RelationId((permission: Permission) => permission.owner)

@@ -7,31 +7,35 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { GetPermissionDto } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
+
+import { Permission } from '../../entities/permission.entity';
+import { GetPermissionDto } from './get-permission.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetPermissionUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
     getPermissionDto: GetPermissionDto,
-  ): Promise<{ data: Permission }> {
-    // INPUT DESTRUCTURE
+  ): Promise<CommonSingleResponseDto<Permission>> {
+    // INPUT DESTRUCTURING
 
-    const { id, isActive = true, fields, include } = getPermissionDto;
+    const { id, includeDeleted, fields, includeRelations } = getPermissionDto;
 
     // INPUT VALIDATION
+
     if (!id) {
       throw new BadRequestException(
-        `No identifier was provided. Please provide a valid identifier.`,
+        'Missing required fields. Please provide id.',
       );
     }
 
@@ -40,42 +44,51 @@ export class GetPermissionUseCase {
     const permissionRepository: Repository<Permission> =
       await this.repositoryService.getRepository(Permission);
 
-    // QUERY BUILDER
+    // BUILD QUERY
 
-    const queryBuilder = permissionRepository.createQueryBuilder('Permission');
+    const queryBuilder = permissionRepository.createQueryBuilder('permission');
 
-    // FILTERS
-    if (id) {
-      queryBuilder.where('Permission.id = :id', { id });
-    }
-    if (isActive !== undefined) {
-      queryBuilder.andWhere('Permission.isActive = :isActive', { isActive });
-    }
+    // WHERE CONDITIONS
 
-    // FIELDS
-    if (fields?.length > 0) {
-      const selectedFields = fields.map(field => `Permission.${field}`);
-      queryBuilder.select(selectedFields);
-      if (!selectedFields.includes('Permission.id')) {
-        queryBuilder.addSelect('Permission.id');
-      }
-    } else {
-      queryBuilder.select('Permission');
-    }
+    queryBuilder.where('permission.id = :id', { id });
 
-    // RELATIONS
-    if (include?.length > 0) {
-      for (const relation of include) {
-        queryBuilder.leftJoinAndSelect(`Permission.${relation}`, relation);
-      }
-    }
+    // INCLUDE DELETED RECORDS
+
+    RepositoryUtils.applyActiveFilter({
+      queryBuilder,
+      alias: 'permission',
+      includeDeleted,
+    });
+
+    // FIELD SELECTION
+
+    RepositoryUtils.applyFieldSelection({
+      queryBuilder,
+      repository: permissionRepository,
+      alias: 'permission',
+      fields,
+    });
+
+    // INCLUDE RELATIONS
+
+    RepositoryUtils.applyRelations({
+      queryBuilder,
+      repository: permissionRepository,
+      alias: 'permission',
+      relations: includeRelations,
+    });
 
     // QUERY EXECUTION
 
-    const permission = await queryBuilder.getOne();
+    const permission =
+      await RepositoryUtils.getEntityByQueryBuilder<Permission>({
+        queryBuilder,
+        logger: this.logger,
+      });
+
     if (!permission) {
       throw new NotFoundException(
-        `Permission not found. Please provide a valid identifier.`,
+        `Permission with ID ${id} not found. Please provide a valid identifier.`,
       );
     }
 

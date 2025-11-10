@@ -8,8 +8,8 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { PostMethodUseCase } from 'src/modules/core/method/commands/post-method/post-method.use-case';
-import { Method } from 'src/modules/core/method/entities/method.entity';
+import { Method } from 'src/modules/core/methods/entities/method.entity';
+import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
@@ -24,7 +24,7 @@ export class PostHotelManagementReservationMethodUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
-    private readonly postMethodUseCase: PostMethodUseCase,
+    private readonly createMethodUseCase: CreateMethodUseCase,
   ) {}
 
   async execute(
@@ -111,7 +111,7 @@ export class PostHotelManagementReservationMethodUseCase {
     let method: Method = null;
 
     try {
-      const response = await this.postMethodUseCase.execute({
+      const response = await this.createMethodUseCase.execute({
         userCreatorId: userCreatorId,
         permissionId: reservationId,
         type: type,

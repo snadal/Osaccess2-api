@@ -48,7 +48,6 @@ export class CreateHttpLogUseCase {
       repository: httpLogRepository,
       entity: createdHttpLogModel,
       operation: 'creating',
-      entityName: 'HttpLog',
       logger: this.logger,
     });
 

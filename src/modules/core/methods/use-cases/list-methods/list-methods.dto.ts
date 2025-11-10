@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
@@ -9,48 +9,45 @@ import {
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class GetMethodListDto extends CommonPaginationDto {
-  @ApiProperty({
+export class ListMethodsDto extends CommonPaginationDto {
+  @ApiPropertyOptional({
     type: Number,
     isArray: true,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: METHOD_ENTITY_TYPE_ENUM,
-    required: false,
+    isArray: true,
   })
   @IsOptional()
-  @IsEnum(METHOD_ENTITY_TYPE_ENUM)
-  types?: METHOD_ENTITY_TYPE_ENUM;
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(METHOD_ENTITY_TYPE_ENUM, { each: true })
+  types?: METHOD_ENTITY_TYPE_ENUM[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Boolean,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  isActive?: boolean;
+  includeDeleted?: boolean;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: METHOD_ENTITY_FIELDS_ENUM,
     isArray: true,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(METHOD_ENTITY_FIELDS_ENUM, { each: true })
   fields?: METHOD_ENTITY_FIELDS_ENUM[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: METHOD_ENTITY_INCLUDE_ENUM,
     isArray: true,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))

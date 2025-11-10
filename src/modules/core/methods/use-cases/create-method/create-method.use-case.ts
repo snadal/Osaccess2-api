@@ -15,16 +15,19 @@ import {
 } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
-import { PostMethodDto } from 'src/modules/core/method/commands/post-method/post-method.dto';
-import { Method } from 'src/modules/core/method/entities/method.entity';
-import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
+
+import { Method } from '../../entities/method.entity';
+import { GetMethodUseCase } from '../get-method/get-method.use-case';
+import { CreateMethodDto } from './create-method.dto';
 
 /**
  * Use case steps:
@@ -43,19 +46,22 @@ import { Repository } from 'typeorm';
  */
 
 @Injectable({ scope: Scope.REQUEST })
-export class PostMethodUseCase {
+export class CreateMethodUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
   ) {}
 
-  async execute(postMethodDto: PostMethodDto): Promise<{ data: Method }> {
+  async execute(
+    createMethodDto: CreateMethodDto,
+  ): Promise<CommonSingleResponseDto<Method>> {
     // INPUT DESTRUCTURING
+
     const {
       userCreatorId,
       permissionId,
@@ -63,16 +69,18 @@ export class PostMethodUseCase {
       email = null,
       phoneNumber = null,
       invalidatePreviousMethods = false,
-    } = postMethodDto;
+    } = createMethodDto;
 
     // INPUT VALIDATION
+
     if (!userCreatorId || !permissionId) {
       throw new BadRequestException(
-        `User Creator Id and Permission Id are required. `,
+        'User Creator Id and Permission Id are required.',
       );
     }
 
     // TYPE VALIDATION
+
     if (
       type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC &&
       type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE
@@ -94,7 +102,7 @@ export class PostMethodUseCase {
       userCreator = response.data;
       const response2 = await this.getPermissionUseCase.execute({
         id: permissionId,
-        include: [
+        includeRelations: [
           PERMISSION_ENTITY_INCLUDE_ENUM.ZONES,
           PERMISSION_ENTITY_INCLUDE_ENUM.FLOORS,
           PERMISSION_ENTITY_INCLUDE_ENUM.SPACES,
@@ -114,6 +122,7 @@ export class PostMethodUseCase {
     }
 
     // DATE VALIDATION
+
     if (permission.validFrom && permission.validTo) {
       if (permission.validFrom > permission.validTo) {
         throw new BadRequestException('Valid From must be before Valid To.');
@@ -148,73 +157,88 @@ export class PostMethodUseCase {
     }
 
     // REPOSITORY
+
     const methodRepository: Repository<Method> =
       await this.repositoryService.getRepository(Method);
 
     // CREATE MODEL
+
     const createdMethodModel = methodRepository.create({
-      ...postMethodDto,
+      ...createMethodDto,
       permission: permission,
       validFrom: permission.validFrom,
       validTo: permission.validTo,
     });
 
-    createdMethodModel.userCreator = userCreator;
+    createdMethodModel.createdBy = userCreator;
     createdMethodModel.spaces = permission.spaces;
     createdMethodModel.subSpaces = permission.subSpaces;
 
     // SAVE MODEL TO DATABASE
-    let savedMethod = await methodRepository.save(createdMethodModel);
+
+    let savedMethod = await RepositoryUtils.save({
+      repository: methodRepository,
+      entity: createdMethodModel,
+      operation: 'creating',
+      logger: this.logger,
+    });
 
     // CREATE KEYS BASED ON TYPE
+
     const keyResult: string | null = null;
 
     /* if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
-for(const lockSlot of lockSlotsWithLock) {
-          // se crea una llave por cada una
-          try {
-            await this.postKeyUseCase.execute({
-methodId: savedMethod.id,
-lockSlotId: lockSlot.id,
-            });
-          } catch (error) {
-            this.logger.warn('POST /methods', error.message);
-          }
-        }
-      }
-
-      if (type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
+      for (const lockSlot of lockSlotsWithLock) {
+        // se crea una llave por cada una
         try {
-          const cardOsAccessCardUpsmParams =
-            await this.getCardOsAccessCardUpsmParamsUseCase.execute({
-lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
-validFrom: savedMethod.validFrom,
-validTo: savedMethod.validTo,
-allowLockOut: true,
-skipWarning: true,
-            });
-
-          keyResult = JSON.stringify(cardOsAccessCardUpsmParams);
-for(const lockSlot of lockSlotsWithLock) {
-            await this.postKeyUseCase.execute({
-methodId: savedMethod.id,
-lockSlotId: lockSlot.id,
-            });
-          }
+          await this.postKeyUseCase.execute({
+            methodId: savedMethod.id,
+            lockSlotId: lockSlot.id,
+          });
         } catch (error) {
           this.logger.warn('POST /methods', error.message);
         }
-      } */
+      }
+    }
+
+    if (type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
+      try {
+        const cardOsAccessCardUpsmParams =
+          await this.getCardOsAccessCardUpsmParamsUseCase.execute({
+            lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
+            validFrom: savedMethod.validFrom,
+            validTo: savedMethod.validTo,
+            allowLockOut: true,
+            skipWarning: true,
+          });
+
+        keyResult = JSON.stringify(cardOsAccessCardUpsmParams);
+        for (const lockSlot of lockSlotsWithLock) {
+          await this.postKeyUseCase.execute({
+            methodId: savedMethod.id,
+            lockSlotId: lockSlot.id,
+          });
+        }
+      } catch (error) {
+        this.logger.warn('POST /methods', error.message);
+      }
+    } */
 
     // SAVE KEY RESULT
+
     savedMethod.keyResult = keyResult;
-    savedMethod = await methodRepository.save(savedMethod);
+    savedMethod = await RepositoryUtils.save({
+      repository: methodRepository,
+      entity: savedMethod,
+      operation: 'updating',
+      logger: this.logger,
+    });
 
     // QUERY TO GET THE UPDATED METHOD
 
     const response = await this.getMethodUseCase.execute({
       id: savedMethod.id,
-      include: [
+      includeRelations: [
         METHOD_ENTITY_INCLUDE_ENUM.USER_CREATOR,
         METHOD_ENTITY_INCLUDE_ENUM.PERMISSION,
         METHOD_ENTITY_INCLUDE_ENUM.KEYS,
@@ -231,6 +255,7 @@ lockSlotId: lockSlot.id,
     }
 
     // SEND EMAIL OR SMS
+
     if (email) {
       // TODO: IMPLEMENT EMAIL SENDING
       this.logger.debug(
@@ -247,17 +272,17 @@ lockSlotId: lockSlot.id,
     }
 
     // INVALIDATE PREVIOUS METHODS
+
     if (invalidatePreviousMethods) {
       // TODO: IMPLEMENT PREVIOUS METHODS INVALIDATION
       this.logger.debug(
         'POST /methods',
-        `Invalidating previous methods for permission ${permission.id} . `,
+        `Invalidating previous methods for permission ${permission.id}.`,
       );
     }
 
     // RESPONSE
-    return {
-      data: updatedMethod,
-    };
+
+    return { data: updatedMethod };
   }
 }

@@ -37,14 +37,15 @@ export class CreateUserUseCase {
     }
 
     // REPOSITORY
+
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
     // CONFLICT VALIDATION
 
-    await RepositoryUtils.checkEmailConflict({
+    await RepositoryUtils.checkConflictByFieldName({
       repository: userRepository,
-      email,
+      value: email,
       fieldName: 'email',
       logger: this.logger,
     });

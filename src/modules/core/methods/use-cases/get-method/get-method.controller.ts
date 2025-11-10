@@ -1,9 +1,13 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { GetMethodDto } from 'src/modules/core/method/queries/get-method/get-method.dto';
-import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { Method } from '../../entities/method.entity';
+import { GetMethodDto } from './get-method.dto';
+import { GetMethodUseCase } from './get-method.use-case';
 
 @SwaggerDecorator('Core - Methods')
 @Controller()
@@ -11,12 +15,16 @@ export class GetMethodController {
   constructor(private readonly getMethodUseCase: GetMethodUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/methods/:id')
+  @Get('methods/:id')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Get method by ID',
+  })
   async getMethodById(
     @Param('id') id: number,
     @Query() getMethodDto: GetMethodDto,
-  ): Promise<any> {
-    getMethodDto.id = id;
+  ): Promise<CommonSingleResponseDto<Method>> {
+    getMethodDto.id = Number(id);
     return await this.getMethodUseCase.execute(getMethodDto);
   }
 }

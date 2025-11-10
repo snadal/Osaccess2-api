@@ -14,8 +14,8 @@ import {
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
-import { PostPermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
@@ -35,7 +35,7 @@ export class PostHotelManagementCheckInUseCase {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly getSpaceListUseCase: GetSpaceListUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
-    private readonly postPermissionUseCase: PostPermissionUseCase,
+    private readonly createPermissionUseCase: CreatePermissionUseCase,
   ) {}
 
   async execute(
@@ -155,9 +155,9 @@ export class PostHotelManagementCheckInUseCase {
       `Creating permission for guest user ${guestUser.id} with creator ${userCreator.id}`,
     );
 
-    const guestPermissionResponse = await this.postPermissionUseCase.execute({
-      userCreatorId: userCreator.id,
-      userOwnerId: guestUser.id,
+    const guestPermissionResponse = await this.createPermissionUseCase.execute({
+      createdById: userCreator.id,
+      ownerId: guestUser.id,
       validFrom: validFrom,
       validTo: validTo,
       spaceIds: spaceIds,

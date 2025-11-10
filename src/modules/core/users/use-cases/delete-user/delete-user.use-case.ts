@@ -1,6 +1,6 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { DeleteUserDto } from 'src/modules/core/users/use-cases/delete-user/delete-user.dto';
+import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
@@ -9,6 +9,7 @@ import { ValidationUtils } from 'src/shared/validation/utils';
 import { Repository } from 'typeorm';
 
 import { User } from '../../entities/user.entity';
+import { DeleteUserDto } from './delete-user.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteUserUseCase {
@@ -36,10 +37,9 @@ export class DeleteUserUseCase {
 
     // FIND EXISTING MODEL
 
-    const existingUser = await RepositoryUtils.validateAndGetEntity({
+    const existingUser = await RepositoryUtils.getEntityByFieldName({
       repository: userRepository,
       id,
-      fieldName: 'id',
       logger: this.logger,
     });
 

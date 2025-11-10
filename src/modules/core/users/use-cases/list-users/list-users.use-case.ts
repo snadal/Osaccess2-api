@@ -5,21 +5,21 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { ListUsersDto } from 'src/modules/core/users/use-cases/list-users/list-users.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils';
 import { Repository } from 'typeorm';
+
+import { User } from '../../entities/user.entity';
+import { ListUsersDto } from './list-users.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class ListUsersUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
@@ -65,88 +65,71 @@ export class ListUsersUseCase {
     }
 
     // INCLUDE DELETED RECORDS
-    if (includeDeleted !== true) {
-      queryBuilder.andWhere('user.isActive = :isActive', {
-        isActive: true,
+
+    RepositoryUtils.applyActiveFilter({
+      queryBuilder,
+      alias: 'user',
+      includeDeleted,
+    });
+
+    // FIELD SELECTION
+
+    RepositoryUtils.applyFieldSelection({
+      queryBuilder,
+      repository: userRepository,
+      alias: 'user',
+      fields,
+    });
+
+    // INCLUDE SENSITIVE FIELDS
+
+    if (includeSensitiveFields) {
+      const sensitiveFields = ['password']; // Define per entity
+      RepositoryUtils.applySensitiveFields({
+        queryBuilder,
+        repository: userRepository,
+        alias: 'user',
+        sensitiveFields,
       });
     }
 
-    // FIELD SELECTION
-    if (fields?.length > 0) {
-      // Validate that all requested fields exist in the entity
-      const validFields = ValidationUtils.validateEntityFields(
-        userRepository,
-        fields,
-        'User',
-      );
-
-      const selectedFields = validFields.map(field => `user.${field}`);
-      queryBuilder.select(selectedFields);
-
-      if (!selectedFields.includes('user.id')) {
-        queryBuilder.addSelect('user.id');
-      }
-    } else {
-      queryBuilder.select('user');
-    }
-
-    // INCLUDE SENSITIVE FIELDS
-    if (includeSensitiveFields) {
-      const sensitiveFields = ['password']; // Define per entity
-
-      // Validate and filter sensitive fields using ValidationUtils
-      const validSensitiveFields =
-        ValidationUtils.validateEntitySensitiveFields(
-          userRepository,
-          sensitiveFields,
-          'User',
-        );
-
-      if (validSensitiveFields.length > 0) {
-        queryBuilder.addSelect(
-          validSensitiveFields.map(field => `user.${field}`),
-        );
-      }
-    }
-
     // INCLUDE RELATIONS
-    if (includeRelations?.length > 0) {
-      const validIncludeRelations = ValidationUtils.validateEntityRelations(
-        userRepository,
-        includeRelations,
-        'User',
-      );
-      for (const relation of validIncludeRelations) {
-        queryBuilder.leftJoinAndSelect(`user.${relation}`, relation);
-      }
-    }
 
-    // SORTING & ORDERING
-    const validatedSortField = ValidationUtils.validateEntitySortField(
-      userRepository,
-      sort,
-      'User',
-    );
-    queryBuilder.orderBy(`user.${validatedSortField}`, order);
-
-    // PAGINATION
-    if (limit > 0) {
-      const offset = (page - 1) * limit;
-      queryBuilder.skip(offset).take(limit);
-    }
-    if (limit === 0) {
-      queryBuilder.take(0);
-    }
-
-    // EXECUTE QUERIES
-
-    const [users, total] = await RepositoryUtils.list<User>({
+    RepositoryUtils.applyRelations({
       queryBuilder,
-      entityName: 'User',
-      logger: this.logger,
+      repository: userRepository,
+      alias: 'user',
+      relations: includeRelations,
     });
 
+    // SORTING & ORDERING
+
+    RepositoryUtils.applySorting({
+      queryBuilder,
+      repository: userRepository,
+      alias: 'user',
+      sort,
+      order,
+    });
+
+    // PAGINATION
+
+    RepositoryUtils.applyPagination({
+      queryBuilder,
+      page,
+      limit,
+    });
+
+    // QUERY EXECUTION
+
+    const [users, total] =
+      await RepositoryUtils.getEntitiesByQueryBuilder<User>({
+        queryBuilder,
+        logger: this.logger,
+      });
+
     // BUILD RESPONSE
+
     return buildListResponse<User>({
       data: users,
       total,

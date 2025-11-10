@@ -39,7 +39,7 @@ export class GetHotelManagmentReservationListUseCase {
 
     // Unificamos todas las reservas (ownPermissions) de todos los usuarios en un solo array
     const allReservations = hotelManagmentGuests.data.flatMap(
-      guest => guest.ownPermissions || [],
+      guest => guest.ownedPermissions || [],
     );
 
     // Paginación adaptada al array de reservas

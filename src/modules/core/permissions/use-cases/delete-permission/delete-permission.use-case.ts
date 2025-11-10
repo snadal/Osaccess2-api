@@ -1,19 +1,21 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { CommonDeleteResponseDto } from 'src/shared/common/dto/common-response.dto';
-import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
+import { Inject, Injectable, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
+import { ValidationUtils } from 'src/shared/validation/utils';
 import { Repository } from 'typeorm';
 
+import { Permission } from '../../entities/permission.entity';
 import { DeletePermissionDto } from './delete-permission.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class DeletePermissionUseCase {
   constructor(
-    @InjectRepository(Permission)
-    private readonly permissionRepository: Repository<Permission>,
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -28,12 +30,16 @@ export class DeletePermissionUseCase {
 
     ValidationUtils.validateRequiredFields({ id });
 
+    // REPOSITORY
+
+    const permissionRepository: Repository<Permission> =
+      await this.repositoryService.getRepository(Permission);
+
     // FIND EXISTING MODEL
 
-    const existingPermission = await RepositoryUtils.validateAndGetEntity({
-      repository: this.permissionRepository,
+    const existingPermission = await RepositoryUtils.getEntityByFieldName({
+      repository: permissionRepository,
       id,
-      fieldName: 'id',
       logger: this.logger,
     });
 
@@ -42,7 +48,7 @@ export class DeletePermissionUseCase {
     if (existingPermission.isActive) {
       existingPermission.isActive = false;
       await RepositoryUtils.save({
-        repository: this.permissionRepository,
+        repository: permissionRepository,
         entity: existingPermission,
         operation: 'deleting',
         logger: this.logger,

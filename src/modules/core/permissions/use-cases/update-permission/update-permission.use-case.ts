@@ -6,33 +6,37 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
-import { UpdatePermissionDto } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
+
+import { Permission } from '../../entities/permission.entity';
+import { GetPermissionUseCase } from '../get-permission/get-permission.use-case';
+import { UpdatePermissionDto } from './update-permission.dto';
 
 @Injectable()
 export class UpdatePermissionUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
   ) {}
 
   async execute(
     updatePermissionDto: UpdatePermissionDto,
-  ): Promise<{ data: Permission }> {
+  ): Promise<CommonSingleResponseDto<Permission>> {
     // INPUT DESTRUCTURE
 
     const { id, ...updateData } = updatePermissionDto;
 
     // INPUT VALIDATION
+
     if (!id) {
       throw new BadRequestException(
-        `No identifier was provided. Please provide id.`,
+        'No identifier was provided. Please provide id.',
       );
     }
 
@@ -44,10 +48,11 @@ export class UpdatePermissionUseCase {
       existingPermission = response.data;
     } catch (error) {
       this.logger.warn('PUT /permissions', error.message);
-      throw new NotFoundException(`Permission not found.`);
+      throw new NotFoundException('Permission not found.');
     }
 
     // VALIDATE ISACTIVE STATE
+
     if (updateData.isActive !== undefined) {
       if (updateData.isActive === existingPermission.isActive) {
         throw new BadRequestException(
@@ -57,8 +62,11 @@ export class UpdatePermissionUseCase {
     }
 
     // CHECK THAT THERE IS DATA TO UPDATE
+
     if (Object.keys(updateData).length === 0) {
-      throw new BadRequestException(`No data was provided for updating.`);
+      return {
+        data: existingPermission,
+      };
     }
 
     // REPOSITORY
@@ -68,10 +76,15 @@ export class UpdatePermissionUseCase {
 
     // UPDATE
 
-    const updatedPermission = await permissionRepository.save({
-      ...existingPermission,
-      ...updateData,
-    } as Permission);
+    const updatedPermission = await RepositoryUtils.save({
+      repository: permissionRepository,
+      entity: {
+        ...existingPermission,
+        ...updateData,
+      } as Permission,
+      operation: 'updating',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

@@ -1,42 +1,41 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { ListPermissionDto } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
-import { buildListResponse } from 'src/shared/common/utils';
+import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
+
+import { Permission } from '../../entities/permission.entity';
+import { ListPermissionDto } from './list-permission.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class ListPermissionUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
     listPermissionDto: ListPermissionDto,
   ): Promise<CommonListResponseDto<Permission>> {
-    // INPUT DESTRUCTURE
+    // INPUT DESTRUCTURING
 
     const {
       ids,
-      isActive = true,
+      includeDeleted,
       fields,
       include,
-      createdAtStart,
-      createdAtEnd,
+      page = 1,
+      limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
-      limit = 10,
-      page = 1,
     } = listPermissionDto;
 
     // REPOSITORY
@@ -44,100 +43,77 @@ export class ListPermissionUseCase {
     const permissionRepository: Repository<Permission> =
       await this.repositoryService.getRepository(Permission);
 
-    // QUERY BUILDER
+    // BUILD QUERY
 
-    const queryBuilder = permissionRepository.createQueryBuilder('Permission');
+    const queryBuilder = permissionRepository.createQueryBuilder('permission');
 
-    // FILTERS
+    // WHERE CONDITIONS
+
     if (ids?.length > 0) {
-      queryBuilder.andWhere('Permission.id IN (:...ids)', { ids });
-    }
-    if (isActive) {
-      queryBuilder.andWhere('Permission.isActive = :isActive', { isActive });
+      queryBuilder.andWhere('permission.id IN (:...ids)', { ids });
     }
 
-    // DATE RANGE FILTER
-    if (createdAtStart) {
-      queryBuilder.andWhere('Permission.createdAt >= :createdAtStart', {
-        createdAtStart,
-      });
-    }
-    if (createdAtEnd) {
-      queryBuilder.andWhere('Permission.createdAt <= :createdAtEnd', {
-        createdAtEnd,
-      });
-    }
+    // INCLUDE DELETED RECORDS
 
-    // FIELDS
-    if (fields?.length > 0) {
-      const selectedFields = fields.map(field => `Permission.${field}`);
-      queryBuilder.select(selectedFields);
-      if (!selectedFields.includes('Permission.id')) {
-        queryBuilder.addSelect('Permission.id');
-      }
-      if (
-        !selectedFields.includes(`Permission.${sort}`) &&
-        sort !== COMMON_PAGINATION_SORT_ENUM.ID
-      ) {
-        queryBuilder.addSelect(`Permission.${sort}`);
-      }
-    } else {
-      queryBuilder.select('Permission');
-    }
+    RepositoryUtils.applyActiveFilter({
+      queryBuilder,
+      alias: 'permission',
+      includeDeleted,
+    });
 
-    // RELATIONS
-    if (include?.length > 0) {
-      for (const relation of include) {
-        queryBuilder.leftJoinAndSelect(`Permission.${relation}`, relation);
-      }
-    }
+    // FIELD SELECTION
 
-    // SORTING
+    RepositoryUtils.applyFieldSelection({
+      queryBuilder,
+      repository: permissionRepository,
+      alias: 'permission',
+      fields,
+    });
 
-    queryBuilder.orderBy(`Permission.${sort}`, order);
+    // INCLUDE RELATIONS
+
+    RepositoryUtils.applyRelations({
+      queryBuilder,
+      repository: permissionRepository,
+      alias: 'permission',
+      relations: include,
+    });
+
+    // SORTING & ORDERING
+
+    RepositoryUtils.applySorting({
+      queryBuilder,
+      repository: permissionRepository,
+      alias: 'permission',
+      sort,
+      order,
+    });
 
     // PAGINATION
-    // If filtering by specific IDs, disable pagination to get all requested IDs
-    let skip = 0;
-    let take: number;
 
-    const noPagination = limit === 0 || limit === -1;
-    const hasIds = Array.isArray(ids) && ids.length > 0;
-    if (hasIds || noPagination) {
-      // No pagination
-      take = hasIds ? ids.length : limit;
-    } else {
-      // With pagination
-      skip = (page - 1) * limit;
-      take = limit;
-    }
-
-    queryBuilder.skip(skip).take(take);
+    RepositoryUtils.applyPagination({
+      queryBuilder,
+      page,
+      limit,
+    });
 
     // QUERY EXECUTION
 
-    const [data, total] = await queryBuilder.getManyAndCount();
+    const [permissions, total] =
+      await RepositoryUtils.getEntitiesByQueryBuilder<Permission>({
+        queryBuilder,
+        logger: this.logger,
+      });
 
-    // VALIDATION
-    if (ids?.length > 0) {
-      const foundIds = data.map(item => item.id);
-      const missingIds = ids.filter(id => !foundIds.includes(id));
-      if (missingIds.length > 0) {
-        throw new NotFoundException(
-          `Some permissions were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested.`,
-        );
-      }
-    }
+    // BUILD RESPONSE
 
-    // RESPONSE
-
-    return buildListResponse({
-      data,
+    return buildListResponse<Permission>({
+      data: permissions,
       total,
       page,
       limit,
-      sort: COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
-      order: COMMON_PAGINATION_ORDER_ENUM.ASC,
+      sort,
+      order,
     });
   }
 }

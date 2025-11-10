@@ -10,8 +10,8 @@ import { PostKeyDto } from 'src/modules/core/key/commands/post-key/post-key.dto'
 import { Key } from 'src/modules/core/key/entities/key.entity';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
-import { Method } from 'src/modules/core/method/entities/method.entity';
-import { GetMethodUseCase } from 'src/modules/core/method/queries/get-method/get-method.use-case';
+import { Method } from 'src/modules/core/methods/entities/method.entity';
+import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { PostOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -48,7 +48,7 @@ export class PostKeyUseCase {
     try {
       const response = await this.getMethodUseCase.execute({
         id: methodId,
-        include: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
+        includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
       });
       method = response.data;
       const response2 = await this.getLockSlotUseCase.execute({

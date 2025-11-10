@@ -43,10 +43,10 @@ export class Method {
   permission: Permission;
 
   @ManyToOne(() => User, user => user.createdMethods, { nullable: false })
-  userCreator: User; // Change to CreatedBy
+  createdBy: User;
 
-  @RelationId((method: Method) => method.userCreator)
-  userCreatorId: number;
+  @RelationId((method: Method) => method.createdBy)
+  createdById: number;
 
   @ManyToMany(() => Zone, zone => zone.methods)
   @JoinTable({

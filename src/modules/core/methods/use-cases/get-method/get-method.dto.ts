@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   METHOD_ENTITY_FIELDS_ENUM,
@@ -8,37 +8,37 @@ import {
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetMethodDto {
+  @ApiPropertyOptional({
+    type: Number,
+  })
   @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @Type(() => Number)
   @IsNumber()
   id?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Boolean,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  isActive?: boolean;
+  includeDeleted?: boolean;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: METHOD_ENTITY_FIELDS_ENUM,
     isArray: true,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(METHOD_ENTITY_FIELDS_ENUM, { each: true })
   fields?: METHOD_ENTITY_FIELDS_ENUM[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: METHOD_ENTITY_INCLUDE_ENUM,
     isArray: true,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(METHOD_ENTITY_INCLUDE_ENUM, { each: true })
-  include?: METHOD_ENTITY_INCLUDE_ENUM[];
+  includeRelations?: METHOD_ENTITY_INCLUDE_ENUM[];
 }

@@ -6,21 +6,23 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { UpdateUserDto } from 'src/modules/core/users/use-cases/update-user/update-user.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
+
+import { User } from '../../entities/user.entity';
+import { GetUserUseCase } from '../get-user/get-user.use-case';
+import { UpdateUserDto } from './update-user.dto';
 
 @Injectable()
 export class UpdateUserUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
-    private readonly getUserUseCase: GetUserUseCase,
     private readonly logger: ConsoleLoggerService,
+    private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
   async execute(
@@ -50,11 +52,19 @@ export class UpdateUserUseCase {
 
     // VALIDATE ISACTIVE STATE
 
+    if (existingUser.isActive !== updateUserDto.isActive) {
+      throw new BadRequestException(
+        `User is already ${updateUserDto.isActive ? 'active' : 'inactive'}.`,
+      );
+    }
+
     // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
 
     // CHECK THAT THERE IS DATA TO UPDATE
     if (Object.keys(updateUserDto).length === 0) {
-      throw new BadRequestException(`No data was provided for updating.`);
+      return {
+        data: existingUser,
+      };
     }
 
     // REPOSITORY
@@ -64,10 +74,15 @@ export class UpdateUserUseCase {
 
     // UPDATE
 
-    const updatedUser = await userRepository.save({
-      ...existingUser,
-      ...updateUserDto,
-    } as User);
+    const updatedUser = await RepositoryUtils.save({
+      repository: userRepository,
+      entity: {
+        ...existingUser,
+        ...updateUserDto,
+      } as User,
+      operation: 'updating',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

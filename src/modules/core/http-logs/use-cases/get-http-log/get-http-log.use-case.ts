@@ -8,7 +8,6 @@ import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
 import { Repository } from 'typeorm';
 
 import { HttpLog } from '../../entities/http-log.entity';
@@ -77,11 +76,10 @@ export class GetHttpLogUseCase {
     if (includeSensitiveFields) {
       const sensitiveFields = ['requestBody', 'responseBody', 'queryParams']; // Define per entity
       const validSensitiveFields =
-        ValidationUtils.validateEntitySensitiveFields(
-          httpLogRepository,
-          sensitiveFields,
-          'HttpLog',
-        );
+        RepositoryUtils.validateEntitySensitiveFields({
+          repository: httpLogRepository,
+          requestedSensitiveFields: sensitiveFields,
+        });
       if (validSensitiveFields.length > 0) {
         queryBuilder.addSelect(
           validSensitiveFields.map(field => `httpLog.${field}`),
@@ -92,10 +90,9 @@ export class GetHttpLogUseCase {
     // INCLUDE RELATIONS
 
     if (includeRelations?.length > 0) {
-      const validIncludeRelations = ValidationUtils.validateEntityRelations(
+      const validIncludeRelations = RepositoryUtils.validateEntityRelations(
         httpLogRepository,
         includeRelations,
-        'HttpLog',
       );
       for (const relation of validIncludeRelations) {
         queryBuilder.leftJoinAndSelect(`httpLog.${relation}`, relation);
@@ -104,9 +101,8 @@ export class GetHttpLogUseCase {
 
     // EXECUTE QUERY
 
-    const httpLog = await RepositoryUtils.get<HttpLog>({
+    const httpLog = await RepositoryUtils.getEntityByQueryBuilder<HttpLog>({
       queryBuilder,
-      entityName: 'http-log',
       logger: this.logger,
     });
 

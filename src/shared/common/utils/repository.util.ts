@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   InternalServerErrorException,
   NotFoundException,
@@ -14,33 +15,22 @@ export interface BaseRepositoryOptions {
 }
 
 /**
- * Parameters interface for checkNameConflict operation
+ * Parameters interface for checkConflictByFieldName operation
  */
-export interface CheckNameConflictParams<T> extends BaseRepositoryOptions {
+export interface CheckConflictByFieldNameParams<T>
+  extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** The name to check for conflicts */
-  name: string;
-  /** The field name to search in (default: 'name') */
-  fieldName?: string;
+  /** The value to check for conflicts */
+  value: number | string;
+  /** The field name to search in */
+  fieldName: string;
 }
 
 /**
- * Parameters interface for checkEmailConflict operation
+ * Parameters interface for getEntityByFieldName operation
  */
-export interface CheckEmailConflictParams<T> extends BaseRepositoryOptions {
-  /** The TypeORM repository */
-  repository: Repository<T>;
-  /** The email to check for conflicts */
-  email: string;
-  /** The field name to search in (default: 'email') */
-  fieldName?: string;
-}
-
-/**
- * Parameters interface for validateAndGetEntity operation
- */
-export interface ValidateAndGetEntityParams<T> extends BaseRepositoryOptions {
+export interface GetEntityByFieldNameParams<T> extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
   /** The ID to search for */
@@ -50,12 +40,12 @@ export interface ValidateAndGetEntityParams<T> extends BaseRepositoryOptions {
 }
 
 /**
- * Parameters interface for validateAndGetEntities operation
+ * Parameters interface for getEntitiesByFieldName operation
  */
-export interface ValidateAndGetEntitiesParams<T> extends BaseRepositoryOptions {
+export interface GetEntitiesByFieldNameParams<T> extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** Array of IDs to search for */
+  /** Array of values to search for */
   ids: Array<number | string>;
   /** The field name to search in (default: 'id') */
   fieldName?: string;
@@ -86,34 +76,6 @@ export interface ValidateEntitiesExistParams<T> extends BaseRepositoryOptions {
 }
 
 /**
- * Parameters interface for findByName operation
- */
-export interface FindByNameParams<T> {
-  /** The TypeORM repository */
-  repository: Repository<T>;
-  /** The name to search for */
-  name: string;
-  /** The field name to search in (default: 'name') */
-  fieldName?: string;
-  /** Optional logger instance for error logging */
-  logger?: any;
-}
-
-/**
- * Parameters interface for findByIds operation
- */
-export interface FindByIdsParams<T> {
-  /** The TypeORM repository */
-  repository: Repository<T>;
-  /** Array of IDs to search for */
-  ids: Array<number | string>;
-  /** The field name to search in (default: 'id') */
-  fieldName?: string;
-  /** Optional logger instance for error logging */
-  logger?: any;
-}
-
-/**
  * Parameters interface for save operation
  */
 export interface SaveParams<T> extends BaseRepositoryOptions {
@@ -126,19 +88,112 @@ export interface SaveParams<T> extends BaseRepositoryOptions {
 }
 
 /**
- * Parameters interface for get operation
+ * Parameters interface for getEntityByQueryBuilder operation
  */
-export interface GetParams extends BaseRepositoryOptions {
+export interface GetEntityByQueryBuilderParams extends BaseRepositoryOptions {
   /** The TypeORM query builder */
   queryBuilder: any;
 }
 
 /**
- * Parameters interface for list operation
+ * Parameters interface for getEntitiesByQueryBuilder operation
  */
-export interface ListParams extends BaseRepositoryOptions {
+export interface GetEntitiesByQueryBuilderParams extends BaseRepositoryOptions {
   /** The TypeORM query builder */
   queryBuilder: any;
+}
+
+/**
+ * Parameters interface for applyFieldSelection operation
+ */
+export interface ApplyFieldSelectionParams<T> {
+  /** The TypeORM query builder */
+  queryBuilder: any;
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  alias: string;
+  /** Array of field names to select */
+  fields?: string[];
+}
+
+/**
+ * Parameters interface for applySensitiveFields operation
+ */
+export interface ApplySensitiveFieldsParams<T> {
+  /** The TypeORM query builder */
+  queryBuilder: any;
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  alias: string;
+  /** Array of sensitive field names to include */
+  sensitiveFields: string[];
+}
+
+/**
+ * Parameters interface for applyRelations operation
+ */
+export interface ApplyRelationsParams<T> {
+  /** The TypeORM query builder */
+  queryBuilder: any;
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  alias: string;
+  /** Array of relation names to include */
+  relations: string[];
+}
+
+/**
+ * Parameters interface for applyActiveFilter operation
+ */
+export interface ApplyActiveFilterParams {
+  /** The TypeORM query builder */
+  queryBuilder: any;
+  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  alias: string;
+  /** Whether to include deleted records (default: false) */
+  includeDeleted?: boolean;
+}
+
+/**
+ * Parameters interface for applyPagination operation
+ */
+export interface ApplyPaginationParams {
+  /** The TypeORM query builder */
+  queryBuilder: any;
+  /** Current page number (default: 1) */
+  page?: number;
+  /** Number of items per page (default: 10). If 0, returns 0 results */
+  limit?: number;
+}
+
+/**
+ * Parameters interface for applySorting operation
+ */
+export interface ApplySortingParams<T> {
+  /** The TypeORM query builder */
+  queryBuilder: any;
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** The entity alias used in the query builder */
+  alias: string;
+  /** Field name to sort by */
+  sort: string;
+  /** Sort order ('ASC' or 'DESC') */
+  order: 'ASC' | 'DESC';
+}
+
+/**
+ * Parameters interface for validateEntitySensitiveFields operation
+ */
+export interface ValidateEntitySensitiveFieldsParams<T>
+  extends BaseRepositoryOptions {
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** Array of sensitive field names to validate */
+  requestedSensitiveFields: string[];
 }
 
 /**
@@ -157,145 +212,126 @@ export interface ListParams extends BaseRepositoryOptions {
  */
 export class RepositoryUtils {
   /**
-   * Checks if an entity with the given name already exists
+   * Checks if an entity with the given field value already exists
    * Throws ConflictException if found, otherwise continues silently
+   * Reuses getEntityByFieldName for validation and field existence check
    * @param params Parameters object
    * @param params.repository The TypeORM repository
-   * @param params.name The name to check for conflicts
-   * @param params.fieldName The field name to search in (default: 'name')
+   * @param params.value The value to check for conflicts
+   * @param params.fieldName The field name to search in (required)
    * @param params.logger Optional logger instance for error logging
-   * @throws ConflictException if entity with name already exists
+   * @throws ConflictException if entity with the given field value already exists
+   * @throws BadRequestException if fieldName doesn't exist in the entity
    * @throws InternalServerErrorException if database operation fails
    *
    * @example
+   * // Check if user email already exists
+   * await RepositoryUtils.checkConflictByFieldName({
+   *   repository: this.userRepository,
+   *   value: 'user@example.com',
+   *   fieldName: 'email',
+   *   logger: this.logger
+   * });
+   * // Throws: "User with email 'user@example.com' already exists"
+   *
+   * @example
    * // Check if distributor name already exists
-   * RepositoryUtils.checkNameConflict({
+   * await RepositoryUtils.checkConflictByFieldName({
    *   repository: this.distributorRepository,
-   *   name: 'Distributor ABC',
+   *   value: 'Distributor ABC',
    *   fieldName: 'name',
    *   logger: this.logger
    * });
    * // Throws: "Distributor with name 'Distributor ABC' already exists"
    */
-  static async checkNameConflict<T>(
-    params: CheckNameConflictParams<T>,
+  static async checkConflictByFieldName<T>(
+    params: CheckConflictByFieldNameParams<T>,
   ): Promise<void> {
-    const { repository, name, fieldName = 'name', logger } = params;
+    const { repository, value, fieldName, logger } = params;
 
     const resolvedEntityName = this.getEntityName(repository);
 
     try {
-      const whereCondition = { [fieldName]: name } as any;
-      const existingEntity = await repository.findOne({
-        where: whereCondition,
+      // Reuse getEntityByFieldName which validates field existence and finds entity
+      await this.getEntityByFieldName({
+        repository,
+        id: value,
+        fieldName,
+        logger,
       });
 
-      if (existingEntity) {
-        throw new ConflictException(
-          `${resolvedEntityName} with ${fieldName} '${name}' already exists.`,
-        );
-      }
+      // If we reach here, the entity was found, so there's a conflict
+      throw new ConflictException(
+        `${resolvedEntityName} with ${fieldName} '${value}' already exists.`,
+      );
     } catch (error) {
       // If it's already a ConflictException, re-throw it
       if (error instanceof ConflictException) {
         throw error;
       }
 
-      // Otherwise, it's a database error
-      const logMessage = `RepositoryUtils.checkNameConflict - Database operation failed for ${resolvedEntityName} name conflict check`;
-
-      logger?.error?.(logMessage, error);
-
-      throw new InternalServerErrorException(
-        `Error checking ${resolvedEntityName} name conflict`,
-      );
-    }
-  }
-
-  /**
-   * Checks if an entity with the given email already exists
-   * Throws ConflictException if found, otherwise continues silently
-   * @param params Parameters object
-   * @param params.repository The TypeORM repository
-   * @param params.email The email to check for conflicts
-   * @param params.fieldName The field name to search in (default: 'email')
-   * @param params.logger Optional logger instance for error logging
-   * @throws ConflictException if entity with email already exists
-   * @throws InternalServerErrorException if database operation fails
-   *
-   * @example
-   * // Check if user email already exists
-   * RepositoryUtils.checkEmailConflict({
-   *   repository: this.userRepository,
-   *   email: 'user@example.com',
-   *   fieldName: 'email',
-   *   logger: this.logger
-   * });
-   * // Throws: "User with email 'user@example.com' already exists"
-   */
-  static async checkEmailConflict<T>(
-    params: CheckEmailConflictParams<T>,
-  ): Promise<void> {
-    const { repository, email, fieldName = 'email', logger } = params;
-
-    const resolvedEntityName = this.getEntityName(repository);
-
-    try {
-      const whereCondition = { [fieldName]: email } as any;
-      const existingEntity = await repository.findOne({
-        where: whereCondition,
-      });
-
-      if (existingEntity) {
-        throw new ConflictException(
-          `${resolvedEntityName} with ${fieldName} '${email}' already exists.`,
-        );
+      // If NotFoundException, it means no conflict exists, so we return silently
+      if (error instanceof NotFoundException) {
+        return;
       }
-    } catch (error) {
-      // If it's already a ConflictException, re-throw it
-      if (error instanceof ConflictException) {
+
+      // If BadRequestException (field doesn't exist), re-throw it
+      if (error instanceof BadRequestException) {
         throw error;
       }
 
       // Otherwise, it's a database error
-      const logMessage = `RepositoryUtils.checkEmailConflict - Database operation failed for ${resolvedEntityName} email conflict check`;
+      const logMessage = `RepositoryUtils.checkConflictByFieldName - Database operation failed for ${resolvedEntityName} conflict check with ${fieldName} '${value}'`;
 
       logger?.error?.(logMessage, error);
 
       throw new InternalServerErrorException(
-        `Error checking ${resolvedEntityName} email conflict`,
+        `Error checking ${resolvedEntityName} conflict for ${fieldName} '${value}'`,
       );
     }
   }
 
   /**
-   * Validates if an entity with the given ID exists and returns it
-   * Throws NotFoundException if not found
+   * Gets an entity by field name and value, with automatic validation that the field exists
+   * Throws NotFoundException if not found, BadRequestException if field doesn't exist
    * @param params Parameters object
    * @param params.repository The TypeORM repository
-   * @param params.id The ID to search for
-   * @param params.fieldName The field name to search in (default: 'id')
+   * @param params.id The value to search for
+   * @param params.fieldName Optional field name to search in (default: 'id')
    * @param params.logger Optional logger instance for error logging
    * @returns The found entity
-   * @throws NotFoundException if entity with ID not found
+   * @throws BadRequestException if fieldName doesn't exist in the entity
+   * @throws NotFoundException if entity with the given value not found
    * @throws InternalServerErrorException if database operation fails
    *
    * @example
-   * // Validate and get user by ID
-   * const user = await RepositoryUtils.validateAndGetEntity({
+   * // Get user by ID (using default 'id' field)
+   * const user = await RepositoryUtils.getEntityByFieldName({
    *   repository: this.userRepository,
    *   id: 123,
-   *   fieldName: 'id',
    *   logger: this.logger
    * });
    * // Returns: User entity or throws NotFoundException
+   *
+   * @example
+   * // Get user by custom field
+   * const user = await RepositoryUtils.getEntityByFieldName({
+   *   repository: this.userRepository,
+   *   id: 'user-123',
+   *   fieldName: 'externalId',
+   *   logger: this.logger
+   * });
+   * // Throws BadRequestException if 'externalId' field doesn't exist in User entity
    */
-  static async validateAndGetEntity<T>(
-    params: ValidateAndGetEntityParams<T>,
+  static async getEntityByFieldName<T>(
+    params: GetEntityByFieldNameParams<T>,
   ): Promise<T> {
     const { repository, id, fieldName = 'id', logger } = params;
 
     const resolvedEntityName = this.getEntityName(repository);
+
+    // Validate that the fieldName exists in the entity metadata
+    this.validateFieldExists(repository, fieldName);
 
     try {
       const whereCondition = { [fieldName]: id } as any;
@@ -305,52 +341,65 @@ export class RepositoryUtils {
 
       if (!entity) {
         throw new NotFoundException(
-          `${resolvedEntityName} with ${fieldName} '${id}' not found.`,
+          `${resolvedEntityName} with ${fieldName} '${id}' not found. Please provide a valid identifier.`,
         );
       }
 
       return entity;
     } catch (error) {
-      // If it's already a NotFoundException, re-throw it
-      if (error instanceof NotFoundException) {
+      // If it's already a NotFoundException or BadRequestException, re-throw it
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
 
       // Otherwise, it's a database error
-      const logMessage = `RepositoryUtils.validateAndGetEntity - Database operation failed for ${resolvedEntityName} validation`;
+      const logMessage = `RepositoryUtils.getEntityByFieldName - Database operation failed for ${resolvedEntityName} validation with ${fieldName} '${id}'`;
 
       logger?.error?.(logMessage, error);
 
       throw new InternalServerErrorException(
-        `Error validating ${resolvedEntityName}`,
+        `Error validating ${resolvedEntityName} with ${fieldName} '${id}'`,
       );
     }
   }
 
   /**
-   * Validates if multiple entities with given IDs exist and returns them
-   * Throws NotFoundException if any entity is not found
+   * Gets multiple entities by field name and values, with automatic validation that the field exists
+   * Throws NotFoundException if any entity is not found, BadRequestException if field doesn't exist
    * @param params Parameters object
    * @param params.repository The TypeORM repository
-   * @param params.ids Array of IDs to search for
-   * @param params.fieldName The field name to search in (default: 'id')
+   * @param params.ids Array of values to search for
+   * @param params.fieldName Optional field name to search in (default: 'id')
    * @param params.logger Optional logger instance for error logging
    * @returns Array of found entities
-   * @throws NotFoundException if any entity with ID not found
+   * @throws BadRequestException if fieldName doesn't exist in the entity
+   * @throws NotFoundException if any entity with the given values not found
    * @throws InternalServerErrorException if database operation fails
    *
    * @example
-   * // Validate and get multiple users by IDs
-   * const users = await RepositoryUtils.validateAndGetEntities({
+   * // Get multiple users by IDs (using default 'id' field)
+   * const users = await RepositoryUtils.getEntitiesByFieldName({
    *   repository: this.userRepository,
    *   ids: [1, 2, 3],
-   *   fieldName: 'id',
    *   logger: this.logger
    * });
    * // Returns: Array of User entities or throws NotFoundException
+   *
+   * @example
+   * // Get multiple users by custom field
+   * const users = await RepositoryUtils.getEntitiesByFieldName({
+   *   repository: this.userRepository,
+   *   ids: ['user-123', 'user-456'],
+   *   fieldName: 'externalId',
+   *   logger: this.logger
+   * });
+   * // Throws BadRequestException if 'externalId' field doesn't exist in User entity
    */
-  static async validateAndGetEntities<T>(
-    params: ValidateAndGetEntitiesParams<T>,
+  static async getEntitiesByFieldName<T>(
+    params: GetEntitiesByFieldNameParams<T>,
   ): Promise<T[]> {
     const { repository, ids, fieldName = 'id', logger } = params;
 
@@ -359,6 +408,9 @@ export class RepositoryUtils {
     if (ids.length === 0) {
       return [];
     }
+
+    // Validate that the fieldName exists in the entity metadata
+    this.validateFieldExists(repository, fieldName);
 
     try {
       const whereCondition = { [fieldName]: { In: ids } } as any;
@@ -376,31 +428,36 @@ export class RepositoryUtils {
 
       return entities;
     } catch (error) {
-      // If it's already a NotFoundException, re-throw it
-      if (error instanceof NotFoundException) {
+      // If it's already a NotFoundException or BadRequestException, re-throw it
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
 
       // Otherwise, it's a database error
-      const logMessage = `RepositoryUtils.validateAndGetEntities - Database operation failed for ${resolvedEntityName} validation`;
+      const logMessage = `RepositoryUtils.getEntitiesByFieldName - Database operation failed for ${resolvedEntityName} validation with ${fieldName}`;
 
       logger?.error?.(logMessage, error);
 
       throw new InternalServerErrorException(
-        `Error validating ${resolvedEntityName}s`,
+        `Error validating ${resolvedEntityName}s with ${fieldName}`,
       );
     }
   }
 
   /**
-   * Checks if an entity with the given ID exists (without returning it)
-   * Throws NotFoundException if not found
+   * Checks if an entity with the given field value exists (without returning it)
+   * Throws NotFoundException if not found, BadRequestException if field doesn't exist
+   * Reuses getEntityByFieldName for validation and field existence check
    * @param params Parameters object
    * @param params.repository The TypeORM repository
-   * @param params.id The ID to search for
-   * @param params.fieldName The field name to search in (default: 'id')
+   * @param params.id The value to search for
+   * @param params.fieldName Optional field name to search in (default: 'id')
    * @param params.logger Optional logger instance for error logging
-   * @throws NotFoundException if entity with ID not found
+   * @throws BadRequestException if fieldName doesn't exist in the entity
+   * @throws NotFoundException if entity with the given value not found
    * @throws InternalServerErrorException if database operation fails
    *
    * @example
@@ -418,45 +475,27 @@ export class RepositoryUtils {
   ): Promise<void> {
     const { repository, id, fieldName = 'id', logger } = params;
 
-    const resolvedEntityName = this.getEntityName(repository);
-
-    try {
-      const whereCondition = { [fieldName]: id } as any;
-      const count = await repository.count({
-        where: whereCondition,
-      });
-
-      if (count === 0) {
-        throw new NotFoundException(
-          `${resolvedEntityName} with ${fieldName} '${id}' not found.`,
-        );
-      }
-    } catch (error) {
-      // If it's already a NotFoundException, re-throw it
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-
-      // Otherwise, it's a database error
-      const logMessage = `RepositoryUtils.validateEntityExists - Database operation failed for ${resolvedEntityName} validation`;
-
-      logger?.error?.(logMessage, error);
-
-      throw new InternalServerErrorException(
-        `Error validating ${resolvedEntityName}`,
-      );
-    }
+    // Reuse getEntityByFieldName which validates field existence and finds entity
+    // We don't need the returned entity, just need to verify it exists
+    await this.getEntityByFieldName({
+      repository,
+      id,
+      fieldName,
+      logger,
+    });
   }
 
   /**
-   * Checks if multiple entities with given IDs exist (without returning them)
-   * Throws NotFoundException if any entity is not found
+   * Checks if multiple entities with given field values exist (without returning them)
+   * Throws NotFoundException if any entity is not found, BadRequestException if field doesn't exist
+   * Reuses getEntitiesByFieldName for validation and field existence check
    * @param params Parameters object
    * @param params.repository The TypeORM repository
-   * @param params.ids Array of IDs to search for
-   * @param params.fieldName The field name to search in (default: 'id')
+   * @param params.ids Array of values to search for
+   * @param params.fieldName Optional field name to search in (default: 'id')
    * @param params.logger Optional logger instance for error logging
-   * @throws NotFoundException if any entity with ID not found
+   * @throws BadRequestException if fieldName doesn't exist in the entity
+   * @throws NotFoundException if any entity with the given values not found
    * @throws InternalServerErrorException if database operation fails
    *
    * @example
@@ -474,118 +513,18 @@ export class RepositoryUtils {
   ): Promise<void> {
     const { repository, ids, fieldName = 'id', logger } = params;
 
-    const resolvedEntityName = this.getEntityName(repository);
-
     if (ids.length === 0) {
       return;
     }
 
-    try {
-      const whereCondition = { [fieldName]: { In: ids } } as any;
-      const count = await repository.count({
-        where: whereCondition,
-      });
-
-      if (count !== ids.length) {
-        throw new NotFoundException(
-          `Some ${resolvedEntityName}s with ${fieldName}s [${ids.join(', ')}] not found.`,
-        );
-      }
-    } catch (error) {
-      // If it's already a NotFoundException, re-throw it
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-
-      // Otherwise, it's a database error
-      const logMessage = `RepositoryUtils.validateEntitiesExist - Database operation failed for ${resolvedEntityName} validation`;
-
-      logger?.error?.(logMessage, error);
-
-      throw new InternalServerErrorException(
-        `Error validating ${resolvedEntityName}s`,
-      );
-    }
-  }
-
-  /**
-   * Finds an entity by name and returns it, or null if not found
-   * Does not throw exceptions, returns null if not found
-   * @param params Parameters object
-   * @param params.repository The TypeORM repository
-   * @param params.name The name to search for
-   * @param params.fieldName The field name to search in (default: 'name')
-   * @param params.logger Optional logger instance for error logging
-   * @returns The found entity or null
-   * @throws InternalServerErrorException if database operation fails
-   *
-   * @example
-   * // Find distributor by name
-   * const distributor = await RepositoryUtils.findByName({
-   *   repository: this.distributorRepository,
-   *   name: 'Distributor ABC',
-   *   fieldName: 'name',
-   *   logger: this.logger
-   * });
-   * // Returns: Distributor entity or null
-   */
-  static async findByName<T>(params: FindByNameParams<T>): Promise<T | null> {
-    const { repository, name, fieldName = 'name', logger } = params;
-
-    try {
-      const whereCondition = { [fieldName]: name } as any;
-      return await repository.findOne({
-        where: whereCondition,
-      });
-    } catch (error) {
-      const logMessage = `RepositoryUtils.findByName - Database operation failed for name search`;
-
-      logger?.error?.(logMessage, error);
-
-      throw new InternalServerErrorException(`Error finding entity by name`);
-    }
-  }
-
-  /**
-   * Finds entities by IDs and returns them (including partial matches)
-   * Does not throw exceptions, returns found entities only
-   * @param params Parameters object
-   * @param params.repository The TypeORM repository
-   * @param params.ids Array of IDs to search for
-   * @param params.fieldName The field name to search in (default: 'id')
-   * @param params.logger Optional logger instance for error logging
-   * @returns Array of found entities (may be less than requested)
-   * @throws InternalServerErrorException if database operation fails
-   *
-   * @example
-   * // Find users by IDs
-   * const users = await RepositoryUtils.findByIds({
-   *   repository: this.userRepository,
-   *   ids: [1, 2, 3],
-   *   fieldName: 'id',
-   *   logger: this.logger
-   * });
-   * // Returns: Array of found User entities (may be less than 3)
-   */
-  static async findByIds<T>(params: FindByIdsParams<T>): Promise<T[]> {
-    const { repository, ids, fieldName = 'id', logger } = params;
-
-    if (ids.length === 0) {
-      return [];
-    }
-
-    try {
-      const whereCondition = { [fieldName]: { In: ids } } as any;
-      return await repository.find({
-        where: whereCondition,
-      });
-    } catch (error) {
-      const logMessage = `RepositoryUtils.findByIds - Database operation failed for ID search`;
-
-      logger?.error?.(logMessage, error);
-
-      throw new InternalServerErrorException(`Error finding entities by IDs`);
-    }
+    // Reuse getEntitiesByFieldName which validates field existence and finds entities
+    // We don't need the returned entities, just need to verify they all exist
+    await this.getEntitiesByFieldName({
+      repository,
+      ids,
+      fieldName,
+      logger,
+    });
   }
 
   /**
@@ -637,12 +576,14 @@ export class RepositoryUtils {
    *
    * @example
    * // Execute a complex query with error handling
-   * const cluster = await RepositoryUtils.get({
+   * const cluster = await RepositoryUtils.getEntityByQueryBuilder({
    *   queryBuilder,
    *   logger: this.logger
    * });
    */
-  static async get<T>(params: GetParams): Promise<T | null> {
+  static async getEntityByQueryBuilder<T>(
+    params: GetEntityByQueryBuilderParams,
+  ): Promise<T | null> {
     const { queryBuilder, logger } = params;
     const entityName =
       queryBuilder?.expressionMap?.mainAlias?.metadata?.name || 'Entity';
@@ -650,7 +591,7 @@ export class RepositoryUtils {
     try {
       return await queryBuilder.getOne();
     } catch (error) {
-      const logMessage = `RepositoryUtils.get - Database query failed for ${entityName}`;
+      const logMessage = `RepositoryUtils.getEntityByQueryBuilder - Database query failed for ${entityName}`;
 
       logger?.error?.(logMessage, error);
 
@@ -669,12 +610,14 @@ export class RepositoryUtils {
    *
    * @example
    * // Execute a list query with error handling
-   * const [clusters, total] = await RepositoryUtils.list({
+   * const [clusters, total] = await RepositoryUtils.getEntitiesByQueryBuilder({
    *   queryBuilder,
    *   logger: this.logger
    * });
    */
-  static async list<T>(params: ListParams): Promise<[T[], number]> {
+  static async getEntitiesByQueryBuilder<T>(
+    params: GetEntitiesByQueryBuilderParams,
+  ): Promise<[T[], number]> {
     const { queryBuilder, logger } = params;
     const entityName =
       queryBuilder?.expressionMap?.mainAlias?.metadata?.name || 'Entity';
@@ -682,12 +625,343 @@ export class RepositoryUtils {
     try {
       return await queryBuilder.getManyAndCount();
     } catch (error) {
-      const logMessage = `RepositoryUtils.list - Database query failed for ${entityName}`;
+      const logMessage = `RepositoryUtils.getEntitiesByQueryBuilder - Database query failed for ${entityName}`;
 
       logger?.error?.(logMessage, error);
 
       throw new InternalServerErrorException(`Error retrieving ${entityName}s`);
     }
+  }
+
+  /**
+   * Validates that all requested relations exist in the entity metadata
+   * @param repository TypeORM repository instance
+   * @param requestedRelations Array of relation names to validate
+   * @returns Array of valid relations that exist in the entity
+   * @throws BadRequestException if any requested relation doesn't exist
+   *
+   * @example
+   * const validRelations = RepositoryUtils.validateEntityRelations(
+   *   this.clusterRepository,
+   *   ['createdBy', 'tenants'],
+   * );
+   * // Returns: ['createdBy'] if 'tenants' doesn't exist in Cluster entity
+   * // Throws: "The following relations are not valid for Cluster: tenants"
+   */
+  static validateEntityRelations<T>(
+    repository: Repository<T>,
+    requestedRelations: string[],
+  ): string[] {
+    if (!requestedRelations || requestedRelations.length === 0) {
+      return [];
+    }
+
+    const resolvedEntityName = this.getEntityName(repository);
+    const entityRelations = this.getEntityRelations(repository);
+
+    // Validate that all requested relations exist in the entity
+    const invalidRelations = requestedRelations.filter(
+      relation => !entityRelations.includes(relation),
+    );
+
+    if (invalidRelations.length > 0) {
+      throw new BadRequestException(
+        `The following relations are not valid for ${resolvedEntityName}: ${invalidRelations.join(', ')}`,
+      );
+    }
+
+    // Return only the valid relations
+    return requestedRelations.filter(relation =>
+      entityRelations.includes(relation),
+    );
+  }
+
+  /**
+   * Validates that the requested sort field exists in the entity metadata
+   * @param repository TypeORM repository instance
+   * @param sortField Field name to validate for sorting
+   * @returns The validated sort field name
+   * @throws BadRequestException if the sort field doesn't exist in the entity
+   *
+   * @example
+   * const validSortField = RepositoryUtils.validateEntitySortField(
+   *   this.clusterRepository,
+   *   'name',
+   * );
+   * // Returns: 'name' if it exists in Cluster entity
+   * // Throws: "Invalid sort field for Cluster: invalidField"
+   */
+  static validateEntitySortField<T>(
+    repository: Repository<T>,
+    sortField: string,
+  ): string {
+    if (!repository) {
+      throw new BadRequestException('Repository is required');
+    }
+
+    if (!sortField || sortField.trim().length === 0) {
+      throw new BadRequestException('Sort field cannot be empty');
+    }
+
+    const resolvedEntityName = this.getEntityName(repository);
+
+    // Validate that the sort field exists in the entity
+    const entityColumns = this.getEntityColumns(repository);
+    if (!entityColumns.includes(sortField)) {
+      throw new BadRequestException(
+        `Invalid sort field for ${resolvedEntityName}: ${sortField}`,
+      );
+    }
+
+    return sortField;
+  }
+
+  /**
+   * Validates and filters sensitive fields that exist in the entity metadata
+   * @param params Parameters object
+   * @param params.repository The TypeORM repository instance
+   * @param params.requestedSensitiveFields Array of sensitive field names to validate
+   * @param params.logger Optional logger instance for error logging
+   * @returns Array of valid sensitive field names that exist in the entity
+   * @throws BadRequestException if any sensitive field doesn't exist in the entity
+   *
+   * @example
+   * const validSensitiveFields = RepositoryUtils.validateEntitySensitiveFields({
+   *   repository: this.clusterRepository,
+   *   requestedSensitiveFields: ['databasePassword', 'apiKey'],
+   * });
+   * // Returns: ['databasePassword'] if 'apiKey' doesn't exist in Cluster entity
+   * // Throws: "The following sensitive fields are not valid for Cluster: apiKey"
+   */
+  static validateEntitySensitiveFields<T>(
+    params: ValidateEntitySensitiveFieldsParams<T>,
+  ): string[] {
+    const { repository, requestedSensitiveFields } = params;
+
+    if (!repository) {
+      throw new BadRequestException('Repository is required');
+    }
+
+    if (!requestedSensitiveFields || requestedSensitiveFields.length === 0) {
+      return [];
+    }
+
+    // Validate that all requested sensitive fields exist in the entity
+    return this.validateFieldsExist(
+      repository,
+      requestedSensitiveFields,
+      'sensitive fields',
+    );
+  }
+
+  /**
+   * Validates and filters fields that exist in the entity metadata
+   * @param repository TypeORM repository instance
+   * @param requestedFields Array of field names to validate
+   * @returns Array of valid field names that exist in the entity
+   * @throws BadRequestException if any field doesn't exist in the entity
+   *
+   * @example
+   * const validFields = RepositoryUtils.validateEntityFields(
+   *   this.clusterRepository,
+   *   ['name', 'description', 'invalidField'],
+   * );
+   * // Returns: ['name', 'description'] if 'invalidField' doesn't exist in Cluster entity
+   * // Throws: "The following fields are not valid for Cluster: invalidField"
+   */
+  static validateEntityFields<T>(
+    repository: Repository<T>,
+    requestedFields: string[],
+  ): string[] {
+    if (!repository) {
+      throw new BadRequestException('Repository is required');
+    }
+
+    if (!requestedFields || requestedFields.length === 0) {
+      return [];
+    }
+
+    // Validate that all requested fields exist in the entity
+    return this.validateFieldsExist(repository, requestedFields, 'fields');
+  }
+
+  /**
+   * Applies field selection to a query builder with automatic validation
+   * Ensures 'id' field is always included
+   * @param params Parameters object
+   * @param params.queryBuilder The TypeORM query builder
+   * @param params.repository The TypeORM repository
+   * @param params.alias The entity alias used in the query builder
+   * @param params.fields Optional array of field names to select
+   *
+   * @example
+   * RepositoryUtils.applyFieldSelection({
+   *   queryBuilder,
+   *   repository: this.userRepository,
+   *   alias: 'user',
+   *   fields: ['name', 'email']
+   * });
+   */
+  static applyFieldSelection<T>(params: ApplyFieldSelectionParams<T>): void {
+    const { queryBuilder, repository, alias, fields } = params;
+
+    if (fields?.length > 0) {
+      // Validate that all requested fields exist in the entity
+      const validFields = this.validateEntityFields(repository, fields);
+
+      const selectedFields = validFields.map(field => `${alias}.${field}`);
+      queryBuilder.select(selectedFields);
+
+      // Always include id field
+      if (!selectedFields.includes(`${alias}.id`)) {
+        queryBuilder.addSelect(`${alias}.id`);
+      }
+    } else {
+      queryBuilder.select(alias);
+    }
+  }
+
+  /**
+   * Applies sensitive fields to a query builder with automatic validation
+   * @param params Parameters object
+   * @param params.queryBuilder The TypeORM query builder
+   * @param params.repository The TypeORM repository
+   * @param params.alias The entity alias used in the query builder
+   * @param params.sensitiveFields Array of sensitive field names to include
+   *
+   * @example
+   * RepositoryUtils.applySensitiveFields({
+   *   queryBuilder,
+   *   repository: this.userRepository,
+   *   alias: 'user',
+   *   sensitiveFields: ['password']
+   * });
+   */
+  static applySensitiveFields<T>(params: ApplySensitiveFieldsParams<T>): void {
+    const { queryBuilder, repository, alias, sensitiveFields } = params;
+
+    if (!sensitiveFields || sensitiveFields.length === 0) {
+      return;
+    }
+
+    // Validate that all requested sensitive fields exist in the entity
+    const validSensitiveFields = this.validateEntitySensitiveFields({
+      repository,
+      requestedSensitiveFields: sensitiveFields,
+    });
+
+    if (validSensitiveFields.length > 0) {
+      queryBuilder.addSelect(
+        validSensitiveFields.map(field => `${alias}.${field}`),
+      );
+    }
+  }
+
+  /**
+   * Applies relations to a query builder with automatic validation
+   * @param params Parameters object
+   * @param params.queryBuilder The TypeORM query builder
+   * @param params.repository The TypeORM repository
+   * @param params.alias The entity alias used in the query builder
+   * @param params.relations Array of relation names to include
+   *
+   * @example
+   * RepositoryUtils.applyRelations({
+   *   queryBuilder,
+   *   repository: this.userRepository,
+   *   alias: 'user',
+   *   relations: ['permissions', 'roles']
+   * });
+   */
+  static applyRelations<T>(params: ApplyRelationsParams<T>): void {
+    const { queryBuilder, repository, alias, relations } = params;
+
+    if (!relations || relations.length === 0) {
+      return;
+    }
+
+    // Validate that all requested relations exist in the entity
+    const validRelations = this.validateEntityRelations(repository, relations);
+
+    for (const relation of validRelations) {
+      queryBuilder.leftJoinAndSelect(`${alias}.${relation}`, relation);
+    }
+  }
+
+  /**
+   * Applies active filter to a query builder (filters by isActive = true)
+   * Only applies the filter if includeDeleted is not true
+   * @param params Parameters object
+   * @param params.queryBuilder The TypeORM query builder
+   * @param params.alias The entity alias used in the query builder
+   * @param params.includeDeleted Whether to include deleted records (default: false)
+   *
+   * @example
+   * RepositoryUtils.applyActiveFilter({
+   *   queryBuilder,
+   *   alias: 'user',
+   *   includeDeleted: false
+   * });
+   */
+  static applyActiveFilter(params: ApplyActiveFilterParams): void {
+    const { queryBuilder, alias, includeDeleted } = params;
+
+    if (includeDeleted !== true) {
+      queryBuilder.andWhere(`${alias}.isActive = :isActive`, {
+        isActive: true,
+      });
+    }
+  }
+
+  /**
+   * Applies pagination to a query builder
+   * @param params Parameters object
+   * @param params.queryBuilder The TypeORM query builder
+   * @param params.page Current page number (default: 1)
+   * @param params.limit Number of items per page (default: 10). If 0, returns 0 results
+   *
+   * @example
+   * RepositoryUtils.applyPagination({
+   *   queryBuilder,
+   *   page: 1,
+   *   limit: 10
+   * });
+   */
+  static applyPagination(params: ApplyPaginationParams): void {
+    const { queryBuilder, page = 1, limit = 10 } = params;
+
+    if (limit > 0) {
+      const offset = (page - 1) * limit;
+      queryBuilder.skip(offset).take(limit);
+    }
+    if (limit === 0) {
+      queryBuilder.take(0);
+    }
+  }
+
+  /**
+   * Applies sorting to a query builder with automatic validation
+   * @param params Parameters object
+   * @param params.queryBuilder The TypeORM query builder
+   * @param params.repository The TypeORM repository
+   * @param params.alias The entity alias used in the query builder
+   * @param params.sort Field name to sort by
+   * @param params.order Sort order ('ASC' or 'DESC')
+   *
+   * @example
+   * RepositoryUtils.applySorting({
+   *   queryBuilder,
+   *   repository: this.userRepository,
+   *   alias: 'user',
+   *   sort: 'id',
+   *   order: 'ASC'
+   * });
+   */
+  static applySorting<T>(params: ApplySortingParams<T>): void {
+    const { queryBuilder, repository, alias, sort, order } = params;
+
+    const validatedSortField = this.validateEntitySortField(repository, sort);
+    queryBuilder.orderBy(`${alias}.${validatedSortField}`, order);
   }
 
   /**
@@ -702,23 +976,109 @@ export class RepositoryUtils {
   ): string {
     return repository?.metadata?.name || defaultName;
   }
+
+  /**
+   * Gets all column names from entity metadata
+   * @param repository The TypeORM repository
+   * @returns Array of column property names
+   */
+  private static getEntityColumns<T>(repository: Repository<T>): string[] {
+    return repository.metadata.columns.map(col => col.propertyName);
+  }
+
+  /**
+   * Gets all relation names from entity metadata
+   * @param repository The TypeORM repository
+   * @returns Array of relation property names
+   */
+  private static getEntityRelations<T>(repository: Repository<T>): string[] {
+    return repository.metadata.relations.map(relation => relation.propertyName);
+  }
+
+  /**
+   * Validates that a field exists in the entity and throws BadRequestException if not
+   * @param repository The TypeORM repository
+   * @param fieldName The field name to validate
+   * @throws BadRequestException if field doesn't exist in the entity
+   */
+  private static validateFieldExists<T>(
+    repository: Repository<T>,
+    fieldName: string,
+  ): void {
+    const resolvedEntityName = this.getEntityName(repository);
+    const entityColumns = this.getEntityColumns(repository);
+
+    if (!entityColumns.includes(fieldName)) {
+      throw new BadRequestException(
+        `Field '${fieldName}' does not exist in ${resolvedEntityName} entity. Available fields: ${entityColumns.join(', ')}`,
+      );
+    }
+  }
+
+  /**
+   * Validates that multiple fields exist in the entity and returns only valid ones
+   * @param repository The TypeORM repository
+   * @param fieldNames Array of field names to validate
+   * @param errorMessagePrefix Prefix for error message (e.g., "fields", "sensitive fields")
+   * @returns Array of valid field names
+   * @throws BadRequestException if any field doesn't exist in the entity
+   */
+  private static validateFieldsExist<T>(
+    repository: Repository<T>,
+    fieldNames: string[],
+    errorMessagePrefix: string = 'fields',
+  ): string[] {
+    const resolvedEntityName = this.getEntityName(repository);
+    const entityColumns = this.getEntityColumns(repository);
+
+    // Validate that all requested fields exist in the entity
+    const invalidFields = fieldNames.filter(
+      field => !entityColumns.includes(field),
+    );
+
+    if (invalidFields.length > 0) {
+      throw new BadRequestException(
+        `The following ${errorMessagePrefix} are not valid for ${resolvedEntityName}: ${invalidFields.join(', ')}`,
+      );
+    }
+
+    // Return only the valid fields
+    return fieldNames.filter(field => entityColumns.includes(field));
+  }
 }
 
 // Export individual functions for backward compatibility (if needed in the future)
-export const checkNameConflict =
-  RepositoryUtils.checkNameConflict.bind(RepositoryUtils);
-export const checkEmailConflict =
-  RepositoryUtils.checkEmailConflict.bind(RepositoryUtils);
-export const validateAndGetEntity =
-  RepositoryUtils.validateAndGetEntity.bind(RepositoryUtils);
-export const validateAndGetEntities =
-  RepositoryUtils.validateAndGetEntities.bind(RepositoryUtils);
+export const checkConflictByFieldName =
+  RepositoryUtils.checkConflictByFieldName.bind(RepositoryUtils);
+export const getEntityByFieldName =
+  RepositoryUtils.getEntityByFieldName.bind(RepositoryUtils);
+export const getEntitiesByFieldName =
+  RepositoryUtils.getEntitiesByFieldName.bind(RepositoryUtils);
 export const validateEntityExists =
   RepositoryUtils.validateEntityExists.bind(RepositoryUtils);
 export const validateEntitiesExist =
   RepositoryUtils.validateEntitiesExist.bind(RepositoryUtils);
-export const findByName = RepositoryUtils.findByName.bind(RepositoryUtils);
-export const findByIds = RepositoryUtils.findByIds.bind(RepositoryUtils);
+export const validateEntityRelations =
+  RepositoryUtils.validateEntityRelations.bind(RepositoryUtils);
+export const validateEntitySortField =
+  RepositoryUtils.validateEntitySortField.bind(RepositoryUtils);
+export const validateEntitySensitiveFields =
+  RepositoryUtils.validateEntitySensitiveFields.bind(RepositoryUtils);
+export const validateEntityFields =
+  RepositoryUtils.validateEntityFields.bind(RepositoryUtils);
 export const save = RepositoryUtils.save.bind(RepositoryUtils);
-export const get = RepositoryUtils.get.bind(RepositoryUtils);
-export const list = RepositoryUtils.list.bind(RepositoryUtils);
+export const getEntityByQueryBuilder =
+  RepositoryUtils.getEntityByQueryBuilder.bind(RepositoryUtils);
+export const getEntitiesByQueryBuilder =
+  RepositoryUtils.getEntitiesByQueryBuilder.bind(RepositoryUtils);
+export const applyFieldSelection =
+  RepositoryUtils.applyFieldSelection.bind(RepositoryUtils);
+export const applySensitiveFields =
+  RepositoryUtils.applySensitiveFields.bind(RepositoryUtils);
+export const applyRelations =
+  RepositoryUtils.applyRelations.bind(RepositoryUtils);
+export const applyActiveFilter =
+  RepositoryUtils.applyActiveFilter.bind(RepositoryUtils);
+export const applyPagination =
+  RepositoryUtils.applyPagination.bind(RepositoryUtils);
+export const applySorting = RepositoryUtils.applySorting.bind(RepositoryUtils);
