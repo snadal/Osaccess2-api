@@ -5,7 +5,7 @@ import { DeletePermissionController } from 'src/modules/core/permissions/use-cas
 import { DeletePermissionUseCase } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.use-case';
 import { UpdatePermissionController } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.controller';
 import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
-import { SpaceModule } from 'src/modules/core/space/space.module';
+import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
@@ -25,7 +25,7 @@ import { ListPermissionUseCase } from './use-cases/list-permission/list-permissi
     UsersModule,
     ZonesModule,
     FloorModule,
-    SpaceModule,
+    SpacesModule,
     SubSpaceModule,
     LockSlotModule,
     ConsoleLoggerModule,

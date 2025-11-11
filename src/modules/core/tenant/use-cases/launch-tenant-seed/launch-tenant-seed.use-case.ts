@@ -9,7 +9,7 @@ import {
 } from 'src/lib/constants/entity-enum.constant';
 import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
 import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
-import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
+import { CreateSpaceUseCase } from 'src/modules/core/spaces/use-cases/create-space/create-space.use-case';
 import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { CreateZoneUseCase } from 'src/modules/core/zones/use-cases/create-zone/create-zone.use-case';
@@ -35,7 +35,7 @@ export class LaunchTenantSeedUseCase {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly createZoneUseCase: CreateZoneUseCase,
     private readonly postFloorUseCase: PostFloorUseCase,
-    private readonly postSpaceUseCase: PostSpaceUseCase,
+    private readonly postSpaceUseCase: CreateSpaceUseCase,
     private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
     private readonly postLockSlotUseCase: PostLockSlotUseCase,
   ) {}

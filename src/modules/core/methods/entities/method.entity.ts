@@ -2,7 +2,7 @@ import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant'
 import { Floor } from 'src/modules/core/floor/entities/floor.entity';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { Space } from 'src/modules/core/space/entities/space.entity';
+import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { Zone } from 'src/modules/core/zones/entities/zone.entity';

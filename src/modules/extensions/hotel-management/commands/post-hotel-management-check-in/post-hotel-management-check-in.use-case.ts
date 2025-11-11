@@ -16,8 +16,8 @@ import {
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
-import { Space } from 'src/modules/core/space/entities/space.entity';
-import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
+import { Space } from 'src/modules/core/spaces/entities/space.entity';
+import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
@@ -33,7 +33,7 @@ export class PostHotelManagementCheckInUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createUserUseCase: CreateUserUseCase,
-    private readonly getSpaceListUseCase: GetSpaceListUseCase,
+    private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
   ) {}
@@ -98,7 +98,7 @@ export class PostHotelManagementCheckInUseCase {
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
     if (spaceIds?.length > 0) {
-      const spacesQuery = await this.getSpaceListUseCase.execute({
+      const spacesQuery = await this.listSpacesUseCase.execute({
         ids: spaceIds,
       });
       spaces = spacesQuery.data;

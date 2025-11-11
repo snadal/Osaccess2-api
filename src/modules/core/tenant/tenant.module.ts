@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { FloorModule } from 'src/modules/core/floor/floor.module';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
-import { SpaceModule } from 'src/modules/core/space/space.module';
+import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
@@ -23,7 +23,7 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     RepositoryModule,
     ConsoleLoggerModule,
     UsersModule,
-    SpaceModule,
+    SpacesModule,
     ZonesModule,
     FloorModule,
     SubSpaceModule,

@@ -5,7 +5,6 @@ import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-
 import { Repository } from 'typeorm';
 
 import { Permission } from '../../entities/permission.entity';

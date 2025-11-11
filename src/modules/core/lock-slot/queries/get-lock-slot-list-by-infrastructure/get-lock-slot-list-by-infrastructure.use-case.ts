@@ -12,7 +12,7 @@ import {
 } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { GetLockSlotListByInfrastructureDto } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.dto';
-import { GetSpaceListUseCase } from 'src/modules/core/space/queries/get-space-list/get-space-list.use-case';
+import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -23,7 +23,7 @@ export class GetLockSlotListByInfrastructureUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
-    private readonly getSpaceListUseCase: GetSpaceListUseCase,
+    private readonly getSpaceListUseCase: ListSpacesUseCase,
     private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -59,7 +59,7 @@ export class GetLockSlotListByInfrastructureUseCase {
       if (spaceIds?.length > 0) {
         const spaceList = await this.getSpaceListUseCase.execute({
           ids: spaceIds,
-          include: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
+          includeRelations: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
         });
 
         subSpaceIdsListToQuery = spaceList.data.flatMap(

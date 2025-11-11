@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { FloorModule } from 'src/modules/core/floor/floor.module';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
 import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
-import { SpaceModule } from 'src/modules/core/space/space.module';
+import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
@@ -26,7 +26,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     UsersModule,
     FloorModule,
     ZonesModule,
-    SpaceModule,
+    SpacesModule,
     SubSpaceModule,
     LockSlotModule,
     PermissionsModule,

@@ -12,8 +12,8 @@ import {
   SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { Space } from 'src/modules/core/space/entities/space.entity';
-import { GetSpaceUseCase } from 'src/modules/core/space/queries/get-space/get-space.use-case';
+import { Space } from 'src/modules/core/spaces/entities/space.entity';
+import { GetSpaceUseCase } from 'src/modules/core/spaces/use-cases/get-space/get-space.use-case';
 import { PostSubSpaceDto } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.dto';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -49,7 +49,7 @@ export class PostSubSpaceUseCase {
     try {
       const response = await this.getSpaceUseCase.execute({
         id: spaceId,
-        include: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
+        includeRelations: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
       });
       space = response.data;
     } catch (error) {

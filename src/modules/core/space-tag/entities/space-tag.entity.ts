@@ -1,4 +1,4 @@
-import { Space } from 'src/modules/core/space/entities/space.entity';
+import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import {
   Column,
   CreateDateColumn,

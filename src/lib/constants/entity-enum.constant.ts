@@ -451,3 +451,39 @@ export enum HTTP_LOG_ENTITY_FIELDS_ENUM {
 export enum HTTP_LOG_ENTITY_INCLUDE_ENUM {
   USER = 'user',
 }
+
+// CARD READER ENTITY
+
+export enum CARD_READER_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  TYPE = 'type',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  URL = 'url',
+  MAC = 'mac',
+  IS_ACR = 'isACR',
+}
+
+export enum CARD_READER_ENTITY_INCLUDE_ENUM {}
+
+// API KEY ENTITY
+
+export enum API_KEY_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  KEY = 'key',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  PERMISSIONS = 'permissions',
+  LAST_USED_AT = 'lastUsedAt',
+  USER_ID = 'userId',
+}
+
+export enum API_KEY_ENTITY_INCLUDE_ENUM {
+  USER = 'user',
+}
