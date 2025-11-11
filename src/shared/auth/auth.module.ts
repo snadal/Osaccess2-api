@@ -1,6 +1,7 @@
-import { Global, Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { Global, Module, Scope } from '@nestjs/common';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { PassportModule } from '@nestjs/passport';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 import {
   ApiKeyAuthGuard,
@@ -8,6 +9,7 @@ import {
   JwtAuthGuard,
   RolesGuard,
 } from './guards';
+import { UserValidationInterceptor } from './interceptors';
 import { ApiKeyStrategy, JwtStrategy } from './strategies';
 
 /**
@@ -31,6 +33,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }), // Configure Passport with JWT as default strategy
+    RepositoryModule, // Import RepositoryModule to access RepositoryService
   ],
   providers: [
     // Authentication Strategies
@@ -43,6 +46,9 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     ApiKeyOrJwtGuard, // Main hybrid authentication guard (API Key OR JWT)
     RolesGuard, // Role-based authorization guard
 
+    // Authentication Interceptors
+    UserValidationInterceptor, // User validation interceptor
+
     // Global Guards Configuration
     {
       provide: APP_GUARD,
@@ -51,6 +57,13 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     {
       provide: APP_GUARD,
       useClass: RolesGuard, // Default authorization guard applied globally
+    },
+
+    // Global Interceptors Configuration
+    {
+      provide: APP_INTERCEPTOR,
+      scope: Scope.REQUEST,
+      useClass: UserValidationInterceptor, // User validation interceptor applied globally
     },
   ],
   exports: [

@@ -5,7 +5,7 @@ import { PermissionsModule } from 'src/modules/core/permissions/permissions.modu
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
-import { ZoneModule } from 'src/modules/core/zone/zone.module';
+import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -25,7 +25,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     RepositoryModule,
     UsersModule,
     FloorModule,
-    ZoneModule,
+    ZonesModule,
     SpaceModule,
     SubSpaceModule,
     LockSlotModule,

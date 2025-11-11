@@ -1,0 +1,140 @@
+import { Inject, Injectable, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import {
+  LOCK_ENTITY_INCLUDE_ENUM,
+  METHOD_ENTITY_TYPE_ENUM,
+} from 'src/lib/constants/entity-enum.constant';
+import { LOCK_ACTIVITY_TYPE } from 'src/lib/constants/lock-activity-type.constant';
+import { Key } from 'src/modules/core/keys/entities/key.entity';
+import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
+import { Lock } from 'src/modules/core/lock/entities/lock.entity';
+import { GetLockUseCase } from 'src/modules/core/lock/queries/get-lock/get-lock.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
+
+import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
+import { CreateLockSlotRecordDto } from './create-lock-slot-record.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class CreateLockSlotRecordUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
+    private readonly getLockUseCase: GetLockUseCase,
+    private readonly getKeyUseCase: GetKeyUseCase,
+  ) {}
+
+  async execute(
+    createLockSlotRecordDto: CreateLockSlotRecordDto,
+  ): Promise<CommonSingleResponseDto<LockSlotRecord>> {
+    // INPUT DESTRUCTURING
+
+    const {
+      lockId,
+      serverDate,
+      lockDate,
+      recordType,
+      success,
+      keyboardPwd,
+      username,
+    } = createLockSlotRecordDto;
+
+    // INPUT VALIDATION
+
+    // Determine record type and key type based on record type
+    let lockSlotRecordType = null;
+    let lockSlotRecordkeyType = null;
+
+    switch (recordType) {
+      case 4:
+        lockSlotRecordType = LOCK_ACTIVITY_TYPE[4];
+        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.PASSCODE;
+        break;
+      case 7:
+        lockSlotRecordType = LOCK_ACTIVITY_TYPE[7];
+        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC;
+        break;
+      default:
+        break;
+    }
+
+    // REPOSITORY
+
+    const lockSlotRecordRepository: Repository<LockSlotRecord> =
+      await this.repositoryService.getRepository(LockSlotRecord);
+
+    // GET LOCK BY EXTERNAL ID
+
+    let lock: Lock | null = null;
+
+    try {
+      const lockResponse = await this.getLockUseCase.execute({
+        externalId: lockId,
+        include: [LOCK_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
+      });
+      lock = lockResponse.data;
+    } catch {
+      // Lock not found, continue without it
+    }
+
+    // GET KEY BY TYPE AND VALUE
+
+    let key: Key | null = null;
+
+    if (lockSlotRecordkeyType && keyboardPwd) {
+      try {
+        const keyResponse = await this.getKeyUseCase.execute({
+          type: lockSlotRecordkeyType,
+          value: keyboardPwd,
+        });
+        key = keyResponse.data;
+      } catch {
+        // Key not found, continue without it
+      }
+    }
+
+    // CREATE MODEL
+
+    const externalId = [
+      lockId,
+      new Date(lockDate).getTime(), // Save in Timestamp
+      recordType,
+    ].join(':');
+
+    const createdLockSlotRecordModel = lockSlotRecordRepository.create({
+      externalId,
+      lockExternalId: lockId,
+      serverDate: serverDate ? new Date(serverDate) : new Date(),
+      lockDate: lockDate ? new Date(lockDate) : new Date(),
+      type: lockSlotRecordType || 'Unknown',
+      isSuccess: success === 1,
+      keyType: lockSlotRecordkeyType,
+      keyValue: keyboardPwd,
+      raw: createLockSlotRecordDto,
+      lockSlot: lock?.lockSlot || null,
+      key: key || null,
+    });
+
+    // SAVE NEW MODEL TO DATABASE
+
+    const savedLockSlotRecord = await RepositoryUtils.save({
+      repository: lockSlotRecordRepository,
+      entity: createdLockSlotRecordModel,
+      operation: 'creating',
+      logger: this.logger,
+    });
+
+    // REMOVE SENSITIVE DATA FROM RESPONSE
+
+    delete savedLockSlotRecord.raw;
+
+    // RESPONSE
+
+    return { data: savedLockSlotRecord };
+  }
+}

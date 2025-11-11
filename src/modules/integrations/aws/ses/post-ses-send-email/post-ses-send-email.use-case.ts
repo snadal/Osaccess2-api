@@ -3,9 +3,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import {
-  AWS_ACCESS_KEY_ID,
-  AWS_REGION,
-  AWS_SECRET_ACCESS_KEY,
+  AWS_SES_ACCESS_KEY_ID,
+  AWS_SES_REGION,
+  AWS_SES_SECRET_ACCESS_KEY,
 } from 'src/config';
 import { PostSESSendEmailDto } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.dto';
 
@@ -15,10 +15,10 @@ export class PostSESSendEmailUseCase {
 
   constructor(@Inject(REQUEST) private readonly request: Request) {
     this.sesClient = new SESClient({
-      region: AWS_REGION,
+      region: AWS_SES_REGION,
       credentials: {
-        accessKeyId: AWS_ACCESS_KEY_ID,
-        secretAccessKey: AWS_SECRET_ACCESS_KEY,
+        accessKeyId: AWS_SES_ACCESS_KEY_ID,
+        secretAccessKey: AWS_SES_SECRET_ACCESS_KEY,
       },
     });
   }

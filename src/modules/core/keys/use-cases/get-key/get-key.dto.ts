@@ -1,0 +1,74 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import {
+  KEY_ENTITY_FIELDS_ENUM,
+  KEY_ENTITY_INCLUDE_ENUM,
+  METHOD_ENTITY_TYPE_ENUM,
+} from 'src/lib/constants/entity-enum.constant';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+export class GetKeyDto {
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional() // Optional for url path parameters
+  @Type(() => Number)
+  @IsNumber()
+  id?: number;
+
+  @ApiPropertyOptional({
+    enum: METHOD_ENTITY_TYPE_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(METHOD_ENTITY_TYPE_ENUM)
+  type?: METHOD_ENTITY_TYPE_ENUM;
+
+  // Hidden. Only for LockSlotRecord.
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  value?: string;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeDeleted?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeSensitiveFields?: boolean;
+
+  @ApiPropertyOptional({
+    enum: KEY_ENTITY_FIELDS_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(KEY_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: KEY_ENTITY_FIELDS_ENUM[];
+
+  @ApiPropertyOptional({
+    enum: KEY_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(KEY_ENTITY_INCLUDE_ENUM, { each: true })
+  includeRelations?: KEY_ENTITY_INCLUDE_ENUM[];
+}

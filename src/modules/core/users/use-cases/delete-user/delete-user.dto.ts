@@ -9,5 +9,5 @@ export class DeleteUserDto {
   @IsOptional() // Optional for url path parameters
   @Type(() => Number)
   @IsNumber()
-  id?: number;
+  id: number;
 }

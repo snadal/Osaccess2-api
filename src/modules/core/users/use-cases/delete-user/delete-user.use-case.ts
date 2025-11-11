@@ -3,9 +3,8 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
-import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils';
 import { Repository } from 'typeorm';
 
 import { User } from '../../entities/user.entity';

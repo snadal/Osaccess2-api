@@ -1,8 +1,19 @@
-import { Controller, Delete, Param } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Version,
+} from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { DeleteLockSlotUseCase } from 'src/modules/core/lock-slot/commands/delete-lock-slot/delete-lock-slot.use-case';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+
+import { DeleteLockSlotUseCase } from './delete-lock-slot.use-case';
 
 @SwaggerDecorator('Core - LockSlots')
 @Controller()
@@ -10,9 +21,16 @@ export class DeleteLockSlotController {
   constructor(private readonly deleteLockSlotUseCase: DeleteLockSlotUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('v1/lock-slots/:id')
-  async deleteLockSlot(@Param('id') id: string): Promise<{ message: string }> {
-    const deleteLockSlotDto = { id: parseInt(id) };
+  @Delete('lock-slots/:id')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Delete lock slot by id',
+  })
+  @HttpCode(HttpStatus.OK)
+  async deleteLockSlot(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<CommonDeleteResponseDto> {
+    const deleteLockSlotDto = { id };
     return await this.deleteLockSlotUseCase.execute(deleteLockSlotDto);
   }
 }

@@ -18,11 +18,11 @@ import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { Zone } from 'src/modules/core/zone/entities/zone.entity';
+import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
+import { ValidationUtils } from 'src/shared/common/utils/validation.util';
 import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })

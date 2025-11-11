@@ -8,12 +8,13 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { GetPermissionDto } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.dto';
-import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
-import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { Permission } from '../../entities/permission.entity';
+import { GetPermissionDto } from './get-permission.dto';
+import { GetPermissionUseCase } from './get-permission.use-case';
 
 @SwaggerDecorator('Core - Permissions')
 @Controller()

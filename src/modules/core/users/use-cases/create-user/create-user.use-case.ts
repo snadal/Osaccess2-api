@@ -3,9 +3,8 @@ import * as bcrypt from 'bcrypt';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
-import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
 import { Repository } from 'typeorm';
 
 import { User } from '../../entities/user.entity';

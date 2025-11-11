@@ -3,22 +3,20 @@ import { FloorModule } from 'src/modules/core/floor/floor.module';
 import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
-import { PostTenantController } from 'src/modules/core/tenant/commands/post-tenant/post-tenant.controller';
-import { PostTenantUseCase } from 'src/modules/core/tenant/commands/post-tenant/post-tenant.use-case';
-import { PostTenantSeedController } from 'src/modules/core/tenant/commands/post-tenant-seed/post-tenant-seed.controller';
-import { PostTenantSeedUseCase } from 'src/modules/core/tenant/commands/post-tenant-seed/post-tenant-seed.use-case';
-import { PutTenantController } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.controller';
-import { PutTenantUseCase } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.use-case';
-import { TenantExampleController } from 'src/modules/core/tenant/example/tenant-example.controller';
-import { TenantExampleUseCase } from 'src/modules/core/tenant/example/tenant-example.use-case';
-import { RequestMiddleware } from 'src/modules/core/tenant/middleware/request.middleware';
-import { GetTenantController } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.controller';
-import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
 import { UsersModule } from 'src/modules/core/users/users.module';
-import { ZoneModule } from 'src/modules/core/zone/zone.module';
+import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { IntegrationsModule } from 'src/modules/integrations/integrations.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
+
+import { CreateTenantController } from './use-cases/create-tenant/create-tenant.controller';
+import { CreateTenantUseCase } from './use-cases/create-tenant/create-tenant.use-case';
+import { GetTenantController } from './use-cases/get-tenant/get-tenant.controller';
+import { GetTenantUseCase } from './use-cases/get-tenant/get-tenant.use-case';
+import { LaunchTenantSeedController } from './use-cases/launch-tenant-seed/launch-tenant-seed.controller';
+import { LaunchTenantSeedUseCase } from './use-cases/launch-tenant-seed/launch-tenant-seed.use-case';
+import { UpdateTenantController } from './use-cases/update-tenant/update-tenant.controller';
+import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use-case';
 
 @Module({
   imports: [
@@ -26,34 +24,29 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     ConsoleLoggerModule,
     UsersModule,
     SpaceModule,
-    ZoneModule,
+    ZonesModule,
     FloorModule,
     SubSpaceModule,
     LockSlotModule,
     IntegrationsModule,
   ],
   controllers: [
-    PostTenantController,
+    CreateTenantController,
     GetTenantController,
-    TenantExampleController,
-    PostTenantSeedController,
-    PutTenantController,
+    LaunchTenantSeedController,
+    UpdateTenantController,
   ],
   providers: [
-    PostTenantUseCase,
+    CreateTenantUseCase,
     GetTenantUseCase,
-    RequestMiddleware,
-    TenantExampleUseCase,
-    PostTenantSeedUseCase,
-    PutTenantUseCase,
+    LaunchTenantSeedUseCase,
+    UpdateTenantUseCase,
   ],
   exports: [
-    PostTenantUseCase,
+    CreateTenantUseCase,
     GetTenantUseCase,
-    RequestMiddleware,
-    TenantExampleUseCase,
-    PostTenantSeedUseCase,
-    PutTenantUseCase,
+    LaunchTenantSeedUseCase,
+    UpdateTenantUseCase,
     SubSpaceModule,
     LockSlotModule,
     IntegrationsModule,

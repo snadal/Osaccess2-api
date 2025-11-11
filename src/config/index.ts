@@ -17,9 +17,9 @@ export const {
   DB_SQL_LOGGING = 'false',
   JWT_SECRET = 'your_jwt_secret',
   JWT_EXPIRES_IN = '30d',
-  AWS_ACCESS_KEY_ID = '************',
-  AWS_SECRET_ACCESS_KEY = '********************************',
-  AWS_REGION = 'us-east-1',
+  AWS_SES_ACCESS_KEY_ID = '************',
+  AWS_SES_SECRET_ACCESS_KEY = '********************************',
+  AWS_SES_REGION = 'us-east-1',
 } = process.env;
 
 // OSADMIN_SERVICE_URL

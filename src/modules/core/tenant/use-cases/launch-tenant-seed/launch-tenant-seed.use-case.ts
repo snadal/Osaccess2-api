@@ -1,0 +1,249 @@
+import { Inject, Injectable, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import {
+  SPACE_ENTITY_TYPE_ENUM,
+  SUB_SPACE_ENTITY_TYPE_ENUM,
+  USER_ENTITY_EXTENSION_ENUM,
+  USER_ENTITY_ROLE_ENUM,
+} from 'src/lib/constants/entity-enum.constant';
+import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
+import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
+import { PostSpaceUseCase } from 'src/modules/core/space/commands/post-space/post-space.use-case';
+import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
+import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
+import { CreateZoneUseCase } from 'src/modules/core/zones/use-cases/create-zone/create-zone.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+
+import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
+
+/**
+ * This use case is used to create a tenant seed.
+ * 1. Create Root User.
+ * 2. Create Admin User.
+ * 3. Create Example Zone.
+ * 4. Create Example Floor.
+ * 5. Create Example Space Type Room.
+ * 6. Create Example Space Type CommonArea.
+ */
+
+@Injectable({ scope: Scope.REQUEST })
+export class LaunchTenantSeedUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerService,
+    private readonly createUserUseCase: CreateUserUseCase,
+    private readonly createZoneUseCase: CreateZoneUseCase,
+    private readonly postFloorUseCase: PostFloorUseCase,
+    private readonly postSpaceUseCase: PostSpaceUseCase,
+    private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
+    private readonly postLockSlotUseCase: PostLockSlotUseCase,
+  ) {}
+
+  // This generates a random alphanumeric password in base 36 (0-9, a-z), of exactly 8 characters and always in uppercase.
+  generateRandomPassword(): string {
+    return Math.random().toString(36).substring(2, 10).toUpperCase();
+  }
+
+  async execute(launchTenantSeedDto: LaunchTenantSeedDto): Promise<any> {
+    try {
+      // 1. Create Root User.
+
+      const rootUserPassword = this.generateRandomPassword();
+
+      const rootUser = await this.createUserUseCase.execute({
+        role: USER_ENTITY_ROLE_ENUM.ROOT,
+        extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
+        name: launchTenantSeedDto.rootUserName,
+        email: launchTenantSeedDto.rootUserEmail,
+        password: rootUserPassword,
+        hasOSAccessAccount: true,
+        hasUpkeyAccount: true,
+        hasRentandpassAccount: true,
+      });
+
+      // 2. Create Admin User.
+
+      const adminUserPassword = this.generateRandomPassword();
+
+      const adminUser = await this.createUserUseCase.execute({
+        role: USER_ENTITY_ROLE_ENUM.ADMIN,
+        extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
+        name: launchTenantSeedDto.adminUserName,
+        email: launchTenantSeedDto.adminUserEmail,
+        password: adminUserPassword,
+        hasOSAccessAccount: true,
+        hasUpkeyAccount: true,
+        hasRentandpassAccount: true,
+      });
+
+      // INFRASTRUCTURE
+
+      const infrastructureResponse: any = {
+        spaces: [],
+        subSpaces: [],
+        lockSlots: [],
+      };
+
+      try {
+        // 3. Create Example Zone.
+
+        const exampleZoneResponse = await this.createZoneUseCase.execute({
+          name: 'Example Zone',
+          description: 'Example Zone',
+        });
+        const exampleZone = exampleZoneResponse.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example zone created: ${JSON.stringify(exampleZone)}`,
+        );
+
+        infrastructureResponse.zone = exampleZone;
+
+        // 4. Create Example Floor.
+
+        const exampleFloorResponse = await this.postFloorUseCase.execute({
+          name: 'Example Floor',
+          description: 'Example Floor',
+          zoneId: exampleZone.id,
+        });
+        const exampleFloor = exampleFloorResponse.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example floor created: ${JSON.stringify(exampleFloor)}`,
+        );
+
+        infrastructureResponse.floor = exampleFloor;
+
+        // 5. Create Example Space Type Room.
+
+        const exampleSpaceTypeRoomResponse =
+          await this.postSpaceUseCase.execute({
+            type: SPACE_ENTITY_TYPE_ENUM.ROOM,
+            code: 1,
+            description: 'Example room',
+            floorId: exampleFloor.id,
+          });
+        const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example space type room created: ${JSON.stringify(exampleSpaceTypeRoom)}`,
+        );
+
+        infrastructureResponse.spaces.push(exampleSpaceTypeRoom);
+
+        // 5. Create Sub Space for Example Space Type Room.
+
+        const exampleSubSpaceResponse = await this.postSubSpaceUseCase.execute({
+          type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+          description: 'Example sub space',
+          spaceId: exampleSpaceTypeRoom.id,
+        });
+        const exampleSubSpace = exampleSubSpaceResponse.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example sub space created: ${JSON.stringify(exampleSubSpace)}`,
+        );
+
+        infrastructureResponse.subSpaces.push(exampleSubSpace);
+
+        // 6. Create Lock Slot for Example Sub Space.
+
+        const exampleLockSlotResponse = await this.postLockSlotUseCase.execute({
+          subSpaceId: exampleSubSpace.id,
+        });
+        const exampleLockSlot = exampleLockSlotResponse.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example lock slot created: ${JSON.stringify(exampleLockSlot)}`,
+        );
+
+        infrastructureResponse.lockSlots.push(exampleLockSlot);
+
+        // 7. Create Example Space Type CommonArea.
+
+        const exampleSpaceTypeCommonAreaResponse =
+          await this.postSpaceUseCase.execute({
+            type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
+            code: 1,
+            description: 'Example common area',
+            floorId: exampleFloor.id,
+          });
+        const exampleSpaceTypeCommonArea =
+          exampleSpaceTypeCommonAreaResponse.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example space type common area created: ${JSON.stringify(exampleSpaceTypeCommonArea)}`,
+        );
+
+        infrastructureResponse.spaces.push(exampleSpaceTypeCommonArea);
+
+        // 8. Create Sub Space for Example Space Type CommonArea.
+
+        const exampleSubSpaceResponse2 = await this.postSubSpaceUseCase.execute(
+          {
+            type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+            description: 'Example sub space',
+            spaceId: exampleSpaceTypeCommonArea.id,
+          },
+        );
+        const exampleSubSpace2 = exampleSubSpaceResponse2.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example sub space 2 created: ${JSON.stringify(exampleSubSpace2)}`,
+        );
+
+        infrastructureResponse.subSpaces.push(exampleSubSpace2);
+
+        // 9. Create Lock Slot for Example Sub Space.
+
+        const exampleLockSlotResponse2 = await this.postLockSlotUseCase.execute(
+          {
+            subSpaceId: exampleSubSpace2.id,
+          },
+        );
+        const exampleLockSlot2 = exampleLockSlotResponse2.data;
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example lock slot 2 created: ${JSON.stringify(exampleLockSlot2)}`,
+        );
+
+        infrastructureResponse.lockSlots.push(exampleLockSlot2);
+      } catch (error) {
+        this.logger.error('Error creating example infrastructure', error);
+      }
+
+      // 7. Create and setup selected extensions.
+
+      // IMPORTANT:
+      // Every extension need a initializer use case.
+
+      // Create encoder for CardOSAccess V2 if hasCardOSAccessV2PluginExtension is true.
+      //TODO: Implement this.
+
+      // RESPONSE
+
+      return {
+        message: 'Tenant seed created',
+        data: {
+          rootUserPassword: rootUserPassword,
+          adminUserPassword: adminUserPassword,
+          rootUser: rootUser.data,
+          adminUser: adminUser.data,
+          infrastructure: infrastructureResponse,
+        },
+      };
+    } catch (error) {
+      this.logger.error('Error creating tenant seed', error);
+      throw error;
+    }
+  }
+}

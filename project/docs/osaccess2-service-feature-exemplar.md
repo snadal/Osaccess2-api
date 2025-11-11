@@ -86,6 +86,7 @@ export class UsersModule {}
 @Entity()
 export class User {
   /* PRIMARY COLUMNS */
+
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -99,23 +100,65 @@ export class User {
   isActive: boolean;
 
   /* RELATIONS */
+
   @OneToMany(() => Permission, permission => permission.createdBy)
   createdPermissions: Permission[];
 
+  @OneToMany(() => Permission, permission => permission.owner)
+  ownedPermissions: Permission[];
+
+  @OneToMany(() => Method, method => method.createdBy)
+  createdMethods: Method[];
+
   /* PROPERTIES */
+
+  @Column({ default: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT })
+  extension: USER_ENTITY_EXTENSION_ENUM;
+
+  @Column({ default: USER_ENTITY_ROLE_ENUM.GUEST })
+  role: USER_ENTITY_ROLE_ENUM;
+
+  // The name is auto-generated for guests.
   @Column({ nullable: true })
   name: string;
 
-  // ...
+  // Email is not required for guests using card methods.
+  @Column({ nullable: true })
+  email: string;
+
+  // Select false to hide the data field.
+  @Column({ nullable: true, select: false })
+  password: string;
+
+  // Phone number is not required for guests using card methods.
+  @Column({ nullable: true })
+  phoneNumber: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  lastLoginAt: Date;
+
+  // Has OSAccess account.
+  @Column({ nullable: false, default: false })
+  hasOSAccessAccount: boolean;
+
+  // Has Upkey account.
+  @Column({ nullable: false, default: false })
+  hasUpkeyAccount: boolean;
+
+  // Has Rentandpass account.
+  @Column({ nullable: false, default: false })
+  hasRentandpassAccount: boolean;
 }
 ```
 
 **Convenciones:**
 
-- Secciones claramente separadas con comentarios
+- Secciones claramente separadas con comentarios (PRIMARY COLUMNS, RELATIONS, PROPERTIES)
 - Campos sensibles con `select: false` (ej: `password`)
 - Soft delete usando `isActive: boolean`
 - Timestamps automáticos con `@CreateDateColumn` y `@UpdateDateColumn`
+- Valores por defecto para campos como `extension` y `role`
+- Comentarios descriptivos para campos opcionales o con lógica especial
 
 ## 🎯 Use Cases
 
@@ -139,15 +182,23 @@ export class CreateUserUseCase {
     const { role, email, password, name, ...rest } = createUserDto;
 
     // INPUT VALIDATION
+
+    // If Guest, dont need email and password.
     if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
-      ValidationUtils.validateRequiredFields({ email, password, name });
+      ValidationUtils.validateRequiredFields({
+        email,
+        password,
+        name,
+      });
     }
 
     // REPOSITORY
+
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
     // CONFLICT VALIDATION
+
     await RepositoryUtils.checkConflictByFieldName({
       repository: userRepository,
       value: email,
@@ -156,12 +207,15 @@ export class CreateUserUseCase {
     });
 
     // ENCRYPTION
+
     let hashedPassword: string | null = null;
+
     if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
       hashedPassword = await bcrypt.hash(password, 10);
     }
 
     // CREATE MODEL
+
     const createdUserModel = userRepository.create({
       name,
       email,
@@ -171,6 +225,7 @@ export class CreateUserUseCase {
     });
 
     // SAVE NEW MODEL TO DATABASE
+
     const savedUser = await RepositoryUtils.save({
       repository: userRepository,
       entity: createdUserModel,
@@ -179,9 +234,11 @@ export class CreateUserUseCase {
     });
 
     // REMOVE SENSITIVE DATA FROM RESPONSE
+
     delete savedUser.password;
 
     // RESPONSE
+
     return { data: savedUser };
   }
 }
@@ -210,6 +267,7 @@ export class GetUserUseCase {
     getUserDto: GetUserDto,
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
+
     const {
       id,
       email,
@@ -220,6 +278,8 @@ export class GetUserUseCase {
     } = getUserDto;
 
     // INPUT VALIDATION
+
+    // At least one of id or email must be provided
     if (!id && !email) {
       throw new BadRequestException(
         'Missing required fields. Please provide id or email.',
@@ -227,13 +287,16 @@ export class GetUserUseCase {
     }
 
     // REPOSITORY
+
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
     // BUILD QUERY
+
     const queryBuilder = userRepository.createQueryBuilder('user');
 
     // WHERE CONDITIONS
+
     if (id) {
       queryBuilder.where('user.id = :id', { id });
     } else if (email) {
@@ -241,6 +304,7 @@ export class GetUserUseCase {
     }
 
     // INCLUDE DELETED RECORDS
+
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
       alias: 'user',
@@ -248,6 +312,7 @@ export class GetUserUseCase {
     });
 
     // FIELD SELECTION
+
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
       repository: userRepository,
@@ -256,6 +321,7 @@ export class GetUserUseCase {
     });
 
     // INCLUDE SENSITIVE FIELDS
+
     if (includeSensitiveFields) {
       const sensitiveFields = ['password'];
       RepositoryUtils.applySensitiveFields({
@@ -267,6 +333,7 @@ export class GetUserUseCase {
     }
 
     // INCLUDE RELATIONS
+
     RepositoryUtils.applyRelations({
       queryBuilder,
       repository: userRepository,
@@ -275,6 +342,7 @@ export class GetUserUseCase {
     });
 
     // QUERY EXECUTION
+
     const user = await RepositoryUtils.getEntityByQueryBuilder<User>({
       queryBuilder,
       logger: this.logger,
@@ -282,10 +350,13 @@ export class GetUserUseCase {
 
     if (!user) {
       const identifier = id ? `ID ${id}` : `email ${email}`;
-      throw new NotFoundException(`User with ${identifier} not found.`);
+      throw new NotFoundException(
+        `User with ${identifier} not found. Please provide a valid identifier.`,
+      );
     }
 
     // RESPONSE
+
     return { data: user };
   }
 }
@@ -315,6 +386,7 @@ export class ListUsersUseCase {
     listUsersDto: ListUsersDto,
   ): Promise<CommonListResponseDto<User>> {
     // INPUT DESTRUCTURING
+
     const {
       ids,
       roles,
@@ -330,19 +402,24 @@ export class ListUsersUseCase {
     } = listUsersDto;
 
     // REPOSITORY
+
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
     // BUILD QUERY
+
     const queryBuilder = userRepository.createQueryBuilder('user');
 
     // WHERE CONDITIONS
+
     if (ids?.length > 0) {
       queryBuilder.andWhere('user.id IN (:...ids)', { ids });
     }
+
     if (roles?.length > 0) {
       queryBuilder.andWhere('user.role IN (:...roles)', { roles });
     }
+
     if (extensions?.length > 0) {
       queryBuilder.andWhere('user.extension IN (:...extensions)', {
         extensions,
@@ -350,6 +427,7 @@ export class ListUsersUseCase {
     }
 
     // INCLUDE DELETED RECORDS
+
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
       alias: 'user',
@@ -357,6 +435,7 @@ export class ListUsersUseCase {
     });
 
     // FIELD SELECTION
+
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
       repository: userRepository,
@@ -365,8 +444,9 @@ export class ListUsersUseCase {
     });
 
     // INCLUDE SENSITIVE FIELDS
+
     if (includeSensitiveFields) {
-      const sensitiveFields = ['password'];
+      const sensitiveFields = ['password']; // Define per entity
       RepositoryUtils.applySensitiveFields({
         queryBuilder,
         repository: userRepository,
@@ -376,6 +456,7 @@ export class ListUsersUseCase {
     }
 
     // INCLUDE RELATIONS
+
     RepositoryUtils.applyRelations({
       queryBuilder,
       repository: userRepository,
@@ -402,6 +483,7 @@ export class ListUsersUseCase {
     });
 
     // QUERY EXECUTION
+
     const [users, total] =
       await RepositoryUtils.getEntitiesByQueryBuilder<User>({
         queryBuilder,
@@ -409,6 +491,7 @@ export class ListUsersUseCase {
       });
 
     // BUILD RESPONSE
+
     return buildListResponse<User>({
       data: users,
       total,
@@ -445,42 +528,51 @@ export class UpdateUserUseCase {
     updateUserDto: UpdateUserDto,
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURE
+
     const { id } = updateUserDto;
 
     // INPUT VALIDATION
-    if (!id) {
-      throw new BadRequestException(
-        'No identifier was provided. Please provide id.',
-      );
-    }
+
+    ValidationUtils.validateRequiredFields({
+      id,
+    });
 
     // GET EXISTING USER
+
     let existingUser: User;
     try {
       const response = await this.getUserUseCase.execute({ id });
       existingUser = response.data;
     } catch (error) {
       this.logger.warn('PUT /users', error.message);
-      throw new NotFoundException('User not found.');
+      throw new NotFoundException(`User not found.`);
     }
 
     // VALIDATE ISACTIVE STATE
+
     if (existingUser.isActive !== updateUserDto.isActive) {
       throw new BadRequestException(
         `User is already ${updateUserDto.isActive ? 'active' : 'inactive'}.`,
       );
     }
 
+    // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
+
     // CHECK THAT THERE IS DATA TO UPDATE
+
     if (Object.keys(updateUserDto).length === 0) {
-      return { data: existingUser };
+      return {
+        data: existingUser,
+      };
     }
 
     // REPOSITORY
+
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
     // UPDATE
+
     const updatedUser = await RepositoryUtils.save({
       repository: userRepository,
       entity: {
@@ -491,18 +583,28 @@ export class UpdateUserUseCase {
       logger: this.logger,
     });
 
+    // REMOVE SENSITIVE DATA FROM RESPONSE
+
+    delete updatedUser.password;
+
     // RESPONSE
-    return { data: updatedUser };
+
+    return {
+      data: updatedUser,
+    };
   }
 }
 ```
 
 **Patrones clave:**
 
+- Uso de `ValidationUtils.validateRequiredFields` para validación de entrada
 - Reutilización de `GetUserUseCase` para obtener entidad existente
 - Validación de estado antes de actualizar
 - Retorno temprano si no hay cambios
 - Uso de `RepositoryUtils.save` para guardar con manejo de errores
+- Eliminación de datos sensibles antes de retornar
+- Scope por defecto: singleton (sin `Scope.REQUEST`)
 
 ### 5. Delete User
 
@@ -520,16 +622,20 @@ export class DeleteUserUseCase {
     deleteUserDto: DeleteUserDto,
   ): Promise<CommonDeleteResponseDto> {
     // INPUT DESTRUCTURING
+
     const { id } = deleteUserDto;
 
     // INPUT VALIDATION
+
     ValidationUtils.validateRequiredFields({ id });
 
     // REPOSITORY
+
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
     // FIND EXISTING MODEL
+
     const existingUser = await RepositoryUtils.getEntityByFieldName({
       repository: userRepository,
       id,
@@ -537,6 +643,7 @@ export class DeleteUserUseCase {
     });
 
     // SOFT DELETE MODEL
+
     if (existingUser.isActive) {
       existingUser.isActive = false;
       await RepositoryUtils.save({
@@ -548,6 +655,7 @@ export class DeleteUserUseCase {
     }
 
     // RESPONSE
+
     return { data: { message: 'User deleted successfully' } };
   }
 }
@@ -821,24 +929,54 @@ export class CreateUserDto {
 
 ```typescript
 export class GetUserDto {
-  @ApiPropertyOptional({ type: Number })
-  @IsOptional()
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional() // Optional for url path parameters
   @Type(() => Number)
   @IsNumber()
   id?: number;
 
-  @ApiPropertyOptional({ type: String })
+  @ApiPropertyOptional({
+    type: String,
+  })
   @IsOptional()
   @IsString()
   email?: string;
 
-  @ApiPropertyOptional({ type: Boolean })
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   includeDeleted?: boolean;
 
-  // ...
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeSensitiveFields?: boolean;
+
+  @ApiPropertyOptional({
+    enum: USER_ENTITY_FIELDS_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: USER_ENTITY_FIELDS_ENUM[];
+
+  @ApiPropertyOptional({
+    enum: USER_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })
+  includeRelations?: USER_ENTITY_INCLUDE_ENUM[];
 }
 ```
 
@@ -846,13 +984,131 @@ export class GetUserDto {
 
 ```typescript
 export class ListUsersDto extends CommonPaginationDto {
-  @ApiPropertyOptional({ type: Number, isArray: true })
+  @ApiPropertyOptional({
+    type: Number,
+    isArray: true,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   ids?: number[];
 
-  // ...
+  @ApiPropertyOptional({
+    enum: USER_ENTITY_ROLE_ENUM,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_ROLE_ENUM, { each: true })
+  roles?: USER_ENTITY_ROLE_ENUM[];
+
+  @ApiPropertyOptional({
+    enum: USER_ENTITY_EXTENSION_ENUM,
+    isArray: true,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_EXTENSION_ENUM, { each: true })
+  extensions?: USER_ENTITY_EXTENSION_ENUM[];
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeDeleted?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeSensitiveFields?: boolean;
+
+  @ApiPropertyOptional({
+    enum: USER_ENTITY_FIELDS_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: USER_ENTITY_FIELDS_ENUM[];
+
+  @ApiPropertyOptional({
+    enum: USER_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(USER_ENTITY_INCLUDE_ENUM, { each: true })
+  includeRelations?: USER_ENTITY_INCLUDE_ENUM[];
+}
+```
+
+#### Update DTO
+
+```typescript
+export class UpdateUserDto {
+  @ApiProperty({
+    type: Number,
+    required: false,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  id?: number;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @ApiProperty({
+    enum: USER_ENTITY_ROLE_ENUM,
+    required: false,
+  })
+  @IsOptional()
+  @IsEnum(USER_ENTITY_ROLE_ENUM)
+  role?: USER_ENTITY_ROLE_ENUM;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  email?: string;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  password?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiProperty({
+    enum: USER_ENTITY_EXTENSION_ENUM,
+    required: false,
+  })
+  @IsOptional()
+  @IsEnum(USER_ENTITY_EXTENSION_ENUM)
+  extension?: USER_ENTITY_EXTENSION_ENUM;
 }
 ```
 
@@ -867,7 +1123,85 @@ export class ListUsersDto extends CommonPaginationDto {
 
 ### Estructura de Controllers
 
+**Patrón de Imports:**
+
 ```typescript
+// 1. NestJS core
+import { Body, Controller, Post, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+
+// 2. Constantes
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+
+// 3. Decoradores compartidos
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+
+// 4. DTOs compartidos
+import { CommonSingleResponseDto, CommonListResponseDto, CommonDeleteResponseDto } from 'src/shared/common/dto';
+
+// 5. Entidades (rutas relativas)
+import { User } from '../../entities/user.entity';
+
+// 6. Imports locales (rutas relativas)
+import { CreateUserDto } from './create-user.dto';
+import { CreateUserUseCase } from './create-user.use-case';
+```
+
+**Ejemplo de Create Controller:**
+
+```typescript
+import { Body, Controller, Post, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { User } from '../../entities/user.entity';
+import { CreateUserDto } from './create-user.dto';
+import { CreateUserUseCase } from './create-user.use-case';
+
+@SwaggerDecorator('Core - Users')
+@Controller()
+export class CreateUserController {
+  constructor(private readonly createUserUseCase: CreateUserUseCase) {}
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Post('users')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Create a new user',
+  })
+  async createUser(
+    @Body() createUserDto: CreateUserDto,
+  ): Promise<CommonSingleResponseDto<User>> {
+    return await this.createUserUseCase.execute(createUserDto);
+  }
+}
+```
+
+**Ejemplo de Get Controller:**
+
+```typescript
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  Request,
+  Version,
+} from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { User } from '../../entities/user.entity';
+import { GetUserDto } from './get-user.dto';
+import { GetUserUseCase } from './get-user.use-case';
+
 @SwaggerDecorator('Core - Users')
 @Controller()
 export class GetUserController {
@@ -876,7 +1210,9 @@ export class GetUserController {
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/me')
   @Version('1')
-  @ApiOperation({ summary: 'Get user me' })
+  @ApiOperation({
+    summary: 'Get user me',
+  })
   async getUserMe(
     @Request() req: any,
     @Query() getUserDto: GetUserDto,
@@ -888,7 +1224,9 @@ export class GetUserController {
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/:id')
   @Version('1')
-  @ApiOperation({ summary: 'Get user by ID' })
+  @ApiOperation({
+    summary: 'Get user by ID',
+  })
   async getUserById(
     @Param('id') id: number,
     @Query() getUserDto: GetUserDto,
@@ -899,13 +1237,142 @@ export class GetUserController {
 }
 ```
 
+**Ejemplo de List Controller:**
+
+```typescript
+import { Controller, Get, Query, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonListResponseDto } from 'src/shared/common/dto';
+
+import { User } from '../../entities/user.entity';
+import { ListUsersDto } from './list-users.dto';
+import { ListUsersUseCase } from './list-users.use-case';
+
+@SwaggerDecorator('Core - Users')
+@Controller()
+export class ListUsersController {
+  constructor(private readonly listUsersUseCase: ListUsersUseCase) {}
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Get('users')
+  @Version('1')
+  @ApiOperation({
+    summary: 'List users',
+  })
+  async listUsers(
+    @Query() listUsersDto: ListUsersDto,
+  ): Promise<CommonListResponseDto<User>> {
+    return await this.listUsersUseCase.execute(listUsersDto);
+  }
+}
+```
+
+**Ejemplo de Update Controller:**
+
+```typescript
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Put,
+  Version,
+} from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { User } from '../../entities/user.entity';
+import { UpdateUserDto } from './update-user.dto';
+import { UpdateUserUseCase } from './update-user.use-case';
+
+@SwaggerDecorator('Core - Users')
+@Controller()
+export class UpdateUserController {
+  constructor(private readonly updateUserUseCase: UpdateUserUseCase) {}
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Put('users/:id')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Update user by id',
+  })
+  @HttpCode(HttpStatus.OK)
+  async updateUserById(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateUserDto: UpdateUserDto,
+  ): Promise<CommonSingleResponseDto<User>> {
+    updateUserDto.id = id;
+    return await this.updateUserUseCase.execute(updateUserDto);
+  }
+}
+```
+
+**Ejemplo de Delete Controller:**
+
+```typescript
+import {
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Version,
+} from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+
+import { DeleteUserDto } from './delete-user.dto';
+import { DeleteUserUseCase } from './delete-user.use-case';
+
+@SwaggerDecorator('Core - Users')
+@Controller()
+export class DeleteUserController {
+  constructor(private readonly deleteUserUseCase: DeleteUserUseCase) {}
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Delete('users/:id')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Delete user by ID',
+  })
+  @HttpCode(HttpStatus.OK)
+  async deleteUserById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<CommonDeleteResponseDto> {
+    const deleteUserDto: DeleteUserDto = { id };
+    return await this.deleteUserUseCase.execute(deleteUserDto);
+  }
+}
+```
+
 **Convenciones:**
 
+- **Imports organizados**: NestJS core → Constantes → Decoradores → DTOs compartidos → Entidades (relativas) → Locales (relativas)
+- **Tipado de respuestas**: 
+  - `Promise<CommonSingleResponseDto<Entity>>` para create, get, update
+  - `Promise<CommonListResponseDto<Entity>>` para list
+  - `Promise<CommonDeleteResponseDto>` para delete
 - Decorador `@SwaggerDecorator` para agrupar endpoints en Swagger
 - Decorador `@Roles` para autorización
-- Decorador `@Version` para versionado de API
+- Decorador `@Version('1')` para versionado de API (sin prefijo `v1/` en rutas)
+- Decorador `@ApiOperation` con summary descriptivo
+- Decorador `@HttpCode(HttpStatus.OK)` en PUT y DELETE (no usar números literales)
 - Extracción de parámetros y delegación al use case
 - Conversión de tipos cuando es necesario
+- Uso de `ParseIntPipe` para validar parámetros numéricos en rutas
+- Rutas sin prefijo `v1/` (el versionado se maneja con `@Version('1')`)
 
 ## ✅ Mejores Prácticas
 
@@ -978,7 +1445,7 @@ import { Repository } from 'typeorm';
 
 // 3. Módulos compartidos
 import { RepositoryService } from 'src/modules/repository/repository.service';
-import { RepositoryUtils } from 'src/shared/common/utils';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 
 // 4. Módulos locales (relativos)
 import { User } from '../../entities/user.entity';
@@ -988,7 +1455,7 @@ import { GetUserDto } from './get-user.dto';
 ### 6. Scope de Inyección
 
 - **Por defecto**: `Scope.REQUEST` (una instancia por request)
-- **Singleton**: Solo si es necesario compartir estado entre requests
+- **Singleton**: Solo si es necesario compartir estado entre requests (ej: `UpdateUserUseCase` usa singleton para reutilizar `GetUserUseCase`)
 
 ### 7. Soft Delete
 

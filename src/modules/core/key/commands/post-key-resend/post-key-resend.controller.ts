@@ -1,1 +1,0 @@
-//POST /key/:id/resend

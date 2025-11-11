@@ -10,12 +10,13 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { UpdateUserDto } from 'src/modules/core/users/use-cases/update-user/update-user.dto';
-import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { User } from '../../entities/user.entity';
+import { UpdateUserDto } from './update-user.dto';
+import { UpdateUserUseCase } from './update-user.use-case';
 
 @SwaggerDecorator('Core - Users')
 @Controller()

@@ -1,42 +1,41 @@
 import { Module } from '@nestjs/common';
-import { EmailTemplateModule } from 'src/modules/core/email-template/email-template.module';
-import { EncoderModule } from 'src/modules/core/encoder/encoder.module';
-import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
-import { FloorModule } from 'src/modules/core/floor/floor.module';
-import { GatewayModule } from 'src/modules/core/gateway/gateway.module';
-import { GatewaySlotModule } from 'src/modules/core/gateway-slot/gateway-slot.module';
-import { HealthModule } from 'src/modules/core/health/health.module';
-import { HttpLogsModule } from 'src/modules/core/http-logs/http-logs.module';
-import { KeyModule } from 'src/modules/core/key/key.module';
-import { LockModule } from 'src/modules/core/lock/lock.module';
-import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
-import { LockSlotActivityModule } from 'src/modules/core/lock-slot-activity/lock-slot-activity.module';
-import { MethodsModule } from 'src/modules/core/methods/methods.module';
-import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
-import { SpaceModule } from 'src/modules/core/space/space.module';
-import { SpaceTagModule } from 'src/modules/core/space-tag/space-tag.module';
-import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
-import { TenantModule } from 'src/modules/core/tenant/tenant.module';
-import { UsersModule } from 'src/modules/core/users/users.module';
-import { ZoneModule } from 'src/modules/core/zone/zone.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+
+import { EmailTemplateModule } from './email-template/email-template.module';
+import { EncoderModule } from './encoder/encoder.module';
+import { ExtensionSettingsModule } from './extension-settings/extension-settings.module';
+import { FloorModule } from './floor/floor.module';
+import { GatewayModule } from './gateway/gateway.module';
+import { GatewaySlotModule } from './gateway-slot/gateway-slot.module';
+import { HttpLogsModule } from './http-logs/http-logs.module';
+import { KeysModule } from './keys/keys.module';
+import { LockModule } from './lock/lock.module';
+import { LockSlotModule } from './lock-slot/lock-slot.module';
+import { LockSlotRecordsModule } from './lock-slot-records/lock-slot-records.module';
+import { MethodsModule } from './methods/methods.module';
+import { PermissionsModule } from './permissions/permissions.module';
+import { SpaceModule } from './space/space.module';
+import { SpaceTagModule } from './space-tag/space-tag.module';
+import { SubSpaceModule } from './sub-space/sub-space.module';
+import { TenantModule } from './tenant/tenant.module';
+import { UsersModule } from './users/users.module';
+import { ZonesModule } from './zones/zones.module';
 
 @Module({
   imports: [
     RepositoryModule,
     ExtensionSettingsModule,
     FloorModule,
-    ZoneModule,
+    ZonesModule,
     EncoderModule,
     EmailTemplateModule,
     GatewayModule,
     GatewaySlotModule,
-    HealthModule,
     HttpLogsModule,
-    KeyModule,
+    KeysModule,
     LockModule,
     LockSlotModule,
-    LockSlotActivityModule,
+    LockSlotRecordsModule,
     MethodsModule,
     PermissionsModule,
     SpaceModule,
@@ -55,12 +54,11 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     FloorModule,
     GatewayModule,
     GatewaySlotModule,
-    HealthModule,
     HttpLogsModule,
-    KeyModule,
+    KeysModule,
     LockModule,
     LockSlotModule,
-    LockSlotActivityModule,
+    LockSlotRecordsModule,
     MethodsModule,
     PermissionsModule,
     SpaceModule,
@@ -68,7 +66,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
     SubSpaceModule,
     TenantModule,
     UsersModule,
-    ZoneModule,
+    ZonesModule,
   ],
 })
 export class CoreModule {}

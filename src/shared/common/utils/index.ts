@@ -9,3 +9,4 @@
 export { buildListResponse } from './build-list-response.util';
 export { ClassTransformerUtils } from './class-transformer.utils';
 export { RepositoryUtils } from './repository.util';
+export { ValidationUtils } from './validation.util';

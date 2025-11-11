@@ -1,10 +1,13 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { ListPermissionDto } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.dto';
-import { ListPermissionUseCase } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.use-case';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonListResponseDto } from 'src/shared/common/dto';
+
+import { Permission } from '../../entities/permission.entity';
+import { ListPermissionDto } from './list-permission.dto';
+import { ListPermissionUseCase } from './list-permission.use-case';
 
 @SwaggerDecorator('Core - Permissions')
 @Controller()
@@ -19,7 +22,7 @@ export class ListPermissionController {
   })
   async listPermission(
     @Query() listPermissionDto: ListPermissionDto,
-  ): Promise<any> {
+  ): Promise<CommonListResponseDto<Permission>> {
     return await this.listPermissionUseCase.execute(listPermissionDto);
   }
 }

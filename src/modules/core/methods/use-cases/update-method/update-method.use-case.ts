@@ -3,9 +3,8 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
-import { RepositoryUtils } from 'src/shared/common/utils';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
 import { Repository } from 'typeorm';
 
 import { Method } from '../../entities/method.entity';
@@ -24,7 +23,7 @@ export class UpdateMethodUseCase {
   async execute(
     updateMethodDto: UpdateMethodDto,
   ): Promise<CommonSingleResponseDto<Method>> {
-    // INPUT DESTRUCTURE
+    // INPUT DESTRUCTURING
 
     const { id } = updateMethodDto;
 

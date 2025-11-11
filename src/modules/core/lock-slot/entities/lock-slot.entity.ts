@@ -1,6 +1,6 @@
-import { Key } from 'src/modules/core/key/entities/key.entity';
+import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { Lock } from 'src/modules/core/lock/entities/lock.entity';
-import { LockSlotActivity } from 'src/modules/core/lock-slot-activity/entities/lock-slot-activity.entity';
+import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import {
   Column,
@@ -53,11 +53,8 @@ export class LockSlot {
   @OneToMany(() => Key, key => key.lockSlot)
   keys: Key[];
 
-  @OneToMany(
-    () => LockSlotActivity,
-    lockSlotActivity => lockSlotActivity.lockSlot,
-  )
-  lockSlotActivity: LockSlotActivity[];
+  @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.lockSlot)
+  lockSlotRecords: LockSlotRecord[];
 
   /* PROPERTIES */
 

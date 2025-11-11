@@ -180,7 +180,7 @@ export enum LOCK_SLOT_ENTITY_INCLUDE_ENUM {
   SUB_SPACE = 'subSpace',
   LOCK = 'lock',
   KEYS = 'keys',
-  LOCK_SLOT_ACTIVITY = 'lockSlotActivity',
+  LOCK_SLOT_RECORDS = 'lockSlotRecords',
 }
 
 // LOCK ENTITY
@@ -320,24 +320,24 @@ export enum KEY_ENTITY_FIELDS_ENUM {
 
 export enum KEY_ENTITY_INCLUDE_ENUM {
   METHOD = 'method',
-  LOCK_SLOT_ACTIVITY = 'lockSlotActivity',
+  LOCK_SLOT_RECORDS = 'lockSlotRecords',
   LOCK_SLOT = 'lockSlot',
 }
 
-// LOCK SLOT ACTIVITY
+// LOCK SLOT RECORD
 
-export enum LOCK_SLOT_ACTIVITY_ENTITY_TYPE_ENUM {}
+export enum LOCK_SLOT_RECORD_ENTITY_TYPE_ENUM {}
 
-export enum LOCK_SLOT_ACTIVITY_ENTITY_RECORD_TYPE_ENUM {}
+export enum LOCK_SLOT_RECORD_ENTITY_RECORD_TYPE_ENUM {}
 
-export enum LOCK_SLOT_ACTIVITY_ENTITY_FIELDS_ENUM {
+export enum LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
 }
 
-export enum LOCK_SLOT_ACTIVITY_ENTITY_INCLUDE_ENUM {
+export enum LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM {
   LOCK_SLOT = 'lockSlot',
   KEY = 'key',
 }

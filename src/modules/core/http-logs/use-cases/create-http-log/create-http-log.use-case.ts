@@ -3,7 +3,7 @@ import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils/repository.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { ValidationUtils } from 'src/shared/validation/utils/validation.util';
+import { ValidationUtils } from 'src/shared/common/utils/validation.util';
 import { Repository } from 'typeorm';
 
 import { HttpLog } from '../../entities/http-log.entity';

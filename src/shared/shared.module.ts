@@ -4,7 +4,7 @@ import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
 import { LoggingModule } from './logging/logging.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
-import { ValidationModule } from './validation/validation.module';
+import { PipesModule } from './pipes/pipes.module';
 
 /**
  * Shared Module - Main Global Module
@@ -16,7 +16,7 @@ import { ValidationModule } from './validation/validation.module';
  *
  * Architecture:
  * - AuthModule: Authentication and authorization
- * - ValidationModule: Request validation and transformation
+ * - PipesModule: Request validation and transformation
  * - LoggingModule: Logging, tracing, and error handling
  * - MonitoringModule: Performance monitoring and timeouts
  * - CommonModule: Shared DTOs, decorators, and utilities
@@ -33,7 +33,7 @@ import { ValidationModule } from './validation/validation.module';
   imports: [
     // Core functionality modules
     AuthModule, // Authentication and authorization system
-    ValidationModule, // Request validation and transformation
+    PipesModule, // Request validation and transformation
     LoggingModule, // Logging, tracing, and error handling
     MonitoringModule, // Performance monitoring and timeouts
     CommonModule, // Shared DTOs, decorators, and utilities
@@ -44,7 +44,7 @@ import { ValidationModule } from './validation/validation.module';
   exports: [
     // Export all sub-modules for potential use in other modules
     AuthModule,
-    ValidationModule,
+    PipesModule,
     LoggingModule,
     MonitoringModule,
     CommonModule,

@@ -42,10 +42,12 @@ export class ListUsersUseCase {
     } = listUsersDto;
 
     // REPOSITORY
+
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
     // BUILD QUERY
+
     const queryBuilder = userRepository.createQueryBuilder('user');
 
     // WHERE CONDITIONS

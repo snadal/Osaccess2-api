@@ -5,11 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
-import { PostTenantUseCase } from 'src/modules/core/tenant/commands/post-tenant/post-tenant.use-case';
-import { PostTenantSeedUseCase } from 'src/modules/core/tenant/commands/post-tenant-seed/post-tenant-seed.use-case';
-import { PutTenantUseCase } from 'src/modules/core/tenant/commands/put-tenant/put-tenant.use-case';
+import { CreateTenantUseCase } from 'src/modules/core/tenant/use-cases/create-tenant/create-tenant.use-case';
+import { LaunchTenantSeedUseCase } from 'src/modules/core/tenant/use-cases/launch-tenant-seed/launch-tenant-seed.use-case';
+import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { GetTenantUseCase } from 'src/modules/core/tenant/queries/get-tenant/get-tenant.use-case';
+import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { PostRootTenantInitializeDto } from 'src/modules/extensions/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.dto';
 import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
@@ -25,11 +25,11 @@ export class PostRootTenantInitializeUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly getTenantUseCase: GetTenantUseCase,
-    private readonly postTenantUseCase: PostTenantUseCase,
-    private readonly putTenantUseCase: PutTenantUseCase,
+    private readonly createTenantUseCase: CreateTenantUseCase,
+    private readonly updateTenantUseCase: UpdateTenantUseCase,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
     private readonly getOmnilockHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
-    private readonly postTenantSeedUseCase: PostTenantSeedUseCase,
+    private readonly launchTenantSeedUseCase: LaunchTenantSeedUseCase,
   ) {}
 
   async execute(
@@ -120,7 +120,7 @@ export class PostRootTenantInitializeUseCase {
 
     if (!tenant) {
       // Create tenant.
-      const response = await this.postTenantUseCase.execute(
+      const response = await this.createTenantUseCase.execute(
         postRootTenantInitializeDto,
       );
       tenant = response.data;
@@ -165,7 +165,7 @@ export class PostRootTenantInitializeUseCase {
       tenant.omnilockHotelData = scienerTTLockHotelData;
 
       try {
-        await this.putTenantUseCase.execute(tenant);
+        await this.updateTenantUseCase.execute(tenant);
       } catch (error) {
         this.logger.error(
           'Error updating tenant with Omnilock Hotel Data',
@@ -181,7 +181,7 @@ export class PostRootTenantInitializeUseCase {
     let seedResponse: any = null;
 
     try {
-      seedResponse = await this.postTenantSeedUseCase.execute({
+      seedResponse = await this.launchTenantSeedUseCase.execute({
         rootUserName,
         rootUserEmail,
         adminUserName,
@@ -200,7 +200,7 @@ export class PostRootTenantInitializeUseCase {
       seedResponse.data.infrastructure
     ) {
       tenant.isFullInitialized = true;
-      await this.putTenantUseCase.execute(tenant);
+      await this.updateTenantUseCase.execute(tenant);
     }
 
     this.logger.info(

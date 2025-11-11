@@ -14,14 +14,14 @@ import { GetLockSlotListByInfrastructureController } from 'src/modules/core/lock
 import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
 import { SpaceModule } from 'src/modules/core/space/space.module';
 import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
-import { ZoneModule } from 'src/modules/core/zone/zone.module';
+import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
   imports: [
     RepositoryModule,
-    ZoneModule,
+    ZonesModule,
     FloorModule,
     SpaceModule,
     SubSpaceModule,

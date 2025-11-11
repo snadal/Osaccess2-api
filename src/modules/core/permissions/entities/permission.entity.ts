@@ -3,7 +3,7 @@ import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Space } from 'src/modules/core/space/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
-import { Zone } from 'src/modules/core/zone/entities/zone.entity';
+import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import {
   Column,
   CreateDateColumn,

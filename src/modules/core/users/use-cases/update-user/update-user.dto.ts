@@ -20,7 +20,7 @@ export class UpdateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  id?: number;
+  id: number;
 
   @ApiProperty({
     type: String,

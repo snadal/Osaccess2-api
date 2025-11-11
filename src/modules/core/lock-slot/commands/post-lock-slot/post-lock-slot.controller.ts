@@ -1,9 +1,13 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { PostLockSlotDto } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.dto';
-import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { LockSlot } from '../../entities/lock-slot.entity';
+import { PostLockSlotDto } from './post-lock-slot.dto';
+import { PostLockSlotUseCase } from './post-lock-slot.use-case';
 
 /**
  * Future mixed endpoint routes:
@@ -16,8 +20,14 @@ export class PostLockSlotController {
   constructor(private readonly postLockSlotUseCase: PostLockSlotUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('v1/lock-slots')
-  async postLockSlot(@Body() postLockSlotDto: PostLockSlotDto): Promise<any> {
+  @Post('lock-slots')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Create lock slot',
+  })
+  async postLockSlot(
+    @Body() postLockSlotDto: PostLockSlotDto,
+  ): Promise<CommonSingleResponseDto<LockSlot>> {
     return await this.postLockSlotUseCase.execute(postLockSlotDto);
   }
 }

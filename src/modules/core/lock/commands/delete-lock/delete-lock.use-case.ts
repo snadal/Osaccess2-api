@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { DeleteLockDto } from 'src/modules/core/lock/commands/delete-lock/delete-lock.dto';
 import { PutLockUseCase } from 'src/modules/core/lock/commands/put-lock/put-lock.use-case';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable()
@@ -14,9 +15,11 @@ export class DeleteLockUseCase {
     private readonly putLockUseCase: PutLockUseCase,
   ) {}
 
-  async execute(deleteLockDto: DeleteLockDto): Promise<{ message: string }> {
+  async execute(
+    deleteLockDto: DeleteLockDto,
+  ): Promise<CommonDeleteResponseDto> {
     try {
-      // INPUT DESTRUCTURE
+      // INPUT DESTRUCTURING
 
       const { id } = deleteLockDto;
 
@@ -35,7 +38,9 @@ export class DeleteLockUseCase {
       await this.putLockUseCase.execute(updateDto);
 
       return {
-        message: `Lock with id ${deleteLockDto.id} has been successfully deleted.`,
+        data: {
+          message: `Lock with id ${deleteLockDto.id} has been successfully deleted.`,
+        },
       };
     } catch (error) {
       this.logger.warn('DELETE /locks', error.message);
