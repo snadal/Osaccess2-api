@@ -7,15 +7,15 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { Floor } from 'src/modules/core/floor/entities/floor.entity';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
+import { Floor } from 'src/modules/core/floors/entities/floor.entity';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionDto } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.dto';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
-import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
-import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
+import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { Zone } from 'src/modules/core/zones/entities/zone.entity';
@@ -33,8 +33,8 @@ export class CreatePermissionUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getSpaceListUseCase: ListSpacesUseCase,
-    private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
-    private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
+    private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
+    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
   ) {}
 
   async execute(
@@ -51,7 +51,7 @@ export class CreatePermissionUseCase {
       floorIds,
       spaceIds,
       subSpaceIds,
-      skipWarningForInvalidLockSlots = false,
+      //skipWarningForInvalidLockSlots = false,
       skipWarningForConflictingPermissions = false,
       invalidateConflictingPermissions = false,
     } = createPermissionDto;
@@ -140,7 +140,7 @@ ids: floorIds,
       spaces = spacesQuery.data;
     }
     if (subSpaceIds?.length > 0) {
-      const subSpacesQuery = await this.getSubSpaceListUseCase.execute({
+      const subSpacesQuery = await this.listSubSpacesUseCase.execute({
         ids: subSpaceIds,
       });
       subSpaces = subSpacesQuery.data;
@@ -157,13 +157,13 @@ ids: floorIds,
 
     let lockSlots: LockSlot[] = [];
 
-    lockSlots = await this.getLockSlotListByInfrastructureUseCase.execute({
-      floorIds,
+    const lockSlotResponse = await this.listLockSlotsUseCase.execute({
       zoneIds,
+      floorIds,
       spaceIds,
       subSpaceIds,
-      //skipWarningForInvalidLockSlots = skipWarningForInvalidLockSlots, // Skip not found lockSlots error.
     });
+    lockSlots = lockSlotResponse.data;
     if (!lockSlots || lockSlots.length === 0) {
       throw new UnprocessableEntityException(
         `There is no one valid LockSlot to send a key. `,

@@ -61,7 +61,6 @@ export class DeleteOmnilockKeyUseCase {
     }
 
     const url = `${omnilockServiceUrl}/api/key/delete`;
-    const query = {};
 
     try {
       // Body x-www-form-urlencoded (exactamente como el cURL que funciona)
@@ -111,21 +110,12 @@ export class DeleteOmnilockKeyUseCase {
 
       return { data: { errcode, errmsg, description: errmsg } };
     } catch (error) {
-      const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage =
         responseData?.errmsg ||
         error.response?.statusText ||
         error.message ||
         'Unknown error';
-
-      // Determinar el mensaje de error basado en el formato
-      let errorMessage = exceptionMessage;
-      if (responseData?.errmsg) {
-        errorMessage = responseData.errmsg;
-      } else if (responseData?.error?.message) {
-        errorMessage = responseData.error.message;
-      }
 
       throw new BadRequestException(exceptionMessage);
     }

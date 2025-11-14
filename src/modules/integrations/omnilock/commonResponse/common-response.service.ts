@@ -164,22 +164,14 @@ export class OmnilockCommonResponseService {
    */
   private async handleError(
     error: any,
-    url: string,
-    query: Record<string, any>,
-    startTime: number,
+    _url: string,
+    _query: Record<string, any>,
+    _startTime: number,
   ): Promise<never> {
-    const statusCode = error.response?.status || 500;
-    const responseData = error.response?.data || {};
+    const _statusCode = error.response?.status || 500;
+    const _responseData = error.response?.data || {};
     const exceptionMessage =
       error.response?.statusText || error.message || 'Unknown error';
-
-    // Determinar el mensaje de error basado en el formato
-    let errorMessage = exceptionMessage;
-    if (responseData?.errmsg) {
-      errorMessage = responseData.errmsg;
-    } else if (responseData?.error?.message) {
-      errorMessage = responseData.error.message;
-    }
 
     throw new Error(exceptionMessage);
   }

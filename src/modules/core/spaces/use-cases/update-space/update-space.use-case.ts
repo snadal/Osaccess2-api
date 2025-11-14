@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { GetFloorUseCase } from 'src/modules/core/floors/use-cases/get-floor/get-floor.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { GetSpaceUseCase } from 'src/modules/core/spaces/use-cases/get-space/get-space.use-case';
 import { UpdateSpaceDto } from 'src/modules/core/spaces/use-cases/update-space/update-space.dto';
@@ -21,6 +22,7 @@ export class UpdateSpaceUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
+    private readonly getFloorUseCase: GetFloorUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -45,14 +47,16 @@ export class UpdateSpaceUseCase {
       throw new NotFoundException(`Space not found.`);
     }
 
-    // VALIDATE ISACTIVE STATE
-    if (
-      updateSpaceDto.isActive !== undefined &&
-      existingSpace.isActive === updateSpaceDto.isActive
-    ) {
-      throw new BadRequestException(
-        `Space is already ${updateSpaceDto.isActive ? 'active' : 'inactive'}.`,
-      );
+    // FLOOR VALIDATION
+    if (updateSpaceDto.floorId) {
+      try {
+        await this.getFloorUseCase.execute({ id: updateSpaceDto.floorId });
+      } catch (error) {
+        this.logger.warn('PUT /spaces', error.message);
+        throw new BadRequestException(
+          `The provided floor must exist and be of the correct type.`,
+        );
+      }
     }
 
     // CHECK THAT THERE IS DATA TO UPDATE

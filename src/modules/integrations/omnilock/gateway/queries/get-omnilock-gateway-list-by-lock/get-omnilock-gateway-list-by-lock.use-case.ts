@@ -50,7 +50,6 @@ export class GetOmnilockGatewayListByLockUseCase {
     }
 
     const url = `${omnilockServiceUrl}/api/gateway/listByLock?clientId=${clientId}&token=${token}&ID=${ID}`;
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
 
     try {
       // Enviar Solicitud a Omnilock API
@@ -85,15 +84,11 @@ export class GetOmnilockGatewayListByLockUseCase {
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
 
-      // Determinar el mensaje de error basado en el formato
-      let errorMessage = exceptionMessage;
-      if (responseData?.errmsg) {
-        errorMessage = responseData.errmsg;
-      } else if (responseData?.error?.message) {
-        errorMessage = responseData.error.message;
-      }
-
       if (statusCode === 401) {
+        const errorMessage =
+          responseData?.errmsg ||
+          responseData?.error?.message ||
+          exceptionMessage;
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }
 

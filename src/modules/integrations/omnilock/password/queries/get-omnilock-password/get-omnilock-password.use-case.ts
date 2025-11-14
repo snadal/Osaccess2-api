@@ -75,7 +75,6 @@ export class GetOmnilockPasswordUseCase {
 
     // Construct the URL.
     const url = `${omnilockServiceUrl}/api/password?clientId=${clientId}&token=${token}&ID=${ID}&type=${type}&name=${name}&startDate=${startDate}&endDate=${endDate}`;
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
 
     try {
       // Make the request.

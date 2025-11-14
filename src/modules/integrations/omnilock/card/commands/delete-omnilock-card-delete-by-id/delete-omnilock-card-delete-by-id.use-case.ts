@@ -48,8 +48,6 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
     // Construct the request URL
     const url = `${omnilockServiceUrl}/api/card/deleteByUid`;
 
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
-
     const body = {
       clientId,
       token,

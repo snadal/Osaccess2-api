@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -47,16 +42,6 @@ export class UpdatePermissionUseCase {
     } catch (error) {
       this.logger.warn('PUT /permissions', error.message);
       throw new NotFoundException('Permission not found.');
-    }
-
-    // VALIDATE ISACTIVE STATE
-
-    if (updateData.isActive !== undefined) {
-      if (updateData.isActive === existingPermission.isActive) {
-        throw new BadRequestException(
-          `Permission is already ${updateData.isActive ? 'active' : 'inactive'}.`,
-        );
-      }
     }
 
     // CHECK THAT THERE IS DATA TO UPDATE

@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { FloorModule } from 'src/modules/core/floor/floor.module';
-import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { FloorsModule } from 'src/modules/core/floors/floors.module';
+import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
-import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
+import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -24,11 +24,11 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
   imports: [
     RepositoryModule,
     UsersModule,
-    FloorModule,
+    FloorsModule,
     ZonesModule,
     SpacesModule,
-    SubSpaceModule,
-    LockSlotModule,
+    SubSpacesModule,
+    LockSlotsModule,
     PermissionsModule,
     ConsoleLoggerModule,
   ],

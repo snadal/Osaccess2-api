@@ -1,41 +1,40 @@
 import { Module } from '@nestjs/common';
-import { DeleteExtensionSettingsController } from 'src/modules/core/extension-settings/commands/delete-extension-settings/delete-extension-settings.controller';
-import { DeleteExtensionSettingsUseCase } from 'src/modules/core/extension-settings/commands/delete-extension-settings/delete-extension-settings.use-case';
-// Commands
-import { PostExtensionSettingsController } from 'src/modules/core/extension-settings/commands/post-extension-settings/post-extension-settings.controller';
-import { PostExtensionSettingsUseCase } from 'src/modules/core/extension-settings/commands/post-extension-settings/post-extension-settings.use-case';
-import { PutExtensionSettingsController } from 'src/modules/core/extension-settings/commands/put-extension-settings/put-extension-settings.controller';
-import { PutExtensionSettingsUseCase } from 'src/modules/core/extension-settings/commands/put-extension-settings/put-extension-settings.use-case';
-// Queries
-import { GetExtensionSettingsController } from 'src/modules/core/extension-settings/queries/get-extension-settings/get-extension-settings.controller';
-import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/queries/get-extension-settings/get-extension-settings.use-case';
-import { GetExtensionSettingsListController } from 'src/modules/core/extension-settings/queries/get-extension-settings-list/get-extension-settings-list.controller';
-import { GetExtensionSettingsListUseCase } from 'src/modules/core/extension-settings/queries/get-extension-settings-list/get-extension-settings-list.use-case';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
+
+import { CreateExtensionSettingsController } from './use-cases/create-extension-settings/create-extension-settings.controller';
+import { CreateExtensionSettingsUseCase } from './use-cases/create-extension-settings/create-extension-settings.use-case';
+import { DeleteExtensionSettingsController } from './use-cases/delete-extension-settings/delete-extension-settings.controller';
+import { DeleteExtensionSettingsUseCase } from './use-cases/delete-extension-settings/delete-extension-settings.use-case';
+import { GetExtensionSettingsController } from './use-cases/get-extension-settings/get-extension-settings.controller';
+import { GetExtensionSettingsUseCase } from './use-cases/get-extension-settings/get-extension-settings.use-case';
+import { ListExtensionSettingsController } from './use-cases/list-extension-settings/list-extension-settings.controller';
+import { ListExtensionSettingsUseCase } from './use-cases/list-extension-settings/list-extension-settings.use-case';
+import { UpdateExtensionSettingsController } from './use-cases/update-extension-settings/update-extension-settings.controller';
+import { UpdateExtensionSettingsUseCase } from './use-cases/update-extension-settings/update-extension-settings.use-case';
 
 @Module({
   imports: [RepositoryModule, ConsoleLoggerModule],
   controllers: [
-    PostExtensionSettingsController,
-    PutExtensionSettingsController,
-    DeleteExtensionSettingsController,
+    CreateExtensionSettingsController,
     GetExtensionSettingsController,
-    GetExtensionSettingsListController,
+    ListExtensionSettingsController,
+    UpdateExtensionSettingsController,
+    DeleteExtensionSettingsController,
   ],
   providers: [
-    PostExtensionSettingsUseCase,
-    PutExtensionSettingsUseCase,
-    DeleteExtensionSettingsUseCase,
+    CreateExtensionSettingsUseCase,
     GetExtensionSettingsUseCase,
-    GetExtensionSettingsListUseCase,
+    ListExtensionSettingsUseCase,
+    UpdateExtensionSettingsUseCase,
+    DeleteExtensionSettingsUseCase,
   ],
   exports: [
-    PostExtensionSettingsUseCase,
-    PutExtensionSettingsUseCase,
-    DeleteExtensionSettingsUseCase,
+    CreateExtensionSettingsUseCase,
     GetExtensionSettingsUseCase,
-    GetExtensionSettingsListUseCase,
+    ListExtensionSettingsUseCase,
+    UpdateExtensionSettingsUseCase,
+    DeleteExtensionSettingsUseCase,
   ],
 })
 export class ExtensionSettingsModule {}

@@ -60,7 +60,6 @@ export class PutOmnilockGatewayRenameUseCase {
     }
 
     const url = `${omnilockServiceUrl}/api/gateway/rename`;
-    const query = {};
 
     try {
       const response = await axios.put<PutOmnilockGatewayRenameResponseData>(
@@ -99,21 +98,12 @@ export class PutOmnilockGatewayRenameUseCase {
 
       return { data: response.data };
     } catch (error) {
-      const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage =
         responseData?.errmsg ||
         error.response?.statusText ||
         error.message ||
         'Unknown error';
-
-      // Determinar el mensaje de error basado en el formato
-      let errorMessage = exceptionMessage;
-      if (responseData?.errmsg) {
-        errorMessage = responseData.errmsg;
-      } else if (responseData?.error?.message) {
-        errorMessage = responseData.error.message;
-      }
 
       throw new BadRequestException(exceptionMessage);
     }

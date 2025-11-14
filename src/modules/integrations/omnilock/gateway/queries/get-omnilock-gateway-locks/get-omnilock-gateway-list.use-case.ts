@@ -48,14 +48,6 @@ export class GetOmnilockGatewayLockUseCase {
     // Construct the request URL
     const url = `${omnilockServiceUrl}/api/gateway/locks?clientId=${clientId}&token=${token}&gateway=${gateway}`;
 
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
-
-    const _body = {
-      clientId,
-      token,
-      gateway,
-    };
-
     try {
       // Send request to Omnilock API
       const response =
@@ -68,8 +60,6 @@ export class GetOmnilockGatewayLockUseCase {
       const responseData = error.response?.data || {};
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
-
-      // Log error details
 
       // Throw appropriate error
       if (statusCode === 401) {

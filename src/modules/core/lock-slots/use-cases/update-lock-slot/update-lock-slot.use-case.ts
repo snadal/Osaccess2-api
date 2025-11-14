@@ -1,0 +1,118 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { GetSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/get-sub-space/get-sub-space.use-case';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
+
+import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';
+import { UpdateLockSlotDto } from './update-lock-slot.dto';
+
+@Injectable()
+export class UpdateLockSlotUseCase {
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
+    private readonly logger: ConsoleLoggerService,
+  ) {}
+
+  async execute(
+    updateLockSlotDto: UpdateLockSlotDto,
+  ): Promise<CommonSingleResponseDto<LockSlot>> {
+    // INPUT DESTRUCTURE
+
+    const { id } = updateLockSlotDto;
+
+    // INPUT VALIDATION
+
+    ValidationUtils.validateRequiredFields({
+      id,
+    });
+
+    // GET EXISTING LOCK-SLOT
+
+    let existingLockSlot: LockSlot;
+    try {
+      const response = await this.getLockSlotUseCase.execute({ id });
+      existingLockSlot = response.data;
+    } catch (error) {
+      this.logger.warn('PUT /lock-slots', error.message);
+      throw new NotFoundException(`Lock slot not found.`);
+    }
+
+    // NAME CONFLICT VALIDATION
+
+    if (
+      updateLockSlotDto.name &&
+      updateLockSlotDto.name !== existingLockSlot.name
+    ) {
+      try {
+        await this.getLockSlotUseCase.execute({ name: updateLockSlotDto.name });
+        throw new ConflictException(
+          `LockSlot with name ${updateLockSlotDto.name} already exists.`,
+        );
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          this.logger.warn('PUT /lock-slots', error.message);
+          throw new ConflictException(
+            `LockSlot with name ${updateLockSlotDto.name} already exists.`,
+          );
+        }
+      }
+    }
+
+    // SUB-SPACE VALIDATION
+    if (updateLockSlotDto.subSpaceId) {
+      try {
+        await this.getSubSpaceUseCase.execute({
+          id: updateLockSlotDto.subSpaceId,
+        });
+      } catch (error) {
+        this.logger.warn('PUT /lock-slots', error.message);
+        throw new BadRequestException(
+          `The provided sub-space must exist and be of the correct type.`,
+        );
+      }
+    }
+
+    // CHECK THAT THERE IS DATA TO UPDATE
+
+    const { id: _, ...updateData } = updateLockSlotDto;
+    if (Object.keys(updateData).length === 0) {
+      return {
+        data: existingLockSlot,
+      };
+    }
+
+    // REPOSITORY
+
+    const lockSlotRepository: Repository<LockSlot> =
+      await this.repositoryService.getRepository(LockSlot);
+
+    // UPDATE
+
+    const updatedLockSlot = await RepositoryUtils.save({
+      repository: lockSlotRepository,
+      entity: {
+        ...existingLockSlot,
+        ...updateLockSlotDto,
+      } as LockSlot,
+      operation: 'updating',
+      logger: this.logger,
+    });
+
+    // RESPONSE
+
+    return {
+      data: updatedLockSlot,
+    };
+  }
+}

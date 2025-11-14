@@ -88,7 +88,6 @@ export class PostOmnilockPasswordUseCase {
 
     // Construct the URL.
     const url = `${omnilockServiceUrl}/api/password`;
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
 
     try {
       // Make the request.

@@ -24,18 +24,10 @@ export class UpdateSpaceDto {
     type: Number,
     required: false,
   })
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
   floorId?: number;
-
-  @ApiProperty({
-    type: Boolean,
-    required: false,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  isActive?: boolean;
 
   @ApiProperty({
     enum: SPACE_ENTITY_TYPE_ENUM,
@@ -49,6 +41,7 @@ export class UpdateSpaceDto {
     type: Number,
     required: false,
   })
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
   code?: number;

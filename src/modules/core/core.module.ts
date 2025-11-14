@@ -3,21 +3,21 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 import { ApiKeysModule } from './api-keys/api-keys.module';
 import { CardReadersModule } from './card-readers/card-readers.module';
-import { EmailTemplateModule } from './email-template/email-template.module';
+import { EmailTemplatesModule } from './email-templates/email-templates.module';
 import { ExtensionSettingsModule } from './extension-settings/extension-settings.module';
-import { FloorModule } from './floor/floor.module';
+import { FloorsModule } from './floors/floors.module';
 import { GatewaySlotsModule } from './gateway-slots/gateway-slots.module';
 import { GatewaysModule } from './gateways/gateways.module';
 import { HttpLogsModule } from './http-logs/http-logs.module';
 import { KeysModule } from './keys/keys.module';
-import { LockModule } from './lock/lock.module';
-import { LockSlotModule } from './lock-slot/lock-slot.module';
 import { LockSlotRecordsModule } from './lock-slot-records/lock-slot-records.module';
+import { LockSlotsModule } from './lock-slots/lock-slots.module';
+import { LocksModule } from './locks/locks.module';
 import { MethodsModule } from './methods/methods.module';
 import { PermissionsModule } from './permissions/permissions.module';
-import { SpaceTagModule } from './space-tag/space-tag.module';
+import { SpaceTagsModule } from './space-tags/space-tags.module';
 import { SpacesModule } from './spaces/spaces.module';
-import { SubSpaceModule } from './sub-space/sub-space.module';
+import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
 import { TenantModule } from './tenant/tenant.module';
 import { UsersModule } from './users/users.module';
 import { ZonesModule } from './zones/zones.module';
@@ -26,23 +26,23 @@ import { ZonesModule } from './zones/zones.module';
   imports: [
     RepositoryModule,
     ExtensionSettingsModule,
-    FloorModule,
+    FloorsModule,
     ZonesModule,
     ApiKeysModule,
     CardReadersModule,
-    EmailTemplateModule,
+    EmailTemplatesModule,
     GatewaysModule,
     GatewaySlotsModule,
     HttpLogsModule,
     KeysModule,
-    LockModule,
-    LockSlotModule,
+    LocksModule,
+    LockSlotsModule,
     LockSlotRecordsModule,
     MethodsModule,
     PermissionsModule,
     SpacesModule,
-    SpaceTagModule,
-    SubSpaceModule,
+    SpaceTagsModule,
+    SubSpacesModule,
     TenantModule,
     UsersModule,
   ],
@@ -51,22 +51,22 @@ import { ZonesModule } from './zones/zones.module';
   exports: [
     ExtensionSettingsModule,
     RepositoryModule,
-    EmailTemplateModule,
+    EmailTemplatesModule,
     ApiKeysModule,
     CardReadersModule,
-    FloorModule,
+    FloorsModule,
     GatewaysModule,
     GatewaySlotsModule,
     HttpLogsModule,
     KeysModule,
-    LockModule,
-    LockSlotModule,
+    LocksModule,
+    LockSlotsModule,
     LockSlotRecordsModule,
     MethodsModule,
     PermissionsModule,
     SpacesModule,
-    SpaceTagModule,
-    SubSpaceModule,
+    SpaceTagsModule,
+    SubSpacesModule,
     TenantModule,
     UsersModule,
     ZonesModule,

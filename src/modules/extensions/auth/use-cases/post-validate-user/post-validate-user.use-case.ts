@@ -4,7 +4,6 @@ import {
   Injectable,
   NotFoundException,
   UnauthorizedException,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
@@ -47,9 +46,7 @@ export class PostValidateUserUseCase {
       }
     }
     if (!user) {
-      throw new UnprocessableEntityException(
-        `Invalid credentials. User not found.`,
-      );
+      throw new UnauthorizedException(`Invalid credentials. User not found.`);
     }
 
     // Verify the password.

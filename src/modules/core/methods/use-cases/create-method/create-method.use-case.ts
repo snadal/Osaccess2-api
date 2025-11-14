@@ -13,8 +13,8 @@ import {
   METHOD_ENTITY_TYPE_ENUM,
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { GetLockSlotListByInfrastructureUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list-by-infrastructure/get-lock-slot-list-by-infrastructure.use-case';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
@@ -53,7 +53,7 @@ export class CreateMethodUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
-    private readonly getLockSlotListByInfrastructureUseCase: GetLockSlotListByInfrastructureUseCase,
+    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
   ) {}
 
@@ -134,10 +134,11 @@ export class CreateMethodUseCase {
     let lockSlots: LockSlot[] = [];
 
     try {
-      lockSlots = await this.getLockSlotListByInfrastructureUseCase.execute({
+      const lockSlotResponse = await this.listLockSlotsUseCase.execute({
         spaceIds: permission.spaces.map(space => space.id),
         subSpaceIds: permission.subSpaces.map(subSpace => subSpace.id),
       });
+      lockSlots = lockSlotResponse.data;
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
         this.logger.warn('POST /methods', error.message);

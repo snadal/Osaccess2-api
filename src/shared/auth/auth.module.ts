@@ -1,6 +1,7 @@
 import { Global, Module, Scope } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { PassportModule } from '@nestjs/passport';
+import { TenantModule } from 'src/modules/core/tenant/tenant.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 import {
@@ -9,7 +10,10 @@ import {
   JwtAuthGuard,
   RolesGuard,
 } from './guards';
-import { UserValidationInterceptor } from './interceptors';
+import {
+  TenantValidationInterceptor,
+  UserValidationInterceptor,
+} from './interceptors';
 import { ApiKeyStrategy, JwtStrategy } from './strategies';
 
 /**
@@ -34,6 +38,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }), // Configure Passport with JWT as default strategy
     RepositoryModule, // Import RepositoryModule to access RepositoryService
+    TenantModule, // Import TenantModule to access GetTenantUseCase
   ],
   providers: [
     // Authentication Strategies
@@ -47,6 +52,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     RolesGuard, // Role-based authorization guard
 
     // Authentication Interceptors
+    TenantValidationInterceptor, // Tenant validation interceptor (loads tenant from DB)
     UserValidationInterceptor, // User validation interceptor
 
     // Global Guards Configuration
@@ -60,6 +66,11 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     },
 
     // Global Interceptors Configuration
+    {
+      provide: APP_INTERCEPTOR,
+      scope: Scope.REQUEST,
+      useClass: TenantValidationInterceptor, // Tenant validation interceptor applied globally (executes first)
+    },
     {
       provide: APP_INTERCEPTOR,
       scope: Scope.REQUEST,

@@ -18,8 +18,8 @@ import { Permission } from 'src/modules/core/permissions/entities/permission.ent
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
-import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
-import { GetSubSpaceListUseCase } from 'src/modules/core/sub-space/queries/get-sub-space-list/get-sub-space-list.use-case';
+import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
@@ -34,7 +34,7 @@ export class PostHotelManagementCheckInUseCase {
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly listSpacesUseCase: ListSpacesUseCase,
-    private readonly getSubSpaceListUseCase: GetSubSpaceListUseCase,
+    private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
   ) {}
 
@@ -104,9 +104,9 @@ export class PostHotelManagementCheckInUseCase {
       spaces = spacesQuery.data;
     }
     if (subSpaceIds?.length > 0) {
-      const subSpacesQuery = await this.getSubSpaceListUseCase.execute({
+      const subSpacesQuery = await this.listSubSpacesUseCase.execute({
         ids: subSpaceIds,
-        include: [SUB_SPACE_ENTITY_INCLUDE_ENUM.SPACE],
+        includeRelations: [SUB_SPACE_ENTITY_INCLUDE_ENUM.SPACE],
       });
       subSpaces = subSpacesQuery.data;
     }

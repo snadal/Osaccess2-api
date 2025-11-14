@@ -1,7 +1,7 @@
-import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
-import { SubSpace } from 'src/modules/core/sub-space/entities/sub-space.entity';
+import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import {

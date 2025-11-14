@@ -19,7 +19,11 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "node test/run-all.js",
+    "test:e2e:auth": "node test/auth.test.js",
+    "test:e2e:health": "node test/health.test.js",
+    "test:e2e:users": "node test/users.test.js",
+    "test:e2e:infrastructure": "node test/infrastructure.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.916.0",

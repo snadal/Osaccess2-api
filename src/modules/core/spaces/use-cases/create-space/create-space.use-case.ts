@@ -7,8 +7,8 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { Floor } from 'src/modules/core/floor/entities/floor.entity';
-import { GetFloorUseCase } from 'src/modules/core/floor/queries/get-floor/get-floor.use-case';
+import { Floor } from 'src/modules/core/floors/entities/floor.entity';
+import { GetFloorUseCase } from 'src/modules/core/floors/use-cases/get-floor/get-floor.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { CreateSpaceDto } from 'src/modules/core/spaces/use-cases/create-space/create-space.dto';
 import { GetSpaceUseCase } from 'src/modules/core/spaces/use-cases/get-space/get-space.use-case';

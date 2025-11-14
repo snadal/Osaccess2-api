@@ -8,8 +8,8 @@ import {
 } from 'src/lib/constants/entity-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { ListKeysUseCase } from 'src/modules/core/keys/use-cases/list-keys/list-keys.use-case';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
@@ -26,7 +26,7 @@ export class ListLockSlotRecordsUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly listKeysUseCase: ListKeysUseCase,
-    private readonly getLockSlotListUseCase: GetLockSlotListUseCase,
+    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
   ) {}
 
   async execute(
@@ -91,11 +91,11 @@ export class ListLockSlotRecordsUseCase {
         arr => arr?.length > 0,
       )
     ) {
-      const lockSlotList = await this.getLockSlotListUseCase.execute({
+      const lockSlotList = await this.listLockSlotsUseCase.execute({
         ids: lockSlotIds,
         zoneIds,
-        spacesIds,
-        subSpacesIds,
+        spaceIds: spacesIds,
+        subSpaceIds: subSpacesIds,
       });
 
       const consultedLockIds = lockSlotList?.data

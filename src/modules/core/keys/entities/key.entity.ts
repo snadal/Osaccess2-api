@@ -1,6 +1,6 @@
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import {
   Column,

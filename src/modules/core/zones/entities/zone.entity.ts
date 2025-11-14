@@ -1,4 +1,4 @@
-import { Floor } from 'src/modules/core/floor/entities/floor.entity';
+import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import {

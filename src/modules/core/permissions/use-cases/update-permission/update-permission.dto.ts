@@ -20,15 +20,6 @@ export class UpdatePermissionDto {
   id?: number;
 
   @ApiProperty({
-    type: Boolean,
-    required: false,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  isActive?: boolean;
-
-  @ApiProperty({
     type: String,
     required: false,
   })

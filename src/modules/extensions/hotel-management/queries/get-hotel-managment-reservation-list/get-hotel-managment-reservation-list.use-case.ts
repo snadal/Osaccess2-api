@@ -30,7 +30,7 @@ export class GetHotelManagmentReservationListUseCase {
       throw new BadRequestException('Tenant not found');
     }
 
-    const { ids, isActive = true } = getHotelManagmentReservationListDto;
+    const { ids } = getHotelManagmentReservationListDto;
 
     const hotelManagmentGuests = await this.listUsersUseCase.execute({
       ids,
@@ -46,7 +46,6 @@ export class GetHotelManagmentReservationListUseCase {
     const total = allReservations.length;
     const page = 1;
     const limit = -1; // No pagination
-    const lastPage = 1;
 
     return buildListResponse({
       data: allReservations,

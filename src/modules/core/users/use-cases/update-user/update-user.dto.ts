@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
-  IsBoolean,
+  IsEmail,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -43,7 +43,7 @@ export class UpdateUserDto {
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsEmail()
   email?: string;
 
   @ApiProperty({
@@ -53,14 +53,6 @@ export class UpdateUserDto {
   @IsOptional()
   @IsString()
   password?: string;
-
-  @ApiProperty({
-    type: Boolean,
-    required: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
 
   @ApiProperty({
     enum: USER_ENTITY_EXTENSION_ENUM,

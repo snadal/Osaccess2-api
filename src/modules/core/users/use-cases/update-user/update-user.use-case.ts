@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -47,14 +42,6 @@ export class UpdateUserUseCase {
     } catch (error) {
       this.logger.warn('PUT /users', error.message);
       throw new NotFoundException(`User not found.`);
-    }
-
-    // VALIDATE ISACTIVE STATE
-
-    if (existingUser.isActive !== updateUserDto.isActive) {
-      throw new BadRequestException(
-        `User is already ${updateUserDto.isActive ? 'active' : 'inactive'}.`,
-      );
     }
 
     // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)

@@ -1,0 +1,36 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
+
+export class CreateSubSpaceDto {
+  @ApiProperty({
+    type: Number,
+    example: 1,
+  })
+  @IsOptional()
+  @IsNumber()
+  spaceId: number;
+
+  @ApiProperty({
+    enum: SUB_SPACE_ENTITY_TYPE_ENUM,
+    example: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+  })
+  @IsEnum(SUB_SPACE_ENTITY_TYPE_ENUM)
+  type: SUB_SPACE_ENTITY_TYPE_ENUM;
+
+  @ApiPropertyOptional({
+    type: String,
+    example: 'Default',
+  })
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    example: 'It is a default sub-space',
+  })
+  @IsOptional()
+  @IsString()
+  description?: string;
+}

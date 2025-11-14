@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { MethodsModule } from 'src/modules/core/methods/methods.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
@@ -21,7 +21,7 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
   imports: [
     RepositoryModule,
     MethodsModule,
-    LockSlotModule,
+    LockSlotsModule,
     OmnilockModule,
     AWSModule,
     ConsoleLoggerModule,

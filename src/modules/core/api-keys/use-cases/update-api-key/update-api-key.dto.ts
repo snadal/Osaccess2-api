@@ -1,12 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import {
-  IsArray,
-  IsBoolean,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class UpdateApiKeyDto {
@@ -18,15 +12,6 @@ export class UpdateApiKeyDto {
   @Type(() => Number)
   @IsNumber()
   id?: number;
-
-  @ApiProperty({
-    type: Boolean,
-    required: false,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  isActive?: boolean;
 
   @ApiProperty({
     type: String,

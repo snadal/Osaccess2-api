@@ -52,8 +52,6 @@ export class GetOmnilockClientHotelInfoUseCase {
     // Construct the request URL
     const url = `${effectiveOmnilockServiceUrl}/api/clients/hotelInfo?clientId=${clientId}&clientSecret=${clientSecret}`;
 
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
-
     try {
       // Send request to Omnilock API
       const response =

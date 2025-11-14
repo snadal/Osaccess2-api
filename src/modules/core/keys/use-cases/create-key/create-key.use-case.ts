@@ -6,8 +6,8 @@ import {
   METHOD_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { GetLockSlotUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot/get-lock-slot.use-case';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { PostOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
@@ -64,7 +64,7 @@ export class CreateKeyUseCase {
 
       const lockSlotResponse = await this.getLockSlotUseCase.execute({
         id: lockSlotId,
-        include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
       });
       lockSlot = lockSlotResponse.data;
     } catch (error) {

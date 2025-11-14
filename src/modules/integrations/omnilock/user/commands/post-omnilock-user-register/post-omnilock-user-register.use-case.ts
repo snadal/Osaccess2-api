@@ -9,7 +9,6 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { PostOmnilockUserRegisterResponseData } from '../../../common/omnilock-build-response';
 import { PostOmnilockUserRegisterDto } from './post-omnilock-user-register.dto';
@@ -21,7 +20,6 @@ export class PostOmnilockUserRegisterUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
@@ -103,13 +101,6 @@ export class PostOmnilockUserRegisterUseCase {
         );
       }
 
-      // 5) Logging OK
-      this.logger.log(
-        'INFO',
-        'Omnilock user registered successfully',
-        JSON.stringify(response.data),
-      );
-
       return { data: response.data };
     } catch (error) {
       const statusCode: number = error?.response?.status ?? 500;
@@ -126,13 +117,6 @@ export class PostOmnilockUserRegisterUseCase {
       } else if (responseData?.error?.message) {
         errorMessage = responseData.error.message;
       }
-
-      // Logging KO
-      this.logger.log(
-        'ERROR',
-        'Omnilock user registration failed',
-        JSON.stringify(responseData),
-      );
 
       if (statusCode === 401) {
         throw new BadRequestException(errorMessage || 'Unauthorized access.');

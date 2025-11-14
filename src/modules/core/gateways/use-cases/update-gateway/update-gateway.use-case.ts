@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -44,16 +43,6 @@ export class UpdateGatewayUseCase {
     } catch (error) {
       this.logger.warn('PUT /gateways', error.message);
       throw new NotFoundException(`Gateway not found.`);
-    }
-
-    // VALIDATE ISACTIVE STATE
-    if (
-      updateGatewayDto.isActive !== undefined &&
-      existingGateway.isActive === updateGatewayDto.isActive
-    ) {
-      throw new BadRequestException(
-        `Gateway is already ${updateGatewayDto.isActive ? 'active' : 'inactive'}.`,
-      );
     }
 
     // MAC ADDRESS CONFLICT VALIDATION

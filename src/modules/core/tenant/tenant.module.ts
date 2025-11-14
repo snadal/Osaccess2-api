@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { FloorModule } from 'src/modules/core/floor/floor.module';
-import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { FloorsModule } from 'src/modules/core/floors/floors.module';
+import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
-import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
+import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { IntegrationsModule } from 'src/modules/integrations/integrations.module';
@@ -25,9 +25,9 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     UsersModule,
     SpacesModule,
     ZonesModule,
-    FloorModule,
-    SubSpaceModule,
-    LockSlotModule,
+    FloorsModule,
+    SubSpacesModule,
+    LockSlotsModule,
     IntegrationsModule,
   ],
   controllers: [
@@ -47,8 +47,8 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     GetTenantUseCase,
     LaunchTenantSeedUseCase,
     UpdateTenantUseCase,
-    SubSpaceModule,
-    LockSlotModule,
+    SubSpacesModule,
+    LockSlotsModule,
     IntegrationsModule,
   ],
 })

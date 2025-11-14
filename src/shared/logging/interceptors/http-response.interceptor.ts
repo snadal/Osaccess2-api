@@ -90,6 +90,11 @@ export class HttpResponseInterceptor implements NestInterceptor {
     responseData: any,
     startTime: number,
   ): Promise<void> {
+    // Skip logging for health check endpoint (no tenant required)
+    if (request.path === '/api/v1/extensions/health') {
+      return;
+    }
+
     const { method, url, ip, headers, body, user, query } = request;
 
     const requestTraceId = (request as any).traceId;

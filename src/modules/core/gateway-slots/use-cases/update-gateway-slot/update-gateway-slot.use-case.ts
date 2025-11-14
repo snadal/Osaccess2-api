@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -44,16 +43,6 @@ export class UpdateGatewaySlotUseCase {
     } catch (error) {
       this.logger.warn('PUT /gateway-slots', error.message);
       throw new NotFoundException(`Gateway slot not found.`);
-    }
-
-    // VALIDATE ISACTIVE STATE
-    if (
-      updateGatewaySlotDto.isActive !== undefined &&
-      existingGatewaySlot.isActive === updateGatewaySlotDto.isActive
-    ) {
-      throw new BadRequestException(
-        `Gateway slot is already ${updateGatewaySlotDto.isActive ? 'active' : 'inactive'}.`,
-      );
     }
 
     // NAME CONFLICT VALIDATION

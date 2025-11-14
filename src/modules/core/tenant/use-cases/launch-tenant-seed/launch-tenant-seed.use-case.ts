@@ -7,10 +7,10 @@ import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { PostFloorUseCase } from 'src/modules/core/floor/commands/post-floor/post-floor.use-case';
-import { PostLockSlotUseCase } from 'src/modules/core/lock-slot/commands/post-lock-slot/post-lock-slot.use-case';
+import { CreateFloorUseCase } from 'src/modules/core/floors/use-cases/create-floor/create-floor.use-case';
+import { CreateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
 import { CreateSpaceUseCase } from 'src/modules/core/spaces/use-cases/create-space/create-space.use-case';
-import { PostSubSpaceUseCase } from 'src/modules/core/sub-space/commands/post-sub-space/post-sub-space.use-case';
+import { CreateSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { CreateZoneUseCase } from 'src/modules/core/zones/use-cases/create-zone/create-zone.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -34,10 +34,10 @@ export class LaunchTenantSeedUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly createZoneUseCase: CreateZoneUseCase,
-    private readonly postFloorUseCase: PostFloorUseCase,
+    private readonly createFloorUseCase: CreateFloorUseCase,
     private readonly postSpaceUseCase: CreateSpaceUseCase,
-    private readonly postSubSpaceUseCase: PostSubSpaceUseCase,
-    private readonly postLockSlotUseCase: PostLockSlotUseCase,
+    private readonly createSubSpaceUseCase: CreateSubSpaceUseCase,
+    private readonly createLockSlotUseCase: CreateLockSlotUseCase,
   ) {}
 
   // This generates a random alphanumeric password in base 36 (0-9, a-z), of exactly 8 characters and always in uppercase.
@@ -103,7 +103,7 @@ export class LaunchTenantSeedUseCase {
 
         // 4. Create Example Floor.
 
-        const exampleFloorResponse = await this.postFloorUseCase.execute({
+        const exampleFloorResponse = await this.createFloorUseCase.execute({
           name: 'Example Floor',
           description: 'Example Floor',
           zoneId: exampleZone.id,
@@ -137,11 +137,12 @@ export class LaunchTenantSeedUseCase {
 
         // 5. Create Sub Space for Example Space Type Room.
 
-        const exampleSubSpaceResponse = await this.postSubSpaceUseCase.execute({
-          type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-          description: 'Example sub space',
-          spaceId: exampleSpaceTypeRoom.id,
-        });
+        const exampleSubSpaceResponse =
+          await this.createSubSpaceUseCase.execute({
+            type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+            description: 'Example sub space',
+            spaceId: exampleSpaceTypeRoom.id,
+          });
         const exampleSubSpace = exampleSubSpaceResponse.data;
 
         this.logger.info(
@@ -153,9 +154,10 @@ export class LaunchTenantSeedUseCase {
 
         // 6. Create Lock Slot for Example Sub Space.
 
-        const exampleLockSlotResponse = await this.postLockSlotUseCase.execute({
-          subSpaceId: exampleSubSpace.id,
-        });
+        const exampleLockSlotResponse =
+          await this.createLockSlotUseCase.execute({
+            subSpaceId: exampleSubSpace.id,
+          });
         const exampleLockSlot = exampleLockSlotResponse.data;
 
         this.logger.info(
@@ -186,13 +188,12 @@ export class LaunchTenantSeedUseCase {
 
         // 8. Create Sub Space for Example Space Type CommonArea.
 
-        const exampleSubSpaceResponse2 = await this.postSubSpaceUseCase.execute(
-          {
+        const exampleSubSpaceResponse2 =
+          await this.createSubSpaceUseCase.execute({
             type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
             description: 'Example sub space',
             spaceId: exampleSpaceTypeCommonArea.id,
-          },
-        );
+          });
         const exampleSubSpace2 = exampleSubSpaceResponse2.data;
 
         this.logger.info(
@@ -204,11 +205,10 @@ export class LaunchTenantSeedUseCase {
 
         // 9. Create Lock Slot for Example Sub Space.
 
-        const exampleLockSlotResponse2 = await this.postLockSlotUseCase.execute(
-          {
+        const exampleLockSlotResponse2 =
+          await this.createLockSlotUseCase.execute({
             subSpaceId: exampleSubSpace2.id,
-          },
-        );
+          });
         const exampleLockSlot2 = exampleLockSlotResponse2.data;
 
         this.logger.info(

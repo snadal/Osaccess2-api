@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { FloorModule } from 'src/modules/core/floor/floor.module';
-import { LockSlotModule } from 'src/modules/core/lock-slot/lock-slot.module';
+import { FloorsModule } from 'src/modules/core/floors/floors.module';
+import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { DeletePermissionController } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.controller';
 import { DeletePermissionUseCase } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.use-case';
 import { UpdatePermissionController } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.controller';
 import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
-import { SubSpaceModule } from 'src/modules/core/sub-space/sub-space.module';
+import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -24,10 +24,10 @@ import { ListPermissionUseCase } from './use-cases/list-permission/list-permissi
     RepositoryModule,
     UsersModule,
     ZonesModule,
-    FloorModule,
+    FloorsModule,
     SpacesModule,
-    SubSpaceModule,
-    LockSlotModule,
+    SubSpacesModule,
+    LockSlotsModule,
     ConsoleLoggerModule,
   ],
   controllers: [

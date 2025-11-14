@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
@@ -50,16 +50,6 @@ export class UpdateKeyUseCase {
     } catch (error) {
       this.logger.warn('PUT /keys', error.message);
       throw new NotFoundException(`Key not found.`);
-    }
-
-    // VALIDATE ISACTIVE STATE
-
-    if (updateData.isActive !== undefined) {
-      if (updateData.isActive === existingKey.isActive) {
-        throw new BadRequestException(
-          `Key is already ${updateData.isActive ? 'active' : 'inactive'}.`,
-        );
-      }
     }
 
     // VALIDATE RELATIONS

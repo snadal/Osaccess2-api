@@ -41,13 +41,15 @@ export class CreateUserUseCase {
       await this.repositoryService.getRepository(User);
 
     // CONFLICT VALIDATION
-
-    await RepositoryUtils.checkConflictByFieldName({
-      repository: userRepository,
-      value: email,
-      fieldName: 'email',
-      logger: this.logger,
-    });
+    // Only check email conflict if email is provided (not for GUEST users without email)
+    if (email) {
+      await RepositoryUtils.checkConflictByFieldName({
+        repository: userRepository,
+        value: email,
+        fieldName: 'email',
+        logger: this.logger,
+      });
+    }
 
     // ENCRYPTION
 

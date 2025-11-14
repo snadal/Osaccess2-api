@@ -10,8 +10,8 @@ import { Request } from 'express';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
-import { LockSlot } from 'src/modules/core/lock-slot/entities/lock-slot.entity';
-import { GetLockSlotListUseCase } from 'src/modules/core/lock-slot/queries/get-lock-slot-list/get-lock-slot-list.use-case';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -29,7 +29,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 export class GetCardOsAccessCardUpsmParamsUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly getLockSlotListUseCase: GetLockSlotListUseCase,
+    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -227,9 +227,9 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
       );
     }
 
-    const lockSlotResponse = await this.getLockSlotListUseCase.execute({
+    const lockSlotResponse = await this.listLockSlotsUseCase.execute({
       ids: lockSlotIds,
-      include: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+      includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
     });
 
     // Validate that response is valid

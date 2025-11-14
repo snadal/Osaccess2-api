@@ -46,12 +46,6 @@ export class GetOmnilockSigninTokenUseCase {
     // Construct the URL.
     const url = `${effectiveOmnilockServiceUrl}/api/signin/token?clientId=${clientId}&clientSecret=${clientSecret}&username=${username}&password=${password}`;
 
-    const queryObject = new URL(url).searchParams;
-    const query = {};
-    queryObject.forEach((value, key) => {
-      query[key] = value;
-    });
-
     // Make the request.
     try {
       // Make the request to Omnilock API.

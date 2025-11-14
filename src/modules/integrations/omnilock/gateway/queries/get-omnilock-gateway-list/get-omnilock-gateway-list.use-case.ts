@@ -48,15 +48,6 @@ export class GetOmnilockGatewayListUseCase {
     // Construct the request URL
     const url = `${omnilockServiceUrl}/api/gateway/list?clientId=${clientId}&token=${token}&itemsPerPage=${itemsPerPage}&firstPage=${firstPage}`;
 
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
-
-    const _body = {
-      clientId,
-      token,
-      itemsPerPage,
-      firstPage,
-    };
-
     try {
       // Send request to Omnilock API
       const response = await axios.get<GetOmnilockGatewayListResponseData>(url);

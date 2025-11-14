@@ -26,7 +26,7 @@ export class GetHotelManagmentGuestListUseCase {
   async execute(
     getHotelManagmentGuestListDto: GetHotelManagmentGuestListDto,
   ): Promise<CommonListResponseDto<User>> {
-    const { ids, isActive = true } = getHotelManagmentGuestListDto;
+    const { ids } = getHotelManagmentGuestListDto;
 
     const hotelManagmentGuests = await this.listUsersUseCase.execute({
       ids,

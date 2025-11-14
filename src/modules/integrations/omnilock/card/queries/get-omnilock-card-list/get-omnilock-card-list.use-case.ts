@@ -48,16 +48,6 @@ export class GetOmnilockCardListUseCase {
     // Construct the request URL
     const url = `${omnilockServiceUrl}/api/card/list?clientId=${clientId}&token=${token}&ID=${ID}&itemsPerPage=${itemsPerPage}&firstPage=${firstPage}`;
 
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
-
-    const _body = {
-      clientId,
-      token,
-      ID,
-      itemsPerPage,
-      firstPage,
-    };
-
     try {
       // Send request to Omnilock API
       const response = await axios.get<GetOmnilockCardListResponseData>(url);

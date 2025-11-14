@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -44,16 +43,6 @@ export class UpdateCardReaderUseCase {
     } catch (error) {
       this.logger.warn('PUT /card-readers', error.message);
       throw new NotFoundException(`Card reader not found.`);
-    }
-
-    // VALIDATE ISACTIVE STATE
-    if (
-      updateCardReaderDto.isActive !== undefined &&
-      existingCardReader.isActive === updateCardReaderDto.isActive
-    ) {
-      throw new BadRequestException(
-        `Card reader is already ${updateCardReaderDto.isActive ? 'active' : 'inactive'}.`,
-      );
     }
 
     // NAME CONFLICT VALIDATION

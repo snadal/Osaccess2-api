@@ -548,14 +548,6 @@ export class UpdateUserUseCase {
       throw new NotFoundException(`User not found.`);
     }
 
-    // VALIDATE ISACTIVE STATE
-
-    if (existingUser.isActive !== updateUserDto.isActive) {
-      throw new BadRequestException(
-        `User is already ${updateUserDto.isActive ? 'active' : 'inactive'}.`,
-      );
-    }
-
     // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
 
     // CHECK THAT THERE IS DATA TO UPDATE
@@ -600,7 +592,6 @@ export class UpdateUserUseCase {
 
 - Uso de `ValidationUtils.validateRequiredFields` para validación de entrada
 - Reutilización de `GetUserUseCase` para obtener entidad existente
-- Validación de estado antes de actualizar
 - Retorno temprano si no hay cambios
 - Uso de `RepositoryUtils.save` para guardar con manejo de errores
 - Eliminación de datos sensibles antes de retornar
@@ -1093,14 +1084,6 @@ export class UpdateUserDto {
   @IsOptional()
   @IsString()
   password?: string;
-
-  @ApiProperty({
-    type: Boolean,
-    required: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
 
   @ApiProperty({
     enum: USER_ENTITY_EXTENSION_ENUM,

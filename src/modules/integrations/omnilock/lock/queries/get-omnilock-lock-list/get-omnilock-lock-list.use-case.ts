@@ -50,8 +50,6 @@ export class GetOmnilockLockListUseCase {
     // Construct the request URL
     const url = `${omnilockServiceUrl}/api/lock/list?clientId=${clientId}&token=${token}&itemsPerPage=${itemsPerPage}&firstPage=${firstPage}`;
 
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
-
     try {
       // Send request to Omnilock API
       const response = await axios.get<GetOmnilockLockListResponseData>(url);
@@ -85,16 +83,12 @@ export class GetOmnilockLockListUseCase {
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
 
-      // Determinar el mensaje de error basado en el formato
-      let errorMessage = exceptionMessage;
-      if (responseData?.errmsg) {
-        errorMessage = responseData.errmsg;
-      } else if (responseData?.error?.message) {
-        errorMessage = responseData.error.message;
-      }
-
       // Throw appropriate error
       if (statusCode === 401) {
+        const errorMessage =
+          responseData?.errmsg ||
+          responseData?.error?.message ||
+          exceptionMessage;
         throw new BadRequestException(errorMessage || 'Unauthorized access.');
       }
 

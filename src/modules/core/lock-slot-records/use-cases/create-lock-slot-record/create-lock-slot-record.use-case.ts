@@ -8,8 +8,8 @@ import {
 import { LOCK_ACTIVITY_TYPE } from 'src/lib/constants/lock-activity-type.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
-import { Lock } from 'src/modules/core/lock/entities/lock.entity';
-import { GetLockUseCase } from 'src/modules/core/lock/queries/get-lock/get-lock.use-case';
+import { Lock } from 'src/modules/core/locks/entities/lock.entity';
+import { GetLockUseCase } from 'src/modules/core/locks/queries/get-lock/get-lock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -41,7 +41,7 @@ export class CreateLockSlotRecordUseCase {
       recordType,
       success,
       keyboardPwd,
-      username,
+      //username,
     } = createLockSlotRecordDto;
 
     // INPUT VALIDATION

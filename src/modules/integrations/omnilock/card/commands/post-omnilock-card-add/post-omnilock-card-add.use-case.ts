@@ -49,8 +49,6 @@ export class PostOmnilockCardUseCase {
     // Construct the request URL
     const url = `${omnilockServiceUrl}/api/card/add`;
 
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
-
     const body = {
       clientId,
       token,

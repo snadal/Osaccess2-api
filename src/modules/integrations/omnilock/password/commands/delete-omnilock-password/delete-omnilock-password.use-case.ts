@@ -90,8 +90,6 @@ export class DeleteOmnilockPasswordUseCase {
 
       return { data: response.data };
     } catch (error) {
-      const statusCode = error.response?.status || 500;
-      const responseData = error.response?.data || {};
       const exceptionMessage =
         error.response?.statusText || error.message || 'Unknown error';
 

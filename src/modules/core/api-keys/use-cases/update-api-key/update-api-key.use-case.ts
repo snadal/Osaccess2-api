@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { ApiKey } from 'src/modules/core/api-keys/entities/api-keys.entity';
@@ -45,16 +40,6 @@ export class UpdateApiKeyUseCase {
     } catch (error) {
       this.logger.warn('PUT /api-keys', error.message);
       throw new NotFoundException(`Api key not found.`);
-    }
-
-    // VALIDATE ISACTIVE STATE
-    if (
-      updateApiKeyDto.isActive !== undefined &&
-      existingApiKey.isActive === updateApiKeyDto.isActive
-    ) {
-      throw new BadRequestException(
-        `Api key is already ${updateApiKeyDto.isActive ? 'active' : 'inactive'}.`,
-      );
     }
 
     // USER VALIDATION

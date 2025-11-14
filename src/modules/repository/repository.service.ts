@@ -26,7 +26,7 @@ export class RepositoryService {
     this.tenantId = this.request.headers['x-tenant-id'] as string;
 
     // Skip tenant validation for health check endpoint
-    if (this.request.path === '/api/v1/health') {
+    if (this.request.path === '/api/v1/extensions/health') {
       this.tenantId = 'health-check';
       return;
     }
@@ -38,6 +38,13 @@ export class RepositoryService {
    * fetched from the external service.
    */
   async getDataSource(): Promise<DataSource> {
+    // Skip tenant validation and data source creation for health check endpoint
+    if (this.request.path === '/api/v1/extensions/health') {
+      throw new ServiceUnavailableException(
+        'Data source access is not available for health check endpoint',
+      );
+    }
+
     // Validate tenant before proceeding
     this.validateTenant();
 

@@ -55,7 +55,6 @@ export class PutOmnilockLockUnlockUseCase {
     }
 
     const url = `${omnilockServiceUrl}/api/lock/unlock`;
-    const query = Object.fromEntries(new URL(url).searchParams.entries());
 
     try {
       const response = await axios.put<PutOmnilockLockUnlockResponseData>(
@@ -80,7 +79,6 @@ export class PutOmnilockLockUnlockUseCase {
 
       return { data: response.data };
     } catch (error) {
-      const statusCode = error.response?.status || 500;
       const responseData = error.response?.data || {};
       const exceptionMessage = responseData?.errmsg || error.message;
 
