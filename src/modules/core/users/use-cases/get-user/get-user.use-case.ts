@@ -115,6 +115,22 @@ export class GetUserUseCase {
       );
     }
 
+    // UPDATE LAST ACTIVITY AT WHEN GET USER/ME
+
+    if (
+      this.request &&
+      (this.request as any).user &&
+      user.id === (this.request as any).user.id
+    ) {
+      user.lastActivityAt = new Date();
+      await RepositoryUtils.save({
+        repository: userRepository,
+        entity: user,
+        operation: 'updating',
+        logger: this.logger,
+      });
+    }
+
     // RESPONSE
 
     return { data: user };

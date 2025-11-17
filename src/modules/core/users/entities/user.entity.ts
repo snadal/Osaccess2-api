@@ -65,7 +65,7 @@ export class User {
   phoneNumber: string;
 
   @Column({ type: 'timestamp', nullable: true })
-  lastLoginAt: Date;
+  lastActivityAt: Date;
 
   // Has OSAccess account.
   @Column({ nullable: false, default: false })
