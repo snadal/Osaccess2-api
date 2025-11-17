@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.25.0] 17/11/2025
+
+### Added
+
+- feature/60. Refactor de DOSAccessService en conjunto con DOSAdminService + Actualizacion de Github Action yml para DOSAdminWeb y DOSAccessWeb.
+
 ## [0.24.0] 27/10/2025
 
 ### Added
