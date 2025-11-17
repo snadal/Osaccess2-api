@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
@@ -19,7 +20,7 @@ import { Key } from '../../entities/key.entity';
 import { GetKeyUseCase } from '../get-key/get-key.use-case';
 import { UpdateKeyDto } from './update-key.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateKeyUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,

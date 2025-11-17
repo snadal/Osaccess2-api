@@ -1,5 +1,6 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
+import * as bcrypt from 'bcrypt';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -11,7 +12,7 @@ import { User } from '../../entities/user.entity';
 import { GetUserUseCase } from '../get-user/get-user.use-case';
 import { UpdateUserDto } from './update-user.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateUserUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
@@ -59,13 +60,23 @@ export class UpdateUserUseCase {
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
+    // PASSWORD ENCRYPTION
+
+    const { password, ...updateData } = updateUserDto;
+    let hashedPassword: string | undefined = undefined;
+
+    if (password) {
+      hashedPassword = await bcrypt.hash(password, 10);
+    }
+
     // UPDATE
 
     const updatedUser = await RepositoryUtils.save({
       repository: userRepository,
       entity: {
         ...existingUser,
-        ...updateUserDto,
+        ...updateData,
+        ...(hashedPassword && { password: hashedPassword }),
       } as User,
       operation: 'updating',
       logger: this.logger,

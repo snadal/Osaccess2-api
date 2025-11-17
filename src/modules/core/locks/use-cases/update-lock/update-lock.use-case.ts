@@ -1,21 +1,23 @@
 import {
-  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
   NotFoundException,
+  Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { PutLockDto } from 'src/modules/core/locks/commands/put-lock/put-lock.dto';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
-import { GetLockUseCase } from 'src/modules/core/locks/queries/get-lock/get-lock.use-case';
+import { GetLockUseCase } from 'src/modules/core/locks/use-cases/get-lock/get-lock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-@Injectable()
-export class PutLockUseCase {
+import { UpdateLockDto } from './update-lock.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class UpdateLockUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
@@ -23,17 +25,16 @@ export class PutLockUseCase {
     private readonly getLockUseCase: GetLockUseCase,
   ) {}
 
-  async execute(putLockDto: PutLockDto): Promise<{ data: Lock }> {
-    // INPUT DESTRUCTURE
+  async execute(updateLockDto: UpdateLockDto): Promise<{ data: Lock }> {
+    // INPUT DESTRUCTURING
 
-    const { id, ...updateData } = putLockDto;
+    const { id, ...updateData } = updateLockDto;
 
     // INPUT VALIDATION
-    if (!id) {
-      throw new BadRequestException(
-        `No identifier was provided. Please provide id `,
-      );
-    }
+
+    ValidationUtils.validateRequiredFields({
+      id,
+    });
 
     // GET EXISTING LOCK
 
@@ -69,8 +70,11 @@ export class PutLockUseCase {
     }
 
     // CHECK THAT THERE IS DATA TO UPDATE
+
     if (Object.keys(updateData).length === 0) {
-      throw new BadRequestException(`No data was provided for updating.`);
+      return {
+        data: existingLock,
+      };
     }
 
     // REPOSITORY
@@ -80,10 +84,15 @@ export class PutLockUseCase {
 
     // UPDATE
 
-    const updatedLock = await lockRepository.save({
-      ...existingLock,
-      ...updateData,
-    } as Lock);
+    const updatedLock = await RepositoryUtils.save({
+      repository: lockRepository,
+      entity: {
+        ...existingLock,
+        ...updateData,
+      } as Lock,
+      operation: 'updating',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -9,7 +9,7 @@ import { ExtensionSettings } from '../../entities/extension-settings.entity';
 import { GetExtensionSettingsUseCase } from '../get-extension-settings/get-extension-settings.use-case';
 import { UpdateExtensionSettingsDto } from './update-extension-settings.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateExtensionSettingsUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,

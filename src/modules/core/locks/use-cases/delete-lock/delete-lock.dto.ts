@@ -1,11 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
 
 export class DeleteLockDto {
   @ApiProperty({
     type: Number,
-    required: true,
     description: 'Lock ID to delete',
   })
   @IsOptional()
@@ -13,9 +12,8 @@ export class DeleteLockDto {
   @IsNumber()
   id: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Boolean,
-    required: false,
     default: true,
     description: 'Whether to cascade delete related entities',
   })

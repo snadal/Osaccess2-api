@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -11,16 +10,18 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
-import { PostLockDto } from 'src/modules/core/locks/commands/post-lock/post-lock.dto';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 import { GetOmnilockLockDetailUseCase } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+import { CreateLockDto } from './create-lock.dto';
+
 @Injectable({ scope: Scope.REQUEST })
-export class PostLockUseCase {
+export class CreateLockUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
@@ -30,20 +31,25 @@ export class PostLockUseCase {
     private readonly getOmnilockLockDetailUseCase: GetOmnilockLockDetailUseCase,
   ) {}
 
-  async execute(postLockDto: PostLockDto): Promise<{ data: Lock }> {
-    // INPUT DESTRUCTURE
+  async execute(createLockDto: CreateLockDto): Promise<{ data: Lock }> {
+    // INPUT DESTRUCTURING
 
     const {
       lockSlotId,
       data,
       shouldOverride = false,
       manualExternalId,
-    } = postLockDto;
+    } = createLockDto;
 
     // INPUT VALIDATION
-    if (!lockSlotId || (!data && !manualExternalId)) {
-      throw new BadRequestException(
-        'Missing required fields. Please provide lockSlotId and data.',
+
+    ValidationUtils.validateRequiredFields({
+      lockSlotId,
+    });
+
+    if (!data && !manualExternalId) {
+      throw new UnprocessableEntityException(
+        'Missing required fields. Please provide data or manualExternalId.',
       );
     }
 
@@ -113,7 +119,7 @@ export class PostLockUseCase {
 
     // CREATE MODEL
 
-    const createdLockModel = lockRepository.create(postLockDto);
+    const createdLockModel = lockRepository.create(createLockDto);
 
     createdLockModel.lockSlot = lockSlot;
     createdLockModel.externalId = externalId;
@@ -149,7 +155,12 @@ export class PostLockUseCase {
 
     // SAVE MODEL TO DATABASE
 
-    const savedLock = await lockRepository.save(createdLockModel);
+    const savedLock = await RepositoryUtils.save({
+      repository: lockRepository,
+      entity: createdLockModel,
+      operation: 'creating',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

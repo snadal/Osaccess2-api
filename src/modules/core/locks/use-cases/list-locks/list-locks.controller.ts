@@ -6,13 +6,13 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
 import { Lock } from '../../entities/lock.entity';
-import { GetLockListDto } from './get-lock-list.dto';
-import { GetLockListUseCase } from './get-lock-list.user-case';
+import { ListLocksDto } from './list-locks.dto';
+import { ListLocksUseCase } from './list-locks.use-case';
 
 @SwaggerDecorator('Core - Locks')
 @Controller()
-export class GetLockListController {
-  constructor(private readonly getLockListUseCase: GetLockListUseCase) {}
+export class ListLocksController {
+  constructor(private readonly listLocksUseCase: ListLocksUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('locks')
@@ -20,9 +20,9 @@ export class GetLockListController {
   @ApiOperation({
     summary: 'Get lock list',
   })
-  async getLockList(
-    @Query() getLockListDto: GetLockListDto,
+  async listLocks(
+    @Query() listLocksDto: ListLocksDto,
   ): Promise<CommonListResponseDto<Lock>> {
-    return await this.getLockListUseCase.execute(getLockListDto);
+    return await this.listLocksUseCase.execute(listLocksDto);
   }
 }

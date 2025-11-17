@@ -6,13 +6,13 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { Lock } from '../../entities/lock.entity';
-import { PostLockDto } from './post-lock.dto';
-import { PostLockUseCase } from './post-lock.use-case';
+import { CreateLockDto } from './create-lock.dto';
+import { CreateLockUseCase } from './create-lock.use-case';
 
 @SwaggerDecorator('Core - Locks')
 @Controller()
-export class PostLockController {
-  constructor(private readonly postLockUseCase: PostLockUseCase) {}
+export class CreateLockController {
+  constructor(private readonly createLockUseCase: CreateLockUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('locks')
@@ -20,9 +20,9 @@ export class PostLockController {
   @ApiOperation({
     summary: 'Create lock',
   })
-  async postLock(
-    @Body() postLockDto: PostLockDto,
+  async createLock(
+    @Body() createLockDto: CreateLockDto,
   ): Promise<CommonSingleResponseDto<Lock>> {
-    return await this.postLockUseCase.execute(postLockDto);
+    return await this.createLockUseCase.execute(createLockDto);
   }
 }

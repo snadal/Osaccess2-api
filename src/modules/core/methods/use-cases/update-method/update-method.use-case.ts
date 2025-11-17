@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -11,7 +11,7 @@ import { Method } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
 import { UpdateMethodDto } from './update-method.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateMethodUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,

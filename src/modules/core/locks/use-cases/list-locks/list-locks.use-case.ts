@@ -1,0 +1,147 @@
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/lib/constants/entity-enum.constant';
+import { Lock } from 'src/modules/core/locks/entities/lock.entity';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
+
+import { ListLocksDto } from './list-locks.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class ListLocksUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
+  ) {}
+
+  async execute(listLocksDto: ListLocksDto): Promise<any> {
+    // INPUT DESTRUCTURING
+
+    const {
+      ids,
+      types,
+      fields,
+      include,
+      createdAtStart,
+      createdAtEnd,
+      sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
+      order = COMMON_PAGINATION_ORDER_ENUM.ASC,
+      limit = 10,
+      page = 1,
+    } = listLocksDto;
+
+    // REPOSITORY
+
+    const lockRepository: Repository<Lock> =
+      await this.repositoryService.getRepository(Lock);
+
+    // BUILD QUERY
+
+    const queryBuilder = lockRepository.createQueryBuilder('Lock');
+
+    // WHERE CONDITIONS
+
+    if (ids?.length > 0) {
+      queryBuilder.andWhere('Lock.id IN (:...ids)', { ids });
+    }
+
+    if (types?.length > 0) {
+      queryBuilder.andWhere('Lock.type IN (:...types)', { types });
+    }
+
+    // DATE RANGE FILTER
+
+    if (createdAtStart) {
+      queryBuilder.andWhere('Lock.createdAt >= :createdAtStart', {
+        createdAtStart,
+      });
+    }
+    if (createdAtEnd) {
+      queryBuilder.andWhere('Lock.createdAt <= :createdAtEnd', {
+        createdAtEnd,
+      });
+    }
+
+    // INCLUDE DELETED RECORDS
+
+    RepositoryUtils.applyActiveFilter({
+      queryBuilder,
+      alias: 'Lock',
+      includeDeleted: false,
+    });
+
+    // FIELD SELECTION
+
+    RepositoryUtils.applyFieldSelection({
+      queryBuilder,
+      repository: lockRepository,
+      alias: 'Lock',
+      fields,
+    });
+
+    // INCLUDE RELATIONS
+
+    RepositoryUtils.applyRelations({
+      queryBuilder,
+      repository: lockRepository,
+      alias: 'Lock',
+      relations: include,
+    });
+
+    // SORTING & ORDERING
+
+    RepositoryUtils.applySorting({
+      queryBuilder,
+      repository: lockRepository,
+      alias: 'Lock',
+      sort,
+      order,
+    });
+
+    // PAGINATION
+
+    RepositoryUtils.applyPagination({
+      queryBuilder,
+      page,
+      limit,
+    });
+
+    // QUERY EXECUTION
+
+    const [locks, total] =
+      await RepositoryUtils.getEntitiesByQueryBuilder<Lock>({
+        queryBuilder,
+        logger: this.logger,
+      });
+
+    // OUTPUT VALIDATION
+
+    if (ids?.length > 0) {
+      const foundIds = locks.map(item => item.id);
+      const missingIds = ids.filter(id => !foundIds.includes(id));
+      if (missingIds.length > 0) {
+        throw new NotFoundException(
+          `Some locks were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
+        );
+      }
+    }
+
+    // BUILD RESPONSE
+
+    return buildListResponse<Lock>({
+      data: locks,
+      total,
+      page,
+      limit,
+      sort,
+      order,
+    });
+  }
+}

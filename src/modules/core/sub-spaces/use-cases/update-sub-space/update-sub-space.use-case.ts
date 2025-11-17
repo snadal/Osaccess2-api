@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Scope,
 } from '@nestjs/common';
 import { GetSpaceUseCase } from 'src/modules/core/spaces/use-cases/get-space/get-space.use-case';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
@@ -15,7 +16,7 @@ import { Repository } from 'typeorm';
 import { GetSubSpaceUseCase } from '../get-sub-space/get-sub-space.use-case';
 import { UpdateSubSpaceDto } from './update-sub-space.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateSubSpaceUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,

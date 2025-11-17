@@ -1,13 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class PostLockDto {
+export class CreateLockDto {
   @ApiProperty({
     description: 'Lock Slot ID.',
     type: Number,
-    required: true,
   })
   @Type(() => Number)
   @IsNumber()
@@ -17,25 +16,22 @@ export class PostLockDto {
   @ApiProperty({
     description: 'LockData from mobile SDK.',
     type: String,
-    required: true,
   })
   @IsString()
   data: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'External ID of the Lock. Only develoment purposes.',
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   manualExternalId?: string;
 
   // Overwrites the Lock of a Lock Slot.
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'Overwrites the Lock of a Lock Slot.',
     type: Boolean,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))

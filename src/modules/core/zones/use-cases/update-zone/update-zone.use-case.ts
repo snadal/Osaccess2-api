@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { GetZoneUseCase } from 'src/modules/core/zones/use-cases/get-zone/get-zone.use-case';
@@ -11,7 +11,7 @@ import { Repository } from 'typeorm';
 import { Zone } from '../../entities/zone.entity';
 import { UpdateZoneDto } from './update-zone.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateZoneUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,

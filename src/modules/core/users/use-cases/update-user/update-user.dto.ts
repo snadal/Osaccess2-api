@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsNumber,
@@ -11,54 +12,80 @@ import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class UpdateUserDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
-    required: false,
   })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   id: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   name?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: USER_ENTITY_ROLE_ENUM,
-    required: false,
   })
   @IsOptional()
   @IsEnum(USER_ENTITY_ROLE_ENUM)
   role?: USER_ENTITY_ROLE_ENUM;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsEmail()
   email?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   password?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  phoneNumber?: string;
+
+  @ApiPropertyOptional({
     enum: USER_ENTITY_EXTENSION_ENUM,
-    required: false,
   })
   @IsOptional()
   @IsEnum(USER_ENTITY_EXTENSION_ENUM)
   extension?: USER_ENTITY_EXTENSION_ENUM;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasOSAccessAccount?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasUpkeyAccount?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hasRentandpassAccount?: boolean;
 }

@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
-import { DeleteLockController } from 'src/modules/core/locks/commands/delete-lock/delete-lock.controller';
-import { DeleteLockUseCase } from 'src/modules/core/locks/commands/delete-lock/delete-lock.use-case';
-import { PostLockController } from 'src/modules/core/locks/commands/post-lock/post-lock.controller';
-import { PostLockUseCase } from 'src/modules/core/locks/commands/post-lock/post-lock.use-case';
-import { PutLockController } from 'src/modules/core/locks/commands/put-lock/put-lock.controller';
-import { PutLockUseCase } from 'src/modules/core/locks/commands/put-lock/put-lock.use-case';
-import { GetLockController } from 'src/modules/core/locks/queries/get-lock/get-lock.controller';
-import { GetLockUseCase } from 'src/modules/core/locks/queries/get-lock/get-lock.use-case';
-import { GetLockListController } from 'src/modules/core/locks/queries/get-lock-list/get-lock-list.controller';
-import { GetLockListUseCase } from 'src/modules/core/locks/queries/get-lock-list/get-lock-list.user-case';
-import { GetLockParamsController } from 'src/modules/core/locks/queries/get-lock-params/get-lock-params.controller';
-import { GetLockParamsUseCase } from 'src/modules/core/locks/queries/get-lock-params/get-lock-params.use-case';
+import { CreateLockController } from 'src/modules/core/locks/use-cases/create-lock/create-lock.controller';
+import { CreateLockUseCase } from 'src/modules/core/locks/use-cases/create-lock/create-lock.use-case';
+import { DeleteLockController } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.controller';
+import { DeleteLockUseCase } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.use-case';
+import { GetLockController } from 'src/modules/core/locks/use-cases/get-lock/get-lock.controller';
+import { GetLockUseCase } from 'src/modules/core/locks/use-cases/get-lock/get-lock.use-case';
+import { GetLockParamsController } from 'src/modules/core/locks/use-cases/get-lock-params/get-lock-params.controller';
+import { GetLockParamsUseCase } from 'src/modules/core/locks/use-cases/get-lock-params/get-lock-params.use-case';
+import { ListLocksController } from 'src/modules/core/locks/use-cases/list-locks/list-locks.controller';
+import { ListLocksUseCase } from 'src/modules/core/locks/use-cases/list-locks/list-locks.use-case';
+import { UpdateLockController } from 'src/modules/core/locks/use-cases/update-lock/update-lock.controller';
+import { UpdateLockUseCase } from 'src/modules/core/locks/use-cases/update-lock/update-lock.use-case';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -28,28 +28,28 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     OmnilockModule,
   ],
   controllers: [
-    PostLockController,
+    CreateLockController,
     GetLockParamsController,
     GetLockController,
-    GetLockListController,
+    ListLocksController,
+    UpdateLockController,
     DeleteLockController,
-    PutLockController,
   ],
   providers: [
-    PostLockUseCase,
+    CreateLockUseCase,
     GetLockParamsUseCase,
     GetLockUseCase,
-    GetLockListUseCase,
+    ListLocksUseCase,
+    UpdateLockUseCase,
     DeleteLockUseCase,
-    PutLockUseCase,
   ],
   exports: [
-    PostLockUseCase,
+    CreateLockUseCase,
     GetLockParamsUseCase,
     GetLockUseCase,
-    GetLockListUseCase,
+    ListLocksUseCase,
+    UpdateLockUseCase,
     DeleteLockUseCase,
-    PutLockUseCase,
   ],
 })
 export class LocksModule {}

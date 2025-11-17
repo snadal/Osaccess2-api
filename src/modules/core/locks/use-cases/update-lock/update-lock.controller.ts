@@ -15,13 +15,13 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { Lock } from '../../entities/lock.entity';
-import { PutLockDto } from './put-lock.dto';
-import { PutLockUseCase } from './put-lock.use-case';
+import { UpdateLockDto } from './update-lock.dto';
+import { UpdateLockUseCase } from './update-lock.use-case';
 
 @SwaggerDecorator('Core - Locks')
 @Controller()
-export class PutLockController {
-  constructor(private readonly putLockUseCase: PutLockUseCase) {}
+export class UpdateLockController {
+  constructor(private readonly updateLockUseCase: UpdateLockUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('locks/:id')
@@ -30,11 +30,11 @@ export class PutLockController {
     summary: 'Update lock by id',
   })
   @HttpCode(HttpStatus.OK)
-  async putLockById(
+  async updateLockById(
     @Param('id', ParseIntPipe) id: number,
-    @Body() putLockDto: PutLockDto,
+    @Body() updateLockDto: UpdateLockDto,
   ): Promise<CommonSingleResponseDto<Lock>> {
-    putLockDto.id = id;
-    return await this.putLockUseCase.execute(putLockDto);
+    updateLockDto.id = id;
+    return await this.updateLockUseCase.execute(updateLockDto);
   }
 }

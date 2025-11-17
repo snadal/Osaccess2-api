@@ -1,53 +1,51 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsArray, IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import {
   LOCK_ENTITY_FIELDS_ENUM,
   LOCK_ENTITY_INCLUDE_ENUM,
   LOCK_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class GetLockListDto extends CommonPaginationDto {
-  @ApiProperty({
-    type: Number,
-    isArray: true,
-    required: false,
-  })
+export class GetLockDto {
   @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
-  @IsNumber({}, { each: true })
-  ids?: number[];
+  @Type(() => Number)
+  @IsNumber()
+  id?: number;
 
-  @ApiProperty({
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  externalId?: number;
+
+  @ApiPropertyOptional({
     enum: LOCK_ENTITY_TYPE_ENUM,
-    isArray: true,
-    required: false,
   })
   @IsOptional()
   @IsEnum(LOCK_ENTITY_TYPE_ENUM)
-  types?: LOCK_ENTITY_TYPE_ENUM;
+  type?: LOCK_ENTITY_TYPE_ENUM;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  alias?: string;
+
+  @ApiPropertyOptional({
     enum: LOCK_ENTITY_FIELDS_ENUM,
-    isArray: true,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsArray()
   @IsEnum(LOCK_ENTITY_FIELDS_ENUM, { each: true })
   fields?: LOCK_ENTITY_FIELDS_ENUM[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: LOCK_ENTITY_INCLUDE_ENUM,
-    isArray: true,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsArray()
   @IsEnum(LOCK_ENTITY_INCLUDE_ENUM, { each: true })
   include?: LOCK_ENTITY_INCLUDE_ENUM[];
 }

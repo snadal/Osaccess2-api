@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Scope,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
@@ -17,7 +18,7 @@ import { Floor } from '../../entities/floor.entity';
 import { GetFloorUseCase } from '../get-floor/get-floor.use-case';
 import { UpdateFloorDto } from './update-floor.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateFloorUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,

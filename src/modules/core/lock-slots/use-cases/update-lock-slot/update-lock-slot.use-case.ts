@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Scope,
 } from '@nestjs/common';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/get-sub-space/get-sub-space.use-case';
@@ -15,7 +16,7 @@ import { Repository } from 'typeorm';
 import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';
 import { UpdateLockSlotDto } from './update-lock-slot.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateLockSlotUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,

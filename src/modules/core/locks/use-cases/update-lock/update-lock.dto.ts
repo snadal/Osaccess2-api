@@ -1,53 +1,47 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class PutLockDto {
-  @ApiProperty({
+export class UpdateLockDto {
+  @ApiPropertyOptional({
     type: Number,
-    required: false,
   })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   id?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   externalId?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   type?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   name?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   alias?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
@@ -55,9 +49,8 @@ export class PutLockDto {
   @IsNumber()
   buildNo?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
@@ -65,76 +58,67 @@ export class PutLockDto {
   @IsNumber()
   floorNo?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   macAddress?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   featureValue?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   specialValue?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   firmwareRevision?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   data?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Boolean,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   hasCardReader?: boolean;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Boolean,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   hasKeyboard?: boolean;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Boolean,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   hasSound?: boolean;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
@@ -142,9 +126,8 @@ export class PutLockDto {
   @IsNumber()
   timezoneOffset?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
-    required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))

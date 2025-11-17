@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -11,7 +11,7 @@ import { EmailTemplate } from '../../entities/email-template.entity';
 import { GetEmailTemplateUseCase } from '../get-email-template/get-email-template.use-case';
 import { UpdateEmailTemplateDto } from './update-email-template.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class UpdateEmailTemplateUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
