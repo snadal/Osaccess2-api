@@ -1,3 +1,4 @@
+import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -37,6 +38,9 @@ export class Zone {
 
   @ManyToMany(() => Method, method => method.zones)
   methods: Method[];
+
+  @ManyToMany(() => AccessGroup, accessGroup => accessGroup.zones)
+  accessGroups: AccessGroup[];
 
   // Permisions, Methods.
 

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AccessGroupsModule } from 'src/modules/core/access-groups/access-groups.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { DeletePermissionController } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.controller';
@@ -22,6 +23,7 @@ import { ListPermissionUseCase } from './use-cases/list-permission/list-permissi
 @Module({
   imports: [
     RepositoryModule,
+    AccessGroupsModule,
     UsersModule,
     ZonesModule,
     FloorsModule,

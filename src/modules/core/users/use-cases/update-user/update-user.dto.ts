@@ -66,6 +66,14 @@ export class UpdateUserDto {
   extension?: USER_ENTITY_EXTENSION_ENUM;
 
   @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  accessGroupId?: number;
+
+  @ApiPropertyOptional({
     type: Boolean,
   })
   @IsOptional()

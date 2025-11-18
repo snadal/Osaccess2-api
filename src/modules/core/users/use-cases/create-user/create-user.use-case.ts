@@ -1,6 +1,8 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
+import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -15,6 +17,7 @@ export class CreateUserUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
+    private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
   ) {}
 
   async execute(
@@ -22,7 +25,8 @@ export class CreateUserUseCase {
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
-    const { role, email, password, name, ...rest } = createUserDto;
+    const { role, email, password, name, accessGroupId, ...rest } =
+      createUserDto;
 
     // INPUT VALIDATION
 
@@ -51,6 +55,24 @@ export class CreateUserUseCase {
       });
     }
 
+    // ACCESS GROUP VALIDATION
+
+    let accessGroup: AccessGroup = null;
+
+    if (accessGroupId) {
+      try {
+        const accessGroupResponse = await this.getAccessGroupUseCase.execute({
+          id: accessGroupId,
+        });
+        accessGroup = accessGroupResponse.data;
+      } catch (error) {
+        this.logger.warn('POST /users', error.message);
+        throw new NotFoundException(
+          `Access group with id ${accessGroupId} not found.`,
+        );
+      }
+    }
+
     // ENCRYPTION
 
     let hashedPassword: string | null = null;
@@ -68,6 +90,11 @@ export class CreateUserUseCase {
       role,
       ...rest,
     });
+
+    // ASSIGN ACCESS GROUP
+    if (accessGroup) {
+      createdUserModel.accessGroup = accessGroup;
+    }
 
     // SAVE NEW MODEL TO DATABASE
 

@@ -7,6 +7,9 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
+import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
@@ -35,6 +38,7 @@ export class CreatePermissionUseCase {
     private readonly getSpaceListUseCase: ListSpacesUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
+    private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
   ) {}
 
   async execute(
@@ -85,7 +89,7 @@ export class CreatePermissionUseCase {
     // RELATIONS VALIDATION
     // Throws an error if any of the entities are not found.
 
-    // Optimización menor: evitar variables innecesarias y simplificar el flujo, pero sin usar Promise.all.
+    // Minor optimization: avoid unnecessary variables and simplify the flow, but without using Promise.all.
     let createdBy: User = null;
     let owner: User = null;
 
@@ -113,7 +117,63 @@ export class CreatePermissionUseCase {
       );
     }
 
-    // GET FLOORS, SPACES AND SUB SPACES ENTITY RELATIONS
+    // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has an accessGroup.
+    if (
+      owner.extension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT &&
+      !owner.accessGroup
+    ) {
+      throw new UnprocessableEntityException(
+        `User owner provided is not valid. The user must have an accessGroup. `,
+      );
+    }
+
+    // GET ACCESS GROUP WITH RELATIONS
+    let accessGroup: AccessGroup = null;
+
+    if (owner.accessGroupId) {
+      try {
+        const accessGroupRes = await this.getAccessGroupUseCase.execute({
+          id: owner.accessGroupId,
+        });
+        accessGroup = accessGroupRes.data;
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          this.logger.warn('POST /permissions', error.message);
+        }
+      }
+
+      if (!accessGroup) {
+        throw new UnprocessableEntityException(`Access group not found. `);
+      }
+    }
+
+    // COMBINE IDs FROM DTO AND ACCESS GROUP
+    // Merge zoneIds, spaceIds, and subSpaceIds from DTO with those from accessGroup
+
+    const combinedZoneIds = new Set<number>(zoneIds || []);
+    const combinedSpaceIds = new Set<number>(spaceIds || []);
+    const combinedSubSpaceIds = new Set<number>(subSpaceIds || []);
+
+    if (accessGroup) {
+      // Add accessGroup zones
+      if (accessGroup.zones?.length > 0) {
+        accessGroup.zones.forEach(zone => combinedZoneIds.add(zone.id));
+      }
+
+      // Add accessGroup spaces
+      if (accessGroup.spaces?.length > 0) {
+        accessGroup.spaces.forEach(space => combinedSpaceIds.add(space.id));
+      }
+
+      // Add accessGroup subSpaces
+      if (accessGroup.subSpaces?.length > 0) {
+        accessGroup.subSpaces.forEach(subSpace =>
+          combinedSubSpaceIds.add(subSpace.id),
+        );
+      }
+    }
+
+    // GET ENTITIES USING COMBINED IDs
     // Throws an error if any of the entities are not found. NO Skip for this error.
 
     const zones: Zone[] = [];
@@ -121,27 +181,30 @@ export class CreatePermissionUseCase {
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
 
-    /*if (zoneIds?.length > 0) {
-         const zonesQuery = await this.getZoneListUseCase.execute({
-ids: zoneIds,
-        });
-        zones = zonesQuery.data;
-      }
-if (floorIds?.length > 0) {
-        const floorsQuery = await this.getFloorListUseCase.execute({
-ids: floorIds,
-        });
-        floors = floorsQuery.data;
-      }*/
-    if (spaceIds?.length > 0) {
+    // TODO: Uncomment when zone and floor list use cases are available
+    // if (combinedZoneIds.size > 0) {
+    //   const zonesQuery = await this.getZoneListUseCase.execute({
+    //     ids: Array.from(combinedZoneIds),
+    //   });
+    //   zones = zonesQuery.data;
+    // }
+    // if (floorIds?.length > 0) {
+    //   const floorsQuery = await this.getFloorListUseCase.execute({
+    //     ids: floorIds,
+    //   });
+    //   floors = floorsQuery.data;
+    // }
+
+    if (combinedSpaceIds.size > 0) {
       const spacesQuery = await this.getSpaceListUseCase.execute({
-        ids: spaceIds,
+        ids: Array.from(combinedSpaceIds),
       });
       spaces = spacesQuery.data;
     }
-    if (subSpaceIds?.length > 0) {
+
+    if (combinedSubSpaceIds.size > 0) {
       const subSpacesQuery = await this.listSubSpacesUseCase.execute({
-        ids: subSpaceIds,
+        ids: Array.from(combinedSubSpaceIds),
       });
       subSpaces = subSpacesQuery.data;
     }
@@ -158,10 +221,14 @@ ids: floorIds,
     let lockSlots: LockSlot[] = [];
 
     const lockSlotResponse = await this.listLockSlotsUseCase.execute({
-      zoneIds,
+      zoneIds: combinedZoneIds.size > 0 ? Array.from(combinedZoneIds) : zoneIds,
       floorIds,
-      spaceIds,
-      subSpaceIds,
+      spaceIds:
+        combinedSpaceIds.size > 0 ? Array.from(combinedSpaceIds) : spaceIds,
+      subSpaceIds:
+        combinedSubSpaceIds.size > 0
+          ? Array.from(combinedSubSpaceIds)
+          : subSpaceIds,
     });
     lockSlots = lockSlotResponse.data;
     if (!lockSlots || lockSlots.length === 0) {
@@ -179,10 +246,10 @@ ids: floorIds,
 
     // CONFLICT VALIDATION
 
-    // Premisa: Siempre se revisan todo los permisos con isReserved = true. Donde se analizan los Space y SubSpace con canBeReserved = true.
-    // Los SubSpace heredan el valor de canBeReserved del Space.
-    // En caso de Space type room con canBeReserved = false, se omite de la lista de rooms disponibles en Check-in, similar a "habitación privada" en OSAccess 1.
-    // En caso de Space type commonarea con canBeReserved = true, se omite de la lista de areas comunes disponibles en Check-in. Se agrega a caso especial de reserva de commonarea donde un Staff podria reservar una area comun. Siendo esto un permiso extra al normal con isReserved = true.
+    // Premise: All permissions with isReserved = true are always reviewed. Where Space and SubSpace with canBeReserved = true are analyzed.
+    // SubSpaces inherit the canBeReserved value from Space.
+    // In case of Space type room with canBeReserved = false, it is omitted from the list of available rooms in Check-in, similar to "private room" in OSAccess 1.
+    // In case of Space type commonarea with canBeReserved = true, it is omitted from the list of available common areas in Check-in. It is added to a special case of commonarea reservation where a Staff could reserve a common area. This being an extra permission to the normal one with isReserved = true.
 
     const conflictingPermissions: Permission[] = [];
 
@@ -199,7 +266,7 @@ ids: floorIds,
 
     // INVALIDATE PREVIOUS PERMISSIONS
 
-    // Premisa: Si se decide invalidar, se invalidan todos los permisos con isReserved = true. Donde se analizan los Space y SubSpace con canBeReserved = true que entran en el conflicto.
+    // Premise: If it is decided to invalidate, all permissions with isReserved = true are invalidated. Where Space and SubSpace with canBeReserved = true that enter into conflict are analyzed.
     if (invalidateConflictingPermissions === true) {
       this.logger.debug(
         'POST /permissions',

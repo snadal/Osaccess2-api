@@ -2,6 +2,8 @@ import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
 import { Request } from 'express';
+import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
+import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -19,6 +21,7 @@ export class UpdateUserUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
+    private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
   ) {}
 
   async execute(
@@ -60,9 +63,28 @@ export class UpdateUserUseCase {
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
+    // ACCESS GROUP VALIDATION
+
+    const { accessGroupId, ...updateDataWithoutAccessGroup } = updateUserDto;
+    let accessGroup: AccessGroup = null;
+
+    if (accessGroupId) {
+      try {
+        const accessGroupResponse = await this.getAccessGroupUseCase.execute({
+          id: accessGroupId,
+        });
+        accessGroup = accessGroupResponse.data;
+      } catch (error) {
+        this.logger.warn('PUT /users', error.message);
+        throw new NotFoundException(
+          `Access group with id ${accessGroupId} not found.`,
+        );
+      }
+    }
+
     // PASSWORD ENCRYPTION
 
-    const { password, ...updateData } = updateUserDto;
+    const { password, ...updateData } = updateDataWithoutAccessGroup;
     let hashedPassword: string | undefined = undefined;
 
     if (password) {
@@ -71,13 +93,20 @@ export class UpdateUserUseCase {
 
     // UPDATE
 
+    const updatedUserModel = {
+      ...existingUser,
+      ...updateData,
+      ...(hashedPassword && { password: hashedPassword }),
+    } as User;
+
+    // ASSIGN ACCESS GROUP
+    if (accessGroup) {
+      updatedUserModel.accessGroup = accessGroup;
+    }
+
     const updatedUser = await RepositoryUtils.save({
       repository: userRepository,
-      entity: {
-        ...existingUser,
-        ...updateData,
-        ...(hashedPassword && { password: hashedPassword }),
-      } as User,
+      entity: updatedUserModel,
       operation: 'updating',
       logger: this.logger,
     });

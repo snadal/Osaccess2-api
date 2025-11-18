@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
+import { AccessGroupsModule } from './access-groups/access-groups.module';
 import { ApiKeysModule } from './api-keys/api-keys.module';
 import { CardReadersModule } from './card-readers/card-readers.module';
 import { EmailTemplatesModule } from './email-templates/email-templates.module';
@@ -25,6 +26,7 @@ import { ZonesModule } from './zones/zones.module';
 @Module({
   imports: [
     RepositoryModule,
+    AccessGroupsModule,
     ExtensionSettingsModule,
     FloorsModule,
     ZonesModule,
@@ -49,6 +51,7 @@ import { ZonesModule } from './zones/zones.module';
   controllers: [],
   providers: [],
   exports: [
+    AccessGroupsModule,
     ExtensionSettingsModule,
     RepositoryModule,
     EmailTemplatesModule,

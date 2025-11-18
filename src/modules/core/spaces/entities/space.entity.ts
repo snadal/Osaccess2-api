@@ -1,4 +1,5 @@
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -48,6 +49,9 @@ export class Space {
 
   @ManyToMany(() => Method, method => method.spaces)
   methods: Method[];
+
+  @ManyToMany(() => AccessGroup, accessGroup => accessGroup.spaces)
+  accessGroups: AccessGroup[];
 
   @OneToMany(() => SubSpace, subSpace => subSpace.space)
   subSpaces: SubSpace[];

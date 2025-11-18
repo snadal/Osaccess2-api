@@ -2,14 +2,17 @@ import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
+import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -31,6 +34,14 @@ export class User {
 
   /* RELATIONS */
 
+  @ManyToOne(() => AccessGroup, accessGroup => accessGroup.users, {
+    nullable: true,
+  })
+  accessGroup: AccessGroup;
+
+  @RelationId((user: User) => user.accessGroup)
+  accessGroupId: number;
+
   @OneToMany(() => Permission, permission => permission.createdBy)
   createdPermissions: Permission[];
 
@@ -42,10 +53,10 @@ export class User {
 
   /* PROPERTIES */
 
-  @Column({ default: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT })
+  @Column({ nullable: true })
   extension: USER_ENTITY_EXTENSION_ENUM;
 
-  @Column({ default: USER_ENTITY_ROLE_ENUM.GUEST })
+  @Column({ nullable: true })
   role: USER_ENTITY_ROLE_ENUM;
 
   // The name is auto-generated for guests.
