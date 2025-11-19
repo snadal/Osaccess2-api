@@ -38,6 +38,9 @@ export class AccessGroup {
   @OneToMany(() => User, user => user.accessGroup)
   users: User[];
 
+  @RelationId((accessGroup: AccessGroup) => accessGroup.users)
+  userIds: number[];
+
   @ManyToMany(() => Zone, zone => zone.accessGroups)
   @JoinTable({
     name: 'join_access_group_zone',

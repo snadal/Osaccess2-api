@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AccessGroupsModule } from 'src/modules/core/access-groups/access-groups.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -15,7 +15,11 @@ import { UpdateUserController } from './use-cases/update-user/update-user.contro
 import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule, AccessGroupsModule],
+  imports: [
+    RepositoryModule,
+    ConsoleLoggerModule,
+    forwardRef(() => AccessGroupsModule),
+  ],
   controllers: [
     CreateUserController,
     GetUserController,

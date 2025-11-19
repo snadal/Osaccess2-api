@@ -1,6 +1,14 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { Floor } from 'src/modules/core/floors/entities/floor.entity';
+import { ListFloorsUseCase } from 'src/modules/core/floors/use-cases/list-floors/list-floors.use-case';
+import { Space } from 'src/modules/core/spaces/entities/space.entity';
+import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
+import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
+import { Zone } from 'src/modules/core/zones/entities/zone.entity';
+import { ListZonesUseCase } from 'src/modules/core/zones/use-cases/list-zones/list-zones.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -18,6 +26,10 @@ export class UpdatePermissionUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
+    private readonly listZonesUseCase: ListZonesUseCase,
+    private readonly listFloorsUseCase: ListFloorsUseCase,
+    private readonly listSpacesUseCase: ListSpacesUseCase,
+    private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
   ) {}
 
   async execute(
@@ -25,7 +37,14 @@ export class UpdatePermissionUseCase {
   ): Promise<CommonSingleResponseDto<Permission>> {
     // INPUT DESTRUCTURING
 
-    const { id, ...updateData } = updatePermissionDto;
+    const {
+      id,
+      zoneIds,
+      floorIds,
+      spaceIds,
+      subSpaceIds,
+      ...restUpdateData
+    } = updatePermissionDto;
 
     // INPUT VALIDATION
 
@@ -46,7 +65,13 @@ export class UpdatePermissionUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    if (Object.keys(updateData).length === 0) {
+    if (
+      Object.keys(restUpdateData).length === 0 &&
+      !zoneIds &&
+      !floorIds &&
+      !spaceIds &&
+      !subSpaceIds
+    ) {
       return {
         data: existingPermission,
       };
@@ -57,14 +82,80 @@ export class UpdatePermissionUseCase {
     const permissionRepository: Repository<Permission> =
       await this.repositoryService.getRepository(Permission);
 
+    // GET ENTITIES BY IDs (if provided)
+    // Throws an error if any of the entities are not found.
+
+    let zones: Zone[] = existingPermission.zones || [];
+    let floors: Floor[] = existingPermission.floors || [];
+    let spaces: Space[] = existingPermission.spaces || [];
+    let subSpaces: SubSpace[] = existingPermission.subSpaces || [];
+
+    // If zoneIds is provided, replace zones
+    if (zoneIds !== undefined) {
+      if (zoneIds.length > 0) {
+        const zonesQuery = await this.listZonesUseCase.execute({
+          ids: zoneIds,
+          limit: 1000, // Get all zones
+        });
+        zones = zonesQuery.data;
+      } else {
+        zones = [];
+      }
+    }
+
+    // If floorIds is provided, replace floors
+    if (floorIds !== undefined) {
+      if (floorIds.length > 0) {
+        const floorsQuery = await this.listFloorsUseCase.execute({
+          ids: floorIds,
+          limit: 1000, // Get all floors
+        });
+        floors = floorsQuery.data;
+      } else {
+        floors = [];
+      }
+    }
+
+    // If spaceIds is provided, replace spaces
+    if (spaceIds !== undefined) {
+      if (spaceIds.length > 0) {
+        const spacesQuery = await this.listSpacesUseCase.execute({
+          ids: spaceIds,
+          limit: 1000, // Get all spaces
+        });
+        spaces = spacesQuery.data;
+      } else {
+        spaces = [];
+      }
+    }
+
+    // If subSpaceIds is provided, replace subspaces
+    if (subSpaceIds !== undefined) {
+      if (subSpaceIds.length > 0) {
+        const subSpacesQuery = await this.listSubSpacesUseCase.execute({
+          ids: subSpaceIds,
+          limit: 1000, // Get all subspaces
+        });
+        subSpaces = subSpacesQuery.data;
+      } else {
+        subSpaces = [];
+      }
+    }
+
     // UPDATE
+
+    const updatedPermissionModel = {
+      ...existingPermission,
+      ...restUpdateData,
+      zones,
+      floors,
+      spaces,
+      subSpaces,
+    } as Permission;
 
     const updatedPermission = await RepositoryUtils.save({
       repository: permissionRepository,
-      entity: {
-        ...existingPermission,
-        ...updateData,
-      } as Permission,
+      entity: updatedPermissionModel,
       operation: 'updating',
       logger: this.logger,
     });

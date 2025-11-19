@@ -1,12 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import {
-  IsArray,
-  IsBoolean,
-  IsDateString,
-  IsNumber,
-  IsOptional,
-} from 'class-validator';
+import { IsBoolean, IsDateString, IsNumber, IsOptional } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class UpdatePermissionDto {
@@ -81,38 +75,42 @@ export class UpdatePermissionDto {
   userOwnerId?: number;
 
   @ApiProperty({
-    type: [Number],
+    type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @IsArray()
-  @Type(() => Number)
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
   zoneIds?: number[];
 
   @ApiProperty({
-    type: [Number],
+    type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @IsArray()
-  @Type(() => Number)
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
   floorIds?: number[];
 
   @ApiProperty({
-    type: [Number],
+    type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @IsArray()
-  @Type(() => Number)
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
   spaceIds?: number[];
 
   @ApiProperty({
-    type: [Number],
+    type: Number,
+    isArray: true,
     required: false,
   })
   @IsOptional()
-  @IsArray()
-  @Type(() => Number)
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
   subSpaceIds?: number[];
 }

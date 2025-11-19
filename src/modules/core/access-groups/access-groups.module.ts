@@ -1,4 +1,9 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
+import { FloorsModule } from 'src/modules/core/floors/floors.module';
+import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
+import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
+import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -14,7 +19,15 @@ import { UpdateAccessGroupController } from './use-cases/update-access-group/upd
 import { UpdateAccessGroupUseCase } from './use-cases/update-access-group/update-access-group.use-case';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule],
+  imports: [
+    RepositoryModule,
+    ConsoleLoggerModule,
+    ZonesModule,
+    FloorsModule,
+    SpacesModule,
+    SubSpacesModule,
+    forwardRef(() => UsersModule),
+  ],
   controllers: [
     CreateAccessGroupController,
     GetAccessGroupController,

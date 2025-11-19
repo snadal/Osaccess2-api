@@ -66,19 +66,27 @@ export class UpdateUserUseCase {
     // ACCESS GROUP VALIDATION
 
     const { accessGroupId, ...updateDataWithoutAccessGroup } = updateUserDto;
-    let accessGroup: AccessGroup = null;
+    let accessGroup: AccessGroup | null = null;
+    let shouldRemoveAccessGroup = false;
 
-    if (accessGroupId) {
-      try {
-        const accessGroupResponse = await this.getAccessGroupUseCase.execute({
-          id: accessGroupId,
-        });
-        accessGroup = accessGroupResponse.data;
-      } catch (error) {
-        this.logger.warn('PUT /users', error.message);
-        throw new NotFoundException(
-          `Access group with id ${accessGroupId} not found.`,
-        );
+    // Check if accessGroupId is explicitly provided (including null)
+    if ('accessGroupId' in updateUserDto) {
+      if (accessGroupId === null) {
+        // Explicitly remove access group
+        shouldRemoveAccessGroup = true;
+        accessGroup = null;
+      } else if (accessGroupId) {
+        try {
+          const accessGroupResponse = await this.getAccessGroupUseCase.execute({
+            id: accessGroupId,
+          });
+          accessGroup = accessGroupResponse.data;
+        } catch (error) {
+          this.logger.warn('PUT /users', error.message);
+          throw new NotFoundException(
+            `Access group with id ${accessGroupId} not found.`,
+          );
+        }
       }
     }
 
@@ -100,7 +108,10 @@ export class UpdateUserUseCase {
     } as User;
 
     // ASSIGN ACCESS GROUP
-    if (accessGroup) {
+    if (shouldRemoveAccessGroup) {
+      // Explicitly remove access group
+      updatedUserModel.accessGroup = null;
+    } else if (accessGroup) {
       updatedUserModel.accessGroup = accessGroup;
     }
 
