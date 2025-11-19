@@ -49,6 +49,13 @@ export class PostValidateUserUseCase {
       throw new UnauthorizedException(`Invalid credentials. User not found.`);
     }
 
+    // Check if user has a password set.
+    if (!user.password) {
+      throw new UnauthorizedException(
+        `Invalid credentials. Password is not set for this user.`,
+      );
+    }
+
     // Verify the password.
     const isPasswordValid = await bcrypt.compare(
       postLoginDto.password,
