@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Query,
-  Version,
-} from '@nestjs/common';
+import { Controller, Get, Param, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
@@ -34,4 +28,3 @@ export class GetAccessGroupController {
     return await this.getAccessGroupUseCase.execute(getAccessGroupDto);
   }
 }
-

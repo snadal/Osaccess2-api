@@ -43,7 +43,8 @@ export class GetAccessGroupUseCase {
 
     // BUILD QUERY
 
-    const queryBuilder = accessGroupRepository.createQueryBuilder('accessGroup');
+    const queryBuilder =
+      accessGroupRepository.createQueryBuilder('accessGroup');
 
     // WHERE CONDITIONS
 
@@ -81,4 +82,3 @@ export class GetAccessGroupUseCase {
     return { data: accessGroup };
   }
 }
-

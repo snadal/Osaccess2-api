@@ -11,4 +11,3 @@ export class DeleteAccessGroupDto {
   @IsNumber()
   id: number;
 }
-

@@ -28,4 +28,3 @@ export class CreateAccessGroupController {
     return await this.createAccessGroupUseCase.execute(createAccessGroupDto);
   }
 }
-

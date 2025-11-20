@@ -59,4 +59,3 @@ export class DeleteAccessGroupUseCase {
     return { data: { message: 'Access group deleted successfully' } };
   }
 }
-

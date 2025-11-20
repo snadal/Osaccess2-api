@@ -22,4 +22,3 @@ export class ListAccessGroupsDto extends CommonPaginationDto {
   @IsBoolean()
   includeDeleted?: boolean;
 }
-

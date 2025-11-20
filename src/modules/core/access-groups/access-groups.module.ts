@@ -1,4 +1,4 @@
-import { Module, forwardRef } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
@@ -51,4 +51,3 @@ import { UpdateAccessGroupUseCase } from './use-cases/update-access-group/update
   ],
 })
 export class AccessGroupsModule {}
-

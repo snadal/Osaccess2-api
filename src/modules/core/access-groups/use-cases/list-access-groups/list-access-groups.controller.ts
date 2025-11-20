@@ -30,4 +30,3 @@ export class ListAccessGroupsController {
     return await this.listAccessGroupsUseCase.execute(listAccessGroupsDto);
   }
 }
-

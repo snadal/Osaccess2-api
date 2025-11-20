@@ -37,14 +37,8 @@ export class UpdatePermissionUseCase {
   ): Promise<CommonSingleResponseDto<Permission>> {
     // INPUT DESTRUCTURING
 
-    const {
-      id,
-      zoneIds,
-      floorIds,
-      spaceIds,
-      subSpaceIds,
-      ...restUpdateData
-    } = updatePermissionDto;
+    const { id, zoneIds, floorIds, spaceIds, subSpaceIds, ...restUpdateData } =
+      updatePermissionDto;
 
     // INPUT VALIDATION
 

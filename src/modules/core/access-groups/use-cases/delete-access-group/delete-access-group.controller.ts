@@ -37,4 +37,3 @@ export class DeleteAccessGroupController {
     return await this.deleteAccessGroupUseCase.execute(deleteAccessGroupDto);
   }
 }
-
