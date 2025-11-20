@@ -104,6 +104,7 @@ export class UpdateUserUseCase {
     const updatedUserModel = {
       ...existingUser,
       ...updateData,
+      // Only include password if a new one is provided
       ...(hashedPassword && { password: hashedPassword }),
     } as User;
 

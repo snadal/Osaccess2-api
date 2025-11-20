@@ -65,3 +65,4 @@ ARNAU
 LUIS
 
 -- Un Staff no puede modificar sus propios permisos, al menos los no admin...algo asi
+-- En audit openings añadir filtro por access groups.
