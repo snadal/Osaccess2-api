@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.26.0] 20/11/2025
+
+### Added
+
+- feature/95. Implementar CRUD con UI de Staff Members + Audit Openings en DOSAccessWeb y DOSAccessService.
+
 ## [0.25.0] 17/11/2025
 
 ### Added
