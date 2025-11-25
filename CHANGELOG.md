@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.27.0] 20/11/2025
+
+### Added
+
+- feature/94. Fix de versionado para habilitar los endpoints de Omnilock en DOSAccessService. + Mejora en POST /locks para almacenar datos de Lock Detail.
+
 ## [0.26.0] 20/11/2025
 
 ### Added
