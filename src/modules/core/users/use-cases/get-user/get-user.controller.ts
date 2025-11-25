@@ -4,11 +4,11 @@ import {
   Param,
   Query,
   Request,
+  UseGuards,
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { Right, RightGuard } from 'src/modules/core/system-permissions';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -18,10 +18,11 @@ import { GetUserUseCase } from './get-user.use-case';
 
 @SwaggerDecorator('Core - Users')
 @Controller()
+@UseGuards(RightGuard)
 export class GetUserController {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Right('users.list')
   @Get('users/me')
   @Version('1')
   @ApiOperation({
@@ -35,7 +36,7 @@ export class GetUserController {
     return await this.getUserUseCase.execute(getUserDto);
   }
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Right('users.list')
   @Get('users/:id')
   @Version('1')
   @ApiOperation({
