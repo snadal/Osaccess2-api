@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { PostOmnilockLockInitializeDto } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.dto';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
@@ -15,7 +15,8 @@ export class PostOmnilockLockInitializeController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('v1/integrations/omnilock/lock/initialize')
+  @Post('integrations/omnilock/lock/initialize')
+  @Version('1')
   async postOmnilockLockInitialize(
     @Body() postOmnilockLockInitializeDto: PostOmnilockLockInitializeDto,
   ): Promise<{ data: PostOmnilockLockInitializeResponseData }> {

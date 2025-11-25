@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetOmnilockPasswordDto } from 'src/modules/integrations/omnilock/password/queries/get-omnilock-password/get-omnilock-password.dto';
 import { GetOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/queries/get-omnilock-password/get-omnilock-password.use-case';
@@ -15,7 +15,8 @@ export class GetOmnilockPasswordController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/integrations/omnilock/password')
+  @Get('integrations/omnilock/password')
+  @Version('1')
   async getOmnilockPassword(
     @Query() getOmnilockPasswordDto: GetOmnilockPasswordDto,
   ): Promise<{ data: GetOmnilockPasswordResponseData }> {

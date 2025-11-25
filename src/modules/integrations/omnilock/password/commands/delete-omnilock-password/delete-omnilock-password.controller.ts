@@ -1,4 +1,4 @@
-import { Body, Controller, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { DeleteOmnilockPasswordDto } from 'src/modules/integrations/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.dto';
 import { DeleteOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.use-case';
@@ -15,7 +15,8 @@ export class DeleteOmnilockPasswordController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('v1/integrations/omnilock/password')
+  @Delete('integrations/omnilock/password')
+  @Version('1')
   async deleteOmnilockPassword(
     @Body() deleteOmnilockPasswordDto: DeleteOmnilockPasswordDto,
   ): Promise<{ data: DeleteOmnilockPasswordResponseData }> {

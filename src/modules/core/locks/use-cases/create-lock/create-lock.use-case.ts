@@ -85,20 +85,24 @@ export class CreateLockUseCase {
       );
     }
 
-    // DECODE DATA
+    // NAMING
 
-    const _decodedData: any = null;
+    let alias: string | null = null;
+
+    //[Space.type] [Space.code] (id: [Space.id]) - [SubSpace.name] (id: [SubSpace.id]) - [LockSlot.name] (id: [LockSlot.id])
+    alias = `${lockSlot.subSpace.space.type} ${lockSlot.subSpace.space.code} (id: ${lockSlot.subSpace.space.id}) - ${lockSlot.subSpace.name} (id: ${lockSlot.subSpace.id}) - ${lockSlot.name} (id: ${lockSlot.id})`;
 
     // POST OMNILLOCK LOCK INITIALIZE
 
     let externalId = null;
+
     if (manualExternalId) {
       externalId = manualExternalId;
     } else {
       try {
         const response = await this.postOmnilockLockInitializeUseCase.execute({
           data,
-          alias: lockSlot.name,
+          alias,
         });
 
         externalId = response.data.lockId;
@@ -131,26 +135,30 @@ export class CreateLockUseCase {
       const response = await this.getOmnilockLockDetailUseCase.execute({
         ID: externalId,
       });
-      lockDetails = response;
+      lockDetails = response.data;
       this.logger.info(
         'POST /locks',
-        `Lock details received: ${JSON.stringify(response)}`,
+        `Lock details received: ${JSON.stringify(lockDetails)}`,
       );
     } catch (error) {
       this.logger.warn('POST /locks', error.message);
     }
     if (lockDetails) {
+      createdLockModel.name = lockDetails.lockName;
+      createdLockModel.alias = lockDetails.lockAlias;
+      createdLockModel.macAddress = lockDetails.lockMac;
       createdLockModel.featureValue = lockDetails.featureValue;
       createdLockModel.specialValue = lockDetails.specialValue;
       createdLockModel.autoLockTime = lockDetails.autoLockTime;
       createdLockModel.firmwareRevision = lockDetails.firmwareRevision;
-      createdLockModel.name = lockDetails.lockName;
-      createdLockModel.macAddress = lockDetails.lockMac;
       createdLockModel.hasSound = lockDetails.lockSound === 1;
       createdLockModel.timezoneOffset = lockDetails.timezoneRawOffset;
       createdLockModel.buildNo = lockSlot.subSpace.space.floor.zone.buildNo;
       createdLockModel.floorNo = lockSlot.subSpace.space.floor.floorNo;
       //createdLockModel.type =
+      //createdLockModel.hasResetButton = lockDetails.resetButton === 1;
+      //createdLockModel.hasCardReader = lockDetails.cardReader === 1;
+      //createdLockModel.hasKeyboard = lockDetails.keyboard === 1;
     }
 
     // SAVE MODEL TO DATABASE

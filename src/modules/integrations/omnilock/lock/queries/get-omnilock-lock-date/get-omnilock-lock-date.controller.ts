@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetOmnilockLockDateDto } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-date/get-omnilock-lock-date.dto';
 import { GetOmnilockLockDateUseCase } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-date/get-omnilock-lock-date.use-case';
@@ -15,7 +15,8 @@ export class GetOmnilockLockDateController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/integrations/omnilock/lock/date')
+  @Get('integrations/omnilock/lock/date')
+  @Version('1')
   async getOmnilockLockDate(
     @Query()
     getOmnilockLockDateDto: GetOmnilockLockDateDto,

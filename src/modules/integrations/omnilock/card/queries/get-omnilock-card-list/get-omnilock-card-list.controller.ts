@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetOmnilockCardListDto } from 'src/modules/integrations/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.dto';
 import { GetOmnilockCardListUseCase } from 'src/modules/integrations/omnilock/card/queries/get-omnilock-card-list/get-omnilock-card-list.use-case';
@@ -15,7 +15,8 @@ export class GetOmnilockCardListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/integrations/omnilock/card/list')
+  @Get('integrations/omnilock/card/list')
+  @Version('1')
   async getCardList(
     @Query() getOmnilockCardListDto: GetOmnilockCardListDto,
   ): Promise<{ data: GetOmnilockCardListResponseData }> {

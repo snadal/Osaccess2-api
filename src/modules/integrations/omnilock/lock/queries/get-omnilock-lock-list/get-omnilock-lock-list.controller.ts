@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetOmnilockLockListDto } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-list/get-omnilock-lock-list.dto';
 import { GetOmnilockLockListUseCase } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-list/get-omnilock-lock-list.use-case';
@@ -15,7 +15,8 @@ export class GetOmnilockLockListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/integrations/omnilock/lock/list')
+  @Get('integrations/omnilock/lock/list')
+  @Version('1')
   async getLockList(
     @Query() getOmnilockLockListDto: GetOmnilockLockListDto,
   ): Promise<{ data: GetOmnilockLockListResponseData }> {

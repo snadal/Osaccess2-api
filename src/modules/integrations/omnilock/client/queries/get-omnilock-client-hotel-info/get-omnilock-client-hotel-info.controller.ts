@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetOmnilockClientHotelInfoDto } from 'src/modules/integrations/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.dto';
 import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
@@ -15,7 +15,8 @@ export class GetOmnilockClientHotelInfoController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/integrations/omnilock/client/hotel-info')
+  @Get('integrations/omnilock/client/hotel-info')
+  @Version('1')
   async getClientHotelInfo(
     @Query() getOmnilockClientHotelInfoDto: GetOmnilockClientHotelInfoDto,
   ): Promise<GetOmnilockClientHotelInfoResponseData> {

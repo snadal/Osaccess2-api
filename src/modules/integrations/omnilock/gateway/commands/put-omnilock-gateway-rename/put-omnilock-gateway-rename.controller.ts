@@ -1,4 +1,4 @@
-import { Body, Controller, Put } from '@nestjs/common';
+import { Body, Controller, Put, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
@@ -15,7 +15,8 @@ export class PutOmnilockGatewayRenameController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Put('v1/integrations/omnilock/gateway/rename')
+  @Put('integrations/omnilock/gateway/rename')
+  @Version('1')
   async putOmnilockGatewayRename(
     @Body() putOmnilockGatewayRenameDto: PutOmnilockGatewayRenameDto,
   ): Promise<{ data: PutOmnilockGatewayRenameResponseData }> {

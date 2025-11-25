@@ -1,4 +1,4 @@
-import { Body, Controller, Put } from '@nestjs/common';
+import { Body, Controller, Put, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { PutOmnilockLockUnlockDto } from 'src/modules/integrations/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.dto';
 import { PutOmnilockLockUnlockUseCase } from 'src/modules/integrations/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.use-case';
@@ -15,7 +15,8 @@ export class PutOmnilockLockUnlockController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Put('v1/integrations/omnilock/lock/unlock')
+  @Put('integrations/omnilock/lock/unlock')
+  @Version('1')
   async putOmnilockLockUnlock(
     @Body() putOmnilockLockUnlockDto: PutOmnilockLockUnlockDto,
   ): Promise<{ data: PutOmnilockLockUnlockResponseData }> {

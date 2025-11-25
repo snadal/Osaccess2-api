@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetOmnilockGatewayListDto } from 'src/modules/integrations/omnilock/gateway/queries/get-omnilock-gateway-list/get-omnilock-gateway-list.dto';
 import { GetOmnilockGatewayListUseCase } from 'src/modules/integrations/omnilock/gateway/queries/get-omnilock-gateway-list/get-omnilock-gateway-list.use-case';
@@ -15,7 +15,8 @@ export class GetOmnilockGatewayListController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('v1/integrations/omnilock/gateway/list')
+  @Get('integrations/omnilock/gateway/list')
+  @Version('1')
   async getGatewayList(
     @Query() getOmnilockGatewayListDto: GetOmnilockGatewayListDto,
   ): Promise<{ data: GetOmnilockGatewayListResponseData }> {

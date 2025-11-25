@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { PostOmnilockCardDto } from 'src/modules/integrations/omnilock/card/commands/post-omnilock-card-add/post-omnilock-card-add.dto';
 import { PostOmnilockCardUseCase } from 'src/modules/integrations/omnilock/card/commands/post-omnilock-card-add/post-omnilock-card-add.use-case';
@@ -15,7 +15,8 @@ export class PostOmnilockCardController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Post('v1/integrations/omnilock/card/add')
+  @Post('integrations/omnilock/card/add')
+  @Version('1')
   async postOmnilockCard(
     @Body() postOmnilockCardDto: PostOmnilockCardDto,
   ): Promise<{ data: PostOmnilockCardAddResponseData }> {

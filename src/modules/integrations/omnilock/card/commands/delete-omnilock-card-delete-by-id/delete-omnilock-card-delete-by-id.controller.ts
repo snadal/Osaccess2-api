@@ -1,4 +1,4 @@
-import { Body, Controller, Delete } from '@nestjs/common';
+import { Body, Controller, Delete, Version } from '@nestjs/common';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { DeleteOmnilockCardDeleteByUidDto } from 'src/modules/integrations/omnilock/card/commands/delete-omnilock-card-delete-by-id/delete-omnilock-card-delete-by-id.dto';
 import { DeleteOmnilockCardDeleteByUidUseCase } from 'src/modules/integrations/omnilock/card/commands/delete-omnilock-card-delete-by-id/delete-omnilock-card-delete-by-id.use-case';
@@ -15,7 +15,8 @@ export class DeleteOmnilockCardDeleteByUidController {
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('v1/integrations/omnilock/card/deleteByUid')
+  @Delete('integrations/omnilock/card/deleteByUid')
+  @Version('1')
   async deleteOmnilocCardDelete(
     @Body() deleteOmnilockCardDeleteByUidDto: DeleteOmnilockCardDeleteByUidDto,
   ): Promise<{ data: DeleteOmnilockCardDeleteByIdResponseData }> {
