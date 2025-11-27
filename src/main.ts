@@ -18,7 +18,16 @@ async function bootstrap(): Promise<void> {
   // Enable CORS with the configured options.
   app.enableCors(corsOptions);
 
+  // Set global API prefix and versioning BEFORE Swagger configuration
+  // This ensures Swagger includes the correct paths with api/v1/ prefix
+  app.setGlobalPrefix('api'); // All routes will be prefixed with /api
+  app.enableVersioning({
+    type: VersioningType.URI, // Version in URL path (e.g., /api/v1/tenants)
+    defaultVersion: '1', // Default version when none specified
+  });
+
   // Configure Swagger API documentation
+  // Must be done AFTER setting global prefix and versioning
   const document = SwaggerModule.createDocument(
     app,
     swaggerConfig,
@@ -28,13 +37,6 @@ async function bootstrap(): Promise<void> {
     swaggerOptions: {
       persistAuthorization: true, // Persist authorization across page refreshes
     },
-  });
-
-  // Set global API prefix and versioning
-  app.setGlobalPrefix('api'); // All routes will be prefixed with /api
-  app.enableVersioning({
-    type: VersioningType.URI, // Version in URL path (e.g., /api/v1/tenants)
-    defaultVersion: '1', // Default version when none specified
   });
 
   // App listen.

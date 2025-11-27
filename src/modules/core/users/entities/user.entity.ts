@@ -78,6 +78,13 @@ export class User {
   @Column({ type: 'timestamp', nullable: true })
   lastActivityAt: Date;
 
+  // Omnilock Credentials
+  @Column({ nullable: true })
+  omnilockUsername: string; // The username is the same userId like: user-2 (user with id 2)
+
+  @Column({ nullable: true })
+  omnilockPassword: string;
+
   // Has OSAccess account.
   @Column({ nullable: false, default: false })
   hasOSAccessAccount: boolean;

@@ -90,6 +90,7 @@ export class ListZonesUseCase {
       queryBuilder.leftJoinAndSelect('floors.spaces', 'spaces');
       queryBuilder.leftJoinAndSelect('spaces.subSpaces', 'subSpaces');
       queryBuilder.leftJoinAndSelect('subSpaces.lockSlots', 'lockSlots');
+      queryBuilder.leftJoinAndSelect('lockSlots.lock', 'lock');
     }
 
     // SORTING & ORDERING

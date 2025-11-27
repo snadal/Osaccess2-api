@@ -8,6 +8,7 @@ export function SwaggerDecorator(
   return applyDecorators(
     ApiTags(tag),
     ApiSecurity('bearer'),
+    ApiSecurity('x-tenant-id'),
     ...extraDecorators,
   );
 }

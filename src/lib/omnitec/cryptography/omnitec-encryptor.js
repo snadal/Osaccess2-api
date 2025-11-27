@@ -105,7 +105,7 @@ export class OmnitecEncryptor {
   const encrypted = OmnitecEncryptor.encrypt(source);
   console.log('Encrypted:', encrypted);
 
-  const data = 'OcOOVaVAVnBU'
+  const data = 'UgVVU6U2UBgc'
 
   const decrypted = OmnitecEncryptor.decrypt(data);
   console.log('Decrypted:', decrypted);
