@@ -61,4 +61,3 @@ export class SystemPermissionsService {
     return permissions.every(code => permissionMap[code] === true);
   }
 }
-

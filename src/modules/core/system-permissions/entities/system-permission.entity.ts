@@ -59,15 +59,26 @@ export class SystemPermission {
   @Column({ name: 'system-permissions.list', type: 'boolean', default: false })
   systemPermissionsList: boolean;
 
-  @Column({ name: 'system-permissions.create', type: 'boolean', default: false })
+  @Column({
+    name: 'system-permissions.create',
+    type: 'boolean',
+    default: false,
+  })
   systemPermissionsCreate: boolean;
 
-  @Column({ name: 'system-permissions.update', type: 'boolean', default: false })
+  @Column({
+    name: 'system-permissions.update',
+    type: 'boolean',
+    default: false,
+  })
   systemPermissionsUpdate: boolean;
 
-  @Column({ name: 'system-permissions.delete', type: 'boolean', default: false })
+  @Column({
+    name: 'system-permissions.delete',
+    type: 'boolean',
+    default: false,
+  })
   systemPermissionsDelete: boolean;
 
   // Add more permissions as needed
 }
-

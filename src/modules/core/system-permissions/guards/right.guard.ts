@@ -59,7 +59,7 @@ export class RightGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user = request.user as { role?: string } | undefined;
 
-    if (!user || !user.role) {
+    if (!user?.role) {
       throw new UnauthorizedException(
         'User not authenticated or role not found',
       );
@@ -80,4 +80,3 @@ export class RightGuard implements CanActivate {
     return true;
   }
 }
-

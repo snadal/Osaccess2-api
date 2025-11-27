@@ -27,4 +27,3 @@ export const Right = (permissions: RightArg) => {
 
   return SetMetadata(RIGHT_KEY, permsArray);
 };
-
