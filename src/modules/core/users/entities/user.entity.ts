@@ -29,6 +29,9 @@ export class User {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ type: 'timestamp', nullable: true })
+  lastActivityAt: Date;
+
   @Column({ nullable: false, default: true })
   isActive: boolean;
 
@@ -75,8 +78,9 @@ export class User {
   @Column({ nullable: true })
   phoneNumber: string;
 
-  @Column({ type: 'timestamp', nullable: true })
-  lastActivityAt: Date;
+  // API Key
+  @Column({ nullable: true })
+  apiKey: string;
 
   // Omnilock Credentials
   @Column({ nullable: true })
