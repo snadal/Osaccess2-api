@@ -30,10 +30,11 @@ export class DeleteLockUseCase {
 
     try {
       // Prepare update DTO for soft delete
+      // Set isActive to false and remove the lock from its slot
       const updateDto = {
         id,
         isActive: false,
-        lockSlotId: null,
+        lockSlotId: null, // Frees the LockSlot for another Lock
       };
 
       // Use updateLockUseCase to perform the soft delete

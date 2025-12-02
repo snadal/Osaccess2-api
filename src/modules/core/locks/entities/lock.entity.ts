@@ -28,7 +28,7 @@ export class Lock {
   /* RELATIONS */
 
   @OneToOne(() => LockSlot, lockSlot => lockSlot.lock, {
-    nullable: false,
+    nullable: true,
   })
   lockSlot: LockSlot;
 
