@@ -33,6 +33,7 @@ export class DeleteLockUseCase {
       const updateDto = {
         id,
         isActive: false,
+        lockSlotId: null,
       };
 
       // Use updateLockUseCase to perform the soft delete
@@ -47,8 +48,6 @@ export class DeleteLockUseCase {
 
       throw error;
     }
-
-    // RESPONSE
 
     return {
       data: {
