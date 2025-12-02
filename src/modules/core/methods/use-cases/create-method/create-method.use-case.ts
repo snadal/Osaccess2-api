@@ -33,7 +33,7 @@ import { CreateMethodDto } from './create-method.dto';
  * Use case steps:
  * 1. Validate required fields
  * 2. Validate permissionId
- * 3. Validate method type
+ * 3. Validate method type | //Validar si el tenant tiene la extension de Ekey 
  * 4. Validate userCreatorId and permissionId
  * 5. Validate validFrom and validTo dates
  * 6. Get LockSlots by spaces and subspaces
@@ -240,7 +240,7 @@ export class CreateMethodUseCase {
     const response = await this.getMethodUseCase.execute({
       id: savedMethod.id,
       includeRelations: [
-        METHOD_ENTITY_INCLUDE_ENUM.USER_CREATOR,
+        METHOD_ENTITY_INCLUDE_ENUM.CREATED_BY,
         METHOD_ENTITY_INCLUDE_ENUM.PERMISSION,
         METHOD_ENTITY_INCLUDE_ENUM.KEYS,
         METHOD_ENTITY_INCLUDE_ENUM.SPACES,

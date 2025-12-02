@@ -300,7 +300,7 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
 }
 
 export enum METHOD_ENTITY_INCLUDE_ENUM {
-  USER_CREATOR = 'userCreator',
+  CREATED_BY = 'createdBy',
   PERMISSION = 'permission',
   ZONES = 'zones',
   FLOORS = 'floors',

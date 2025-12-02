@@ -35,7 +35,7 @@ export class Gateway {
   /* PROPERTIES */
 
   // OmnilockId.
-  @Column({ type: 'bigint' })
+  @Column({ type: 'bigint', nullable: true })
   externalId: number;
 
   // Lock factory name.
@@ -43,16 +43,14 @@ export class Gateway {
   name: string;
 
   // Associated GatewaySlot name.
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   alias: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   macAddress: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   version: string;
 
-  // --
-  @OneToMany(() => GatewaySlot, slot => slot.gateway)
-  gatewaySlots: GatewaySlot[];
+
 }

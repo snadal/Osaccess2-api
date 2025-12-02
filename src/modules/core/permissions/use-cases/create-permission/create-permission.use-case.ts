@@ -28,6 +28,12 @@ import { ValidationUtils } from 'src/shared/common/utils/validation.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+
+/**
+ * Un user con AccessGroup solo puede tener un permission activo. No requiere proporcionar entidades ni fechas.
+ * Si el user no tiene AccessGroup, puede tener múltiples permissions activas. Y el dto debe proveer al menos una de las siguientes entidades: zoneIds, floorIds, spaceIds, subSpaceIds y dates.
+ */
+
 @Injectable({ scope: Scope.REQUEST })
 export class CreatePermissionUseCase {
   constructor(
@@ -39,7 +45,7 @@ export class CreatePermissionUseCase {
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
-  ) {}
+  ) { }
 
   async execute(
     createPermissionDto: CreatePermissionDto,
@@ -65,26 +71,7 @@ export class CreatePermissionUseCase {
     ValidationUtils.validateRequiredFields({
       createdById,
       ownerId,
-      validFrom,
-      validTo,
     });
-
-    if (validFrom >= validTo) {
-      throw new UnprocessableEntityException(
-        `The validFrom date must be before the validTo date.`,
-      );
-    }
-
-    if (
-      zoneIds?.length === 0 &&
-      floorIds?.length === 0 &&
-      spaceIds?.length === 0 &&
-      subSpaceIds?.length === 0
-    ) {
-      throw new UnprocessableEntityException(
-        `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
-      );
-    }
 
     // RELATIONS VALIDATION
     // Throws an error if any of the entities are not found.
@@ -118,14 +105,14 @@ export class CreatePermissionUseCase {
     }
 
     // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has an accessGroup.
-    if (
-      owner.extension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT &&
-      !owner.accessGroup
-    ) {
-      throw new UnprocessableEntityException(
-        `User owner provided is not valid. The user must have an accessGroup. `,
-      );
-    }
+    // if (
+    //   owner.extension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT &&
+    //   !owner.accessGroup
+    // ) {
+    //   throw new UnprocessableEntityException(
+    //     `User owner provided is not valid. The user must have an accessGroup. `,
+    //   );
+    // }
 
     // GET ACCESS GROUP WITH RELATIONS
     let accessGroup: AccessGroup = null;
@@ -147,6 +134,35 @@ export class CreatePermissionUseCase {
       }
     }
 
+    console.log("AccessGroup", accessGroup)
+
+    // If no accessGroup, need to validate that at least one of the entities is provided
+    if (!accessGroup) {
+      // Manejar los undefined y arrays vacíos
+      const hasZoneIds = zoneIds && zoneIds.length > 0;
+      const hasFloorIds = floorIds && floorIds.length > 0;
+      const hasSpaceIds = spaceIds && spaceIds.length > 0;
+      const hasSubSpaceIds = subSpaceIds && subSpaceIds.length > 0;
+
+      if (!hasZoneIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
+        throw new UnprocessableEntityException(
+          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
+        );
+      }
+    }
+
+    // If no accessGroup, need dates validation
+    if (!accessGroup) {
+      ValidationUtils.validateDateRange(validFrom, validTo);
+
+
+      if (validFrom >= validTo) {
+        throw new UnprocessableEntityException(
+          `The validFrom date must be before the validTo date.`,
+        );
+      }
+    }
+
     // COMBINE IDs FROM DTO AND ACCESS GROUP
     // Merge zoneIds, spaceIds, and subSpaceIds from DTO with those from accessGroup
 
@@ -156,22 +172,26 @@ export class CreatePermissionUseCase {
 
     if (accessGroup) {
       // Add accessGroup zones
-      if (accessGroup.zones?.length > 0) {
-        accessGroup.zones.forEach(zone => combinedZoneIds.add(zone.id));
+      if (accessGroup.zoneIds?.length > 0) {
+        accessGroup.zoneIds.forEach(zoneId => combinedZoneIds.add(zoneId));
       }
 
       // Add accessGroup spaces
-      if (accessGroup.spaces?.length > 0) {
-        accessGroup.spaces.forEach(space => combinedSpaceIds.add(space.id));
+      if (accessGroup.spaceIds?.length > 0) {
+        accessGroup.spaceIds.forEach(spaceId => combinedSpaceIds.add(spaceId));
       }
 
       // Add accessGroup subSpaces
-      if (accessGroup.subSpaces?.length > 0) {
-        accessGroup.subSpaces.forEach(subSpace =>
-          combinedSubSpaceIds.add(subSpace.id),
+      if (accessGroup.subSpaceIds?.length > 0) {
+        accessGroup.subSpaceIds.forEach(subSpaceId =>
+          combinedSubSpaceIds.add(subSpaceId),
         );
       }
     }
+
+    console.log("CombinedZoneIds", combinedZoneIds)
+    console.log("CombinedSpaceIds", combinedSpaceIds)
+    console.log("CombinedSubSpaceIds", combinedSubSpaceIds)
 
     // GET ENTITIES USING COMBINED IDs
     // Throws an error if any of the entities are not found. NO Skip for this error.
@@ -180,6 +200,8 @@ export class CreatePermissionUseCase {
     const floors: Floor[] = [];
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
+
+    console.log("Spaces", spaces)
 
     // TODO: Uncomment when zone and floor list use cases are available
     // if (combinedZoneIds.size > 0) {
@@ -212,7 +234,7 @@ export class CreatePermissionUseCase {
     // Validate that at least one of the entities is provided.
     ValidationUtils.validateNonEmptyArray(
       [...zones, ...floors, ...spaces, ...subSpaces],
-      'infrastructure entities provided',
+      'Infrastructure entities provided',
     );
 
     // GET LOCKSLOTS WITH LOCKS BY FLOORS, ZONES, SPACES AND SUB SPACES
