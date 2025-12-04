@@ -134,13 +134,4 @@ export class UpdateLockDto {
   @Type(() => Number)
   @IsNumber()
   lockSlotId?: number;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  isFrozen?: boolean;
-
 }

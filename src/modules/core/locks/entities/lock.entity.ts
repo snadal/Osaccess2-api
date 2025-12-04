@@ -96,7 +96,4 @@ export class Lock {
 
   @Column({ nullable: true })
   timezoneOffset: number;
-
-  @Column({ default: false })
-  isFrozen: boolean;
 }
