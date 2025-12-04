@@ -28,7 +28,6 @@ import { ValidationUtils } from 'src/shared/common/utils/validation.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-
 /**
  * Un user con AccessGroup solo puede tener un permission activo. No requiere proporcionar entidades ni fechas.
  * Si el user no tiene AccessGroup, puede tener múltiples permissions activas. Y el dto debe proveer al menos una de las siguientes entidades: zoneIds, floorIds, spaceIds, subSpaceIds y dates.
@@ -45,7 +44,7 @@ export class CreatePermissionUseCase {
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
-  ) { }
+  ) {}
 
   async execute(
     createPermissionDto: CreatePermissionDto,
@@ -134,7 +133,7 @@ export class CreatePermissionUseCase {
       }
     }
 
-    console.log("AccessGroup", accessGroup)
+    console.log('AccessGroup', accessGroup);
 
     // If no accessGroup, need to validate that at least one of the entities is provided
     if (!accessGroup) {
@@ -154,7 +153,6 @@ export class CreatePermissionUseCase {
     // If no accessGroup, need dates validation
     if (!accessGroup) {
       ValidationUtils.validateDateRange(validFrom, validTo);
-
 
       if (validFrom >= validTo) {
         throw new UnprocessableEntityException(
@@ -189,9 +187,9 @@ export class CreatePermissionUseCase {
       }
     }
 
-    console.log("CombinedZoneIds", combinedZoneIds)
-    console.log("CombinedSpaceIds", combinedSpaceIds)
-    console.log("CombinedSubSpaceIds", combinedSubSpaceIds)
+    console.log('CombinedZoneIds', combinedZoneIds);
+    console.log('CombinedSpaceIds', combinedSpaceIds);
+    console.log('CombinedSubSpaceIds', combinedSubSpaceIds);
 
     // GET ENTITIES USING COMBINED IDs
     // Throws an error if any of the entities are not found. NO Skip for this error.
@@ -201,7 +199,7 @@ export class CreatePermissionUseCase {
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
 
-    console.log("Spaces", spaces)
+    console.log('Spaces', spaces);
 
     // TODO: Uncomment when zone and floor list use cases are available
     // if (combinedZoneIds.size > 0) {

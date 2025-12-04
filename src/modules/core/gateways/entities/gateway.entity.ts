@@ -51,6 +51,4 @@ export class Gateway {
 
   @Column({ nullable: true })
   version: string;
-
-
 }

@@ -25,7 +25,7 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { Key } from 'src/modules/core/keys/entities/key.entity';
+import { CreateEKeyUseCase } from '../../models/ekeys/create-ekey/create-ekey.use-case';
 
 import { Method } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
@@ -57,7 +57,8 @@ export class CreateMethodUseCase {
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
-  ) { }
+    private readonly createEKeyUseCase: CreateEKeyUseCase,
+  ) {}
 
   async execute(
     createMethodDto: CreateMethodDto,
@@ -229,54 +230,12 @@ export class CreateMethodUseCase {
     } */
 
     if (type === METHOD_ENTITY_TYPE_ENUM.E_KEY) {
-      try {
-        // For E-Keys, create a Key in the database for each lockSlot
-        // The logic for sending to Omnilock is handled in create-ekey.use-case.ts
-        const keyRepository: Repository<Key> =
-          await this.repositoryService.getRepository(Key);
-
-        const ekeyResults: Array<{ lockSlotId: number; keyId?: number; externalId?: string }> = [];
-
-        for (const lockSlot of lockSlotsWithLock) {
-          try {
-            // Create Key directly using the repository
-            const createdKeyModel = keyRepository.create({
-              methodId: savedMethod.id,
-              lockSlotId: lockSlot.id,
-              method: savedMethod,
-              lockSlot: lockSlot,
-              type: savedMethod.type,
-              validFrom: savedMethod.validFrom,
-              validTo: savedMethod.validTo,
-              attempts: 1,
-            });
-
-            const savedKey = await RepositoryUtils.save({
-              repository: keyRepository,
-              entity: createdKeyModel,
-              operation: 'creating',
-              logger: this.logger,
-            });
-
-            // Save ekey information
-            ekeyResults.push({
-              lockSlotId: lockSlot.id,
-              keyId: savedKey.id,
-              externalId: lockSlot.lock?.externalId || null,
-            });
-          } catch (error) {
-            ekeyResults.push({
-              lockSlotId: lockSlot.id,
-            });
-          }
-        }
-
-
-      } catch (error) {
-        // Error creating E-Keys
-      }
+      keyResult = await this.createEKeyUseCase.execute({
+        methodId: savedMethod.id,
+        method: savedMethod,
+        lockSlotsWithLock: lockSlotsWithLock,
+      });
     }
-
 
     // SAVE KEY RESULT
     savedMethod.keyResult = keyResult;
