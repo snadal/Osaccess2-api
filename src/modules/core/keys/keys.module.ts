@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { MethodsModule } from 'src/modules/core/methods/methods.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';
@@ -20,7 +20,7 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
 @Module({
   imports: [
     RepositoryModule,
-    MethodsModule,
+    forwardRef(() => MethodsModule),
     LockSlotsModule,
     OmnilockModule,
     AWSModule,

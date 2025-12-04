@@ -38,7 +38,6 @@ export class CreateSubSpaceUseCase {
     // INPUT VALIDATION
 
     ValidationUtils.validateRequiredFields({
-      type,
       spaceId,
     });
 
@@ -68,12 +67,26 @@ export class CreateSubSpaceUseCase {
       );
     }
 
+    // DETERMINE TYPE AUTOMATICALLY
+
+    const defaultSubSpaces = space.subSpaces.filter(
+      subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+    );
+
+    let finalType = type;
+
+    if (!type) {
+      // Auto-determine type: if default exists, create complementary, otherwise create default
+      if (defaultSubSpaces.length > 0) {
+        finalType = SUB_SPACE_ENTITY_TYPE_ENUM.COMPLEMENTARY;
+      } else {
+        finalType = SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT;
+      }
+    }
+
     // CONFLICT VALIDATION
 
-    if (type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT) {
-      const defaultSubSpaces = space.subSpaces.filter(
-        subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-      );
+    if (finalType === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT) {
       if (defaultSubSpaces.length >= 1) {
         throw new ConflictException(
           `Only one default sub-space is allowed per space.`,
@@ -84,7 +97,7 @@ export class CreateSubSpaceUseCase {
     // CREATE MODEL
 
     const createdSubSpaceModel = subSpaceRepository.create({
-      type,
+      type: finalType,
       name,
       space,
       ...rest,

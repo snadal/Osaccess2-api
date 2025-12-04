@@ -1,11 +1,13 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
+import { KeysModule } from 'src/modules/core/keys/keys.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
+import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -30,6 +32,8 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     SubSpacesModule,
     LockSlotsModule,
     PermissionsModule,
+    forwardRef(() => KeysModule),
+    CardOSAccessModule,
     ConsoleLoggerModule,
   ],
   controllers: [

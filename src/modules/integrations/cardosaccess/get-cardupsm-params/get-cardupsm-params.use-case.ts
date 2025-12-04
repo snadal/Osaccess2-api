@@ -272,22 +272,35 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     icKey: string;
   } {
     try {
-      // Validate that omnilockHotelData is a valid object
-      if (
-        typeof tenant.omnilockHotelData !== 'object' ||
-        tenant.omnilockHotelData === null
-      ) {
+      // Validate that omnilockHotelData exists
+      if (!tenant.omnilockHotelData) {
         throw new NotFoundException(
-          'omnilockHotelData must be a valid object.',
+          'omnilockHotelData is required but not found in tenant.',
+        );
+      }
+
+      // Parse omnilockHotelData if it's a string (JSON)
+      let hotelData: any;
+      if (typeof tenant.omnilockHotelData === 'string') {
+        try {
+          hotelData = JSON.parse(tenant.omnilockHotelData);
+        } catch {
+          throw new NotFoundException(
+            'omnilockHotelData is not a valid JSON string.',
+          );
+        }
+      } else if (typeof tenant.omnilockHotelData === 'object') {
+        hotelData = tenant.omnilockHotelData;
+      } else {
+        throw new NotFoundException(
+          'omnilockHotelData must be a valid object or JSON string.',
         );
       }
 
       const hotel = ScienerTTLockHotel;
-      hotel.newInstanceByHotelData(tenant.omnilockHotelData);
+      hotel.newInstanceByHotelData(hotelData);
 
-      const hotelInfo = hotel.getHotelInfoFromHotelData(
-        tenant.omnilockHotelData,
-      );
+      const hotelInfo = hotel.getHotelInfoFromHotelData(hotelData);
       const icKey = hotel.getIcKeyFromHotelData(tenant.omnilockHotelData);
 
       // Validate that hotelInfo is a valid string
@@ -457,12 +470,36 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
   }
 
   private validateLockSlotsData(lockSlots: LockSlot[]): void {
+    // Validate that all lockSlots have an associated Lock
+    const lockSlotsWithoutLock = lockSlots.filter(
+      lockSlot => !lockSlot.lock || lockSlot.lock === null,
+    );
+    if (lockSlotsWithoutLock.length > 0) {
+      const ids = lockSlotsWithoutLock.map(lockSlot => lockSlot.id).join(', ');
+      throw new NotFoundException(
+        `LockSlots with ID(s) [${ids}] have invalid or missing Lock associated.`,
+      );
+    }
+
+    // Validate externalId
+    const invalidExternalId = lockSlots.filter(
+      lockSlot =>
+        !lockSlot.lock?.externalId || lockSlot.lock?.externalId === null,
+    );
+    if (invalidExternalId.length > 0) {
+      const ids = invalidExternalId.map(lockSlot => lockSlot.id).join(', ');
+      throw new NotFoundException(
+        `LockSlots with ID(s) [${ids}] have Lock associated but invalid or missing ExternalId.`,
+      );
+    }
+
     // Validate buildNo and floorNo
     const invalidBuildFloor = lockSlots.filter(
       lockSlot =>
-        lockSlot.lock?.externalId === null ||
         lockSlot.lock?.buildNo === null ||
+        lockSlot.lock?.buildNo === undefined ||
         lockSlot.lock?.floorNo === null ||
+        lockSlot.lock?.floorNo === undefined ||
         isNaN(Number(lockSlot.lock?.buildNo)) ||
         isNaN(Number(lockSlot.lock?.floorNo)),
     );
@@ -474,10 +511,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     }
 
     // Validate macAddress
-    const invalidMac = lockSlots.filter(
-      lockSlot =>
-        lockSlot.lock?.externalId === null || !lockSlot.lock?.macAddress,
-    );
+    const invalidMac = lockSlots.filter(lockSlot => !lockSlot.lock?.macAddress);
     if (invalidMac.length > 0) {
       const ids = invalidMac.map(lockSlot => lockSlot.id).join(', ');
       throw new NotFoundException(
@@ -488,7 +522,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     // Validate timezoneOffset
     const invalidTimezone = lockSlots.filter(
       lockSlot =>
-        lockSlot.lock?.externalId === null ||
         lockSlot.lock?.timezoneOffset === null ||
         lockSlot.lock?.timezoneOffset === undefined ||
         isNaN(Number(lockSlot.lock?.timezoneOffset)),

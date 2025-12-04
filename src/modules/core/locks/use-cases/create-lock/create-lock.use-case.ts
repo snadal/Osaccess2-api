@@ -8,9 +8,12 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+import { UpdateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/update-lock-slot/update-lock-slot.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
+import { DeleteLockUseCase } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.use-case';
 import { PostOmnilockLockInitializeUseCase } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
 import { GetOmnilockLockDetailUseCase } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -27,6 +30,8 @@ export class CreateLockUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly updateLockSlotUseCase: UpdateLockSlotUseCase,
+    private readonly deleteLockUseCase: DeleteLockUseCase,
     private readonly postOmnilockLockInitializeUseCase: PostOmnilockLockInitializeUseCase,
     private readonly getOmnilockLockDetailUseCase: GetOmnilockLockDetailUseCase,
   ) {}
@@ -61,6 +66,7 @@ export class CreateLockUseCase {
       const response = await this.getLockSlotUseCase.execute({
         id: lockSlotId,
         includeNestedParents: true,
+        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
       });
       lockSlot = response.data;
       this.logger.info(
@@ -83,6 +89,28 @@ export class CreateLockUseCase {
       throw new ConflictException(
         `LockSlot with id ${lockSlotId} is already assigned to another Lock.`,
       );
+    }
+
+    // DELETE PREVIOUS LOCK IF OVERRIDING
+    if (lockSlot.lock && shouldOverride) {
+      const previousLockId = lockSlot.lock.id;
+
+      await this.deleteLockUseCase.execute({
+        id: previousLockId,
+      });
+
+      this.logger.info(
+        'POST /locks',
+        `Previous lock (id: ${previousLockId}) deleted due to override.`,
+      );
+
+      // Refresh lockSlot to get updated state after deletion
+      const refreshedResponse = await this.getLockSlotUseCase.execute({
+        id: lockSlotId,
+        includeNestedParents: true,
+        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+      });
+      lockSlot = refreshedResponse.data;
     }
 
     // NAMING
@@ -168,6 +196,13 @@ export class CreateLockUseCase {
       entity: createdLockModel,
       operation: 'creating',
       logger: this.logger,
+    });
+
+    // UPDATE LOCK SLOT INITIALIZATION COUNTER
+
+    await this.updateLockSlotUseCase.execute({
+      id: lockSlot.id,
+      initializationCounter: (lockSlot.initializationCounter || 0) + 1,
     });
 
     // RESPONSE

@@ -7,7 +7,10 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
+import {
+  USER_ENTITY_EXTENSION_ENUM,
+  USER_ENTITY_INCLUDE_ENUM,
+} from 'src/lib/constants/entity-enum.constant';
 import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
@@ -99,7 +102,13 @@ export class CreatePermissionUseCase {
       });
       createdBy = createdByRes.data;
 
-      const ownerRes = await this.getUserUseCase.execute({ id: ownerId });
+      const ownerRes = await this.getUserUseCase.execute({
+        id: ownerId,
+        includeRelations: [
+          USER_ENTITY_INCLUDE_ENUM.ACCESS_GROUP,
+          USER_ENTITY_INCLUDE_ENUM.OWNED_PERMISSIONS,
+        ],
+      });
       owner = ownerRes.data;
     } catch (error) {
       if (!(error instanceof NotFoundException)) {

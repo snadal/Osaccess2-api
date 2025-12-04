@@ -1,0 +1,108 @@
+import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
+import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
+import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
+import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+
+@Injectable({ scope: Scope.REQUEST })
+export class RenewTenantOmnilockHotelDataUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerService,
+    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+    private readonly getOmnilockHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
+    private readonly updateTenantUseCase: UpdateTenantUseCase,
+  ) {}
+
+  async execute(): Promise<CommonSingleResponseDto<Tenant>> {
+    // GET TENANT FROM REQUEST (injected by middleware)
+
+    const tenant = (this.request as any).tenant as Tenant;
+
+    if (!tenant) {
+      throw new BadRequestException(
+        'Tenant not found in request. Ensure tenant middleware is active.',
+      );
+    }
+
+    this.logger.info(
+      `GET /tenant/renew-omnilock-hotel-data`,
+      `Renewing Omnilock hotel data for tenant: ${tenant.id}`,
+    );
+
+    // VALIDATE OMNILOCK CONFIGURATION
+
+    const { omnilockServiceUrl, omnilockId } = tenant;
+
+    if (!omnilockServiceUrl || !omnilockId) {
+      throw new BadRequestException(
+        'Tenant does not have Omnilock configuration (omnilockServiceUrl and omnilockId required)',
+      );
+    }
+
+    // GET OMNILOCK CREDENTIALS
+
+    const omnilockCredentials =
+      await this.getOmnilockCredentialsUseCase.execute({
+        omnilockServiceUrl,
+        omnilockId,
+      });
+
+    this.logger.info(
+      `GET /tenant/renew-omnilock-hotel-data`,
+      `Retrieved Omnilock credentials for tenant ${tenant.id}`,
+    );
+
+    // GET OMNILOCK HOTEL INFO
+
+    const omnilockHotelInfo = await this.getOmnilockHotelInfoUseCase.execute({
+      omnilockServiceUrl,
+      ...omnilockCredentials,
+    });
+
+    if (!omnilockHotelInfo.hotelInfo) {
+      throw new BadRequestException(
+        'Failed to retrieve Omnilock hotel data. Error: ' +
+          omnilockHotelInfo.error,
+      );
+    }
+
+    this.logger.info(
+      `GET /tenant/renew-omnilock-hotel-data`,
+      `Retrieved Omnilock hotel info for tenant ${tenant.id}`,
+    );
+
+    // CONVERT TO SCIENER TTLOCK HOTEL DATA
+
+    const scienerTTLockHotel = ScienerTTLockHotel.newInstanceByHotelInfo(
+      omnilockHotelInfo.hotelInfo,
+    );
+    const scienerTTLockHotelData = scienerTTLockHotel.getHotelData();
+
+    // UPDATE TENANT WITH NEW OMNILOCK HOTEL DATA (stored as JSON string)
+
+    tenant.omnilockHotelData = JSON.stringify(scienerTTLockHotelData);
+
+    try {
+      const updateResponse = await this.updateTenantUseCase.execute(tenant);
+      this.logger.info(
+        `GET /tenant/renew-omnilock-hotel-data`,
+        `Successfully updated tenant ${tenant.id} with new Omnilock hotel data`,
+      );
+      return updateResponse;
+    } catch (error) {
+      this.logger.error(
+        `GET /tenant/renew-omnilock-hotel-data`,
+        `Error updating tenant with Omnilock Hotel Data: ${error.message}`,
+      );
+      throw new BadRequestException(
+        'Failed to update tenant with Omnilock hotel data: ' + error.message,
+      );
+    }
+  }
+}

@@ -162,7 +162,8 @@ export class PostRootTenantInitializeUseCase {
       );
       const scienerTTLockHotelData = scienerTTLockHotel.getHotelData();
 
-      tenant.omnilockHotelData = scienerTTLockHotelData;
+      // Store as JSON string (entity field is string type)
+      tenant.omnilockHotelData = JSON.stringify(scienerTTLockHotelData);
 
       try {
         await this.updateTenantUseCase.execute(tenant);

@@ -6,6 +6,7 @@ import { HotelManagementModule } from './hotel-management/hotel-management.modul
 import { OmnilockExtensionModule } from './omnilock/omnilock-extension.module';
 import { PasscodeMethodModule } from './passcode-method/passcode-method.module';
 import { RootModule } from './root/root.module';
+import { StaffManagementModule } from './staff-management/staff-management.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { RootModule } from './root/root.module';
     OmnilockExtensionModule,
     PasscodeMethodModule,
     RootModule,
+    StaffManagementModule,
   ],
   controllers: [],
   providers: [],
@@ -25,6 +27,7 @@ import { RootModule } from './root/root.module';
     OmnilockExtensionModule,
     PasscodeMethodModule,
     RootModule,
+    StaffManagementModule,
   ],
 })
 export class ExtensionsModule {}

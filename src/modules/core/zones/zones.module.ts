@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
+import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { CreateZoneController } from 'src/modules/core/zones/use-cases/create-zone/create-zone.controller';
 import { CreateZoneUseCase } from 'src/modules/core/zones/use-cases/create-zone/create-zone.use-case';
 import { DeleteZoneController } from 'src/modules/core/zones/use-cases/delete-zone/delete-zone.controller';
@@ -13,7 +14,11 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule],
+  imports: [
+    RepositoryModule,
+    ConsoleLoggerModule,
+    forwardRef(() => FloorsModule),
+  ],
   controllers: [
     CreateZoneController,
     GetZoneController,

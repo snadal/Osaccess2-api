@@ -1,8 +1,9 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { DeleteSpaceDto } from 'src/modules/core/spaces/use-cases/delete-space/delete-space.dto';
+import { DeleteSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/delete-sub-space/delete-sub-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -14,6 +15,8 @@ export class DeleteSpaceUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
+    @Inject(forwardRef(() => DeleteSubSpaceUseCase))
+    private readonly deleteSubSpaceUseCase: DeleteSubSpaceUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -30,23 +33,33 @@ export class DeleteSpaceUseCase {
     const spaceRepository: Repository<Space> =
       await this.repositoryService.getRepository(Space);
 
-    // FIND EXISTING MODEL
-    const existingSpace = await RepositoryUtils.getEntityByFieldName({
-      repository: spaceRepository,
-      id,
-      logger: this.logger,
+    // FIND EXISTING MODEL WITH SUB_SPACES RELATION
+    const existingSpace = await spaceRepository.findOne({
+      where: { id, isActive: true },
+      relations: ['subSpaces'],
     });
 
-    // SOFT DELETE MODEL
-    if (existingSpace.isActive) {
-      existingSpace.isActive = false;
-      await RepositoryUtils.save({
-        repository: spaceRepository,
-        entity: existingSpace,
-        operation: 'deleting',
-        logger: this.logger,
-      });
+    if (!existingSpace) {
+      return { data: { message: 'Space not found or already deleted' } };
     }
+
+    // DELETE CHILD SUB SPACES FIRST (CASCADE)
+    if (existingSpace.subSpaces && existingSpace.subSpaces.length > 0) {
+      for (const subSpace of existingSpace.subSpaces) {
+        await this.deleteSubSpaceUseCase.execute({
+          id: subSpace.id,
+        });
+      }
+    }
+
+    // SOFT DELETE SPACE
+    existingSpace.isActive = false;
+    await RepositoryUtils.save({
+      repository: spaceRepository,
+      entity: existingSpace,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
     return { data: { message: 'Space deleted successfully' } };
