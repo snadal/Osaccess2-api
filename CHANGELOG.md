@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.28.0] 9/12/2025
+
+### Added
+
+- feature/104. Mejora grafica y de accesibilidad para DOSAccessWeb + Flujo Staff grabacion de tarjetas + Hotel pages + mejoras en Openings.
+
 ## [0.27.0] 20/11/2025
 
 ### Added
