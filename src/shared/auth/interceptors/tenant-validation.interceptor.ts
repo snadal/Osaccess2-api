@@ -8,19 +8,21 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/get-tenant.use-case';
+import { RequestUtils } from 'src/shared/common/utils';
 
 /**
  * Tenant Validation Interceptor
  *
  * This interceptor loads the tenant from the database and assigns it to the request object.
- * The tenant is identified by the 'x-tenant-id' header.
+ * The tenant is identified by the 'x-tenant-id' header or query parameter.
  *
  * FLOW:
  * 1. Executes early in the request lifecycle
- * 2. Reads tenant ID from 'x-tenant-id' header
- * 3. Uses GetTenantUseCase to load tenant from database
- * 4. Assigns tenant to request.tenant
- * 5. Throws NotFoundException if tenant not found
+ * 2. Reads tenant ID from 'x-tenant-id' header (preferred) or query parameter ('x-tenant-id' or 'tenantId')
+ * 3. If found in query params, adds it to headers for consistency
+ * 4. Uses GetTenantUseCase to load tenant from database
+ * 5. Assigns tenant to request.tenant
+ * 6. Throws NotFoundException if tenant not found
  */
 @Injectable({ scope: Scope.REQUEST })
 export class TenantValidationInterceptor implements NestInterceptor {
@@ -48,12 +50,12 @@ export class TenantValidationInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    // Get tenant ID from header
-    const tenantId = request.headers['x-tenant-id'] as string;
+    // Get tenant ID from header or query parameters (normalized)
+    const tenantId = RequestUtils.getTenantId(request);
 
     if (!tenantId) {
       throw new NotFoundException(
-        "Tenant header 'x-tenant-id' is missing. Cannot determine tenant.",
+        "Tenant 'x-tenant-id' is missing. Cannot determine tenant. Please provide it as a header or query parameter.",
       );
     }
 

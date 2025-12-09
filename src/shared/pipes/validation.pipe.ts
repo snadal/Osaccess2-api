@@ -1,11 +1,16 @@
 import {
   ArgumentMetadata,
   BadRequestException,
+  Inject,
   Injectable,
   PipeTransform,
+  Scope,
 } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
+import { Request } from 'express';
+import { RequestUtils } from 'src/shared/common/utils';
 
 /**
  * Custom ValidationPipe with enhanced error handling and formatting
@@ -16,10 +21,15 @@ import { validate } from 'class-validator';
  * - Formats validation errors into structured messages
  * - Sanitizes authentication parameters from validation
  * - Provides detailed error messages for better debugging
+ * - Supports x-tenant-id from both headers and query parameters
  */
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class ValidationPipe implements PipeTransform<any> {
+  constructor(@Inject(REQUEST) private readonly request: Request) {}
+
   async transform(value: any, { metatype }: ArgumentMetadata): Promise<any> {
+    // Normalize x-tenant-id: if present in query params but not in headers, add to headers
+    RequestUtils.normalizeTenantId(this.request);
     if (!metatype || !this.toValidate(metatype)) {
       return value;
     }

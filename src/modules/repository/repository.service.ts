@@ -11,6 +11,7 @@ import { Request } from 'express';
 import { DB_SQL_LOGGING, DB_SYNCRONIZE } from 'src/config';
 import { GetOSAdminTenantBySubdomainResponseDto } from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
 import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
+import { RequestUtils } from 'src/shared/common/utils';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -22,8 +23,8 @@ export class RepositoryService {
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOSAdminTenantBySubdomainUseCase: GetOSAdminTenantBySubdomainUseCase,
   ) {
-    // Read TENANT_HEADER directly from headers.
-    this.tenantId = this.request.headers['x-tenant-id'] as string;
+    // Read tenant ID from headers or query parameters (normalized)
+    this.tenantId = RequestUtils.getTenantId(this.request) || '';
 
     // Skip tenant validation for health check endpoint
     if (this.request.path === '/api/v1/extensions/health') {
