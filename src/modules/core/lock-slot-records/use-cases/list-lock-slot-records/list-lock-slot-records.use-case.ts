@@ -263,6 +263,14 @@ export class ListLockSlotRecordsUseCase {
         queryBuilder.leftJoin('floor.zone', 'zone');
         queryBuilder.addSelect(['zone.id', 'zone.name']);
       }
+
+      // If 'user' is included: only id, name, email
+      if (
+        includeRelations.includes(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.USER)
+      ) {
+        queryBuilder.leftJoin('lockSlotRecord.user', 'user');
+        queryBuilder.addSelect(['user.id', 'user.name']);
+      }
     } else {
       // Default behavior: include full relations
       RepositoryUtils.applyRelations({

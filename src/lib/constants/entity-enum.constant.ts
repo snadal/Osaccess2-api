@@ -342,6 +342,7 @@ export enum LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM {
 export enum LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM {
   LOCK_SLOT = 'lockSlot',
   KEY = 'key',
+  USER = 'user',
 }
 
 // COMMON GET ENTITY
