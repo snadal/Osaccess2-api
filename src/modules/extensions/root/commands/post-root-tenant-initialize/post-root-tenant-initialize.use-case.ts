@@ -109,17 +109,8 @@ export class PostRootTenantInitializeUseCase {
         `Tenant found: ${JSON.stringify(tenant)} with isFullInitialized: ${tenant.isFullInitialized}`,
       );
     } catch (error) {
-      // NotFoundException is expected when tenant doesn't exist yet - we'll create it
-      if (error instanceof NotFoundException) {
-        this.logger.info(
-          'PostRootTenantInitializeUseCase',
-          'Tenant not found, will create a new one',
-        );
-        tenant = null;
-      } else {
-        // Re-throw unexpected errors
+      if (!(error instanceof NotFoundException)) {
         this.logger.error('/v1/root/tenant/initialize', error);
-        throw error;
       }
     }
 
