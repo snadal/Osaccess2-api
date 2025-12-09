@@ -30,6 +30,14 @@ export class GetUserDto {
   email?: string;
 
   @ApiPropertyOptional({
+    type: String,
+    description: 'Omnilock username to search for user',
+  })
+  @IsOptional()
+  @IsString()
+  omnilockUsername?: string;
+
+  @ApiPropertyOptional({
     type: Boolean,
   })
   @IsOptional()

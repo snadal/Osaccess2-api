@@ -1,6 +1,7 @@
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { User } from 'src/modules/core/users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -42,7 +43,13 @@ export class LockSlotRecord {
   @RelationId((lockSlotRecord: LockSlotRecord) => lockSlotRecord.key)
   keyId: number;
 
-  // User relation with OmnilockUsername.
+  @ManyToOne(() => User, user => user.lockSlotRecords, {
+    nullable: true,
+  })
+  user: User;
+
+  @RelationId((lockSlotRecord: LockSlotRecord) => lockSlotRecord.user)
+  userId: number;
 
   /* PROPERTIES */
 

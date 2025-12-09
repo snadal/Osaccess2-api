@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { KeysModule } from 'src/modules/core/keys/keys.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { LocksModule } from 'src/modules/core/locks/locks.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -18,6 +19,7 @@ import { ListLockSlotRecordsUseCase } from './use-cases/list-lock-slot-records/l
     LocksModule,
     LockSlotsModule,
     KeysModule,
+    UsersModule,
     ConsoleLoggerModule,
   ],
   controllers: [

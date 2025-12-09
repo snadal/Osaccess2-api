@@ -3,6 +3,7 @@ import {
   USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
+import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import {
@@ -53,6 +54,9 @@ export class User {
 
   @OneToMany(() => Method, method => method.createdBy)
   createdMethods: Method[];
+
+  @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.user)
+  lockSlotRecords: LockSlotRecord[];
 
   /* PROPERTIES */
 

@@ -10,6 +10,8 @@ import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { GetLockUseCase } from 'src/modules/core/locks/use-cases/get-lock/get-lock.use-case';
+import { User } from 'src/modules/core/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -27,6 +29,7 @@ export class CreateLockSlotRecordUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getLockUseCase: GetLockUseCase,
     private readonly getKeyUseCase: GetKeyUseCase,
+    private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
   async execute(
@@ -60,7 +63,7 @@ export class CreateLockSlotRecordUseCase {
       case 3:
       case 12:
       case 128:
-        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.GATEWAY_UNLOCK;
+        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.GATEWAY;
         break;
       case 4:
       case 104:
@@ -114,6 +117,33 @@ export class CreateLockSlotRecordUseCase {
       }
     }
 
+    // GET USER BY omnilockUsername USING USERNAME
+    // Process username: Omnilock username arrives prefixed (e.g., "omnioparj_danielbarreto")
+    // Extract the part after the first underscore
+    const processedUsername = username
+      ? username.split('_').slice(1).join('_') || username
+      : null;
+
+    let user: User | null = null;
+
+    if (
+      processedUsername &&
+      lockSlotRecordType === METHOD_ENTITY_TYPE_ENUM.GATEWAY
+    ) {
+      try {
+        const userResponse = await this.getUserUseCase.execute({
+          omnilockUsername: processedUsername,
+        });
+        user = userResponse.data;
+      } catch {
+        // User not found, continue without it (log as warning, not error)
+        this.logger.warn(
+          'POST /lock-slot-records',
+          `User not found by omnilockUsername '${processedUsername}' for lock ${lockId} and record type ${recordType}. Continuing without user relation.`,
+        );
+      }
+    }
+
     // CREATE MODEL
 
     const externalId = [
@@ -130,14 +160,14 @@ export class CreateLockSlotRecordUseCase {
       type: lockSlotRecordType,
       isSuccess: success === 1,
       keyType: lockSlotRecordkeyType,
-      keyValue: keyboardPwd,
+      // If keyboardPwd is 0, set null.
+      keyValue: keyboardPwd ? (keyboardPwd === '0' ? null : keyboardPwd) : null,
+      // Omnilock username arrives prefixed (e.g., "omnioparj_danielbarreto"); keep the segment after the first underscore.
+      username: processedUsername,
       raw: createLockSlotRecordDto,
       lockSlot: lock?.lockSlot || null,
       key: key || null,
-      // Omnilock username arrives prefixed (e.g., "omnioparj_danielbarreto"); keep the segment after the first underscore.
-      username: username
-        ? username.split('_').slice(1).join('_') || username
-        : null,
+      user: user || null,
     });
 
     // SAVE NEW MODEL TO DATABASE

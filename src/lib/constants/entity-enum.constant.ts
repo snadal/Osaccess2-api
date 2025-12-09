@@ -283,7 +283,7 @@ export enum PERMISSION_ENTITY_INCLUDE_ENUM {
 // METHOD ENTITY
 
 export enum METHOD_ENTITY_TYPE_ENUM {
-  GATEWAY_UNLOCK = 'gatewayUnlock',
+  GATEWAY = 'gateway',
   MIFARE_CLASSIC = 'mifareClassic',
   MIFARE_DESFIRE = 'mifareDesfire',
   PASSCODE = 'passcode',

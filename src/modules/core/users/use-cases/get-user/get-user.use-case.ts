@@ -31,6 +31,7 @@ export class GetUserUseCase {
     const {
       id,
       email,
+      omnilockUsername,
       includeDeleted,
       includeSensitiveFields,
       fields,
@@ -39,10 +40,10 @@ export class GetUserUseCase {
 
     // INPUT VALIDATION
 
-    // At least one of id or email must be provided
-    if (!id && !email) {
+    // At least one of id, email, or omnilockUsername must be provided
+    if (!id && !email && !omnilockUsername) {
       throw new BadRequestException(
-        'Missing required fields. Please provide id or email.',
+        'Missing required fields. Please provide id, email, or omnilockUsername.',
       );
     }
 
@@ -61,6 +62,10 @@ export class GetUserUseCase {
       queryBuilder.where('user.id = :id', { id });
     } else if (email) {
       queryBuilder.where('user.email = :email', { email });
+    } else if (omnilockUsername) {
+      queryBuilder.where('user.omnilockUsername = :omnilockUsername', {
+        omnilockUsername,
+      });
     }
 
     // INCLUDE DELETED RECORDS
@@ -109,7 +114,11 @@ export class GetUserUseCase {
     });
 
     if (!user) {
-      const identifier = id ? `ID ${id}` : `email ${email}`;
+      const identifier = id
+        ? `ID ${id}`
+        : email
+          ? `email ${email}`
+          : `omnilockUsername ${omnilockUsername}`;
       throw new NotFoundException(
         `User with ${identifier} not found. Please provide a valid identifier.`,
       );
