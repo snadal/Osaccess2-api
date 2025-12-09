@@ -25,7 +25,7 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { CreateEKeyUseCase } from '../../models/ekeys/create-ekey/create-ekey.use-case';
+// import { CreateEKeyUseCase } from '../../models/ekeys/create-ekey/create-ekey.use-case';
 
 import { Method } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
@@ -57,7 +57,7 @@ export class CreateMethodUseCase {
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
-    private readonly createEKeyUseCase: CreateEKeyUseCase,
+    // private readonly createEKeyUseCase: CreateEKeyUseCase,
   ) {}
 
   async execute(
@@ -229,22 +229,22 @@ export class CreateMethodUseCase {
       }
     } */
 
-    if (type === METHOD_ENTITY_TYPE_ENUM.E_KEY) {
-      keyResult = await this.createEKeyUseCase.execute({
-        methodId: savedMethod.id,
-        method: savedMethod,
-        lockSlotsWithLock: lockSlotsWithLock,
-      });
-    }
+    // if (type === METHOD_ENTITY_TYPE_ENUM.E_KEY) {
+    //   keyResult = await this.createEKeyUseCase.execute({
+    //     methodId: savedMethod.id,
+    //     method: savedMethod,
+    //     lockSlotsWithLock: lockSlotsWithLock,
+    //   });
+    // }
 
-    // SAVE KEY RESULT
-    savedMethod.keyResult = keyResult;
-    savedMethod = await RepositoryUtils.save({
-      repository: methodRepository,
-      entity: savedMethod,
-      operation: 'updating',
-      logger: this.logger,
-    });
+    // // SAVE KEY RESULT
+    // savedMethod.keyResult = keyResult;
+    // savedMethod = await RepositoryUtils.save({
+    //   repository: methodRepository,
+    //   entity: savedMethod,
+    //   operation: 'updating',
+    //   logger: this.logger,
+    // });
 
     // QUERY TO GET THE UPDATED METHOD
 

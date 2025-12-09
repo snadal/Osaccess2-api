@@ -2,10 +2,14 @@ import { Module } from '@nestjs/common';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
+import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { RemoteOpeningLockSlotController } from './models/execute-lock-slot-remote-opening/execute-lock-slot-remote-opening.controller';
+import { ExecuteLockSlotRemoteOpeningUseCase } from './models/execute-lock-slot-remote-opening/execute-lock-slot-remote-opening.use-case';
 import { CreateLockSlotController } from './use-cases/create-lock-slot/create-lock-slot.controller';
 import { CreateLockSlotUseCase } from './use-cases/create-lock-slot/create-lock-slot.use-case';
 import { DeleteLockSlotController } from './use-cases/delete-lock-slot/delete-lock-slot.controller';
@@ -24,6 +28,8 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     FloorsModule,
     SpacesModule,
     SubSpacesModule,
+    UsersModule,
+    OmnilockModule,
     ConsoleLoggerModule,
   ],
   controllers: [
@@ -32,6 +38,7 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     ListLockSlotsController,
     UpdateLockSlotController,
     DeleteLockSlotController,
+    RemoteOpeningLockSlotController,
   ],
   providers: [
     CreateLockSlotUseCase,
@@ -39,6 +46,7 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     ListLockSlotsUseCase,
     UpdateLockSlotUseCase,
     DeleteLockSlotUseCase,
+    ExecuteLockSlotRemoteOpeningUseCase,
   ],
   exports: [
     CreateLockSlotUseCase,
@@ -46,6 +54,7 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     ListLockSlotsUseCase,
     UpdateLockSlotUseCase,
     DeleteLockSlotUseCase,
+    ExecuteLockSlotRemoteOpeningUseCase,
   ],
 })
 export class LockSlotsModule {}

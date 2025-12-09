@@ -9,7 +9,7 @@ import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-import { CreateEKeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
+// import { CreateEKeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
 import { CreateMethodController } from './use-cases/create-method/create-method.controller';
 import { CreateMethodUseCase } from './use-cases/create-method/create-method.use-case';
 import { DeleteMethodController } from './use-cases/delete-method/delete-method.controller';
@@ -46,7 +46,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     ListMethodsUseCase,
     UpdateMethodUseCase,
     DeleteMethodUseCase,
-    CreateEKeyUseCase,
+    // CreateEKeyUseCase,
   ],
   exports: [
     CreateMethodUseCase,

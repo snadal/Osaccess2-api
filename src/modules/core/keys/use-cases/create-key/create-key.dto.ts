@@ -25,5 +25,11 @@ export class CreateKeyDto {
   })
   @IsOptional()
   @IsString()
-  value?: string;
+  value?: string; // ID de la Ekey de omnilock  que esta dentro del raw
+
+  //agregar raw 
+  /*
+   es la respuesta cruda tal cual te la devuleve omnilock 
+  - Valee Es el valor final extraido
+  */
 }
