@@ -1,9 +1,7 @@
-import { Body, Controller, Post, Version } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { Public } from 'src/shared/auth/decorators/public.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
-import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { OmnilockWebhookDto } from './omnilock-extension-webhook.dto';
 import { OmnilockExtensionWebhookUseCase } from './omnilock-extension-webhook.use-case';
@@ -16,6 +14,7 @@ export class OmnilockExtensionWebhookController {
   ) {}
 
   @Public()
+  @HttpCode(200)
   @Post('extensions/omnilock/webhook')
   @Version('1')
   @ApiOperation({
@@ -25,9 +24,7 @@ export class OmnilockExtensionWebhookController {
   })
   async handleWebhook(
     @Body() omnilockWebhookDto: OmnilockWebhookDto,
-  ): Promise<CommonSingleResponseDto<LockSlotRecord[]>> {
-    return await this.omnilockExtensionWebhookUseCase.execute(
-      omnilockWebhookDto,
-    );
+  ): Promise<void> {
+    await this.omnilockExtensionWebhookUseCase.execute(omnilockWebhookDto);
   }
 }

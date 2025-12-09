@@ -126,9 +126,10 @@ export class CreateLockSlotRecordUseCase {
 
     let user: User | null = null;
 
+    // Search user by omnilockUsername for GATEWAY_UNLOCK record types (3, 12, 128)
     if (
       processedUsername &&
-      lockSlotRecordType === METHOD_ENTITY_TYPE_ENUM.GATEWAY
+      (recordType === 3 || recordType === 12 || recordType === 128)
     ) {
       try {
         const userResponse = await this.getUserUseCase.execute({

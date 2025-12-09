@@ -36,6 +36,18 @@ export class GetUserController {
   }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+  @Get('users/omnilock-username/:omnilockUsername')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Get user by Omnilock username',
+  })
+  async getUserByOmnilockUsername(
+    @Param('omnilockUsername') omnilockUsername: string,
+  ): Promise<CommonSingleResponseDto<User>> {
+    return await this.getUserUseCase.execute({ omnilockUsername });
+  }
+
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/:id')
   @Version('1')
   @ApiOperation({
