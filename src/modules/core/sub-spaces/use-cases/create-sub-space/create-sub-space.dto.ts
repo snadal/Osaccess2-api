@@ -11,12 +11,15 @@ export class CreateSubSpaceDto {
   @IsNumber()
   spaceId: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: SUB_SPACE_ENTITY_TYPE_ENUM,
     example: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+    description:
+      'Optional. If not provided, will be DEFAULT if no default exists, otherwise COMPLEMENTARY',
   })
+  @IsOptional()
   @IsEnum(SUB_SPACE_ENTITY_TYPE_ENUM)
-  type: SUB_SPACE_ENTITY_TYPE_ENUM;
+  type?: SUB_SPACE_ENTITY_TYPE_ENUM;
 
   @ApiPropertyOptional({
     type: String,

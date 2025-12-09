@@ -114,6 +114,38 @@ export class UpdateKeyUseCase {
     const keyRepository: Repository<Key> =
       await this.repositoryService.getRepository(Key);
 
+    // DEACTIVATE EXISTING KEY WITH SAME VALUE
+    // If updating the value, deactivate any other active key with the same value
+    // This prevents multiple active keys for the same IC card/passcode
+
+    if (updateData.value) {
+      const existingKeysWithSameValue = await keyRepository.find({
+        where: {
+          value: updateData.value,
+          isActive: true,
+        },
+      });
+
+      // Deactivate all keys with the same value except the current one
+      const keysToDeactivate = existingKeysWithSameValue.filter(
+        key => key.id !== id,
+      );
+
+      if (keysToDeactivate.length > 0) {
+        await keyRepository.save(
+          keysToDeactivate.map(key => ({
+            ...key,
+            isActive: false,
+          })),
+        );
+
+        this.logger.info(
+          'PUT /keys',
+          `Deactivated ${keysToDeactivate.length} existing key(s) with value: ${updateData.value}`,
+        );
+      }
+    }
+
     // UPDATE
 
     const updatedKey = await RepositoryUtils.save({

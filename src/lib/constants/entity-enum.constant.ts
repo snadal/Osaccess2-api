@@ -79,8 +79,9 @@ export enum USER_ENTITY_FIELDS_ENUM {
 }
 
 export enum USER_ENTITY_INCLUDE_ENUM {
+  ACCESS_GROUP = 'accessGroup',
   CREATED_PERMISSIONS = 'createdPermissions',
-  OWN_PERMISSIONS = 'ownPermissions',
+  OWNED_PERMISSIONS = 'ownedPermissions',
   CREATED_METHODS = 'createdMethods',
 }
 
@@ -270,8 +271,8 @@ export enum PERMISSION_ENTITY_FIELDS_ENUM {
 }
 
 export enum PERMISSION_ENTITY_INCLUDE_ENUM {
-  USER_CREATOR = 'userCreator',
-  USER_OWNER = 'userOwner',
+  CREATED_BY = 'createdBy',
+  OWNER = 'owner',
   METHODS = 'methods',
   ZONES = 'zones',
   FLOORS = 'floors',
@@ -300,7 +301,7 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
 }
 
 export enum METHOD_ENTITY_INCLUDE_ENUM {
-  USER_CREATOR = 'userCreator',
+  CREATED_BY = 'createdBy',
   PERMISSION = 'permission',
   ZONES = 'zones',
   FLOORS = 'floors',

@@ -72,14 +72,37 @@ export class ListZonesUseCase {
       fields,
     });
 
-    // INCLUDE RELATIONS
+    // INCLUDE RELATIONS (excluding floors - will be handled separately with filters)
 
-    RepositoryUtils.applyRelations({
-      queryBuilder,
-      repository: zoneRepository,
-      alias: 'zone',
-      relations: includeRelations,
-    });
+    const relationsWithoutFloors = includeRelations?.filter(
+      relation => relation !== ZONE_ENTITY_INCLUDE_ENUM.FLOORS,
+    );
+
+    if (relationsWithoutFloors && relationsWithoutFloors.length > 0) {
+      RepositoryUtils.applyRelations({
+        queryBuilder,
+        repository: zoneRepository,
+        alias: 'zone',
+        relations: relationsWithoutFloors,
+      });
+    }
+
+    // INCLUDE FLOORS RELATION WITH ACTIVE FILTER
+
+    if (includeRelations?.includes(ZONE_ENTITY_INCLUDE_ENUM.FLOORS)) {
+      if (includeDeleted !== true) {
+        // Only load active floors
+        queryBuilder.leftJoinAndSelect(
+          'zone.floors',
+          'floors',
+          'floors.isActive = :floorsActive',
+          { floorsActive: true },
+        );
+      } else {
+        // Include all floors (active and inactive)
+        queryBuilder.leftJoinAndSelect('zone.floors', 'floors');
+      }
+    }
 
     // NESTED CHILDREN RELATIONS
 
@@ -87,10 +110,36 @@ export class ListZonesUseCase {
       includeNestedChildren &&
       includeRelations?.includes(ZONE_ENTITY_INCLUDE_ENUM.FLOORS)
     ) {
-      queryBuilder.leftJoinAndSelect('floors.spaces', 'spaces');
-      queryBuilder.leftJoinAndSelect('spaces.subSpaces', 'subSpaces');
-      queryBuilder.leftJoinAndSelect('subSpaces.lockSlots', 'lockSlots');
-      queryBuilder.leftJoinAndSelect('lockSlots.lock', 'lock');
+      // Only load active nested children unless includeDeleted is true
+      if (includeDeleted !== true) {
+        queryBuilder
+          .leftJoinAndSelect(
+            'floors.spaces',
+            'spaces',
+            'spaces.isActive = :spacesActive',
+            { spacesActive: true },
+          )
+          .leftJoinAndSelect(
+            'spaces.subSpaces',
+            'subSpaces',
+            'subSpaces.isActive = :subSpacesActive',
+            { subSpacesActive: true },
+          )
+          .leftJoinAndSelect(
+            'subSpaces.lockSlots',
+            'lockSlots',
+            'lockSlots.isActive = :lockSlotsActive',
+            { lockSlotsActive: true },
+          )
+          .leftJoinAndSelect('lockSlots.lock', 'lock');
+      } else {
+        // Include all records (active and inactive)
+        queryBuilder
+          .leftJoinAndSelect('floors.spaces', 'spaces')
+          .leftJoinAndSelect('spaces.subSpaces', 'subSpaces')
+          .leftJoinAndSelect('subSpaces.lockSlots', 'lockSlots')
+          .leftJoinAndSelect('lockSlots.lock', 'lock');
+      }
     }
 
     // SORTING & ORDERING

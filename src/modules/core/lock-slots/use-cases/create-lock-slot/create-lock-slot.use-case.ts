@@ -1,5 +1,4 @@
 import {
-  ConflictException,
   Injectable,
   NotFoundException,
   Scope,
@@ -45,9 +44,9 @@ export class CreateLockSlotUseCase {
     const lockSlotRepository: Repository<LockSlot> =
       await this.repositoryService.getRepository(LockSlot);
 
-    // CONFLICT VALIDATION
+    // CONFLICT VALIDATION - NAME FOR THE SAME SUB-SPACE
 
-    if (name) {
+    /* if (name) {
       try {
         await this.getLockSlotUseCase.execute({ name });
         throw new ConflictException(
@@ -61,7 +60,7 @@ export class CreateLockSlotUseCase {
           );
         }
       }
-    }
+    } */
 
     // RELATIONS VALIDATION
 

@@ -1,4 +1,5 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
+import { DeleteLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/delete-lock-slot/delete-lock-slot.use-case';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
@@ -13,6 +14,8 @@ export class DeleteSubSpaceUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    @Inject(forwardRef(() => DeleteLockSlotUseCase))
+    private readonly deleteLockSlotUseCase: DeleteLockSlotUseCase,
   ) {}
 
   async execute(
@@ -31,25 +34,36 @@ export class DeleteSubSpaceUseCase {
     const subSpaceRepository: Repository<SubSpace> =
       await this.repositoryService.getRepository(SubSpace);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL WITH LOCK_SLOTS RELATION
 
-    const existingSubSpace = await RepositoryUtils.getEntityByFieldName({
-      repository: subSpaceRepository,
-      id,
-      logger: this.logger,
+    const existingSubSpace = await subSpaceRepository.findOne({
+      where: { id, isActive: true },
+      relations: ['lockSlots'],
     });
 
-    // SOFT DELETE MODEL
-
-    if (existingSubSpace.isActive) {
-      existingSubSpace.isActive = false;
-      await RepositoryUtils.save({
-        repository: subSpaceRepository,
-        entity: existingSubSpace,
-        operation: 'deleting',
-        logger: this.logger,
-      });
+    if (!existingSubSpace) {
+      return { data: { message: 'SubSpace not found or already deleted' } };
     }
+
+    // DELETE CHILD LOCK SLOTS FIRST (CASCADE)
+
+    if (existingSubSpace.lockSlots && existingSubSpace.lockSlots.length > 0) {
+      for (const lockSlot of existingSubSpace.lockSlots) {
+        await this.deleteLockSlotUseCase.execute({
+          id: lockSlot.id,
+        });
+      }
+    }
+
+    // SOFT DELETE SUB SPACE
+
+    existingSubSpace.isActive = false;
+    await RepositoryUtils.save({
+      repository: subSpaceRepository,
+      entity: existingSubSpace,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

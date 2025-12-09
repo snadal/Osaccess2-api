@@ -1,6 +1,7 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { DeleteSpaceUseCase } from 'src/modules/core/spaces/use-cases/delete-space/delete-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -16,6 +17,8 @@ export class DeleteFloorUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    @Inject(forwardRef(() => DeleteSpaceUseCase))
+    private readonly deleteSpaceUseCase: DeleteSpaceUseCase,
   ) {}
 
   async execute(
@@ -34,25 +37,36 @@ export class DeleteFloorUseCase {
     const floorRepository: Repository<Floor> =
       await this.repositoryService.getRepository(Floor);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL WITH SPACES RELATION
 
-    const existingFloor = await RepositoryUtils.getEntityByFieldName({
-      repository: floorRepository,
-      id,
-      logger: this.logger,
+    const existingFloor = await floorRepository.findOne({
+      where: { id, isActive: true },
+      relations: ['spaces'],
     });
 
-    // SOFT DELETE MODEL
-
-    if (existingFloor.isActive) {
-      existingFloor.isActive = false;
-      await RepositoryUtils.save({
-        repository: floorRepository,
-        entity: existingFloor,
-        operation: 'deleting',
-        logger: this.logger,
-      });
+    if (!existingFloor) {
+      return { data: { message: 'Floor not found or already deleted' } };
     }
+
+    // DELETE CHILD SPACES FIRST (CASCADE)
+
+    if (existingFloor.spaces && existingFloor.spaces.length > 0) {
+      for (const space of existingFloor.spaces) {
+        await this.deleteSpaceUseCase.execute({
+          id: space.id,
+        });
+      }
+    }
+
+    // SOFT DELETE FLOOR
+
+    existingFloor.isActive = false;
+    await RepositoryUtils.save({
+      repository: floorRepository,
+      entity: existingFloor,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

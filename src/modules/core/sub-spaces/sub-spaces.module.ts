@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
+import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -15,7 +16,12 @@ import { UpdateSubSpaceController } from './use-cases/update-sub-space/update-su
 import { UpdateSubSpaceUseCase } from './use-cases/update-sub-space/update-sub-space.use-case';
 
 @Module({
-  imports: [RepositoryModule, SpacesModule, ConsoleLoggerModule],
+  imports: [
+    RepositoryModule,
+    forwardRef(() => SpacesModule),
+    forwardRef(() => LockSlotsModule),
+    ConsoleLoggerModule,
+  ],
   controllers: [
     CreateSubSpaceController,
     GetSubSpaceController,

@@ -30,7 +30,7 @@ export class GetHotelManagmentGuestListUseCase {
 
     const hotelManagmentGuests = await this.listUsersUseCase.execute({
       ids,
-      includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWN_PERMISSIONS],
+      includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWNED_PERMISSIONS],
     });
 
     return buildListResponse({

@@ -34,7 +34,7 @@ export class GetHotelManagmentReservationListUseCase {
 
     const hotelManagmentGuests = await this.listUsersUseCase.execute({
       ids,
-      includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWN_PERMISSIONS],
+      includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWNED_PERMISSIONS],
     });
 
     // Unificamos todas las reservas (ownPermissions) de todos los usuarios en un solo array

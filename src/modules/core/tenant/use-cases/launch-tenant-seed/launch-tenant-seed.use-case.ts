@@ -89,8 +89,8 @@ export class LaunchTenantSeedUseCase {
         // 3. Create Example Zone.
 
         const exampleZoneResponse = await this.createZoneUseCase.execute({
-          name: 'Example Zone',
-          description: 'Example Zone',
+          name: 'Building',
+          description: 'Main',
         });
         const exampleZone = exampleZoneResponse.data;
 
@@ -104,8 +104,8 @@ export class LaunchTenantSeedUseCase {
         // 4. Create Example Floor.
 
         const exampleFloorResponse = await this.createFloorUseCase.execute({
-          name: 'Example Floor',
-          description: 'Example Floor',
+          name: 'Basement',
+          description: 'Access floor',
           zoneId: exampleZone.id,
         });
         const exampleFloor = exampleFloorResponse.data;
@@ -123,7 +123,7 @@ export class LaunchTenantSeedUseCase {
           await this.postSpaceUseCase.execute({
             type: SPACE_ENTITY_TYPE_ENUM.ROOM,
             code: 1,
-            description: 'Example room',
+            description: 'Comfort room - Double bed',
             floorId: exampleFloor.id,
           });
         const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
@@ -140,7 +140,7 @@ export class LaunchTenantSeedUseCase {
         const exampleSubSpaceResponse =
           await this.createSubSpaceUseCase.execute({
             type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-            description: 'Example sub space',
+            //description: 'Comfort room - Double bed default',
             spaceId: exampleSpaceTypeRoom.id,
           });
         const exampleSubSpace = exampleSubSpaceResponse.data;
@@ -173,7 +173,7 @@ export class LaunchTenantSeedUseCase {
           await this.postSpaceUseCase.execute({
             type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
             code: 1,
-            description: 'Example common area',
+            description: 'Reception',
             floorId: exampleFloor.id,
           });
         const exampleSpaceTypeCommonArea =
@@ -191,7 +191,7 @@ export class LaunchTenantSeedUseCase {
         const exampleSubSpaceResponse2 =
           await this.createSubSpaceUseCase.execute({
             type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-            description: 'Example sub space',
+            //description: 'Reception default',
             spaceId: exampleSpaceTypeCommonArea.id,
           });
         const exampleSubSpace2 = exampleSubSpaceResponse2.data;

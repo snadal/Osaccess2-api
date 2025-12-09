@@ -13,12 +13,14 @@ import {
   METHOD_ENTITY_TYPE_ENUM,
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
+import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -55,6 +57,8 @@ export class CreateMethodUseCase {
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
+    private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
+    private readonly createKeyUseCase: CreateKeyUseCase,
   ) {}
 
   async execute(
@@ -186,7 +190,7 @@ export class CreateMethodUseCase {
 
     // CREATE KEYS BASED ON TYPE
 
-    const keyResult: string | null = null;
+    let keyResult: string | null = null;
 
     /* if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
       for (const lockSlot of lockSlotsWithLock) {
@@ -200,7 +204,7 @@ export class CreateMethodUseCase {
           this.logger.warn('POST /methods', error.message);
         }
       }
-    }
+    } */
 
     if (type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
       try {
@@ -215,7 +219,7 @@ export class CreateMethodUseCase {
 
         keyResult = JSON.stringify(cardOsAccessCardUpsmParams);
         for (const lockSlot of lockSlotsWithLock) {
-          await this.postKeyUseCase.execute({
+          await this.createKeyUseCase.execute({
             methodId: savedMethod.id,
             lockSlotId: lockSlot.id,
           });
@@ -223,7 +227,7 @@ export class CreateMethodUseCase {
       } catch (error) {
         this.logger.warn('POST /methods', error.message);
       }
-    } */
+    }
 
     // SAVE KEY RESULT
 
@@ -240,7 +244,7 @@ export class CreateMethodUseCase {
     const response = await this.getMethodUseCase.execute({
       id: savedMethod.id,
       includeRelations: [
-        METHOD_ENTITY_INCLUDE_ENUM.USER_CREATOR,
+        METHOD_ENTITY_INCLUDE_ENUM.CREATED_BY,
         METHOD_ENTITY_INCLUDE_ENUM.PERMISSION,
         METHOD_ENTITY_INCLUDE_ENUM.KEYS,
         METHOD_ENTITY_INCLUDE_ENUM.SPACES,

@@ -5,6 +5,7 @@ import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
   KEY_ENTITY_FIELDS_ENUM,
+  LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { ListKeysUseCase } from 'src/modules/core/keys/use-cases/list-keys/list-keys.use-case';
@@ -203,15 +204,73 @@ export class ListLockSlotRecordsUseCase {
 
     // INCLUDE RELATIONS
 
-    RepositoryUtils.applyRelations({
+    /* RepositoryUtils.applyRelations({
       queryBuilder,
       repository: lockSlotRecordRepository,
       alias: 'lockSlotRecord',
       relations: includeRelations,
-    });
+    }); */
 
-    if (includeNestedChildren) {
-      // TODO: Implement nested children
+    if (includeNestedChildren && includeRelations?.length > 0) {
+      // Optimized relations with specific field selection
+
+      // If 'key' is included: only id + nested relations (method.id and method.createdBy)
+      if (includeRelations.includes(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.KEY)) {
+        queryBuilder.leftJoin('lockSlotRecord.key', 'key');
+        queryBuilder.addSelect(['key.id']);
+
+        queryBuilder.leftJoin('key.method', 'method');
+        queryBuilder.addSelect(['method.id']);
+
+        // createdBy (user): only id, name, email
+        queryBuilder.leftJoin('method.createdBy', 'createdBy');
+        queryBuilder.addSelect([
+          'createdBy.id',
+          'createdBy.name',
+          'createdBy.email',
+          'createdBy.extension',
+        ]);
+      }
+
+      // If 'lockSlot' is included: only id + nested relations with optimized field selection
+      if (
+        includeRelations.includes(
+          LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.LOCK_SLOT,
+        )
+      ) {
+        // lockSlot: only id
+        queryBuilder.leftJoin('lockSlotRecord.lockSlot', 'lockSlot');
+        queryBuilder.addSelect(['lockSlot.id', 'lockSlot.name']);
+
+        // subSpace: only id
+        queryBuilder.leftJoin('lockSlot.subSpace', 'subSpace');
+        queryBuilder.addSelect(['subSpace.id']);
+
+        // space: only type, id, code, description
+        queryBuilder.leftJoin('subSpace.space', 'space');
+        queryBuilder.addSelect([
+          'space.id',
+          'space.type',
+          'space.code',
+          'space.description',
+        ]);
+
+        // floor: only id, name
+        queryBuilder.leftJoin('space.floor', 'floor');
+        queryBuilder.addSelect(['floor.id', 'floor.name']);
+
+        // zone: only id, name
+        queryBuilder.leftJoin('floor.zone', 'zone');
+        queryBuilder.addSelect(['zone.id', 'zone.name']);
+      }
+    } else {
+      // Default behavior: include full relations
+      RepositoryUtils.applyRelations({
+        queryBuilder,
+        repository: lockSlotRecordRepository,
+        alias: 'lockSlotRecord',
+        relations: includeRelations,
+      });
     }
 
     // SORTING & ORDERING

@@ -1,5 +1,6 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { DeleteLockUseCase } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -13,6 +14,8 @@ export class DeleteLockSlotUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    @Inject(forwardRef(() => DeleteLockUseCase))
+    private readonly deleteLockUseCase: DeleteLockUseCase,
   ) {}
 
   async execute(
@@ -31,25 +34,34 @@ export class DeleteLockSlotUseCase {
     const lockSlotRepository: Repository<LockSlot> =
       await this.repositoryService.getRepository(LockSlot);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL WITH LOCK RELATION
 
-    const existingLockSlot = await RepositoryUtils.getEntityByFieldName({
-      repository: lockSlotRepository,
-      id,
-      logger: this.logger,
+    const existingLockSlot = await lockSlotRepository.findOne({
+      where: { id, isActive: true },
+      relations: ['lock'],
     });
 
-    // SOFT DELETE MODEL
+    if (!existingLockSlot) {
+      return { data: { message: 'LockSlot not found or already deleted' } };
+    }
 
-    if (existingLockSlot.isActive) {
-      existingLockSlot.isActive = false;
-      await RepositoryUtils.save({
-        repository: lockSlotRepository,
-        entity: existingLockSlot,
-        operation: 'deleting',
-        logger: this.logger,
+    // DELETE ASSOCIATED LOCK IF EXISTS
+
+    if (existingLockSlot.lock) {
+      await this.deleteLockUseCase.execute({
+        id: existingLockSlot.lock.id,
       });
     }
+
+    // SOFT DELETE LOCKSLOT
+
+    existingLockSlot.isActive = false;
+    await RepositoryUtils.save({
+      repository: lockSlotRepository,
+      entity: existingLockSlot,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

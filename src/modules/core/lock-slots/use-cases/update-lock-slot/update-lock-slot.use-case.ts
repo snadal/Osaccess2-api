@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
   Scope,
@@ -49,9 +48,9 @@ export class UpdateLockSlotUseCase {
       throw new NotFoundException(`Lock slot not found.`);
     }
 
-    // NAME CONFLICT VALIDATION
+    // NAME CONFLICT VALIDATION - NAME FOR THE SAME SUB-SPACE
 
-    if (
+    /* if (
       updateLockSlotDto.name &&
       updateLockSlotDto.name !== existingLockSlot.name
     ) {
@@ -68,7 +67,7 @@ export class UpdateLockSlotUseCase {
           );
         }
       }
-    }
+    } */
 
     // SUB-SPACE VALIDATION
     if (updateLockSlotDto.subSpaceId) {

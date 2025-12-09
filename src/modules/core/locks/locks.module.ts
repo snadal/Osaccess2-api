@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { CreateLockController } from 'src/modules/core/locks/use-cases/create-lock/create-lock.controller';
@@ -11,6 +11,8 @@ import { GetLockParamsController } from 'src/modules/core/locks/use-cases/get-lo
 import { GetLockParamsUseCase } from 'src/modules/core/locks/use-cases/get-lock-params/get-lock-params.use-case';
 import { ListLocksController } from 'src/modules/core/locks/use-cases/list-locks/list-locks.controller';
 import { ListLocksUseCase } from 'src/modules/core/locks/use-cases/list-locks/list-locks.use-case';
+import { MarkLockInitializationController } from 'src/modules/core/locks/use-cases/mark-lock-initialization/mark-lock-initialization.controller';
+import { MarkLockInitializationUseCase } from 'src/modules/core/locks/use-cases/mark-lock-initialization/mark-lock-initialization.use-case';
 import { UpdateLockController } from 'src/modules/core/locks/use-cases/update-lock/update-lock.controller';
 import { UpdateLockUseCase } from 'src/modules/core/locks/use-cases/update-lock/update-lock.use-case';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
@@ -21,9 +23,9 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
 @Module({
   imports: [
     RepositoryModule,
-    FloorsModule,
-    ZonesModule,
-    LockSlotsModule,
+    forwardRef(() => FloorsModule),
+    forwardRef(() => ZonesModule),
+    forwardRef(() => LockSlotsModule),
     ConsoleLoggerModule,
     OmnilockModule,
   ],
@@ -34,6 +36,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     ListLocksController,
     UpdateLockController,
     DeleteLockController,
+    MarkLockInitializationController,
   ],
   providers: [
     CreateLockUseCase,
@@ -42,6 +45,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     ListLocksUseCase,
     UpdateLockUseCase,
     DeleteLockUseCase,
+    MarkLockInitializationUseCase,
   ],
   exports: [
     CreateLockUseCase,
@@ -50,6 +54,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     ListLocksUseCase,
     UpdateLockUseCase,
     DeleteLockUseCase,
+    MarkLockInitializationUseCase,
   ],
 })
 export class LocksModule {}
