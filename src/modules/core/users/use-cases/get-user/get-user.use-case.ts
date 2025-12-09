@@ -122,13 +122,18 @@ export class GetUserUseCase {
       (this.request as any).user &&
       user.id === (this.request as any).user.id
     ) {
-      user.lastActivityAt = new Date();
-      await RepositoryUtils.save({
+      // Use update() instead of save() to avoid overwriting fields that weren't loaded
+      // (like password when select: false or not in fields array)
+      await RepositoryUtils.update({
         repository: userRepository,
-        entity: user,
+        criteria: user.id,
+        partialEntity: {
+          lastActivityAt: new Date(),
+        },
         operation: 'updating',
         logger: this.logger,
       });
+      user.lastActivityAt = new Date();
     }
 
     // RESPONSE

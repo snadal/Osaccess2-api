@@ -3,6 +3,8 @@ import { AccessGroupsModule } from 'src/modules/core/access-groups/access-groups
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { ChangeUserPasswordController } from './use-cases/change-user-password/change-user-password.controller';
+import { ChangeUserPasswordUseCase } from './use-cases/change-user-password/change-user-password.use-case';
 import { CreateUserController } from './use-cases/create-user/create-user.controller';
 import { CreateUserUseCase } from './use-cases/create-user/create-user.use-case';
 import { DeleteUserController } from './use-cases/delete-user/delete-user.controller';
@@ -26,6 +28,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     ListUsersController,
     UpdateUserController,
     DeleteUserController,
+    ChangeUserPasswordController,
   ],
   providers: [
     CreateUserUseCase,
@@ -33,6 +36,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     ListUsersUseCase,
     UpdateUserUseCase,
     DeleteUserUseCase,
+    ChangeUserPasswordUseCase,
   ],
   exports: [
     CreateUserUseCase,
@@ -40,6 +44,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     ListUsersUseCase,
     UpdateUserUseCase,
     DeleteUserUseCase,
+    ChangeUserPasswordUseCase,
   ],
 })
 export class UsersModule {}

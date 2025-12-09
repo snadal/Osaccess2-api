@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import type { Repository } from 'typeorm';
+import type { Repository, UpdateResult } from 'typeorm';
 
 /**
  * Base options interface for repository operations
@@ -84,6 +84,20 @@ export interface SaveParams<T> extends BaseRepositoryOptions {
   /** The entity to save */
   entity: T;
   /** The operation being performed (e.g., 'creating', 'updating', 'deleting') */
+  operation: string;
+}
+
+/**
+ * Parameters interface for update operation
+ */
+export interface UpdateParams<T> extends BaseRepositoryOptions {
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** The ID or criteria to identify the entity to update */
+  criteria: string | number | any;
+  /** The partial entity data to update */
+  partialEntity: any;
+  /** The operation being performed (e.g., 'updating') */
   operation: string;
 }
 
@@ -556,6 +570,70 @@ export class RepositoryUtils {
       return await repository.save(entity);
     } catch (error) {
       const logMessage = `RepositoryUtils.save - Database save failed for ${operation} ${resolvedEntityName}`;
+
+      logger?.error?.(logMessage, error);
+
+      throw new InternalServerErrorException(
+        `Error ${operation} ${resolvedEntityName}`,
+      );
+    }
+  }
+
+  /**
+   * Updates an entity in the database with proper error handling
+   * Provides consistent error logging and exception handling for update operations
+   * This method only updates the specified fields without affecting other fields
+   * Validates that all fields to update exist in the entity before performing the update
+   * @param params Parameters object
+   * @param params.repository The TypeORM repository
+   * @param params.criteria The ID or criteria to identify the entity to update
+   * @param params.partialEntity The partial entity data to update
+   * @param params.operation The operation being performed (e.g., 'updating')
+   * @param params.logger Optional logger instance for error logging
+   * @returns The UpdateResult from TypeORM
+   * @throws BadRequestException if any field doesn't exist in the entity
+   * @throws InternalServerErrorException if update operation fails
+   *
+   * @example
+   * // Update user's lastActivityAt without affecting other fields
+   * await RepositoryUtils.update({
+   *   repository: this.userRepository,
+   *   criteria: userId,
+   *   partialEntity: { lastActivityAt: new Date() },
+   *   operation: 'updating',
+   *   logger: this.logger
+   * });
+   *
+   * @example
+   * // Update with complex criteria
+   * await RepositoryUtils.update({
+   *   repository: this.userRepository,
+   *   criteria: { email: 'user@example.com' },
+   *   partialEntity: { isActive: false },
+   *   operation: 'updating',
+   *   logger: this.logger
+   * });
+   */
+  static async update<T>(params: UpdateParams<T>): Promise<UpdateResult> {
+    const { repository, criteria, partialEntity, operation, logger } = params;
+
+    const resolvedEntityName = this.getEntityName(repository);
+
+    // Validate that all fields to update exist in the entity
+    if (partialEntity && typeof partialEntity === 'object') {
+      const fieldsToUpdate = Object.keys(partialEntity);
+      this.validateEntityFields(repository, fieldsToUpdate);
+    }
+
+    try {
+      return await repository.update(criteria, partialEntity);
+    } catch (error) {
+      // If it's already a BadRequestException, re-throw it
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      const logMessage = `RepositoryUtils.update - Database update failed for ${operation} ${resolvedEntityName}`;
 
       logger?.error?.(logMessage, error);
 
@@ -1067,6 +1145,7 @@ export const validateEntitySensitiveFields =
 export const validateEntityFields =
   RepositoryUtils.validateEntityFields.bind(RepositoryUtils);
 export const save = RepositoryUtils.save.bind(RepositoryUtils);
+export const update = RepositoryUtils.update.bind(RepositoryUtils);
 export const getEntityByQueryBuilder =
   RepositoryUtils.getEntityByQueryBuilder.bind(RepositoryUtils);
 export const getEntitiesByQueryBuilder =
