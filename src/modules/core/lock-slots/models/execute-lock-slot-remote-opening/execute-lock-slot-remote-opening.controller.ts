@@ -12,8 +12,7 @@ import { ExecuteLockSlotRemoteOpeningUseCase } from './execute-lock-slot-remote-
 export class RemoteOpeningLockSlotController {
   constructor(
     private readonly executeLockSlotRemoteOpeningUseCase: ExecuteLockSlotRemoteOpeningUseCase,
-
-  ) { }
+  ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('lock-slots/remote-opening')
@@ -22,8 +21,10 @@ export class RemoteOpeningLockSlotController {
     summary: 'Abrir un LockSlot de forma remota usando ekey',
   })
   async remoteOpeningLockSlot(
-    @Query() executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto
+    @Query() executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto,
   ): Promise<any> {
-    return await this.executeLockSlotRemoteOpeningUseCase.execute(executeLockSlotRemoteOpeningDto); 
+    return await this.executeLockSlotRemoteOpeningUseCase.execute(
+      executeLockSlotRemoteOpeningDto,
+    );
   }
 }

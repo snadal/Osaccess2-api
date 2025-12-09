@@ -6,7 +6,6 @@ export class ExecuteLockSlotRemoteOpeningDto {
   @ApiProperty({
     type: Number,
     description: 'ID del LockSlot a abrir',
-
   })
   @IsNotEmpty()
   @Type(() => Number)

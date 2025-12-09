@@ -15,7 +15,6 @@ import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock
 import { PutOmnilockLockUnlockUseCase } from 'src/modules/integrations/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-
 import { User } from '../../../users/entities/user.entity';
 import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-opening.dto';
 
@@ -37,14 +36,14 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
     private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
     private readonly putOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
-  ) { }
+  ) {}
 
-  async execute(executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto): Promise<any> {
-
+  async execute(
+    executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto,
+  ): Promise<any> {
     // INPUT DESTRUCTURING
 
     const { ID } = executeLockSlotRemoteOpeningDto;
-
 
     // INPUT VALIDATION
     if (!ID) {
@@ -53,7 +52,6 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
 
     // Normalizar a string porque Omnilock espera ID como texto
     const IDString = typeof ID === 'number' ? ID.toString() : ID;
-
 
     // 1. OBTENER EL USUARIO DESDE REQUEST
     const userFromRequest = (this.request as any).user;
@@ -69,8 +67,6 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
         includeSensitiveFields: true, // Necesitamos omnilockPassword
       });
       user = userResponse.data;
-
-
     } catch (error) {
       this.logger.error(
         'POST /lock-slots/remote-opening',
@@ -79,7 +75,6 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       );
       throw new NotFoundException('User not found.');
     }
-
 
     // 2. VERIFICAR SI EL USUARIO TIENE OMNILOCK USERNAME Y PASSWORD
     if (!user.omnilockUsername || !user.omnilockPassword) {
@@ -90,10 +85,8 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
 
     // 4. Buscar en la tabla method columan type  si el usuario tiene un método de acceso ekey válido para el lockslot
 
-
     // 5. OBTENER CREDENCIALES DE OMNILOCK DEL TENANT
     const tenant = (this.request as any).tenant;
-
 
     if (!tenant) {
       throw new BadRequestException('Tenant not found in request.');
@@ -104,11 +97,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
         doLogin: false,
       });
 
-    if (
-      !omnilockCredentials.clientId ||
-      !omnilockCredentials.clientSecret
-
-    ) {
+    if (!omnilockCredentials.clientId || !omnilockCredentials.clientSecret) {
       throw new BadRequestException(
         'No se pudieron obtener las credenciales de Omnilock del tenant.',
       );
@@ -148,7 +137,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     ) {
       throw new BadRequestException(
         signinResponse.data?.errmsg ||
-        'Error al obtener el token de autenticación de Omnilock.',
+          'Error al obtener el token de autenticación de Omnilock.',
       );
     }
 
@@ -159,7 +148,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       const unlockResponse = await this.putOmnilockLockUnlockUseCase.execute({
         ID: IDString,
         clientId: omnilockCredentials.clientId,
-        token: guestAccessToken,  // NO ES EL TOKEN DEL MASTER< SINO del user que hace el request.
+        token: guestAccessToken, // NO ES EL TOKEN DEL MASTER< SINO del user que hace el request.
       });
 
       if (unlockResponse?.data?.errcode && unlockResponse.data.errcode !== 0) {
@@ -167,8 +156,6 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
           unlockResponse.data.errmsg || 'Error al desbloquear la cerradura.',
         );
       }
-
-
 
       return {
         data: {

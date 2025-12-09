@@ -17,7 +17,6 @@
 //   lockSlotIds?: LockSlot[];
 // }
 
-
 // /*
 // 2. Hago GetMethodUseCase pasandole el Id, incluyo el permission y obtengo el userId del owner. ESTE user es el guest o staff destino.
 // 3. El user del paso 2, reviso si tiene omnilockUsername y omnilockPassword, creo o reutilizo. Omnulock user/register. Luego logeo para token.una vez sabemos que el user tiene token de omnilock, sabemos que funciona ese user.
