@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsNumber, IsObject, IsOptional, IsString } from 'class-validator';
 
 export class OmnilockWebhookRecordDto {
@@ -90,8 +90,20 @@ export class OmnilockWebhookDto {
 
   @ApiProperty({
     type: Object,
-    description: 'Records object with numeric keys',
+    description: 'Records object with numeric keys (can be array or object)',
     additionalProperties: { type: 'object' },
+  })
+  @Transform(({ value }) => {
+    // Convert array to object if needed (Omnilock sometimes sends array)
+    if (Array.isArray(value)) {
+      const recordsObj: Record<string, OmnilockWebhookRecordDto> = {};
+      value.forEach((record, index) => {
+        recordsObj[String(index)] = record;
+      });
+      return recordsObj;
+    }
+    // Already an object, return as is
+    return value;
   })
   @IsObject()
   records: Record<string, OmnilockWebhookRecordDto>;
