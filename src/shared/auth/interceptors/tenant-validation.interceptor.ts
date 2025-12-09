@@ -42,6 +42,12 @@ export class TenantValidationInterceptor implements NestInterceptor {
       return next.handle();
     }
 
+    // Skip tenant loading for root tenant initialize endpoint
+    // This endpoint is used to create/initialize the tenant, so it doesn't need the tenant loaded
+    if (request.path === '/api/v1/extensions/root/tenant/initialize') {
+      return next.handle();
+    }
+
     // Get tenant ID from header
     const tenantId = request.headers['x-tenant-id'] as string;
 
@@ -63,7 +69,9 @@ export class TenantValidationInterceptor implements NestInterceptor {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      throw new NotFoundException(`Failed to load tenant: ${error.message}`);
+      throw new NotFoundException(
+        `Failed to load tenant on interceptor: ${error.message}`,
+      );
     }
 
     // Continue with the request
