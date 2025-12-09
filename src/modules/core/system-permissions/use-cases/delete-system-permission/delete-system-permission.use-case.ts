@@ -32,12 +32,13 @@ export class DeleteSystemPermissionUseCase {
       await this.repositoryService.getRepository(SystemPermission);
 
     // FIND EXISTING MODEL
-    const existingSystemPermission =
-      await RepositoryUtils.getEntityByFieldName({
+    const existingSystemPermission = await RepositoryUtils.getEntityByFieldName(
+      {
         repository: systemPermissionRepository,
         id,
         logger: this.logger,
-      });
+      },
+    );
 
     // SOFT DELETE MODEL
     if (existingSystemPermission.isActive) {
@@ -54,4 +55,3 @@ export class DeleteSystemPermissionUseCase {
     return { data: { message: 'SystemPermission deleted successfully' } };
   }
 }
-

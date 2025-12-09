@@ -23,5 +23,4 @@ export type PermissionCode =
   | 'system-permissions.create'
   | 'system-permissions.update'
   | 'system-permissions.delete';
-  // Add more permissions as needed
-
+// Add more permissions as needed

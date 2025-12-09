@@ -10,4 +10,3 @@ export class DeleteSystemPermissionDto {
   @IsNumber()
   id: number;
 }
-

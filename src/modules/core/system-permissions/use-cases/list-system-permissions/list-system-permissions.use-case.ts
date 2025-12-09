@@ -44,9 +44,8 @@ export class ListSystemPermissionsUseCase {
 
     // BUILD QUERY
 
-    const queryBuilder = systemPermissionRepository.createQueryBuilder(
-      'systemPermission',
-    );
+    const queryBuilder =
+      systemPermissionRepository.createQueryBuilder('systemPermission');
 
     // WHERE CONDITIONS
 
@@ -116,4 +115,3 @@ export class ListSystemPermissionsUseCase {
     });
   }
 }
-

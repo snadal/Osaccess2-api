@@ -22,7 +22,8 @@ export class DeleteSystemPermissionController {
   async deleteSystemPermission(
     @Body() deleteSystemPermissionDto: DeleteSystemPermissionDto,
   ): Promise<CommonDeleteResponseDto> {
-    return this.deleteSystemPermissionUseCase.execute(deleteSystemPermissionDto);
+    return this.deleteSystemPermissionUseCase.execute(
+      deleteSystemPermissionDto,
+    );
   }
 }
-

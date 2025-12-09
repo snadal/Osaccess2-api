@@ -26,4 +26,3 @@ export class GetSystemPermissionController {
     return this.getSystemPermissionUseCase.execute(getSystemPermissionDto);
   }
 }
-

@@ -44,4 +44,3 @@ import { UpdateSystemPermissionUseCase } from './use-cases/update-system-permiss
   ],
 })
 export class SystemPermissionsModule {}
-

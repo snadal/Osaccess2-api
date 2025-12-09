@@ -23,7 +23,8 @@ export class UpdateSystemPermissionController {
   async updateSystemPermission(
     @Body() updateSystemPermissionDto: UpdateSystemPermissionDto,
   ): Promise<CommonSingleResponseDto<SystemPermission>> {
-    return this.updateSystemPermissionUseCase.execute(updateSystemPermissionDto);
+    return this.updateSystemPermissionUseCase.execute(
+      updateSystemPermissionDto,
+    );
   }
 }
-

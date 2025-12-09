@@ -16,4 +16,3 @@ export { SystemPermission } from './entities/system-permission.entity';
 
 // Module
 export { SystemPermissionsModule } from './system-permissions.module';
-

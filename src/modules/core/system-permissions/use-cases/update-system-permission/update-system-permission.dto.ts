@@ -104,4 +104,3 @@ export class UpdateSystemPermissionDto {
   @IsBoolean()
   systemPermissionsDelete?: boolean;
 }
-

@@ -26,4 +26,3 @@ export class ListSystemPermissionsController {
     return this.listSystemPermissionsUseCase.execute(listSystemPermissionsDto);
   }
 }
-

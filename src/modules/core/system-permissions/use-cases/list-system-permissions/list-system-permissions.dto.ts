@@ -31,4 +31,3 @@ export class ListSystemPermissionsDto extends CommonPaginationDto {
   @IsBoolean()
   includeDeleted?: boolean;
 }
-
