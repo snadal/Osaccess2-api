@@ -49,13 +49,6 @@ export class UpdateUserDto {
   })
   @IsOptional()
   @IsString()
-  password?: string;
-
-  @ApiPropertyOptional({
-    type: String,
-  })
-  @IsOptional()
-  @IsString()
   phoneNumber?: string;
 
   @ApiPropertyOptional({

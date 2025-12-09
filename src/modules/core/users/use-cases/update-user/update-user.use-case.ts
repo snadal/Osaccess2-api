@@ -1,8 +1,6 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import * as bcrypt from 'bcrypt';
 import { Request } from 'express';
-import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -65,8 +63,8 @@ export class UpdateUserUseCase {
 
     // ACCESS GROUP VALIDATION
 
-    const { accessGroupId, ...updateDataWithoutAccessGroup } = updateUserDto;
-    let accessGroup: AccessGroup | null = null;
+    const { accessGroupId, ...updateData } = updateUserDto;
+    let accessGroup: any = null;
     let shouldRemoveAccessGroup = false;
 
     // Check if accessGroupId is explicitly provided (including null)
@@ -90,38 +88,47 @@ export class UpdateUserUseCase {
       }
     }
 
-    // PASSWORD ENCRYPTION
+    // UPDATE - Use update() instead of save() to avoid overwriting fields that weren't loaded
+    // (like password when select: false or not in fields array)
 
-    const { password, ...updateData } = updateDataWithoutAccessGroup;
-    let hashedPassword: string | undefined = undefined;
+    // Build partial entity for update (only include fields that are being updated)
+    const partialEntity: any = {
+      ...updateData,
+    };
 
-    if (password) {
-      hashedPassword = await bcrypt.hash(password, 10);
+    // UPDATE FIELDS (only if there are fields to update)
+    if (Object.keys(partialEntity).length > 0) {
+      await RepositoryUtils.update({
+        repository: userRepository,
+        criteria: existingUser.id,
+        partialEntity,
+        operation: 'updating',
+        logger: this.logger,
+      });
     }
 
-    // UPDATE
-
-    const updatedUserModel = {
-      ...existingUser,
-      ...updateData,
-      // Only include password if a new one is provided
-      ...(hashedPassword && { password: hashedPassword }),
-    } as User;
-
-    // ASSIGN ACCESS GROUP
+    // UPDATE ACCESS GROUP RELATION
+    // Handle accessGroup separately using relation query builder to properly update ManyToOne relation
     if (shouldRemoveAccessGroup) {
       // Explicitly remove access group
-      updatedUserModel.accessGroup = null;
+      await userRepository
+        .createQueryBuilder()
+        .relation(User, 'accessGroup')
+        .of(existingUser.id)
+        .set(null);
     } else if (accessGroup) {
-      updatedUserModel.accessGroup = accessGroup;
+      await userRepository
+        .createQueryBuilder()
+        .relation(User, 'accessGroup')
+        .of(existingUser.id)
+        .set(accessGroup.id);
     }
 
-    const updatedUser = await RepositoryUtils.save({
-      repository: userRepository,
-      entity: updatedUserModel,
-      operation: 'updating',
-      logger: this.logger,
+    // GET UPDATED USER (WITHOUT PASSWORD)
+    const updatedUserResponse = await this.getUserUseCase.execute({
+      id: existingUser.id,
     });
+    const updatedUser = updatedUserResponse.data;
 
     // REMOVE SENSITIVE DATA FROM RESPONSE
 
