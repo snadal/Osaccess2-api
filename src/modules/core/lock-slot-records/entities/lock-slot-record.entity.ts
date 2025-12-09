@@ -42,6 +42,8 @@ export class LockSlotRecord {
   @RelationId((lockSlotRecord: LockSlotRecord) => lockSlotRecord.key)
   keyId: number;
 
+  // User relation with OmnilockUsername.
+
   /* PROPERTIES */
 
   @Column()
@@ -69,6 +71,10 @@ export class LockSlotRecord {
   // Uid, Passcode or eKey value.
   @Column({ nullable: true })
   keyValue: string;
+
+  // Omnilock username. Only after underline. Example: omnioparj_danielbarreto -- save only danielbarreto.
+  @Column({ nullable: true })
+  username: string;
 
   @Column({ type: 'json', select: false })
   raw: object;

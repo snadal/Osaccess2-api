@@ -41,7 +41,7 @@ export class CreateLockSlotRecordUseCase {
       recordType,
       success,
       keyboardPwd,
-      //username,
+      username,
     } = createLockSlotRecordDto;
 
     // INPUT VALIDATION
@@ -57,6 +57,11 @@ export class CreateLockSlotRecordUseCase {
     let lockSlotRecordkeyType = null;
 
     switch (recordType) {
+      case 3:
+      case 12:
+      case 128:
+        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.GATEWAY_UNLOCK;
+        break;
       case 4:
       case 104:
       case 112:
@@ -129,6 +134,10 @@ export class CreateLockSlotRecordUseCase {
       raw: createLockSlotRecordDto,
       lockSlot: lock?.lockSlot || null,
       key: key || null,
+      // Omnilock username arrives prefixed (e.g., "omnioparj_danielbarreto"); keep the segment after the first underscore.
+      username: username
+        ? username.split('_').slice(1).join('_') || username
+        : null,
     });
 
     // SAVE NEW MODEL TO DATABASE
