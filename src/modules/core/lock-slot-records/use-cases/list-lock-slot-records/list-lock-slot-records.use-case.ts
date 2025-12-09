@@ -214,7 +214,7 @@ export class ListLockSlotRecordsUseCase {
     if (includeNestedChildren && includeRelations?.length > 0) {
       // Optimized relations with specific field selection
 
-      // If 'key' is included: only id + nested relations (method.id and method.createdBy)
+      // If 'key' is included: only id + nested relations (method.id, permission.id, and permission.owner)
       if (includeRelations.includes(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.KEY)) {
         queryBuilder.leftJoin('lockSlotRecord.key', 'key');
         queryBuilder.addSelect(['key.id']);
@@ -222,8 +222,12 @@ export class ListLockSlotRecordsUseCase {
         queryBuilder.leftJoin('key.method', 'method');
         queryBuilder.addSelect(['method.id']);
 
-        // owner (user): only id, name, email, accessGroupId
-        queryBuilder.leftJoin('method.owner', 'owner');
+        // permission: only id
+        queryBuilder.leftJoin('method.permission', 'permission');
+        queryBuilder.addSelect(['permission.id']);
+
+        // owner (user from permission): only id, name, email, accessGroupId
+        queryBuilder.leftJoin('permission.owner', 'owner');
         queryBuilder.addSelect([
           'owner.id',
           'owner.name',
