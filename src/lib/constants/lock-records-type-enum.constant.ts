@@ -1,4 +1,4 @@
-export const LOCK_ACTIVITY_TYPE = {
+export const LOCK_RECORDS_TYPE_ENUM = {
   1: 'APP_UNLOCK',
   2: 'TOUCH_THE_PARKING_LOCK',
   3: 'GATEWAY_UNLOCK',

@@ -5,7 +5,7 @@ import {
   LOCK_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { LOCK_ACTIVITY_TYPE } from 'src/lib/constants/lock-activity-type.constant';
+import { LOCK_RECORDS_TYPE_ENUM } from 'src/lib/constants/lock-records-type-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
@@ -47,18 +47,29 @@ export class CreateLockSlotRecordUseCase {
     // INPUT VALIDATION
 
     // Determine record type and key type based on record type
-    let lockSlotRecordType = null;
+    // Use LOCK_RECORDS_TYPE_ENUM to map recordType to type string
+    const lockSlotRecordType =
+      LOCK_RECORDS_TYPE_ENUM[
+        recordType as keyof typeof LOCK_RECORDS_TYPE_ENUM
+      ] || 'Unknown';
+
+    // Determine key type based on record type
     let lockSlotRecordkeyType = null;
 
     switch (recordType) {
       case 4:
-        lockSlotRecordType = LOCK_ACTIVITY_TYPE[4];
+      case 104:
+      case 112:
+      case 138:
         lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.PASSCODE;
         break;
       case 7:
-        lockSlotRecordType = LOCK_ACTIVITY_TYPE[7];
+      case 117:
+      case 139:
         lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC;
         break;
+      // Fingerprint and wristband are not in METHOD_ENTITY_TYPE_ENUM
+      // They will remain null and won't be linked to a key
       default:
         break;
     }
@@ -111,7 +122,7 @@ export class CreateLockSlotRecordUseCase {
       lockExternalId: lockId,
       serverDate: serverDate ? new Date(serverDate) : new Date(),
       lockDate: lockDate ? new Date(lockDate) : new Date(),
-      type: lockSlotRecordType || 'Unknown',
+      type: lockSlotRecordType,
       isSuccess: success === 1,
       keyType: lockSlotRecordkeyType,
       keyValue: keyboardPwd,
