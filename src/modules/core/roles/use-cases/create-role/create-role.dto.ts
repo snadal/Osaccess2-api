@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class CreateRoleDto {
   @ApiProperty({
@@ -24,6 +26,14 @@ export class CreateRoleDto {
   @IsOptional()
   @IsBoolean()
   staffMemberCreate?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  staffMemberDelete?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -107,4 +117,13 @@ export class CreateRoleDto {
   @IsOptional()
   @IsBoolean()
   openingList?: boolean;
+
+  @ApiPropertyOptional({
+    type: Number,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  userIds?: number[];
 }

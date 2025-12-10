@@ -1,11 +1,9 @@
-import {
-  USER_ENTITY_EXTENSION_ENUM,
-  USER_ENTITY_ROLE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import { Role } from 'src/modules/core/roles/entities/roles.entity';
 import {
   Column,
   CreateDateColumn,
@@ -58,13 +56,18 @@ export class User {
   @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.user)
   lockSlotRecords: LockSlotRecord[];
 
+  @ManyToOne(() => Role, role => role.users, {
+    nullable: true,
+  })
+  role: Role;
+
+  @RelationId((user: User) => user.role)
+  roleId: number;
+
   /* PROPERTIES */
 
   @Column({ nullable: true })
   extension: USER_ENTITY_EXTENSION_ENUM;
-
-  @Column({ nullable: true })
-  role: USER_ENTITY_ROLE_ENUM;
 
   // The name is auto-generated for guests.
   @Column({ nullable: true })

@@ -4,6 +4,9 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { User } from 'src/modules/core/users/entities/user.entity';
+import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
+import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -20,6 +23,8 @@ export class UpdateRoleUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getRoleUseCase: GetRoleUseCase,
+    private readonly listUsersUseCase: ListUsersUseCase,
+    private readonly updateUserUseCase: UpdateUserUseCase,
   ) {}
 
   async execute(
@@ -27,7 +32,7 @@ export class UpdateRoleUseCase {
   ): Promise<CommonSingleResponseDto<Role>> {
     // INPUT DESTRUCTURING
 
-    const { id } = updateRoleDto;
+    const { id, userIds, ...restUpdateData } = updateRoleDto;
 
     // INPUT VALIDATION
 
@@ -46,8 +51,7 @@ export class UpdateRoleUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    const { id: _, ...updateData } = updateRoleDto;
-    if (Object.keys(updateData).length === 0) {
+    if (Object.keys(restUpdateData).length === 0 && userIds === undefined) {
       return {
         data: existingRole,
       };
@@ -78,11 +82,69 @@ export class UpdateRoleUseCase {
       repository: roleRepository,
       entity: {
         ...existingRole,
-        ...updateRoleDto,
+        ...restUpdateData,
       } as Role,
       operation: 'updating',
       logger: this.logger,
     });
+
+    // HANDLE USERS ASSIGNMENT
+    // Update each user's role field to match the role name (as enum value)
+    // If userIds is provided, compare with current users and only update what changed
+    if (userIds !== undefined) {
+      // Get current users with this role
+      const currentUsersResponse = await this.getRoleUseCase.execute({
+        id: updatedRole.id,
+        includeUsers: true,
+      });
+      const currentUsers = (currentUsersResponse.data as any).users || [];
+      const currentUserIds = currentUsers.map((user: User) => user.id);
+      const newUserIds = userIds || [];
+
+      // Convert to Sets for efficient comparison
+      const currentUserIdsSet = new Set(currentUserIds);
+      const newUserIdsSet = new Set(newUserIds);
+
+      // Find users to remove (in current but not in new)
+      const usersToRemove = currentUserIds.filter(
+        userId => !newUserIdsSet.has(userId),
+      );
+
+      // Find users to add (in new but not in current)
+      const usersToAdd = newUserIds.filter(
+        userId => !currentUserIdsSet.has(userId),
+      );
+
+      // Remove role from users that are no longer in the role
+      if (usersToRemove.length > 0) {
+        const usersToRemoveQuery = await this.listUsersUseCase.execute({
+          ids: usersToRemove,
+          limit: 1000,
+        });
+
+        for (const user of usersToRemoveQuery.data) {
+          await this.updateUserUseCase.execute({
+            id: user.id,
+            roleId: null,
+          });
+        }
+      }
+
+      // Add role to new users
+      if (usersToAdd.length > 0) {
+        const usersToAddQuery = await this.listUsersUseCase.execute({
+          ids: usersToAdd,
+          limit: 1000,
+        });
+
+        for (const user of usersToAddQuery.data) {
+          await this.updateUserUseCase.execute({
+            id: user.id,
+            roleId: updatedRole.id,
+          });
+        }
+      }
+    }
 
     // RESPONSE
 

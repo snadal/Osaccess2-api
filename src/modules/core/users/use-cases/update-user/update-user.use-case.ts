@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
+import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -20,6 +21,7 @@ export class UpdateUserUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
+    private readonly getRoleUseCase: GetRoleUseCase,
   ) {}
 
   async execute(
@@ -63,9 +65,11 @@ export class UpdateUserUseCase {
 
     // ACCESS GROUP VALIDATION
 
-    const { accessGroupId, ...updateData } = updateUserDto;
+    const { accessGroupId, roleId, ...updateData } = updateUserDto;
     let accessGroup: any = null;
     let shouldRemoveAccessGroup = false;
+    let role: any = null;
+    let shouldRemoveRole = false;
 
     // Check if accessGroupId is explicitly provided (including null)
     if ('accessGroupId' in updateUserDto) {
@@ -84,6 +88,27 @@ export class UpdateUserUseCase {
           throw new NotFoundException(
             `Access group with id ${accessGroupId} not found.`,
           );
+        }
+      }
+    }
+
+    // ROLE VALIDATION
+
+    // Check if roleId is explicitly provided (including null)
+    if ('roleId' in updateUserDto) {
+      if (roleId === null) {
+        // Explicitly remove role
+        shouldRemoveRole = true;
+        role = null;
+      } else if (roleId) {
+        try {
+          const roleResponse = await this.getRoleUseCase.execute({
+            id: roleId,
+          });
+          role = roleResponse.data;
+        } catch (error) {
+          this.logger.warn('PUT /users', error.message);
+          throw new NotFoundException(`Role with id ${roleId} not found.`);
         }
       }
     }
@@ -122,6 +147,23 @@ export class UpdateUserUseCase {
         .relation(User, 'accessGroup')
         .of(existingUser.id)
         .set(accessGroup.id);
+    }
+
+    // UPDATE ROLE RELATION
+    // Handle role separately using relation query builder to properly update ManyToOne relation
+    if (shouldRemoveRole) {
+      // Explicitly remove role
+      await userRepository
+        .createQueryBuilder()
+        .relation(User, 'role')
+        .of(existingUser.id)
+        .set(null);
+    } else if (role) {
+      await userRepository
+        .createQueryBuilder()
+        .relation(User, 'role')
+        .of(existingUser.id)
+        .set(role.id);
     }
 
     // GET UPDATED USER (WITHOUT PASSWORD)

@@ -11,7 +11,6 @@ import { Request } from 'express';
 import {
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
   USER_ENTITY_EXTENSION_ENUM,
-  USER_ENTITY_ROLE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -131,7 +130,6 @@ export class PostHotelManagementCheckInUseCase {
 
     const guestUserResponse = await this.createUserUseCase.execute({
       extension: USER_ENTITY_EXTENSION_ENUM.HOTEL_MANAGEMENT,
-      role: USER_ENTITY_ROLE_ENUM.GUEST,
       name:
         'Guest@' +
         formatCodeWithZeros(

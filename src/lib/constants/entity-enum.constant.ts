@@ -80,6 +80,7 @@ export enum USER_ENTITY_FIELDS_ENUM {
 
 export enum USER_ENTITY_INCLUDE_ENUM {
   ACCESS_GROUP = 'accessGroup',
+  ROLE = 'role',
   CREATED_PERMISSIONS = 'createdPermissions',
   OWNED_PERMISSIONS = 'ownedPermissions',
   CREATED_METHODS = 'createdMethods',

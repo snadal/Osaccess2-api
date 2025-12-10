@@ -57,7 +57,8 @@ export class ListUsersUseCase {
     }
 
     if (roles?.length > 0) {
-      queryBuilder.andWhere('user.role IN (:...roles)', { roles });
+      // Filter by roleId instead of enum
+      queryBuilder.andWhere('user.roleId IN (:...roleIds)', { roleIds: roles });
     }
 
     if (extensions?.length > 0) {

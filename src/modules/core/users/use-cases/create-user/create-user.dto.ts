@@ -8,10 +8,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import {
-  USER_ENTITY_EXTENSION_ENUM,
-  USER_ENTITY_ROLE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
 
 export class CreateUserDto {
   @ApiPropertyOptional({
@@ -22,11 +19,12 @@ export class CreateUserDto {
   extension?: USER_ENTITY_EXTENSION_ENUM;
 
   @ApiPropertyOptional({
-    enum: USER_ENTITY_ROLE_ENUM,
+    type: Number,
   })
   @IsOptional()
-  @IsEnum(USER_ENTITY_ROLE_ENUM)
-  role?: USER_ENTITY_ROLE_ENUM;
+  @Type(() => Number)
+  @IsNumber()
+  roleId?: number;
 
   @ApiProperty({
     type: String,

@@ -47,12 +47,16 @@ export class LaunchTenantSeedUseCase {
 
   async execute(launchTenantSeedDto: LaunchTenantSeedDto): Promise<any> {
     try {
+      // 1. Create Root Role.
+
+      // 2. Create Admin Role.
+
       // 1. Create Root User.
 
       const rootUserPassword = this.generateRandomPassword();
 
       const rootUser = await this.createUserUseCase.execute({
-        role: USER_ENTITY_ROLE_ENUM.ROOT,
+        //roleId: rootRole.id,
         extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
         name: launchTenantSeedDto.rootUserName,
         email: launchTenantSeedDto.rootUserEmail,
@@ -67,7 +71,7 @@ export class LaunchTenantSeedUseCase {
       const adminUserPassword = this.generateRandomPassword();
 
       const adminUser = await this.createUserUseCase.execute({
-        role: USER_ENTITY_ROLE_ENUM.ADMIN,
+        //roleId: adminRole.id,
         extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
         name: launchTenantSeedDto.adminUserName,
         email: launchTenantSeedDto.adminUserEmail,

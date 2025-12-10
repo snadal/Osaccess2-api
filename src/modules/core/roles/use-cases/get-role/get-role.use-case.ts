@@ -12,7 +12,6 @@ import { Repository } from 'typeorm';
 
 import { Role } from '../../entities/roles.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetRoleDto } from './get-role.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -96,7 +95,7 @@ export class GetRoleUseCase {
     }
 
     // INCLUDE USERS BY ROLE
-    // Query users that have this role using the role enum field in User entity
+    // Query users that have this role using the roleId relation
     let users: User[] = [];
     if (includeUsers) {
       const userRepository: Repository<User> =
@@ -104,25 +103,17 @@ export class GetRoleUseCase {
 
       const userQueryBuilder = userRepository.createQueryBuilder('user');
 
-      // Map role name to USER_ENTITY_ROLE_ENUM
-      // The role name should match the enum value (e.g., "ROOT", "ADMIN", etc.)
-      const roleEnumValue = role.name as USER_ENTITY_ROLE_ENUM;
+      // Filter by roleId
+      userQueryBuilder.where('user.roleId = :roleId', { roleId: role.id });
 
-      if (
-        roleEnumValue &&
-        Object.values(USER_ENTITY_ROLE_ENUM).includes(roleEnumValue)
-      ) {
-        userQueryBuilder.where('user.role = :role', { role: roleEnumValue });
+      // Apply active filter if needed
+      RepositoryUtils.applyActiveFilter({
+        queryBuilder: userQueryBuilder,
+        alias: 'user',
+        includeDeleted,
+      });
 
-        // Apply active filter if needed
-        RepositoryUtils.applyActiveFilter({
-          queryBuilder: userQueryBuilder,
-          alias: 'user',
-          includeDeleted,
-        });
-
-        users = await userQueryBuilder.getMany();
-      }
+      users = await userQueryBuilder.getMany();
     }
 
     // RESPONSE

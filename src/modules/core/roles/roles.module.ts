@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
 
 import { CreateRoleController } from './use-cases/create-role/create-role.controller';
 import { createRoleUseCase } from './use-cases/create-role/create-role.use-case';
@@ -14,7 +15,11 @@ import { UpdateRoleController } from './use-cases/update-role/update-role.contro
 import { UpdateRoleUseCase } from './use-cases/update-role/update-role.use-case';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule],
+  imports: [
+    RepositoryModule,
+    ConsoleLoggerModule,
+    forwardRef(() => UsersModule),
+  ],
   controllers: [
     CreateRoleController,
     GetRoleController,

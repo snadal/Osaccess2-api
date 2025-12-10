@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
+import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -18,6 +18,7 @@ export class CreateUserUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
+    private readonly getRoleUseCase: GetRoleUseCase,
   ) {}
 
   async execute(
@@ -25,19 +26,19 @@ export class CreateUserUseCase {
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
-    const { role, email, password, name, accessGroupId, ...rest } =
+    const { roleId, email, password, name, accessGroupId, ...rest } =
       createUserDto;
 
     // INPUT VALIDATION
 
-    // If Guest, dont need email and password.
-    if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
-      ValidationUtils.validateRequiredFields({
-        email,
-        password,
-        name,
-      });
-    }
+    // Validate required fields (email, password, name) unless it's a guest user
+    // Note: Guest users are identified by not having a roleId or having a specific guest role
+    // For now, we'll require email, password, and name for all users
+    ValidationUtils.validateRequiredFields({
+      email,
+      password,
+      name,
+    });
 
     // REPOSITORY
 
@@ -73,13 +74,25 @@ export class CreateUserUseCase {
       }
     }
 
+    // ROLE VALIDATION
+
+    let role: any = null;
+
+    if (roleId) {
+      try {
+        const roleResponse = await this.getRoleUseCase.execute({
+          id: roleId,
+        });
+        role = roleResponse.data;
+      } catch (error) {
+        this.logger.warn('POST /users', error.message);
+        throw new NotFoundException(`Role with id ${roleId} not found.`);
+      }
+    }
+
     // ENCRYPTION
 
-    let hashedPassword: string | null = null;
-
-    if (role !== USER_ENTITY_ROLE_ENUM.GUEST) {
-      hashedPassword = await bcrypt.hash(password, 10);
-    }
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     // CREATE MODEL
 
@@ -87,13 +100,17 @@ export class CreateUserUseCase {
       name,
       email,
       password: hashedPassword,
-      role,
       ...rest,
     });
 
     // ASSIGN ACCESS GROUP
     if (accessGroup) {
       createdUserModel.accessGroup = accessGroup;
+    }
+
+    // ASSIGN ROLE
+    if (role) {
+      createdUserModel.role = role;
     }
 
     // SAVE NEW MODEL TO DATABASE

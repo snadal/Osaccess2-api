@@ -2,11 +2,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
+import { User } from 'src/modules/core/users/entities/user.entity';
 
-@Entity({ name: 'roles' })
+@Entity()
 export class Role {
   /* PRIMARY COLUMNS */
 
@@ -23,8 +26,12 @@ export class Role {
   isActive: boolean;
 
   /* RELATIONS */
-  // Note: User entity uses enum for role, not a relation
-  // If you need to query users by role, use the role enum field in User entity
+
+  @OneToMany(() => User, user => user.role)
+  users: User[];
+
+  @RelationId((role: Role) => role.users)
+  userIds: number[];
 
   /* PROPERTIES */
 

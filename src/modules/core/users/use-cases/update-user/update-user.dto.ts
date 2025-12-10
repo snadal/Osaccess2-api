@@ -31,11 +31,12 @@ export class UpdateUserDto {
   name?: string;
 
   @ApiPropertyOptional({
-    enum: USER_ENTITY_ROLE_ENUM,
+    type: Number,
   })
   @IsOptional()
-  @IsEnum(USER_ENTITY_ROLE_ENUM)
-  role?: USER_ENTITY_ROLE_ENUM;
+  @Type(() => Number)
+  @IsNumber()
+  roleId?: number;
 
   @ApiPropertyOptional({
     type: String,

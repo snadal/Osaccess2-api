@@ -21,14 +21,15 @@ export class ListUsersDto extends CommonPaginationDto {
   ids?: number[];
 
   @ApiPropertyOptional({
-    enum: USER_ENTITY_ROLE_ENUM,
+    type: Number,
     isArray: true,
     required: false,
+    description: 'Filter by role IDs (roleId)',
   })
   @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsEnum(USER_ENTITY_ROLE_ENUM, { each: true })
-  roles?: USER_ENTITY_ROLE_ENUM[];
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  roles?: number[]; // Now represents roleIds
 
   @ApiPropertyOptional({
     enum: USER_ENTITY_EXTENSION_ENUM,

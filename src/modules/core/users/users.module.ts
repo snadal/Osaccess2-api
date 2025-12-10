@@ -1,5 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { AccessGroupsModule } from 'src/modules/core/access-groups/access-groups.module';
+import { RolesModule } from 'src/modules/core/roles/roles.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -21,6 +22,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     RepositoryModule,
     ConsoleLoggerModule,
     forwardRef(() => AccessGroupsModule),
+    forwardRef(() => RolesModule),
   ],
   controllers: [
     CreateUserController,
