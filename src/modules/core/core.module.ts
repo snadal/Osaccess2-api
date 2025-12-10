@@ -21,9 +21,11 @@ import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
 import { TenantModule } from './tenant/tenant.module';
 import { UsersModule } from './users/users.module';
 import { ZonesModule } from './zones/zones.module';
+import { RolesModule } from './roles/roles.module';
 
 @Module({
   imports: [
+    RolesModule,
     RepositoryModule,
     AccessGroupsModule,
     ExtensionSettingsModule,

@@ -1,0 +1,23 @@
+import { Body, Controller, Post, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
+
+import { Role } from '../../entities/roles.entity';
+import { CreateRoleDto } from './create-role.dto';
+import { createRoleUseCase } from './create-role.use-case';
+
+@SwaggerDecorator('Core - Roles')
+@Controller()
+export class CreateRoleController {
+  constructor(private readonly createRoleUseCase: createRoleUseCase) {}
+
+  @Post('roles')
+  @Version('1')
+  @ApiOperation({ summary: 'Create role' })
+  async createRole(
+    @Body() createRoleDto: CreateRoleDto,
+  ): Promise<CommonSingleResponseDto<Role>> {
+    return this.createRoleUseCase.execute(createRoleDto);
+  }
+}

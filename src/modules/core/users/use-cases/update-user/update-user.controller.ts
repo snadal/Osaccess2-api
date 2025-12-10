@@ -22,6 +22,7 @@ import { UpdateUserUseCase } from './update-user.use-case';
 @Controller()
 export class UpdateUserController {
   constructor(private readonly updateUserUseCase: UpdateUserUseCase) {}
+
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('users/:id')
   @Version('1')
