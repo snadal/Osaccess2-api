@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.29.0] 10/12/2025
+
+### Added
+
+- feature/106. Crear pagina Roles en DOSAccessWeb usando CRUD de DOSAccessService.
+
 ## [0.28.0] 9/12/2025
 
 ### Added
