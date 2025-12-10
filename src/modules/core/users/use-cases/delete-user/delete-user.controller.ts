@@ -5,11 +5,11 @@ import {
   HttpStatus,
   Param,
   ParseIntPipe,
-  UseGuards,
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { Right, RightGuard } from 'src/modules/core/system-permissions';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -18,11 +18,10 @@ import { DeleteUserUseCase } from './delete-user.use-case';
 
 @SwaggerDecorator('Core - Users')
 @Controller()
-@UseGuards(RightGuard)
 export class DeleteUserController {
   constructor(private readonly deleteUserUseCase: DeleteUserUseCase) {}
 
-  @Right('users.delete')
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('users/:id')
   @Version('1')
   @ApiOperation({

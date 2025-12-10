@@ -19,7 +19,6 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { SpaceTagsModule } from './space-tags/space-tags.module';
 import { SpacesModule } from './spaces/spaces.module';
 import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
-import { SystemPermissionsModule } from './system-permissions/system-permissions.module';
 import { TenantModule } from './tenant/tenant.module';
 import { UsersModule } from './users/users.module';
 import { ZonesModule } from './zones/zones.module';
@@ -48,7 +47,6 @@ import { RolesModule } from './roles/roles.module';
     SpacesModule,
     SpaceTagsModule,
     SubSpacesModule,
-    SystemPermissionsModule,
     TenantModule,
     UsersModule,
   ],
@@ -74,7 +72,6 @@ import { RolesModule } from './roles/roles.module';
     SpacesModule,
     SpaceTagsModule,
     SubSpacesModule,
-    SystemPermissionsModule,
     TenantModule,
     UsersModule,
     ZonesModule,

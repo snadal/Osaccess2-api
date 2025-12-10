@@ -6,11 +6,11 @@ import {
   Param,
   ParseIntPipe,
   Put,
-  UseGuards,
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { Right, RightGuard } from 'src/modules/core/system-permissions';
+import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -20,11 +20,10 @@ import { UpdateUserUseCase } from './update-user.use-case';
 
 @SwaggerDecorator('Core - Users')
 @Controller()
-@UseGuards(RightGuard)
 export class UpdateUserController {
   constructor(private readonly updateUserUseCase: UpdateUserUseCase) {}
 
-  @Right('users.update')
+  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('users/:id')
   @Version('1')
   @ApiOperation({
