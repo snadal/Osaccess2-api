@@ -5,6 +5,7 @@
 ### Added
 
 - feature/106. Crear pagina Roles en DOSAccessWeb usando CRUD de DOSAccessService.
+- feature/53b. Diseñar e Implementar sistema de Roles de Usuario en DOSAccessService. DOCUMENTADO.
 
 ## [0.28.0] 9/12/2025
 
