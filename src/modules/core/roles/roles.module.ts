@@ -1,10 +1,10 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { UsersModule } from 'src/modules/core/users/users.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
-import { UsersModule } from 'src/modules/core/users/users.module';
 
 import { CreateRoleController } from './use-cases/create-role/create-role.controller';
-import { createRoleUseCase } from './use-cases/create-role/create-role.use-case';
+import { CreateRoleUseCase } from './use-cases/create-role/create-role.use-case';
 import { DeleteRoleController } from './use-cases/delete-role/delete-role.controller';
 import { DeleteRoleUseCase } from './use-cases/delete-role/delete-role.use-case';
 import { GetRoleController } from './use-cases/get-role/get-role.controller';
@@ -28,14 +28,14 @@ import { UpdateRoleUseCase } from './use-cases/update-role/update-role.use-case'
     DeleteRoleController,
   ],
   providers: [
-    createRoleUseCase,
+    CreateRoleUseCase,
     GetRoleUseCase,
     ListRolesUseCase,
     UpdateRoleUseCase,
     DeleteRoleUseCase,
   ],
   exports: [
-    createRoleUseCase,
+    CreateRoleUseCase,
     GetRoleUseCase,
     ListRolesUseCase,
     UpdateRoleUseCase,

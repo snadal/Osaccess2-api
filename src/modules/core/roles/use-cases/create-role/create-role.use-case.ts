@@ -1,10 +1,8 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { User } from 'src/modules/core/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -15,7 +13,7 @@ import { Role } from '../../entities/roles.entity';
 import { CreateRoleDto } from './create-role.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class createRoleUseCase {
+export class CreateRoleUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,

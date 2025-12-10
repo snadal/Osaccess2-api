@@ -5,12 +5,12 @@ import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { Role } from '../../entities/roles.entity';
 import { CreateRoleDto } from './create-role.dto';
-import { createRoleUseCase } from './create-role.use-case';
+import { CreateRoleUseCase } from './create-role.use-case';
 
 @SwaggerDecorator('Core - Roles')
 @Controller()
 export class CreateRoleController {
-  constructor(private readonly createRoleUseCase: createRoleUseCase) {}
+  constructor(private readonly createRoleUseCase: CreateRoleUseCase) {}
 
   @Post('roles')
   @Version('1')

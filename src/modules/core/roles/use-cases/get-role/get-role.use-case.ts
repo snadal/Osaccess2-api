@@ -4,6 +4,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { User } from 'src/modules/core/users/entities/user.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -11,7 +12,6 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Role } from '../../entities/roles.entity';
-import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetRoleDto } from './get-role.dto';
 
 @Injectable({ scope: Scope.REQUEST })

@@ -1,3 +1,4 @@
+import { User } from 'src/modules/core/users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -7,7 +8,6 @@ import {
   RelationId,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from 'src/modules/core/users/entities/user.entity';
 
 @Entity()
 export class Role {
