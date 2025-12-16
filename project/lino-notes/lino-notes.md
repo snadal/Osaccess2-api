@@ -1,5 +1,9 @@
 # NOTAS IMPORTANTES A SABER
 
+PATRONES DE CODIGO
+
+- Hay patrones que sean falta en notion
+
 ## TAREA 93
 
 - OPTENER | Omnilock hotel data from Omnilock. sria y tambien

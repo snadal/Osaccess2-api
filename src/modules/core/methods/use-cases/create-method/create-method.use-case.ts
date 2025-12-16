@@ -26,7 +26,6 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 // import { CreateEKeyUseCase } from '../../models/ekeys/create-ekey/create-ekey.use-case';
-
 import { Method } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
 import { CreateMethodDto } from './create-method.dto';
@@ -181,7 +180,7 @@ export class CreateMethodUseCase {
 
     // SAVE MODEL TO DATABASE
 
-    let savedMethod = await RepositoryUtils.save({
+    const savedMethod = await RepositoryUtils.save({
       repository: methodRepository,
       entity: createdMethodModel,
       operation: 'creating',
@@ -190,7 +189,7 @@ export class CreateMethodUseCase {
 
     // CREATE KEYS BASED ON TYPE
 
-    let keyResult: string | null = null;
+    const keyResult: string | null = null;
 
     /* if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
       for (const lockSlot of lockSlotsWithLock) {

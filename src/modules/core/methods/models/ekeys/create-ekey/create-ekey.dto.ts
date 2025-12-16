@@ -1,19 +1,19 @@
-import { IsNumber, IsArray, IsOptional } from 'class-validator';
-import { Type } from 'class-transformer';
-import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsNumber, IsOptional } from 'class-validator';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 
 export class CreateEKeyDto {
-    @IsOptional()
-    @Type(() => Number)
-    @IsNumber()
-    methodId?: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  methodId?: number;
 
-    @ApiProperty({
-        type: LockSlot,
-    })
-    @IsOptional()
-    lockSlotIds?: LockSlot[];
+  @ApiProperty({
+    type: LockSlot,
+  })
+  @IsOptional()
+  lockSlotIds?: LockSlot[];
 }
 
 // // /*

@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
@@ -133,8 +132,6 @@ export class CreatePermissionUseCase {
       }
     }
 
-    console.log('AccessGroup', accessGroup);
-
     // If no accessGroup, need to validate that at least one of the entities is provided
     if (!accessGroup) {
       // Manejar los undefined y arrays vacíos
@@ -187,10 +184,6 @@ export class CreatePermissionUseCase {
       }
     }
 
-    console.log('CombinedZoneIds', combinedZoneIds);
-    console.log('CombinedSpaceIds', combinedSpaceIds);
-    console.log('CombinedSubSpaceIds', combinedSubSpaceIds);
-
     // GET ENTITIES USING COMBINED IDs
     // Throws an error if any of the entities are not found. NO Skip for this error.
 
@@ -198,8 +191,6 @@ export class CreatePermissionUseCase {
     const floors: Floor[] = [];
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
-
-    console.log('Spaces', spaces);
 
     // TODO: Uncomment when zone and floor list use cases are available
     // if (combinedZoneIds.size > 0) {

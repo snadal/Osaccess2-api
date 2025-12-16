@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
@@ -8,10 +9,9 @@ import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
-import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
 
-import { CreateEkeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
 import { CreateEkeyController } from './models/ekeys/create-ekey/create-ekey.controller';
+import { CreateEkeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
 import { CreateMethodController } from './use-cases/create-method/create-method.controller';
 import { CreateMethodUseCase } from './use-cases/create-method/create-method.use-case';
 import { DeleteMethodController } from './use-cases/delete-method/delete-method.controller';
