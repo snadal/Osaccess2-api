@@ -10,7 +10,6 @@ import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity'
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
-import { PostOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -28,7 +27,6 @@ export class CreateKeyUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
   ) {}
 
   async execute(
@@ -36,7 +34,7 @@ export class CreateKeyUseCase {
   ): Promise<CommonSingleResponseDto<Key>> {
     // INPUT DESTRUCTURING
 
-    const { methodId, lockSlotId, value } = createKeyDto;
+    const { methodId, lockSlotId, value, externalId, raw } = createKeyDto;
 
     // INPUT VALIDATION
 
@@ -110,85 +108,36 @@ export class CreateKeyUseCase {
       logger: this.logger,
     });
 
-    // SEND TO OMNILOCK - HERE NEED A SWITCH STATEMENT FOR METHOD OR METHODS
+    // SET KEY VALUE AND RESULT
 
-    let keyResult: any = null;
+    // Note: PASSCODE logic has been moved to POST /method/:id/passcode endpoint
+    // MIFARE_CLASSIC keys are created with value from the DTO or raw data
 
     if (method.type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
-      keyResult = {
-        isOperative: false,
-        value: value,
-        raw: null,
-        error: null,
-      };
-    } else if (method.type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
-      const passcode =
-        value || Math.floor(1000 + Math.random() * 9000).toString();
-      try {
-        this.logger.debug(
-          'POST /keys',
-          `Sending passcode to Omnilock for lock ${lockSlot.lock.externalId}`,
-        );
-
-        const omnilockResult = await this.postOmnilockPasswordUseCase.execute({
-          ID: lockSlot.lock.externalId.toString(),
-          startDate: method.validFrom,
-          endDate: method.validTo,
-          password: passcode,
-        });
-
-        this.logger.debug(
-          'POST /keys',
-          `Omnilock result: ${JSON.stringify(omnilockResult)}`,
-        );
-
-        if (omnilockResult.data?.keyboardPwdId) {
-          keyResult = {
-            isOperative: true,
-            value: passcode,
-            raw: omnilockResult,
-            error: null,
-          };
-        } else {
-          // Usually this is not going to happen.
-          this.logger.error(
-            'POST /keys',
-            'Omnilock error sending passcode to lock',
-            JSON.stringify(omnilockResult),
-          );
+      if (value) {
+        savedKey.value = value;
+        savedKey.isSuccess = false; // Will be updated by IC card creation
+        if (externalId) {
+          savedKey.externalId = externalId;
         }
-      } catch (error) {
-        // This is the real error.
-        this.logger.warn(
-          'POST /keys',
-          `Error sending passcode to Omnilock: ${error.message}`,
-        );
-        keyResult = {
-          isOperative: false,
-          value: null,
-          raw: error,
-          error: error.message,
-        };
+        if (raw) {
+          savedKey.raw = raw;
+        }
+        savedKey = await RepositoryUtils.save({
+          repository: keyRepository,
+          entity: savedKey,
+          operation: 'updating',
+          logger: this.logger,
+        });
       }
+    } else if (method.type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+      throw new BadRequestException(
+        'Passcode keys should be created through POST /method/:id/passcode endpoint.',
+      );
     } else {
       throw new BadRequestException(
         `Method type ${method.type} not supported.`,
       );
-    }
-
-    // UPDATE KEY WITH RESULT
-
-    if (keyResult) {
-      savedKey.value = keyResult.value;
-      savedKey.isOperative = keyResult.isOperative;
-      savedKey.raw = keyResult.raw;
-      savedKey.error = keyResult.error;
-      savedKey = await RepositoryUtils.save({
-        repository: keyRepository,
-        entity: savedKey,
-        operation: 'updating',
-        logger: this.logger,
-      });
     }
 
     // REMOVE SENSITIVE DATA FROM RESPONSE

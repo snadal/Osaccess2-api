@@ -88,4 +88,12 @@ export class ListLockSlotsDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(LOCK_SLOT_ENTITY_INCLUDE_ENUM, { each: true })
   includeRelations?: LOCK_SLOT_ENTITY_INCLUDE_ENUM[];
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  checkLockRelation?: boolean; // Check if exists lock relation, if not throw error
 }

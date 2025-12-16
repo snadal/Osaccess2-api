@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
@@ -43,6 +48,7 @@ export class ListLockSlotsUseCase {
       includeDeleted,
       fields,
       includeRelations,
+      checkLockRelation,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
@@ -220,6 +226,17 @@ export class ListLockSlotsUseCase {
       if (missingIds.length > 0) {
         throw new NotFoundException(
           `Some lock slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested.`,
+        );
+      }
+    }
+
+    // CHECK LOCK RELATION IF CHECK LOCK RELATION IS TRUE
+    if (checkLockRelation) {
+      // Simplemente si no tiene lockId, no tiene lock relation
+      const lockSlotsWithoutRelation = lockSlots.filter(item => !item.lockId);
+      if (lockSlotsWithoutRelation.length > 0) {
+        throw new BadRequestException(
+          `Some lock slots do not have lock relation. IDs: ${lockSlotsWithoutRelation.map(item => item.id).join(', ')}.`,
         );
       }
     }

@@ -48,10 +48,6 @@ export class Key {
 
   /* PROPERTIES */
 
-  // It has been recorded successfully.
-  @Column({ default: false })
-  isOperative: boolean;
-
   @Column()
   type: METHOD_ENTITY_TYPE_ENUM;
 
@@ -63,7 +59,7 @@ export class Key {
   @Column()
   validTo: Date;
 
-  // if success: Uid, Passcode or eKey value.
+  // if success: Uid from IC Card, Passcode PIN, eKey value, etc.
   @Column({ nullable: true })
   value: string;
 
@@ -75,9 +71,13 @@ export class Key {
   @Column({ type: 'json', nullable: true, select: false })
   raw: object;
 
-  // External ID.
+  // External ID. Omnilock ID for Passcode, IC Card UID for Card, etc.
   @Column({ nullable: true })
   externalId: string;
+
+  // It has been recorded successfully.
+  @Column({ default: false })
+  isSuccess: boolean;
 
   // Number of retries.
   @Column({ default: 0 })

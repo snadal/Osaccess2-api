@@ -8,9 +8,14 @@ import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
+import { OmnilockPasswordModule } from 'src/modules/integrations/omnilock/password/omnilock-password.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { CreateIcCardController } from './models/ic-card/create-ic-card/create-ic-card.controller';
+import { CreateIcCardUseCase } from './models/ic-card/create-ic-card/create-ic-card.use-case';
+import { CreatePasscodeController } from './models/passcode/create-passcode.controller';
+import { CreatePasscodeUseCase } from './models/passcode/create-passcode.use-case';
 import { CreateMethodController } from './use-cases/create-method/create-method.controller';
 import { CreateMethodUseCase } from './use-cases/create-method/create-method.use-case';
 import { DeleteMethodController } from './use-cases/delete-method/delete-method.controller';
@@ -34,6 +39,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     PermissionsModule,
     forwardRef(() => KeysModule),
     CardOSAccessModule,
+    OmnilockPasswordModule,
     ConsoleLoggerModule,
   ],
   controllers: [
@@ -42,6 +48,8 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     ListMethodsController,
     UpdateMethodController,
     DeleteMethodController,
+    CreateIcCardController,
+    CreatePasscodeController,
   ],
   providers: [
     CreateMethodUseCase,
@@ -49,6 +57,8 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     ListMethodsUseCase,
     UpdateMethodUseCase,
     DeleteMethodUseCase,
+    CreateIcCardUseCase,
+    CreatePasscodeUseCase,
   ],
   exports: [
     CreateMethodUseCase,
@@ -56,6 +66,8 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     ListMethodsUseCase,
     UpdateMethodUseCase,
     DeleteMethodUseCase,
+    CreateIcCardUseCase,
+    CreatePasscodeUseCase,
   ],
 })
 export class MethodsModule {}

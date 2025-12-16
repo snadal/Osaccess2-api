@@ -13,14 +13,12 @@ import {
   METHOD_ENTITY_TYPE_ENUM,
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -28,6 +26,8 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Method } from '../../entities/method.entity';
+import { CreateIcCardUseCase } from '../../models/ic-card/create-ic-card/create-ic-card.use-case';
+import { CreatePasscodeUseCase } from '../../models/passcode/create-passcode.use-case';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
 import { CreateMethodDto } from './create-method.dto';
 
@@ -57,8 +57,8 @@ export class CreateMethodUseCase {
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
-    private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
-    private readonly createKeyUseCase: CreateKeyUseCase,
+    private readonly createIcCardUseCase: CreateIcCardUseCase,
+    private readonly createPasscodeUseCase: CreatePasscodeUseCase,
   ) {}
 
   async execute(
@@ -119,6 +119,7 @@ export class CreateMethodUseCase {
         this.logger.warn('POST /methods', error.message);
       }
     }
+
     if (!userCreator || !permission) {
       throw new UnprocessableEntityException(
         'User Creator or Permission not found.',
@@ -133,7 +134,7 @@ export class CreateMethodUseCase {
       }
     }
 
-    // GET LOCKSLOTS / LOCKS - IN FUTURE, CAN RETURN AN ERROR "Some LockSlots do not have Lock."
+    // GET LOCKSLOTS / LOCKS
 
     let lockSlots: LockSlot[] = [];
 
@@ -141,20 +142,38 @@ export class CreateMethodUseCase {
       const lockSlotResponse = await this.listLockSlotsUseCase.execute({
         spaceIds: permission.spaces.map(space => space.id),
         subSpaceIds: permission.subSpaces.map(subSpace => subSpace.id),
+        checkLockRelation: false, // Get all lock slots, we'll validate manually
       });
       lockSlots = lockSlotResponse.data;
     } catch (error) {
-      if (!(error instanceof NotFoundException)) {
-        this.logger.warn('POST /methods', error.message);
+      // Propagate NotFoundException and other errors to frontend
+      if (error instanceof NotFoundException) {
+        throw error;
       }
+      this.logger.error('POST /methods', error.message);
+      throw new UnprocessableEntityException(
+        `Error getting lock slots: ${error.message}`,
+      );
     }
+
     if (!lockSlots || lockSlots.length === 0) {
       throw new UnprocessableEntityException(
         'There are no LockSlots with locks to send a key.',
       );
     }
 
-    const lockSlotsWithLock = lockSlots.filter(item => item.lock !== null);
+    // Filter to only use lock slots with lock relation
+    const lockSlotsWithLock = lockSlots.filter(item => item.lockId !== null);
+    const lockSlotsWithoutLock = lockSlots.filter(item => item.lockId === null);
+
+    // If there are lock slots without lock relation, throw error with details
+    if (lockSlotsWithoutLock.length > 0) {
+      const missingIds = lockSlotsWithoutLock.map(item => item.id).join(', ');
+      throw new BadRequestException(
+        `Some lock slots do not have lock relation. IDs: ${missingIds}. Please ensure all lock slots have a lock assigned before creating a method.`,
+      );
+    }
+
     if (lockSlotsWithLock.length === 0) {
       throw new UnprocessableEntityException(
         'There are no LockSlots with locks to send a key.',
@@ -192,52 +211,46 @@ export class CreateMethodUseCase {
 
     let keyResult: string | null = null;
 
-    /* if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
-      for (const lockSlot of lockSlotsWithLock) {
-        // se crea una llave por cada una
-        try {
-          await this.postKeyUseCase.execute({
-            methodId: savedMethod.id,
-            lockSlotId: lockSlot.id,
-          });
-        } catch (error) {
-          this.logger.warn('POST /methods', error.message);
-        }
-      }
-    } */
-
     if (type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
       try {
-        const cardOsAccessCardUpsmParams =
-          await this.getCardOsAccessCardUpsmParamsUseCase.execute({
-            lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
-            validFrom: savedMethod.validFrom,
-            validTo: savedMethod.validTo,
-            allowLockOut: true,
-            skipWarning: true,
-          });
-
-        keyResult = JSON.stringify(cardOsAccessCardUpsmParams);
-        for (const lockSlot of lockSlotsWithLock) {
-          await this.createKeyUseCase.execute({
-            methodId: savedMethod.id,
-            lockSlotId: lockSlot.id,
-          });
-        }
+        const icCardResponse = await this.createIcCardUseCase.execute({
+          methodId: savedMethod.id,
+        });
+        savedMethod = icCardResponse.data;
+        keyResult = savedMethod?.keyResult || null;
       } catch (error) {
         this.logger.warn('POST /methods', error.message);
+        // Continue with null keyResult if IC card creation fails
+      }
+    } else if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+      try {
+        const passcodeResponse = await this.createPasscodeUseCase.execute({
+          methodId: savedMethod.id,
+        });
+        // The createPasscodeUseCase already saves the method with keyResult
+        // Update savedMethod with the result
+        savedMethod = passcodeResponse.data;
+        keyResult = savedMethod?.keyResult || null;
+      } catch (error) {
+        this.logger.warn('POST /methods', error.message);
+        // Continue with null keyResult if passcode creation fails
       }
     }
 
-    // SAVE KEY RESULT
+    // SAVE KEY RESULT (only if not already saved by createIcCardUseCase or createPasscodeUseCase)
 
-    savedMethod.keyResult = keyResult;
-    savedMethod = await RepositoryUtils.save({
-      repository: methodRepository,
-      entity: savedMethod,
-      operation: 'updating',
-      logger: this.logger,
-    });
+    if (
+      type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC &&
+      type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE
+    ) {
+      savedMethod.keyResult = keyResult;
+      savedMethod = await RepositoryUtils.save({
+        repository: methodRepository,
+        entity: savedMethod,
+        operation: 'updating',
+        logger: this.logger,
+      });
+    }
 
     // QUERY TO GET THE UPDATED METHOD
 

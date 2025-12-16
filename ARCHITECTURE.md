@@ -1,0 +1,894 @@
+# Arquitectura - DOSAccessService
+
+## 📋 Índice
+
+1. [Introducción](#introducción)
+2. [Stack Tecnológico](#stack-tecnológico)
+3. [Arquitectura General](#arquitectura-general)
+4. [Estructura de Directorios](#estructura-de-directorios)
+5. [Patrones de Diseño](#patrones-de-diseño)
+6. [Módulos Principales](#módulos-principales)
+7. [Flujo de Peticiones](#flujo-de-peticiones)
+8. [Modelo de Datos](#modelo-de-datos)
+9. [Autenticación y Autorización](#autenticación-y-autorización)
+10. [Integraciones Externas](#integraciones-externas)
+11. [Configuración y Despliegue](#configuración-y-despliegue)
+
+---
+
+## Introducción
+
+**DOSAccessService** es un servicio backend desarrollado con **NestJS** que gestiona un sistema completo de control de acceso para hoteles y edificios inteligentes con cerraduras de Omnitec Systems. El servicio proporciona una API RESTful para la gestión de cerraduras, usuarios, permisos, espacios y métodos de acceso, con integraciones a servicios externos como Omnilock, AWS SES, CardOSAccess, entre otros.
+
+### Características Principales
+
+- ✅ Sistema multi-tenant con aislamiento de datos
+- ✅ API RESTful con versionado (v1)
+- ✅ Documentación automática con Swagger
+- ✅ Autenticación JWT y API Keys
+- ✅ Sistema de auditoría completo
+- ✅ Integraciones con servicios externos
+- ✅ Logging y monitoreo integrado
+
+---
+
+## Stack Tecnológico
+
+### Framework y Runtime
+
+- **Node.js** - Runtime de JavaScript
+- **NestJS 11.x** - Framework principal basado en Express
+- **TypeScript 5.9** - Lenguaje de programación
+- **Express 5.x** - Framework HTTP subyacente
+
+### Base de Datos
+
+- **PostgreSQL 17.6** - Base de datos principal
+- **TypeORM 0.3.27** - ORM para gestión de entidades
+
+### Autenticación y Seguridad
+
+- **@nestjs/jwt** - Manejo de tokens JWT
+- **@nestjs/passport** - Estrategias de autenticación
+- **passport-jwt** - Estrategia JWT
+- **passport-local** - Estrategia local
+- **bcrypt** - Hash de contraseñas
+- **class-validator** - Validación de DTOs
+
+### Integraciones
+
+- **@aws-sdk/client-ses** - Servicio de email AWS SES
+- **@nestjs/axios** - Cliente HTTP para servicios externos
+- **handlebars** - Plantillas de email
+
+### Documentación
+
+- **@nestjs/swagger** - Documentación automática de API
+- **swagger-ui-express** - Interfaz de Swagger
+
+### Testing
+
+- **Jest** - Framework de testing
+- **supertest** - Testing de endpoints HTTP
+- **@nestjs/testing** - Utilidades de testing para NestJS
+
+### Desarrollo
+
+- **ESLint** - Linter de código
+- **Prettier** - Formateador de código
+- **ts-jest** - Compilador TypeScript para Jest
+
+---
+
+## Arquitectura General
+
+### Arquitectura Modular
+
+El servicio está organizado siguiendo los principios de **Clean Architecture** y **Domain-Driven Design (DDD)**, con una estructura modular que separa claramente las responsabilidades:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    App Module                            │
+│              (Punto de entrada principal)                │
+└─────────────────────────────────────────────────────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+        ▼                ▼                ▼
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│ SharedModule │  │ CoreModule   │  │ Extensions   │
+│  (Global)    │  │              │  │   Module     │
+└──────────────┘  └──────────────┘  └──────────────┘
+        │                │                │
+        │                ▼                │
+        │         ┌──────────────┐        │
+        │         │ Integrations │        │
+        │         │   Module     │        │
+        │         └──────────────┘        │
+        │                │                │
+        └────────────────┼────────────────┘
+                         │
+                         ▼
+                ┌──────────────┐
+                │ Repository   │
+                │   Module     │
+                └──────────────┘
+```
+
+### Principios de Diseño
+
+1. **Separación de Responsabilidades**: Cada módulo tiene una responsabilidad específica
+2. **Inversión de Dependencias**: Los módulos dependen de abstracciones, no de implementaciones
+3. **Patrón CQRS**: Separación entre comandos (escritura) y queries (lectura) en algunos módulos
+4. **Use Case Pattern**: Cada operación está encapsulada en un caso de uso específico
+5. **Repository Pattern**: Abstracción del acceso a datos
+
+---
+
+## Estructura de Directorios
+
+```
+DOSAccessService/
+├── src/
+│   ├── main.ts                    # Punto de entrada de la aplicación
+│   ├── app.module.ts              # Módulo raíz de la aplicación
+│   │
+│   ├── config/                    # Configuración de la aplicación
+│   │   └── index.ts              # Variables de entorno y configuración
+│   │
+│   ├── modules/                   # Módulos de la aplicación
+│   │   ├── core/                  # Módulo principal de negocio
+│   │   │   ├── core.module.ts
+│   │   │   ├── access-groups/    # Grupos de acceso
+│   │   │   ├── card-readers/     # Lectores de tarjetas
+│   │   │   ├── floors/            # Pisos
+│   │   │   ├── gateways/          # Gateways de comunicación
+│   │   │   ├── gateway-slots/    # Ranuras de gateways
+│   │   │   ├── keys/              # Llaves de acceso
+│   │   │   ├── locks/             # Cerraduras
+│   │   │   ├── lock-slots/        # Ranuras de cerraduras
+│   │   │   ├── lock-slot-records/ # Registros de actividad
+│   │   │   ├── methods/           # Métodos de acceso
+│   │   │   ├── permissions/       # Permisos
+│   │   │   ├── spaces/            # Espacios
+│   │   │   ├── sub-spaces/        # Sub-espacios
+│   │   │   ├── tenant/            # Configuración multi-tenant
+│   │   │   ├── users/             # Usuarios
+│   │   │   ├── zones/             # Zonas
+│   │   │   ├── email-templates/   # Plantillas de email
+│   │   │   ├── extension-settings/# Configuración de extensiones
+│   │   │   └── http-logs/         # Logs HTTP
+│   │   │
+│   │   ├── extensions/            # Extensiones y funcionalidades adicionales
+│   │   │   ├── extensions.module.ts
+│   │   │   ├── auth/              # Autenticación extendida
+│   │   │   ├── health/            # Health checks
+│   │   │   ├── hotel-management/  # Gestión hotelera
+│   │   │   ├── omnilock/          # Extensión Omnilock
+│   │   │   ├── passcode-method/   # Método de código
+│   │   │   ├── root/              # Funcionalidades root
+│   │   │   └── staff-management/  # Gestión de personal
+│   │   │
+│   │   ├── integrations/         # Integraciones con servicios externos
+│   │   │   ├── integrations.module.ts
+│   │   │   ├── aws/               # Integración AWS (SES)
+│   │   │   ├── cardosaccess/      # Integración CardOSAccess
+│   │   │   └── omnilock/          # Integración Omnilock
+│   │   │       ├── card/          # Gestión de tarjetas
+│   │   │       ├── client/        # Cliente HTTP
+│   │   │       ├── gateway/       # Gestión de gateways
+│   │   │       ├── key/           # Gestión de llaves
+│   │   │       ├── lock/          # Gestión de cerraduras
+│   │   │       ├── manager/       # Gestión general
+│   │   │       ├── password/      # Gestión de contraseñas
+│   │   │       ├── signin/        # Autenticación
+│   │   │       └── user/          # Gestión de usuarios
+│   │   │
+│   │   └── repository/            # Acceso a datos y repositorios
+│   │       ├── repository.module.ts
+│   │       ├── repository.service.ts
+│   │       ├── osadmin/           # Integración OSAdmin
+│   │       └── types/             # Tipos TypeScript
+│   │
+│   ├── shared/                    # Módulos compartidos (Global)
+│   │   ├── shared.module.ts
+│   │   ├── auth/                  # Autenticación y autorización
+│   │   │   ├── decorators/        # Decoradores (@Public, @Roles, @ApiKey)
+│   │   │   ├── guards/            # Guards de autenticación
+│   │   │   ├── interceptors/      # Interceptores de validación
+│   │   │   └── strategies/        # Estrategias Passport
+│   │   ├── common/                # Utilidades comunes
+│   │   │   ├── decorators/        # Decoradores genéricos
+│   │   │   ├── dto/               # DTOs compartidos
+│   │   │   └── utils/             # Utilidades
+│   │   ├── logging/               # Sistema de logging
+│   │   │   ├── console-logger/    # Logger de consola
+│   │   │   ├── filters/           # Filtros de excepciones
+│   │   │   ├── interceptors/      # Interceptores de logging
+│   │   │   └── middleware/        # Middleware de logging
+│   │   ├── monitoring/            # Monitoreo y métricas
+│   │   │   └── interceptors/      # Interceptores de monitoreo
+│   │   └── pipes/                 # Pipes de validación
+│   │       └── validation.pipe.ts
+│   │
+│   ├── lib/                       # Librerías y utilidades
+│   │   ├── constants/             # Constantes del sistema
+│   │   ├── omnitec/               # Utilidades Omnitec
+│   │   │   └── cryptography/     # Criptografía
+│   │   ├── sciener/               # Utilidades Sciener
+│   │   └── utils/                 # Utilidades generales
+│   │
+│   └── types/                     # Tipos TypeScript globales
+│       └── express.d.ts
+│
+├── test/                          # Tests end-to-end
+├── dist/                          # Código compilado
+├── node_modules/                  # Dependencias
+├── package.json                   # Configuración del proyecto
+├── tsconfig.json                  # Configuración TypeScript
+├── nest-cli.json                  # Configuración NestJS CLI
+├── .eslintrc.js                   # Configuración ESLint
+├── .prettierrc                    # Configuración Prettier
+└── README.md                      # Documentación principal
+```
+
+### Estructura de un Módulo Core
+
+Cada módulo dentro de `core/` sigue una estructura consistente:
+
+```
+module-name/
+├── module-name.module.ts          # Definición del módulo NestJS
+├── entities/                      # Entidades TypeORM
+│   └── module-name.entity.ts
+└── use-cases/                     # Casos de uso
+    ├── create-module-name/
+    │   ├── create-module-name.controller.ts
+    │   ├── create-module-name.use-case.ts
+    │   └── create-module-name.dto.ts
+    ├── get-module-name/
+    ├── list-module-names/
+    ├── update-module-name/
+    └── delete-module-name/
+```
+
+---
+
+## Patrones de Diseño
+
+### 1. Use Case Pattern
+
+Cada operación está encapsulada en un caso de uso que contiene:
+- **Controller**: Maneja la petición HTTP y valida el DTO
+- **Use Case**: Contiene la lógica de negocio
+- **DTO**: Define la estructura de datos de entrada/salida
+
+**Ejemplo:**
+```typescript
+// Controller
+@Controller('users')
+export class CreateUserController {
+  constructor(private readonly useCase: CreateUserUseCase) {}
+  
+  @Post()
+  async execute(@Body() dto: CreateUserDto) {
+    return this.useCase.execute(dto);
+  }
+}
+
+// Use Case
+@Injectable()
+export class CreateUserUseCase {
+  constructor(private readonly repository: RepositoryService) {}
+  
+  async execute(dto: CreateUserDto): Promise<User> {
+    // Lógica de negocio
+  }
+}
+```
+
+### 2. Repository Pattern
+
+El `RepositoryService` centraliza el acceso a datos, proporcionando métodos genéricos para todas las entidades:
+
+```typescript
+@Injectable()
+export class RepositoryService {
+  // Métodos genéricos para CRUD
+  async create<T>(entity: T): Promise<T> { }
+  async findOne<T>(id: string): Promise<T> { }
+  async findAll<T>(): Promise<T[]> { }
+  async update<T>(id: string, data: Partial<T>): Promise<T> { }
+  async delete<T>(id: string): Promise<void> { }
+}
+```
+
+### 3. Dependency Injection
+
+NestJS utiliza inyección de dependencias para gestionar las dependencias entre módulos y servicios:
+
+```typescript
+@Module({
+  imports: [RepositoryModule, OtherModule],
+  controllers: [MyController],
+  providers: [MyService],
+  exports: [MyService], // Exportado para uso en otros módulos
+})
+export class MyModule {}
+```
+
+### 4. Decorator Pattern
+
+Uso extensivo de decoradores para:
+- **Autenticación**: `@Public()`, `@Roles()`, `@ApiKey()`
+- **Validación**: `@IsString()`, `@IsEmail()`, etc.
+- **Swagger**: `@ApiOperation()`, `@ApiResponse()`
+
+### 5. Strategy Pattern
+
+Para autenticación múltiple:
+- `JwtStrategy` - Autenticación con tokens JWT
+- `LocalStrategy` - Autenticación con usuario/contraseña
+- `ApiKeyStrategy` - Autenticación con API keys
+
+---
+
+## Módulos Principales
+
+### 1. SharedModule (Global)
+
+Módulo global que proporciona funcionalidades compartidas en toda la aplicación:
+
+- **AuthModule**: Sistema de autenticación y autorización
+  - Guards: `JwtAuthGuard`, `RolesGuard`, `ApiKeyGuard`
+  - Decoradores: `@Public()`, `@Roles()`, `@ApiKey()`
+  - Estrategias: JWT, Local, API Key
+  
+- **PipesModule**: Validación de datos
+  - `ValidationPipe` global para validar DTOs
+  
+- **LoggingModule**: Sistema de logging
+  - Console logger
+  - Filtros de excepciones
+  - Interceptores de request/response
+  - Middleware de trace ID
+  
+- **MonitoringModule**: Monitoreo y métricas
+  - Interceptores de tiempo de respuesta
+  - Timeouts de peticiones
+  
+- **CommonModule**: Utilidades comunes
+  - DTOs compartidos
+  - Decoradores genéricos
+  - Utilidades
+
+### 2. CoreModule
+
+Módulo principal que contiene todas las entidades y funcionalidades del negocio:
+
+#### Entidades Principales
+
+**Jerarquía Física:**
+```
+Tenant
+└── Zone
+    └── Floor
+        └── Space
+            └── SubSpace
+                └── LockSlot
+                    └── Lock
+```
+
+**Jerarquía de Control de Acceso:**
+```
+User
+└── Permission
+    └── Method
+        └── Key
+```
+
+**Entidades de Auditoría:**
+- `LockSlotRecord` - Registro de actividades de acceso
+
+**Entidades Auxiliares:**
+- `Gateway` / `GatewaySlot` - Gateways de comunicación
+- `CardReader` - Lectores de tarjetas
+- `EmailTemplate` - Plantillas de email
+- `ExtensionSettings` - Configuración de extensiones
+- `AccessGroup` - Grupos de acceso
+- `SpaceTag` - Etiquetas de espacios
+
+#### Funcionalidades
+
+Cada entidad tiene operaciones CRUD completas:
+- `Create` - Crear nueva entidad
+- `Get` - Obtener entidad por ID
+- `List` - Listar entidades con filtros
+- `Update` - Actualizar entidad
+- `Delete` - Eliminar entidad
+
+### 3. ExtensionsModule
+
+Módulo de extensiones y funcionalidades adicionales:
+
+- **Auth Extension**: Autenticación extendida
+  - Login/Logout
+  - Validación de usuarios
+  
+- **Health Extension**: Health checks
+  - Verificación de estado del servicio
+  - Verificación de servicios externos
+  
+- **Hotel Management**: Funcionalidades específicas para hoteles
+  - Gestión de check-in/check-out
+  - Reservas
+  
+- **Passcode Method**: Gestión de códigos de acceso
+  - Generación de códigos
+  - Validación
+  
+- **Staff Management**: Gestión de personal
+  - Envío de credenciales
+  
+- **Root Extension**: Funcionalidades administrativas
+
+### 4. IntegrationsModule
+
+Módulo de integraciones con servicios externos:
+
+- **AWS Integration**: 
+  - Envío de emails con SES
+  - Notificaciones automáticas
+  
+- **Omnilock Integration**:
+  - Gestión de cerraduras Omnilock
+  - Sincronización de llaves digitales
+  - Control remoto de cerraduras
+  - Gestión de passwords y tarjetas
+  - Comunicación con gateways
+  
+- **CardOSAccess Integration**:
+  - Integración con sistema de tarjetas
+  - Gestión de parámetros de tarjetas
+
+### 5. RepositoryModule
+
+Módulo de acceso a datos:
+
+- **RepositoryService**: Servicio genérico de acceso a datos
+- **OSAdmin Integration**: Comunicación con servicio OSAdmin
+  - Sincronización de datos
+  - Gestión de tenants
+
+---
+
+## Flujo de Peticiones
+
+### Flujo General
+
+```
+Request
+  ↓
+Middleware (TraceIdMiddleware)
+  ↓
+Guards (JwtAuthGuard, RolesGuard)
+  ↓
+Interceptors (Request/Response Logging)
+  ↓
+Pipes (ValidationPipe)
+  ↓
+Controller
+  ↓
+Use Case
+  ↓
+Repository Service
+  ↓
+Database (PostgreSQL)
+  ↓
+Response
+  ↓
+Exception Filter (si hay errores)
+```
+
+### Ejemplo de Flujo Completo
+
+**Petición: `POST /api/v1/users`**
+
+1. **Middleware**: Agrega `traceId` al request
+2. **Guards**: 
+   - `JwtAuthGuard` verifica el token JWT
+   - `RolesGuard` verifica que el usuario tenga rol `ADMIN`
+3. **Interceptors**: 
+   - Log del request
+   - Medición de tiempo de respuesta
+4. **Pipes**: 
+   - `ValidationPipe` valida el DTO `CreateUserDto`
+5. **Controller**: 
+   - `CreateUserController.execute()` recibe el DTO validado
+6. **Use Case**: 
+   - `CreateUserUseCase.execute()` ejecuta la lógica de negocio
+7. **Repository**: 
+   - `RepositoryService.create()` persiste en la base de datos
+8. **Response**: 
+   - Retorna el usuario creado
+9. **Interceptors**: 
+   - Log del response
+   - Registro de tiempo de respuesta
+
+---
+
+## Modelo de Datos
+
+### Jerarquía Física
+
+Representa la estructura física del edificio/hotel:
+
+```typescript
+Tenant {
+  id: string
+  name: string
+  // Configuración del tenant
+}
+
+Zone {
+  id: string
+  tenantId: string
+  name: string
+  // Zona del edificio (Ala Norte, Ala Sur, etc.)
+}
+
+Floor {
+  id: string
+  zoneId: string
+  number: number
+  name: string
+  // Piso dentro de una zona
+}
+
+Space {
+  id: string
+  floorId: string
+  name: string
+  // Espacio físico (Habitación 101, Área común, etc.)
+}
+
+SubSpace {
+  id: string
+  spaceId: string
+  name: string
+  // Sub-espacio dentro de un espacio (Puerta principal, Puerta secundaria)
+}
+
+LockSlot {
+  id: string
+  subSpaceId: string
+  lockId?: string
+  // Ranura de cerradura en un sub-espacio
+}
+
+Lock {
+  id: string
+  name: string
+  serialNumber: string
+  // Cerradura física
+}
+```
+
+### Jerarquía de Control de Acceso
+
+Representa quién puede acceder y cómo:
+
+```typescript
+User {
+  id: string
+  tenantId: string
+  email: string
+  password: string (hasheado)
+  role: 'ROOT' | 'ADMIN' | 'STAFF' | 'GUEST'
+  // Usuario del sistema
+}
+
+Permission {
+  id: string
+  userId: string
+  // Define qué espacios puede acceder el usuario
+  // Relación many-to-many con LockSlots
+}
+
+Method {
+  id: string
+  permissionId: string
+  type: 'CARD' | 'PASSCODE' | 'DIGITAL_KEY' | 'MIFARE_CLASSIC'
+  // Método de acceso (cómo puede acceder)
+}
+
+Key {
+  id: string
+  methodId: string
+  lockSlotId: string
+  // Llave específica generada para un método y un lock slot
+  // Conecta el método de acceso con el lugar físico
+}
+```
+
+### Auditoría
+
+Registra todas las actividades de acceso:
+
+```typescript
+LockSlotRecord {
+  id: string
+  lockSlotId: string
+  keyId: string
+  timestamp: Date
+  success: boolean
+  // Registro de cada intento de acceso
+  // Conecta una Key (quién) con un LockSlot (dónde)
+}
+```
+
+### Relaciones Clave
+
+- **User → Permission**: Un usuario puede tener múltiples permisos
+- **Permission → Method**: Un permiso puede tener múltiples métodos
+- **Method → Key**: Un método puede generar múltiples llaves
+- **Key → LockSlot**: Una llave está asociada a un lock slot específico
+- **LockSlotRecord**: Conecta Key y LockSlot para auditoría
+
+---
+
+## Autenticación y Autorización
+
+### Estrategias de Autenticación
+
+1. **JWT Strategy** (`passport-jwt`)
+   - Tokens JWT con expiración configurable
+   - Validación automática en cada petición
+   - Payload contiene: `userId`, `tenantId`, `role`
+
+2. **Local Strategy** (`passport-local`)
+   - Autenticación con email/contraseña
+   - Usado en endpoint `/api/auth/login`
+
+3. **API Key Strategy** (`passport-custom`)
+   - Autenticación para servicios externos
+   - Validación mediante header `X-API-Key`
+
+### Roles y Permisos
+
+**Roles del Sistema:**
+- `ROOT`: Acceso completo al sistema
+- `ADMIN`: Administrador del tenant
+- `STAFF`: Personal del hotel/edificio
+- `GUEST`: Huésped/cliente
+
+**Guards:**
+- `JwtAuthGuard`: Verifica token JWT válido
+- `RolesGuard`: Verifica que el usuario tenga el rol requerido
+- `ApiKeyGuard`: Verifica API key válida
+
+**Decoradores:**
+```typescript
+@Public()              // Endpoint público (sin autenticación)
+@Roles('ADMIN')        // Requiere rol específico
+@ApiKey()              // Requiere API key
+```
+
+### Flujo de Autenticación
+
+```
+1. Cliente → POST /api/auth/login
+   Body: { email, password }
+   
+2. AuthController → LocalStrategy
+   
+3. LocalStrategy → ValidateUserUseCase
+   - Busca usuario por email
+   - Valida contraseña con bcrypt
+   
+4. Si válido → Genera JWT token
+   Payload: { userId, tenantId, role }
+   
+5. Retorna token al cliente
+   
+6. Cliente incluye token en header:
+   Authorization: Bearer <token>
+   
+7. JwtAuthGuard valida token en cada petición
+```
+
+---
+
+## Integraciones Externas
+
+### 1. Omnilock Integration
+
+Integración completa con el sistema de cerraduras Omnilock:
+
+**Funcionalidades:**
+- Gestión de cerraduras remotas
+- Sincronización de llaves digitales
+- Control de gateways
+- Gestión de passwords y tarjetas
+- Autenticación con servicio Omnilock
+
+**Estructura:**
+```
+integrations/omnilock/
+├── client/          # Cliente HTTP
+├── lock/           # Gestión de cerraduras
+├── key/            # Gestión de llaves
+├── gateway/        # Gestión de gateways
+├── password/       # Gestión de contraseñas
+├── card/           # Gestión de tarjetas
+├── user/           # Gestión de usuarios
+└── signin/         # Autenticación
+```
+
+### 2. AWS SES Integration
+
+Envío de emails mediante AWS Simple Email Service:
+
+**Funcionalidades:**
+- Envío de emails transaccionales
+- Plantillas de email con Handlebars
+- Notificaciones automáticas
+- Envío de credenciales
+
+**Configuración:**
+- Requiere: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
+
+### 3. CardOSAccess Integration
+
+Integración con sistema de tarjetas CardOSAccess:
+
+**Funcionalidades:**
+- Gestión de parámetros de tarjetas
+- Codificación de tarjetas
+- Validación de tarjetas
+
+### 4. OSAdmin Integration
+
+Comunicación con servicio OSAdmin para gestión de tenants:
+
+**Funcionalidades:**
+- Sincronización de datos de tenants
+- Gestión de configuración multi-tenant
+- Una base de datos por tenant
+
+---
+
+## Configuración y Despliegue
+
+### Variables de Entorno
+
+```bash
+# Configuración básica
+API_VERSION=0.28.0
+NODE_ENV=development|production
+PORT=56220
+
+# Servicios externos
+OSADMIN_SERVICE_URL_PRODUCTION=https://service.osadmin.cloud/api
+OSADMIN_SERVICE_URL_LOCAL=http://localhost:56210/api
+OMNILOCK_SERVICE_URL=https://api.rentandpass.com
+
+# Autenticación
+JWT_SECRET=your_jwt_secret
+JWT_EXPIRES_IN=30d
+
+# Base de datos
+B_DATA_SOURCE_HOST=localhost
+B_DATA_SOURCE_PORT=5432
+B_DATA_SOURCE_USERNAME=postgres
+B_DATA_SOURCE_PASSWORD=password
+B_DATA_SOURCE_DATABASE=osaccess
+B_DATA_SOURCE_SYNCRONIZE=false
+B_DATA_SOURCE_LOGGING=false
+B_DATA_SOURCE_SSL=false
+
+# AWS
+AWS_ACCESS_KEY_ID=************
+AWS_SECRET_ACCESS_KEY=********************************
+AWS_REGION=us-east-1
+
+# CORS
+CORS_ORIGIN=http://localhost:56221
+```
+
+### Scripts Disponibles
+
+```bash
+# Desarrollo
+npm run start:dev        # Inicia en modo desarrollo con watch
+npm run start:debug      # Inicia en modo debug
+
+# Producción
+npm run build            # Compila el proyecto
+npm run start:prod       # Inicia en modo producción
+
+# Testing
+npm run test             # Ejecuta tests unitarios
+npm run test:watch       # Ejecuta tests en modo watch
+npm run test:cov         # Ejecuta tests con cobertura
+npm run test:e2e         # Ejecuta tests end-to-end
+
+# Calidad de código
+npm run lint             # Verifica código con ESLint
+npm run lint:fix         # Corrige problemas de ESLint
+npm run format           # Formatea código con Prettier
+```
+
+### Despliegue
+
+**Desarrollo Local:**
+```bash
+npm install
+cp env.sample .env
+# Configurar variables de entorno
+npm run start:dev
+```
+
+**Producción:**
+```bash
+npm install --production
+npm run build
+npm run start:prod
+```
+
+**Docker (Recomendado):**
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+COPY dist ./dist
+EXPOSE 56220
+CMD ["npm", "run", "start:prod"]
+```
+
+### Documentación API
+
+Una vez iniciado el servicio, la documentación Swagger está disponible en:
+- **URL**: `http://localhost:56220/api/docs`
+- Incluye todos los endpoints con ejemplos
+- Permite probar endpoints directamente desde la interfaz
+
+---
+
+## Características Adicionales
+
+### Multi-tenancy
+
+- **Aislamiento de Datos**: Cada tenant tiene sus datos completamente separados
+- **Configuración Flexible**: Configuraciones específicas por tenant
+- **Escalabilidad**: Soporte para múltiples hoteles/edificios en una sola instancia
+
+### Logging y Monitoreo
+
+- **HTTP Logs**: Registro automático de todas las peticiones HTTP
+- **Trace ID**: Cada petición tiene un ID único para rastreo
+- **Exception Filtering**: Captura y formatea todas las excepciones
+- **Performance Monitoring**: Medición de tiempos de respuesta
+
+### Validación
+
+- **DTOs con class-validator**: Validación automática de datos de entrada
+- **Sanitización**: Limpieza automática de inputs
+- **Whitelist**: Solo campos permitidos son procesados
+
+### Seguridad
+
+- **CORS**: Configuración de dominios permitidos
+- **Helmet**: Headers de seguridad HTTP
+- **Rate Limiting**: (Puede ser agregado)
+- **Input Validation**: Validación estricta de todos los inputs
+
+---
+
+## Conclusión
+
+DOSAccessService es un servicio backend robusto y escalable que implementa las mejores prácticas de desarrollo con NestJS. Su arquitectura modular permite un mantenimiento sencillo y una extensibilidad clara, mientras que su sistema de autenticación y autorización garantiza la seguridad de los datos.
+
+La separación clara entre módulos core, extensiones e integraciones permite que el sistema sea fácilmente extensible sin afectar la funcionalidad principal, siguiendo los principios SOLID y Clean Architecture.
+

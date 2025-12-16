@@ -97,12 +97,8 @@ export class Method {
   validTo: Date;
 
   // If true, the previous method will be invalidated.
-  @Column({ nullable: true })
+  @Column({ nullable: false, default: false })
   invalidatePreviousMethods?: boolean;
-
-  // Method value. If type Card, this is the card UID. If type Passcode, this is the passcode. Etc.
-  @Column({ nullable: true })
-  value?: number;
 
   // In type Card, this is CardOSAccess JSON.
   @Column({ nullable: true })
@@ -110,6 +106,6 @@ export class Method {
 
   // It has sent all the keys to the external system successfully.
   // In type Card, this is true when the card has been recorded successfully.
-  @Column({ default: false })
+  @Column({ nullable: false, default: false })
   isSuccess: boolean;
 }

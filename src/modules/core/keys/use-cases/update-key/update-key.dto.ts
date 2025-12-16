@@ -1,10 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
   IsEnum,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
 } from 'class-validator';
@@ -84,13 +85,19 @@ export class UpdateKeyDto {
   @IsString()
   value?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
-    required: false,
   })
   @IsOptional()
   @IsString()
   error?: string;
+
+  @ApiPropertyOptional({
+    type: Object,
+  })
+  @IsOptional()
+  @IsObject()
+  raw?: object;
 
   @ApiProperty({
     type: String,
