@@ -22,6 +22,7 @@ import { ListMethodsController } from './use-cases/list-methods/list-methods.con
 import { ListMethodsUseCase } from './use-cases/list-methods/list-methods.use-case';
 import { UpdateMethodController } from './use-cases/update-method/update-method.controller';
 import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use-case';
+import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     PermissionsModule,
     ConsoleLoggerModule,
     ExtensionSettingsModule,
+    OmnilockModule,
   ],
   controllers: [
     CreateMethodController,
@@ -60,4 +62,4 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     DeleteMethodUseCase,
   ],
 })
-export class MethodsModule {}
+export class MethodsModule { }

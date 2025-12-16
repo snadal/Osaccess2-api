@@ -20,8 +20,11 @@ import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreateEKeyDto } from './create-ekey.dto';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { Method } from '../../../entities/method.entity';
+import { User } from 'src/modules/core/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+import { PostOmnilockUserRegisterUseCase } from 'src/modules/integrations/omnilock/user/commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
+import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class CreateEkeyUseCase {
@@ -29,7 +32,11 @@ export class CreateEkeyUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly getExtensionSettingsUseCase: GetExtensionSettingsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
+    private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
+    private readonly postOmnilockUserRegisterUseCase: PostOmnilockUserRegisterUseCase,
+    private readonly updateUserUseCase: UpdateUserUseCase,
+
     private readonly logger: ConsoleLoggerService,
   ) { }
 
@@ -98,7 +105,82 @@ export class CreateEkeyUseCase {
       throw new NotFoundException('Permission ownerId not found.');
     }
 
+    // Verificamos si el usuario del paso 2, tiene omnilock Username y Password, 
+    // si tiene lo reutilizamos (usuario de omnilock), si no tiene, crear un usuario nuevo en omnilock y guardamos las credenciales en la base de datos. (PUT User)
 
+    // 4. OBTENER EL USUARIO PROPIETARIO (CON CAMPOS SENSIBLES SI APLICA)
+    let ownerUser: User;
+    try {
+      const ownerUserResponse = await this.getUserUseCase.execute({
+        id: ownerId,
+        includeSensitiveFields: true, // si vuestro use case controla selects, déjalo en true
+      });
+      ownerUser = ownerUserResponse?.data;
+
+      console.log("--------ownerUser", ownerUser, "--------")
+
+    } catch (error) {
+      this.logger.error(
+        'CreateEkeyUseCase: error getting permission owner user',
+        error?.message,
+        error?.stack,
+      );
+      throw new NotFoundException('Permission owner user not found.');
+    }
+
+
+    // 2.VERIFICAR CREDENCIALES OMNILOCK SI YA TIENE CREDENCIALES, REUTILIZAR
+
+    if (ownerUser?.omnilockUsername && ownerUser?.omnilockPassword) {
+      const omnilockUsername = ownerUser.omnilockUsername;
+      const omnilockPassword = ownerUser.omnilockPassword;
+
+      console.log('--------omnilock credentials reused', { omnilockUsername }, { omnilockPassword }, '--------');
+
+      // aquí continúas usando omnilockUsername/omnilockPassword
+    } else {
+      // 3) Generar credenciales para registro (ajusta la política de password a la vuestra)
+      const omnilockUsername = `user-${ownerUser.id}`;
+      const omnilockPassword = '123456'; // implementa o reemplaza por vuestro generador
+
+      // 4) Registrar usuario en Omnilock (las credenciales clientId/token se autocompletan en el use case)
+      try {
+        await this.postOmnilockUserRegisterUseCase.execute({
+          username: omnilockUsername,
+          password: omnilockPassword,
+        });
+      } catch (error) {
+        this.logger.error(
+          'CreateEkeyUseCase: error registering Omnilock user',
+          error?.message,
+          error?.stack,
+        );
+        throw new UnprocessableEntityException('Failed to register Omnilock user.');
+      }
+      console.log('--------omnilock credentials created and saved', { omnilockUsername }, '--------');
+
+      // 5) Persistir credenciales en BD (PUT User)
+      try {
+        await this.updateUserUseCase.execute({
+          id: ownerUser.id,
+          omnilockUsername,
+          omnilockPassword,
+        });
+      } catch (error) {
+        this.logger.error(
+          'CreateEkeyUseCase: error updating user with Omnilock credentials',
+          error?.message,
+          error?.stack,
+        );
+        throw new UnprocessableEntityException(
+          'Failed to persist Omnilock credentials in user.',
+        );
+      }
+
+      console.log('--------omnilock credentials created and saved', { omnilockUsername }, '--------');
+
+      // si quieres, refresca ownerUser aquí con getUserUseCase para seguir con datos actualizados
+    }
 
     /* 
         // 1. Obtener el método con GetMethodUseCase incluyendo el permission (solo si hay methodId)
