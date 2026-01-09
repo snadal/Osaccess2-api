@@ -1,0 +1,30 @@
+{
+  "specialValue": 1699544563,
+  "date": 1765440814284000,
+  "lockAlias": "room 102 (id: 3) - Default (id: 3) - Entrace (id: 3)",
+  "lockSound": 1,
+  "modelNum": "SN9324-R-1500CARD_PV53",
+  "noKeyPwd": "3685167",
+  "lockMac": "5F:63:8A:2E:63:21",
+  "privacyLock": 0,
+  "passageMode": 2,
+  "timezoneRawOffset": 3600000,
+  "lockId": 8273078,
+  "featureValue": "C2744654CFDF3",
+  "electricQuantity": 84,
+  "adminPwd": "NTAsNTgsNTEsNTksNDksNDksNTksNTQsNDksNTQsMTI0",
+  "hardwareRevision": "1.4.1",
+  "autoLockTime": 5,
+  "lockVersion": {
+    "groupId": "11",
+    "protocolVersion": "3",
+    "protocolType": "5",
+    "orgId": "3",
+    "scene": "2"
+  },
+  "lockKey": "MTAxLDk2LDEwOSwxMDMsOTYsOTksOTksOTksMTA4LDEwMSw0Mw==",
+  "lockName": "OS_SLIMC_21632e",
+  "resetButton": 0,
+  "firmwareRevision": "6.4.37.240419",
+  "tamperAlert": 0
+}
