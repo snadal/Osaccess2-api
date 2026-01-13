@@ -24,7 +24,7 @@ export class RemoteOpeningLockSlotController {
     @Param('id', ParseIntPipe) id: number,
     @Query() executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto,
   ): Promise<any> {
-    // Obtener el id del path param y asignarlo al DTO
+    // Get id from path param and assign it to DTO
     executeLockSlotRemoteOpeningDto.id = id;
     return await this.executeLockSlotRemoteOpeningUseCase.execute(
       executeLockSlotRemoteOpeningDto,

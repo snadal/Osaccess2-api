@@ -13,18 +13,6 @@ export class CreateEkeyController {
   constructor(private readonly createEKeyUseCase: CreateEkeyUseCase) { }
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Get('ekeys/validate-extension')
-  @Version('1')
-  @ApiOperation({
-    summary: 'Validate if tenant has Ekey method extension enabled',
-    description:
-      'Validates if the tenant has the Ekey method extension enabled by checking the hasEkeyMethodExtension field in Extension Settings',
-  })
-  async validateEkeyExtension(@Body() createEKeyDto: CreateEKeyDto): Promise<any> {
-    return await this.createEKeyUseCase.execute(createEKeyDto);
-  }
-
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('ekeys')
   @Version('1')
   @ApiOperation({
