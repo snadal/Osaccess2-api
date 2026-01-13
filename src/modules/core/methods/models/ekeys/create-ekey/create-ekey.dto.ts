@@ -9,11 +9,6 @@ export class CreateEKeyDto {
   @IsNumber()
   methodId?: number;
 
-  @ApiProperty({
-    type: LockSlot,
-  })
-  @IsOptional()
-  lockSlotIds?: LockSlot[];
 }
 
 // // /*

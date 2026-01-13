@@ -32,6 +32,8 @@ import { PutOmnilockKeySendUseCase } from 'src/modules/integrations/omnilock/key
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
 import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { Key } from 'src/modules/core/keys/entities/key.entity';
+import { ExecuteLockSlotRemoteOpeningUseCase } from 'src/modules/core/lock-slots/models/execute-lock-slot-remote-opening/execute-lock-slot-remote-opening.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class CreateEkeyUseCase {
@@ -44,11 +46,10 @@ export class CreateEkeyUseCase {
     private readonly postOmnilockUserRegisterUseCase: PostOmnilockUserRegisterUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
+    private readonly executeLockSlotRemoteOpeningUseCase: ExecuteLockSlotRemoteOpeningUseCase,
     private readonly putOmnilockKeySendUseCase: PutOmnilockKeySendUseCase,
     private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    // private readonly getLockUseCase: GetLockUseCase,
-
     private readonly logger: ConsoleLoggerService,
   ) { }
 
@@ -56,17 +57,15 @@ export class CreateEkeyUseCase {
     console.log(createEKeyDto, '---- create -- ')
 
 
-    const { methodId, ...rest } = createEKeyDto;
+    const { methodId } = createEKeyDto;
 
     //OBTENER EL TENANT DESDE REQUEST
-    // const tenantId = (this.request as any)?.tenant?.id;
-    const tenant = (this.request as any)?.tenant || (this.request as any)?.tenant?.id
+
+    const tenant = this.request.tenant
+
     if (!tenant) {
-      throw new BadRequestException('Tenant Id not found in request context.');
+      throw new BadRequestException('Tenant not found');
     }
-
-    console.log("--------tenant", tenant, "--------")
-
 
     //VALIDAR QUE TIENE EKEY
     let extensionSettings: ExtensionSettings = null;
@@ -81,8 +80,6 @@ export class CreateEkeyUseCase {
 
       extensionSettings = responseExtensionSettings?.data;
 
-      console.log("--------extensionSettings", extensionSettings, "--------")
-
     } catch (error) {
       this.logger.error('Extension settings  has note Ekey method ', error);
       throw new UnprocessableEntityException(
@@ -90,8 +87,7 @@ export class CreateEkeyUseCase {
       );
     }
 
-    // Obtener usuario que es propietario del permission del método
-
+    // VALIDAR METHOD ID dto
     if (!methodId) {
       throw new BadRequestException('methodId is required.');
     }
@@ -103,39 +99,40 @@ export class CreateEkeyUseCase {
         includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
       });
       method = methodResponse?.data;
-      console.log("--------method", method, "--------")
 
     } catch (error) {
       this.logger.error('Error getting method', error);
       throw new UnprocessableEntityException('Failed to retrieve method.');
     }
 
-    let permission = method?.permission;
-    console.log("--------permission", permission, "--------")
+    // VALIDAR PERMISSION
+    let masterPermission = method?.permission;
+    console.log("--------permission", masterPermission, "--------")
 
-    if (!permission?.id) {
-      throw new NotFoundException('Method or permission not found.');
+    if (!masterPermission?.id) {
+      throw new NotFoundException('Permission not found.');
     }
 
     // Obtener el permission con spaces y subSpaces incluidos para poder obtener los LockSlots
     try {
-      const permissionResponse = await this.getPermissionUseCase.execute({
-        id: permission.id,
+      const masterPermissionResponse = await this.getPermissionUseCase.execute({
+        id: masterPermission.id,
         includeRelations: [
           PERMISSION_ENTITY_INCLUDE_ENUM.SPACES,
           PERMISSION_ENTITY_INCLUDE_ENUM.SUB_SPACES,
         ],
       });
-      permission = permissionResponse?.data;
+      masterPermission = masterPermissionResponse?.data;
+      console.log("master Permision", masterPermission)
     } catch (error) {
       this.logger.error('Error getting permission with spaces and subSpaces', error);
       throw new UnprocessableEntityException('Failed to retrieve permission with infrastructure.');
     }
     // obtener el ownerId del permission o dueño del permission
-    const ownerId = (permission as any)?.ownerId;
+    const masterPermissionId = masterPermission?.ownerId;
 
-    console.log("--------Owner", ownerId, "--------")
-    if (!ownerId) {
+    console.log("--------master", masterPermissionId, "--------")
+    if (!masterPermissionId) {
       throw new NotFoundException('Permission ownerId not found.');
     }
 
@@ -143,48 +140,57 @@ export class CreateEkeyUseCase {
     // si tiene lo reutilizamos (usuario de omnilock), si no tiene, crear un usuario nuevo en omnilock y guardamos las credenciales en la base de datos. (PUT User)
 
     // 4. OBTENER EL USUARIO PROPIETARIO (CON CAMPOS SENSIBLES SI APLICA)
-    let ownerUser: User;
+    let masterUser: User;
     try {
-      const ownerUserResponse = await this.getUserUseCase.execute({
-        id: ownerId,
+      const masterUserResponse = await this.getUserUseCase.execute({
+        id: masterPermissionId,
         includeSensitiveFields: true, // si vuestro use case controla selects, déjalo en true
       });
-      ownerUser = ownerUserResponse?.data;
+      masterUser = masterUserResponse?.data;
 
-      console.log("--------ownerUser", ownerUser, "--------")
+      console.log("--------masterUser", masterUser, "--------")
 
     } catch (error) {
       this.logger.error(
-        'CreateEkeyUseCase: error getting permission owner user',
+        'CreateEkeyUseCase: error getting permission master user',
         error?.message,
         error?.stack,
       );
-      throw new NotFoundException('Permission owner user not found.');
+      throw new NotFoundException('Permission master user not found.');
     }
 
 
     // 2.VERIFICAR CREDENCIALES OMNILOCK SI YA TIENE CREDENCIALES, REUTILIZAR
 
-    let omnilockUsername: string;
-    let omnilockPassword: string;
+    let receiverOmnilockUsername: string;
+    let receiverOmnilockPassword: string;
 
-    if (ownerUser?.omnilockUsername && ownerUser?.omnilockPassword) {
-      omnilockUsername = ownerUser.omnilockUsername;
-      omnilockPassword = ownerUser.omnilockPassword;
+    if (masterUser?.omnilockUsername && masterUser?.omnilockPassword) {
+      receiverOmnilockUsername = masterUser.omnilockUsername;
+      receiverOmnilockPassword = masterUser.omnilockPassword;
 
-      console.log('--------omnilock credentials reused', { omnilockUsername }, { omnilockPassword }, '--------');
+      console.log('--------omnilock credentials reused', { receiverOmnilockUsername }, { receiverOmnilockPassword }, '--------');
 
       // aquí continúas usando omnilockUsername/omnilockPassword
     } else {
       // 3) Generar credenciales para registro (ajusta la política de password a la vuestra)
-      omnilockUsername = `user-${ownerUser.id}`;
-      omnilockPassword = '123456'; // implementa o reemplaza por vuestro generador
+
+      // ===========================================================================================================
+      // GENERAR CREDENCIALES PARA REGISTRO EN OMNILOCK
+      const generateOmnilockPassword = (): string =>
+        Math.floor(Math.random() * 900000 + 100000).toString();
+
+      // ===========================================================================================================
+      receiverOmnilockUsername = `user-${masterUser.id}`;
+      receiverOmnilockPassword = generateOmnilockPassword(); // generamos la contraseña
+
+      console.log('--------omnilock credentials generated', { receiverOmnilockUsername }, { receiverOmnilockPassword }, '--------');
 
       // 4) Registrar usuario en Omnilock (las credenciales clientId/token se autocompletan en el use case)
       try {
         await this.postOmnilockUserRegisterUseCase.execute({
-          username: omnilockUsername,
-          password: omnilockPassword,
+          username: receiverOmnilockUsername,
+          password: receiverOmnilockPassword,
         });
       } catch (error) {
         this.logger.error(
@@ -194,14 +200,14 @@ export class CreateEkeyUseCase {
         );
         throw new UnprocessableEntityException('Failed to register Omnilock user.');
       }
-      console.log('--------omnilock credentials created and saved', { omnilockUsername }, '--------');
+      console.log('--------omnilock credentials created and saved', { receiverOmnilockUsername, receiverOmnilockPassword }, '--------');
 
       // 5) Persistir credenciales en BD (PUT User)
       try {
         await this.updateUserUseCase.execute({
-          id: ownerUser.id,
-          omnilockUsername,
-          omnilockPassword,
+          id: masterUser.id,
+          omnilockUsername: receiverOmnilockUsername,
+          omnilockPassword: receiverOmnilockPassword,
         });
       } catch (error) {
         this.logger.error(
@@ -214,9 +220,7 @@ export class CreateEkeyUseCase {
         );
       }
 
-      console.log('--------omnilock credentials created and saved', { omnilockUsername }, '--------');
-
-      // si quieres, refresca ownerUser aquí con getUserUseCase para seguir con datos actualizados
+      // si quieres, refresca masterUser aquí con getUserUseCase para seguir con datos actualizados
     }
 
     // OBTENER LOS LOCKSLOTS Y SUS LOCKS PARA EXTRAER LOS EXTERNAL ID (lockIds de Omnilock)
@@ -226,10 +230,9 @@ export class CreateEkeyUseCase {
 
     try {
       const lockSlotResponse = await this.listLockSlotsUseCase.execute({
-        spaceIds: permission.spaces?.map(space => space.id) || [],
-        subSpaceIds: permission.subSpaces?.map(subSpace => subSpace.id) || [],
+        spaceIds: masterPermission.spaces?.map(space => space.id) || [],
+        subSpaceIds: masterPermission.subSpaces?.map(subSpace => subSpace.id) || [],
         includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
-        limit: 1000, // Obtener todos los LockSlots
       });
       lockSlots = lockSlotResponse.data;
       console.log('--------lockSlots', lockSlots, '--------');
@@ -239,7 +242,7 @@ export class CreateEkeyUseCase {
       const lockSlotsWithLock = lockSlots.filter(lockSlot => lockSlot.lock !== null);
 
       // Extraer los externalId de los Locks (estos son los lockIds de Omnilock)
-      let externalIds: string[] = [];
+      let externalIds: string[] = null;
       try {
         externalIds = lockSlotsWithLock
           .map(lockSlot => lockSlot.lock?.externalId)
@@ -258,7 +261,12 @@ export class CreateEkeyUseCase {
       console.log('--------lockSlotsWithLock', lockSlotsWithLock.length, '--------');
       console.log('--------lockExternalIds (Omnilock lockIds)', externalIds, '--------');
 
+
+      // ================================================================================================================
       // ENVIAR EKEY AL USUARIO USANDO EL TOKEN MASTER DEL TENANT
+      // ================================================================================================================
+
+
       // 6. LOGUEARSE EN OMNILOCK CON EL USERNAME Y PASSWORD DEL USUARIO
       const tenantOmnilockServiceUrl = tenant.omnilockServiceUrl;
 
@@ -269,13 +277,14 @@ export class CreateEkeyUseCase {
       }
 
       // Obtener credenciales de Omnilock del tenant master
-      let omnilockCredentials: any;
+      let masterOmnilockCredentials: any;
       try {
-        omnilockCredentials = await this.getOmnilockCredentialsUseCase.execute({
+        masterOmnilockCredentials = await this.getOmnilockCredentialsUseCase.execute({
           doLogin: false, // Solo obtener clientId y clientSecret, no el token
+
         });
 
-        if (!omnilockCredentials?.clientId || !omnilockCredentials?.clientSecret) {
+        if (!masterOmnilockCredentials?.clientId || !masterOmnilockCredentials?.clientSecret) {
           throw new BadRequestException(
             'Failed to retrieve Omnilock credentials (clientId/clientSecret).',
           );
@@ -291,18 +300,19 @@ export class CreateEkeyUseCase {
         );
       }
 
-      let signinResponse: any;
+      // LOGIN DEL RECEIVER (usuario que recibirá la ekey)
+      let signin: any;
       try {
-        const signinResponseWrapper = await this.getOmnilockSigninTokenUseCase.execute({
+        const signinResponse = await this.getOmnilockSigninTokenUseCase.execute({
           omnilockServiceUrl: tenantOmnilockServiceUrl,
-          clientId: omnilockCredentials.clientId,
-          clientSecret: omnilockCredentials.clientSecret,
-          username: omnilockUsername,
-          password: omnilockPassword,
+          clientId: masterOmnilockCredentials.clientId,
+          clientSecret: masterOmnilockCredentials.clientSecret,
+          username: receiverOmnilockUsername,
+          password: receiverOmnilockPassword,
         });
         // El use case retorna { data: response.data }, donde response.data es el objeto de Omnilock
         // que contiene { access_token: "...", errcode: ..., errmsg: "..." }
-        signinResponse = signinResponseWrapper.data;
+        signin = signinResponse.data;
         console.log("--------signinResponse", signinResponse, "--------")
       } catch (error) {
         this.logger.error(
@@ -318,29 +328,155 @@ export class CreateEkeyUseCase {
       // Validar la respuesta: signinResponse ahora es el objeto directo de Omnilock
       // Estructura: { access_token: "...", errcode: ..., errmsg: "..." }
       if (
-        !signinResponse?.access_token ||
-        signinResponse.errcode !== undefined
+        !signin?.access_token ||
+        signin.errcode !== undefined
       ) {
         throw new BadRequestException(
-          signinResponse?.errmsg ||
+          signin?.errmsg ||
           'Error al obtener el token de autenticación de Omnilock.',
         );
       }
 
       // Extraer el token de acceso
-      const guestAccessToken = signinResponse.access_token;
-      console.log("--------guestAccessToken", guestAccessToken, "--------")
+      const receiverAccessToken = signin.access_token;
+      console.log("--------receiverAccessToken", receiverAccessToken, "--------")
+
+      // ===========================================================================================================
+      let sendKey: Key = null;
 
       // ===========================================================================================================
 
+      // Obtener el access_token del master tenant para enviar la ekey
+      let masterTenantToken: string;
+      try {
+        const masterCredentials = await this.getOmnilockCredentialsUseCase.execute({
+          doLogin: true, // Obtener el access_token del master tenant
+        });
+
+        if (!masterCredentials?.access_token) {
+          throw new BadRequestException(
+            'Failed to retrieve master tenant access token for key send.',
+          );
+        }
+
+        masterTenantToken = masterCredentials.access_token;
+        console.log('--------masterTenantToken obtained for key send', '--------');
+      } catch (error) {
+        this.logger.error(
+          'CreateEkeyUseCase: error getting master tenant token for key send',
+          error?.message,
+          error?.stack,
+        );
+        throw new BadRequestException(
+          `Error al obtener el token master tenant para enviar la ekey: ${error?.message || 'Unknown error'}`,
+        );
+      }
+
+      // Enviar ekey usando el nombre de usuario y el token master tenant - 
+      // Iterar sobre todos los externalIds para enviar ekey a cada lock
+      const ReceiverEkeyResults: any[] = [];
+      const ReceiverFailedKeys: { externalId: string; error: string }[] = [];
+
+      for (const externalId of externalIds) {
+        try {
+          const userKeySend = await this.putOmnilockKeySendUseCase.execute({
+            clientId: masterOmnilockCredentials.clientId,
+            token: masterTenantToken, // token master tenant (access_token)
+            ID: parseInt(externalId), // ID del lock en Omnilock
+            user: receiverOmnilockUsername, // nombre de usuario en Omnilock (receiver)
+          });
+
+          ReceiverEkeyResults.push({
+            externalId,
+            success: true,
+            data: userKeySend,
+          });
+
+          console.log(`--------userKeySend from Omnilock for lockId ${externalId}`, userKeySend, '--------');
+        } catch (error) {
+          const errorMessage = error?.message || 'Unknown error';
+          ReceiverFailedKeys.push({
+            externalId,
+            error: errorMessage,
+          });
+
+          this.logger.error(
+            'CreateEkeyUseCase: error sending ekey to Omnilock',
+            `Failed to send ekey for lockId ${externalId}: ${errorMessage}`,
+            error?.stack,
+          );
+
+          console.log(`--------Error sending ekey to lockId ${externalId}`, errorMessage, '--------');
+        }
+      }
+
+      // Validar que al menos una ekey se envió correctamente
+      if (ReceiverEkeyResults.length === 0) {
+        throw new UnprocessableEntityException(
+          `Error al enviar las ekeys a Omnilock. Todas las operaciones fallaron. Errores: ${ReceiverFailedKeys.map(f => `${f.externalId}: ${f.error}`).join('; ')}`,
+        );
+      }
+
+      // Si algunas fallaron, registrar warning pero continuar
+      if (ReceiverFailedKeys.length > 0) {
+        this.logger.warn(
+          'CreateEkeyUseCase',
+          `${ReceiverFailedKeys.length} de ${externalIds.length} ekeys fallaron al enviarse. ${ReceiverEkeyResults.length} enviadas exitosamente.`,
+        );
+      }
+
+      console.log(`--------eKey send summary: ${ReceiverEkeyResults.length} successful, ${ReceiverFailedKeys.length} failed--------`);
+
 
       // ===========================================================================================================
 
-      // Hacer llamada GET /key/list/ usando el token del usuario (guestAccessToken)
+      // // LOGUEARSE EN OMNILOCK CON EL USERNAME Y PASSWORD DEL USUARIO DESTINO PARA OBTENER KEY LIST
+      // let userAccessToken: string = null;
+      // try {
+      //   const signinResponseUser = await this.getOmnilockSigninTokenUseCase.execute({
+      //     omnilockServiceUrl: tenantOmnilockServiceUrl,
+      //     clientId: omnilockCredentials.clientId,
+      //     clientSecret: omnilockCredentials.clientSecret,
+      //     username: omnilockUsername,
+      //     password: omnilockPassword,
+      //   });
+      //   const signinResponse = signinResponseUser.data;
+      //   console.log("--------signinResponseUser", signinResponseUser, "--------")
+      //   console.log("--------signinResponse", signinResponse, "--------")
+
+      //   // Validar la respuesta: signinResponse es el objeto directo de Omnilock
+      //   // Estructura: { access_token: "...", errcode: ..., errmsg: "..." }
+      //   if (
+      //     !signinResponse?.access_token ||
+      //     signinResponse.errcode !== undefined
+      //   ) {
+      //     throw new BadRequestException(
+      //       signinResponse?.errmsg ||
+      //       'Error al obtener el token de autenticación de Omnilock para el usuario.',
+      //     );
+      //   }
+
+      //   userAccessToken = guestAccessToken.access_token;
+      //   console.log("--------userAccessToken for key list", userAccessToken, "--------")
+      // } catch (error) {
+      //   this.logger.error(
+      //     'CreateEkeyUseCase: error logging in to Omnilock for key list',
+      //     error?.message,
+      //     error?.stack,
+      //   );
+      //   throw new BadRequestException(
+      //     `Error al autenticarse en Omnilock: ${error?.message || 'Unknown error'}`,
+      //   );
+      // }
+
+      // ===========================================================================================================
+
+      // Hacer llamada GET /key/list/ usando el token del usuario (userAccessToken)
       // Nota: Según la documentación, se usa el token del usuario, no el del master
+
       let userKeyList: any = null;
       try {
-        const keyListUrl = `${tenantOmnilockServiceUrl}/api/key/list?clientId=${omnilockCredentials.clientId}&token=${guestAccessToken}`;
+        const keyListUrl = `${tenantOmnilockServiceUrl}/api/key/list?clientId=${masterOmnilockCredentials.clientId}&token=${receiverAccessToken}`;
 
         this.logger.info(
           'CreateEkeyUseCase: Fetching key list from Omnilock',
@@ -352,6 +488,7 @@ export class CreateEkeyUseCase {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
+          timeout: 30000, // 30 segundos de timeout para evitar socket hang up
         });
 
         userKeyList = keyListResponse.data;
@@ -371,220 +508,112 @@ export class CreateEkeyUseCase {
         // La creación de eKeys puede continuar aunque falle el listado
         console.log('--------error fetching key list', error?.response?.data || error?.message, '--------');
       }
-
       // ===========================================================================================================
 
+      // ===========================================================================================================
+      // EJECUTAR REMOTE OPENING PARA CADA LOCK SLOT
+      // LOGUEARSE EN OMNILOCK CON EL USERNAME Y PASSWORD DEL USUARIO DESTINO PARA REMOTE OPENING
+      // =======================
+      // 1. EXTRAER lockId DESDE key/list
+      // =======================
 
-      // aqui  crear algo rapido apra hacer una llamada key list get /key/list
-      // List all user's eKeys
+      const lockIds: number[] =
+        (userKeyList?.list ?? [])
+          .map((k: any) => k?.lockId)
+          .filter((id: any): id is number => typeof id === 'number' && Number.isFinite(id));
 
+      if (lockIds.length === 0) {
+        throw new UnprocessableEntityException(
+          'No lockId found in Omnilock key list. Remote opening not possible.',
+        );
+      }
 
+      console.log('--------lockIds from key list', lockIds, '--------');
 
+      // =======================
+      // 2. CREAR MAPA DE externalId (lockId de Omnilock) -> LockSlot.id
+      // =======================
+      // El lockId de Omnilock corresponde al externalId del Lock en nuestra BD
+      // Necesitamos encontrar el LockSlot que tiene un Lock con ese externalId
+      const lockSlotMapByExternalId = new Map<string, LockSlot>();
+      lockSlotsWithLock.forEach(lockSlot => {
+        if (lockSlot.lock?.externalId) {
+          // El externalId puede ser string o number, normalizamos a string para el mapa
+          lockSlotMapByExternalId.set(String(lockSlot.lock.externalId), lockSlot);
+        }
+      });
 
-      // Response Content Type 
-      // application/json
-      // Parameters
+      console.log('--------lockSlotMapByExternalId size', lockSlotMapByExternalId.size, '--------');
 
-      // clientId	
-      // (required)
-      // Client ID for API requests
+      // =======================
+      // 3. EJECUTAR REMOTE OPENING POR CADA LOCK
+      // =======================
+      for (const lockId of lockIds) {
+        // Buscar el LockSlot que tiene un Lock con este externalId (lockId de Omnilock)
+        const lockSlot = lockSlotMapByExternalId.get(String(lockId));
 
-      // query	string
-      // token	(required)
-      // User access token for API requests
-      // hardcodeado todo
+        if (!lockSlot) {
+          this.logger.warn(
+            'CreateEkeyUseCase',
+            `No se encontró LockSlot para el lockId de Omnilock ${lockId}. Saltando remote opening.`,
+          );
+          console.log(`--------Warning: No LockSlot found for Omnilock lockId ${lockId}--------`);
+          continue;
+        }
 
-      // mejons el token  y el cliendId de omnilock para hacer la llamada key list get /key/list/
+        console.log(`--------Executing remote opening for LockSlot id: ${lockSlot.id}, Omnilock lockId: ${lockId}--------`);
 
-      // try {
-      //   signinResponse = await this.getOmnilockSigninTokenUseCase.execute({
-      //     omnilockServiceUrl: tenantOmnilockServiceUrl,
-      //     clientId: omnilockCredentials.clientId,
-      //     clientSecret: omnilockCredentials.clientSecret,
-      //     username: user.omnilockUsername,
-      //     password: user.omnilockPassword,
-      // 
-      // } catch (error) {
-      //   this.logger.error(
-      //     'POST /lock-slots/remote-opening',
-      //     `Error al hacer login en Omnilock: ${error.message}`,
-      //     error.stack,
-      //   );
-      //   throw new BadRequestException(
-      //     `Error al autenticarse en Omnilock: ${error.message}`,
-      //   );
-      // }
+        await this.executeLockSlotRemoteOpeningUseCase.execute({
+          id: lockSlot.id, // Usar el id del LockSlot, no el lockId de Omnilock
+          omnilockUsername: receiverOmnilockUsername,
+          omnilockPassword: receiverOmnilockPassword,
+        });
 
-      // if (
-      //   !signinResponse?.data?.access_token ||
-      //   signinResponse.data.errcode !== undefined
-      // ) {
-      //   throw new BadRequestException(
-      //     signinResponse.data?.errmsg ||
-      //     'Error al obtener el token de autenticación de Omnilock.',
-      //   );
-      // }
+        console.log('--------Remote Opening executed for user', receiverOmnilockUsername, '--------');
+      }
 
-      // const guestAccessToken = signinResponse.data.access_token;
-
-
-      // ENVIAR EKEY AL USUARIO USANDO EL TOKEN MASTER DEL TENANT
-      // El use case PutOmnilockKeySendUseCase automáticamente obtiene el token master si no se proporciona
-      /* 
-            // Obtener fechas de validez del método
-            const startDate = method.validFrom
-              ? Math.floor(new Date(method.validFrom).getTime() / 1000)
-              : Math.floor(Date.now() / 1000); // Si no hay fecha, usar ahora
-            const endDate = method.validTo
-              ? Math.floor(new Date(method.validTo).getTime() / 1000)
-              : Math.floor(Date.now() / 1000) + 86400 * 365; // Si no hay fecha, usar 1 año desde ahora
-      
-            const eKeyResults: Array<{ lockId: string; keyId?: number; error?: string }> = [];
-      
-            // Enviar eKey para cada lock (externalId)
-            for (const externalId of externalIds) {
-              try {
-                const lockIdNumber = parseInt(externalId, 10);
-                if (isNaN(lockIdNumber)) {
-                  this.logger.warn(
-                    'CreateEkeyUseCase: Invalid lock externalId',
-                    `Cannot convert externalId "${externalId}" to number`,
-                  );
-                  eKeyResults.push({
-                    lockId: externalId,
-                    error: `Invalid lock externalId: ${externalId}`,
-                  });
-                  continue;
-                }
-      
-                this.logger.info(
-                  'CreateEkeyUseCase: Sending eKey to Omnilock',
-                  `Lock ID: ${lockIdNumber}, User: ${omnilockUsername}`,
-                );
-      
-                const keySendResult = await this.putOmnilockKeySendUseCase.execute({
-                  ID: lockIdNumber,
-                  user: omnilockUsername,
-                  startDate,
-                  endDate,
-                  // Opcional: puedes agregar más parámetros si los necesitas
-                  // keyName: `EKey for ${method.name || 'Method'}`,
-                  // remote: true,
-                  // keyRight: true,
-                });
-      
-                const keyId = keySendResult?.data?.keyId || keySendResult?.keyId;
-                eKeyResults.push({
-                  lockId: externalId,
-                  keyId,
-                });
-      
-                this.logger.info(
-                  'CreateEkeyUseCase: eKey sent successfully',
-                  `Lock ID: ${lockIdNumber}, Key ID: ${keyId}`,
-                );
-              } catch (error) {
-                this.logger.error(
-                  'CreateEkeyUseCase: error sending eKey to Omnilock',
-                  error?.message,
-                  error?.stack,
-                );
-                eKeyResults.push({
-                  lockId: externalId,
-                  error: error?.message || 'Unknown error sending eKey',
-                });
-              }
-            }
-      
-            // Validar que al menos una eKey se haya enviado correctamente
-            const successfulKeys = eKeyResults.filter(result => result.keyId);
-            if (successfulKeys.length === 0) {
-              throw new UnprocessableEntityException(
-                'Failed to send eKeys to Omnilock for all locks. Please check the logs for details.',
-              );
-            }
-      
-            console.log('--------eKey results', eKeyResults, '--------');
-       */
-      /* 
-          // 1. Obtener el método con GetMethodUseCase incluyendo el permission (solo si hay methodId)
-          if (methodId) {
-            try {
-              const methodResponse = await this.getMethodUseCase.execute({
-                id: methodId,
-                includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
-              });
-              method = methodResponse.data;
-      
-              if (!method?.permission) {
-                throw new NotFoundException('Method or permission not found.');
-              }
-      
-              // 2. Obtener el permission con el owner incluido
-              const permissionResponse = await this.getPermissionUseCase.execute({
-                id: method.permission.id,
-                includeRelations: [PERMISSION_ENTITY_INCLUDE_ENUM.USER_OWNER],
-              });
-              // permission = permissionResponse.data;
-      
-              if (!permission?.owner) {
-                throw new NotFoundException('Permission owner not found.');
-              }
-      
-              ownerUser = permission.owner;
-      
-              this.logger.info(
-                'CreateEkeyUseCase',
-                `Method ${methodId} found. Owner user ID: ${ownerUser.id}`,
-              );
-            } catch (error) {
-              if (error instanceof NotFoundException) {
-                throw error;
-              }
-              this.logger.error(
-                'CreateEkeyUseCase',
-                'Error getting method and permission owner',
-                error,
-              );
-              throw new UnprocessableEntityException(
-                'Failed to retrieve method or permission owner.',
-              );
-            }
-          }
-       */
-      // Imprimir todos los valores con console.log
-      // console.log('=== CreateEkeyUseCase - Response Data ===');
-      // console.log('ok:', true);
-      // console.log('hasEkeyMethodExtension:', hasEkeyMethodExtension);
-      // console.log('settings:', extensionSettings);
-      // console.log('methodId:', methodId);
-      // console.log('method:', method);
-      // console.log('permission:', permission);
-      // console.log('ownerUser:', ownerUser);
-      // console.log('rest:', rest);
-      // console.log('==========================================');
-
-      // TODO: Continuar con la lógica de creación de eKey
-      // 2. Verificar/crear usuario de Omnilock
-      // 3. Crear eKey en Omnilock
-      // 4. Registrar la key en OSACCESS con CreateKeyUseCase
 
       return {
         extensionSettings,
         methodId,
         method,
-        permission,
+        permission: masterPermission,
         externalIds, // lockIds de Omnilock (externalId de los Locks)
-        // eKeyResults, // Resultados del envío de eKeys a Omnilock
-        omnilockUsername, // Username de Omnilock del usuario destino
-        ...rest,
-        message: methodId
-        // ? `EKey creation process completed. ${successfulKeys.length} of ${externalIds.length} eKeys sent successfully.`
-        // : 'Tenant has Ekey method extension enabled.',
+        ReceiverEkeyResults, // Resultados del envío de eKeys a Omnilock
+        ReceiverFailedKeys: ReceiverFailedKeys.length > 0 ? ReceiverFailedKeys : undefined, // Solo incluir si hay fallos
+        receiverOmnilockUsername, // Username de Omnilock del usuario receptor (masterUser)
+        message: `EKey creation process completed. ${ReceiverEkeyResults.length} of ${externalIds.length} eKeys sent successfully.${ReceiverFailedKeys.length > 0 ? ` ${ReceiverFailedKeys.length} failed.` : ''}`,
       };
     } catch (error) {
       this.logger.error('CreateEkeyUseCase: error creating eKey', error?.message, error?.stack);
       throw new UnprocessableEntityException('Failed to create eKey.');
     }
   }
+  // ===========================================================================================================
+
+  /*
+ 
+  - La Ekey origin se crear al inicializar una cerradura en la cuenta master
+  - De alli  de alli el master puede hacer key send a otro usuario para permitir usarlar, 
+  - Key send no es una transferencia. 
+ 
+  */
+
+  /*
+   * receiverOmnilockUsername: Username de Omnilock del usuario receptor (masterUser)
+   * receiverOmnilockPassword: Password de Omnilock del usuario receptor (masterUser)
+   * ReceiverEkeyResults: Resultados del envío de eKeys a Omnilock
+   * ReceiverFailedKeys: Errores del envío de eKeys a Omnilock
+   * 
+   * masterOmnilockCredentials: Credenciales de Omnilock del tenant master
+   * masterPermission: Permission del tenant master
+   * externalIds: ExternalIds de los Locks
+   * lockSlotsWithLock: LockSlots con Locks
+   * lockSlotMapByExternalId: Mapa de ExternalIds de los Locks a LockSlots
+   * lockIds: LockIds de los Locks
+   * message: Mensaje de éxito o error
+   */
+
+  // ===========================================================================================================
+
 }
