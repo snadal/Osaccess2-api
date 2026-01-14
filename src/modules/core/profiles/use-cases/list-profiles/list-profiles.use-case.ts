@@ -11,11 +11,11 @@ import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { AccessGroup } from '../../entities/access-group.entity';
-import { ListAccessGroupsDto } from './list-access-groups.dto';
+import { Profile } from '../../entities/profile.entity';
+import { ListProfilesDto } from './list-profiles.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class ListAccessGroupsUseCase {
+export class ListProfilesUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
@@ -23,8 +23,8 @@ export class ListAccessGroupsUseCase {
   ) {}
 
   async execute(
-    listAccessGroupsDto: ListAccessGroupsDto,
-  ): Promise<CommonListResponseDto<AccessGroup>> {
+    listProfilesDto: ListProfilesDto,
+  ): Promise<CommonListResponseDto<Profile>> {
     // INPUT DESTRUCTURING
 
     const {
@@ -34,29 +34,29 @@ export class ListAccessGroupsUseCase {
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
-    } = listAccessGroupsDto;
+    } = listProfilesDto;
 
     // REPOSITORY
 
-    const accessGroupRepository: Repository<AccessGroup> =
-      await this.repositoryService.getRepository(AccessGroup);
+    const profileRepository: Repository<Profile> =
+      await this.repositoryService.getRepository(Profile);
 
     // BUILD QUERY
 
     const queryBuilder =
-      accessGroupRepository.createQueryBuilder('accessGroup');
+      profileRepository.createQueryBuilder('profile');
 
     // WHERE CONDITIONS
 
     if (ids?.length > 0) {
-      queryBuilder.andWhere('accessGroup.id IN (:...ids)', { ids });
+      queryBuilder.andWhere('profile.id IN (:...ids)', { ids });
     }
 
     // INCLUDE DELETED RECORDS
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
-      alias: 'accessGroup',
+      alias: 'profile',
       includeDeleted,
     });
 
@@ -64,8 +64,8 @@ export class ListAccessGroupsUseCase {
 
     RepositoryUtils.applySorting({
       queryBuilder,
-      repository: accessGroupRepository,
-      alias: 'accessGroup',
+      repository: profileRepository,
+      alias: 'profile',
       sort,
       order,
     });
@@ -80,16 +80,16 @@ export class ListAccessGroupsUseCase {
 
     // QUERY EXECUTION
 
-    const [accessGroups, total] =
-      await RepositoryUtils.getEntitiesByQueryBuilder<AccessGroup>({
+    const [profiles, total] =
+      await RepositoryUtils.getEntitiesByQueryBuilder<Profile>({
         queryBuilder,
         logger: this.logger,
       });
 
     // BUILD RESPONSE
 
-    return buildListResponse<AccessGroup>({
-      data: accessGroups,
+    return buildListResponse<Profile>({
+      data: profiles,
       total,
       page,
       limit,

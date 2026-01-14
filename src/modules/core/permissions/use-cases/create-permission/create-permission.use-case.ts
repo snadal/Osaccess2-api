@@ -11,8 +11,8 @@ import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
-import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
+import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
+import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
@@ -41,7 +41,7 @@ export class CreatePermissionUseCase {
     private readonly getSpaceListUseCase: ListSpacesUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
-    private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
+    private readonly getProfileUseCase: GetProfileUseCase,
   ) {}
 
   async execute(
@@ -105,7 +105,7 @@ export class CreatePermissionUseCase {
       const ownerRes = await this.getUserUseCase.execute({
         id: ownerId,
         includeRelations: [
-          USER_ENTITY_INCLUDE_ENUM.ACCESS_GROUP,
+          USER_ENTITY_INCLUDE_ENUM.PROFILE,
           USER_ENTITY_INCLUDE_ENUM.OWNED_PERMISSIONS,
         ],
       });
@@ -126,57 +126,57 @@ export class CreatePermissionUseCase {
       );
     }
 
-    // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has an accessGroup.
+    // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has a profile.
     if (
       owner.extension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT &&
-      !owner.accessGroup
+      !owner.profile
     ) {
       throw new UnprocessableEntityException(
-        `User owner provided is not valid. The user must have an accessGroup. `,
+        `User owner provided is not valid. The user must have a profile. `,
       );
     }
 
-    // GET ACCESS GROUP WITH RELATIONS
-    let accessGroup: AccessGroup = null;
+    // GET PROFILE WITH RELATIONS
+    let profile: Profile = null;
 
-    if (owner.accessGroupId) {
+    if (owner.profileId) {
       try {
-        const accessGroupRes = await this.getAccessGroupUseCase.execute({
-          id: owner.accessGroupId,
+        const profileRes = await this.getProfileUseCase.execute({
+          id: owner.profileId,
         });
-        accessGroup = accessGroupRes.data;
+        profile = profileRes.data;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
           this.logger.warn('POST /permissions', error.message);
         }
       }
 
-      if (!accessGroup) {
-        throw new UnprocessableEntityException(`Access group not found. `);
+      if (!profile) {
+        throw new UnprocessableEntityException(`Profile not found. `);
       }
     }
 
-    // COMBINE IDs FROM DTO AND ACCESS GROUP
-    // Merge zoneIds, spaceIds, and subSpaceIds from DTO with those from accessGroup
+    // COMBINE IDs FROM DTO AND PROFILE
+    // Merge zoneIds, spaceIds, and subSpaceIds from DTO with those from profile
 
     const combinedZoneIds = new Set<number>(zoneIds || []);
     const combinedSpaceIds = new Set<number>(spaceIds || []);
     const combinedSubSpaceIds = new Set<number>(subSpaceIds || []);
 
-    if (accessGroup) {
-      // Add accessGroup zones
-      if (accessGroup.zones?.length > 0) {
-        accessGroup.zones.forEach(zone => combinedZoneIds.add(zone.id));
+    if (profile) {
+      // Add profile zones
+      if (profile.zones?.length > 0) {
+        profile.zones.forEach(zone => combinedZoneIds.add(zone.id));
       }
 
-      // Add accessGroup spaces
-      if (accessGroup.spaces?.length > 0) {
-        accessGroup.spaces.forEach(space => combinedSpaceIds.add(space.id));
+      // Add profile spaces
+      if (profile.spaces?.length > 0) {
+        profile.spaces.forEach(space => combinedSpaceIds.add(space.id));
       }
 
-      // Add accessGroup subSpaces
-      if (accessGroup.subSpaces?.length > 0) {
-        accessGroup.subSpaces.forEach(subSpace =>
+      // Add profile subSpaces
+      if (profile.subSpaces?.length > 0) {
+        profile.subSpaces.forEach(subSpace =>
           combinedSubSpaceIds.add(subSpace.id),
         );
       }

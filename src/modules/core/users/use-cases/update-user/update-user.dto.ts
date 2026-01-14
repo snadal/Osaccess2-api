@@ -62,7 +62,7 @@ export class UpdateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  accessGroupId?: number;
+  profileId?: number;
 
   @ApiPropertyOptional({
     type: Boolean,

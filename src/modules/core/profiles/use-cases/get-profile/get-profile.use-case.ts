@@ -10,22 +10,23 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { AccessGroup } from '../../entities/access-group.entity';
-import { GetAccessGroupDto } from './get-access-group.dto';
+import { Profile } from '../../entities/profile.entity';
+import { GetProfileDto } from './get-profile.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetAccessGroupUseCase {
+export class GetProfileUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
-    getAccessGroupDto: GetAccessGroupDto,
-  ): Promise<CommonSingleResponseDto<AccessGroup>> {
+    getProfileDto: GetProfileDto,
+  ): Promise<CommonSingleResponseDto<Profile>> {
     // INPUT DESTRUCTURING
 
-    const { id, name, includeDeleted } = getAccessGroupDto;
+    const { id, name, includeDeleted, includeRelations, fields } =
+      getProfileDto;
 
     // INPUT VALIDATION
 
@@ -38,47 +39,65 @@ export class GetAccessGroupUseCase {
 
     // REPOSITORY
 
-    const accessGroupRepository: Repository<AccessGroup> =
-      await this.repositoryService.getRepository(AccessGroup);
+    const profileRepository: Repository<Profile> =
+      await this.repositoryService.getRepository(Profile);
 
     // BUILD QUERY
 
     const queryBuilder =
-      accessGroupRepository.createQueryBuilder('accessGroup');
+      profileRepository.createQueryBuilder('profile');
 
     // WHERE CONDITIONS
 
     if (id) {
-      queryBuilder.where('accessGroup.id = :id', { id });
+      queryBuilder.where('profile.id = :id', { id });
     } else if (name) {
-      queryBuilder.where('accessGroup.name = :name', { name });
+      queryBuilder.where('profile.name = :name', { name });
     }
 
     // INCLUDE DELETED RECORDS
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
-      alias: 'accessGroup',
+      alias: 'profile',
       includeDeleted,
+    });
+
+    // FIELD SELECTION
+
+    RepositoryUtils.applyFieldSelection({
+      queryBuilder,
+      repository: profileRepository,
+      alias: 'profile',
+      fields,
+    });
+
+    // INCLUDE RELATIONS
+
+    RepositoryUtils.applyRelations({
+      queryBuilder,
+      repository: profileRepository,
+      alias: 'profile',
+      relations: includeRelations,
     });
 
     // QUERY EXECUTION
 
-    const accessGroup =
-      await RepositoryUtils.getEntityByQueryBuilder<AccessGroup>({
+    const profile =
+      await RepositoryUtils.getEntityByQueryBuilder<Profile>({
         queryBuilder,
         logger: this.logger,
       });
 
-    if (!accessGroup) {
+    if (!profile) {
       const identifier = id ? `ID ${id}` : `name ${name}`;
       throw new NotFoundException(
-        `Access group with ${identifier} not found. Please provide a valid identifier.`,
+        `Profile with ${identifier} not found. Please provide a valid identifier.`,
       );
     }
 
     // RESPONSE
 
-    return { data: accessGroup };
+    return { data: profile };
   }
 }

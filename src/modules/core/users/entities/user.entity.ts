@@ -1,13 +1,14 @@
 import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { Role } from 'src/modules/core/roles/entities/roles.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -36,13 +37,14 @@ export class User {
 
   /* RELATIONS */
 
-  @ManyToOne(() => AccessGroup, accessGroup => accessGroup.users, {
+  @ManyToOne(() => Profile, profile => profile.users, {
     nullable: true,
   })
-  accessGroup: AccessGroup;
+  @JoinColumn({ name: 'profileId' })
+  profile: Profile;
 
-  @RelationId((user: User) => user.accessGroup)
-  accessGroupId: number;
+  @RelationId((user: User) => user.profile)
+  profileId: number;
 
   @OneToMany(() => Permission, permission => permission.createdBy)
   createdPermissions: Permission[];

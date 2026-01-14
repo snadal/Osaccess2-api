@@ -43,14 +43,14 @@ export class CreateRoleDto {
   @IsBoolean()
   staffMemberList?: boolean;
 
-  // ACCESS GROUP
+  // PROFILE
   @ApiPropertyOptional({
     type: Boolean,
     default: false,
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupEdit?: boolean;
+  profileEdit?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -58,7 +58,7 @@ export class CreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupCreate?: boolean;
+  profileCreate?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -66,7 +66,7 @@ export class CreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupList?: boolean;
+  profileList?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -74,7 +74,7 @@ export class CreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupDelete?: boolean;
+  profileDelete?: boolean;
 
   // HOTEL MANAGEMENT
   @ApiPropertyOptional({

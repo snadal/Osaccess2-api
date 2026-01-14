@@ -59,7 +59,7 @@ export class CreateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  accessGroupId?: number;
+  profileId?: number;
 
   @ApiPropertyOptional({
     type: Boolean,

@@ -13,27 +13,27 @@ import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
-import { DeleteAccessGroupDto } from './delete-access-group.dto';
-import { DeleteAccessGroupUseCase } from './delete-access-group.use-case';
+import { DeleteProfileDto } from './delete-profile.dto';
+import { DeleteProfileUseCase } from './delete-profile.use-case';
 
-@SwaggerDecorator('Core - Access Groups')
+@SwaggerDecorator('Core - Profiles')
 @Controller()
-export class DeleteAccessGroupController {
+export class DeleteProfileController {
   constructor(
-    private readonly deleteAccessGroupUseCase: DeleteAccessGroupUseCase,
+    private readonly deleteProfileUseCase: DeleteProfileUseCase,
   ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
-  @Delete('access-groups/:id')
+  @Delete('profiles/:id')
   @Version('1')
   @ApiOperation({
-    summary: 'Delete access group by ID',
+    summary: 'Delete profile by ID',
   })
   @HttpCode(HttpStatus.OK)
-  async deleteAccessGroupById(
+  async deleteProfileById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CommonDeleteResponseDto> {
-    const deleteAccessGroupDto: DeleteAccessGroupDto = { id };
-    return await this.deleteAccessGroupUseCase.execute(deleteAccessGroupDto);
+    const deleteProfileDto: DeleteProfileDto = { id };
+    return await this.deleteProfileUseCase.execute(deleteProfileDto);
   }
 }

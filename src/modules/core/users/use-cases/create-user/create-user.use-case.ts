@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
-import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
+import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
+import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -17,7 +17,7 @@ export class CreateUserUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
-    private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
+    private readonly getProfileUseCase: GetProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
   ) {}
 
@@ -26,7 +26,7 @@ export class CreateUserUseCase {
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
-    const { roleId, email, password, name, accessGroupId, ...rest } =
+    const { roleId, email, password, name, profileId, ...rest } =
       createUserDto;
 
     // INPUT VALIDATION
@@ -56,20 +56,20 @@ export class CreateUserUseCase {
       });
     }
 
-    // ACCESS GROUP VALIDATION
+    // PROFILE VALIDATION
 
-    let accessGroup: AccessGroup = null;
+    let profile: Profile = null;
 
-    if (accessGroupId) {
+    if (profileId) {
       try {
-        const accessGroupResponse = await this.getAccessGroupUseCase.execute({
-          id: accessGroupId,
+        const profileResponse = await this.getProfileUseCase.execute({
+          id: profileId,
         });
-        accessGroup = accessGroupResponse.data;
+        profile = profileResponse.data;
       } catch (error) {
         this.logger.warn('POST /users', error.message);
         throw new NotFoundException(
-          `Access group with id ${accessGroupId} not found.`,
+          `Profile with id ${profileId} not found.`,
         );
       }
     }
@@ -103,9 +103,9 @@ export class CreateUserUseCase {
       ...rest,
     });
 
-    // ASSIGN ACCESS GROUP
-    if (accessGroup) {
-      createdUserModel.accessGroup = accessGroup;
+    // ASSIGN PROFILE
+    if (profile) {
+      createdUserModel.profile = profile;
     }
 
     // ASSIGN ROLE

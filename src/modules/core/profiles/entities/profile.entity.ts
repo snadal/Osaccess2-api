@@ -17,8 +17,8 @@ import { Space } from '../../spaces/entities/space.entity';
 import { SubSpace } from '../../sub-spaces/entities/sub-space.entity';
 import { Zone } from '../../zones/entities/zone.entity';
 
-@Entity()
-export class AccessGroup {
+@Entity({ name: 'profile' })
+export class Profile {
   /* PRIMARY COLUMNS */
 
   @PrimaryGeneratedColumn()
@@ -35,54 +35,54 @@ export class AccessGroup {
 
   /* RELATIONS */
 
-  @OneToMany(() => User, user => user.accessGroup)
+  @OneToMany(() => User, user => user.profile)
   users: User[];
 
-  @RelationId((accessGroup: AccessGroup) => accessGroup.users)
+  @RelationId((profile: Profile) => profile.users)
   userIds: number[];
 
-  @ManyToMany(() => Zone, zone => zone.accessGroups)
+  @ManyToMany(() => Zone, zone => zone.profiles)
   @JoinTable({
-    name: 'join_access_group_zone',
-    joinColumn: { name: 'access_group_id', referencedColumnName: 'id' },
+    name: 'join_profile_zone',
+    joinColumn: { name: 'profile_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'zone_id', referencedColumnName: 'id' },
   })
   zones: Zone[];
 
-  @RelationId((accessGroup: AccessGroup) => accessGroup.zones)
+  @RelationId((profile: Profile) => profile.zones)
   zoneIds: number[];
 
-  @ManyToMany(() => Floor, floor => floor.accessGroups)
+  @ManyToMany(() => Floor, floor => floor.profiles)
   @JoinTable({
-    name: 'join_access_group_floor',
-    joinColumn: { name: 'access_group_id', referencedColumnName: 'id' },
+    name: 'join_profile_floor',
+    joinColumn: { name: 'profile_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'floor_id', referencedColumnName: 'id' },
   })
   floors: Floor[];
 
-  @RelationId((accessGroup: AccessGroup) => accessGroup.floors)
+  @RelationId((profile: Profile) => profile.floors)
   floorIds: number[];
 
-  @ManyToMany(() => Space, space => space.accessGroups)
+  @ManyToMany(() => Space, space => space.profiles)
   @JoinTable({
-    name: 'join_access_group_space',
-    joinColumn: { name: 'access_group_id', referencedColumnName: 'id' },
+    name: 'join_profile_space',
+    joinColumn: { name: 'profile_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'space_id', referencedColumnName: 'id' },
   })
   spaces: Space[];
 
-  @RelationId((accessGroup: AccessGroup) => accessGroup.spaces)
+  @RelationId((profile: Profile) => profile.spaces)
   spaceIds: number[];
 
-  @ManyToMany(() => SubSpace, subSpace => subSpace.accessGroups)
+  @ManyToMany(() => SubSpace, subSpace => subSpace.profiles)
   @JoinTable({
-    name: 'join_access_group_sub_space',
-    joinColumn: { name: 'access_group_id', referencedColumnName: 'id' },
+    name: 'join_profile_sub_space',
+    joinColumn: { name: 'profile_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'sub_space_id', referencedColumnName: 'id' },
   })
   subSpaces: SubSpace[];
 
-  @RelationId((accessGroup: AccessGroup) => accessGroup.subSpaces)
+  @RelationId((profile: Profile) => profile.subSpaces)
   subSpaceIds: number[];
 
   /* PROPERTIES */

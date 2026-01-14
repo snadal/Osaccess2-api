@@ -15,11 +15,11 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { AccessGroup } from '../../entities/access-group.entity';
-import { CreateAccessGroupDto } from './create-access-group.dto';
+import { Profile } from '../../entities/profile.entity';
+import { CreateProfileDto } from './create-profile.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class CreateAccessGroupUseCase {
+export class CreateProfileUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
@@ -31,12 +31,12 @@ export class CreateAccessGroupUseCase {
   ) {}
 
   async execute(
-    createAccessGroupDto: CreateAccessGroupDto,
-  ): Promise<CommonSingleResponseDto<AccessGroup>> {
+    createProfileDto: CreateProfileDto,
+  ): Promise<CommonSingleResponseDto<Profile>> {
     // INPUT DESTRUCTURING
 
     const { name, zoneIds, floorIds, spaceIds, subSpaceIds, userIds, ...rest } =
-      createAccessGroupDto;
+      createProfileDto;
 
     // INPUT VALIDATION
 
@@ -46,13 +46,13 @@ export class CreateAccessGroupUseCase {
 
     // REPOSITORY
 
-    const accessGroupRepository: Repository<AccessGroup> =
-      await this.repositoryService.getRepository(AccessGroup);
+    const profileRepository: Repository<Profile> =
+      await this.repositoryService.getRepository(Profile);
 
     // CONFLICT VALIDATION
 
     await RepositoryUtils.checkConflictByFieldName({
-      repository: accessGroupRepository,
+      repository: profileRepository,
       value: name,
       fieldName: 'name',
       logger: this.logger,
@@ -109,36 +109,36 @@ export class CreateAccessGroupUseCase {
 
     // CREATE MODEL
 
-    const createdAccessGroupModel = accessGroupRepository.create({
+    const createdProfileModel = profileRepository.create({
       name,
       ...rest,
     });
 
     // ASSIGN RELATIONS TO MODEL
 
-    createdAccessGroupModel.zones = zones;
-    createdAccessGroupModel.floors = floors;
-    createdAccessGroupModel.spaces = spaces;
-    createdAccessGroupModel.subSpaces = subSpaces;
+    createdProfileModel.zones = zones;
+    createdProfileModel.floors = floors;
+    createdProfileModel.spaces = spaces;
+    createdProfileModel.subSpaces = subSpaces;
 
     // SAVE NEW MODEL TO DATABASE
 
-    const savedAccessGroup = await RepositoryUtils.save({
-      repository: accessGroupRepository,
-      entity: createdAccessGroupModel,
+    const savedProfile = await RepositoryUtils.save({
+      repository: profileRepository,
+      entity: createdProfileModel,
       operation: 'creating',
       logger: this.logger,
     });
 
-    // ASSIGN USERS TO ACCESS GROUP
-    // Since the relation is OneToMany, we need to update each user's accessGroupId
+    // ASSIGN USERS TO PROFILE
+    // Since the relation is OneToMany, we need to update each user's profileId
 
     if (users.length > 0) {
       const userRepository: Repository<User> =
         await this.repositoryService.getRepository(User);
 
       for (const user of users) {
-        user.accessGroup = savedAccessGroup;
+        user.profile = savedProfile;
         await RepositoryUtils.save({
           repository: userRepository,
           entity: user,
@@ -150,6 +150,6 @@ export class CreateAccessGroupUseCase {
 
     // RESPONSE
 
-    return { data: savedAccessGroup };
+    return { data: savedProfile };
   }
 }

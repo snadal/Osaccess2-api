@@ -54,19 +54,19 @@ export class Role {
   @Column({ name: 'staffMemberList', type: 'boolean', default: false })
   staffMemberList: boolean;
 
-  // ACCESS GROUP
+  // PROFILE
 
-  @Column({ name: 'accessGroupEdit', type: 'boolean', default: false })
-  accessGroupEdit: boolean;
+  @Column({ name: 'profileEdit', type: 'boolean', default: false })
+  profileEdit: boolean;
 
-  @Column({ name: 'accessGroupCreate', type: 'boolean', default: false })
-  accessGroupCreate: boolean;
+  @Column({ name: 'profileCreate', type: 'boolean', default: false })
+  profileCreate: boolean;
 
-  @Column({ name: 'accessGroupDelete', type: 'boolean', default: false })
-  accessGroupDelete: boolean;
+  @Column({ name: 'profileDelete', type: 'boolean', default: false })
+  profileDelete: boolean;
 
-  @Column({ name: 'accessGroupList', type: 'boolean', default: false })
-  accessGroupList: boolean;
+  @Column({ name: 'profileList', type: 'boolean', default: false })
+  profileList: boolean;
 
   // HOTEL MANAGEMENT
 

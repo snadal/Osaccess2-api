@@ -46,34 +46,34 @@ export class UpdateRoleDto {
   @IsBoolean()
   staffMemberList?: boolean;
 
-  // ACCESS GROUP
+  // PROFILE
   @ApiPropertyOptional({
     type: Boolean,
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupEdit?: boolean;
+  profileEdit?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupCreate?: boolean;
+  profileCreate?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupDelete?: boolean;
+  profileDelete?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
   })
   @IsOptional()
   @IsBoolean()
-  accessGroupList?: boolean;
+  profileList?: boolean;
 
   // HOTEL MANAGEMENT
   @ApiPropertyOptional({

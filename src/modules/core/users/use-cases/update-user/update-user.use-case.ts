@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { GetAccessGroupUseCase } from 'src/modules/core/access-groups/use-cases/get-access-group/get-access-group.use-case';
+import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -20,7 +20,7 @@ export class UpdateUserUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly getAccessGroupUseCase: GetAccessGroupUseCase,
+    private readonly getProfileUseCase: GetProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
   ) {}
 
@@ -63,30 +63,30 @@ export class UpdateUserUseCase {
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
-    // ACCESS GROUP VALIDATION
+    // PROFILE VALIDATION
 
-    const { accessGroupId, roleId, ...updateData } = updateUserDto;
-    let accessGroup: any = null;
-    let shouldRemoveAccessGroup = false;
+    const { profileId, roleId, ...updateData } = updateUserDto;
+    let profile: any = null;
+    let shouldRemoveProfile = false;
     let role: any = null;
     let shouldRemoveRole = false;
 
-    // Check if accessGroupId is explicitly provided (including null)
-    if ('accessGroupId' in updateUserDto) {
-      if (accessGroupId === null) {
-        // Explicitly remove access group
-        shouldRemoveAccessGroup = true;
-        accessGroup = null;
-      } else if (accessGroupId) {
+    // Check if profileId is explicitly provided (including null)
+    if ('profileId' in updateUserDto) {
+      if (profileId === null) {
+        // Explicitly remove profile
+        shouldRemoveProfile = true;
+        profile = null;
+      } else if (profileId) {
         try {
-          const accessGroupResponse = await this.getAccessGroupUseCase.execute({
-            id: accessGroupId,
+          const profileResponse = await this.getProfileUseCase.execute({
+            id: profileId,
           });
-          accessGroup = accessGroupResponse.data;
+          profile = profileResponse.data;
         } catch (error) {
           this.logger.warn('PUT /users', error.message);
           throw new NotFoundException(
-            `Access group with id ${accessGroupId} not found.`,
+            `Profile with id ${profileId} not found.`,
           );
         }
       }
@@ -132,21 +132,21 @@ export class UpdateUserUseCase {
       });
     }
 
-    // UPDATE ACCESS GROUP RELATION
-    // Handle accessGroup separately using relation query builder to properly update ManyToOne relation
-    if (shouldRemoveAccessGroup) {
-      // Explicitly remove access group
+    // UPDATE PROFILE RELATION
+    // Handle profile separately using relation query builder to properly update ManyToOne relation
+    if (shouldRemoveProfile) {
+      // Explicitly remove profile
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'accessGroup')
+        .relation(User, 'profile')
         .of(existingUser.id)
         .set(null);
-    } else if (accessGroup) {
+    } else if (profile) {
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'accessGroup')
+        .relation(User, 'profile')
         .of(existingUser.id)
-        .set(accessGroup.id);
+        .set(profile.id);
     }
 
     // UPDATE ROLE RELATION

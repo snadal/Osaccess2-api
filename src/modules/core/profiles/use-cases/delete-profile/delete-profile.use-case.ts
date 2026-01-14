@@ -7,11 +7,11 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { AccessGroup } from '../../entities/access-group.entity';
-import { DeleteAccessGroupDto } from './delete-access-group.dto';
+import { Profile } from '../../entities/profile.entity';
+import { DeleteProfileDto } from './delete-profile.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class DeleteAccessGroupUseCase {
+export class DeleteProfileUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
@@ -19,11 +19,11 @@ export class DeleteAccessGroupUseCase {
   ) {}
 
   async execute(
-    deleteAccessGroupDto: DeleteAccessGroupDto,
+    deleteProfileDto: DeleteProfileDto,
   ): Promise<CommonDeleteResponseDto> {
     // INPUT DESTRUCTURING
 
-    const { id } = deleteAccessGroupDto;
+    const { id } = deleteProfileDto;
 
     // INPUT VALIDATION
 
@@ -31,24 +31,24 @@ export class DeleteAccessGroupUseCase {
 
     // REPOSITORY
 
-    const accessGroupRepository: Repository<AccessGroup> =
-      await this.repositoryService.getRepository(AccessGroup);
+    const profileRepository: Repository<Profile> =
+      await this.repositoryService.getRepository(Profile);
 
     // FIND EXISTING MODEL
 
-    const existingAccessGroup = await RepositoryUtils.getEntityByFieldName({
-      repository: accessGroupRepository,
+    const existingProfile = await RepositoryUtils.getEntityByFieldName({
+      repository: profileRepository,
       id,
       logger: this.logger,
     });
 
     // SOFT DELETE MODEL
 
-    if (existingAccessGroup.isActive) {
-      existingAccessGroup.isActive = false;
+    if (existingProfile.isActive) {
+      existingProfile.isActive = false;
       await RepositoryUtils.save({
-        repository: accessGroupRepository,
-        entity: existingAccessGroup,
+        repository: profileRepository,
+        entity: existingProfile,
         operation: 'deleting',
         logger: this.logger,
       });
@@ -56,6 +56,6 @@ export class DeleteAccessGroupUseCase {
 
     // RESPONSE
 
-    return { data: { message: 'Access group deleted successfully' } };
+    return { data: { message: 'Profile deleted successfully' } };
   }
 }

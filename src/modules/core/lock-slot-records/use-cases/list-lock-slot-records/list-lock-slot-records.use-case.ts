@@ -226,13 +226,13 @@ export class ListLockSlotRecordsUseCase {
         queryBuilder.leftJoin('method.permission', 'permission');
         queryBuilder.addSelect(['permission.id']);
 
-        // owner (user from permission): only id, name, email, accessGroupId
+        // owner (user from permission): only id, name, email, profileId
         queryBuilder.leftJoin('permission.owner', 'owner');
         queryBuilder.addSelect([
           'owner.id',
           'owner.name',
           'owner.email',
-          'owner.accessGroupId',
+          'owner.profileId',
         ]);
       }
 
@@ -269,7 +269,7 @@ export class ListLockSlotRecordsUseCase {
       }
 
       // ONLY FOR GATEWAY_UNLOCK TYPE
-      // If 'user' is included: only id, name, email, accessGroupId
+      // If 'user' is included: only id, name, email, profileId
       if (
         includeRelations.includes(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.USER)
       ) {
@@ -278,7 +278,7 @@ export class ListLockSlotRecordsUseCase {
           'user.id',
           'user.name',
           'user.email',
-          'user.accessGroupId',
+          'user.profileId',
         ]);
       }
     } else {

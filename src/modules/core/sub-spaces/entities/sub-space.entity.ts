@@ -1,5 +1,5 @@
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { AccessGroup } from 'src/modules/core/access-groups/entities/access-group.entity';
+import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -46,8 +46,8 @@ export class SubSpace {
   @ManyToMany(() => Method, method => method.subSpaces)
   methods: Method[];
 
-  @ManyToMany(() => AccessGroup, accessGroup => accessGroup.subSpaces)
-  accessGroups: AccessGroup[];
+  @ManyToMany(() => Profile, profile => profile.subSpaces)
+  profiles: Profile[];
 
   @OneToMany(() => LockSlot, lockSlot => lockSlot.subSpace)
   lockSlots: LockSlot[];

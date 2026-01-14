@@ -65,7 +65,7 @@ export class StaffManagementSendCredentialsUseCase {
       const userResponse = await this.getUserUseCase.execute({
         id: staffMemberId,
         includeRelations: [
-          USER_ENTITY_INCLUDE_ENUM.ACCESS_GROUP,
+          USER_ENTITY_INCLUDE_ENUM.PROFILE,
           USER_ENTITY_INCLUDE_ENUM.CREATED_PERMISSIONS,
           USER_ENTITY_INCLUDE_ENUM.OWNED_PERMISSIONS,
         ],
@@ -80,22 +80,22 @@ export class StaffManagementSendCredentialsUseCase {
       throw error;
     }
 
-    // VALIDATE ACCESS GROUP
+    // VALIDATE PROFILE
 
-    if (!user.accessGroupId || !user.accessGroup) {
+    if (!user.profileId || !user.profile) {
       throw new UnprocessableEntityException(
-        `Staff member with ID ${staffMemberId} does not have an access group assigned. Please assign an access group first.`,
+        `Staff member with ID ${staffMemberId} does not have a profile assigned. Please assign a profile first.`,
       );
     }
 
     this.logger.info(
       'POST /staff-management/send-credentials',
-      `Staff member ${staffMemberId} has access group ${user.accessGroupId}`,
+      `Staff member ${staffMemberId} has profile ${user.profileId}`,
     );
 
-    // CREATE OR UPDATE PERMISSION WITH CURRENT ACCESS GROUP DATA
+    // CREATE OR UPDATE PERMISSION WITH CURRENT PROFILE DATA
 
-    const accessGroup = user.accessGroup;
+    const profile = user.profile;
 
     if (!user.ownedPermissions || user.ownedPermissions.length === 0) {
       this.logger.info(
@@ -103,35 +103,35 @@ export class StaffManagementSendCredentialsUseCase {
         `Creating new permission for user ${user.id}`,
       );
 
-      // Create permission with access group's infrastructure
+      // Create permission with profile's infrastructure
       const createPermissionResponse =
         await this.createPermissionUseCase.execute({
           createdById: user.id,
           ownerId: user.id,
           validFrom: new Date(),
           validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year from now
-          // Luego permissions los obtendra el mismo de accessGroups.
-          zoneIds: accessGroup.zoneIds || [],
-          floorIds: accessGroup.floorIds || [],
-          spaceIds: accessGroup.spaceIds || [],
-          subSpaceIds: accessGroup.subSpaceIds || [],
+          // Luego permissions los obtendra el mismo de profiles.
+          zoneIds: profile.zoneIds || [],
+          floorIds: profile.floorIds || [],
+          spaceIds: profile.spaceIds || [],
+          subSpaceIds: profile.subSpaceIds || [],
         });
 
       user.ownedPermissions.push(createPermissionResponse.data);
     } else {
-      // Update existing permission with current access group's infrastructure
+      // Update existing permission with current profile's infrastructure
       this.logger.info(
         'POST /staff-management/send-credentials',
-        `Updating existing permission ${user.ownedPermissions[0].id} for user ${user.id} with current access group data`,
+        `Updating existing permission ${user.ownedPermissions[0].id} for user ${user.id} with current profile data`,
       );
 
       const updatePermissionResponse =
         await this.updatePermissionUseCase.execute({
           id: user.ownedPermissions[0].id,
-          zoneIds: accessGroup.zoneIds || [],
-          floorIds: accessGroup.floorIds || [],
-          spaceIds: accessGroup.spaceIds || [],
-          subSpaceIds: accessGroup.subSpaceIds || [],
+          zoneIds: profile.zoneIds || [],
+          floorIds: profile.floorIds || [],
+          spaceIds: profile.spaceIds || [],
+          subSpaceIds: profile.subSpaceIds || [],
         });
 
       // Update the permission in the user object

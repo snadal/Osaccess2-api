@@ -79,7 +79,7 @@ export enum USER_ENTITY_FIELDS_ENUM {
 }
 
 export enum USER_ENTITY_INCLUDE_ENUM {
-  ACCESS_GROUP = 'accessGroup',
+  PROFILE = 'profile',
   ROLE = 'role',
   CREATED_PERMISSIONS = 'createdPermissions',
   OWNED_PERMISSIONS = 'ownedPermissions',
@@ -473,21 +473,21 @@ export enum CARD_READER_ENTITY_FIELDS_ENUM {
 
 export enum CARD_READER_ENTITY_INCLUDE_ENUM {}
 
-// API KEY ENTITY
+// PROFILE ENTITY
 
-export enum API_KEY_ENTITY_FIELDS_ENUM {
+export enum PROFILE_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
-  KEY = 'key',
   NAME = 'name',
   DESCRIPTION = 'description',
-  PERMISSIONS = 'permissions',
-  LAST_USED_AT = 'lastUsedAt',
-  USER_ID = 'userId',
 }
 
-export enum API_KEY_ENTITY_INCLUDE_ENUM {
-  USER = 'user',
+export enum PROFILE_ENTITY_INCLUDE_ENUM {
+  USERS = 'users',
+  ZONES = 'zones',
+  FLOORS = 'floors',
+  SPACES = 'spaces',
+  SUB_SPACES = 'subSpaces',
 }

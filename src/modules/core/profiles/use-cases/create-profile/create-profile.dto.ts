@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class CreateAccessGroupDto {
+export class CreateProfileDto {
   @ApiProperty({
     type: String,
   })

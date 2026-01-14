@@ -69,7 +69,7 @@ async function main() {
     log('[START] Running All E2E Tests', 'blue');
     log('═══════════════════════════════════════════════════════════\n', 'blue');
 
-    const tests = ['health.test.js', 'auth.test.js', 'users.test.js', 'infrastructure.test.js'];
+    const tests = ['health.test.js', 'auth.test.js', 'users.test.js', 'profiles.test.js', 'infrastructure.test.js'];
     const testResults = [];
     let totalFailedSuites = 0;
     let totalPassed = 0;
