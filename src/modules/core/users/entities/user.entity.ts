@@ -37,6 +37,14 @@ export class User {
 
   /* RELATIONS */
 
+  @ManyToOne(() => Role, role => role.users, {
+    nullable: true,
+  })
+  role: Role;
+
+  @RelationId((user: User) => user.role)
+  roleId: number;
+
   @ManyToOne(() => Profile, profile => profile.users, {
     nullable: true,
   })
@@ -57,14 +65,6 @@ export class User {
 
   @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.user)
   lockSlotRecords: LockSlotRecord[];
-
-  @ManyToOne(() => Role, role => role.users, {
-    nullable: true,
-  })
-  role: Role;
-
-  @RelationId((user: User) => user.role)
-  roleId: number;
 
   /* PROPERTIES */
 

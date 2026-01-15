@@ -84,6 +84,10 @@ export class Permission {
 
   /* PROPERTIES */
 
+  // Guest reservation code like Tenant Code + Random Code: DBTA-8D4AC (Tenant Code: DBTA, Random Code: 8D4AC) 4 digits (36^4) long make 1.679.616 combinations.
+  @Column({ nullable: true })
+  code: string;
+
   // If true, the permission will be used as a reservation.
   // USE CASE: Guest Reservation, Staff Reservation.
   @Column({ default: false })
