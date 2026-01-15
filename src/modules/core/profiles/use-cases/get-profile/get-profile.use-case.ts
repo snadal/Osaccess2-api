@@ -44,8 +44,7 @@ export class GetProfileUseCase {
 
     // BUILD QUERY
 
-    const queryBuilder =
-      profileRepository.createQueryBuilder('profile');
+    const queryBuilder = profileRepository.createQueryBuilder('profile');
 
     // WHERE CONDITIONS
 
@@ -83,11 +82,10 @@ export class GetProfileUseCase {
 
     // QUERY EXECUTION
 
-    const profile =
-      await RepositoryUtils.getEntityByQueryBuilder<Profile>({
-        queryBuilder,
-        logger: this.logger,
-      });
+    const profile = await RepositoryUtils.getEntityByQueryBuilder<Profile>({
+      queryBuilder,
+      logger: this.logger,
+    });
 
     if (!profile) {
       const identifier = id ? `ID ${id}` : `name ${name}`;

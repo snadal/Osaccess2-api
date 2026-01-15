@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -34,25 +34,25 @@ export class DeletePermissionUseCase {
     const permissionRepository: Repository<Permission> =
       await this.repositoryService.getRepository(Permission);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL (only active permissions)
 
-    const existingPermission = await RepositoryUtils.getEntityByFieldName({
-      repository: permissionRepository,
-      id,
-      logger: this.logger,
+    const existingPermission = await permissionRepository.findOne({
+      where: { id, isActive: true },
     });
+
+    if (!existingPermission) {
+      throw new NotFoundException(`Permission with id ${id} not found.`);
+    }
 
     // SOFT DELETE MODEL
 
-    if (existingPermission.isActive) {
-      existingPermission.isActive = false;
-      await RepositoryUtils.save({
-        repository: permissionRepository,
-        entity: existingPermission,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
+    existingPermission.isActive = false;
+    await RepositoryUtils.save({
+      repository: permissionRepository,
+      entity: existingPermission,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

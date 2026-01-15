@@ -1,4 +1,10 @@
-import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { DeleteSpaceUseCase } from 'src/modules/core/spaces/use-cases/delete-space/delete-space.use-case';
@@ -45,7 +51,7 @@ export class DeleteFloorUseCase {
     });
 
     if (!existingFloor) {
-      return { data: { message: 'Floor not found or already deleted' } };
+      throw new NotFoundException(`Floor with id ${id} not found.`);
     }
 
     // DELETE CHILD SPACES FIRST (CASCADE)

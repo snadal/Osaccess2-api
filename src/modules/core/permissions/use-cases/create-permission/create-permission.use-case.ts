@@ -11,13 +11,13 @@ import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
-import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionDto } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.dto';
+import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
+import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';

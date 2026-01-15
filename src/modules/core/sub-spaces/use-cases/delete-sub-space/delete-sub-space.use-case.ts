@@ -1,4 +1,10 @@
-import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { DeleteLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/delete-lock-slot/delete-lock-slot.use-case';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -42,7 +48,7 @@ export class DeleteSubSpaceUseCase {
     });
 
     if (!existingSubSpace) {
-      return { data: { message: 'SubSpace not found or already deleted' } };
+      throw new NotFoundException(`SubSpace with id ${id} not found.`);
     }
 
     // DELETE CHILD LOCK SLOTS FIRST (CASCADE)

@@ -9,8 +9,8 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { DB_SQL_LOGGING, DB_SYNCRONIZE } from 'src/config';
-import { GetOSAdminTenantBySubdomainResponseDto } from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
-import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
+import { GetOSAdminTenantBySubdomainResponseDto } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
+import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
 import { RequestUtils } from 'src/shared/common/utils';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
 

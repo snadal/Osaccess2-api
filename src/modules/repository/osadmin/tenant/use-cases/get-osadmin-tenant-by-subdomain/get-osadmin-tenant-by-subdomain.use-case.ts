@@ -10,7 +10,7 @@ import { OSADMIN_SERVICE_URL } from 'src/config';
 import {
   GetOSAdminTenantBySubdomainDto,
   GetOSAdminTenantBySubdomainResponseDto,
-} from 'src/modules/repository/osadmin/tenant/queries/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
+} from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
 
 @Injectable()
 export class GetOSAdminTenantBySubdomainUseCase {

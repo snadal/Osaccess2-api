@@ -1,4 +1,10 @@
-import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
@@ -40,7 +46,7 @@ export class DeleteSpaceUseCase {
     });
 
     if (!existingSpace) {
-      return { data: { message: 'Space not found or already deleted' } };
+      throw new NotFoundException(`Space with id ${id} not found.`);
     }
 
     // DELETE CHILD SUB SPACES FIRST (CASCADE)

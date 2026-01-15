@@ -1,4 +1,10 @@
-import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { DeleteLockUseCase } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -42,7 +48,7 @@ export class DeleteLockSlotUseCase {
     });
 
     if (!existingLockSlot) {
-      return { data: { message: 'LockSlot not found or already deleted' } };
+      throw new NotFoundException(`LockSlot with id ${id} not found.`);
     }
 
     // DELETE ASSOCIATED LOCK IF EXISTS

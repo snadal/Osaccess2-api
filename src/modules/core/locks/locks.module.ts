@@ -13,10 +13,10 @@ import { ListLocksController } from 'src/modules/core/locks/use-cases/list-locks
 import { ListLocksUseCase } from 'src/modules/core/locks/use-cases/list-locks/list-locks.use-case';
 import { MarkLockInitializationController } from 'src/modules/core/locks/use-cases/mark-lock-initialization/mark-lock-initialization.controller';
 import { MarkLockInitializationUseCase } from 'src/modules/core/locks/use-cases/mark-lock-initialization/mark-lock-initialization.use-case';
-import { UpdateLockController } from 'src/modules/core/locks/use-cases/update-lock/update-lock.controller';
-import { UpdateLockUseCase } from 'src/modules/core/locks/use-cases/update-lock/update-lock.use-case';
 import { SyncLockController } from 'src/modules/core/locks/use-cases/sync-lock/sync-lock.controller';
 import { SyncLockUseCase } from 'src/modules/core/locks/use-cases/sync-lock/sync-lock.use-case';
+import { UpdateLockController } from 'src/modules/core/locks/use-cases/update-lock/update-lock.controller';
+import { UpdateLockUseCase } from 'src/modules/core/locks/use-cases/update-lock/update-lock.use-case';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';

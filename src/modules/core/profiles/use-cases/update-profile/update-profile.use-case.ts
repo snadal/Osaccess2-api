@@ -1,4 +1,10 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { PROFILE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
@@ -97,6 +103,41 @@ export class UpdateProfileUseCase {
     const profileRepository: Repository<Profile> =
       await this.repositoryService.getRepository(Profile);
 
+    // CONFLICT VALIDATION (if name is being updated)
+    // Check for duplicate name, but exclude the current profile from the check
+    if (restUpdateData.name && restUpdateData.name !== existingProfile.name) {
+      try {
+        const existingProfileWithSameName =
+          await RepositoryUtils.getEntityByFieldName({
+            repository: profileRepository,
+            id: restUpdateData.name,
+            fieldName: 'name',
+            logger: this.logger,
+          });
+
+        // If found and it's a different profile, there's a conflict
+        if (
+          existingProfileWithSameName &&
+          existingProfileWithSameName.id !== id
+        ) {
+          throw new ConflictException(
+            `Profile with name '${restUpdateData.name}' already exists.`,
+          );
+        }
+      } catch (error) {
+        // If NotFoundException, no conflict exists (which is good)
+        if (error instanceof NotFoundException) {
+          // No conflict, continue
+        } else if (error instanceof ConflictException) {
+          // Re-throw conflict exception
+          throw error;
+        } else {
+          // Re-throw other errors
+          throw error;
+        }
+      }
+    }
+
     // GET ENTITIES BY IDs (if provided)
     // Throws an error if any of the entities are not found.
     // Only update relations that are explicitly provided in the DTO
@@ -116,6 +157,17 @@ export class UpdateProfileUseCase {
           ids: zoneIds,
         });
         zones = zonesQuery.data;
+
+        // Validate that all requested zone IDs were found
+        if (zones.length !== zoneIds.length) {
+          const foundZoneIds = zones.map(z => z.id);
+          const missingZoneIds = zoneIds.filter(
+            zoneId => !foundZoneIds.includes(zoneId),
+          );
+          throw new NotFoundException(
+            `Zones with IDs [${missingZoneIds.join(', ')}] not found.`,
+          );
+        }
       } else {
         zones = [];
       }
@@ -128,6 +180,17 @@ export class UpdateProfileUseCase {
           ids: floorIds,
         });
         floors = floorsQuery.data;
+
+        // Validate that all requested floor IDs were found
+        if (floors.length !== floorIds.length) {
+          const foundFloorIds = floors.map(f => f.id);
+          const missingFloorIds = floorIds.filter(
+            floorId => !foundFloorIds.includes(floorId),
+          );
+          throw new NotFoundException(
+            `Floors with IDs [${missingFloorIds.join(', ')}] not found.`,
+          );
+        }
       } else {
         floors = [];
       }
@@ -140,6 +203,17 @@ export class UpdateProfileUseCase {
           ids: spaceIds,
         });
         spaces = spacesQuery.data;
+
+        // Validate that all requested space IDs were found
+        if (spaces.length !== spaceIds.length) {
+          const foundSpaceIds = spaces.map(s => s.id);
+          const missingSpaceIds = spaceIds.filter(
+            spaceId => !foundSpaceIds.includes(spaceId),
+          );
+          throw new NotFoundException(
+            `Spaces with IDs [${missingSpaceIds.join(', ')}] not found.`,
+          );
+        }
       } else {
         spaces = [];
       }
@@ -152,6 +226,17 @@ export class UpdateProfileUseCase {
           ids: subSpaceIds,
         });
         subSpaces = subSpacesQuery.data;
+
+        // Validate that all requested subspace IDs were found
+        if (subSpaces.length !== subSpaceIds.length) {
+          const foundSubSpaceIds = subSpaces.map(s => s.id);
+          const missingSubSpaceIds = subSpaceIds.filter(
+            subSpaceId => !foundSubSpaceIds.includes(subSpaceId),
+          );
+          throw new NotFoundException(
+            `SubSpaces with IDs [${missingSubSpaceIds.join(', ')}] not found.`,
+          );
+        }
       } else {
         subSpaces = [];
       }
@@ -164,6 +249,17 @@ export class UpdateProfileUseCase {
           ids: userIds,
         });
         users = usersQuery.data;
+
+        // Validate that all requested user IDs were found
+        if (users.length !== userIds.length) {
+          const foundUserIds = users.map(u => u.id);
+          const missingUserIds = userIds.filter(
+            userId => !foundUserIds.includes(userId),
+          );
+          throw new NotFoundException(
+            `Users with IDs [${missingUserIds.join(', ')}] not found.`,
+          );
+        }
       } else {
         users = [];
       }

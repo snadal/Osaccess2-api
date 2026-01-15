@@ -43,8 +43,7 @@ export class ListProfilesUseCase {
 
     // BUILD QUERY
 
-    const queryBuilder =
-      profileRepository.createQueryBuilder('profile');
+    const queryBuilder = profileRepository.createQueryBuilder('profile');
 
     // WHERE CONDITIONS
 

@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
-import { ProfilesModule } from './profiles/profiles.module';
 import { CardReadersModule } from './card-readers/card-readers.module';
 import { EmailTemplatesModule } from './email-templates/email-templates.module';
 import { ExtensionSettingsModule } from './extension-settings/extension-settings.module';
@@ -15,6 +14,7 @@ import { LockSlotsModule } from './lock-slots/lock-slots.module';
 import { LocksModule } from './locks/locks.module';
 import { MethodsModule } from './methods/methods.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { ProfilesModule } from './profiles/profiles.module';
 import { RolesModule } from './roles/roles.module';
 import { SpaceTagsModule } from './space-tags/space-tags.module';
 import { SpacesModule } from './spaces/spaces.module';

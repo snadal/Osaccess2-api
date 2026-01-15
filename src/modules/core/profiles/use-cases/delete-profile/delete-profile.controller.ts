@@ -19,9 +19,7 @@ import { DeleteProfileUseCase } from './delete-profile.use-case';
 @SwaggerDecorator('Core - Profiles')
 @Controller()
 export class DeleteProfileController {
-  constructor(
-    private readonly deleteProfileUseCase: DeleteProfileUseCase,
-  ) {}
+  constructor(private readonly deleteProfileUseCase: DeleteProfileUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('profiles/:id')

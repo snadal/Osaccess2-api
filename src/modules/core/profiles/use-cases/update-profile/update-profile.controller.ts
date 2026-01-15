@@ -21,9 +21,7 @@ import { UpdateProfileUseCase } from './update-profile.use-case';
 @SwaggerDecorator('Core - Profiles')
 @Controller()
 export class UpdateProfileController {
-  constructor(
-    private readonly updateProfileUseCase: UpdateProfileUseCase,
-  ) {}
+  constructor(private readonly updateProfileUseCase: UpdateProfileUseCase) {}
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('profiles/:id')
   @Version('1')

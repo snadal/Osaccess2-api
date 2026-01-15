@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -34,25 +34,25 @@ export class DeleteEmailTemplateUseCase {
     const emailTemplateRepository: Repository<EmailTemplate> =
       await this.repositoryService.getRepository(EmailTemplate);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL (only active email templates)
 
-    const existingEmailTemplate = await RepositoryUtils.getEntityByFieldName({
-      repository: emailTemplateRepository,
-      id,
-      logger: this.logger,
+    const existingEmailTemplate = await emailTemplateRepository.findOne({
+      where: { id, isActive: true },
     });
+
+    if (!existingEmailTemplate) {
+      throw new NotFoundException(`Email template with id ${id} not found.`);
+    }
 
     // SOFT DELETE MODEL
 
-    if (existingEmailTemplate.isActive) {
-      existingEmailTemplate.isActive = false;
-      await RepositoryUtils.save({
-        repository: emailTemplateRepository,
-        entity: existingEmailTemplate,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
+    existingEmailTemplate.isActive = false;
+    await RepositoryUtils.save({
+      repository: emailTemplateRepository,
+      entity: existingEmailTemplate,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

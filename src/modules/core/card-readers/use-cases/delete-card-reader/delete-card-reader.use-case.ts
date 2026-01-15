@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { CardReader } from 'src/modules/core/card-readers/entities/card-reader.entity';
@@ -30,23 +30,25 @@ export class DeleteCardReaderUseCase {
     const cardReaderRepository: Repository<CardReader> =
       await this.repositoryService.getRepository(CardReader);
 
-    // FIND EXISTING MODEL
-    const existingCardReader = await RepositoryUtils.getEntityByFieldName({
-      repository: cardReaderRepository,
-      id,
-      logger: this.logger,
+    // FIND EXISTING MODEL (only active card readers)
+
+    const existingCardReader = await cardReaderRepository.findOne({
+      where: { id, isActive: true },
     });
 
-    // SOFT DELETE MODEL
-    if (existingCardReader.isActive) {
-      existingCardReader.isActive = false;
-      await RepositoryUtils.save({
-        repository: cardReaderRepository,
-        entity: existingCardReader,
-        operation: 'deleting',
-        logger: this.logger,
-      });
+    if (!existingCardReader) {
+      throw new NotFoundException(`Card reader with id ${id} not found.`);
     }
+
+    // SOFT DELETE MODEL
+
+    existingCardReader.isActive = false;
+    await RepositoryUtils.save({
+      repository: cardReaderRepository,
+      entity: existingCardReader,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
     return { data: { message: 'Card reader deleted successfully' } };

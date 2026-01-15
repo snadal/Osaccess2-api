@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -34,25 +34,25 @@ export class DeleteMethodUseCase {
     const methodRepository: Repository<Method> =
       await this.repositoryService.getRepository(Method);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL (only active methods)
 
-    const existingMethod = await RepositoryUtils.getEntityByFieldName({
-      repository: methodRepository,
-      id,
-      logger: this.logger,
+    const existingMethod = await methodRepository.findOne({
+      where: { id, isActive: true },
     });
+
+    if (!existingMethod) {
+      throw new NotFoundException(`Method with id ${id} not found.`);
+    }
 
     // SOFT DELETE MODEL
 
-    if (existingMethod.isActive) {
-      existingMethod.isActive = false;
-      await RepositoryUtils.save({
-        repository: methodRepository,
-        entity: existingMethod,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
+    existingMethod.isActive = false;
+    await RepositoryUtils.save({
+      repository: methodRepository,
+      entity: existingMethod,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

@@ -13,9 +13,7 @@ import { ListProfilesUseCase } from './list-profiles.use-case';
 @SwaggerDecorator('Core - Profiles')
 @Controller()
 export class ListProfilesController {
-  constructor(
-    private readonly listProfilesUseCase: ListProfilesUseCase,
-  ) {}
+  constructor(private readonly listProfilesUseCase: ListProfilesUseCase) {}
 
   @ApiKey()
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)

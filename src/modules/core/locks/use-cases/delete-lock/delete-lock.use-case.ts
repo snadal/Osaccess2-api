@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
@@ -41,7 +41,7 @@ export class DeleteLockUseCase {
     });
 
     if (!existingLock) {
-      return { data: { message: 'Lock not found or already deleted' } };
+      throw new NotFoundException(`Lock with id ${id} not found.`);
     }
 
     // UNLINK LOCKSLOT (set lockId to null in LockSlot)

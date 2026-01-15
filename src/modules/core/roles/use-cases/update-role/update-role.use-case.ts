@@ -137,6 +137,17 @@ export class UpdateRoleUseCase {
           limit: 1000,
         });
 
+        // Validate that all requested user IDs were found
+        if (usersToAddQuery.data.length !== usersToAdd.length) {
+          const foundUserIds = usersToAddQuery.data.map((u: User) => u.id);
+          const missingUserIds = usersToAdd.filter(
+            userId => !foundUserIds.includes(userId),
+          );
+          throw new NotFoundException(
+            `Users with IDs [${missingUserIds.join(', ')}] not found.`,
+          );
+        }
+
         for (const user of usersToAddQuery.data) {
           await this.updateUserUseCase.execute({
             id: user.id,

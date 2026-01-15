@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -31,26 +31,29 @@ export class DeleteExtensionSettingsUseCase {
     const extensionSettingsRepository: Repository<ExtensionSettings> =
       await this.repositoryService.getRepository(ExtensionSettings);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL (only active extension settings)
 
-    const existingExtensionSettings =
-      await RepositoryUtils.getEntityByFieldName({
-        repository: extensionSettingsRepository,
-        id,
-        logger: this.logger,
-      });
+    const existingExtensionSettings = await extensionSettingsRepository.findOne(
+      {
+        where: { id, isActive: true },
+      },
+    );
+
+    if (!existingExtensionSettings) {
+      throw new NotFoundException(
+        `Extension settings with id ${id} not found.`,
+      );
+    }
 
     // SOFT DELETE MODEL
 
-    if (existingExtensionSettings.isActive) {
-      existingExtensionSettings.isActive = false;
-      await RepositoryUtils.save({
-        repository: extensionSettingsRepository,
-        entity: existingExtensionSettings,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
+    existingExtensionSettings.isActive = false;
+    await RepositoryUtils.save({
+      repository: extensionSettingsRepository,
+      entity: existingExtensionSettings,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

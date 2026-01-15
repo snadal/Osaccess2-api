@@ -1,4 +1,10 @@
-import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { DeleteFloorUseCase } from 'src/modules/core/floors/use-cases/delete-floor/delete-floor.use-case';
@@ -41,7 +47,7 @@ export class DeleteZoneUseCase {
     });
 
     if (!existingZone) {
-      return { data: { message: 'Zone not found or already deleted' } };
+      throw new NotFoundException(`Zone with id ${id} not found.`);
     }
 
     // DELETE CHILD FLOORS FIRST (CASCADE)

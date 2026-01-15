@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -34,25 +34,25 @@ export class DeleteUserUseCase {
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL (only active users)
 
-    const existingUser = await RepositoryUtils.getEntityByFieldName({
-      repository: userRepository,
-      id,
-      logger: this.logger,
+    const existingUser = await userRepository.findOne({
+      where: { id, isActive: true },
     });
+
+    if (!existingUser) {
+      throw new NotFoundException(`User with id ${id} not found.`);
+    }
 
     // SOFT DELETE MODEL
 
-    if (existingUser.isActive) {
-      existingUser.isActive = false;
-      await RepositoryUtils.save({
-        repository: userRepository,
-        entity: existingUser,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
+    existingUser.isActive = false;
+    await RepositoryUtils.save({
+      repository: userRepository,
+      entity: existingUser,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

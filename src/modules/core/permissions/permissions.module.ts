@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ProfilesModule } from 'src/modules/core/profiles/profiles.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { DeletePermissionController } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.controller';
 import { DeletePermissionUseCase } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.use-case';
 import { UpdatePermissionController } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.controller';
 import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
+import { ProfilesModule } from 'src/modules/core/profiles/profiles.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';

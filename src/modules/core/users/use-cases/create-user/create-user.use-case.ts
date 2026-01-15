@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
@@ -26,19 +31,29 @@ export class CreateUserUseCase {
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
-    const { roleId, email, password, name, profileId, ...rest } =
-      createUserDto;
+    const { roleId, email, password, name, profileId, ...rest } = createUserDto;
 
     // INPUT VALIDATION
 
-    // Validate required fields (email, password, name) unless it's a guest user
-    // Note: Guest users are identified by not having a roleId or having a specific guest role
-    // For now, we'll require email, password, and name for all users
+    // Validate required fields
+    // Guest users (without email/password) are allowed - they typically have extension
+    // Only require name, email and password are optional
     ValidationUtils.validateRequiredFields({
-      email,
-      password,
       name,
     });
+
+    // If email is provided, password is required (for login capability)
+    // If password is provided, email is required (for login capability)
+    if (email && !password) {
+      throw new BadRequestException(
+        'Password is required when email is provided.',
+      );
+    }
+    if (password && !email) {
+      throw new BadRequestException(
+        'Email is required when password is provided.',
+      );
+    }
 
     // REPOSITORY
 
@@ -68,9 +83,7 @@ export class CreateUserUseCase {
         profile = profileResponse.data;
       } catch (error) {
         this.logger.warn('POST /users', error.message);
-        throw new NotFoundException(
-          `Profile with id ${profileId} not found.`,
-        );
+        throw new NotFoundException(`Profile with id ${profileId} not found.`);
       }
     }
 
@@ -90,16 +103,19 @@ export class CreateUserUseCase {
       }
     }
 
-    // ENCRYPTION
+    // ENCRYPTION (only if password is provided)
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    let hashedPassword: string | undefined = undefined;
+    if (password) {
+      hashedPassword = await bcrypt.hash(password, 10);
+    }
 
     // CREATE MODEL
 
     const createdUserModel = userRepository.create({
       name,
-      email,
-      password: hashedPassword,
+      email: email || null,
+      password: hashedPassword || null,
       ...rest,
     });
 

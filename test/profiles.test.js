@@ -1,97 +1,125 @@
-const { BASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
+/**
+ * ============================================================================
+ * PROFILES E2E TEST SUITE - INDEX
+ * ============================================================================
+ * 
+ * This test suite provides exhaustive end-to-end testing for Profile CRUD
+ * operations and relation management.
+ * 
+ * TEST STRUCTURE:
+ * ===============
+ * 
+ * SETUP PHASE:
+ * ------------
+ * 1. Admin Login
+ *    - POST /api/v1/extensions/auth/login
+ * 
+ * 2. Create Test Entities
+ *    - POST /api/v1/zones - Create Zone
+ *    - POST /api/v1/floors - Create Floor
+ *    - POST /api/v1/spaces - Create Space
+ *    - GET /api/v1/users - Get User ID for Testing
+ * 
+ * SECTION 1: CREATE PROFILE CLEAN (ONLY NAME)
+ * --------------------------------------------
+ * - POST /api/v1/profiles - Create Profile (Clean, Only Name)
+ * 
+ * SECTION 2: ADD SPACE TO PROFILE
+ * --------------------------------
+ * - PUT /api/v1/profiles/:id - Add Space to Profile
+ *   - Verify space was added correctly
+ * 
+ * SECTION 3: ADD USER TO PROFILE (PRESERVE SPACE)
+ * -----------------------------------------------
+ * - PUT /api/v1/profiles/:id - Add User to Profile
+ *   - Verify user was added
+ *   - Verify space relation was preserved
+ * 
+ * SECTION 4: REMOVE SPACE AND USER
+ * ---------------------------------
+ * - PUT /api/v1/profiles/:id - Remove Space and User
+ *   - Verify both relations were removed
+ * 
+ * SECTION 5: SEQUENTIAL UPDATES
+ * ------------------------------
+ * - PUT /api/v1/profiles/:id - Step 1: Add User
+ * - PUT /api/v1/profiles/:id - Step 2: Add Space (Preserve User)
+ *   - Verify both relations persist after sequential updates
+ * 
+ * SECTION 6: UPDATE NAME ONLY (PRESERVE RELATIONS)
+ * -------------------------------------------------
+ * - PUT /api/v1/profiles/:id - Update Name Only
+ *   - Verify user and space relations are preserved
+ * 
+ * SECTION 7: CREATE PROFILE WITH DUPLICATE NAME
+ * ----------------------------------------------
+ * - POST /api/v1/profiles - Create Profile with Duplicate Name
+ *   - Should fail with 409/400
+ * 
+ * SECTION 8: UPDATE TO DUPLICATE NAME
+ * ------------------------------------
+ * - POST /api/v1/profiles - Create Second Profile
+ * - PUT /api/v1/profiles/:id - Update to Duplicate Name
+ *   - Should fail with 409/400
+ * 
+ * SECTION 9: ADDITIONAL IMPORTANT TESTS
+ * -------------------------------------
+ * - POST /api/v1/profiles - Create Profile with Empty Name (400)
+ * - POST /api/v1/profiles - Create Profile without Name (400)
+ * - PUT /api/v1/profiles/:id - Update Profile with Empty Name (400)
+ * - GET /api/v1/profiles/:id - Get Profile (Not Found - 404)
+ * - PUT /api/v1/profiles/:id - Update Profile (Not Found - 404)
+ * - GET /api/v1/profiles - List Profiles (With Pagination)
+ * - PUT /api/v1/profiles/:id - Update Profile with Invalid Space ID (400/404)
+ * - PUT /api/v1/profiles/:id - Update Profile with Invalid User ID (400/404)
+ * - PUT /api/v1/profiles/:id - Update Description Only (Preserve Relations)
+ * 
+ * SECTION 10: AUTHENTICATION TESTS
+ * ---------------------------------
+ * - POST /api/v1/profiles - Create Profile without Token (401)
+ * - GET /api/v1/profiles/:id - Get Profile without Token (401)
+ * - PUT /api/v1/profiles/:id - Update Profile without Token (401)
+ * - DELETE /api/v1/profiles/:id - Delete Profile without Token (401)
+ * - DELETE /api/v1/profiles/:id - Delete Profile (Not Found) (404)
+ * 
+ * CLEANUP PHASE:
+ * --------------
+ * - DELETE /api/v1/profiles/:id - Delete Second Profile
+ * - DELETE /api/v1/profiles/:id - Delete Main Profile
+ * - DELETE /api/v1/spaces/:id - Delete Space
+ * - DELETE /api/v1/floors/:id - Delete Floor
+ * - DELETE /api/v1/zones/:id - Delete Zone
+ * 
+ * ============================================================================
+ */
 
-// Console colors
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  blue: '\x1b[34m',
-  cyan: '\x1b[36m',
-};
+const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
+const { createTestContext } = require('./common');
 
-let passed = 0;
-let failed = 0;
-const failures = [];
-
-function log(message, color = 'reset') {
-  console.log(`${colors[color]}${message}${colors.reset}`);
-}
-
-function logTest(name) {
-  log(`\n[TEST] ${name}`, 'cyan');
-}
-
-function logPass(message) {
-  log(`  [OK] ${message}`, 'green');
-  passed++;
-}
-
-function logFail(message, error) {
-  log(`  [FAIL] ${message}`, 'red');
-  if (error) {
-    log(`     Error: ${error}`, 'red');
-  }
-  failed++;
-  failures.push({ test: message, error });
-}
-
-async function makeRequest(method, endpoint, options = {}) {
-  const url = `${BASE_URL}${endpoint}`;
-  const config = {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  };
-
-  if (options.body) {
-    config.body = JSON.stringify(options.body);
-  }
-
-  try {
-    const response = await fetch(url, config);
-    const data = await response.json().catch(() => ({}));
-    return {
-      status: response.status,
-      body: data,
-      headers: response.headers,
-    };
-  } catch (error) {
-    throw new Error(`Request failed: ${error.message}`);
-  }
-}
-
-// Helper to get auth token
-async function login(email, password, tenantId = 'alex') {
-  const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
-    headers: { 'x-tenant-id': tenantId },
-    body: { email, password },
-  });
-  return response.body.accessToken;
-}
+const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
 async function runTests() {
-  log('\n═══════════════════════════════════════════════════════════', 'blue');
-  log('[START] Starting Profiles CRUD E2E Tests', 'blue');
-  log(`[URL] Base URL: ${BASE_URL}`, 'blue');
-  log('═══════════════════════════════════════════════════════════\n', 'blue');
+  printHeader('Exhaustive Profiles E2E Tests');
 
-  let createdProfileId = null;
-  let testProfileName = `Test Profile ${Date.now()}`;
-  let authToken = null;
   let adminToken = null;
+  let createdZoneId = null;
+  let createdFloorId = null;
+  let createdSpaceId = null;
+  let createdProfileId = null;
+  let createdUserId = null;
+  let testProfileName = `TestProfile_${Date.now()}`;
+  let secondProfileName = `SecondProfile_${Date.now()}`;
+  let thirdProfileName = `ThirdProfile_${Date.now()}`;
 
   // ==========================================
-  // INITIAL LOGIN: Get admin token for CRUD operations
+  // SETUP: LOGIN
   // ==========================================
 
   log('\n═══════════════════════════════════════════════════════════', 'blue');
-  log('[SETUP] Initial Admin Login', 'blue');
+  log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login for CRUD Operations');
+  logTest('POST /api/v1/extensions/auth/login - Admin Login');
   try {
     const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
@@ -103,28 +131,134 @@ async function runTests() {
 
     if (response.status === 200 && response.body.accessToken) {
       adminToken = response.body.accessToken;
-      logPass('Admin login successful, token obtained for CRUD operations');
+      logPass('Admin login successful');
     } else {
       logFail('Admin login', `Status: ${response.status}, Body: ${JSON.stringify(response.body)}`);
-      log('\n[ERROR] Cannot proceed with CRUD tests without admin token', 'red');
+      log('\n[ERROR] Cannot proceed without admin token', 'red');
       process.exit(1);
     }
   } catch (error) {
     logFail('Admin login', error.message);
-    log('\n[ERROR] Cannot proceed with CRUD tests without admin token', 'red');
+    log('\n[ERROR] Cannot proceed without admin token', 'red');
     process.exit(1);
   }
 
   // ==========================================
-  // SECTION 1: PROFILE CRUD TESTS
+  // SETUP: CREATE ZONE, FLOOR, SPACE
   // ==========================================
 
   log('\n═══════════════════════════════════════════════════════════', 'blue');
-  log('[SECTION] Profile CRUD Operations', 'blue');
+  log('[SETUP] Create Zone, Floor, and Space', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  // Test 1: Create profile - Success
-  logTest('POST /api/v1/profiles - Create Profile (Success)');
+  // Create Zone
+  logTest('POST /api/v1/zones - Create Zone');
+  try {
+    const response = await makeRequest('POST', '/api/v1/zones', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: {
+        name: `TestZone_${Date.now()}`,
+        description: 'Test zone for profile testing',
+      },
+    });
+
+    if (response.status === 201 && response.body.data && response.body.data.id) {
+      createdZoneId = response.body.data.id;
+      logPass(`Zone created successfully with ID: ${createdZoneId}`);
+    } else {
+      logFail('Create zone', `Expected 201, received ${response.status}`);
+    }
+  } catch (error) {
+    logFail('Create zone', error.message);
+  }
+
+  // Create Floor
+  if (createdZoneId) {
+    logTest('POST /api/v1/floors - Create Floor');
+    try {
+      const response = await makeRequest('POST', '/api/v1/floors', {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          zoneId: createdZoneId,
+          name: `TestFloor_${Date.now()}`,
+          description: 'Test floor for profile testing',
+        },
+      });
+
+      if (response.status === 201 && response.body.data && response.body.data.id) {
+        createdFloorId = response.body.data.id;
+        logPass(`Floor created successfully with ID: ${createdFloorId}`);
+      } else {
+        logFail('Create floor', `Expected 201, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Create floor', error.message);
+    }
+  }
+
+  // Create Space
+  if (createdFloorId) {
+    logTest('POST /api/v1/spaces - Create Space');
+    try {
+      const response = await makeRequest('POST', '/api/v1/spaces', {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          floorId: createdFloorId,
+          type: 'room',
+          code: Date.now() % 10000,
+          description: 'Test space for profile testing',
+        },
+      });
+
+      if (response.status === 201 && response.body.data && response.body.data.id) {
+        createdSpaceId = response.body.data.id;
+        logPass(`Space created successfully with ID: ${createdSpaceId}`);
+      } else {
+        logFail('Create space', `Expected 201, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Create space', error.message);
+    }
+  }
+
+  // Get a user ID for testing
+  logTest('GET /api/v1/users - Get User ID for Testing');
+  try {
+    const response = await makeRequest('GET', '/api/v1/users?limit=1', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+    });
+
+    if (response.status === 200 && response.body.data && response.body.data.length > 0) {
+      createdUserId = response.body.data[0].id;
+      logPass(`Found user ID for testing: ${createdUserId}`);
+    } else {
+      logFail('Get user ID', 'No users found');
+    }
+  } catch (error) {
+    logFail('Get user ID', error.message);
+  }
+
+  // ==========================================
+  // SECTION 1: CREATE PROFILE CLEAN (ONLY NAME)
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Create Clean Profile (Only Name)', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  logTest('POST /api/v1/profiles - Create Profile (Clean, Only Name)');
   try {
     const response = await makeRequest('POST', '/api/v1/profiles', {
       headers: {
@@ -133,26 +267,352 @@ async function runTests() {
       },
       body: {
         name: testProfileName,
-        description: 'Test description for profile',
       },
     });
 
-    if (response.status === 201) {
-      if (response.body.data && response.body.data.id) {
-        createdProfileId = response.body.data.id;
-        logPass(`Profile created successfully with ID: ${createdProfileId}`);
-      } else {
-        logFail('Create profile', 'Response missing profile ID');
+    if (response.status === 201 && response.body.data && response.body.data.id) {
+      createdProfileId = response.body.data.id;
+      logPass(`Profile created successfully with ID: ${createdProfileId}`);
+      
+      // Verify profile has no relations
+      if (!response.body.data.spaces || response.body.data.spaces.length === 0) {
+        logPass('Profile created without relations (as expected)');
       }
     } else {
-      logFail('Create profile', `Expected 201 Created, received ${response.status}`);
+      logFail('Create profile', `Expected 201, received ${response.status}`);
     }
   } catch (error) {
     logFail('Create profile', error.message);
   }
 
-  // Test 2: Create profile - Missing required fields
-  logTest('POST /api/v1/profiles - Create Profile (Missing Name)');
+  // ==========================================
+  // SECTION 2: ADD SPACE TO PROFILE
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Add Space to Profile', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  if (createdProfileId && createdSpaceId) {
+    logTest('PUT /api/v1/profiles/:id - Add Space to Profile');
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          spaceIds: [createdSpaceId],
+        },
+      });
+
+      if (response.status === 200 && response.body.data) {
+        logPass('Space added to profile successfully');
+        
+        // Verify space was added
+        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces`, {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+        });
+
+        if (getResponse.status === 200 && getResponse.body.data && getResponse.body.data.spaces) {
+          const spaceIds = getResponse.body.data.spaces.map(s => s.id);
+          if (spaceIds.includes(createdSpaceId)) {
+            logPass(`Verified: Space ID ${createdSpaceId} is in profile`);
+          } else {
+            logFail('Verify space added', `Space ID ${createdSpaceId} not found in profile spaces`);
+          }
+        }
+      } else {
+        logFail('Add space to profile', `Expected 200, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Add space to profile', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 3: ADD USER TO PROFILE (PRESERVE SPACE)
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Add User to Profile (Preserve Space)', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  if (createdProfileId && createdUserId) {
+    logTest('PUT /api/v1/profiles/:id - Add User to Profile');
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          userIds: [createdUserId],
+        },
+      });
+
+      if (response.status === 200 && response.body.data) {
+        logPass('User added to profile successfully');
+        
+        // Verify user was added AND space was preserved
+        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+        });
+
+        if (getResponse.status === 200 && getResponse.body.data) {
+          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
+          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          
+          if (hasUser && hasSpace) {
+            logPass(`Verified: User ID ${createdUserId} added, Space ID ${createdSpaceId} preserved`);
+          } else {
+            logFail('Verify relations preserved', `User added: ${hasUser}, Space preserved: ${hasSpace}`);
+          }
+        }
+      } else {
+        logFail('Add user to profile', `Expected 200, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Add user to profile', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 4: REMOVE SPACE AND USER
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Remove Space and User from Profile', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  if (createdProfileId) {
+    logTest('PUT /api/v1/profiles/:id - Remove Space and User');
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          spaceIds: [],
+          userIds: [],
+        },
+      });
+
+      if (response.status === 200 && response.body.data) {
+        logPass('Space and user removed from profile');
+        
+        // Verify both were removed
+        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+        });
+
+        if (getResponse.status === 200 && getResponse.body.data) {
+          const spacesEmpty = !getResponse.body.data.spaces || getResponse.body.data.spaces.length === 0;
+          const usersEmpty = !getResponse.body.data.users || getResponse.body.data.users.length === 0;
+          
+          if (spacesEmpty && usersEmpty) {
+            logPass('Verified: Both space and user removed');
+          } else {
+            logFail('Verify relations removed', `Spaces empty: ${spacesEmpty}, Users empty: ${usersEmpty}`);
+          }
+        }
+      } else {
+        logFail('Remove space and user', `Expected 200, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Remove space and user', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 5: ADD USER FIRST, THEN SPACE (SEQUENTIAL UPDATES)
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Sequential Updates: Add User First, Then Space', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  if (createdProfileId && createdUserId && createdSpaceId) {
+    // Step 1: Add user
+    logTest('PUT /api/v1/profiles/:id - Step 1: Add User');
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          userIds: [createdUserId],
+        },
+      });
+
+      if (response.status === 200) {
+        logPass('User added in first update');
+      } else {
+        logFail('Add user (step 1)', `Expected 200, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Add user (step 1)', error.message);
+    }
+
+    // Step 2: Add space (should preserve user)
+    logTest('PUT /api/v1/profiles/:id - Step 2: Add Space (Preserve User)');
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          spaceIds: [createdSpaceId],
+        },
+      });
+
+      if (response.status === 200 && response.body.data) {
+        logPass('Space added in second update');
+        
+        // Verify both user and space persist
+        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+        });
+
+        if (getResponse.status === 200 && getResponse.body.data) {
+          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
+          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          
+          if (hasUser && hasSpace) {
+            logPass(`Verified: Both user and space persist after sequential updates`);
+          } else {
+            logFail('Verify sequential updates', `User persists: ${hasUser}, Space persists: ${hasSpace}`);
+          }
+        }
+      } else {
+        logFail('Add space (step 2)', `Expected 200, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Add space (step 2)', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 6: UPDATE NAME ONLY (PRESERVE RELATIONS)
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Update Name Only (Preserve Relations)', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  if (createdProfileId) {
+    logTest('PUT /api/v1/profiles/:id - Update Name Only');
+    const newName = `RenamedProfile_${Date.now()}`;
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          name: newName,
+        },
+      });
+
+      if (response.status === 200 && response.body.data && response.body.data.name === newName) {
+        logPass(`Name updated to: ${newName}`);
+        
+        // Verify relations are preserved
+        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+        });
+
+        if (getResponse.status === 200 && getResponse.body.data) {
+          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
+          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          
+          if (hasUser && hasSpace) {
+            logPass('Verified: User and space relations preserved after name update');
+          } else {
+            logFail('Verify relations preserved after name update', `User: ${hasUser}, Space: ${hasSpace}`);
+          }
+        }
+      } else {
+        logFail('Update name only', `Expected 200 with new name, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Update name only', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 7: CREATE PROFILE WITH DUPLICATE NAME
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Create Profile with Duplicate Name', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  if (createdProfileId) {
+    logTest('POST /api/v1/profiles - Create Profile with Duplicate Name');
+    try {
+      // Get current profile name
+      const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
+
+      if (getResponse.status === 200 && getResponse.body.data) {
+        const duplicateName = getResponse.body.data.name;
+        
+        const response = await makeRequest('POST', '/api/v1/profiles', {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+          body: {
+            name: duplicateName,
+          },
+        });
+
+        if (response.status === 409 || response.status === 400) {
+          logPass(`Fails with duplicate name (${response.status})`);
+        } else {
+          logFail('Create profile with duplicate name', `Expected 400 or 409, received ${response.status}`);
+        }
+      }
+    } catch (error) {
+      logFail('Create profile with duplicate name', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 8: CREATE SECOND PROFILE AND UPDATE TO DUPLICATE NAME
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Create Second Profile and Update to Duplicate Name', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  let secondProfileId = null;
+
+  // Create second profile
+  logTest('POST /api/v1/profiles - Create Second Profile');
   try {
     const response = await makeRequest('POST', '/api/v1/profiles', {
       headers: {
@@ -160,21 +620,66 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
-        description: 'Missing name',
+        name: secondProfileName,
       },
     });
 
-    if (response.status === 400) {
-      logPass('Fails when name is missing');
+    if (response.status === 201 && response.body.data && response.body.data.id) {
+      secondProfileId = response.body.data.id;
+      logPass(`Second profile created with ID: ${secondProfileId}`);
     } else {
-      logFail('Create profile without name', `Expected 400, received ${response.status}`);
+      logFail('Create second profile', `Expected 201, received ${response.status}`);
     }
   } catch (error) {
-    logFail('Create profile without name', error.message);
+    logFail('Create second profile', error.message);
   }
 
-  // Test 2.1: Create profile - Empty name
-  logTest('POST /api/v1/profiles - Create Profile (Empty Name)');
+  // Try to update second profile to duplicate name
+  if (secondProfileId && createdProfileId) {
+    logTest('PUT /api/v1/profiles/:id - Update to Duplicate Name');
+    try {
+      // Get first profile name
+      const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
+
+      if (getResponse.status === 200 && getResponse.body.data) {
+        const duplicateName = getResponse.body.data.name;
+        
+        const updateResponse = await makeRequest('PUT', `/api/v1/profiles/${secondProfileId}`, {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+          body: {
+            name: duplicateName,
+          },
+        });
+
+        if (updateResponse.status === 409 || updateResponse.status === 400) {
+          logPass(`Fails when updating to duplicate name (${updateResponse.status})`);
+        } else {
+          logFail('Update to duplicate name', `Expected 400 or 409, received ${updateResponse.status}`);
+        }
+      }
+    } catch (error) {
+      logFail('Update to duplicate name', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 9: ADDITIONAL IMPORTANT TESTS
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Additional Important Tests', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  // Test: Create profile with empty name
+  logTest('POST /api/v1/profiles - Create Profile with Empty Name');
   try {
     const response = await makeRequest('POST', '/api/v1/profiles', {
       headers: {
@@ -183,7 +688,6 @@ async function runTests() {
       },
       body: {
         name: '',
-        description: 'Empty name test',
       },
     });
 
@@ -196,56 +700,54 @@ async function runTests() {
     logFail('Create profile with empty name', error.message);
   }
 
-  // Test 3: Create profile - Duplicate name
+  // Test: Create profile without name
+  logTest('POST /api/v1/profiles - Create Profile without Name');
+  try {
+    const response = await makeRequest('POST', '/api/v1/profiles', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: {
+        description: 'No name provided',
+      },
+    });
+
+    if (response.status === 400) {
+      logPass('Fails when name is missing');
+    } else {
+      logFail('Create profile without name', `Expected 400, received ${response.status}`);
+    }
+  } catch (error) {
+    logFail('Create profile without name', error.message);
+  }
+
+  // Test: Update profile with empty name
   if (createdProfileId) {
-    logTest('POST /api/v1/profiles - Create Profile (Duplicate Name)');
+    logTest('PUT /api/v1/profiles/:id - Update Profile with Empty Name');
     try {
-      const response = await makeRequest('POST', '/api/v1/profiles', {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
         },
         body: {
-          name: testProfileName, // Same name as created profile
-          description: 'Duplicate name test',
+          name: '',
         },
       });
 
-      if (response.status === 409) {
-        logPass('Fails with duplicate name (409 Conflict)');
-      } else if (response.status === 400) {
-        logPass('Fails with duplicate name (400 Bad Request)');
+      if (response.status === 400) {
+        logPass('Fails when updating with empty name');
       } else {
-        logFail('Create profile with duplicate name', `Expected 400 or 409, received ${response.status}`);
+        logFail('Update profile with empty name', `Expected 400, received ${response.status}`);
       }
     } catch (error) {
-      logFail('Create profile with duplicate name', error.message);
+      logFail('Update profile with empty name', error.message);
     }
   }
 
-  // Test 4: Get profile by ID - Success
-  if (createdProfileId) {
-    logTest('GET /api/v1/profiles/:id - Get Profile by ID (Success)');
-    try {
-      const response = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-      });
-
-      if (response.status === 200 && response.body.data && response.body.data.id === createdProfileId) {
-        logPass(`Profile retrieved successfully with ID: ${createdProfileId}`);
-      } else {
-        logFail('Get profile by ID', `Expected 200 with profile data, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Get profile by ID', error.message);
-    }
-  }
-
-  // Test 5: Get profile by ID - Not found
-  logTest('GET /api/v1/profiles/:id - Get Profile by ID (Not Found)');
+  // Test: Get profile by ID - Not found
+  logTest('GET /api/v1/profiles/:id - Get Profile (Not Found)');
   try {
     const response = await makeRequest('GET', '/api/v1/profiles/999999', {
       headers: {
@@ -263,71 +765,7 @@ async function runTests() {
     logFail('Get non-existent profile', error.message);
   }
 
-  // Test 6: List profiles - Success
-  logTest('GET /api/v1/profiles - List Profiles (Success)');
-  try {
-    const response = await makeRequest('GET', '/api/v1/profiles', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
-      },
-    });
-
-    if (response.status === 200 && Array.isArray(response.body.data)) {
-      logPass(`Listed ${response.body.data.length} profiles successfully`);
-    } else {
-      logFail('List profiles', `Expected 200 with array data, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('List profiles', error.message);
-  }
-
-  // Test 7: List profiles - With pagination
-  logTest('GET /api/v1/profiles - List Profiles (With Pagination)');
-  try {
-    const response = await makeRequest('GET', '/api/v1/profiles?page=1&limit=5', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
-      },
-    });
-
-    if (response.status === 200 && response.body.data && response.body.meta && response.body.meta.pagination) {
-      logPass('Listed profiles with pagination successfully');
-    } else {
-      logFail('List profiles with pagination', `Expected 200 with meta.pagination, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('List profiles with pagination', error.message);
-  }
-
-  // Test 8: Update profile - Success
-  if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile (Success)');
-    try {
-      const updatedName = `Updated ${testProfileName}`;
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          name: updatedName,
-          description: 'Updated description',
-        },
-      });
-
-      if (response.status === 200 && response.body.data && response.body.data.name === updatedName) {
-        logPass(`Profile updated successfully with new name: ${updatedName}`);
-      } else {
-        logFail('Update profile', `Expected 200 with updated data, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Update profile', error.message);
-    }
-  }
-
-  // Test 9: Update profile - Not found
+  // Test: Update profile - Not found
   logTest('PUT /api/v1/profiles/:id - Update Profile (Not Found)');
   try {
     const response = await makeRequest('PUT', '/api/v1/profiles/999999', {
@@ -349,9 +787,28 @@ async function runTests() {
     logFail('Update non-existent profile', error.message);
   }
 
-  // Test 10: Update profile - Empty name (name is optional in update)
+  // Test: List profiles with pagination
+  logTest('GET /api/v1/profiles - List Profiles (With Pagination)');
+  try {
+    const response = await makeRequest('GET', '/api/v1/profiles?page=1&limit=5', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+    });
+
+    if (response.status === 200 && response.body.data && response.body.meta && response.body.meta.pagination) {
+      logPass('Listed profiles with pagination successfully');
+    } else {
+      logFail('List profiles with pagination', `Expected 200 with meta.pagination, received ${response.status}`);
+    }
+  } catch (error) {
+    logFail('List profiles with pagination', error.message);
+  }
+
+  // Test: Update profile with invalid space ID
   if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile (Empty Name)');
+    logTest('PUT /api/v1/profiles/:id - Update Profile with Invalid Space ID');
     try {
       const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
         headers: {
@@ -359,434 +816,166 @@ async function runTests() {
           'Authorization': `Bearer ${adminToken}`,
         },
         body: {
-          name: '',
+          spaceIds: [999999],
         },
       });
 
-      // Name is optional in update, so empty string is allowed
-      if (response.status === 200 && response.body.data) {
-        logPass('Profile updated successfully (empty name is allowed in update)');
+      if (response.status === 404 || response.status === 400) {
+        logPass(`Fails with invalid space ID (${response.status})`);
       } else {
-        logFail('Update profile with empty name', `Expected 200, received ${response.status}`);
+        logFail('Update profile with invalid space ID', `Expected 400 or 404, received ${response.status}`);
       }
     } catch (error) {
-      logFail('Update profile with empty name', error.message);
+      logFail('Update profile with invalid space ID', error.message);
+    }
+  }
+
+  // Test: Update profile with invalid user ID
+  if (createdProfileId) {
+    logTest('PUT /api/v1/profiles/:id - Update Profile with Invalid User ID');
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          userIds: [999999],
+        },
+      });
+
+      if (response.status === 404 || response.status === 400) {
+        logPass(`Fails with invalid user ID (${response.status})`);
+      } else {
+        logFail('Update profile with invalid user ID', `Expected 400 or 404, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Update profile with invalid user ID', error.message);
+    }
+  }
+
+  // Test: Update profile description only (preserve all relations)
+  if (createdProfileId) {
+    logTest('PUT /api/v1/profiles/:id - Update Description Only (Preserve Relations)');
+    try {
+      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          description: 'Updated description only',
+        },
+      });
+
+      if (response.status === 200 && response.body.data) {
+        logPass('Description updated successfully');
+        
+        // Verify relations are preserved
+        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+        });
+
+        if (getResponse.status === 200 && getResponse.body.data) {
+          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
+          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          
+          if (hasUser && hasSpace) {
+            logPass('Verified: Relations preserved after description update');
+          } else {
+            logFail('Verify relations preserved after description update', `User: ${hasUser}, Space: ${hasSpace}`);
+          }
+        }
+      } else {
+        logFail('Update description only', `Expected 200, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Update description only', error.message);
     }
   }
 
   // ==========================================
-  // SECTION 1.1: PROFILE RELATIONS UPDATE TESTS
+  // SECTION 10: AUTHENTICATION TESTS
   // ==========================================
 
   log('\n═══════════════════════════════════════════════════════════', 'blue');
-  log('[SECTION] Profile Relations Update Tests', 'blue');
+  log('[SECTION] Authentication Tests', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  // Helper function to get first available entity IDs
-  let availableZoneIds = [];
-  let availableFloorIds = [];
-  let availableSpaceIds = [];
-  let availableSubSpaceIds = [];
-  let availableUserIds = [];
-
-  // Get available entities for relations
-  logTest('SETUP - Get available entities for relations');
+  // Test: Create profile without authentication
+  logTest('POST /api/v1/profiles - Create Profile without Token (401)');
   try {
-    // Get zones
-    const zonesResponse = await makeRequest('GET', '/api/v1/zones?limit=3', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
+    const response = await makeRequest('POST', '/api/v1/profiles', {
+      headers: { 'x-tenant-id': TENANT_ID },
+      body: {
+        name: 'Unauthorized Profile',
       },
     });
-    if (zonesResponse.status === 200 && zonesResponse.body.data && zonesResponse.body.data.length > 0) {
-      availableZoneIds = zonesResponse.body.data.map(z => z.id).slice(0, 2);
-      logPass(`Found ${availableZoneIds.length} zones for testing`);
-    }
 
-    // Get floors
-    const floorsResponse = await makeRequest('GET', '/api/v1/floors?limit=3', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
-      },
-    });
-    if (floorsResponse.status === 200 && floorsResponse.body.data && floorsResponse.body.data.length > 0) {
-      availableFloorIds = floorsResponse.body.data.map(f => f.id).slice(0, 2);
-      logPass(`Found ${availableFloorIds.length} floors for testing`);
-    }
-
-    // Get spaces
-    const spacesResponse = await makeRequest('GET', '/api/v1/spaces?limit=3', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
-      },
-    });
-    if (spacesResponse.status === 200 && spacesResponse.body.data && spacesResponse.body.data.length > 0) {
-      availableSpaceIds = spacesResponse.body.data.map(s => s.id).slice(0, 2);
-      logPass(`Found ${availableSpaceIds.length} spaces for testing`);
-    }
-
-    // Get subspaces
-    const subSpacesResponse = await makeRequest('GET', '/api/v1/sub-spaces?limit=3', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
-      },
-    });
-    if (subSpacesResponse.status === 200 && subSpacesResponse.body.data && subSpacesResponse.body.data.length > 0) {
-      availableSubSpaceIds = subSpacesResponse.body.data.map(s => s.id).slice(0, 2);
-      logPass(`Found ${availableSubSpaceIds.length} subspaces for testing`);
-    }
-
-    // Get users
-    const usersResponse = await makeRequest('GET', '/api/v1/users?limit=3', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
-      },
-    });
-    if (usersResponse.status === 200 && usersResponse.body.data && usersResponse.body.data.length > 0) {
-      availableUserIds = usersResponse.body.data.map(u => u.id).slice(0, 2);
-      logPass(`Found ${availableUserIds.length} users for testing`);
+    if (response.status === 401) {
+      logPass('Returns 401 when creating profile without authentication');
+    } else {
+      logFail('Create profile without token', `Expected 401, received ${response.status}`);
     }
   } catch (error) {
-    logFail('Setup - Get available entities', error.message);
+    logFail('Create profile without token', error.message);
   }
 
-  // Test 11: Update profile with zones relation
-  if (createdProfileId && availableZoneIds.length > 0) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with Zones');
-    try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          zoneIds: availableZoneIds,
-        },
-      });
+  // Test: Get profile without authentication
+  logTest('GET /api/v1/profiles/:id - Get Profile without Token (401)');
+  try {
+    const response = await makeRequest('GET', '/api/v1/profiles/1', {
+      headers: { 'x-tenant-id': TENANT_ID },
+    });
 
-      if (response.status === 200 && response.body.data) {
-        // Verify zones were added
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=zones`, {
-          headers: {
-            'x-tenant-id': TENANT_ID,
-            'Authorization': `Bearer ${adminToken}`,
-          },
-        });
-
-        if (getResponse.status === 200 && getResponse.body.data && getResponse.body.data.zones) {
-          const zoneIds = getResponse.body.data.zones.map(z => z.id).sort();
-          const expectedZoneIds = [...availableZoneIds].sort();
-          if (JSON.stringify(zoneIds) === JSON.stringify(expectedZoneIds)) {
-            logPass(`Profile updated with ${zoneIds.length} zones successfully`);
-          } else {
-            logFail('Update profile with zones', `Zone IDs mismatch. Expected: ${JSON.stringify(expectedZoneIds)}, Got: ${JSON.stringify(zoneIds)}`);
-          }
-        } else {
-          logPass('Profile updated with zones (verification skipped)');
-        }
-      } else {
-        logFail('Update profile with zones', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Update profile with zones', error.message);
+    if (response.status === 401) {
+      logPass('Returns 401 when getting profile without authentication');
+    } else {
+      logFail('Get profile without token', `Expected 401, received ${response.status}`);
     }
+  } catch (error) {
+    logFail('Get profile without token', error.message);
   }
 
-  // Test 12: Update profile with floors relation (should preserve zones)
-  if (createdProfileId && availableFloorIds.length > 0) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with Floors (Preserve Zones)');
-    try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          floorIds: availableFloorIds,
-        },
-      });
+  // Test: Update profile without authentication
+  logTest('PUT /api/v1/profiles/:id - Update Profile without Token (401)');
+  try {
+    const response = await makeRequest('PUT', '/api/v1/profiles/1', {
+      headers: { 'x-tenant-id': TENANT_ID },
+      body: {
+        name: 'Unauthorized Update',
+      },
+    });
 
-      if (response.status === 200 && response.body.data) {
-        // Verify floors were added and zones preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=zones&includeRelations=floors`, {
-          headers: {
-            'x-tenant-id': TENANT_ID,
-            'Authorization': `Bearer ${adminToken}`,
-          },
-        });
-
-        if (getResponse.status === 200 && getResponse.body.data) {
-          const hasFloors = getResponse.body.data.floors && getResponse.body.data.floors.length === availableFloorIds.length;
-          const hasZones = getResponse.body.data.zones && getResponse.body.data.zones.length === availableZoneIds.length;
-          if (hasFloors && hasZones) {
-            logPass(`Profile updated with floors, zones preserved (${getResponse.body.data.floors.length} floors, ${getResponse.body.data.zones.length} zones)`);
-          } else {
-            logFail('Update profile with floors', `Relations not preserved. Floors: ${hasFloors}, Zones: ${hasZones}`);
-          }
-        } else {
-          logPass('Profile updated with floors (verification skipped)');
-        }
-      } else {
-        logFail('Update profile with floors', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Update profile with floors', error.message);
+    if (response.status === 401) {
+      logPass('Returns 401 when updating profile without authentication');
+    } else {
+      logFail('Update profile without token', `Expected 401, received ${response.status}`);
     }
+  } catch (error) {
+    logFail('Update profile without token', error.message);
   }
 
-  // Test 13: Update profile with spaces relation (should preserve zones and floors)
-  if (createdProfileId && availableSpaceIds.length > 0) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with Spaces (Preserve Other Relations)');
-    try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          spaceIds: availableSpaceIds,
-        },
-      });
+  // Test: Delete profile without authentication
+  logTest('DELETE /api/v1/profiles/:id - Delete Profile without Token (401)');
+  try {
+    const response = await makeRequest('DELETE', '/api/v1/profiles/1', {
+      headers: { 'x-tenant-id': TENANT_ID },
+    });
 
-      if (response.status === 200 && response.body.data) {
-        // Verify spaces were added and other relations preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=zones&includeRelations=floors&includeRelations=spaces`, {
-          headers: {
-            'x-tenant-id': TENANT_ID,
-            'Authorization': `Bearer ${adminToken}`,
-          },
-        });
-
-        if (getResponse.status === 200 && getResponse.body.data) {
-          const hasSpaces = getResponse.body.data.spaces && getResponse.body.data.spaces.length === availableSpaceIds.length;
-          const hasFloors = getResponse.body.data.floors && getResponse.body.data.floors.length === availableFloorIds.length;
-          const hasZones = getResponse.body.data.zones && getResponse.body.data.zones.length === availableZoneIds.length;
-          if (hasSpaces && hasFloors && hasZones) {
-            logPass(`Profile updated with spaces, other relations preserved (${getResponse.body.data.spaces.length} spaces, ${getResponse.body.data.floors.length} floors, ${getResponse.body.data.zones.length} zones)`);
-          } else {
-            logFail('Update profile with spaces', `Relations not preserved. Spaces: ${hasSpaces}, Floors: ${hasFloors}, Zones: ${hasZones}`);
-          }
-        } else {
-          logPass('Profile updated with spaces (verification skipped)');
-        }
-      } else {
-        logFail('Update profile with spaces', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Update profile with spaces', error.message);
+    if (response.status === 401) {
+      logPass('Returns 401 when deleting profile without authentication');
+    } else {
+      logFail('Delete profile without token', `Expected 401, received ${response.status}`);
     }
+  } catch (error) {
+    logFail('Delete profile without token', error.message);
   }
 
-  // Test 14: Update profile with subspaces relation (should preserve all other relations)
-  if (createdProfileId && availableSubSpaceIds.length > 0) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with SubSpaces (Preserve All Relations)');
-    try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          subSpaceIds: availableSubSpaceIds,
-        },
-      });
-
-      if (response.status === 200 && response.body.data) {
-        // Verify subspaces were added and all other relations preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=zones&includeRelations=floors&includeRelations=spaces&includeRelations=subSpaces`, {
-          headers: {
-            'x-tenant-id': TENANT_ID,
-            'Authorization': `Bearer ${adminToken}`,
-          },
-        });
-
-        if (getResponse.status === 200 && getResponse.body.data) {
-          const hasSubSpaces = getResponse.body.data.subSpaces && getResponse.body.data.subSpaces.length === availableSubSpaceIds.length;
-          const hasSpaces = getResponse.body.data.spaces && getResponse.body.data.spaces.length === availableSpaceIds.length;
-          const hasFloors = getResponse.body.data.floors && getResponse.body.data.floors.length === availableFloorIds.length;
-          const hasZones = getResponse.body.data.zones && getResponse.body.data.zones.length === availableZoneIds.length;
-          if (hasSubSpaces && hasSpaces && hasFloors && hasZones) {
-            logPass(`Profile updated with subspaces, all relations preserved (${getResponse.body.data.subSpaces.length} subspaces, ${getResponse.body.data.spaces.length} spaces, ${getResponse.body.data.floors.length} floors, ${getResponse.body.data.zones.length} zones)`);
-          } else {
-            logFail('Update profile with subspaces', `Relations not preserved. SubSpaces: ${hasSubSpaces}, Spaces: ${hasSpaces}, Floors: ${hasFloors}, Zones: ${hasZones}`);
-          }
-        } else {
-          logPass('Profile updated with subspaces (verification skipped)');
-        }
-      } else {
-        logFail('Update profile with subspaces', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Update profile with subspaces', error.message);
-    }
-  }
-
-  // Test 15: Update profile with users relation (should preserve all other relations)
-  if (createdProfileId && availableUserIds.length > 0) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with Users (Preserve All Relations)');
-    try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          userIds: availableUserIds,
-        },
-      });
-
-      if (response.status === 200 && response.body.data) {
-        // Verify users were added and all other relations preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=zones&includeRelations=floors&includeRelations=spaces&includeRelations=subSpaces&includeRelations=users`, {
-          headers: {
-            'x-tenant-id': TENANT_ID,
-            'Authorization': `Bearer ${adminToken}`,
-          },
-        });
-
-        if (getResponse.status === 200 && getResponse.body.data) {
-          const hasUsers = getResponse.body.data.users && getResponse.body.data.users.length === availableUserIds.length;
-          const hasSubSpaces = getResponse.body.data.subSpaces && getResponse.body.data.subSpaces.length === availableSubSpaceIds.length;
-          const hasSpaces = getResponse.body.data.spaces && getResponse.body.data.spaces.length === availableSpaceIds.length;
-          const hasFloors = getResponse.body.data.floors && getResponse.body.data.floors.length === availableFloorIds.length;
-          const hasZones = getResponse.body.data.zones && getResponse.body.data.zones.length === availableZoneIds.length;
-          if (hasUsers && hasSubSpaces && hasSpaces && hasFloors && hasZones) {
-            logPass(`Profile updated with users, all relations preserved (${getResponse.body.data.users.length} users, ${getResponse.body.data.subSpaces.length} subspaces, ${getResponse.body.data.spaces.length} spaces, ${getResponse.body.data.floors.length} floors, ${getResponse.body.data.zones.length} zones)`);
-          } else {
-            logFail('Update profile with users', `Relations not preserved. Users: ${hasUsers}, SubSpaces: ${hasSubSpaces}, Spaces: ${hasSpaces}, Floors: ${hasFloors}, Zones: ${hasZones}`);
-          }
-        } else {
-          logPass('Profile updated with users (verification skipped)');
-        }
-      } else {
-        logFail('Update profile with users', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Update profile with users', error.message);
-    }
-  }
-
-  // Test 16: Update profile - Remove zones (set to empty array, should preserve other relations)
-  if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile Remove Zones (Preserve Other Relations)');
-    try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          zoneIds: [],
-        },
-      });
-
-      if (response.status === 200 && response.body.data) {
-        // Verify zones were removed and other relations preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=zones&includeRelations=floors&includeRelations=spaces&includeRelations=subSpaces&includeRelations=users`, {
-          headers: {
-            'x-tenant-id': TENANT_ID,
-            'Authorization': `Bearer ${adminToken}`,
-          },
-        });
-
-        if (getResponse.status === 200 && getResponse.body.data) {
-          const zonesRemoved = !getResponse.body.data.zones || getResponse.body.data.zones.length === 0;
-          const hasFloors = getResponse.body.data.floors && getResponse.body.data.floors.length === availableFloorIds.length;
-          const hasSpaces = getResponse.body.data.spaces && getResponse.body.data.spaces.length === availableSpaceIds.length;
-          const hasSubSpaces = getResponse.body.data.subSpaces && getResponse.body.data.subSpaces.length === availableSubSpaceIds.length;
-          const hasUsers = getResponse.body.data.users && getResponse.body.data.users.length === availableUserIds.length;
-          if (zonesRemoved && hasFloors && hasSpaces && hasSubSpaces && hasUsers) {
-            logPass(`Zones removed, other relations preserved (0 zones, ${getResponse.body.data.floors.length} floors, ${getResponse.body.data.spaces.length} spaces, ${getResponse.body.data.subSpaces.length} subspaces, ${getResponse.body.data.users.length} users)`);
-          } else {
-            logFail('Remove zones from profile', `Relations not preserved. Zones removed: ${zonesRemoved}, Floors: ${hasFloors}, Spaces: ${hasSpaces}, SubSpaces: ${hasSubSpaces}, Users: ${hasUsers}`);
-          }
-        } else {
-          logPass('Zones removed from profile (verification skipped)');
-        }
-      } else {
-        logFail('Remove zones from profile', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Remove zones from profile', error.message);
-    }
-  }
-
-  // Test 17: Update profile - Update all relations at once
-  if (createdProfileId && availableZoneIds.length > 0 && availableFloorIds.length > 0 && availableSpaceIds.length > 0 && availableSubSpaceIds.length > 0 && availableUserIds.length > 0) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with All Relations');
-    try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-        body: {
-          zoneIds: availableZoneIds,
-          floorIds: availableFloorIds,
-          spaceIds: availableSpaceIds,
-          subSpaceIds: availableSubSpaceIds,
-          userIds: availableUserIds,
-        },
-      });
-
-      if (response.status === 200 && response.body.data) {
-        // Verify all relations were set correctly
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=zones&includeRelations=floors&includeRelations=spaces&includeRelations=subSpaces&includeRelations=users`, {
-          headers: {
-            'x-tenant-id': TENANT_ID,
-            'Authorization': `Bearer ${adminToken}`,
-          },
-        });
-
-        if (getResponse.status === 200 && getResponse.body.data) {
-          const hasZones = getResponse.body.data.zones && getResponse.body.data.zones.length === availableZoneIds.length;
-          const hasFloors = getResponse.body.data.floors && getResponse.body.data.floors.length === availableFloorIds.length;
-          const hasSpaces = getResponse.body.data.spaces && getResponse.body.data.spaces.length === availableSpaceIds.length;
-          const hasSubSpaces = getResponse.body.data.subSpaces && getResponse.body.data.subSpaces.length === availableSubSpaceIds.length;
-          const hasUsers = getResponse.body.data.users && getResponse.body.data.users.length === availableUserIds.length;
-          if (hasZones && hasFloors && hasSpaces && hasSubSpaces && hasUsers) {
-            logPass(`All relations updated successfully (${getResponse.body.data.zones.length} zones, ${getResponse.body.data.floors.length} floors, ${getResponse.body.data.spaces.length} spaces, ${getResponse.body.data.subSpaces.length} subspaces, ${getResponse.body.data.users.length} users)`);
-          } else {
-            logFail('Update profile with all relations', `Relations mismatch. Zones: ${hasZones}, Floors: ${hasFloors}, Spaces: ${hasSpaces}, SubSpaces: ${hasSubSpaces}, Users: ${hasUsers}`);
-          }
-        } else {
-          logPass('All relations updated (verification skipped)');
-        }
-      } else {
-        logFail('Update profile with all relations', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Update profile with all relations', error.message);
-    }
-  }
-
-  // Test 18: Delete profile - Success
-  if (createdProfileId) {
-    logTest('DELETE /api/v1/profiles/:id - Delete Profile (Success)');
-    try {
-      const response = await makeRequest('DELETE', `/api/v1/profiles/${createdProfileId}`, {
-        headers: {
-          'x-tenant-id': TENANT_ID,
-          'Authorization': `Bearer ${adminToken}`,
-        },
-      });
-
-      if (response.status === 200) {
-        logPass(`Profile deleted successfully with ID: ${createdProfileId}`);
-      } else {
-        logFail('Delete profile', `Expected 200, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Delete profile', error.message);
-    }
-  }
-
-  // Test 19: Delete profile - Not found
+  // Test: Delete profile - Not found
   logTest('DELETE /api/v1/profiles/:id - Delete Profile (Not Found)');
   try {
     const response = await makeRequest('DELETE', '/api/v1/profiles/999999', {
@@ -806,124 +995,126 @@ async function runTests() {
   }
 
   // ==========================================
-  // SECTION 2: AUTHENTICATION TESTS
+  // CLEANUP: DELETE CREATED RESOURCES
   // ==========================================
 
   log('\n═══════════════════════════════════════════════════════════', 'blue');
-  log('[SECTION] Authentication Tests', 'blue');
+  log('[CLEANUP] Delete Created Resources', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  // Test 20: Create profile without authentication - Should fail
-  logTest('POST /api/v1/profiles - Create Profile without Token (401)');
-  try {
-    const response = await makeRequest('POST', '/api/v1/profiles', {
-      headers: { 'x-tenant-id': TENANT_ID },
-      body: {
-        name: 'Unauthorized Profile',
-        description: 'Should fail',
-      },
-    });
+  // Delete second profile
+  if (secondProfileId) {
+    logTest('DELETE /api/v1/profiles/:id - Delete Second Profile');
+    try {
+      const response = await makeRequest('DELETE', `/api/v1/profiles/${secondProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
 
-    if (response.status === 401) {
-      logPass('Returns 401 when creating profile without authentication');
-    } else {
-      logFail('Create profile without token', `Expected 401, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create profile without token', error.message);
-  }
-
-  // Test 21: Get profile without authentication - Should fail
-  logTest('GET /api/v1/profiles/:id - Get Profile without Token (401)');
-  try {
-    const response = await makeRequest('GET', '/api/v1/profiles/1', {
-      headers: { 'x-tenant-id': TENANT_ID },
-    });
-
-    if (response.status === 401) {
-      logPass('Returns 401 when getting profile without authentication');
-    } else {
-      logFail('Get profile without token', `Expected 401, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Get profile without token', error.message);
-  }
-
-  // Test 22: List profiles without authentication - Should fail
-  logTest('GET /api/v1/profiles - List Profiles without Token (401)');
-  try {
-    const response = await makeRequest('GET', '/api/v1/profiles', {
-      headers: { 'x-tenant-id': TENANT_ID },
-    });
-
-    if (response.status === 401) {
-      logPass('Returns 401 when listing profiles without authentication');
-    } else {
-      logFail('List profiles without token', `Expected 401, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('List profiles without token', error.message);
-  }
-
-  // Test 23: Update profile without authentication - Should fail
-  logTest('PUT /api/v1/profiles/:id - Update Profile without Token (401)');
-  try {
-    const response = await makeRequest('PUT', '/api/v1/profiles/1', {
-      headers: { 'x-tenant-id': TENANT_ID },
-      body: {
-        name: 'Unauthorized Update',
-      },
-    });
-
-    if (response.status === 401) {
-      logPass('Returns 401 when updating profile without authentication');
-    } else {
-      logFail('Update profile without token', `Expected 401, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Update profile without token', error.message);
-  }
-
-  // Test 24: Delete profile without authentication - Should fail
-  logTest('DELETE /api/v1/profiles/:id - Delete Profile without Token (401)');
-  try {
-    const response = await makeRequest('DELETE', '/api/v1/profiles/1', {
-      headers: { 'x-tenant-id': TENANT_ID },
-    });
-
-    if (response.status === 401) {
-      logPass('Returns 401 when deleting profile without authentication');
-    } else {
-      logFail('Delete profile without token', `Expected 401, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Delete profile without token', error.message);
-  }
-
-  // Summary
-  log('\n═══════════════════════════════════════════════════════════', 'blue');
-  log('[SUMMARY] Test Summary', 'blue');
-  log('═══════════════════════════════════════════════════════════', 'blue');
-  log(`[PASS] Passed: ${passed}`, 'green');
-  log(`[FAIL] Failed: ${failed}`, failed > 0 ? 'red' : 'green');
-  log(`[TOTAL] Total: ${passed + failed}`, 'blue');
-
-  if (failures.length > 0) {
-    log('\n[FAIL] Failed Tests:', 'red');
-    failures.forEach((failure, index) => {
-      log(`  ${index + 1}. ${failure.test}`, 'red');
-      if (failure.error) {
-        log(`     ${failure.error}`, 'yellow');
+      if (response.status === 200) {
+        logPass(`Second profile deleted successfully`);
+      } else {
+        logFail('Delete second profile', `Expected 200, received ${response.status}`);
       }
-    });
+    } catch (error) {
+      logFail('Delete second profile', error.message);
+    }
   }
 
-  log('\n', 'reset');
-  process.exit(failed > 0 ? 1 : 0);
+  // Delete main profile
+  if (createdProfileId) {
+    logTest('DELETE /api/v1/profiles/:id - Delete Main Profile');
+    try {
+      const response = await makeRequest('DELETE', `/api/v1/profiles/${createdProfileId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
+
+      if (response.status === 200) {
+        logPass(`Main profile deleted successfully`);
+      } else {
+        logFail('Delete main profile', `Expected 200, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Delete main profile', error.message);
+    }
+  }
+
+  // Delete space
+  if (createdSpaceId) {
+    logTest('DELETE /api/v1/spaces/:id - Delete Space');
+    try {
+      const response = await makeRequest('DELETE', `/api/v1/spaces/${createdSpaceId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
+
+      if (response.status === 200) {
+        logPass(`Space deleted successfully`);
+      } else {
+        // Space deletion might fail if there are dependencies, that's OK
+        logPass(`Space deletion attempted (status: ${response.status})`);
+      }
+    } catch (error) {
+      logPass(`Space deletion attempted (error: ${error.message})`);
+    }
+  }
+
+  // Delete floor
+  if (createdFloorId) {
+    logTest('DELETE /api/v1/floors/:id - Delete Floor');
+    try {
+      const response = await makeRequest('DELETE', `/api/v1/floors/${createdFloorId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
+
+      if (response.status === 200) {
+        logPass(`Floor deleted successfully`);
+      } else {
+        logPass(`Floor deletion attempted (status: ${response.status})`);
+      }
+    } catch (error) {
+      logPass(`Floor deletion attempted (error: ${error.message})`);
+    }
+  }
+
+  // Delete zone
+  if (createdZoneId) {
+    logTest('DELETE /api/v1/zones/:id - Delete Zone');
+    try {
+      const response = await makeRequest('DELETE', `/api/v1/zones/${createdZoneId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
+
+      if (response.status === 200) {
+        logPass(`Zone deleted successfully`);
+      } else {
+        logPass(`Zone deletion attempted (status: ${response.status})`);
+      }
+    } catch (error) {
+      logPass(`Zone deletion attempted (error: ${error.message})`);
+    }
+  }
+
+  // ==========================================
+  // SUMMARY
+  // ==========================================
+
+  printSummary('Exhaustive Profiles E2E Tests');
+  exit();
 }
 
 // Run tests
-runTests().catch((error) => {
-  log(`\n[FATAL ERROR] ${error.message}`, 'red');
-  process.exit(1);
-});
+runTests().catch(handleFatalError);

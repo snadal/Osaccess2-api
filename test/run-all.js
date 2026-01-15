@@ -1,19 +1,8 @@
 const { spawn } = require('child_process');
 const path = require('path');
+const { createTestContext } = require('./common');
 
-// Console colors
-const colors = {
-    reset: '\x1b[0m',
-    green: '\x1b[32m',
-    red: '\x1b[31m',
-    blue: '\x1b[34m',
-    cyan: '\x1b[36m',
-    yellow: '\x1b[33m',
-};
-
-function log(message, color = 'reset') {
-    console.log(`${colors[color]}${message}${colors.reset}`);
-}
+const { log } = createTestContext();
 
 async function runTest(file) {
     return new Promise((resolve) => {
@@ -69,7 +58,22 @@ async function main() {
     log('[START] Running All E2E Tests', 'blue');
     log('═══════════════════════════════════════════════════════════\n', 'blue');
 
-    const tests = ['health.test.js', 'auth.test.js', 'users.test.js', 'profiles.test.js', 'infrastructure.test.js'];
+    const tests = [
+      'health.test.js',
+      'auth.test.js',
+      'users.test.js',
+      'roles.test.js',
+      'zones.test.js',
+      'floors.test.js',
+      'spaces.test.js',
+      'subspaces.test.js',
+      'lockslots.test.js',
+      'profiles.test.js',
+      'email-templates.test.js',
+      'card-readers.test.js',
+      'gateway-slots.test.js',
+      'extension-settings.test.js',
+    ];
     const testResults = [];
     let totalFailedSuites = 0;
     let totalPassed = 0;

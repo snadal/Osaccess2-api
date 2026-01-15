@@ -12,9 +12,7 @@ import { CreateProfileUseCase } from './create-profile.use-case';
 @SwaggerDecorator('Core - Profiles')
 @Controller()
 export class CreateProfileController {
-  constructor(
-    private readonly createProfileUseCase: CreateProfileUseCase,
-  ) {}
+  constructor(private readonly createProfileUseCase: CreateProfileUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('profiles')

@@ -1,8 +1,8 @@
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { SpaceTag } from 'src/modules/core/space-tags/entities/space-tag.entity';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import {

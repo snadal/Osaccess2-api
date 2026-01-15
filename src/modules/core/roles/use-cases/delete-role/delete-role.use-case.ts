@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -31,25 +31,25 @@ export class DeleteRoleUseCase {
     const roleRepository: Repository<Role> =
       await this.repositoryService.getRepository(Role);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL (only active roles)
 
-    const existingRole = await RepositoryUtils.getEntityByFieldName({
-      repository: roleRepository,
-      id,
-      logger: this.logger,
+    const existingRole = await roleRepository.findOne({
+      where: { id, isActive: true },
     });
+
+    if (!existingRole) {
+      throw new NotFoundException(`Role with id ${id} not found.`);
+    }
 
     // SOFT DELETE MODEL (set isActive to false)
 
-    if (existingRole.isActive) {
-      existingRole.isActive = false;
-      await RepositoryUtils.save({
-        repository: roleRepository,
-        entity: existingRole,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
+    existingRole.isActive = false;
+    await RepositoryUtils.save({
+      repository: roleRepository,
+      entity: existingRole,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

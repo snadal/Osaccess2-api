@@ -19,4 +19,3 @@ export class CreatePasscodeDto {
   @IsString()
   value?: string;
 }
-

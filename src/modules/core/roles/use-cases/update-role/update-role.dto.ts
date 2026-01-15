@@ -1,6 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class UpdateRoleDto {
@@ -16,6 +22,7 @@ export class UpdateRoleDto {
   })
   @IsOptional()
   @IsString()
+  @MinLength(1, { message: 'Name cannot be empty' })
   name?: string;
 
   @ApiPropertyOptional({

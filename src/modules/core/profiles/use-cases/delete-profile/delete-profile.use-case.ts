@@ -1,4 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -34,25 +34,25 @@ export class DeleteProfileUseCase {
     const profileRepository: Repository<Profile> =
       await this.repositoryService.getRepository(Profile);
 
-    // FIND EXISTING MODEL
+    // FIND EXISTING MODEL (only active profiles)
 
-    const existingProfile = await RepositoryUtils.getEntityByFieldName({
-      repository: profileRepository,
-      id,
-      logger: this.logger,
+    const existingProfile = await profileRepository.findOne({
+      where: { id, isActive: true },
     });
+
+    if (!existingProfile) {
+      throw new NotFoundException(`Profile with id ${id} not found.`);
+    }
 
     // SOFT DELETE MODEL
 
-    if (existingProfile.isActive) {
-      existingProfile.isActive = false;
-      await RepositoryUtils.save({
-        repository: profileRepository,
-        entity: existingProfile,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
+    existingProfile.isActive = false;
+    await RepositoryUtils.save({
+      repository: profileRepository,
+      entity: existingProfile,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
 

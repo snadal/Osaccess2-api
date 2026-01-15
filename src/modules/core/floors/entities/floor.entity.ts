@@ -1,6 +1,6 @@
-import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import {
