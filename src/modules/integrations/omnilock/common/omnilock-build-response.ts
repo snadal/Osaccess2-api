@@ -401,6 +401,60 @@ export interface GetOmnilockGatewayListResponseData {
   errmsg?: string;
   description?: string;
 }
+/*
+* Response for getting omnilock key list
+ */
+
+export interface GetOmnilockKeyListResponseDto {
+  // Success response
+  data?: {
+    total: number;
+    pages: number;
+    pageNo: number;
+    pageSize: number;
+    list: Array<{
+      date: number;
+      lockAlias: string;
+      endDate: number;
+      keyName: string;
+      noKeyPwd: string;
+      keyId: number;
+      lockMac: string;
+      timezoneRawOffset: number;
+      lockId: number;
+      featureValue: string;
+      electricQuantity: number;
+      lockData: string;
+      hasGateway: number;
+      wirelessKeypadFeatureValue: string;
+      lockVersion: {
+        groupId: string;
+        protocolVersion: string;
+        protocolType: string;
+        orgId: string;
+        scene: string;
+      };
+      userType: number;
+      lockName: string;
+      startDate: number;
+      remarks: string;
+      keyRight: number;
+    }>;
+  };
+
+  // Error response format
+  error?: {
+    statusCode: number;
+    message: string;
+    name?: string;
+    code?: string;
+  };
+
+  // Alternative Omnilock error formats
+  errcode?: number;
+  errmsg?: string;
+  description?: string;
+}
 
 /**
  * Response for getting gateway locks

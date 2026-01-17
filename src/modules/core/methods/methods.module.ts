@@ -45,6 +45,7 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
     UpdateMethodController,
     DeleteMethodController,
     CreateEkeyController,
+    CreateEkeyController,
   ],
   providers: [
     CreateMethodUseCase,
