@@ -47,10 +47,14 @@ export class CreatePermissionUseCase {
   async execute(
     createPermissionDto: CreatePermissionDto,
   ): Promise<CommonSingleResponseDto<Permission>> {
+    // GET USER ID FROM REQUEST
+
+    const userFromRequest = (this.request as any).user;
+    const createdById = userFromRequest?.id;
+
     // INPUT DESTRUCTURING
 
     const {
-      createdById,
       ownerId,
       validFrom,
       validTo,

@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Request, Version } from '@nestjs/common';
+import { Body, Controller, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
@@ -23,10 +23,8 @@ export class CreatePermissionController {
     summary: 'Create a new permission for a user',
   })
   async createPermission(
-    @Request() req: any,
     @Body() createPermissionDto: CreatePermissionDto,
   ): Promise<CommonSingleResponseDto<Permission>> {
-    createPermissionDto.createdById = req.user.id;
     return await this.createPermissionUseCase.execute(createPermissionDto);
   }
 }
