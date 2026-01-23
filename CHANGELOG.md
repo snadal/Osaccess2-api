@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.30.0] 23/01/2025
+
+### Added
+
+- feature/122. Flujo completo para crear Tarjetas IC Card con el sistema de modelos de methods y keys.
+- feature/124. Transladar variables de reques de los controllers al use_cases en DOSAccessServices.
+
 ## [0.29.0] 10/12/2025
 
 ### Added
