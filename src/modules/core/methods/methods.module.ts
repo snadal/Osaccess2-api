@@ -9,16 +9,17 @@ import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
+import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { OmnilockPasswordModule } from 'src/modules/integrations/omnilock/password/omnilock-password.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { CreateEkeyController } from './models/ekeys/create-ekey/create-ekey.controller';
+import { CreateEkeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
 import { CreateIcCardController } from './models/ic-card/create-ic-card/create-ic-card.controller';
 import { CreateIcCardUseCase } from './models/ic-card/create-ic-card/create-ic-card.use-case';
 import { CreatePasscodeController } from './models/passcode/create-passcode.controller';
 import { CreatePasscodeUseCase } from './models/passcode/create-passcode.use-case';
-import { CreateEkeyController } from './models/ekeys/create-ekey/create-ekey.controller';
-import { CreateEkeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
 import { CreateMethodController } from './use-cases/create-method/create-method.controller';
 import { CreateMethodUseCase } from './use-cases/create-method/create-method.use-case';
 import { DeleteMethodController } from './use-cases/delete-method/delete-method.controller';
@@ -29,7 +30,6 @@ import { ListMethodsController } from './use-cases/list-methods/list-methods.con
 import { ListMethodsUseCase } from './use-cases/list-methods/list-methods.use-case';
 import { UpdateMethodController } from './use-cases/update-method/update-method.controller';
 import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use-case';
-import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 
 @Module({
   imports: [

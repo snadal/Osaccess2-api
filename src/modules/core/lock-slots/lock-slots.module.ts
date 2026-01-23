@@ -27,18 +27,14 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
 @Module({
   imports: [
     RepositoryModule,
-    ZonesModule,
-    FloorsModule,
-    SpacesModule,
-    SubSpacesModule,
     UsersModule,
     OmnilockModule,
+    ConsoleLoggerModule,
     forwardRef(() => ZonesModule),
     forwardRef(() => FloorsModule),
     forwardRef(() => SpacesModule),
     forwardRef(() => SubSpacesModule),
     forwardRef(() => LocksModule),
-    ConsoleLoggerModule,
   ],
   controllers: [
     CreateLockSlotController,

@@ -16,21 +16,22 @@ import {
 } from 'src/lib/constants/entity-enum.constant';
 import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/get-extension-settings/get-extension-settings.use-case';
+import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
-import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
-import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
-import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { CreateEKeyDto } from './create-ekey.dto';
-import { Method } from '../../../entities/method.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { PostOmnilockUserRegisterUseCase } from 'src/modules/integrations/omnilock/user/commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
-import { PutOmnilockKeySendUseCase } from 'src/modules/integrations/omnilock/key/commands/put-omnilock-key-send/put-omnilock-key-send.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
-import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { PutOmnilockKeySendUseCase } from 'src/modules/integrations/omnilock/key/commands/put-omnilock-key-send/put-omnilock-key-send.use-case';
 import { GetOmnilockKeyListUseCase } from 'src/modules/integrations/omnilock/key/queries/get-omnilock-key-list/get-omnilock-key-list.use-case';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
+import { PostOmnilockUserRegisterUseCase } from 'src/modules/integrations/omnilock/user/commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+
+import { Method } from '../../../entities/method.entity';
+import { CreateEKeyDto } from './create-ekey.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class CreateEkeyUseCase {
@@ -317,7 +318,8 @@ export class CreateEkeyUseCase {
       }
 
       const receiverEkeyResults: any[] = [];
-      const receiverFailedKeys: { externalId: string; error: string }[] = [];
+      const receiverFailedKeys: Array<{ externalId: string; error: string }> =
+        [];
 
       for (const externalId of externalIds) {
         try {

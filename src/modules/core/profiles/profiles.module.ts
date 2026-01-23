@@ -22,10 +22,10 @@ import { UpdateProfileUseCase } from './use-cases/update-profile/update-profile.
   imports: [
     RepositoryModule,
     ConsoleLoggerModule,
-    ZonesModule,
-    FloorsModule,
-    SpacesModule,
-    SubSpacesModule,
+    forwardRef(() => ZonesModule),
+    forwardRef(() => FloorsModule),
+    forwardRef(() => SpacesModule),
+    forwardRef(() => SubSpacesModule),
     forwardRef(() => UsersModule),
   ],
   controllers: [

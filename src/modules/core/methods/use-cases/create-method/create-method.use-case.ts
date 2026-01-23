@@ -207,7 +207,7 @@ export class CreateMethodUseCase {
 
     // SAVE MODEL TO DATABASE
 
-    const savedMethod = await RepositoryUtils.save({
+    let savedMethod = await RepositoryUtils.save({
       repository: methodRepository,
       entity: createdMethodModel,
       operation: 'creating',

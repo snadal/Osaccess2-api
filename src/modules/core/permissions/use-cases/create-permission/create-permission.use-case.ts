@@ -7,10 +7,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  USER_ENTITY_EXTENSION_ENUM,
-  USER_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { USER_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';

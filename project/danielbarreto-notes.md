@@ -74,3 +74,5 @@ LUIS
 - En OSA1 cuando se graba una misma tarjeta de Staff en otro Staff, el registro de tarjetaHotel del Staff anterior no se desactiva. Quedando incluso dos Staff con el mismo UID ambas activas., pero es error, pues la tarjeta contiene solo la ultima grabacion, pero le sale activa y en propiedad de ambos.
 
 - En OSA1 se permite grabar varias veces el mismo UID y aunqie no se da invalidar, salen en propiedad diderentes registros pero con mismo UID y activos. Pero nuevamente solo tiene los datos de la ultima grabacion.
+
+- Posibilidad de agregar nueva feature CardReaderJobs y asi permitir agregar tarjetas por grabar, consumo desde grabadores asyncronos e integraciones.

@@ -4,7 +4,6 @@ import {
   ParseIntPipe,
   Post,
   Query,
-  Request,
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';

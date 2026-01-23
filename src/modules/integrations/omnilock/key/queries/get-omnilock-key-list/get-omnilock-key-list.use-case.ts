@@ -3,8 +3,9 @@ import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { GetOmnilockKeyListDto } from './get-omnilock-key-list.dto';
+
 import { GetOmnilockKeyListResponseDto } from '../../../common/omnilock-build-response';
+import { GetOmnilockKeyListDto } from './get-omnilock-key-list.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetOmnilockKeyListUseCase {

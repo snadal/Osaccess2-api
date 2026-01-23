@@ -16,8 +16,8 @@ import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { User } from '../../../users/entities/user.entity';
-import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-opening.dto';
 import { GetLockSlotUseCase } from '../../use-cases/get-lock-slot/get-lock-slot.use-case';
+import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-opening.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class ExecuteLockSlotRemoteOpeningUseCase {
