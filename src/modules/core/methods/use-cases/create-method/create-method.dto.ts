@@ -8,8 +8,9 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 
 export class CreateMethodDto {
   @ApiProperty({
@@ -46,4 +47,24 @@ export class CreateMethodDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   invalidatePreviousMethods?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Bypass warning for lock slot not found error when creating a method with a lock slot, if the lock slot is not found, is not active or does not have a lock assigned. USE CASE: All',
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipWarningForInvalidLockSlots?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Bypass warning for duplicate keycard UID when creating a method with a keycard, if the UID is already assigned to another active key. USE CASE: All',
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipWarningForSameKeyCardUID?: boolean;
 }

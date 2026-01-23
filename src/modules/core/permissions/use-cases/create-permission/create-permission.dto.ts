@@ -69,7 +69,18 @@ export class CreatePermissionDto {
   subSpaceIds?: number[];
 
   @ApiPropertyOptional({
-    description: 'Override skip warning for lock slot not found error',
+    description:
+      'Automatically invalidate existing permissions for spaces and subspaces type room previous to new date range. USE CASE: Hotel Management Check-In',
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  invalidatePreviousPermissions?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Bypass warning for lock slot not found error when creating a permission with a lock slot, if the lock slot is not found, is not active or does not have a lock assigned. USE CASE: All',
     type: Boolean,
   })
   @IsOptional()
@@ -79,7 +90,7 @@ export class CreatePermissionDto {
 
   @ApiPropertyOptional({
     description:
-      'Check for date range conflicts with existing permissions for spaces and subspaces type room. USE CASE: Hotel Management Check-In',
+      'Bypass warning for date range conflicts with existing permissions for space or subspace-type rooms. If the new date range overlaps an existing permission for a space or subspace, this suppresses the warning. InvalidateConflictingPermissions will be set to true. USE CASE: Hotel Management Check-In',
     type: Boolean,
   })
   @IsOptional()
@@ -93,7 +104,7 @@ export class CreatePermissionDto {
 
   @ApiPropertyOptional({
     description:
-      'Automatically invalidate existing permissions for spaces and subspaces type room that conflict with the new date range. USE CASE: Hotel Management Check-In',
+      'Automatically invalidate existing permissions for spaces and subspaces type room that conflict with the new date range. InvalidateConflictingPermissions will be set to true. USE CASE: Hotel Management Check-In',
     type: Boolean,
   })
   @IsOptional()
