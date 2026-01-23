@@ -25,6 +25,7 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+// import { CreateEKeyUseCase } from '../../models/ekeys/create-ekey/create-ekey.use-case';
 import { Method } from '../../entities/method.entity';
 import { CreateIcCardUseCase } from '../../models/ic-card/create-ic-card/create-ic-card.use-case';
 import { CreatePasscodeUseCase } from '../../models/passcode/create-passcode.use-case';
@@ -35,7 +36,7 @@ import { CreateMethodDto } from './create-method.dto';
  * Use case steps:
  * 1. Validate required fields
  * 2. Validate permissionId
- * 3. Validate method type
+ * 3. Validate method type | Validate if tenant has Ekey extension
  * 4. Validate userCreatorId and permissionId
  * 5. Validate validFrom and validTo dates
  * 6. Get LockSlots by spaces and subspaces
@@ -59,6 +60,7 @@ export class CreateMethodUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly createIcCardUseCase: CreateIcCardUseCase,
     private readonly createPasscodeUseCase: CreatePasscodeUseCase,
+    // private readonly createEKeyUseCase: CreateEKeyUseCase,
   ) {}
 
   async execute(
@@ -91,10 +93,11 @@ export class CreateMethodUseCase {
 
     if (
       type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC &&
-      type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE
+      type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE &&
+      type !== METHOD_ENTITY_TYPE_ENUM.E_KEY
     ) {
       throw new BadRequestException(
-        'Type not supported. Only mifareClassic and passcode are supported.',
+        'Type not supported. Only mifareClassic, passcode and ekey are supported.',
       );
     }
 
@@ -204,7 +207,7 @@ export class CreateMethodUseCase {
 
     // SAVE MODEL TO DATABASE
 
-    let savedMethod = await RepositoryUtils.save({
+    const savedMethod = await RepositoryUtils.save({
       repository: methodRepository,
       entity: createdMethodModel,
       operation: 'creating',
@@ -241,19 +244,26 @@ export class CreateMethodUseCase {
       }
     }
 
-    // SAVE KEY RESULT (only if not already saved by createIcCardUseCase or createPasscodeUseCase)
+    // if (type === METHOD_ENTITY_TYPE_ENUM.E_KEY) {
+    //   keyResult = await this.createEKeyUseCase.execute({
+    //     methodId: savedMethod.id,
+    //     method: savedMethod,
+    //     lockSlotsWithLock: lockSlotsWithLock,
+    //   });
+    // }
 
+    // // SAVE KEY RESULT (only if not already saved by createIcCardUseCase or createPasscodeUseCase)
     if (
       type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC &&
       type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE
     ) {
-      savedMethod.keyResult = keyResult;
-      savedMethod = await RepositoryUtils.save({
-        repository: methodRepository,
-        entity: savedMethod,
-        operation: 'updating',
-        logger: this.logger,
-      });
+      // savedMethod.keyResult = keyResult;
+      // savedMethod = await RepositoryUtils.save({
+      //   repository: methodRepository,
+      //   entity: savedMethod,
+      //   operation: 'updating',
+      //   logger: this.logger,
+      // });
     }
 
     // QUERY TO GET THE UPDATED METHOD

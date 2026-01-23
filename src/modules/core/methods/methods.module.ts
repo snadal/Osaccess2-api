@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { KeysModule } from 'src/modules/core/keys/keys.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
@@ -16,6 +17,8 @@ import { CreateIcCardController } from './models/ic-card/create-ic-card/create-i
 import { CreateIcCardUseCase } from './models/ic-card/create-ic-card/create-ic-card.use-case';
 import { CreatePasscodeController } from './models/passcode/create-passcode.controller';
 import { CreatePasscodeUseCase } from './models/passcode/create-passcode.use-case';
+import { CreateEkeyController } from './models/ekeys/create-ekey/create-ekey.controller';
+import { CreateEkeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
 import { CreateMethodController } from './use-cases/create-method/create-method.controller';
 import { CreateMethodUseCase } from './use-cases/create-method/create-method.use-case';
 import { DeleteMethodController } from './use-cases/delete-method/delete-method.controller';
@@ -26,6 +29,7 @@ import { ListMethodsController } from './use-cases/list-methods/list-methods.con
 import { ListMethodsUseCase } from './use-cases/list-methods/list-methods.use-case';
 import { UpdateMethodController } from './use-cases/update-method/update-method.controller';
 import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use-case';
+import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 
 @Module({
   imports: [
@@ -41,6 +45,8 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     CardOSAccessModule,
     OmnilockPasswordModule,
     ConsoleLoggerModule,
+    ExtensionSettingsModule,
+    OmnilockModule,
   ],
   controllers: [
     CreateMethodController,
@@ -50,6 +56,8 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     DeleteMethodController,
     CreateIcCardController,
     CreatePasscodeController,
+    CreateEkeyController,
+    CreateEkeyController,
   ],
   providers: [
     CreateMethodUseCase,
@@ -59,6 +67,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     DeleteMethodUseCase,
     CreateIcCardUseCase,
     CreatePasscodeUseCase,
+    CreateEkeyUseCase,
   ],
   exports: [
     CreateMethodUseCase,

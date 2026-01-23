@@ -31,6 +31,11 @@ import { ValidationUtils } from 'src/shared/common/utils/validation.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+/**
+ * Un user con AccessGroup solo puede tener un permission activo. No requiere proporcionar entidades ni fechas.
+ * Si el user no tiene AccessGroup, puede tener múltiples permissions activas. Y el dto debe proveer al menos una de las siguientes entidades: zoneIds, floorIds, spaceIds, subSpaceIds y dates.
+ */
+
 @Injectable({ scope: Scope.REQUEST })
 export class CreatePermissionUseCase {
   constructor(
@@ -72,26 +77,7 @@ export class CreatePermissionUseCase {
     ValidationUtils.validateRequiredFields({
       createdById,
       ownerId,
-      validFrom,
-      validTo,
     });
-
-    if (validFrom >= validTo) {
-      throw new UnprocessableEntityException(
-        `The validFrom date must be before the validTo date.`,
-      );
-    }
-
-    if (
-      zoneIds?.length === 0 &&
-      floorIds?.length === 0 &&
-      spaceIds?.length === 0 &&
-      subSpaceIds?.length === 0
-    ) {
-      throw new UnprocessableEntityException(
-        `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
-      );
-    }
 
     // RELATIONS VALIDATION
     // Throws an error if any of the entities are not found.
@@ -130,15 +116,15 @@ export class CreatePermissionUseCase {
       );
     }
 
-    // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has a profile.
-    if (
-      owner.extension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT &&
-      !owner.profile
-    ) {
-      throw new UnprocessableEntityException(
-        `User owner provided is not valid. The user must have a profile. `,
-      );
-    }
+    // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has an accessGroup.
+    // if (
+    //   owner.extension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT &&
+    //   !owner.accessGroup
+    // ) {
+    //   throw new UnprocessableEntityException(
+    //     `User owner provided is not valid. The user must have an accessGroup. `,
+    //   );
+    // }
 
     // GET PROFILE WITH RELATIONS
     let profile: Profile = null;
@@ -157,6 +143,58 @@ export class CreatePermissionUseCase {
 
       if (!profile) {
         throw new UnprocessableEntityException(`Profile not found. `);
+      }
+    }
+
+    // If no profile, need to validate that at least one of the entities is provided
+    if (!profile) {
+      // Manejar los undefined y arrays vacíos
+      const hasZoneIds = zoneIds && zoneIds.length > 0;
+      const hasFloorIds = floorIds && floorIds.length > 0;
+      const hasSpaceIds = spaceIds && spaceIds.length > 0;
+      const hasSubSpaceIds = subSpaceIds && subSpaceIds.length > 0;
+
+      if (!hasZoneIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
+        throw new UnprocessableEntityException(
+          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
+        );
+      }
+    }
+
+    // If no profile, need dates validation
+    if (!profile) {
+      ValidationUtils.validateDateRange(validFrom, validTo);
+
+      if (validFrom >= validTo) {
+        throw new UnprocessableEntityException(
+          `The validFrom date must be before the validTo date.`,
+        );
+      }
+    }
+
+    // If no profile, need to validate that at least one of the entities is provided
+    if (!profile) {
+      // Manejar los undefined y arrays vacíos
+      const hasZoneIds = zoneIds && zoneIds.length > 0;
+      const hasFloorIds = floorIds && floorIds.length > 0;
+      const hasSpaceIds = spaceIds && spaceIds.length > 0;
+      const hasSubSpaceIds = subSpaceIds && subSpaceIds.length > 0;
+
+      if (!hasZoneIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
+        throw new UnprocessableEntityException(
+          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
+        );
+      }
+    }
+
+    // If no profile, need dates validation
+    if (!profile) {
+      ValidationUtils.validateDateRange(validFrom, validTo);
+
+      if (validFrom >= validTo) {
+        throw new UnprocessableEntityException(
+          `The validFrom date must be before the validTo date.`,
+        );
       }
     }
 
@@ -225,7 +263,7 @@ export class CreatePermissionUseCase {
     // Validate that at least one of the entities is provided.
     ValidationUtils.validateNonEmptyArray(
       [...zones, ...floors, ...spaces, ...subSpaces],
-      'infrastructure entities provided',
+      'Infrastructure entities provided',
     );
 
     // GET LOCKSLOTS WITH LOCKS BY FLOORS, ZONES, SPACES AND SUB SPACES

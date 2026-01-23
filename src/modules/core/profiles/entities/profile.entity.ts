@@ -95,4 +95,10 @@ export class Profile {
 
   @Column({ nullable: true })
   description: string;
+
+  @Column({ nullable: true })
+  validFrom: Date;
+
+  @Column({ nullable: true })
+  validTo: Date;
 }

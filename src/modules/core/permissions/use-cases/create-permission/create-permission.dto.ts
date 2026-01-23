@@ -16,19 +16,21 @@ export class CreatePermissionDto {
   @IsNumber()
   ownerId: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Date,
   })
+  @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  validFrom: Date; // Timestamp in miliseconds
+  validFrom?: Date; // Timestamp in miliseconds
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Date,
   })
+  @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  validTo: Date; // Timestamp in miliseconds
+  validTo?: Date; // Timestamp in miliseconds
 
   @ApiPropertyOptional({
     type: Number,

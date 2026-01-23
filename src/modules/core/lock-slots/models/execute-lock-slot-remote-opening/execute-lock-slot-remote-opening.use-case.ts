@@ -1,0 +1,187 @@
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+import { PutOmnilockLockUnlockUseCase } from 'src/modules/integrations/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.use-case';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+
+import { User } from '../../../users/entities/user.entity';
+import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-opening.dto';
+import { GetLockSlotUseCase } from '../../use-cases/get-lock-slot/get-lock-slot.use-case';
+
+@Injectable({ scope: Scope.REQUEST })
+export class ExecuteLockSlotRemoteOpeningUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly logger: ConsoleLoggerService,
+    private readonly getUserUseCase: GetUserUseCase,
+    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+    private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
+    private readonly putOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
+    private readonly getLockSlotUseCase: GetLockSlotUseCase,
+  ) {}
+
+  async execute(
+    executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto,
+  ): Promise<any> {
+    const { id } = executeLockSlotRemoteOpeningDto;
+
+    // Get tenant from request
+    const tenant = (this.request as any).tenant;
+
+    if (!tenant) {
+      throw new BadRequestException('Tenant not found in request.');
+    }
+
+    // Input validation
+    if (!id) {
+      throw new BadRequestException('ID (lockSlot id) is required.');
+    }
+
+    // Get lockSlot with lock relation included
+    const lockSlotResponse = await this.getLockSlotUseCase.execute({
+      id: id,
+      includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+    });
+
+    const lockSlot = lockSlotResponse.data;
+
+    // Validate that lockSlot has an associated lock
+    if (!lockSlot.lock) {
+      throw new BadRequestException(
+        `LockSlot with id ${id} does not have an associated lock.`,
+      );
+    }
+
+    // Get lock externalId (this is Omnilock lockId)
+    const lockId = lockSlot.lock.externalId;
+
+    if (!lockId) {
+      throw new BadRequestException(
+        `Lock associated with LockSlot ${id} does not have an externalId.`,
+      );
+    }
+
+    // Normalize to string because Omnilock expects ID as text
+    const lockIdString = String(lockId);
+
+    // Get user from request
+    const userOwnerRequest = (this.request as any).user;
+
+    if (!userOwnerRequest?.id) {
+      throw new UnauthorizedException('User not found in request.');
+    }
+
+    let userOwner: User = null;
+    try {
+      const userOwnerResponse = await this.getUserUseCase.execute({
+        id: userOwnerRequest.id,
+        includeSensitiveFields: true, // We need omnilockPassword
+      });
+      userOwner = userOwnerResponse.data;
+    } catch (error) {
+      this.logger.error(
+        'POST /lock-slots/remote-opening',
+        error.message,
+        error.stack,
+      );
+      throw new NotFoundException('User not found.');
+    }
+
+    // Verify that user has Omnilock credentials
+    if (!userOwner.omnilockUsername || !userOwner.omnilockPassword) {
+      throw new BadRequestException(
+        'User does not have Omnilock credentials configured. omnilockUsername and omnilockPassword are required.',
+      );
+    }
+
+    const userOwnerUsername = userOwner.omnilockUsername;
+    const userOwnerPassword = userOwner.omnilockPassword;
+
+    // Get Omnilock credentials from tenant
+    const omnilockCredentials =
+      await this.getOmnilockCredentialsUseCase.execute({
+        doLogin: true, // Get access_token
+      });
+
+    if (!omnilockCredentials.clientId || !omnilockCredentials.clientSecret) {
+      throw new BadRequestException(
+        'Failed to retrieve Omnilock credentials from tenant.',
+      );
+    }
+
+    // Login to Omnilock with user username and password
+    const tenantOmnilockServiceUrl = tenant.omnilockServiceUrl;
+    if (!tenantOmnilockServiceUrl) {
+      throw new BadRequestException(
+        'Omnilock service URL not found in tenant.',
+      );
+    }
+
+    let signinResponse: any;
+
+    try {
+      signinResponse = await this.getOmnilockSigninTokenUseCase.execute({
+        omnilockServiceUrl: tenantOmnilockServiceUrl,
+        clientId: omnilockCredentials.clientId,
+        clientSecret: omnilockCredentials.clientSecret,
+        username: userOwnerUsername,
+        password: userOwnerPassword,
+      });
+    } catch (error) {
+      this.logger.error(
+        'POST /lock-slots/remote-opening',
+        `Error logging in to Omnilock: ${error.message}`,
+        error.stack,
+      );
+      throw new BadRequestException(
+        `Error authenticating in Omnilock: ${error.message}`,
+      );
+    }
+
+    if (
+      !signinResponse?.data?.access_token ||
+      signinResponse.data.errcode !== undefined
+    ) {
+      throw new BadRequestException(
+        signinResponse.data?.errmsg ||
+          'Error getting Omnilock authentication token.',
+      );
+    }
+
+    const ownerAccessToken = omnilockCredentials.access_token;
+
+    // Call lock unlock
+    try {
+      const unlockResponse = await this.putOmnilockLockUnlockUseCase.execute({
+        ID: lockIdString,
+        clientId: omnilockCredentials.clientId,
+        token: ownerAccessToken, // User token, not master token
+      });
+
+      if (unlockResponse?.data?.errcode && unlockResponse.data.errcode !== 0) {
+        throw new BadRequestException(
+          unlockResponse.data.errmsg || 'Error unlocking lock.',
+        );
+      }
+      return unlockResponse.data;
+    } catch (error) {
+      this.logger.error(
+        'POST /lock-slots/remote-opening',
+        `Error unlocking lock: ${error.message}`,
+        error.stack,
+      );
+      throw new BadRequestException(`Error unlocking lock: ${error.message}`);
+    }
+  }
+}
