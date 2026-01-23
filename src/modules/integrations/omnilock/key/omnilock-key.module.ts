@@ -10,8 +10,20 @@ import { GetOmnilockKeyListUseCase } from './queries/get-omnilock-key-list/get-o
 
 @Module({
   imports: [OmnilockManagerModule],
-  controllers: [PutOmnilockKeySendController, DeleteOmnilockKeyController, GetOmnilockKeyListController],
-  providers: [PutOmnilockKeySendUseCase, DeleteOmnilockKeyUseCase, GetOmnilockKeyListUseCase],
-  exports: [PutOmnilockKeySendUseCase, DeleteOmnilockKeyUseCase, GetOmnilockKeyListUseCase],
+  controllers: [
+    PutOmnilockKeySendController,
+    DeleteOmnilockKeyController,
+    GetOmnilockKeyListController,
+  ],
+  providers: [
+    PutOmnilockKeySendUseCase,
+    DeleteOmnilockKeyUseCase,
+    GetOmnilockKeyListUseCase,
+  ],
+  exports: [
+    PutOmnilockKeySendUseCase,
+    DeleteOmnilockKeyUseCase,
+    GetOmnilockKeyListUseCase,
+  ],
 })
-export class OmnilockKeyModule { }
+export class OmnilockKeyModule {}

@@ -10,7 +10,7 @@ import { CreateEkeyUseCase } from './create-ekey.use-case';
 @SwaggerDecorator('Core - EKeys')
 @Controller()
 export class CreateEkeyController {
-  constructor(private readonly createEKeyUseCase: CreateEkeyUseCase) { }
+  constructor(private readonly createEKeyUseCase: CreateEkeyUseCase) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('ekeys')

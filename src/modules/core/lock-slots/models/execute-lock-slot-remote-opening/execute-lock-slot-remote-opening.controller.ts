@@ -1,4 +1,12 @@
-import { Controller, Param, ParseIntPipe, Post, Query, Request, Version } from '@nestjs/common';
+import {
+  Controller,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  Request,
+  Version,
+} from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Roles } from 'src/shared/auth/decorators/roles.decorator';
@@ -12,7 +20,7 @@ import { ExecuteLockSlotRemoteOpeningUseCase } from './execute-lock-slot-remote-
 export class RemoteOpeningLockSlotController {
   constructor(
     private readonly executeLockSlotRemoteOpeningUseCase: ExecuteLockSlotRemoteOpeningUseCase,
-  ) { }
+  ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('lock-slots/:id/remote-opening')

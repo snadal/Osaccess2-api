@@ -11,7 +11,7 @@ export class GetOmnilockKeyListUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-  ) { }
+  ) {}
 
   async execute(
     getOmnilockKeyListDto: GetOmnilockKeyListDto,
@@ -29,7 +29,11 @@ export class GetOmnilockKeyListUseCase {
     }
 
     // Destructuring DTO fields.
-    const { itemsPerPage = 20, firstPage = 1, sdkVersion } = getOmnilockKeyListDto;
+    const {
+      itemsPerPage = 20,
+      firstPage = 1,
+      sdkVersion,
+    } = getOmnilockKeyListDto;
     let { clientId, token } = getOmnilockKeyListDto;
 
     // Auto-login if clientId or token is missing
@@ -55,10 +59,10 @@ export class GetOmnilockKeyListUseCase {
 
     try {
       // Send request to Omnilock API
-      const response = await axios.get<GetOmnilockKeyListResponseDto>(omnilockUrl);
+      const response =
+        await axios.get<GetOmnilockKeyListResponseDto>(omnilockUrl);
 
       return { data: response.data };
-
     } catch (error) {
       // Extract error details
       const statusCode = error.response?.status || 500;

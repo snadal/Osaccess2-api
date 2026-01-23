@@ -29,7 +29,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
     private readonly putOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-  ) { }
+  ) {}
 
   async execute(
     executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto,
@@ -155,7 +155,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     ) {
       throw new BadRequestException(
         signinResponse.data?.errmsg ||
-        'Error getting Omnilock authentication token.',
+          'Error getting Omnilock authentication token.',
       );
     }
 
@@ -181,9 +181,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
         `Error unlocking lock: ${error.message}`,
         error.stack,
       );
-      throw new BadRequestException(
-        `Error unlocking lock: ${error.message}`,
-      );
+      throw new BadRequestException(`Error unlocking lock: ${error.message}`);
     }
   }
 }

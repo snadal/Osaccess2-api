@@ -12,4 +12,3 @@ export class ExecuteLockSlotRemoteOpeningDto {
   @IsNumber()
   id?: number; // Lock slot ID from path params (assigned in controller)
 }
-

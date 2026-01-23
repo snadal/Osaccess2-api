@@ -63,4 +63,4 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
     DeleteMethodUseCase,
   ],
 })
-export class MethodsModule { }
+export class MethodsModule {}

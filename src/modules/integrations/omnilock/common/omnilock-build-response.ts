@@ -402,7 +402,7 @@ export interface GetOmnilockGatewayListResponseData {
   description?: string;
 }
 /*
-* Response for getting omnilock key list
+ * Response for getting omnilock key list
  */
 
 export interface GetOmnilockKeyListResponseDto {
