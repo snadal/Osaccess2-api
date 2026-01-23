@@ -8,14 +8,14 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  METHOD_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
-import { Method } from 'src/modules/core/methods/entities/method.entity';
+import {
+  METHOD_ENTITY_TYPE_ENUM,
+  Method,
+} from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -78,9 +78,12 @@ export class CreateIcCardUseCase {
 
     // VALIDATE METHOD TYPE
 
-    if (method.type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
+    if (
+      method.type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD &&
+      method.type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK
+    ) {
       throw new BadRequestException(
-        'Method type must be mifareClassic to create an IC card.',
+        'Method type must be keycardDataOnCard or keycardDataOnLock to create an IC card.',
       );
     }
 

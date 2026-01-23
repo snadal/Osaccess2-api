@@ -4,10 +4,8 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import {
-  METHOD_ENTITY_TYPE_ENUM,
-  USER_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { USER_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
@@ -151,7 +149,7 @@ export class StaffManagementSendCredentialsUseCase {
       try {
         const ekeyResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
-          type: METHOD_ENTITY_TYPE_ENUM.E_KEY,
+          type: METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY,
           email: user.email,
         });
         createdMethods.push(ekeyResponse.data);
@@ -172,7 +170,7 @@ export class StaffManagementSendCredentialsUseCase {
       try {
         const passcodeResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
-          type: METHOD_ENTITY_TYPE_ENUM.PASSCODE,
+          type: METHOD_ENTITY_TYPE_ENUM.PIN_CODE,
         });
         createdMethods.push(passcodeResponse.data);
       } catch (error) {
@@ -192,7 +190,7 @@ export class StaffManagementSendCredentialsUseCase {
       try {
         const icCardResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
-          type: METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC,
+          type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
         });
         createdMethods.push(icCardResponse.data);
       } catch (error) {
@@ -212,7 +210,7 @@ export class StaffManagementSendCredentialsUseCase {
       try {
         const walletResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
-          type: METHOD_ENTITY_TYPE_ENUM.WALLET,
+          type: METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY,
           email: user.email,
         });
         createdMethods.push(walletResponse.data);

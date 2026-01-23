@@ -10,8 +10,8 @@ import {
 import {
   KEY_ENTITY_FIELDS_ENUM,
   KEY_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetKeyDto {

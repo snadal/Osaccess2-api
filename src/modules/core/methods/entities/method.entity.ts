@@ -1,4 +1,3 @@
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -18,6 +17,13 @@ import {
   RelationId,
   UpdateDateColumn,
 } from 'typeorm';
+
+export enum METHOD_ENTITY_TYPE_ENUM {
+  KEYCARD_DATA_ON_CARD = 'KEYCARD_DATA_ON_CARD',
+  KEYCARD_DATA_ON_LOCK = 'KEYCARD_DATA_ON_LOCK',
+  MOBILE_KEY = 'MOBILE_KEY',
+  PIN_CODE = 'PIN_CODE',
+}
 
 @Entity()
 export class Method {

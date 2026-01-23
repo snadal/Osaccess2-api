@@ -1,7 +1,9 @@
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
-import { Method } from 'src/modules/core/methods/entities/method.entity';
+import {
+  Method,
+  METHOD_ENTITY_TYPE_ENUM,
+} from 'src/modules/core/methods/entities/method.entity';
 import {
   Column,
   CreateDateColumn,
@@ -51,7 +53,7 @@ export class Key {
 
   /* PROPERTIES */
 
-  // Type of key. PIN_CODE, KEYCARD_DATA_ON_CARD, KEYCARD_DATA_ON_LOCK, E_KEY.
+  // Type of key. E_KEY, KEYCARD_DATA_ON_CARD, KEYCARD_DATA_ON_LOCK, PIN_CODE.
   @Column()
   type: METHOD_ENTITY_TYPE_ENUM;
 

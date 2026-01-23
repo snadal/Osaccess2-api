@@ -8,7 +8,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class CreateMethodDto {

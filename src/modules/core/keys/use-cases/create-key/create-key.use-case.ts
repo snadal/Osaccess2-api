@@ -4,11 +4,13 @@ import { Request } from 'express';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
-import { Method } from 'src/modules/core/methods/entities/method.entity';
+import {
+  Method,
+  METHOD_ENTITY_TYPE_ENUM,
+} from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -34,7 +36,7 @@ export class CreateKeyUseCase {
   ): Promise<CommonSingleResponseDto<Key>> {
     // INPUT DESTRUCTURING
 
-    const { methodId, lockSlotId, value, externalId, raw } = createKeyDto;
+    const { methodId, lockSlotId, value } = createKeyDto;
 
     // INPUT VALIDATION
 
@@ -59,7 +61,12 @@ export class CreateKeyUseCase {
         includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
       });
       method = methodResponse.data;
+    } catch (error) {
+      this.logger.error('POST /keys', error.message, error.stack);
+      throw new BadRequestException('Invalid methodId.');
+    }
 
+    try {
       const lockSlotResponse = await this.getLockSlotUseCase.execute({
         id: lockSlotId,
         includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
@@ -67,30 +74,26 @@ export class CreateKeyUseCase {
       lockSlot = lockSlotResponse.data;
     } catch (error) {
       this.logger.error('POST /keys', error.message, error.stack);
-      throw new BadRequestException('Invalid methodId or lockSlotId.');
+      throw new BadRequestException('Invalid lockSlotId.');
     }
 
-    if (!method || !lockSlot) {
-      throw new BadRequestException('Invalid methodId or lockSlotId.');
+    // VALIDATIONS
+
+    if (!method.isActive || !method.permission.isActive) {
+      throw new BadRequestException('Permission or method are not valid.');
     }
 
-    if (
-      !method.isActive ||
-      !method.permission.isActive ||
-      !lockSlot.isActive ||
-      !lockSlot.lock.isActive ||
-      !lockSlot.lock.externalId
-    ) {
-      throw new BadRequestException(
-        'Permission, method, lockSlot or lock are not valid.',
-      );
+    if (!lockSlot.isActive) {
+      throw new BadRequestException('LockSlot is not valid.');
+    }
+
+    if (!lockSlot.lock.isActive || !lockSlot.lock.externalId) {
+      throw new BadRequestException('Lock is not valid.');
     }
 
     // CREATE MODEL
 
     const createdKeyModel = keyRepository.create({
-      methodId,
-      lockSlotId,
       method,
       lockSlot,
       type: method.type,
@@ -101,51 +104,78 @@ export class CreateKeyUseCase {
 
     // SAVE NEW MODEL TO DATABASE
 
-    let savedKey = await RepositoryUtils.save({
+    const savedKey = await RepositoryUtils.save({
       repository: keyRepository,
       entity: createdKeyModel,
       operation: 'creating',
       logger: this.logger,
     });
 
-    // SET KEY VALUE AND RESULT
+    // SWITCH CASE FOR EACH METHOD TYPE
 
-    // Note: PASSCODE logic has been moved to POST /method/:id/passcode endpoint
-    // MIFARE_CLASSIC keys are created with value from the DTO or raw data
+    let updatedKeyModel: Key = null;
 
-    if (method.type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
-      if (value) {
-        savedKey.value = value;
-        savedKey.isRecorded = false; // Will be updated by IC card creation
-        if (externalId) {
-          savedKey.externalId = externalId;
+    switch (method.type) {
+      case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD:
+        try {
+          // TODO: IMPLEMENT KEYCARD DATA ON CARD CREATION
+          updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
+          updatedKeyModel = savedKey;
+        } catch (error) {
+          this.logger.error('POST /keys', error.message, error.stack);
+          throw new BadRequestException('Error creating keycard data on card.');
         }
-        if (raw) {
-          savedKey.raw = raw;
+        break;
+      case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
+        try {
+          // TODO: IMPLEMENT KEYCARD DATA ON LOCK CREATION
+          updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
+          updatedKeyModel = savedKey;
+        } catch (error) {
+          this.logger.error('POST /keys', error.message, error.stack);
+          throw new BadRequestException('Error creating keycard data on lock.');
         }
-        savedKey = await RepositoryUtils.save({
-          repository: keyRepository,
-          entity: savedKey,
-          operation: 'updating',
-          logger: this.logger,
-        });
-      }
-    } else if (method.type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
-      throw new BadRequestException(
-        'Passcode keys should be created through POST /method/:id/passcode endpoint.',
-      );
-    } else {
-      throw new BadRequestException(
-        `Method type ${method.type} not supported.`,
-      );
+        break;
+      case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
+        try {
+          // TODO: IMPLEMENT MOBILE KEY CREATION
+          updatedKeyModel = savedKey;
+        } catch (error) {
+          this.logger.error('POST /keys', error.message, error.stack);
+          throw new BadRequestException('Error creating mobile key.');
+        }
+        break;
+      case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
+        try {
+          // TODO: IMPLEMENT PIN CODE CREATION
+          updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
+          updatedKeyModel = savedKey;
+        } catch (error) {
+          this.logger.error('POST /keys', error.message, error.stack);
+          throw new BadRequestException('Error creating pin code.');
+        }
+        break;
+      default:
+        throw new BadRequestException(
+          `Method type ${method.type} not supported.`,
+        );
     }
+
+    // UPDATE KEY WITH THE RESULT
+
+    const updatedKey = await RepositoryUtils.save({
+      repository: keyRepository,
+      entity: updatedKeyModel,
+      operation: 'updating',
+      logger: this.logger,
+    });
 
     // REMOVE SENSITIVE DATA FROM RESPONSE
 
-    delete savedKey.raw;
+    delete updatedKey.raw;
 
     // RESPONSE
 
-    return { data: savedKey };
+    return { data: updatedKey };
   }
 }

@@ -10,7 +10,6 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import {
   METHOD_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_TYPE_ENUM,
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
@@ -26,7 +25,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 // import { CreateEKeyUseCase } from '../../models/ekeys/create-ekey/create-ekey.use-case';
-import { Method } from '../../entities/method.entity';
+import { Method, METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { CreateIcCardUseCase } from '../../models/ic-card/create-ic-card/create-ic-card.use-case';
 import { CreatePasscodeUseCase } from '../../models/passcode/create-passcode.use-case';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
@@ -92,12 +91,13 @@ export class CreateMethodUseCase {
     // TYPE VALIDATION
 
     if (
-      type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC &&
-      type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE &&
-      type !== METHOD_ENTITY_TYPE_ENUM.E_KEY
+      type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD &&
+      type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK &&
+      type !== METHOD_ENTITY_TYPE_ENUM.PIN_CODE &&
+      type !== METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY
     ) {
       throw new BadRequestException(
-        'Type not supported. Only mifareClassic, passcode and ekey are supported.',
+        'Type not supported. Only keycardDataOnCard, keycardDataOnLock, pinCode and mobileKey are supported.',
       );
     }
 
@@ -218,7 +218,10 @@ export class CreateMethodUseCase {
 
     let keyResult: string | null = null;
 
-    if (type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
+    if (
+      type === METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD ||
+      type === METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK
+    ) {
       try {
         const icCardResponse = await this.createIcCardUseCase.execute({
           methodId: savedMethod.id,
@@ -229,7 +232,7 @@ export class CreateMethodUseCase {
         this.logger.warn('POST /methods', error.message);
         // Continue with null keyResult if IC card creation fails
       }
-    } else if (type === METHOD_ENTITY_TYPE_ENUM.PASSCODE) {
+    } else if (type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
       try {
         const passcodeResponse = await this.createPasscodeUseCase.execute({
           methodId: savedMethod.id,
@@ -254,8 +257,9 @@ export class CreateMethodUseCase {
 
     // // SAVE KEY RESULT (only if not already saved by createIcCardUseCase or createPasscodeUseCase)
     if (
-      type !== METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC &&
-      type !== METHOD_ENTITY_TYPE_ENUM.PASSCODE
+      type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD &&
+      type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK &&
+      type !== METHOD_ENTITY_TYPE_ENUM.PIN_CODE
     ) {
       // savedMethod.keyResult = keyResult;
       // savedMethod = await RepositoryUtils.save({

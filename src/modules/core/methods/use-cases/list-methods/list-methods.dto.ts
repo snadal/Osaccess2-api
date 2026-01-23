@@ -4,8 +4,8 @@ import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   METHOD_ENTITY_FIELDS_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_TYPE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
+import { METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
