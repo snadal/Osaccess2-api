@@ -7,7 +7,7 @@ dotenv.config();
 
 // Load environment variables
 export const {
-  API_VERSION = '0.30.1',
+  API_VERSION = '0.31.0',
   NODE_ENV = 'development',
   PORT = 56220,
   OSADMIN_SERVICE_ENV = 'local', // 'local' or 'production' replace it with ENV.

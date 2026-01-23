@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.31.0] 23/01/2025
+
+### Added
+
+- feature/93. Flujo completo para crear - borrar Ekeys y Execute.
+
 ## [0.30.1] 23/01/2025
 
 ### Fix
