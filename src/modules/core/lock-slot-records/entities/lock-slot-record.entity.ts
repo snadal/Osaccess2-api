@@ -25,6 +25,9 @@ export class LockSlotRecord {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ nullable: true })
+  deletedAt: Date;
+
   /* RELATIONS */
 
   @ManyToOne(() => LockSlot, lockSlot => lockSlot.lockSlotRecords, {

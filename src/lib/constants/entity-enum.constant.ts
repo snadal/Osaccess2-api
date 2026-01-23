@@ -319,6 +319,20 @@ export enum KEY_ENTITY_FIELDS_ENUM {
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
+  METHOD_ID = 'methodId',
+  LOCK_SLOT_ID = 'lockSlotId',
+  TYPE = 'type',
+  VALID_FROM = 'validFrom',
+  VALID_TO = 'validTo',
+  IS_RECORDED = 'isRecorded',
+  RECORDED_AT = 'recordedAt',
+  EXTERNAL_ID = 'externalId',
+  VALUE = 'value',
+  ATTEMPTS = 'attempts',
+  ERROR = 'error',
+  INVALIDATED_AT = 'invalidatedAt',
+  RECORDED_TIME = 'recordedTime',
+  INVALIDATED_TIME = 'invalidatedTime',
 }
 
 export enum KEY_ENTITY_INCLUDE_ENUM {

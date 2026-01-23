@@ -48,6 +48,7 @@ export class DeleteExtensionSettingsUseCase {
     // SOFT DELETE MODEL
 
     existingExtensionSettings.isActive = false;
+    existingExtensionSettings.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: extensionSettingsRepository,
       entity: existingExtensionSettings,

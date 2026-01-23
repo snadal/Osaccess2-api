@@ -64,6 +64,7 @@ export class DeleteSubSpaceUseCase {
     // SOFT DELETE SUB SPACE
 
     existingSubSpace.isActive = false;
+    existingSubSpace.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: subSpaceRepository,
       entity: existingSubSpace,

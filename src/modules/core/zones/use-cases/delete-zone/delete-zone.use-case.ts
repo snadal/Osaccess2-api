@@ -61,6 +61,7 @@ export class DeleteZoneUseCase {
 
     // SOFT DELETE ZONE
     existingZone.isActive = false;
+    existingZone.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: zoneRepository,
       entity: existingZone,

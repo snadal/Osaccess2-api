@@ -224,14 +224,14 @@ export class CreatePasscodeUseCase {
 
           if (omnilockResult.data?.keyboardPwdId) {
             keyResult = {
-              isOperative: true,
+              isRecorded: true,
               value: passcode,
               raw: omnilockResult,
               error: null,
             };
             passcodeResults.push({
               lockSlotId: fullLockSlot.id,
-              isOperative: true,
+              isRecorded: true,
               value: passcode,
               error: null,
             });
@@ -242,14 +242,14 @@ export class CreatePasscodeUseCase {
               JSON.stringify(omnilockResult),
             );
             keyResult = {
-              isOperative: false,
+              isRecorded: false,
               value: passcode,
               raw: omnilockResult,
               error: 'Omnilock did not return keyboardPwdId',
             };
             passcodeResults.push({
               lockSlotId: fullLockSlot.id,
-              isOperative: false,
+              isRecorded: false,
               value: passcode,
               error: 'Omnilock did not return keyboardPwdId',
             });
@@ -260,14 +260,14 @@ export class CreatePasscodeUseCase {
             `Error sending passcode to Omnilock: ${error.message}`,
           );
           keyResult = {
-            isOperative: false,
+            isRecorded: false,
             value: passcode,
             raw: error,
             error: error.message,
           };
           passcodeResults.push({
             lockSlotId: fullLockSlot.id,
-            isOperative: false,
+            isRecorded: false,
             value: passcode,
             error: error.message,
           });
@@ -276,7 +276,10 @@ export class CreatePasscodeUseCase {
         // Update key with result
         if (keyResult) {
           savedKey.value = keyResult.value;
-          savedKey.isSuccess = keyResult.isOperative;
+          savedKey.isRecorded = keyResult.isRecorded;
+          if (keyResult.isRecorded) {
+            savedKey.recordedAt = new Date();
+          }
           savedKey.raw = keyResult.raw;
           savedKey.error = keyResult.error;
           if (keyResult.raw?.data?.keyboardPwdId) {
@@ -296,7 +299,7 @@ export class CreatePasscodeUseCase {
         );
         passcodeResults.push({
           lockSlotId: lockSlot.id,
-          isOperative: false,
+          isRecorded: false,
           value: null,
           error: error.message,
         });

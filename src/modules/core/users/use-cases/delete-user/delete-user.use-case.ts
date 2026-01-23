@@ -47,6 +47,7 @@ export class DeleteUserUseCase {
     // SOFT DELETE MODEL
 
     existingUser.isActive = false;
+    existingUser.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: userRepository,
       entity: existingUser,

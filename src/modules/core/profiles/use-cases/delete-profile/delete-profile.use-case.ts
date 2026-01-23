@@ -47,6 +47,7 @@ export class DeleteProfileUseCase {
     // SOFT DELETE MODEL
 
     existingProfile.isActive = false;
+    existingProfile.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: profileRepository,
       entity: existingProfile,

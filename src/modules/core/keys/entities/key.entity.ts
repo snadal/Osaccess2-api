@@ -26,6 +26,9 @@ export class Key {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ nullable: true })
+  deletedAt: Date;
+
   @Column({ default: true })
   isActive: boolean;
 
@@ -48,6 +51,7 @@ export class Key {
 
   /* PROPERTIES */
 
+  // Type of key. PIN_CODE, KEYCARD_DATA_ON_CARD, KEYCARD_DATA_ON_LOCK, E_KEY.
   @Column()
   type: METHOD_ENTITY_TYPE_ENUM;
 
@@ -59,27 +63,43 @@ export class Key {
   @Column()
   validTo: Date;
 
-  // if success: Uid from IC Card, Passcode PIN, eKey value, etc.
-  @Column({ nullable: true })
-  value: string;
+  // if the key is successfully recorded. By default is false.
+  @Column({ default: false })
+  isRecorded: boolean;
 
-  // If it fails, catch the last error.
+  // When the key is successfully recorded.
   @Column({ nullable: true })
-  error: string;
-
-  // Raw response.
-  @Column({ type: 'json', nullable: true, select: false })
-  raw: object;
+  recordedAt: Date;
 
   // External ID. Omnilock ID for Passcode, IC Card UID for Card, etc.
   @Column({ nullable: true })
   externalId: string;
 
-  // It has been recorded successfully.
-  @Column({ default: false })
-  isSuccess: boolean;
+  // if success: Uid from IC Card, Passcode PIN, eKey value, etc.
+  @Column({ nullable: true })
+  value: string;
 
-  // Number of retries.
+  // Number of attempts to record the key.
   @Column({ default: 0 })
   attempts: number;
+
+  // If it fails, catch the last error.
+  @Column({ nullable: true })
+  error: string;
+
+  // Raw response. If it fails, catch the last raw response.
+  @Column({ type: 'json', nullable: true, select: false })
+  raw: object;
+
+  //  When the key is invalidated after a successful operation.
+  @Column({ nullable: true })
+  invalidatedAt: Date;
+
+  // Time to record the key. In milliseconds.
+  @Column({ nullable: true })
+  recordedTime: number;
+
+  // Time to invalidate the key. In milliseconds.
+  @Column({ nullable: true })
+  invalidatedTime: number;
 }

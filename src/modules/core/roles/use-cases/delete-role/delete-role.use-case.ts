@@ -44,6 +44,7 @@ export class DeleteRoleUseCase {
     // SOFT DELETE MODEL (set isActive to false)
 
     existingRole.isActive = false;
+    existingRole.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: roleRepository,
       entity: existingRole,

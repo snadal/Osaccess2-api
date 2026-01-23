@@ -44,6 +44,7 @@ export class DeleteKeyUseCase {
 
     if (existingKey.isActive) {
       existingKey.isActive = false;
+      existingKey.deletedAt = new Date();
       await RepositoryUtils.save({
         repository: keyRepository,
         entity: existingKey,

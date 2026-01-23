@@ -49,7 +49,7 @@ export class UpdateKeyDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  isOperative?: boolean;
+  isRecorded?: boolean;
 
   @ApiProperty({
     enum: METHOD_ENTITY_TYPE_ENUM,
@@ -76,6 +76,22 @@ export class UpdateKeyDto {
   @IsOptional()
   @IsDateString()
   validTo?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+  })
+  @IsOptional()
+  @IsDateString()
+  recordedAt?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+  })
+  @IsOptional()
+  @IsDateString()
+  invalidatedAt?: string;
 
   @ApiProperty({
     type: String,
@@ -116,4 +132,22 @@ export class UpdateKeyDto {
   @Type(() => Number)
   @IsNumber()
   attempts?: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @Type(() => Number)
+  @IsNumber()
+  recordedTime?: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @Type(() => Number)
+  @IsNumber()
+  invalidatedTime?: number;
 }

@@ -47,6 +47,7 @@ export class DeleteMethodUseCase {
     // SOFT DELETE MODEL
 
     existingMethod.isActive = false;
+    existingMethod.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: methodRepository,
       entity: existingMethod,

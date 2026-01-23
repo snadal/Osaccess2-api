@@ -46,6 +46,7 @@ export class DeleteSpaceTagUseCase {
 
     if (existingSpaceTag.isActive) {
       existingSpaceTag.isActive = false;
+      existingSpaceTag.deletedAt = new Date();
       await RepositoryUtils.save({
         repository: spaceTagRepository,
         entity: existingSpaceTag,

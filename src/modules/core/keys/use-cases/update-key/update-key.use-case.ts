@@ -161,6 +161,12 @@ export class UpdateKeyUseCase {
         validTo: updateData.validTo
           ? new Date(updateData.validTo)
           : existingKey.validTo,
+        recordedAt: updateData.recordedAt
+          ? new Date(updateData.recordedAt)
+          : existingKey.recordedAt,
+        invalidatedAt: updateData.invalidatedAt
+          ? new Date(updateData.invalidatedAt)
+          : existingKey.invalidatedAt,
       } as Key,
       operation: 'updating',
       logger: this.logger,

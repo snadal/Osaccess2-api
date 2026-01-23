@@ -62,6 +62,7 @@ export class DeleteLockSlotUseCase {
     // SOFT DELETE LOCKSLOT
 
     existingLockSlot.isActive = false;
+    existingLockSlot.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: lockSlotRepository,
       entity: existingLockSlot,

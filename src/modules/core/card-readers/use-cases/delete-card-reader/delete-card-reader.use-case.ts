@@ -43,6 +43,7 @@ export class DeleteCardReaderUseCase {
     // SOFT DELETE MODEL
 
     existingCardReader.isActive = false;
+    existingCardReader.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: cardReaderRepository,
       entity: existingCardReader,

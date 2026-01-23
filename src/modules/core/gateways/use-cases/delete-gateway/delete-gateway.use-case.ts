@@ -1,19 +1,19 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { DeleteGatewayDto } from 'src/modules/core/gateways/use-cases/delete-gateway/delete-gateway.dto';
-import { UpdateGatewayUseCase } from 'src/modules/core/gateways/use-cases/update-gateway/update-gateway.use-case';
+import { Gateway } from 'src/modules/core/gateways/entities/gateway.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
-import { ValidationUtils } from 'src/shared/common/utils';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
 
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteGatewayUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
-    private readonly updateGatewayUseCase: UpdateGatewayUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -26,14 +26,28 @@ export class DeleteGatewayUseCase {
     // INPUT VALIDATION
     ValidationUtils.validateRequiredFields({ id });
 
-    // Prepare update DTO for soft delete
-    const updateDto = {
-      id,
-      isActive: false,
-    };
+    // REPOSITORY
+    const gatewayRepository: Repository<Gateway> =
+      await this.repositoryService.getRepository(Gateway);
 
-    // Use updateGatewayUseCase to perform the soft delete
-    await this.updateGatewayUseCase.execute(updateDto);
+    // FIND EXISTING MODEL (only active gateways)
+    const existingGateway = await gatewayRepository.findOne({
+      where: { id, isActive: true },
+    });
+
+    if (!existingGateway) {
+      throw new NotFoundException(`Gateway with id ${id} not found.`);
+    }
+
+    // SOFT DELETE MODEL
+    existingGateway.isActive = false;
+    existingGateway.deletedAt = new Date();
+    await RepositoryUtils.save({
+      repository: gatewayRepository,
+      entity: existingGateway,
+      operation: 'deleting',
+      logger: this.logger,
+    });
 
     // RESPONSE
     return { data: { message: 'Gateway deleted successfully' } };

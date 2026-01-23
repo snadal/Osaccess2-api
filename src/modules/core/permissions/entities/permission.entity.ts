@@ -30,6 +30,9 @@ export class Permission {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ nullable: true })
+  deletedAt: Date;
+
   @Column({ default: true })
   isActive: boolean;
 

@@ -29,6 +29,9 @@ export class User {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ nullable: true })
+  deletedAt: Date;
+
   @Column({ type: 'timestamp', nullable: true })
   lastActivityAt: Date;
 

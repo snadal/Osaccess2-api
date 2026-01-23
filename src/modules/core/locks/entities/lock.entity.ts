@@ -22,6 +22,9 @@ export class Lock {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ nullable: true })
+  deletedAt: Date;
+
   @Column({ default: true })
   isActive: boolean;
 

@@ -35,7 +35,7 @@ export class ListKeysDto extends CommonPaginationDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  isOperative?: boolean;
+  isRecorded?: boolean;
 
   @ApiPropertyOptional({
     type: Number,

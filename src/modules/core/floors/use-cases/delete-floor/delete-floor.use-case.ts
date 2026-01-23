@@ -67,6 +67,7 @@ export class DeleteFloorUseCase {
     // SOFT DELETE FLOOR
 
     existingFloor.isActive = false;
+    existingFloor.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: floorRepository,
       entity: existingFloor,

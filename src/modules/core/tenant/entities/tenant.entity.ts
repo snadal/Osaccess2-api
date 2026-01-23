@@ -21,6 +21,9 @@ export class Tenant {
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
+  @Column({ nullable: true })
+  deletedAt: Date;
+
   @Column({ nullable: false, default: true })
   isActive: boolean;
 

@@ -47,6 +47,7 @@ export class DeleteEmailTemplateUseCase {
     // SOFT DELETE MODEL
 
     existingEmailTemplate.isActive = false;
+    existingEmailTemplate.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: emailTemplateRepository,
       entity: existingEmailTemplate,

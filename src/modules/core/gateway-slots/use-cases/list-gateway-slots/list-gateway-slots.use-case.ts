@@ -104,7 +104,7 @@ export class ListGatewaySlotsUseCase {
     // VALIDATION
     if (ids?.length > 0) {
       const foundIds = gatewaySlots.map(item => item.id);
-      const missingIds = ids.filter(id => !foundIds.includes(id.toString()));
+      const missingIds = ids.filter(id => !foundIds.includes(id));
       if (missingIds.length > 0) {
         throw new NotFoundException(
           `Some gateway slots were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested.`,

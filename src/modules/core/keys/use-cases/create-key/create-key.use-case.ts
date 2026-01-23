@@ -116,7 +116,7 @@ export class CreateKeyUseCase {
     if (method.type === METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC) {
       if (value) {
         savedKey.value = value;
-        savedKey.isSuccess = false; // Will be updated by IC card creation
+        savedKey.isRecorded = false; // Will be updated by IC card creation
         if (externalId) {
           savedKey.externalId = externalId;
         }

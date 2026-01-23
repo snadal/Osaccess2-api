@@ -28,7 +28,7 @@ export class ListKeysUseCase {
     const {
       ids,
       types,
-      isOperative,
+      isRecorded,
       //userIds,
       //permissionIds,
       methodIds,
@@ -62,9 +62,9 @@ export class ListKeysUseCase {
       queryBuilder.andWhere('key.type IN (:...types)', { types });
     }
 
-    if (isOperative !== undefined) {
-      queryBuilder.andWhere('key.isOperative = :isOperative', {
-        isOperative,
+    if (isRecorded !== undefined) {
+      queryBuilder.andWhere('key.isRecorded = :isRecorded', {
+        isRecorded,
       });
     }
 

@@ -60,6 +60,7 @@ export class DeleteSpaceUseCase {
 
     // SOFT DELETE SPACE
     existingSpace.isActive = false;
+    existingSpace.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: spaceRepository,
       entity: existingSpace,

@@ -53,6 +53,7 @@ export class DeleteLockUseCase {
     // SOFT DELETE LOCK
 
     existingLock.isActive = false;
+    existingLock.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: lockRepository,
       entity: existingLock,

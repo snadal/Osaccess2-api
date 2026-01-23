@@ -19,6 +19,9 @@ export class HttpLog {
   createdAt: Date;
 
   @Column({ nullable: true })
+  deletedAt?: Date;
+
+  @Column({ nullable: true })
   traceId?: string;
 
   @Column({ nullable: true })

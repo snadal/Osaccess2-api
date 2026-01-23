@@ -14,13 +14,16 @@ export class GatewaySlot {
   /* PRIMARY COLUMNS */
 
   @PrimaryGeneratedColumn()
-  id: string;
+  id: number;
 
   @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
   @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
+
+  @Column({ nullable: true })
+  deletedAt: Date;
 
   @Column({ default: true })
   isActive: boolean;

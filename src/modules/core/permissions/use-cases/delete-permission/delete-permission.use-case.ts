@@ -47,6 +47,7 @@ export class DeletePermissionUseCase {
     // SOFT DELETE MODEL
 
     existingPermission.isActive = false;
+    existingPermission.deletedAt = new Date();
     await RepositoryUtils.save({
       repository: permissionRepository,
       entity: existingPermission,
