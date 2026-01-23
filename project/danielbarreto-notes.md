@@ -66,3 +66,11 @@ LUIS
 
 -- Un Staff no puede modificar sus propios permisos, al menos los no admin...algo asi
 -- En audit openings añadir filtro por access groups.
+
+-------------- STANDALONE CARDS
+
+- Un huesped no blacklsitear a staff, un staff no blacklsitear a otro staff, solamente un staff grabando e invalidando anteriores puede blacklsitear una tarjeta propia previa.
+
+- En OSA1 cuando se graba una misma tarjeta de Staff en otro Staff, el registro de tarjetaHotel del Staff anterior no se desactiva. Quedando incluso dos Staff con el mismo UID ambas activas., pero es error, pues la tarjeta contiene solo la ultima grabacion, pero le sale activa y en propiedad de ambos.
+
+- En OSA1 se permite grabar varias veces el mismo UID y aunqie no se da invalidar, salen en propiedad diderentes registros pero con mismo UID y activos. Pero nuevamente solo tiene los datos de la ultima grabacion.
