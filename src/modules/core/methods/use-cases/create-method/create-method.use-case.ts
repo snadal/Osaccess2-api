@@ -59,7 +59,7 @@ export class CreateMethodUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly createIcCardUseCase: CreateIcCardUseCase,
     private readonly createPasscodeUseCase: CreatePasscodeUseCase,
-  ) { }
+  ) {}
 
   async execute(
     createMethodDto: CreateMethodDto,
@@ -74,12 +74,10 @@ export class CreateMethodUseCase {
       invalidatePreviousMethods = false,
     } = createMethodDto;
 
-
     // GET USER ID FROM REQUEST
 
-    const userIdFromRequest = (this.request as any).user
-    const userCreatorId = userIdFromRequest?.id
-
+    const userIdFromRequest = (this.request as any).user;
+    const userCreatorId = userIdFromRequest?.id;
 
     // INPUT VALIDATION
 
