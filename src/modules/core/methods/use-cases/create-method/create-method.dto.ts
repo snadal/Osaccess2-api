@@ -12,11 +12,6 @@ import { METHOD_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant'
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class CreateMethodDto {
-  // @IsOptional()
-  // @Type(() => Number)
-  // @IsNumber()
-  // userCreatorId?: number;
-
   @ApiProperty({
     type: Number,
   })

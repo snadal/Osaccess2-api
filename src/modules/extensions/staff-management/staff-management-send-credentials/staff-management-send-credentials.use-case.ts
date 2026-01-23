@@ -150,7 +150,6 @@ export class StaffManagementSendCredentialsUseCase {
       );
       try {
         const ekeyResponse = await this.createMethodUseCase.execute({
-          userCreatorId: user.id,
           permissionId: user.ownedPermissions[0].id,
           type: METHOD_ENTITY_TYPE_ENUM.E_KEY,
           email: user.email,
@@ -172,7 +171,6 @@ export class StaffManagementSendCredentialsUseCase {
       );
       try {
         const passcodeResponse = await this.createMethodUseCase.execute({
-          userCreatorId: user.id,
           permissionId: user.ownedPermissions[0].id,
           type: METHOD_ENTITY_TYPE_ENUM.PASSCODE,
         });
@@ -193,7 +191,6 @@ export class StaffManagementSendCredentialsUseCase {
       );
       try {
         const icCardResponse = await this.createMethodUseCase.execute({
-          userCreatorId: user.id,
           permissionId: user.ownedPermissions[0].id,
           type: METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC,
         });
@@ -214,7 +211,6 @@ export class StaffManagementSendCredentialsUseCase {
       );
       try {
         const walletResponse = await this.createMethodUseCase.execute({
-          userCreatorId: user.id,
           permissionId: user.ownedPermissions[0].id,
           type: METHOD_ENTITY_TYPE_ENUM.WALLET,
           email: user.email,

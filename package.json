@@ -1,6 +1,6 @@
 {
   "name": "osaccess-2-service",
-  "version": "0.30.0",
+  "version": "0.30.1",
   "description": "",
   "author": "",
   "private": true,
@@ -19,11 +19,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "node test/run-all.js",
-    "test:e2e:auth": "node test/auth.test.js",
-    "test:e2e:health": "node test/health.test.js",
-    "test:e2e:users": "node test/users.test.js",
-    "test:e2e:infrastructure": "node test/infrastructure.test.js"
+    "test:e2e": "node test/run-all.js"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.916.0",

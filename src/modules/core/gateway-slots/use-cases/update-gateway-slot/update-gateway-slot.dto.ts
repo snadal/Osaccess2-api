@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class UpdateGatewaySlotDto {
   @ApiProperty({
@@ -18,6 +18,7 @@ export class UpdateGatewaySlotDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty() // Avoid empty strings.
   name?: string;
 
   @ApiProperty({

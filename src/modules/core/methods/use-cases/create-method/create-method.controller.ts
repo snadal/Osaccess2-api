@@ -24,7 +24,6 @@ export class CreateMethodController {
     @Request() req: any,
     @Body() createMethodDto: CreateMethodDto,
   ): Promise<CommonSingleResponseDto<Method>> {
-    createMethodDto.userCreatorId = req.user.id;
     return await this.createMethodUseCase.execute(createMethodDto);
   }
 }
