@@ -13,8 +13,8 @@ import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/cre
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import {
-  METHOD_ENTITY_TYPE_ENUM,
   Method,
+  METHOD_ENTITY_TYPE_ENUM,
 } from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';

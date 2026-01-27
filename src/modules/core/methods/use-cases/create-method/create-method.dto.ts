@@ -47,6 +47,7 @@ export class CreateMethodDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   invalidatePreviousMethods?: boolean;
+  // Premisa: El invalidar previous methods solo aplica para el permision padre, no para los otros permissions.
 
   @ApiPropertyOptional({
     description:

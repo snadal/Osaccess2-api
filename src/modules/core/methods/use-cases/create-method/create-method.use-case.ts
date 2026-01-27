@@ -8,10 +8,9 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  METHOD_ENTITY_INCLUDE_ENUM,
-  PERMISSION_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { PERMISSION_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { Key } from 'src/modules/core/keys/entities/key.entity';
+import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -24,10 +23,7 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-// import { CreateEKeyUseCase } from '../../models/ekeys/create-ekey/create-ekey.use-case';
 import { Method, METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
-import { CreateIcCardUseCase } from '../../models/ic-card/create-ic-card/create-ic-card.use-case';
-import { CreatePasscodeUseCase } from '../../models/passcode/create-passcode.use-case';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
 import { CreateMethodDto } from './create-method.dto';
 
@@ -57,9 +53,7 @@ export class CreateMethodUseCase {
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
-    private readonly createIcCardUseCase: CreateIcCardUseCase,
-    private readonly createPasscodeUseCase: CreatePasscodeUseCase,
-    // private readonly createEKeyUseCase: CreateEKeyUseCase,
+    private readonly createKeyUseCase: CreateKeyUseCase,
   ) {}
 
   async execute(
@@ -97,7 +91,7 @@ export class CreateMethodUseCase {
       type !== METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY
     ) {
       throw new BadRequestException(
-        'Type not supported. Only keycardDataOnCard, keycardDataOnLock, pinCode and mobileKey are supported.',
+        'Type not supported. Only KEYCARD_DATA_ON_CARD, KEYCARD_DATA_ON_LOCK, PIN_CODE and MOBILE_KEY are supported.',
       );
     }
 
@@ -107,20 +101,21 @@ export class CreateMethodUseCase {
     let permission: Permission = null;
 
     try {
-      const response = await this.getUserUseCase.execute({
+      const userCreatorResponse = await this.getUserUseCase.execute({
         id: userCreatorId,
       });
-      userCreator = response.data;
-      const response2 = await this.getPermissionUseCase.execute({
+      userCreator = userCreatorResponse.data;
+      const permissionResponse = await this.getPermissionUseCase.execute({
         id: permissionId,
         includeRelations: [
           PERMISSION_ENTITY_INCLUDE_ENUM.ZONES,
           PERMISSION_ENTITY_INCLUDE_ENUM.FLOORS,
           PERMISSION_ENTITY_INCLUDE_ENUM.SPACES,
           PERMISSION_ENTITY_INCLUDE_ENUM.SUB_SPACES,
+          PERMISSION_ENTITY_INCLUDE_ENUM.METHODS,
         ],
       });
-      permission = response2.data;
+      permission = permissionResponse.data;
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
         this.logger.warn('POST /methods', error.message);
@@ -207,88 +202,32 @@ export class CreateMethodUseCase {
 
     // SAVE MODEL TO DATABASE
 
-    let savedMethod = await RepositoryUtils.save({
+    const savedMethod = await RepositoryUtils.save({
       repository: methodRepository,
       entity: createdMethodModel,
       operation: 'creating',
       logger: this.logger,
     });
 
-    // CREATE KEYS BASED ON TYPE
+    // CREATE KEYS
 
-    let keyResult: string | null = null;
+    const keys: Key[] = [];
 
-    if (
-      type === METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD ||
-      type === METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK
-    ) {
+    for (const lockSlot of lockSlotsWithLock) {
       try {
-        const icCardResponse = await this.createIcCardUseCase.execute({
+        const keyResponse = await this.createKeyUseCase.execute({
           methodId: savedMethod.id,
+          lockSlotId: lockSlot.id,
+          value: null,
         });
-        savedMethod = icCardResponse.data;
-        keyResult = savedMethod?.keyResult || null;
+        keys.push(keyResponse.data);
       } catch (error) {
         this.logger.warn('POST /methods', error.message);
-        // Continue with null keyResult if IC card creation fails
-      }
-    } else if (type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
-      try {
-        const passcodeResponse = await this.createPasscodeUseCase.execute({
-          methodId: savedMethod.id,
-        });
-        // The createPasscodeUseCase already saves the method with keyResult
-        // Update savedMethod with the result
-        savedMethod = passcodeResponse.data;
-        keyResult = savedMethod?.keyResult || null;
-      } catch (error) {
-        this.logger.warn('POST /methods', error.message);
-        // Continue with null keyResult if passcode creation fails
       }
     }
 
-    // if (type === METHOD_ENTITY_TYPE_ENUM.E_KEY) {
-    //   keyResult = await this.createEKeyUseCase.execute({
-    //     methodId: savedMethod.id,
-    //     method: savedMethod,
-    //     lockSlotsWithLock: lockSlotsWithLock,
-    //   });
-    // }
-
-    // // SAVE KEY RESULT (only if not already saved by createIcCardUseCase or createPasscodeUseCase)
-    if (
-      type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD &&
-      type !== METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK &&
-      type !== METHOD_ENTITY_TYPE_ENUM.PIN_CODE
-    ) {
-      // savedMethod.keyResult = keyResult;
-      // savedMethod = await RepositoryUtils.save({
-      //   repository: methodRepository,
-      //   entity: savedMethod,
-      //   operation: 'updating',
-      //   logger: this.logger,
-      // });
-    }
-
-    // QUERY TO GET THE UPDATED METHOD
-
-    const response = await this.getMethodUseCase.execute({
-      id: savedMethod.id,
-      includeRelations: [
-        METHOD_ENTITY_INCLUDE_ENUM.CREATED_BY,
-        METHOD_ENTITY_INCLUDE_ENUM.PERMISSION,
-        METHOD_ENTITY_INCLUDE_ENUM.KEYS,
-        METHOD_ENTITY_INCLUDE_ENUM.SPACES,
-        METHOD_ENTITY_INCLUDE_ENUM.SUB_SPACES,
-      ],
-    });
-
-    const updatedMethod = response.data;
-    if (!updatedMethod) {
-      throw new UnprocessableEntityException(
-        `Method updated with id ${savedMethod.id} not found.`,
-      );
-    }
+    // ONLY REFERENCE FOR RESPONSE, NOT SAVE TO DATABASE HERE, EACH KEY IS SAVED INTERNALLY
+    savedMethod.keys = keys;
 
     // SEND EMAIL OR SMS
 
@@ -296,14 +235,14 @@ export class CreateMethodUseCase {
       // TODO: IMPLEMENT EMAIL SENDING
       this.logger.debug(
         'POST /methods',
-        `Sending email to ${email} for method ${updatedMethod.id}`,
+        `Sending email to ${email} for method ${savedMethod.id}`,
       );
     }
     if (phoneNumber) {
       // TODO: IMPLEMENT SMS SENDING
       this.logger.debug(
         'POST /methods',
-        `Sending SMS to ${phoneNumber} for method ${updatedMethod.id}`,
+        `Sending SMS to ${phoneNumber} for method ${savedMethod.id}`,
       );
     }
 
@@ -319,6 +258,6 @@ export class CreateMethodUseCase {
 
     // RESPONSE
 
-    return { data: updatedMethod };
+    return { data: savedMethod };
   }
 }

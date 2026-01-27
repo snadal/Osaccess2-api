@@ -1,10 +1,7 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import {
@@ -58,7 +55,7 @@ export class CreateKeyUseCase {
     try {
       const methodResponse = await this.getMethodUseCase.execute({
         id: methodId,
-        includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
+        // includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION], // Not needed
       });
       method = methodResponse.data;
     } catch (error) {
@@ -111,6 +108,11 @@ export class CreateKeyUseCase {
       logger: this.logger,
     });
 
+    this.logger.debug(
+      'POST /keys',
+      `Key ${savedKey.id} created successfully for method ${method.id}`,
+    );
+
     // SWITCH CASE FOR EACH METHOD TYPE
 
     let updatedKeyModel: Key = null;
@@ -119,6 +121,10 @@ export class CreateKeyUseCase {
       case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD:
         try {
           // TODO: IMPLEMENT KEYCARD DATA ON CARD CREATION
+          this.logger.debug(
+            'POST /keys',
+            `Creating keycard data on card for key ${savedKey.id} and method ${method.id}`,
+          );
           updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
           updatedKeyModel = savedKey;
         } catch (error) {
@@ -129,6 +135,10 @@ export class CreateKeyUseCase {
       case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
         try {
           // TODO: IMPLEMENT KEYCARD DATA ON LOCK CREATION
+          this.logger.debug(
+            'POST /keys',
+            `Creating keycard data on lock for key ${savedKey.id} and method ${method.id}`,
+          );
           updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
           updatedKeyModel = savedKey;
         } catch (error) {
@@ -139,6 +149,10 @@ export class CreateKeyUseCase {
       case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
         try {
           // TODO: IMPLEMENT MOBILE KEY CREATION
+          this.logger.debug(
+            'POST /keys',
+            `Creating mobile key for key ${savedKey.id} and method ${method.id}`,
+          );
           updatedKeyModel = savedKey;
         } catch (error) {
           this.logger.error('POST /keys', error.message, error.stack);
@@ -148,6 +162,10 @@ export class CreateKeyUseCase {
       case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
         try {
           // TODO: IMPLEMENT PIN CODE CREATION
+          this.logger.debug(
+            'POST /keys',
+            `Creating pin code for key ${savedKey.id} and method ${method.id}`,
+          );
           updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
           updatedKeyModel = savedKey;
         } catch (error) {
