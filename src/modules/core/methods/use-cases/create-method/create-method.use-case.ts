@@ -8,12 +8,14 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { PERMISSION_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import {
+  Permission,
+  PERMISSION_ENTITY_INCLUDE_ENUM,
+} from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';

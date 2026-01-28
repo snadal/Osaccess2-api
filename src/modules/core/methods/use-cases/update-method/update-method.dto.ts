@@ -9,8 +9,9 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 
 export class UpdateMethodDto {
   @ApiPropertyOptional({

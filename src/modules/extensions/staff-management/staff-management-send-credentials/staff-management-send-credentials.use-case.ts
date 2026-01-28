@@ -5,8 +5,10 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { USER_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
-import { Method } from 'src/modules/core/methods/entities/method.entity';
+import {
+  Method,
+  METHOD_ENTITY_TYPE_ENUM,
+} from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { ListPermissionUseCase } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.use-case';

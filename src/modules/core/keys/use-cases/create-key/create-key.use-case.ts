@@ -6,6 +6,7 @@ import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity'
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import {
   Method,
+  METHOD_ENTITY_INCLUDE_ENUM,
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
@@ -16,6 +17,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Key } from '../../entities/key.entity';
+import { CreateMobileKeyUseCase } from '../../models/mobile-key/create-mobile-key/create-mobile-key.use-case';
 import { CreateKeyDto } from './create-key.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -26,6 +28,7 @@ export class CreateKeyUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly createMobileKeyUseCase: CreateMobileKeyUseCase,
   ) {}
 
   async execute(
@@ -33,7 +36,7 @@ export class CreateKeyUseCase {
   ): Promise<CommonSingleResponseDto<Key>> {
     // INPUT DESTRUCTURING
 
-    const { methodId, lockSlotId, value } = createKeyDto;
+    const { methodId, lockSlotId, value, externalId, raw } = createKeyDto;
 
     // INPUT VALIDATION
 
@@ -55,7 +58,7 @@ export class CreateKeyUseCase {
     try {
       const methodResponse = await this.getMethodUseCase.execute({
         id: methodId,
-        // includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION], // Not needed
+        includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.PERMISSION],
       });
       method = methodResponse.data;
     } catch (error) {
@@ -115,7 +118,7 @@ export class CreateKeyUseCase {
 
     // SWITCH CASE FOR EACH METHOD TYPE
 
-    let updatedKeyModel: Key = null;
+    const updatedKeyModel: Key = savedKey;
 
     switch (method.type) {
       case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD:
@@ -125,8 +128,9 @@ export class CreateKeyUseCase {
             'POST /keys',
             `Creating keycard data on card for key ${savedKey.id} and method ${method.id}`,
           );
-          updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
-          updatedKeyModel = savedKey;
+          updatedKeyModel.value = value;
+          updatedKeyModel.externalId = externalId || savedKey.externalId;
+          updatedKeyModel.raw = raw || savedKey.raw;
         } catch (error) {
           this.logger.error('POST /keys', error.message, error.stack);
           throw new BadRequestException('Error creating keycard data on card.');
@@ -139,8 +143,9 @@ export class CreateKeyUseCase {
             'POST /keys',
             `Creating keycard data on lock for key ${savedKey.id} and method ${method.id}`,
           );
-          updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
-          updatedKeyModel = savedKey;
+          updatedKeyModel.value = value;
+          updatedKeyModel.externalId = externalId || savedKey.externalId;
+          updatedKeyModel.raw = raw || savedKey.raw;
         } catch (error) {
           this.logger.error('POST /keys', error.message, error.stack);
           throw new BadRequestException('Error creating keycard data on lock.');
@@ -148,12 +153,28 @@ export class CreateKeyUseCase {
         break;
       case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
         try {
-          // TODO: IMPLEMENT MOBILE KEY CREATION
           this.logger.debug(
             'POST /keys',
             `Creating mobile key for key ${savedKey.id} and method ${method.id}`,
           );
-          updatedKeyModel = savedKey;
+          const ownerId = method.permission?.ownerId;
+          if (!ownerId) {
+            throw new BadRequestException('Method ownerId is required.');
+          }
+          const mobileKeyResult = await this.createMobileKeyUseCase.execute({
+            methodId: method.id,
+            lockSlotId,
+            userId: ownerId,
+          });
+
+          this.logger.debug(
+            'POST /keys',
+            `Mobile key created successfully for key ${savedKey.id} and method ${method.id} ${JSON.stringify(mobileKeyResult)}`,
+          );
+
+          updatedKeyModel.isRecorded = true;
+          updatedKeyModel.recordedAt = new Date();
+          updatedKeyModel.raw = mobileKeyResult;
         } catch (error) {
           this.logger.error('POST /keys', error.message, error.stack);
           throw new BadRequestException('Error creating mobile key.');
@@ -166,8 +187,9 @@ export class CreateKeyUseCase {
             'POST /keys',
             `Creating pin code for key ${savedKey.id} and method ${method.id}`,
           );
-          updatedKeyModel.value = value; // IF SUCCESSFUL ONLINE CREATION, SET THE VALUE
-          updatedKeyModel = savedKey;
+          updatedKeyModel.value = value;
+          updatedKeyModel.externalId = externalId || savedKey.externalId;
+          updatedKeyModel.raw = raw || savedKey.raw;
         } catch (error) {
           this.logger.error('POST /keys', error.message, error.stack);
           throw new BadRequestException('Error creating pin code.');

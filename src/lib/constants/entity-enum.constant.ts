@@ -260,58 +260,6 @@ export enum SPACE_TAG_ENTITY_FIELDS_ENUM {}
 
 export enum SPACE_TAG_ENTITY_INCLUDE_ENUM {}
 
-// PERMISSION ENTITY
-
-export enum PERMISSION_ENTITY_FIELDS_ENUM {
-  ID = 'id',
-  CREATED_AT = 'createdAt',
-  UPDATED_AT = 'updatedAt',
-  IS_ACTIVE = 'isActive',
-  VALID_FROM = 'validFrom',
-  VALID_TO = 'validTo',
-}
-
-export enum PERMISSION_ENTITY_INCLUDE_ENUM {
-  CREATED_BY = 'createdBy',
-  OWNER = 'owner',
-  METHODS = 'methods',
-  ZONES = 'zones',
-  FLOORS = 'floors',
-  SPACES = 'spaces',
-  SUB_SPACES = 'subSpaces',
-}
-
-// METHOD ENTITY
-
-export enum METHOD_ENTITY_TYPE_ENUM {
-  GATEWAY = 'gateway',
-  MIFARE_CLASSIC = 'mifareClassic',
-  MIFARE_DESFIRE = 'mifareDesfire',
-  PASSCODE = 'passcode',
-  E_KEY = 'eKey',
-  WALLET = 'wallet',
-}
-
-export enum METHOD_ENTITY_FIELDS_ENUM {
-  ID = 'id',
-  CREATED_AT = 'createdAt',
-  UPDATED_AT = 'updatedAt',
-  IS_ACTIVE = 'isActive',
-  TYPE = 'type',
-  VALID_FROM = 'startAt',
-  VALID_TO = 'endAt',
-}
-
-export enum METHOD_ENTITY_INCLUDE_ENUM {
-  CREATED_BY = 'createdBy',
-  PERMISSION = 'permission',
-  ZONES = 'zones',
-  FLOORS = 'floors',
-  SPACES = 'spaces',
-  SUB_SPACES = 'subSpaces',
-  KEYS = 'keys',
-}
-
 // KEY ENTITY
 
 export enum KEY_ENTITY_FIELDS_ENUM {

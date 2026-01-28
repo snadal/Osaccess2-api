@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   Scope,
@@ -89,13 +90,21 @@ export class CreateLockSlotUseCase {
       );
     }
 
+    // MAX LOCK SLOTS VALIDATION (10 MAXIMUM ACTIVE LOCK SLOTS PER SUB-SPACE)
+    const lockSlots = subSpace.lockSlots ?? [];
+    if (lockSlots.length >= 10) {
+      throw new ConflictException(
+        'Maximum number of lock slots per sub-space (10) reached.',
+      );
+    }
+
     // NAMING
 
     let finalName = name;
     if (!finalName) {
       let lockSlotIncrement = 1;
-      if (subSpace.lockSlots && subSpace.lockSlots.length > 0) {
-        lockSlotIncrement = subSpace.lockSlots.length + 1;
+      if (lockSlots.length > 0) {
+        lockSlotIncrement = lockSlots.length + 1;
       }
       finalName = `Entrance ${lockSlotIncrement}`;
     }

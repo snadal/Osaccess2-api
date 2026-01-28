@@ -50,12 +50,21 @@ export class DeleteSpaceUseCase {
     }
 
     // DELETE CHILD SUB SPACES FIRST (CASCADE)
-    if (existingSpace.subSpaces && existingSpace.subSpaces.length > 0) {
-      for (const subSpace of existingSpace.subSpaces) {
-        await this.deleteSubSpaceUseCase.execute({
-          id: subSpace.id,
-        });
-      }
+    const subSpaces = existingSpace.subSpaces ?? [];
+    if (subSpaces.length > 0) {
+      await Promise.all(
+        subSpaces.map(async subSpace => {
+          try {
+            await this.deleteSubSpaceUseCase.execute({ id: subSpace.id });
+          } catch (error) {
+            if (error instanceof NotFoundException) {
+              return;
+            }
+            this.logger.error('DELETE /spaces', error.message, error.stack);
+            throw error;
+          }
+        }),
+      );
     }
 
     // SOFT DELETE SPACE

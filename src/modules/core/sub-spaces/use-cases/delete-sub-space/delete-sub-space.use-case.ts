@@ -52,13 +52,21 @@ export class DeleteSubSpaceUseCase {
     }
 
     // DELETE CHILD LOCK SLOTS FIRST (CASCADE)
-
-    if (existingSubSpace.lockSlots && existingSubSpace.lockSlots.length > 0) {
-      for (const lockSlot of existingSubSpace.lockSlots) {
-        await this.deleteLockSlotUseCase.execute({
-          id: lockSlot.id,
-        });
-      }
+    const lockSlots = existingSubSpace.lockSlots ?? [];
+    if (lockSlots.length > 0) {
+      await Promise.all(
+        lockSlots.map(async lockSlot => {
+          try {
+            await this.deleteLockSlotUseCase.execute({ id: lockSlot.id });
+          } catch (error) {
+            if (error instanceof NotFoundException) {
+              return;
+            }
+            this.logger.error('DELETE /sub-spaces', error.message, error.stack);
+            throw error;
+          }
+        }),
+      );
     }
 
     // SOFT DELETE SUB SPACE

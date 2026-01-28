@@ -55,13 +55,21 @@ export class DeleteFloorUseCase {
     }
 
     // DELETE CHILD SPACES FIRST (CASCADE)
-
-    if (existingFloor.spaces && existingFloor.spaces.length > 0) {
-      for (const space of existingFloor.spaces) {
-        await this.deleteSpaceUseCase.execute({
-          id: space.id,
-        });
-      }
+    const spaces = existingFloor.spaces ?? [];
+    if (spaces.length > 0) {
+      await Promise.all(
+        spaces.map(async space => {
+          try {
+            await this.deleteSpaceUseCase.execute({ id: space.id });
+          } catch (error) {
+            if (error instanceof NotFoundException) {
+              return;
+            }
+            this.logger.error('DELETE /floors', error.message, error.stack);
+            throw error;
+          }
+        }),
+      );
     }
 
     // SOFT DELETE FLOOR

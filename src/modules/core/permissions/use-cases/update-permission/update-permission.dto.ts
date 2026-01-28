@@ -44,7 +44,7 @@ export class UpdatePermissionDto {
   })
   @IsOptional()
   @IsDateString()
-  checkIn?: Date;
+  checkInAt?: Date;
 
   @ApiProperty({
     type: String,
@@ -52,7 +52,23 @@ export class UpdatePermissionDto {
   })
   @IsOptional()
   @IsDateString()
-  checkOut?: Date;
+  checkOutAt?: Date;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsDateString()
+  confirmedAt?: Date;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsDateString()
+  deletedAt?: Date;
 
   @ApiProperty({
     type: Number,

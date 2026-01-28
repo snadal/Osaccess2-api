@@ -139,7 +139,8 @@ export class CreatePermissionUseCase {
       }
 
       if (!profile) {
-        throw new UnprocessableEntityException(`Profile not found. `);
+        // If profile doesn't exist, continue without profile-based permissions.
+        this.logger.warn('POST /permissions', 'Profile not found. Continue.');
       }
     }
 

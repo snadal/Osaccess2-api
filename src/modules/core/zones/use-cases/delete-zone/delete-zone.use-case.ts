@@ -51,12 +51,21 @@ export class DeleteZoneUseCase {
     }
 
     // DELETE CHILD FLOORS FIRST (CASCADE)
-    if (existingZone.floors && existingZone.floors.length > 0) {
-      for (const floor of existingZone.floors) {
-        await this.deleteFloorUseCase.execute({
-          id: floor.id,
-        });
-      }
+    const floors = existingZone.floors ?? [];
+    if (floors.length > 0) {
+      await Promise.all(
+        floors.map(async floor => {
+          try {
+            await this.deleteFloorUseCase.execute({ id: floor.id });
+          } catch (error) {
+            if (error instanceof NotFoundException) {
+              return;
+            }
+            this.logger.error('DELETE /zones', error.message, error.stack);
+            throw error;
+          }
+        }),
+      );
     }
 
     // SOFT DELETE ZONE

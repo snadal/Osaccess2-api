@@ -4,7 +4,7 @@ import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   METHOD_ENTITY_FIELDS_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/methods/entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetMethodDto {

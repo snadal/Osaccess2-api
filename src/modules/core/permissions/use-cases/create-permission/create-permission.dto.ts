@@ -33,6 +33,30 @@ export class CreatePermissionDto {
   validTo?: Date; // Timestamp in miliseconds
 
   @ApiPropertyOptional({
+    type: Date,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  checkInAt?: Date; // Timestamp in miliseconds
+
+  @ApiPropertyOptional({
+    type: Date,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  checkOutAt?: Date; // Timestamp in miliseconds
+
+  @ApiPropertyOptional({
+    type: Date,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  confirmedAt?: Date; // Timestamp in miliseconds
+
+  @ApiPropertyOptional({
     type: Number,
     isArray: true,
   })

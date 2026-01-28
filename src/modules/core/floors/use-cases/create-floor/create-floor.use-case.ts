@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { Zone } from 'src/modules/core/zones/entities/zone.entity';
@@ -59,6 +65,17 @@ export class CreateFloorUseCase {
       this.logger.warn('POST /floors', error.message);
       throw new BadRequestException(
         `The provided zone must exist and be of the correct type.`,
+      );
+    }
+
+    // MAX FLOORS VALIDATION (50 MAXIMUM ACTIVE FLOORS PER ZONE)
+
+    const activeFloorsCount = await floorRepository.count({
+      where: { zoneId, isActive: true },
+    });
+    if (activeFloorsCount >= 50) {
+      throw new ConflictException(
+        'Maximum number of active floors per zone (50) reached.',
       );
     }
 

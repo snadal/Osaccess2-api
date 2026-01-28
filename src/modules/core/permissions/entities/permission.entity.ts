@@ -17,6 +17,34 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum PERMISSION_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  CODE = 'code',
+  IS_RESERVED = 'isReserved',
+  VALID_FROM = 'validFrom',
+  VALID_TO = 'validTo',
+  CONFIRMED_AT = 'confirmedAt',
+  CHECK_IN_AT = 'checkInAt',
+  CHECK_OUT_AT = 'checkOutAt',
+  INVALIDATE_CONFLICTING_RESERVATIONS = 'invalidateConflictingReservations',
+  CREATED_BY_ID = 'createdById',
+  OWNER_ID = 'ownerId',
+}
+
+export enum PERMISSION_ENTITY_INCLUDE_ENUM {
+  CREATED_BY = 'createdBy',
+  OWNER = 'owner',
+  METHODS = 'methods',
+  ZONES = 'zones',
+  FLOORS = 'floors',
+  SPACES = 'spaces',
+  SUB_SPACES = 'subSpaces',
+}
+
 @Entity()
 export class Permission {
   /* PRIMARY COLUMNS */
@@ -104,13 +132,17 @@ export class Permission {
   @Column({ nullable: true })
   validTo: Date;
 
-  // Guest check-in.
+  // Guest confirmation timestamp.
   @Column({ nullable: true })
-  checkIn: Date;
+  confirmedAt: Date;
 
-  // Guest check-out.
+  // Guest check-in timestamp.
   @Column({ nullable: true })
-  checkOut: Date;
+  checkInAt: Date;
+
+  // Guest check-out timestamp.
+  @Column({ nullable: true })
+  checkOutAt: Date;
 
   // If true, the previous permission will be invalidated.
   @Column({ default: false })

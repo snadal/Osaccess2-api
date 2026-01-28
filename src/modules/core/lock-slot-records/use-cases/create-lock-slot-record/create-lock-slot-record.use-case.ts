@@ -1,15 +1,13 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  LOCK_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+import { LOCK_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LOCK_RECORDS_TYPE_ENUM } from 'src/lib/constants/lock-records-type-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { GetLockUseCase } from 'src/modules/core/locks/use-cases/get-lock/get-lock.use-case';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -63,18 +61,18 @@ export class CreateLockSlotRecordUseCase {
       case 3:
       case 12:
       case 128:
-        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.GATEWAY;
+        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY;
         break;
       case 4:
       case 104:
       case 112:
       case 138:
-        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.PASSCODE;
+        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.PIN_CODE;
         break;
       case 7:
       case 117:
       case 139:
-        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.MIFARE_CLASSIC;
+        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD;
         break;
       // Fingerprint and wristband are not in METHOD_ENTITY_TYPE_ENUM
       // They will remain null and won't be linked to a key

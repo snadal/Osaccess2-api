@@ -52,11 +52,17 @@ export class DeleteLockSlotUseCase {
     }
 
     // DELETE ASSOCIATED LOCK IF EXISTS
-
     if (existingLockSlot.lock) {
-      await this.deleteLockUseCase.execute({
-        id: existingLockSlot.lock.id,
-      });
+      try {
+        await this.deleteLockUseCase.execute({
+          id: existingLockSlot.lock.id,
+        });
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          this.logger.error('DELETE /lock-slots', error.message, error.stack);
+          throw error;
+        }
+      }
     }
 
     // SOFT DELETE LOCKSLOT

@@ -48,6 +48,7 @@ export class DeleteProfileUseCase {
 
     existingProfile.isActive = false;
     existingProfile.deletedAt = new Date();
+    existingProfile.users = [];
     await RepositoryUtils.save({
       repository: profileRepository,
       entity: existingProfile,

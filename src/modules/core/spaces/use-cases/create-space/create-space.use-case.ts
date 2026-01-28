@@ -70,6 +70,16 @@ export class CreateSpaceUseCase {
     const spaceRepository: Repository<Space> =
       await this.repositoryService.getRepository(Space);
 
+    // MAX SPACES VALIDATION (200 MAXIMUM ACTIVE SPACES PER FLOOR)
+    const activeSpacesCount = await spaceRepository.count({
+      where: { floorId, isActive: true },
+    });
+    if (activeSpacesCount >= 200) {
+      throw new ConflictException(
+        'Maximum number of active spaces per floor (200) reached.',
+      );
+    }
+
     // CREATE MODEL
     const createdSpaceModel = spaceRepository.create({
       floorId,

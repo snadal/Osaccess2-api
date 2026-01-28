@@ -37,6 +37,12 @@ export class ValidationPipe implements PipeTransform<any> {
     // Remove authentication parameters from validation
     // These are handled by authentication guards, not DTOs
     const sanitizedValue = this.sanitizeAuthParams(value);
+    if (sanitizedValue === undefined || sanitizedValue === null) {
+      throw new BadRequestException({
+        message: ['Request body is required'],
+        error: 'Validation failed',
+      });
+    }
 
     const object = plainToClass(metatype, sanitizedValue);
     const errors = await validate(object, {

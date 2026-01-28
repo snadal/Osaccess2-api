@@ -67,9 +67,17 @@ export class CreateSubSpaceUseCase {
       );
     }
 
+    // MAX SUB SPACES VALIDATION (10 MAXIMUM ACTIVE SUB SPACES PER SPACE)
+    const existingSubSpaces = space.subSpaces ?? [];
+    if (existingSubSpaces.length >= 10) {
+      throw new ConflictException(
+        'Maximum number of sub-spaces per space (10) reached.',
+      );
+    }
+
     // DETERMINE TYPE AUTOMATICALLY
 
-    const defaultSubSpaces = space.subSpaces.filter(
+    const defaultSubSpaces = existingSubSpaces.filter(
       subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
     );
 

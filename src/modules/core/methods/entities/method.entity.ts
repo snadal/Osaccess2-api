@@ -25,6 +25,26 @@ export enum METHOD_ENTITY_TYPE_ENUM {
   PIN_CODE = 'PIN_CODE',
 }
 
+export enum METHOD_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+  TYPE = 'type',
+  VALID_FROM = 'startAt',
+  VALID_TO = 'endAt',
+}
+
+export enum METHOD_ENTITY_INCLUDE_ENUM {
+  CREATED_BY = 'createdBy',
+  PERMISSION = 'permission',
+  ZONES = 'zones',
+  FLOORS = 'floors',
+  SPACES = 'spaces',
+  SUB_SPACES = 'subSpaces',
+  KEYS = 'keys',
+}
+
 @Entity()
 export class Method {
   /* PRIMARY COLUMNS */

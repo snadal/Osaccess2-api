@@ -1,13 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   METHOD_ENTITY_FIELDS_ENUM,
   METHOD_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+  METHOD_ENTITY_TYPE_ENUM,
+} from '../../entities/method.entity';
 
 export class ListMethodsDto extends CommonPaginationDto {
   @ApiPropertyOptional({

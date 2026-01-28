@@ -11,14 +11,14 @@ import { Request } from 'express';
 import {
   EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
-  METHOD_ENTITY_INCLUDE_ENUM,
-  PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
 import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/get-extension-settings/get-extension-settings.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
+import { PERMISSION_ENTITY_INCLUDE_ENUM } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
@@ -78,6 +78,12 @@ export class CreateEkeyUseCase {
         'Extension settings not found for tenant.',
       );
     }
+
+    if (!extensionSettings?.hasEkeyMethodExtension) {
+      throw new BadRequestException('Ekey method extension is not enabled.');
+    }
+
+    // VALIDATE METHOD
 
     if (!methodId) {
       throw new BadRequestException('methodId is required.');

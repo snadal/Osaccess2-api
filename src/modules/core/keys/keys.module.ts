@@ -1,11 +1,16 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { MethodsModule } from 'src/modules/core/methods/methods.module';
+import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
+import { UsersModule } from 'src/modules/core/users/users.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { CreateMobileKeyController } from './models/mobile-key/create-mobile-key/create-mobile-key.controller';
+import { CreateMobileKeyUseCase } from './models/mobile-key/create-mobile-key/create-mobile-key.use-case';
 import { CreateKeyController } from './use-cases/create-key/create-key.controller';
 import { CreateKeyUseCase } from './use-cases/create-key/create-key.use-case';
 import { DeleteKeyController } from './use-cases/delete-key/delete-key.controller';
@@ -25,6 +30,9 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
     OmnilockModule,
     AWSModule,
     ConsoleLoggerModule,
+    ExtensionSettingsModule,
+    PermissionsModule,
+    UsersModule,
   ],
   controllers: [
     CreateKeyController,
@@ -32,8 +40,10 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
     ListKeysController,
     UpdateKeyController,
     DeleteKeyController,
+    CreateMobileKeyController,
   ],
   providers: [
+    CreateMobileKeyUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,
@@ -41,6 +51,7 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
     DeleteKeyUseCase,
   ],
   exports: [
+    CreateMobileKeyUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,
