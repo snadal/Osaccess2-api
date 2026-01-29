@@ -71,7 +71,7 @@ export class CreateFloorUseCase {
     // MAX FLOORS VALIDATION (50 MAXIMUM ACTIVE FLOORS PER ZONE)
 
     const activeFloorsCount = await floorRepository.count({
-      where: { zoneId, isActive: true },
+      where: { zone: { id: zoneId }, isActive: true },
     });
     if (activeFloorsCount >= 50) {
       throw new ConflictException(

@@ -72,7 +72,7 @@ export class CreateSpaceUseCase {
 
     // MAX SPACES VALIDATION (200 MAXIMUM ACTIVE SPACES PER FLOOR)
     const activeSpacesCount = await spaceRepository.count({
-      where: { floorId, isActive: true },
+      where: { floor: { id: floorId }, isActive: true },
     });
     if (activeSpacesCount >= 200) {
       throw new ConflictException(
