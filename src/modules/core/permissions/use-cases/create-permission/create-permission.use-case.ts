@@ -33,6 +33,15 @@ import { Repository } from 'typeorm';
  * Si el user no tiene AccessGroup, puede tener múltiples permissions activas. Y el dto debe proveer al menos una de las siguientes entidades: zoneIds, floorIds, spaceIds, subSpaceIds y dates.
  */
 
+/*
+  Permission creation flow (step-by-step):
+  1) Validate input and load user/profile context.
+  2) Resolve related entities (zones, floors, spaces, subspaces, lock slots).
+  3) Validate date range and access group rules.
+  4) Create and persist the Permission entity.
+  5) Link relations and return the permission response.
+*/
+
 @Injectable({ scope: Scope.REQUEST })
 export class CreatePermissionUseCase {
   constructor(

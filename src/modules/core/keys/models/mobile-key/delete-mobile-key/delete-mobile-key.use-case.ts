@@ -26,6 +26,17 @@ import { Repository } from 'typeorm';
 import { Key } from '../../../entities/key.entity';
 import { DeleteMobileKeyDto } from './delete-mobile-key.dto';
 
+/*
+  Mobile Key deletion flow (step-by-step):
+  1) Read tenant context and validate input.
+  2) Load the key and validate externalId.
+  3) Load the method to resolve owner user.
+  4) Resolve owner user Omnilock credentials (register if missing).
+  5) Retrieve master credentials (clientId/clientSecret).
+  6) Sign in as the owner user to obtain access token.
+  7) Call Omnilock delete key using externalId.
+  8) Soft delete the local key record.
+*/
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteMobileKeyUseCase {
   constructor(

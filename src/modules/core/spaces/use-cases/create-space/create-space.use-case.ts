@@ -18,6 +18,14 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+/*
+  Space creation flow (step-by-step):
+  1) Validate input fields and floor existence.
+  2) Check for conflicts (code/type duplicates).
+  3) Create and persist the Space entity.
+  4) Return the created space.
+*/
+
 @Injectable({ scope: Scope.REQUEST })
 export class CreateSpaceUseCase {
   constructor(

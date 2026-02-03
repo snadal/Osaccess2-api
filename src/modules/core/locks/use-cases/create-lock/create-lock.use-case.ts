@@ -23,6 +23,15 @@ import { Repository } from 'typeorm';
 
 import { CreateLockDto } from './create-lock.dto';
 
+/*
+  Lock creation flow (step-by-step):
+  1) Validate input fields and target lock slot.
+  2) Initialize the lock in Omnilock and fetch lock details.
+  3) Create and persist the Lock entity.
+  4) Update the lock slot to link the new lock.
+  5) Return the created lock.
+*/
+
 @Injectable({ scope: Scope.REQUEST })
 export class CreateLockUseCase {
   constructor(

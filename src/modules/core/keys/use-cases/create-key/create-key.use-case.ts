@@ -20,6 +20,14 @@ import { Key } from '../../entities/key.entity';
 import { CreateMobileKeyUseCase } from '../../models/mobile-key/create-mobile-key/create-mobile-key.use-case';
 import { CreateKeyDto } from './create-key.dto';
 
+/*
+  Key creation flow (step-by-step):
+  1) Validate input fields and load method and lock slot.
+  2) Create and persist a Key record.
+  3) Execute type-specific creation (mobile key calls Omnilock).
+  4) Update key fields (raw/externalId/value) and mark recorded when needed.
+  5) Persist updates and return the key response.
+*/
 @Injectable({ scope: Scope.REQUEST })
 export class CreateKeyUseCase {
   constructor(

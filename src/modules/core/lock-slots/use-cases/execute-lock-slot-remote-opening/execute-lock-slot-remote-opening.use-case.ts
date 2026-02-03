@@ -19,6 +19,16 @@ import { User } from '../../../users/entities/user.entity';
 import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';
 import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-opening.dto';
 
+/*
+  Lock slot remote opening flow (step-by-step):
+  1) Validate tenant context and input id.
+  2) Load the lock slot with its lock and validate access.
+  3) Resolve the user and Omnilock credentials.
+  4) Sign in to Omnilock and obtain access token.
+  5) Call Omnilock unlock for the lock.
+  6) Return the Omnilock response.
+*/
+
 @Injectable({ scope: Scope.REQUEST })
 export class ExecuteLockSlotRemoteOpeningUseCase {
   constructor(

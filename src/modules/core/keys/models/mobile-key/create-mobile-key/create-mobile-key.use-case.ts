@@ -29,14 +29,13 @@ import { CreateMobileKeyDto } from './create-mobile-key.dto';
 /*
   Mobile Key creation flow (step-by-step):
   1) Read tenant context and validate the Mobile Key extension flag.
-      2) Load the method to validate it exists.
-      3) Resolve the receiver user and ensure Omnilock credentials exist.
-      4) Load the target lock slot and validate lock externalId.
-      5) Validate Omnilock service URL and retrieve master credentials.
-      6) Sign in as the receiver user and obtain receiver access token.
-      7) Obtain master tenant token to send keys.
-      8) Send the mobile key for the lock externalId.
-      9) Fetch receiver key list for confirmation/response.
+  2) Load the method to validate it exists.
+  3) Resolve the owner user and ensure Omnilock credentials exist.
+  4) Load the target lock slot and validate lock externalId.
+  5) Validate Omnilock service URL and retrieve master credentials.
+  6) Send the mobile key for the lock externalId (master token).
+  7) Sign in as the owner user and obtain access token.
+  8) Fetch key details to obtain lockData and return it.
 */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -331,6 +330,8 @@ export class CreateMobileKeyUseCase {
           ID: parseInt(externalId, 10),
         });
         keyDetails = keyDetailsResponse?.data;
+
+        // NOTA: Aqui se obtiene el lockData y keyId. El lockData obtenido es el original para el usuario no admin, este no rompe privacidad. ADMIN: "userType":"110301", USER: "userType":"110302".
 
         this.logger.debug(
           'CreateMobileKeyUseCase',

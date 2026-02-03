@@ -13,6 +13,13 @@ import { Key } from '../../entities/key.entity';
 import { DeleteMobileKeyUseCase } from '../../models/mobile-key/delete-mobile-key/delete-mobile-key.use-case';
 import { DeleteKeyDto } from './delete-key.dto';
 
+/*
+  Key deletion flow (step-by-step):
+  1) Validate input and load the key and its method.
+  2) Execute type-specific deletion.
+  3) Update invalidation timestamps when applicable.
+  4) Soft delete the local key record.
+*/
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteKeyUseCase {
   constructor(

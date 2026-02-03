@@ -29,21 +29,18 @@ import { Method, METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
 import { CreateMethodDto } from './create-method.dto';
 
-/**
- * Use case steps:
- * 1. Validate required fields
- * 2. Validate permissionId
- * 3. Validate method type | Validate if tenant has Ekey extension
- * 4. Validate userCreatorId and permissionId
- * 5. Validate validFrom and validTo dates
- * 6. Get LockSlots by spaces and subspaces
- * 7. Create and save the Method
- * 8. Create Keys based on type
- * 9. Get updated Method with keys
- * 10. Send email or SMS
- * 11. Invalidate previous methods if requested
- * 12. Return updated Method
- */
+/*
+  Method creation flow (step-by-step):
+  1) Validate required fields and permissionId.
+  2) Validate method type and tenant extensions.
+  3) Validate creator user and permission ownership.
+  4) Validate validFrom and validTo dates.
+  5) Resolve lock slots for the permission scope.
+  6) Create and persist the Method.
+  7) Create keys based on type and update the method.
+  8) Optionally notify user and invalidate previous methods.
+  9) Return the updated method.
+*/
 
 @Injectable({ scope: Scope.REQUEST })
 export class CreateMethodUseCase {
