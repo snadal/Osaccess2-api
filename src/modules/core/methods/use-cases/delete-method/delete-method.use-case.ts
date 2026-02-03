@@ -1,6 +1,9 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { DeleteKeyUseCase } from 'src/modules/core/keys/use-cases/delete-key/delete-key.use-case';
+import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/modules/core/methods/entities/method.entity';
+import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -16,6 +19,8 @@ export class DeleteMethodUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
+    private readonly deleteKeyUseCase: DeleteKeyUseCase,
+    private readonly getMethodUseCase: GetMethodUseCase,
   ) {}
 
   async execute(
@@ -34,14 +39,21 @@ export class DeleteMethodUseCase {
     const methodRepository: Repository<Method> =
       await this.repositoryService.getRepository(Method);
 
-    // FIND EXISTING MODEL (only active methods)
+    // FIND EXISTING MODEL WITH KEYS RELATION
 
-    const existingMethod = await methodRepository.findOne({
-      where: { id, isActive: true },
+    const methodResponse = await this.getMethodUseCase.execute({
+      id,
+      includeRelations: [METHOD_ENTITY_INCLUDE_ENUM.KEYS],
     });
+    const existingMethod = methodResponse?.data;
 
-    if (!existingMethod) {
-      throw new NotFoundException(`Method with id ${id} not found.`);
+    // DELETE ALL KEYS FOR THIS METHOD
+
+    const methodKeys = (existingMethod?.keys ?? []).filter(
+      key => key?.isActive,
+    );
+    for (const key of methodKeys) {
+      await this.deleteKeyUseCase.execute({ id: key.id });
     }
 
     // SOFT DELETE MODEL

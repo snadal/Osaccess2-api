@@ -264,9 +264,12 @@ export class DeleteMobileKeyUseCase {
         'Error deleting mobile key in Omnilock',
         error,
       );
-      throw new UnprocessableEntityException(
-        `Failed to delete mobile key. Error: ${errorMessage}`,
-      );
+      // Se maneja error de Invalid Key como success. Significa que la llave ya no existe.
+      if (!errorMessage.includes('invalid key')) {
+        throw new UnprocessableEntityException(
+          `Failed to delete mobile key. Error: ${errorMessage}`,
+        );
+      }
     }
 
     // SOFT DELETE LOCAL KEY
