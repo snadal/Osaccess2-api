@@ -17,12 +17,12 @@ import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
 import { PutOmnilockKeySendUseCase } from 'src/modules/integrations/omnilock/key/commands/put-omnilock-key-send/put-omnilock-key-send.use-case';
-import { GetOmnilockKeyListUseCase } from 'src/modules/integrations/omnilock/key/queries/get-omnilock-key-list/get-omnilock-key-list.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
 import { PostOmnilockUserRegisterUseCase } from 'src/modules/integrations/omnilock/user/commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
+import { GetOmnilockKeyUseCase } from '../../../../../integrations/omnilock/key/queries/get-omnilock-key/get-omnilock-key.use-case';
 import { Method } from '../../../../methods/entities/method.entity';
 import { CreateMobileKeyDto } from './create-mobile-key.dto';
 
@@ -50,7 +50,7 @@ export class CreateMobileKeyUseCase {
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly putOmnilockKeySendUseCase: PutOmnilockKeySendUseCase,
-    private readonly getOmnilockKeyListUseCase: GetOmnilockKeyListUseCase,
+    private readonly getOmnilockKeyUseCase: GetOmnilockKeyUseCase,
     private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
     private readonly logger: ConsoleLoggerService,
@@ -288,8 +288,6 @@ export class CreateMobileKeyUseCase {
         `Key send result: ${JSON.stringify(keySendResult)}`,
       );
 
-      // FETCH THE RECEIVER'S KEY LIST FOR CONFIRMATION/RESPONSE - OPTIONAL
-
       // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
 
       let signin: any;
@@ -324,33 +322,33 @@ export class CreateMobileKeyUseCase {
 
       const receiverAccessToken = signin.access_token;
 
-      let receiverKeyList: any = null;
+      let keyDetails: any = null;
 
       try {
-        // Fetch the receiver's key list for confirmation/response.
-        const keyListResponse = await this.getOmnilockKeyListUseCase.execute({
+        const keyDetailsResponse = await this.getOmnilockKeyUseCase.execute({
           clientId: masterOmnilockCredentials.clientId,
           token: receiverAccessToken,
+          ID: parseInt(externalId, 10),
         });
-        receiverKeyList = keyListResponse?.data;
+        keyDetails = keyDetailsResponse?.data;
 
         this.logger.debug(
           'CreateMobileKeyUseCase',
-          `Key list response: ${JSON.stringify(receiverKeyList)}`,
+          `Key details response: ${JSON.stringify(keyDetails)}`,
         );
       } catch (error) {
         this.logger.error(
           'CreateMobileKeyUseCase',
-          'Error getting key list',
+          'Error getting key details',
           error,
         );
         throw new UnprocessableEntityException(
-          'Key list not found for tenant.',
+          'Key details not found for tenant.',
         );
       }
 
       return {
-        data: keySendResult,
+        data: keyDetails,
       };
     } catch (error) {
       this.logger.error(

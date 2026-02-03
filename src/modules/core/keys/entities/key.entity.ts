@@ -97,11 +97,11 @@ export class Key {
   @Column({ nullable: true })
   invalidatedAt: Date;
 
-  // Time to record the key. In milliseconds.
+  // Time to take to record the key. In milliseconds.
   @Column({ nullable: true })
-  recordedTime: number;
+  recordingTime: number;
 
-  // Time to invalidate the key. In milliseconds.
+  // Time to take to invalidate the key. In milliseconds.
   @Column({ nullable: true })
-  invalidatedTime: number;
+  invalidationTime: number;
 }

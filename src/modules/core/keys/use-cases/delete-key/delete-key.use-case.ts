@@ -32,6 +32,10 @@ export class DeleteKeyUseCase {
 
     ValidationUtils.validateRequiredFields({ id });
 
+    // TIME
+
+    const timeStartInvalidation = new Date();
+
     // REPOSITORY
 
     const keyRepository: Repository<Key> =
@@ -64,6 +68,8 @@ export class DeleteKeyUseCase {
           id: existingKey.id,
         });
         existingKey.invalidatedAt = new Date();
+        existingKey.invalidationTime =
+          new Date().getTime() - timeStartInvalidation.getTime();
         break;
       default:
         break;

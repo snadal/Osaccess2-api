@@ -45,6 +45,10 @@ export class CreateKeyUseCase {
       lockSlotId,
     });
 
+    // TIME
+
+    const timeStartRecording = new Date();
+
     // REPOSITORY
 
     const keyRepository: Repository<Key> =
@@ -176,6 +180,9 @@ export class CreateKeyUseCase {
           updatedKeyModel.recordedAt = new Date();
           updatedKeyModel.raw = mobileKeyResponse.data;
           updatedKeyModel.externalId = mobileKeyResponse.data.keyId;
+          updatedKeyModel.value = mobileKeyResponse.data.lockData;
+          updatedKeyModel.recordingTime =
+            new Date().getTime() - timeStartRecording.getTime();
         } catch (error) {
           this.logger.error('POST /keys', error.message, error.stack);
           throw new BadRequestException('Error creating mobile key.');

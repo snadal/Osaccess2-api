@@ -181,7 +181,12 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
         'Error unlocking lock',
         error,
       );
-      throw new BadRequestException('Error unlocking lock.');
+      if (error.message.includes('The Lock is not connected to any Gateway')) {
+        throw new BadRequestException(
+          'Error unlocking lock. The lock is not connected to any gateway.',
+        );
+      }
+      throw new UnauthorizedException('Error unlocking lock. ' + error.message);
     }
   }
 }
