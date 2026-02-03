@@ -1,6 +1,8 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
+import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -8,6 +10,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Key } from '../../entities/key.entity';
+import { DeleteMobileKeyUseCase } from '../../models/mobile-key/delete-mobile-key/delete-mobile-key.use-case';
 import { DeleteKeyDto } from './delete-key.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -16,6 +19,8 @@ export class DeleteKeyUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
+    private readonly getMethodUseCase: GetMethodUseCase,
+    private readonly deleteMobileKeyUseCase: DeleteMobileKeyUseCase,
   ) {}
 
   async execute(deleteKeyDto: DeleteKeyDto): Promise<CommonDeleteResponseDto> {
@@ -39,6 +44,30 @@ export class DeleteKeyUseCase {
       id,
       logger: this.logger,
     });
+
+    if (!existingKey) {
+      throw new BadRequestException('Key not found.');
+    }
+
+    const methodResponse = await this.getMethodUseCase.execute({
+      id: existingKey.methodId,
+    });
+    const method = methodResponse?.data;
+
+    if (!method) {
+      throw new BadRequestException('Method not found.');
+    }
+
+    switch (method.type) {
+      case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
+        await this.deleteMobileKeyUseCase.execute({
+          id: existingKey.id,
+        });
+        existingKey.invalidatedAt = new Date();
+        break;
+      default:
+        break;
+    }
 
     // SOFT DELETE MODEL
 

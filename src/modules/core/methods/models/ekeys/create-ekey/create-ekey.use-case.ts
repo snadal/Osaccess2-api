@@ -243,10 +243,10 @@ export class CreateEkeyUseCase {
 
       let masterOmnilockCredentials: any;
       try {
-        masterOmnilockCredentials =
-          await this.getOmnilockCredentialsUseCase.execute({
-            doLogin: false,
-          });
+        const { data } = await this.getOmnilockCredentialsUseCase.execute({
+          doLogin: false,
+        });
+        masterOmnilockCredentials = data;
 
         if (
           !masterOmnilockCredentials?.clientId ||
@@ -300,7 +300,7 @@ export class CreateEkeyUseCase {
 
       let masterTenantToken: string;
       try {
-        const masterCredentials =
+        const { data: masterCredentials } =
           await this.getOmnilockCredentialsUseCase.execute({
             doLogin: true,
           });

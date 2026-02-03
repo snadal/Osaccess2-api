@@ -34,7 +34,7 @@ export class PostOmnilockCardUseCase {
     const { lockId, cardNumber, cardName, startDate, endDate, type } =
       postOmnilockCardDto;
     if (!clientId || !token) {
-      const omnilockCredentials =
+      const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
       if (omnilockCredentials?.clientId && omnilockCredentials?.access_token) {
         clientId = omnilockCredentials.clientId;

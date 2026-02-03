@@ -9,12 +9,12 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-import { RemoteOpeningLockSlotController } from './models/execute-lock-slot-remote-opening/execute-lock-slot-remote-opening.controller';
-import { ExecuteLockSlotRemoteOpeningUseCase } from './models/execute-lock-slot-remote-opening/execute-lock-slot-remote-opening.use-case';
 import { CreateLockSlotController } from './use-cases/create-lock-slot/create-lock-slot.controller';
 import { CreateLockSlotUseCase } from './use-cases/create-lock-slot/create-lock-slot.use-case';
 import { DeleteLockSlotController } from './use-cases/delete-lock-slot/delete-lock-slot.controller';
 import { DeleteLockSlotUseCase } from './use-cases/delete-lock-slot/delete-lock-slot.use-case';
+import { RemoteOpeningLockSlotController } from './use-cases/execute-lock-slot-remote-opening/execute-lock-slot-remote-opening.controller';
+import { ExecuteLockSlotRemoteOpeningUseCase } from './use-cases/execute-lock-slot-remote-opening/execute-lock-slot-remote-opening.use-case';
 import { GetLockSlotController } from './use-cases/get-lock-slot/get-lock-slot.controller';
 import { GetLockSlotUseCase } from './use-cases/get-lock-slot/get-lock-slot.use-case';
 import { ListLockSlotsController } from './use-cases/list-lock-slots/list-lock-slots.controller';

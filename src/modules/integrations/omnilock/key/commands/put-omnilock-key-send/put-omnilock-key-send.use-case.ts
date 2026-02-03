@@ -65,9 +65,10 @@ export class PutOmnilockKeySendUseCase {
 
     // Obtener credenciales si no están proporcionadas
     if (!clientId || !token) {
-      const credentials = await this.getOmnilockCredentialsUseCase.execute({
-        doLogin: true,
-      });
+      const { data: credentials } =
+        await this.getOmnilockCredentialsUseCase.execute({
+          doLogin: true,
+        });
       clientId = credentials?.clientId;
       token = credentials?.access_token;
       if (!clientId || !token) {

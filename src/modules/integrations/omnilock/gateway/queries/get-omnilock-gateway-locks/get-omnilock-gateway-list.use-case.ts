@@ -33,7 +33,7 @@ export class GetOmnilockGatewayLockUseCase {
     let { clientId, token } = getOmnilockGatewayLockDto;
     const { gateway } = getOmnilockGatewayLockDto;
     if (!clientId || !token) {
-      const omnilockCredentials =
+      const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
       if (omnilockCredentials?.clientId && omnilockCredentials?.access_token) {
         clientId = omnilockCredentials.clientId;

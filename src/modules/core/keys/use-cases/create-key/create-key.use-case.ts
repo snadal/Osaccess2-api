@@ -161,7 +161,7 @@ export class CreateKeyUseCase {
           if (!ownerId) {
             throw new BadRequestException('Method ownerId is required.');
           }
-          const mobileKeyResult = await this.createMobileKeyUseCase.execute({
+          const mobileKeyResponse = await this.createMobileKeyUseCase.execute({
             methodId: method.id,
             lockSlotId,
             userId: ownerId,
@@ -169,12 +169,13 @@ export class CreateKeyUseCase {
 
           this.logger.debug(
             'POST /keys',
-            `Mobile key created successfully for key ${savedKey.id} and method ${method.id} ${JSON.stringify(mobileKeyResult)}`,
+            `Mobile key created successfully for key ${savedKey.id} and method ${method.id} ${JSON.stringify(mobileKeyResponse.data)}`,
           );
 
           updatedKeyModel.isRecorded = true;
           updatedKeyModel.recordedAt = new Date();
-          updatedKeyModel.raw = mobileKeyResult;
+          updatedKeyModel.raw = mobileKeyResponse.data;
+          updatedKeyModel.externalId = mobileKeyResponse.data.keyId;
         } catch (error) {
           this.logger.error('POST /keys', error.message, error.stack);
           throw new BadRequestException('Error creating mobile key.');

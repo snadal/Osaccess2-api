@@ -47,7 +47,7 @@ export class RenewTenantOmnilockHotelDataUseCase {
 
     // GET OMNILOCK CREDENTIALS
 
-    const omnilockCredentials =
+    const { data: omnilockCredentials } =
       await this.getOmnilockCredentialsUseCase.execute({
         omnilockServiceUrl,
         omnilockId,

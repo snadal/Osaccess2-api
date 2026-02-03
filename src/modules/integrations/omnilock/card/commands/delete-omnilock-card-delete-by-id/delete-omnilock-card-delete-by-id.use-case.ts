@@ -33,7 +33,7 @@ export class DeleteOmnilockCardDeleteByUidUseCase {
     let { clientId, token } = deleteOmnilockCardDeleteByUidDto;
     const { ID, cardNumber } = deleteOmnilockCardDeleteByUidDto;
     if (!clientId || !token) {
-      const omnilockCredentials =
+      const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
       if (omnilockCredentials?.clientId && omnilockCredentials?.access_token) {
         clientId = omnilockCredentials.clientId;

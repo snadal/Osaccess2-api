@@ -139,7 +139,7 @@ export class PostRootTenantInitializeUseCase {
 
     // Get Omnilock hotel data from Omnilock.
     if (!tenant.omnilockHotelData) {
-      const omnilockCredentials =
+      const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUseCase.execute({
           omnilockServiceUrl,
           omnilockId,

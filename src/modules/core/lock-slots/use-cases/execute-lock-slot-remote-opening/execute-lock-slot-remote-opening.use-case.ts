@@ -16,7 +16,7 @@ import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { User } from '../../../users/entities/user.entity';
-import { GetLockSlotUseCase } from '../../use-cases/get-lock-slot/get-lock-slot.use-case';
+import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';
 import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-opening.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -109,9 +109,9 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     const userOwnerPassword = userOwner.omnilockPassword;
 
     // Get Omnilock credentials from tenant
-    const omnilockCredentials =
+    const { data: omnilockCredentials } =
       await this.getOmnilockCredentialsUseCase.execute({
-        doLogin: true, // Get access_token
+        doLogin: false, // Get access_token
       });
 
     if (!omnilockCredentials.clientId || !omnilockCredentials.clientSecret) {
@@ -159,7 +159,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       );
     }
 
-    const ownerAccessToken = omnilockCredentials.access_token;
+    const ownerAccessToken = signinResponse.data.access_token; // Mal, evitar usa el master
 
     // Call lock unlock
     try {
@@ -174,14 +174,14 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
           unlockResponse.data.errmsg || 'Error unlocking lock.',
         );
       }
-      return unlockResponse.data;
+      return { data: unlockResponse.data };
     } catch (error) {
       this.logger.error(
-        'POST /lock-slots/remote-opening',
-        `Error unlocking lock: ${error.message}`,
-        error.stack,
+        'ExecuteLockSlotRemoteOpeningUseCase',
+        'Error unlocking lock',
+        error,
       );
-      throw new BadRequestException(`Error unlocking lock: ${error.message}`);
+      throw new BadRequestException('Error unlocking lock.');
     }
   }
 }

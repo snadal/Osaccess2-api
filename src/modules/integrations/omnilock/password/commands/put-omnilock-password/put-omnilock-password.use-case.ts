@@ -59,7 +59,7 @@ export class PutOmnilockPasswordUseCase {
 
     // Auto-login if clientId or token is missing.
     if (!clientId || !token) {
-      const omnilockCredentials =
+      const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUsecase.execute({ doLogin: true });
       if (omnilockCredentials?.clientId && omnilockCredentials?.access_token) {
         clientId = omnilockCredentials.clientId;

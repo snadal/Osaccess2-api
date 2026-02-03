@@ -37,7 +37,7 @@ export class GetOmnilockClientHotelInfoUseCase {
 
     // Destructuring DTO fields.
     if (!clientId || !clientSecret) {
-      const omnilockCredentials =
+      const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUseCase.execute({});
       if (omnilockCredentials?.clientId && omnilockCredentials?.clientSecret) {
         clientId = omnilockCredentials.clientId;

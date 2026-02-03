@@ -33,7 +33,7 @@ export class GetOmnilockCardListUseCase {
     let { clientId, token } = getOmnilockCardListDto;
     const { ID, itemsPerPage = 20, firstPage = 1 } = getOmnilockCardListDto;
     if (!clientId || !token) {
-      const omnilockCredentials =
+      const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });
       if (omnilockCredentials?.clientId && omnilockCredentials?.access_token) {
         clientId = omnilockCredentials.clientId;

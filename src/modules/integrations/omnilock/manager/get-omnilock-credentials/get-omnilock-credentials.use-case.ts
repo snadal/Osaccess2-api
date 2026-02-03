@@ -16,7 +16,7 @@ export class GetOmnilockCredentialsUseCase {
 
   async execute(
     getOmnilockCredentialsDto: GetOmnilockCredentialsDto,
-  ): Promise<GetOmnilockCredentialsResponseData> {
+  ): Promise<{ data: GetOmnilockCredentialsResponseData }> {
     // Destructure DTO fields
     const { omnilockServiceUrl, omnilockId, doLogin } =
       getOmnilockCredentialsDto;
@@ -84,6 +84,6 @@ export class GetOmnilockCredentialsUseCase {
         accessToken.data?.access_token;
     }
 
-    return getOmnilockCredentialsResDto;
+    return { data: getOmnilockCredentialsResDto };
   }
 }

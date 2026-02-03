@@ -8,11 +8,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM,
-  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/get-extension-settings/get-extension-settings.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
@@ -61,38 +57,11 @@ export class CreateMobileKeyUseCase {
   ) {}
 
   async execute(createMobileKeyDto: CreateMobileKeyDto): Promise<any> {
+    // INPUT DESTRUCTURING
+
     const { methodId, lockSlotId, userId } = createMobileKeyDto;
 
-    const tenant = this.request.tenant;
-
-    // Tenant context is required to resolve extension settings and Omnilock URLs.
-    if (!tenant) {
-      throw new BadRequestException('Tenant not found');
-    }
-
-    // Validate if the tenant has the Mobile Key extension enabled.
-    let extensionSettings: ExtensionSettings = null;
-
-    try {
-      // Ensure the tenant has the Mobile Key (EKey) extension enabled.
-      const responseExtensionSettings =
-        await this.getExtensionSettingsUseCase.execute({
-          id: tenant.id,
-          fields: [
-            EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM.HAS_EKEY_METHOD_EXTENSION,
-          ],
-        });
-      extensionSettings = responseExtensionSettings?.data;
-    } catch (error) {
-      this.logger.error('Extension settings has no Mobile Key method', error);
-      throw new UnprocessableEntityException(
-        'Extension settings not found for tenant.',
-      );
-    }
-
-    if (!extensionSettings?.hasEkeyMethodExtension) {
-      throw new BadRequestException('Mobile key extension is not enabled.');
-    }
+    // INPUT VALIDATION
 
     if (!methodId || !lockSlotId || !userId) {
       throw new BadRequestException(
@@ -100,29 +69,51 @@ export class CreateMobileKeyUseCase {
       );
     }
 
-    // VALIDATE METHOD
+    // TENANT VALIDATION FROM REQUEST
+
+    const tenant = this.request.tenant;
+
+    if (!tenant) {
+      throw new BadRequestException('Tenant not found');
+    }
+
+    // EXTENSION SETTINGS VALIDATION FROM REQUEST
+
+    /* const extensionSettings = this.request.extensionSettings;
+
+    if (!extensionSettings) {
+      throw new BadRequestException('Extension settings not found');
+    }
+
+    if (!extensionSettings?.hasMobileKeyMethodExtension) {
+      throw new BadRequestException('Mobile key method extension is not enabled.');
+    }
+    */
+
+    // METHOD VALIDATION
 
     let method: Method;
     try {
-      // Load the method to validate it exists.
       const methodResponse = await this.getMethodUseCase.execute({
         id: methodId,
       });
       method = methodResponse?.data;
     } catch (error) {
-      this.logger.error('Error getting method', error);
-      throw new UnprocessableEntityException('Failed to retrieve method.');
+      this.logger.error(
+        'CreateMobileKeyUseCase',
+        'Error getting method',
+        error,
+      );
     }
 
     if (!method) {
       throw new NotFoundException('Method not found.');
     }
 
-    // VALIDATE OWNER USER
+    // OWNER USER VALIDATION
 
     let ownerUser: User;
     try {
-      // Load the receiver user (permission owner) with sensitive fields.
       const ownerUserResponse = await this.getUserUseCase.execute({
         id: userId,
         includeSensitiveFields: true,
@@ -130,42 +121,45 @@ export class CreateMobileKeyUseCase {
       ownerUser = ownerUserResponse?.data;
     } catch (error) {
       this.logger.error(
-        'CreateMobileKeyUseCase: error getting owner user',
-        error?.message,
-        error?.stack,
+        'CreateMobileKeyUseCase',
+        'Error getting owner user',
+        error,
       );
+    }
+
+    if (!ownerUser) {
       throw new NotFoundException('Owner user not found.');
     }
 
-    let receiverOmnilockUsername: string;
-    let receiverOmnilockPassword: string;
-
     // VALIDATE OWNER USER OMINLOCK CREDENTIALS
+
+    let ownerOmnilockUsername: string;
+    let ownerOmnilockPassword: string;
 
     if (ownerUser?.omnilockUsername && ownerUser?.omnilockPassword) {
       // Reuse existing Omnilock credentials if present.
-      receiverOmnilockUsername = ownerUser.omnilockUsername;
-      receiverOmnilockPassword = ownerUser.omnilockPassword;
+      ownerOmnilockUsername = ownerUser.omnilockUsername;
+      ownerOmnilockPassword = ownerUser.omnilockPassword;
     } else {
       // Create Omnilock credentials for the owner user.
       // Password is generated randomly (6 digits only).
       const generateOmnilockPassword = (): string =>
         Math.floor(Math.random() * 900000 + 100000).toString();
 
-      receiverOmnilockUsername = `${tenant.subdomain}-user-${ownerUser.id}`;
-      receiverOmnilockPassword = generateOmnilockPassword();
+      ownerOmnilockUsername = `${tenant.subdomain}-user-${ownerUser.id}`;
+      ownerOmnilockPassword = generateOmnilockPassword();
 
       // Register the Omnilock user for the owner user.
       try {
         await this.postOmnilockUserRegisterUseCase.execute({
-          username: receiverOmnilockUsername,
-          password: receiverOmnilockPassword,
+          username: ownerOmnilockUsername,
+          password: ownerOmnilockPassword,
         });
       } catch (error) {
         this.logger.error(
-          'CreateMobileKeyUseCase: error registering Omnilock user',
-          error?.message,
-          error?.stack,
+          'CreateMobileKeyUseCase',
+          'Error registering Omnilock user',
+          error,
         );
         throw new UnprocessableEntityException(
           'Failed to register Omnilock user.',
@@ -176,14 +170,14 @@ export class CreateMobileKeyUseCase {
       try {
         await this.updateUserUseCase.execute({
           id: ownerUser.id,
-          omnilockUsername: receiverOmnilockUsername,
-          omnilockPassword: receiverOmnilockPassword,
+          omnilockUsername: ownerOmnilockUsername,
+          omnilockPassword: ownerOmnilockPassword,
         });
       } catch (error) {
         this.logger.error(
-          'CreateMobileKeyUseCase: error updating user with Omnilock credentials',
-          error?.message,
-          error?.stack,
+          'CreateMobileKeyUseCase',
+          'Error updating user with Omnilock credentials',
+          error,
         );
         throw new UnprocessableEntityException(
           'Failed to persist Omnilock credentials in user.',
@@ -191,12 +185,11 @@ export class CreateMobileKeyUseCase {
       }
     }
 
-    // VALIDATE LOCK SLOT
+    // LOCK SLOT VALIDATION
 
     let lockSlot: LockSlot = null;
 
     try {
-      // Resolve the target lock slot and include its lock relation.
       const lockSlotResponse = await this.getLockSlotUseCase.execute({
         id: lockSlotId,
         includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
@@ -204,16 +197,19 @@ export class CreateMobileKeyUseCase {
       lockSlot = lockSlotResponse.data;
     } catch (error) {
       this.logger.error(
-        'CreateMobileKeyUseCase: error getting lockSlot',
-        error?.message,
-        error?.stack,
+        'CreateMobileKeyUseCase',
+        'Error getting lockSlot',
+        error,
       );
-      throw new UnprocessableEntityException('Failed to get lockSlot.');
     }
 
-    if (!lockSlot?.lock?.externalId) {
+    if (!lockSlot || !lockSlot.isActive || !lockSlot.lockId || !lockSlot.lock) {
+      throw new UnprocessableEntityException('Lock slot not valid.');
+    }
+
+    if (!lockSlot.lock.externalId) {
       throw new UnprocessableEntityException(
-        'Lock externalId not found. A lock is required to create a mobile key.',
+        'Lock externalId not valid. A lock is required to create a mobile key.',
       );
     }
 
@@ -232,48 +228,88 @@ export class CreateMobileKeyUseCase {
       // Master credentials are used to sign/send keys.
       let masterOmnilockCredentials: any;
       try {
-        masterOmnilockCredentials =
+        const omnilockCredentialsResponse =
           await this.getOmnilockCredentialsUseCase.execute({
-            doLogin: false,
+            doLogin: true,
           });
 
-        if (
-          !masterOmnilockCredentials?.clientId ||
-          !masterOmnilockCredentials?.clientSecret
-        ) {
-          throw new BadRequestException(
-            'Failed to retrieve Omnilock credentials (clientId/clientSecret).',
-          );
-        }
+        masterOmnilockCredentials = omnilockCredentialsResponse.data;
       } catch (error) {
         this.logger.error(
-          'CreateMobileKeyUseCase: error getting Omnilock credentials',
-          error?.message,
-          error?.stack,
-        );
-        throw new BadRequestException(
-          `Error getting Omnilock credentials: ${error?.message || 'Unknown error'}`,
+          'CreateMobileKeyUseCase',
+          'Error getting Omnilock credentials',
+          error,
         );
       }
 
+      if (
+        !masterOmnilockCredentials?.clientId ||
+        !masterOmnilockCredentials?.clientSecret ||
+        !masterOmnilockCredentials?.access_token
+      ) {
+        throw new BadRequestException(
+          'Failed to retrieve master Omnilock credentials for key send.',
+        );
+      }
+
+      // SEND THE MOBILE KEY FOR THE LOCK EXTERNAL ID
+
+      const externalId = lockSlot.lock.externalId;
+      let keySendResult: any = null;
+
+      try {
+        const keySendResponse = await this.putOmnilockKeySendUseCase.execute({
+          clientId: masterOmnilockCredentials.clientId,
+          token: masterOmnilockCredentials.access_token,
+          ID: parseInt(externalId),
+          user: ownerOmnilockUsername,
+          //keyName: keySendResult.keyName,// Key id. - tenant-key-id
+          startDate: method.validFrom?.getTime?.() ?? null,
+          endDate: method.validTo?.getTime?.() ?? null,
+          //details: method.keyResult,
+          remote: true,
+          //reference: key.id.toString(),// Key id. - tenant-key-id
+        });
+        keySendResult = keySendResponse.data;
+      } catch (error) {
+        const errorMessage = error?.message || 'Unknown error';
+        this.logger.error(
+          'CreateMobileKeyUseCase',
+          'Error sending mobile key to Omnilock',
+          error,
+        );
+        throw new UnprocessableEntityException(
+          `Failed to send mobile key for lockId ${externalId}. Error: ${errorMessage}`,
+        );
+      }
+
+      this.logger.debug(
+        'CreateMobileKeyUseCase',
+        `Key send result: ${JSON.stringify(keySendResult)}`,
+      );
+
+      // FETCH THE RECEIVER'S KEY LIST FOR CONFIRMATION/RESPONSE - OPTIONAL
+
+      // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
+
       let signin: any;
       try {
-        // Sign in as the receiver user to fetch their access token.
+        // Sign in as the owner user to fetch their access token.
         const signinResponse = await this.getOmnilockSigninTokenUseCase.execute(
           {
             omnilockServiceUrl: tenantOmnilockServiceUrl,
             clientId: masterOmnilockCredentials.clientId,
             clientSecret: masterOmnilockCredentials.clientSecret,
-            username: receiverOmnilockUsername,
-            password: receiverOmnilockPassword,
+            username: ownerOmnilockUsername,
+            password: ownerOmnilockPassword,
           },
         );
         signin = signinResponse.data;
       } catch (error) {
         this.logger.error(
-          'CreateMobileKeyUseCase: error logging in to Omnilock',
-          error?.message,
-          error?.stack,
+          'CreateMobileKeyUseCase',
+          'Error logging in to Omnilock',
+          error,
         );
         throw new BadRequestException(
           `Error authenticating in Omnilock: ${error?.message || 'Unknown error'}`,
@@ -288,54 +324,6 @@ export class CreateMobileKeyUseCase {
 
       const receiverAccessToken = signin.access_token;
 
-      let masterTenantToken: string;
-      try {
-        // Master tenant token is required to send keys.
-        const masterCredentials =
-          await this.getOmnilockCredentialsUseCase.execute({
-            doLogin: true,
-          });
-
-        if (!masterCredentials?.access_token) {
-          throw new BadRequestException(
-            'Failed to retrieve master tenant access token for key send.',
-          );
-        }
-
-        masterTenantToken = masterCredentials.access_token;
-      } catch (error) {
-        this.logger.error(
-          'CreateMobileKeyUseCase: error getting master tenant token for key send',
-          error?.message,
-          error?.stack,
-        );
-        throw new BadRequestException(
-          `Error getting master tenant token to send mobile key: ${error?.message || 'Unknown error'}`,
-        );
-      }
-
-      const externalId = lockSlot.lock.externalId;
-      let keySendResult: any = null;
-
-      try {
-        keySendResult = await this.putOmnilockKeySendUseCase.execute({
-          clientId: masterOmnilockCredentials.clientId,
-          token: masterTenantToken,
-          ID: parseInt(externalId),
-          user: receiverOmnilockUsername,
-        });
-      } catch (error) {
-        const errorMessage = error?.message || 'Unknown error';
-        this.logger.error(
-          'CreateMobileKeyUseCase: error sending mobile key to Omnilock',
-          `Failed to send mobile key for lockId ${externalId}: ${errorMessage}`,
-          error?.stack,
-        );
-        throw new UnprocessableEntityException(
-          `Failed to send mobile key for lockId ${externalId}.`,
-        );
-      }
-
       let receiverKeyList: any = null;
 
       try {
@@ -347,13 +335,17 @@ export class CreateMobileKeyUseCase {
         receiverKeyList = keyListResponse?.data;
 
         this.logger.debug(
-          'CreateMobileKeyUseCase: key list response',
-          JSON.stringify(receiverKeyList),
+          'CreateMobileKeyUseCase',
+          `Key list response: ${JSON.stringify(receiverKeyList)}`,
         );
       } catch (error) {
-        this.logger.error('Key List has no data', error);
+        this.logger.error(
+          'CreateMobileKeyUseCase',
+          'Error getting key list',
+          error,
+        );
         throw new UnprocessableEntityException(
-          'Key List not found for tenant.',
+          'Key list not found for tenant.',
         );
       }
 
@@ -362,11 +354,13 @@ export class CreateMobileKeyUseCase {
       };
     } catch (error) {
       this.logger.error(
-        'CreateMobileKeyUseCase: error creating mobile key',
-        error?.message,
-        error?.stack,
+        'CreateMobileKeyUseCase',
+        'Error creating mobile key',
+        error,
       );
-      throw new UnprocessableEntityException('Failed to create mobile key.');
+      throw new UnprocessableEntityException(
+        `Failed to create mobile key. Error: ${error?.message || 'Unknown error'}`,
+      );
     }
   }
 }

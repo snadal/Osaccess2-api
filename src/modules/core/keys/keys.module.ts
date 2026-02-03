@@ -11,6 +11,8 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
 
 import { CreateMobileKeyController } from './models/mobile-key/create-mobile-key/create-mobile-key.controller';
 import { CreateMobileKeyUseCase } from './models/mobile-key/create-mobile-key/create-mobile-key.use-case';
+import { DeleteMobileKeyController } from './models/mobile-key/delete-mobile-key/delete-mobile-key.controller';
+import { DeleteMobileKeyUseCase } from './models/mobile-key/delete-mobile-key/delete-mobile-key.use-case';
 import { CreateKeyController } from './use-cases/create-key/create-key.controller';
 import { CreateKeyUseCase } from './use-cases/create-key/create-key.use-case';
 import { DeleteKeyController } from './use-cases/delete-key/delete-key.controller';
@@ -41,9 +43,11 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
     UpdateKeyController,
     DeleteKeyController,
     CreateMobileKeyController,
+    DeleteMobileKeyController,
   ],
   providers: [
     CreateMobileKeyUseCase,
+    DeleteMobileKeyUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,
@@ -52,6 +56,7 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
   ],
   exports: [
     CreateMobileKeyUseCase,
+    DeleteMobileKeyUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,

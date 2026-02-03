@@ -45,9 +45,12 @@ export class PostOmnilockUserRegisterUseCase {
         await this.getOmnilockCredentialsUseCase.execute({
           doLogin: false,
         } as any);
-      if (omnilockCredentials?.clientId && omnilockCredentials?.clientSecret) {
-        clientId = clientId || omnilockCredentials.clientId;
-        token = token || omnilockCredentials.clientSecret; // mapear a clientSecret
+      if (
+        omnilockCredentials?.data?.clientId &&
+        omnilockCredentials?.data?.clientSecret
+      ) {
+        clientId = clientId || omnilockCredentials.data.clientId;
+        token = token || omnilockCredentials.data.clientSecret; // mapear a clientSecret
       } else {
         throw new BadRequestException(
           'Failed to retrieve Omnilock credentials.',

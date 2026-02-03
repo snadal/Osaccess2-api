@@ -19,7 +19,7 @@ export class GetOmnilockCredentialsController {
   @Version('1')
   async getCredentials(
     @Query() getOmnilockCredentialsDto: GetOmnilockCredentialsDto,
-  ): Promise<GetOmnilockCredentialsResponseData> {
+  ): Promise<{ data: GetOmnilockCredentialsResponseData }> {
     return this.getOmnilockCredentialsUseCase.execute(
       getOmnilockCredentialsDto,
     );
