@@ -208,11 +208,20 @@ export class CreatePasscodeUseCase {
             `Sending passcode to Omnilock for lock ${fullLockSlot.lock.externalId}`,
           );
 
+          const startDate = method.validFrom?.getTime?.();
+          const endDate = method.validTo?.getTime?.();
+
+          if (!startDate || !endDate) {
+            throw new BadRequestException(
+              'Start date and end date are required to create a passcode.',
+            );
+          }
+
           const omnilockResult = await this.postOmnilockPasswordUseCase.execute(
             {
               ID: fullLockSlot.lock.externalId.toString(),
-              startDate: method.validFrom,
-              endDate: method.validTo,
+              startDate: startDate.toString(),
+              endDate: endDate.toString(),
               password: passcode,
             },
           );

@@ -19,6 +19,7 @@ import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { CreateKeycardDataOnLockUseCase } from '../../models/keycard-data-on-lock/create-keycard-data-on-lock/create-keycard-data-on-lock.use-case';
 import { CreateMobileKeyUseCase } from '../../models/mobile-key/create-mobile-key/create-mobile-key.use-case';
+import { CreatePinCodeUseCase } from '../../models/pin-code/create-pin-code/create-pin-code.use-case';
 import { CreateKeyDto } from './create-key.dto';
 
 /*
@@ -39,6 +40,7 @@ export class CreateKeyUseCase {
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly createKeycardDataOnLockUseCase: CreateKeycardDataOnLockUseCase,
     private readonly createMobileKeyUseCase: CreateMobileKeyUseCase,
+    private readonly createPinCodeUseCase: CreatePinCodeUseCase,
   ) {}
 
   async execute(
@@ -226,14 +228,38 @@ export class CreateKeyUseCase {
           break;
         case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
           try {
-            // TODO: IMPLEMENT PIN CODE CREATION
             this.logger.debug(
               'POST /keys',
               `Creating pin code for key ${savedKey.id} and method ${method.id}`,
             );
-            updatedKeyModel.value = value;
-            updatedKeyModel.externalId = savedKey.externalId;
-            updatedKeyModel.raw = savedKey.raw;
+            const hasValue =
+              value !== undefined && value !== null && value !== '';
+            const pinCode = hasValue
+              ? Number(value)
+              : Math.floor(Math.random() * 9000) + 1000;
+            if (Number.isNaN(pinCode)) {
+              throw new BadRequestException(
+                'Pin code must be numeric to create pin code.',
+              );
+            }
+
+            const pinCodeResponse = await this.createPinCodeUseCase.execute({
+              methodId: method.id,
+              lockSlotId,
+              pinCode,
+            });
+
+            const keyboardPwdId =
+              pinCodeResponse.data?.keyboardPwdId ||
+              pinCodeResponse.data?.data?.keyboardPwdId;
+
+            updatedKeyModel.isRecorded = true;
+            updatedKeyModel.recordedAt = new Date();
+            updatedKeyModel.raw = pinCodeResponse.data;
+            updatedKeyModel.externalId = keyboardPwdId?.toString?.();
+            updatedKeyModel.value = pinCode.toString();
+            updatedKeyModel.recordingTime =
+              new Date().getTime() - timeStartRecording.getTime();
           } catch (error) {
             this.logger.error('POST /keys', error.message, error.stack);
             throw new BadRequestException('Error creating pin code.');

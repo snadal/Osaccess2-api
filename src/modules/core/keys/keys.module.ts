@@ -13,6 +13,10 @@ import { CreateKeycardDataOnLockController } from './models/keycard-data-on-lock
 import { CreateKeycardDataOnLockUseCase } from './models/keycard-data-on-lock/create-keycard-data-on-lock/create-keycard-data-on-lock.use-case';
 import { DeleteKeycardDataOnLockController } from './models/keycard-data-on-lock/delete-keycard-data-on-lock/delete-keycard-data-on-lock.controller';
 import { DeleteKeycardDataOnLockUseCase } from './models/keycard-data-on-lock/delete-keycard-data-on-lock/delete-keycard-data-on-lock.use-case';
+import { CreatePinCodeController } from './models/pin-code/create-pin-code/create-pin-code.controller';
+import { CreatePinCodeUseCase } from './models/pin-code/create-pin-code/create-pin-code.use-case';
+import { DeletePinCodeController } from './models/pin-code/delete-pin-code/delete-pin-code.controller';
+import { DeletePinCodeUseCase } from './models/pin-code/delete-pin-code/delete-pin-code.use-case';
 import { CreateMobileKeyController } from './models/mobile-key/create-mobile-key/create-mobile-key.controller';
 import { CreateMobileKeyUseCase } from './models/mobile-key/create-mobile-key/create-mobile-key.use-case';
 import { DeleteMobileKeyController } from './models/mobile-key/delete-mobile-key/delete-mobile-key.controller';
@@ -50,12 +54,16 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
     DeleteMobileKeyController,
     CreateKeycardDataOnLockController,
     DeleteKeycardDataOnLockController,
+    CreatePinCodeController,
+    DeletePinCodeController,
   ],
   providers: [
     CreateMobileKeyUseCase,
     DeleteMobileKeyUseCase,
     CreateKeycardDataOnLockUseCase,
     DeleteKeycardDataOnLockUseCase,
+    CreatePinCodeUseCase,
+    DeletePinCodeUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,
@@ -67,6 +75,8 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
     DeleteMobileKeyUseCase,
     CreateKeycardDataOnLockUseCase,
     DeleteKeycardDataOnLockUseCase,
+    CreatePinCodeUseCase,
+    DeletePinCodeUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,

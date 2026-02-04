@@ -12,6 +12,7 @@ import { Repository } from 'typeorm';
 import { Key } from '../../entities/key.entity';
 import { DeleteKeycardDataOnLockUseCase } from '../../models/keycard-data-on-lock/delete-keycard-data-on-lock/delete-keycard-data-on-lock.use-case';
 import { DeleteMobileKeyUseCase } from '../../models/mobile-key/delete-mobile-key/delete-mobile-key.use-case';
+import { DeletePinCodeUseCase } from '../../models/pin-code/delete-pin-code/delete-pin-code.use-case';
 import { DeleteKeyDto } from './delete-key.dto';
 
 /*
@@ -30,6 +31,7 @@ export class DeleteKeyUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly deleteKeycardDataOnLockUseCase: DeleteKeycardDataOnLockUseCase,
     private readonly deleteMobileKeyUseCase: DeleteMobileKeyUseCase,
+    private readonly deletePinCodeUseCase: DeletePinCodeUseCase,
   ) {}
 
   async execute(deleteKeyDto: DeleteKeyDto): Promise<CommonDeleteResponseDto> {
@@ -81,6 +83,11 @@ export class DeleteKeyUseCase {
             break;
           case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
             await this.deleteKeycardDataOnLockUseCase.execute({
+              id: existingKey.id,
+            });
+            break;
+          case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
+            await this.deletePinCodeUseCase.execute({
               id: existingKey.id,
             });
             break;

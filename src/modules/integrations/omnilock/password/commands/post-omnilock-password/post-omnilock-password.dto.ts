@@ -25,10 +25,10 @@ export class PostOmnilockPasswordDto {
   name?: string;
 
   @IsString()
-  startDate: Date;
+  startDate: string;
 
   @IsString()
-  endDate: Date;
+  endDate: string;
 
   // 1.Adding via bluetooth (default). 2.Adding via gateway.
   @IsOptional()

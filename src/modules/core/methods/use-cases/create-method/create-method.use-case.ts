@@ -122,10 +122,12 @@ export class CreateMethodUseCase {
       }
     }
 
-    if (!userCreator || !permission) {
-      throw new UnprocessableEntityException(
-        'User Creator or Permission not found.',
-      );
+    if (!userCreator) {
+      throw new UnprocessableEntityException('User Creator not found.');
+    }
+
+    if (!permission) {
+      throw new UnprocessableEntityException('Permission not found.');
     }
 
     // DATE VALIDATION

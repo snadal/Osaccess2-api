@@ -146,11 +146,10 @@ export class CreateKeycardDataOnLockUseCase {
     let masterOmnilockCredentials: any;
 
     try {
-      const omnilockCredentialsResponse =
-        await this.getOmnilockCredentialsUseCase.execute({
-          doLogin: true,
-        });
-      masterOmnilockCredentials = omnilockCredentialsResponse.data;
+      const { data } = await this.getOmnilockCredentialsUseCase.execute({
+        doLogin: true,
+      });
+      masterOmnilockCredentials = data;
     } catch (error) {
       this.logger.error(
         'CreateKeycardDataOnLockUseCase',
@@ -186,7 +185,7 @@ export class CreateKeycardDataOnLockUseCase {
         token: masterOmnilockCredentials.access_token,
         lockId: externalId.toString(),
         cardNumber,
-        cardName: `${tenant.name}-user-${ownerUser.id}`,
+        cardName: `${tenant.subdomain}-user-${ownerUser.id}`,
         startDate: startDate.toString(),
         endDate: endDate.toString(),
         type: '2',
