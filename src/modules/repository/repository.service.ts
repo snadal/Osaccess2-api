@@ -9,10 +9,12 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { DB_SQL_LOGGING, DB_SYNCRONIZE } from 'src/config';
-import { GetOSAdminTenantBySubdomainResponseDto } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
-import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
+// import { GetOSAdminTenantBySubdomainResponseDto } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
+// import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
 import { RequestUtils } from 'src/shared/common/utils';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
+import { OSAdminGetTenantBySubdomainUseCase } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain..use-case';
+import { OSAdminGetTenantBySubdomainResponseDto } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class RepositoryService {
@@ -21,7 +23,7 @@ export class RepositoryService {
   private tenantId: string;
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly getOSAdminTenantBySubdomainUseCase: GetOSAdminTenantBySubdomainUseCase,
+    private readonly osadminGetTenantBySubdomainUseCase: OSAdminGetTenantBySubdomainUseCase,
   ) {
     // Read tenant ID from headers or query parameters (normalized)
     this.tenantId = RequestUtils.getTenantId(this.request) || '';
@@ -68,10 +70,10 @@ export class RepositoryService {
 
     // Fetch credentials and create a new DataSource.
 
-    let tenant: GetOSAdminTenantBySubdomainResponseDto['data'] | null = null;
+    let tenant: OSAdminGetTenantBySubdomainResponseDto['data'] | null = null;
 
     try {
-      const response = await this.getOSAdminTenantBySubdomainUseCase.execute({
+      const response = await this.osadminGetTenantBySubdomainUseCase.execute({
         subdomain: this.tenantId,
       });
       tenant = response.data;
