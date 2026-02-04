@@ -1,4 +1,3 @@
-import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -16,6 +15,35 @@ import {
   RelationId,
   UpdateDateColumn,
 } from 'typeorm';
+
+export enum SPACE_ENTITY_TYPE_ENUM {
+  ROOM = 'ROOM',
+  COMMON_AREA = 'COMMON_AREA',
+}
+
+export enum SPACE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  FLOOR_ID = 'floorId',
+  TYPE = 'type',
+  CODE = 'code',
+  DESCRIPTION = 'description',
+  EXTERNAL_ID = 'externalId',
+  IS_FAVORITE = 'isFavorite',
+  CAN_BE_RESERVED = 'canBeReserved',
+  IS_PRIVATE = 'isPrivate',
+}
+
+export enum SPACE_ENTITY_INCLUDE_ENUM {
+  FLOOR = 'floor',
+  SUB_SPACES = 'subSpaces',
+  SPACE_TAGS = 'spaceTags',
+  PERMISSIONS = 'permissions',
+  METHODS = 'methods',
+}
 
 @Entity()
 export class Space {

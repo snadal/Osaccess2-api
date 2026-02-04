@@ -8,8 +8,10 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { DeleteOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.use-case';

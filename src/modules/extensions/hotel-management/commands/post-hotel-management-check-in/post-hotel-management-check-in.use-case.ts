@@ -8,18 +8,20 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  SUB_SPACE_ENTITY_INCLUDE_ENUM,
-  USER_ENTITY_EXTENSION_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
-import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
+import {
+  SUB_SPACE_ENTITY_INCLUDE_ENUM,
+  SubSpace,
+} from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import {
+  User,
+  USER_ENTITY_EXTENSION_ENUM,
+} from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { PostHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/commands/post-hotel-management-check-in/post-hotel-management-check-in.dto';

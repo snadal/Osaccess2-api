@@ -5,9 +5,11 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { SUB_SPACE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
-import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
+import {
+  SUB_SPACE_ENTITY_INCLUDE_ENUM,
+  SubSpace,
+} from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { GetSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/get-sub-space/get-sub-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -15,7 +17,6 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';
 import { CreateLockSlotDto } from './create-lock-slot.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -23,7 +24,6 @@ export class CreateLockSlotUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
-    private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
   ) {}
 

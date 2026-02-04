@@ -1,5 +1,7 @@
-import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import {
+  User,
+  USER_ENTITY_EXTENSION_ENUM,
+} from 'src/modules/core/users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,

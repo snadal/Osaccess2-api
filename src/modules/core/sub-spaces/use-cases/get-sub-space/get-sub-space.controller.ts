@@ -7,8 +7,6 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -21,7 +19,6 @@ import { GetSubSpaceUseCase } from './get-sub-space.use-case';
 export class GetSubSpaceController {
   constructor(private readonly getSubSpaceUseCase: GetSubSpaceUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('sub-spaces/:id')
   @Version('1')
   @ApiOperation({

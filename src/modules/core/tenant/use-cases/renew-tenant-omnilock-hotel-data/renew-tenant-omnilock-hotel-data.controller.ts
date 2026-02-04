@@ -1,8 +1,6 @@
 import { Controller, Get, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -15,7 +13,6 @@ export class RenewTenantOmnilockHotelDataController {
     private readonly renewTenantOmnilockHotelDataUseCase: RenewTenantOmnilockHotelDataUseCase,
   ) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('tenant/renew-omnilock-hotel-data')
   @Version('1')
   @ApiOperation({

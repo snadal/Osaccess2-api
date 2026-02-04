@@ -8,8 +8,6 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -21,7 +19,6 @@ import { SyncLockUseCase } from './sync-lock.use-case';
 export class SyncLockController {
   constructor(private readonly syncLockUseCase: SyncLockUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('locks/:id/sync')
   @Version('1')
   @ApiOperation({

@@ -213,7 +213,7 @@ async function runTests() {
         },
         body: {
           floorId: createdFloorId,
-          type: 'room',
+          type: 'ROOM',
           code: Date.now() % 10000,
           description: 'Test space for profile testing',
         },

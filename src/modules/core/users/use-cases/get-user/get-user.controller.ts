@@ -7,11 +7,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import {
-  USER_ENTITY_INCLUDE_ENUM,
-  USER_ENTITY_ROLE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
+import { USER_ENTITY_INCLUDE_ENUM } from 'src/modules/core/users/entities/user.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -24,7 +20,6 @@ import { GetUserUseCase } from './get-user.use-case';
 export class GetUserController {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/me')
   @Version('1')
   @ApiOperation({
@@ -46,7 +41,6 @@ export class GetUserController {
     return await this.getUserUseCase.execute(getUserDto);
   }
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/omnilock-username/:omnilockUsername')
   @Version('1')
   @ApiOperation({
@@ -58,7 +52,6 @@ export class GetUserController {
     return await this.getUserUseCase.execute({ omnilockUsername });
   }
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('users/:id')
   @Version('1')
   @ApiOperation({

@@ -7,7 +7,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/spaces/entities/space.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class UpdateSpaceDto {

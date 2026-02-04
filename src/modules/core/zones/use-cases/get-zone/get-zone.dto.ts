@@ -10,7 +10,7 @@ import {
 import {
   ZONE_ENTITY_FIELDS_ENUM,
   ZONE_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/zones/entities/zone.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetZoneDto {

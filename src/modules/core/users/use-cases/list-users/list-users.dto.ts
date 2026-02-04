@@ -5,7 +5,7 @@ import {
   USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_FIELDS_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/users/entities/user.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 

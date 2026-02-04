@@ -1,7 +1,5 @@
 import { Body, Controller, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import { CreateMobileKeyDto } from './create-mobile-key.dto';
@@ -14,7 +12,6 @@ export class CreateMobileKeyController {
     private readonly createMobileKeyUseCase: CreateMobileKeyUseCase,
   ) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('keys/mobile-keys')
   @Version('1')
   @ApiOperation({

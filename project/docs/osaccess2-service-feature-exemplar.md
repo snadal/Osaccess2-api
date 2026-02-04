@@ -182,7 +182,7 @@ export class SampleUseCase {
 export class SampleController {
   constructor(private readonly useCase: SampleUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+
   @Post('users')
   @Version('1')
   @ApiOperation({ summary: 'Sample operation' })

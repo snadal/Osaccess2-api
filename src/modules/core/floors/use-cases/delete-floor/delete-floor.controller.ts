@@ -8,8 +8,6 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -21,7 +19,6 @@ import { DeleteFloorUseCase } from './delete-floor.use-case';
 export class DeleteFloorController {
   constructor(private readonly deleteFloorUseCase: DeleteFloorUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('floors/:id')
   @Version('1')
   @ApiOperation({

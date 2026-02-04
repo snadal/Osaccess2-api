@@ -1,4 +1,3 @@
-import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -15,6 +14,44 @@ import {
   RelationId,
   UpdateDateColumn,
 } from 'typeorm';
+
+// Pasar esto a Extension Settings Entity?
+export enum USER_ENTITY_EXTENSION_ENUM {
+  STAFF_MANAGEMENT = 'STAFF_MANAGEMENT',
+  HOTEL_MANAGEMENT = 'HOTEL_MANAGEMENT',
+  OFFICE_MANAGEMENT = 'OFFICE_MANAGEMENT',
+}
+
+export enum USER_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  LAST_ACTIVITY_AT = 'lastActivityAt',
+  IS_ACTIVE = 'isActive',
+  ROLE = 'role',
+  ROLE_ID = 'roleId',
+  PROFILE_ID = 'profileId',
+  EXTENSION = 'extension',
+  NAME = 'name',
+  EMAIL = 'email',
+  //PASSWORD = 'password', // select: false
+  PHONE_NUMBER = 'phoneNumber',
+  //API_KEY = 'apiKey', // select: false
+  //OMNILOCK_USERNAME = 'omnilockUsername', // select: false
+  //OMNILOCK_PASSWORD = 'omnilockPassword', // select: false
+  HAS_OSACCESS_ACCOUNT = 'hasOSAccessAccount',
+  HAS_UPKEY_ACCOUNT = 'hasUpkeyAccount',
+  HAS_RENTANDPASS_ACCOUNT = 'hasRentandpassAccount',
+}
+
+export enum USER_ENTITY_INCLUDE_ENUM {
+  PROFILE = 'profile',
+  ROLE = 'role',
+  CREATED_PERMISSIONS = 'createdPermissions',
+  OWNED_PERMISSIONS = 'ownedPermissions',
+  CREATED_METHODS = 'createdMethods',
+}
 
 @Entity()
 export class User {
@@ -91,14 +128,14 @@ export class User {
   phoneNumber: string;
 
   // API Key
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   apiKey: string;
 
   // Omnilock Credentials
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   omnilockUsername: string; // The username is the same userId like: user-2 (user with id 2)
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, select: false })
   omnilockPassword: string;
 
   // Has OSAccess account.

@@ -5,7 +5,7 @@ import {
   SPACE_ENTITY_FIELDS_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
   SPACE_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/spaces/entities/space.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetSpaceDto {

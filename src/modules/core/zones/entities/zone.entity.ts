@@ -12,6 +12,24 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum ZONE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  BUILD_NO = 'buildNo',
+}
+
+export enum ZONE_ENTITY_INCLUDE_ENUM {
+  FLOORS = 'floors',
+  PERMISSIONS = 'permissions',
+  METHODS = 'methods',
+  PROFILES = 'profiles',
+}
+
 @Entity()
 export class Zone {
   /* PRIMARY COLUMNS */

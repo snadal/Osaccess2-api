@@ -4,7 +4,6 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { USER_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import {
   Method,
   METHOD_ENTITY_TYPE_ENUM,
@@ -13,7 +12,10 @@ import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-m
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { ListPermissionUseCase } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.use-case';
 import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import {
+  User,
+  USER_ENTITY_INCLUDE_ENUM,
+} from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { buildListResponse, ValidationUtils } from 'src/shared/common/utils';

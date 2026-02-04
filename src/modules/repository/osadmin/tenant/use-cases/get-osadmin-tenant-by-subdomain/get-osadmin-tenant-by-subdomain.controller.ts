@@ -1,8 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { GetOSAdminTenantBySubdomainDto } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.dto';
 import { GetOSAdminTenantBySubdomainUseCase } from 'src/modules/repository/osadmin/tenant/use-cases/get-osadmin-tenant-by-subdomain/get-osadmin-tenant-by-subdomain.use-case';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 @SwaggerDecorator('Repository - OSAdmin - Tenant')
@@ -12,7 +10,6 @@ export class GetOSAdminTenantBySubdomainController {
     private readonly getOSAdminTenantBySubdomainUseCase: GetOSAdminTenantBySubdomainUseCase,
   ) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('v1/repository/osadmin/tenant/subdomain/:subdomain')
   async getTenant(
     @Param('subdomain') subdomain: string,

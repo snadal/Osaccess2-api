@@ -4,10 +4,12 @@ import { Request } from 'express';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-  KEY_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { Key } from 'src/modules/core/keys/entities/key.entity';
+import {
+  Key,
+  KEY_ENTITY_FIELDS_ENUM,
+} from 'src/modules/core/keys/entities/key.entity';
 import { ListKeysUseCase } from 'src/modules/core/keys/use-cases/list-keys/list-keys.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';

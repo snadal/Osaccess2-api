@@ -1,4 +1,3 @@
-import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -15,6 +14,30 @@ import {
   RelationId,
   UpdateDateColumn,
 } from 'typeorm';
+
+export enum SUB_SPACE_ENTITY_TYPE_ENUM {
+  DEFAULT = 'DEFAULT',
+  COMPLEMENTARY = 'COMPLEMENTARY',
+}
+
+export enum SUB_SPACE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  SPACE_ID = 'spaceId',
+  TYPE = 'type',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+}
+
+export enum SUB_SPACE_ENTITY_INCLUDE_ENUM {
+  SPACE = 'space',
+  LOCK_SLOTS = 'lockSlots',
+  PERMISSIONS = 'permissions',
+  METHODS = 'methods',
+}
 
 @Entity()
 export class SubSpace {

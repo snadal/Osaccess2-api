@@ -8,7 +8,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { USER_ENTITY_EXTENSION_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { USER_ENTITY_EXTENSION_ENUM } from 'src/modules/core/users/entities/user.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class UpdateUserDto {

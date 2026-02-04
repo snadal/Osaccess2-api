@@ -9,8 +9,6 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -22,7 +20,7 @@ import { UpdateProfileUseCase } from './update-profile.use-case';
 @Controller()
 export class UpdateProfileController {
   constructor(private readonly updateProfileUseCase: UpdateProfileUseCase) {}
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
+
   @Put('profiles/:id')
   @Version('1')
   @ApiOperation({

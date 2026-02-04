@@ -1,8 +1,6 @@
 import { Body, Controller, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
@@ -16,7 +14,6 @@ export class StaffManagementSendCredentialsController {
     private readonly staffManagementSendCredentialsUseCase: StaffManagementSendCredentialsUseCase,
   ) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('extensions/staff-management/send-credentials')
   @Version('1')
   @ApiOperation({

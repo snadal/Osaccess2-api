@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 
 export class UpdateSubSpaceDto {
   @ApiProperty({

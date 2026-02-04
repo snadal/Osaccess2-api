@@ -15,6 +15,36 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum KEY_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  METHOD_ID = 'methodId',
+  LOCK_SLOT_ID = 'lockSlotId',
+  TYPE = 'type',
+  VALID_FROM = 'validFrom',
+  VALID_TO = 'validTo',
+  EXTERNAL_ID = 'externalId',
+  VALUE = 'value',
+  ATTEMPTS = 'attempts',
+  ERROR = 'error',
+  //RAW = 'raw', // select: false
+  IS_RECORDED = 'isRecorded',
+  RECORDED_AT = 'recordedAt',
+  RECORDED_TIME = 'recordingTime',
+  IS_INVALIDATED = 'isInvalidated',
+  INVALIDATED_AT = 'invalidatedAt',
+  INVALIDATED_TIME = 'invalidationTime',
+}
+
+export enum KEY_ENTITY_INCLUDE_ENUM {
+  METHOD = 'method',
+  LOCK_SLOT_RECORDS = 'lockSlotRecords',
+  LOCK_SLOT = 'lockSlot',
+}
+
 @Entity()
 export class Key {
   /* PRIMARY COLUMNS */

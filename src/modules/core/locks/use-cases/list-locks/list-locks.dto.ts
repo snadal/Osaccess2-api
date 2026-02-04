@@ -5,7 +5,7 @@ import {
   LOCK_ENTITY_FIELDS_ENUM,
   LOCK_ENTITY_INCLUDE_ENUM,
   LOCK_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/locks/entities/lock.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 

@@ -1,6 +1,4 @@
 import { Body, Controller, Delete, Version } from '@nestjs/common';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import {
@@ -16,7 +14,6 @@ export class DeleteOmnilockKeyController {
     private readonly deleteOmnilockKeyUseCase: DeleteOmnilockKeyUseCase,
   ) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Delete('integrations/omnilock/key')
   @Version('1')
   async deleteOmnilockKey(

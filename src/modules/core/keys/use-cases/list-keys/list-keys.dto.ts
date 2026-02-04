@@ -4,7 +4,7 @@ import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   KEY_ENTITY_FIELDS_ENUM,
   KEY_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/keys/entities/key.entity';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';

@@ -6,12 +6,14 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  Space,
   SPACE_ENTITY_INCLUDE_ENUM,
-  SUB_SPACE_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { Space } from 'src/modules/core/spaces/entities/space.entity';
+} from 'src/modules/core/spaces/entities/space.entity';
 import { GetSpaceUseCase } from 'src/modules/core/spaces/use-cases/get-space/get-space.use-case';
-import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
+import {
+  SUB_SPACE_ENTITY_TYPE_ENUM,
+  SubSpace,
+} from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';

@@ -4,7 +4,7 @@ import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
   LOCK_SLOT_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 

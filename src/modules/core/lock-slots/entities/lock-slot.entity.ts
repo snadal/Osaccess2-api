@@ -15,6 +15,29 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  SUB_SPACE_ID = 'subSpaceId',
+  LOCK_ID = 'lockId',
+  NAME = 'name',
+  AUTO_LOCK_TIME = 'autoLockTime',
+  HAS_SOUND = 'hasSound',
+  HAS_CLOCKWISE_OPENING = 'hasClockwiseOpening',
+  CAN_GUEST_SKIP_PRIVACY_LOCK = 'canGuestSkipPrivacyLock',
+  INITIALIZATION_COUNTER = 'initializationCounter',
+}
+
+export enum LOCK_SLOT_ENTITY_INCLUDE_ENUM {
+  SUB_SPACE = 'subSpace',
+  LOCK = 'lock',
+  KEYS = 'keys',
+  LOCK_SLOT_RECORDS = 'lockSlotRecords',
+}
+
 @Entity()
 export class LockSlot {
   /* PRIMARY COLUMNS */
@@ -75,6 +98,7 @@ export class LockSlot {
   @Column({ default: false })
   hasClockwiseOpening: boolean;
 
+  // Maybe we should move this to the Space entity.
   // If true, the guest can skip the privacy lock.
   @Column({ default: true })
   canGuestSkipPrivacyLock: boolean;

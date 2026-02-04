@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
-import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
@@ -28,15 +27,7 @@ export class PostValidateUserUseCase {
     try {
       const response = await this.getUserUseCase.execute({
         email: postLoginDto.email,
-        fields: [
-          USER_ENTITY_FIELDS_ENUM.ROLE,
-          USER_ENTITY_FIELDS_ENUM.NAME,
-          USER_ENTITY_FIELDS_ENUM.EMAIL,
-          USER_ENTITY_FIELDS_ENUM.PASSWORD,
-          USER_ENTITY_FIELDS_ENUM.HAS_OSACCESS_ACCOUNT,
-          USER_ENTITY_FIELDS_ENUM.HAS_UPKEY_ACCOUNT,
-          USER_ENTITY_FIELDS_ENUM.HAS_RENTANDPASS_ACCOUNT,
-        ], // Must include the password field.
+        includeSensitiveFields: true,
       });
       user = response.data;
     } catch (error) {

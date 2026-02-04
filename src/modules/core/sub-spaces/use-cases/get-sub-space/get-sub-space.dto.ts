@@ -11,7 +11,7 @@ import {
   SUB_SPACE_ENTITY_FIELDS_ENUM,
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
   SUB_SPACE_ENTITY_TYPE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class GetSubSpaceDto {

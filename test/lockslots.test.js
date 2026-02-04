@@ -173,7 +173,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'room',
+        type: 'ROOM',
         code: Date.now() % 10000,
       },
     });
@@ -199,7 +199,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         spaceId: createdSpaceId,
-        type: 'default',
+        type: 'DEFAULT',
         name: `Test SubSpace for LockSlots ${Date.now()}`,
       },
     });
@@ -499,7 +499,7 @@ async function runTests() {
         headers: authHeaders,
         body: {
           spaceId: createdSpaceId,
-          type: 'complementary',
+          type: 'COMPLEMENTARY',
           name: `Second SubSpace ${Date.now()}`,
         },
       });

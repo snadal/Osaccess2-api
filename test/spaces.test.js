@@ -190,7 +190,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'room',
+        type: 'ROOM',
         code: Date.now() % 10000, // Unique code
         description: 'Test room space',
       },
@@ -213,7 +213,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'commonArea',
+        type: 'COMMON_AREA',
         code: (Date.now() + 1) % 10000,
         description: 'Test common area',
       },
@@ -238,7 +238,7 @@ async function runTests() {
         headers: authHeaders,
         body: {
           floorId: createdFloorId,
-          type: 'room',
+          type: 'ROOM',
           code: (Date.now() + i + 10) % 10000,
         },
       });
@@ -262,7 +262,7 @@ async function runTests() {
     const response = await makeRequest('POST', '/api/v1/spaces', {
       headers: authHeaders,
       body: {
-        type: 'room',
+        type: 'ROOM',
       },
     });
 
@@ -303,7 +303,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: 999999,
-        type: 'room',
+        type: 'ROOM',
         code: 9998,
       },
     });
@@ -324,7 +324,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'room',
+        type: 'ROOM',
         code: (Date.now() + 2000) % 10000,
         isFavorite: true,
         canBeReserved: true,
@@ -356,7 +356,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'room',
+        type: 'ROOM',
         code: (Date.now() + 3000) % 10000,
         externalId: longExternalId,
       },
@@ -402,7 +402,7 @@ async function runTests() {
   // Test 10: List spaces filtered by type (ROOM)
   logTest('GET /api/v1/spaces - List Spaces Filtered by Type (ROOM)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=room', {
+    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM', {
       headers: authHeaders,
     });
 
@@ -418,7 +418,7 @@ async function runTests() {
   // Test 11: List spaces filtered by type (COMMON_AREA)
   logTest('GET /api/v1/spaces - List Spaces Filtered by Type (COMMON_AREA)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=commonArea', {
+    const response = await makeRequest('GET', '/api/v1/spaces?types=COMMON_AREA', {
       headers: authHeaders,
     });
 
@@ -434,7 +434,7 @@ async function runTests() {
   // Test 12: List spaces filtered by multiple types
   logTest('GET /api/v1/spaces - List Spaces Filtered by Multiple Types');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=room&types=commonArea', {
+    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM&types=COMMON_AREA', {
       headers: authHeaders,
     });
 
@@ -486,7 +486,7 @@ async function runTests() {
   // Test 15: List spaces with multiple type filters
   logTest('GET /api/v1/spaces - List Spaces (Multiple Types Filter)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=room&types=commonArea', {
+    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM&types=COMMON_AREA', {
       headers: authHeaders,
     });
 
@@ -518,7 +518,7 @@ async function runTests() {
   // Test 17: List spaces with combined filters
   logTest('GET /api/v1/spaces - List Spaces (Combined Filters)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=room&page=1&limit=5', {
+    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM&page=1&limit=5', {
       headers: authHeaders,
     });
 
@@ -642,7 +642,7 @@ async function runTests() {
       const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
-          type: 'commonArea',
+          type: 'COMMON_AREA',
         },
       });
 
@@ -901,7 +901,7 @@ async function runTests() {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         floorId: 1,
-        type: 'room',
+        type: 'ROOM',
         code: 1234,
       },
     });

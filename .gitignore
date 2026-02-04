@@ -119,6 +119,7 @@ Desktop.ini
 # Logs generales
 logs/
 *.log
+test/log
 
 # Artefactos
 *.tgz

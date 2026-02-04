@@ -1,15 +1,13 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  SPACE_ENTITY_TYPE_ENUM,
-  SUB_SPACE_ENTITY_TYPE_ENUM,
-  USER_ENTITY_EXTENSION_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
 import { CreateFloorUseCase } from 'src/modules/core/floors/use-cases/create-floor/create-floor.use-case';
 import { CreateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
+import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/spaces/entities/space.entity';
 import { CreateSpaceUseCase } from 'src/modules/core/spaces/use-cases/create-space/create-space.use-case';
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { CreateSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
+import { USER_ENTITY_EXTENSION_ENUM } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { CreateZoneUseCase } from 'src/modules/core/zones/use-cases/create-zone/create-zone.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';

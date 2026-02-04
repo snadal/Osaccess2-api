@@ -1,4 +1,5 @@
 const { spawn } = require('child_process');
+const fs = require('fs');
 const path = require('path');
 const { createTestContext } = require('./common');
 
@@ -30,12 +31,17 @@ async function runTest(file) {
         testProcess.on('close', (code) => {
             // Parse summary from output
             const summary = parseTestSummary(output, file);
-            resolve({ code, summary });
+            resolve({ code, summary, output, errorOutput });
         });
 
         testProcess.on('error', (error) => {
             log(`[ERROR] Error running ${file}: ${error.message}`, 'red');
-            resolve({ code: 1, summary: { passed: 0, failed: 0, total: 0 } });
+            resolve({
+                code: 1,
+                summary: { passed: 0, failed: 0, total: 0, filename: file },
+                output: '',
+                errorOutput: error.message,
+            });
         });
     });
 }
@@ -51,6 +57,60 @@ function parseTestSummary(output, filename) {
     const total = totalMatch ? parseInt(totalMatch[1], 10) : passed + failed;
 
     return { passed, failed, total, filename };
+}
+
+function getTimestamp() {
+    const now = new Date();
+    const pad = (n) => n.toString().padStart(2, '0');
+    return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+}
+
+function writeTestReport({ tests, results, totalFailedSuites, totalPassed, totalFailed, totalTests }) {
+    const logDir = path.join(__dirname, 'log');
+    fs.mkdirSync(logDir, { recursive: true });
+    const filename = `e2e-${getTimestamp()}.txt`;
+    const filePath = path.join(logDir, filename);
+    const stripAnsi = (text) =>
+        text.replace(
+            // eslint-disable-next-line no-control-regex
+            /\u001b\[[0-9;]*m/g,
+            '',
+        );
+
+    const lines = [];
+    lines.push('E2E Test Report');
+    lines.push(`Date: ${new Date().toISOString()}`);
+    lines.push(`Test Files: ${tests.length}`);
+    lines.push(`Suites Passed: ${tests.length - totalFailedSuites}`);
+    lines.push(`Suites Failed: ${totalFailedSuites}`);
+    lines.push(`Total Tests: ${totalTests}`);
+    lines.push(`Passed: ${totalPassed}`);
+    lines.push(`Failed: ${totalFailed}`);
+    lines.push('');
+
+    lines.push('Per-Test Summary');
+    results.forEach((result) => {
+        lines.push(`- ${result.summary.filename}: Passed ${result.summary.passed}, Failed ${result.summary.failed}, Total ${result.summary.total}, Exit ${result.code}`);
+    });
+    lines.push('');
+
+    results.forEach((result) => {
+        lines.push('═══════════════════════════════════════════════════════════');
+        lines.push(`OUTPUT: ${result.summary.filename}`);
+        lines.push('═══════════════════════════════════════════════════════════');
+        if (result.output) {
+            lines.push(stripAnsi(result.output).trimEnd());
+        }
+        if (result.errorOutput) {
+            lines.push('');
+            lines.push('--- STDERR ---');
+            lines.push(stripAnsi(result.errorOutput).trimEnd());
+        }
+        lines.push('');
+    });
+
+    fs.writeFileSync(filePath, lines.join('\n'), 'utf8');
+    log(`[LOG] Test report written to ${filePath}`, 'blue');
 }
 
 async function main() {
@@ -75,6 +135,7 @@ async function main() {
       'extension-settings.test.js',
     ];
     const testResults = [];
+    const rawResults = [];
     let totalFailedSuites = 0;
     let totalPassed = 0;
     let totalFailed = 0;
@@ -83,6 +144,7 @@ async function main() {
     for (const test of tests) {
         const result = await runTest(test);
         testResults.push(result.summary);
+        rawResults.push(result);
 
         if (result.code !== 0) {
             totalFailedSuites++;
@@ -126,6 +188,15 @@ async function main() {
     } else {
         log(`[FAIL] ${totalFailedSuites} test suite(s) failed, ${totalFailed} test(s) failed`, 'red');
     }
+
+    writeTestReport({
+        tests,
+        results: rawResults,
+        totalFailedSuites,
+        totalPassed,
+        totalFailed,
+        totalTests,
+    });
 
     log('\n', 'reset');
     process.exit(totalFailedSuites > 0 || totalFailed > 0 ? 1 : 0);

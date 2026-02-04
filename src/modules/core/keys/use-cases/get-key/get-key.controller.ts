@@ -7,9 +7,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -22,7 +20,6 @@ import { GetKeyUseCase } from './get-key.use-case';
 export class GetKeyController {
   constructor(private readonly getKeyUseCase: GetKeyUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('keys/type/passcode/:value')
   @Version('1')
   @ApiOperation({
@@ -37,7 +34,6 @@ export class GetKeyController {
     return await this.getKeyUseCase.execute(getKeyDto);
   }
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('keys/:id')
   @Version('1')
   @ApiOperation({

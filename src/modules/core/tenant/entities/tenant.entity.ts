@@ -8,6 +8,31 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum TENANT_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  IS_FULL_INITIALIZED = 'isFullInitialized',
+  NAME = 'name',
+  SUBDOMAIN = 'subdomain',
+  TIME_ZONE = 'timeZone',
+  OSACCESS_SERVICE_URL = 'osaccessServiceUrl',
+  OSACCESS_WEB_URL = 'osaccessWebUrl',
+  OMNILOCK_SERVICE_URL = 'omnilockServiceUrl',
+  //OMNILOCK_ID = 'omnilockId', // select: false
+  //OMNILOCK_USERNAME = 'omnilockUsername', // select: false
+  //OMNILOCK_PASSWORD = 'omnilockPassword', // select: false
+  //OMNILOCK_HOTEL_DATA = 'omnilockHotelData', // select: false
+  USE_LOCAL_LOG_SERVICE = 'useLocalLogService',
+  USE_EXTERNAL_LOG_SERVICE = 'useExternalLogService',
+  EXTERNAL_LOG_SERVICE_URL = 'externalLogServiceUrl',
+  PREFERRED_LANGUAGE = 'preferredLanguage',
+  INFRASTRUCTURE_CODE_DIGITS_FOR_ROOM_SPACES = 'infrastructureCodeDigitsForRoomSpaces',
+  CARD_ENCODER_SECTORS = 'cardEncoderSectors',
+}
+
 @Entity()
 export class Tenant {
   /* PRIMARY COLUMNS */

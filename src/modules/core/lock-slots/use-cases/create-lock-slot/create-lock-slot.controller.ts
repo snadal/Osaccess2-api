@@ -1,7 +1,5 @@
 import { Body, Controller, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -14,7 +12,6 @@ import { CreateLockSlotUseCase } from './create-lock-slot.use-case';
 export class CreateLockSlotController {
   constructor(private readonly createLockSlotUseCase: CreateLockSlotUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Post('lock-slots')
   @Version('1')
   @ApiOperation({

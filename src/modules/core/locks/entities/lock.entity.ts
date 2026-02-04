@@ -9,6 +9,42 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum LOCK_ENTITY_TYPE_ENUM {
+  SLIM = 'SLIM',
+  LOCKER = 'LOCKER',
+}
+
+export enum LOCK_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  LOCK_SLOT_ID = 'lockSlotId',
+  HAS_SUCCESS_INITIALIZATION = 'hasSuccessInitialization',
+  //DATA = 'data', // select: false
+  EXTERNAL_ID = 'externalId',
+  TYPE = 'type',
+  NAME = 'name',
+  ALIAS = 'alias',
+  BUILD_NO = 'buildNo',
+  FLOOR_NO = 'floorNo',
+  MAC_ADDRESS = 'macAddress',
+  FEATURE_VALUE = 'featureValue',
+  SPECIAL_VALUE = 'specialValue',
+  AUTO_LOCK_TIME = 'autoLockTime',
+  FIRMWARE_REVISION = 'firmwareRevision',
+  HAS_CLOCKWISE_OPENING = 'hasClockwiseOpening',
+  HAS_CARD_READER = 'hasCardReader',
+  HAS_KEYBOARD = 'hasKeyboard',
+  HAS_SOUND = 'hasSound',
+  TIMEZONE_OFFSET = 'timezoneOffset',
+}
+
+export enum LOCK_ENTITY_INCLUDE_ENUM {
+  LOCK_SLOT = 'lockSlot',
+}
+
 @Entity()
 export class Lock {
   /* PRIMARY COLUMNS */

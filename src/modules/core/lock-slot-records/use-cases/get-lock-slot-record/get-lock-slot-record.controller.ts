@@ -7,8 +7,6 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -23,7 +21,6 @@ export class GetLockSlotRecordController {
     private readonly getLockSlotRecordUseCase: GetLockSlotRecordUseCase,
   ) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('lock-slot-records/:id')
   @Version('1')
   @ApiOperation({
@@ -37,7 +34,6 @@ export class GetLockSlotRecordController {
     return await this.getLockSlotRecordUseCase.execute(getLockSlotRecordDto);
   }
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('lock-slot-records/external-id/:externalId')
   @Version('1')
   @ApiOperation({

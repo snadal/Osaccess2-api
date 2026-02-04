@@ -59,6 +59,11 @@ const { createTestContext } = require('./common');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
+function generateUniqueMac() {
+  const rand = () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+  return `AA:BB:${rand()}:${rand()}:${rand()}:${rand()}`.toUpperCase();
+}
+
 async function runTests() {
   printHeader('Card Readers E2E Tests');
 
@@ -132,6 +137,7 @@ async function runTests() {
   logTest('POST /api/v1/card-readers - Create Card Reader (Success - All Fields)');
   try {
     const timestamp = Date.now();
+    const uniqueMac = generateUniqueMac();
     const response = await makeRequest('POST', '/api/v1/card-readers', {
       headers: authHeaders,
       body: {
@@ -139,7 +145,7 @@ async function runTests() {
         name: `Card Reader ${timestamp}`,
         description: 'Test card reader description',
         url: 'http://example.com/reader',
-        mac: `AA:BB:CC:DD:EE:${timestamp % 100}`,
+        mac: uniqueMac,
         isACR: true,
       },
     });
@@ -160,11 +166,13 @@ async function runTests() {
     let created = 0;
     for (let i = 0; i < 2; i++) {
       const timestamp = Date.now() + i;
+      const uniqueMac = generateUniqueMac();
       const response = await makeRequest('POST', '/api/v1/card-readers', {
         headers: authHeaders,
         body: {
           name: `Card Reader ${timestamp}`,
           type: `Type${i}`,
+          mac: uniqueMac,
         },
       });
       if (response.status === 201 && response.body.data && response.body.data.id) {

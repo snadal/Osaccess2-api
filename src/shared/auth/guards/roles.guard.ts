@@ -1,6 +1,5 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
 
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
@@ -32,10 +31,6 @@ export class RolesGuard {
 
     if (!user) {
       return false;
-    }
-
-    if (requiredRoles.includes(USER_ENTITY_ROLE_ENUM.ANY)) {
-      return true;
     }
 
     return requiredRoles.some(role => user.role === role);

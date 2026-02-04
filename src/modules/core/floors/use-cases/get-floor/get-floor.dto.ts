@@ -10,7 +10,7 @@ import {
 import {
   FLOOR_ENTITY_FIELDS_ENUM,
   FLOOR_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/modules/core/floors/entities/floor.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetFloorDto {

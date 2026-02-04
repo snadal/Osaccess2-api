@@ -9,8 +9,6 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -23,7 +21,6 @@ import { UpdateLockUseCase } from './update-lock.use-case';
 export class UpdateLockController {
   constructor(private readonly updateLockUseCase: UpdateLockUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('locks/:id')
   @Version('1')
   @ApiOperation({

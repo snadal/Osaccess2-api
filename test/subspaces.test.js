@@ -172,7 +172,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'room',
+        type: 'ROOM',
         code: Date.now() % 10000,
       },
     });
@@ -206,7 +206,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         spaceId: createdSpaceId,
-        type: 'default',
+        type: 'DEFAULT',
         name: `Test SubSpace ${Date.now()}`,
       },
     });
@@ -228,7 +228,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         spaceId: createdSpaceId,
-        type: 'complementary',
+        type: 'COMPLEMENTARY',
         name: `Test Complementary ${Date.now()}`,
       },
     });
@@ -252,7 +252,7 @@ async function runTests() {
         headers: authHeaders,
         body: {
           spaceId: createdSpaceId,
-          type: 'complementary', // Use complementary since only 1 default is allowed per space
+          type: 'COMPLEMENTARY', // Use complementary since only 1 default is allowed per space
           name: `Test Complementary ${Date.now()}-${i}`,
         },
       });
@@ -278,7 +278,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'room',
+        type: 'ROOM',
         code: (Date.now() + 100) % 10000,
       },
     });
@@ -336,7 +336,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         spaceId: 999999,
-        type: 'complementary',
+        type: 'COMPLEMENTARY',
         name: 'SubSpace with invalid space',
       },
     });
@@ -358,7 +358,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
-        type: 'room',
+        type: 'ROOM',
         code: (Date.now() + 9999) % 10000,
       },
     });
@@ -373,7 +373,7 @@ async function runTests() {
         headers: authHeaders,
         body: {
           spaceId: testSpaceId,
-          type: 'default',
+          type: 'DEFAULT',
           name: `First Default ${Date.now()}`,
         },
       });
@@ -388,7 +388,7 @@ async function runTests() {
           headers: authHeaders,
           body: {
             spaceId: testSpaceId,
-            type: 'default',
+            type: 'DEFAULT',
             name: 'Another Default',
           },
         });
@@ -452,7 +452,7 @@ async function runTests() {
   // Test 10: List sub-spaces filtered by type
   logTest('GET /api/v1/sub-spaces - List SubSpaces Filtered by Type');
   try {
-    const response = await makeRequest('GET', '/api/v1/sub-spaces?types=complementary', {
+    const response = await makeRequest('GET', '/api/v1/sub-spaces?types=COMPLEMENTARY', {
       headers: authHeaders,
     });
 
@@ -559,7 +559,7 @@ async function runTests() {
         headers: authHeaders,
         body: {
           floorId: createdFloorId,
-          type: 'room',
+          type: 'ROOM',
           code: (Date.now() + 200) % 10000,
         },
       });
@@ -597,7 +597,7 @@ async function runTests() {
       const response = await makeRequest('PUT', `/api/v1/sub-spaces/${subSpaceId}`, {
         headers: authHeaders,
         body: {
-          type: 'complementary',
+          type: 'COMPLEMENTARY',
         },
       });
 
@@ -690,7 +690,7 @@ async function runTests() {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         spaceId: 1,
-        type: 'complementary',
+        type: 'COMPLEMENTARY',
         name: 'Unauthorized SubSpace',
       },
     });

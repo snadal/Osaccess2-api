@@ -4,9 +4,11 @@ import { Request } from 'express';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-  SPACE_ENTITY_INCLUDE_ENUM,
 } from 'src/lib/constants/entity-enum.constant';
-import { Space } from 'src/modules/core/spaces/entities/space.entity';
+import {
+  Space,
+  SPACE_ENTITY_INCLUDE_ENUM,
+} from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesDto } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';

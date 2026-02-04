@@ -1,11 +1,13 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { LOCK_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { LOCK_RECORDS_TYPE_ENUM } from 'src/lib/constants/lock-records-type-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
-import { Lock } from 'src/modules/core/locks/entities/lock.entity';
+import {
+  Lock,
+  LOCK_ENTITY_INCLUDE_ENUM,
+} from 'src/modules/core/locks/entities/lock.entity';
 import { GetLockUseCase } from 'src/modules/core/locks/use-cases/get-lock/get-lock.use-case';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';

@@ -9,8 +9,6 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -23,7 +21,6 @@ import { UpdateKeyUseCase } from './update-key.use-case';
 export class UpdateKeyController {
   constructor(private readonly updateKeyUseCase: UpdateKeyUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Put('keys/:id')
   @Version('1')
   @ApiOperation({

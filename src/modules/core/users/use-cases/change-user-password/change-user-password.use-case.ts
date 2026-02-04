@@ -8,7 +8,6 @@ import {
 import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
 import { Request } from 'express';
-import { USER_ENTITY_FIELDS_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -48,11 +47,6 @@ export class ChangeUserPasswordUseCase {
     try {
       const response = await this.getUserUseCase.execute({
         id,
-        fields: [
-          USER_ENTITY_FIELDS_ENUM.ID,
-          USER_ENTITY_FIELDS_ENUM.EMAIL,
-          USER_ENTITY_FIELDS_ENUM.PASSWORD,
-        ],
         includeSensitiveFields: true,
       });
       existingUser = response.data;

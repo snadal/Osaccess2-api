@@ -15,6 +15,26 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum FLOOR_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  ZONE_ID = 'zoneId',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  FLOOR_NO = 'floorNo',
+}
+
+export enum FLOOR_ENTITY_INCLUDE_ENUM {
+  ZONE = 'zone',
+  SPACES = 'spaces',
+  PERMISSIONS = 'permissions',
+  METHODS = 'methods',
+  PROFILES = 'profiles',
+}
+
 @Entity()
 export class Floor {
   /* PRIMARY COLUMNS */

@@ -1,7 +1,5 @@
 import { Controller, Get, Param, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { Roles } from 'src/shared/auth/decorators/roles.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -14,7 +12,6 @@ import { GetHttpLogUseCase } from './get-http-log.use-case';
 export class GetHttpLogController {
   constructor(private readonly getHttpLogUseCase: GetHttpLogUseCase) {}
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('http-logs/trace/:traceId')
   @Version('1')
   @ApiOperation({
@@ -28,7 +25,6 @@ export class GetHttpLogController {
     return await this.getHttpLogUseCase.execute(getHttpLogDto);
   }
 
-  @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Get('http-logs/:id')
   @Version('1')
   @ApiOperation({
