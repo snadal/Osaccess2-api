@@ -2,20 +2,20 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
-import { PostOmnilockCardDto } from 'src/modules/integrations/omnilock/card/commands/post-omnilock-card-add/post-omnilock-card-add.dto';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 
 import { PostOmnilockCardAddResponseData } from '../../../common/omnilock-build-response';
+import { PostOmnilockCardAddDto } from './post-omnilock-card-add.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class PostOmnilockCardUseCase {
+export class PostOmnilockCardAddUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
   ) {}
 
   async execute(
-    postOmnilockCardDto: PostOmnilockCardDto,
+    postOmnilockCardAddDto: PostOmnilockCardAddDto,
   ): Promise<{ data: PostOmnilockCardAddResponseData }> {
     // Retrieve tenant information
     const tenant = this.request.tenant;
@@ -30,9 +30,9 @@ export class PostOmnilockCardUseCase {
     }
 
     // Destructuring DTO fields.
-    let { clientId, token } = postOmnilockCardDto;
+    let { clientId, token } = postOmnilockCardAddDto;
     const { lockId, cardNumber, cardName, startDate, endDate, type } =
-      postOmnilockCardDto;
+      postOmnilockCardAddDto;
     if (!clientId || !token) {
       const { data: omnilockCredentials } =
         await this.getOmnilockCredentialsUseCase.execute({ doLogin: true });

@@ -1,6 +1,6 @@
 import { IsOptional, IsString } from 'class-validator';
 
-export class PostOmnilockCardDto {
+export class PostOmnilockCardAddDto {
   @IsOptional()
   @IsString()
   clientId: string;

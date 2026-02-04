@@ -167,7 +167,7 @@ export class CreateIcCardUseCase {
         await this.createKeyUseCase.execute({
           methodId: method.id,
           lockSlotId: lockSlot.id,
-          raw: cardOsAccessCardUpsmParams,
+          value: JSON.stringify(cardOsAccessCardUpsmParams),
         });
       }
     } catch (error) {

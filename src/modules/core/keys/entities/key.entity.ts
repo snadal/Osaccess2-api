@@ -104,4 +104,8 @@ export class Key {
   // Time to take to invalidate the key. In milliseconds.
   @Column({ nullable: true })
   invalidationTime: number;
+
+  // TODO
+  // Add "invalidationReason" or "invalidationType" column to the key entity. Enum: OVERWRITTEN, EXPIRED, STANDALONE_BLACKLISTED, ONLINE_BLACKLISTED.
+  // Add "isInvalidated" column to the key entity. Boolean. By default is false.
 }

@@ -10,6 +10,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Key } from '../../entities/key.entity';
+import { DeleteKeycardDataOnLockUseCase } from '../../models/keycard-data-on-lock/delete-keycard-data-on-lock/delete-keycard-data-on-lock.use-case';
 import { DeleteMobileKeyUseCase } from '../../models/mobile-key/delete-mobile-key/delete-mobile-key.use-case';
 import { DeleteKeyDto } from './delete-key.dto';
 
@@ -27,6 +28,7 @@ export class DeleteKeyUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getMethodUseCase: GetMethodUseCase,
+    private readonly deleteKeycardDataOnLockUseCase: DeleteKeycardDataOnLockUseCase,
     private readonly deleteMobileKeyUseCase: DeleteMobileKeyUseCase,
   ) {}
 
@@ -69,17 +71,30 @@ export class DeleteKeyUseCase {
       throw new BadRequestException('Method not found.');
     }
 
-    switch (method.type) {
-      case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
-        await this.deleteMobileKeyUseCase.execute({
-          id: existingKey.id,
-        });
-        existingKey.invalidatedAt = new Date();
-        existingKey.invalidationTime =
-          new Date().getTime() - timeStartInvalidation.getTime();
-        break;
-      default:
-        break;
+    if (existingKey.isRecorded) {
+      try {
+        switch (method.type) {
+          case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
+            await this.deleteMobileKeyUseCase.execute({
+              id: existingKey.id,
+            });
+            break;
+          case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
+            await this.deleteKeycardDataOnLockUseCase.execute({
+              id: existingKey.id,
+            });
+            break;
+          default:
+            break;
+        }
+      } catch (error) {
+        this.logger.error('DELETE /keys', error.message, error.stack);
+        existingKey.error = error.message;
+      }
+
+      existingKey.invalidatedAt = new Date();
+      existingKey.invalidationTime =
+        new Date().getTime() - timeStartInvalidation.getTime();
     }
 
     // SOFT DELETE MODEL

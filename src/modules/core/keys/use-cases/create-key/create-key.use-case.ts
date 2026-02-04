@@ -17,6 +17,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Key } from '../../entities/key.entity';
+import { CreateKeycardDataOnLockUseCase } from '../../models/keycard-data-on-lock/create-keycard-data-on-lock/create-keycard-data-on-lock.use-case';
 import { CreateMobileKeyUseCase } from '../../models/mobile-key/create-mobile-key/create-mobile-key.use-case';
 import { CreateKeyDto } from './create-key.dto';
 
@@ -36,6 +37,7 @@ export class CreateKeyUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly createKeycardDataOnLockUseCase: CreateKeycardDataOnLockUseCase,
     private readonly createMobileKeyUseCase: CreateMobileKeyUseCase,
   ) {}
 
@@ -44,7 +46,7 @@ export class CreateKeyUseCase {
   ): Promise<CommonSingleResponseDto<Key>> {
     // INPUT DESTRUCTURING
 
-    const { methodId, lockSlotId, value, externalId, raw } = createKeyDto;
+    const { methodId, lockSlotId, value } = createKeyDto;
 
     // INPUT VALIDATION
 
@@ -132,89 +134,119 @@ export class CreateKeyUseCase {
 
     const updatedKeyModel: Key = savedKey;
 
-    switch (method.type) {
-      case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD:
-        try {
-          // TODO: IMPLEMENT KEYCARD DATA ON CARD CREATION
-          this.logger.debug(
-            'POST /keys',
-            `Creating keycard data on card for key ${savedKey.id} and method ${method.id}`,
-          );
-          updatedKeyModel.value = value;
-          updatedKeyModel.externalId = externalId || savedKey.externalId;
-          updatedKeyModel.raw = raw || savedKey.raw;
-        } catch (error) {
-          this.logger.error('POST /keys', error.message, error.stack);
-          throw new BadRequestException('Error creating keycard data on card.');
-        }
-        break;
-      case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
-        try {
-          // TODO: IMPLEMENT KEYCARD DATA ON LOCK CREATION
-          this.logger.debug(
-            'POST /keys',
-            `Creating keycard data on lock for key ${savedKey.id} and method ${method.id}`,
-          );
-          updatedKeyModel.value = value;
-          updatedKeyModel.externalId = externalId || savedKey.externalId;
-          updatedKeyModel.raw = raw || savedKey.raw;
-        } catch (error) {
-          this.logger.error('POST /keys', error.message, error.stack);
-          throw new BadRequestException('Error creating keycard data on lock.');
-        }
-        break;
-      case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
-        try {
-          this.logger.debug(
-            'POST /keys',
-            `Creating mobile key for key ${savedKey.id} and method ${method.id}`,
-          );
-          const ownerId = method.permission?.ownerId;
-          if (!ownerId) {
-            throw new BadRequestException('Method ownerId is required.');
+    try {
+      switch (method.type) {
+        case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD:
+          try {
+            // TODO: IMPLEMENT KEYCARD DATA ON CARD CREATION
+            this.logger.debug(
+              'POST /keys',
+              `Creating keycard data on card for key ${savedKey.id} and method ${method.id}`,
+            );
+            updatedKeyModel.value = value;
+            updatedKeyModel.externalId = savedKey.externalId;
+            updatedKeyModel.raw = savedKey.raw;
+          } catch (error) {
+            this.logger.error('POST /keys', error.message, error.stack);
+            throw new BadRequestException(
+              'Error creating keycard data on card.',
+            );
           }
-          const mobileKeyResponse = await this.createMobileKeyUseCase.execute({
-            methodId: method.id,
-            lockSlotId,
-            userId: ownerId,
-          });
+          break;
+        case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
+          try {
+            this.logger.debug(
+              'POST /keys',
+              `Creating keycard data on lock for key ${savedKey.id} and method ${method.id}`,
+            );
 
-          this.logger.debug(
-            'POST /keys',
-            `Mobile key created successfully for key ${savedKey.id} and method ${method.id} ${JSON.stringify(mobileKeyResponse.data)}`,
-          );
+            const cardNumber = value;
+            if (!cardNumber) {
+              throw new BadRequestException(
+                'Card number is required to create keycard data on lock.',
+              );
+            }
 
-          updatedKeyModel.isRecorded = true;
-          updatedKeyModel.recordedAt = new Date();
-          updatedKeyModel.raw = mobileKeyResponse.data;
-          updatedKeyModel.externalId = mobileKeyResponse.data.keyId;
-          updatedKeyModel.value = mobileKeyResponse.data.lockData;
-          updatedKeyModel.recordingTime =
-            new Date().getTime() - timeStartRecording.getTime();
-        } catch (error) {
-          this.logger.error('POST /keys', error.message, error.stack);
-          throw new BadRequestException('Error creating mobile key.');
-        }
-        break;
-      case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
-        try {
-          // TODO: IMPLEMENT PIN CODE CREATION
-          this.logger.debug(
-            'POST /keys',
-            `Creating pin code for key ${savedKey.id} and method ${method.id}`,
+            const cardAddResponse =
+              await this.createKeycardDataOnLockUseCase.execute({
+                methodId: method.id,
+                lockSlotId,
+                cardNumber,
+              });
+
+            updatedKeyModel.isRecorded = true;
+            updatedKeyModel.recordedAt = new Date();
+            updatedKeyModel.raw = cardAddResponse.data;
+            updatedKeyModel.externalId =
+              cardAddResponse.data?.cardId?.toString?.();
+            updatedKeyModel.value = cardNumber;
+            updatedKeyModel.recordingTime =
+              new Date().getTime() - timeStartRecording.getTime();
+          } catch (error) {
+            this.logger.error('POST /keys', error.message, error.stack);
+            throw new BadRequestException(
+              'Error creating keycard data on lock.',
+            );
+          }
+          break;
+        case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
+          try {
+            this.logger.debug(
+              'POST /keys',
+              `Creating mobile key for key ${savedKey.id} and method ${method.id}`,
+            );
+            const ownerId = method.permission?.ownerId;
+            if (!ownerId) {
+              throw new BadRequestException('Method ownerId is required.');
+            }
+            const mobileKeyResponse = await this.createMobileKeyUseCase.execute(
+              {
+                methodId: method.id,
+                lockSlotId,
+                userId: ownerId,
+              },
+            );
+
+            this.logger.debug(
+              'POST /keys',
+              `Mobile key created successfully for key ${savedKey.id} and method ${method.id} ${JSON.stringify(mobileKeyResponse.data)}`,
+            );
+
+            updatedKeyModel.isRecorded = true;
+            updatedKeyModel.recordedAt = new Date();
+            updatedKeyModel.raw = mobileKeyResponse.data;
+            updatedKeyModel.externalId = mobileKeyResponse.data.keyId;
+            updatedKeyModel.value = mobileKeyResponse.data.lockData;
+            updatedKeyModel.recordingTime =
+              new Date().getTime() - timeStartRecording.getTime();
+          } catch (error) {
+            this.logger.error('POST /keys', error.message, error.stack);
+            throw new BadRequestException('Error creating mobile key.');
+          }
+          break;
+        case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
+          try {
+            // TODO: IMPLEMENT PIN CODE CREATION
+            this.logger.debug(
+              'POST /keys',
+              `Creating pin code for key ${savedKey.id} and method ${method.id}`,
+            );
+            updatedKeyModel.value = value;
+            updatedKeyModel.externalId = savedKey.externalId;
+            updatedKeyModel.raw = savedKey.raw;
+          } catch (error) {
+            this.logger.error('POST /keys', error.message, error.stack);
+            throw new BadRequestException('Error creating pin code.');
+          }
+          break;
+        default:
+          throw new BadRequestException(
+            `Method type ${method.type} not supported.`,
           );
-          updatedKeyModel.value = value;
-          updatedKeyModel.externalId = externalId || savedKey.externalId;
-          updatedKeyModel.raw = raw || savedKey.raw;
-        } catch (error) {
-          this.logger.error('POST /keys', error.message, error.stack);
-          throw new BadRequestException('Error creating pin code.');
-        }
-        break;
-      default:
-        throw new BadRequestException(
-          `Method type ${method.type} not supported.`,
-        );
+      }
+    } catch (error) {
+      this.logger.error('POST /keys', error.message, error.stack);
+      updatedKeyModel.error = error;
     }
 
     // UPDATE KEY WITH THE RESULT

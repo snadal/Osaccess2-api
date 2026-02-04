@@ -1,12 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import {
-  IsNotEmpty,
-  IsNumber,
-  IsObject,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateKeyDto {
   @ApiProperty({
@@ -29,22 +23,6 @@ export class CreateKeyDto {
     type: String,
   })
   @IsOptional()
-  @IsNotEmpty()
   @IsString()
   value?: string;
-
-  @ApiPropertyOptional({
-    type: String,
-  })
-  @IsOptional()
-  @IsNotEmpty()
-  @IsString()
-  externalId?: string;
-
-  @ApiPropertyOptional({
-    type: Object,
-  })
-  @IsOptional()
-  @IsObject()
-  raw?: object;
 }

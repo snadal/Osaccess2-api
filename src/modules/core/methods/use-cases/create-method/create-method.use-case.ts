@@ -63,6 +63,7 @@ export class CreateMethodUseCase {
     const {
       permissionId,
       type,
+      value = null,
       email = null,
       phoneNumber = null,
       invalidatePreviousMethods = false,
@@ -217,7 +218,7 @@ export class CreateMethodUseCase {
         const keyResponse = await this.createKeyUseCase.execute({
           methodId: savedMethod.id,
           lockSlotId: lockSlot.id,
-          value: null,
+          value: value,
         });
         keys.push(keyResponse.data);
       } catch (error) {

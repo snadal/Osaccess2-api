@@ -9,6 +9,10 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { CreateKeycardDataOnLockController } from './models/keycard-data-on-lock/create-keycard-data-on-lock/create-keycard-data-on-lock.controller';
+import { CreateKeycardDataOnLockUseCase } from './models/keycard-data-on-lock/create-keycard-data-on-lock/create-keycard-data-on-lock.use-case';
+import { DeleteKeycardDataOnLockController } from './models/keycard-data-on-lock/delete-keycard-data-on-lock/delete-keycard-data-on-lock.controller';
+import { DeleteKeycardDataOnLockUseCase } from './models/keycard-data-on-lock/delete-keycard-data-on-lock/delete-keycard-data-on-lock.use-case';
 import { CreateMobileKeyController } from './models/mobile-key/create-mobile-key/create-mobile-key.controller';
 import { CreateMobileKeyUseCase } from './models/mobile-key/create-mobile-key/create-mobile-key.use-case';
 import { DeleteMobileKeyController } from './models/mobile-key/delete-mobile-key/delete-mobile-key.controller';
@@ -44,10 +48,14 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
     DeleteKeyController,
     CreateMobileKeyController,
     DeleteMobileKeyController,
+    CreateKeycardDataOnLockController,
+    DeleteKeycardDataOnLockController,
   ],
   providers: [
     CreateMobileKeyUseCase,
     DeleteMobileKeyUseCase,
+    CreateKeycardDataOnLockUseCase,
+    DeleteKeycardDataOnLockUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,
@@ -57,6 +65,8 @@ import { UpdateKeyUseCase } from './use-cases/update-key/update-key.use-case';
   exports: [
     CreateMobileKeyUseCase,
     DeleteMobileKeyUseCase,
+    CreateKeycardDataOnLockUseCase,
+    DeleteKeycardDataOnLockUseCase,
     CreateKeyUseCase,
     GetKeyUseCase,
     ListKeysUseCase,

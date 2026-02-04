@@ -30,6 +30,13 @@ export class CreateMethodDto {
     type: String,
   })
   @IsOptional()
+  @IsString()
+  value?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
   @IsEmail()
   email?: string;
 
