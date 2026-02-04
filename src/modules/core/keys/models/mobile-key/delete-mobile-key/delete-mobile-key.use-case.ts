@@ -283,19 +283,6 @@ export class DeleteMobileKeyUseCase {
       }
     }
 
-    // SOFT DELETE LOCAL KEY
-
-    if (key.isActive) {
-      key.isActive = false;
-      key.deletedAt = new Date();
-      await RepositoryUtils.save({
-        repository: keyRepository,
-        entity: key,
-        operation: 'deleting',
-        logger: this.logger,
-      });
-    }
-
     return { data: { message: 'Mobile key deleted successfully' } };
   }
 }

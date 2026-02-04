@@ -141,7 +141,7 @@ export class DeleteKeycardDataOnLockUseCase {
         type: '2', // 2 for Gateway Card.
       });
     } catch (error) {
-      const errorMessage = error || 'Unknown error';
+      const errorMessage = error?.message || 'Unknown error';
       this.logger.error(
         'DeleteKeycardDataOnLockUseCase',
         'Error deleting keycard in Omnilock',
@@ -150,19 +150,6 @@ export class DeleteKeycardDataOnLockUseCase {
       throw new UnprocessableEntityException(
         `Failed to delete keycard data on lock. Error: ${errorMessage}`,
       );
-    }
-
-    // SOFT DELETE LOCAL KEY
-
-    if (key.isActive) {
-      key.isActive = false;
-      key.deletedAt = new Date();
-      await RepositoryUtils.save({
-        repository: keyRepository,
-        entity: key,
-        operation: 'deleting',
-        logger: this.logger,
-      });
     }
 
     return { data: { message: 'Keycard data on lock deleted successfully' } };

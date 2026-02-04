@@ -148,6 +148,19 @@ export class UpdateKeyUseCase {
 
     // UPDATE
 
+    const invalidatedAt =
+      updateData.isInvalidated === true && !updateData.invalidatedAt
+        ? new Date()
+        : updateData.invalidatedAt
+          ? new Date(updateData.invalidatedAt)
+          : existingKey.invalidatedAt;
+    const isInvalidated =
+      updateData.isInvalidated !== undefined
+        ? updateData.isInvalidated
+        : invalidatedAt
+          ? true
+          : existingKey.isInvalidated;
+
     const updatedKey = await RepositoryUtils.save({
       repository: keyRepository,
       entity: {
@@ -164,9 +177,8 @@ export class UpdateKeyUseCase {
         recordedAt: updateData.recordedAt
           ? new Date(updateData.recordedAt)
           : existingKey.recordedAt,
-        invalidatedAt: updateData.invalidatedAt
-          ? new Date(updateData.invalidatedAt)
-          : existingKey.invalidatedAt,
+        invalidatedAt,
+        isInvalidated,
       } as Key,
       operation: 'updating',
       logger: this.logger,

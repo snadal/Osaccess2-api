@@ -52,6 +52,15 @@ export class UpdateKeyDto {
   isRecorded?: boolean;
 
   @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isInvalidated?: boolean;
+
+  @ApiProperty({
     enum: METHOD_ENTITY_TYPE_ENUM,
     required: false,
   })

@@ -65,14 +65,6 @@ export class Key {
   @Column()
   validTo: Date;
 
-  // if the key is successfully recorded. By default is false.
-  @Column({ default: false })
-  isRecorded: boolean;
-
-  // When the key is successfully recorded.
-  @Column({ nullable: true })
-  recordedAt: Date;
-
   // External ID. Omnilock ID for Passcode, IC Card UID for Card, etc.
   @Column({ nullable: true })
   externalId: string;
@@ -93,13 +85,25 @@ export class Key {
   @Column({ type: 'json', nullable: true, select: false })
   raw: object;
 
-  //  When the key is invalidated after a successful operation.
+  // if the key is successfully recorded. By default is false.
+  @Column({ default: false })
+  isRecorded: boolean;
+
+  // When the key is successfully recorded.
   @Column({ nullable: true })
-  invalidatedAt: Date;
+  recordedAt: Date;
 
   // Time to take to record the key. In milliseconds.
   @Column({ nullable: true })
   recordingTime: number;
+
+  // If the key is invalidated. By default is false.
+  @Column({ default: false })
+  isInvalidated: boolean;
+
+  //  When the key is invalidated after a successful operation.
+  @Column({ nullable: true })
+  invalidatedAt: Date;
 
   // Time to take to invalidate the key. In milliseconds.
   @Column({ nullable: true })
@@ -107,5 +111,4 @@ export class Key {
 
   // TODO
   // Add "invalidationReason" or "invalidationType" column to the key entity. Enum: OVERWRITTEN, EXPIRED, STANDALONE_BLACKLISTED, ONLINE_BLACKLISTED.
-  // Add "isInvalidated" column to the key entity. Boolean. By default is false.
 }

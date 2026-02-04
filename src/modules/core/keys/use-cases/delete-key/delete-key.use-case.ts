@@ -99,7 +99,6 @@ export class DeleteKeyUseCase {
         existingKey.error = error.message;
       }
 
-      existingKey.invalidatedAt = new Date();
       existingKey.invalidationTime =
         new Date().getTime() - timeStartInvalidation.getTime();
     }
@@ -108,6 +107,8 @@ export class DeleteKeyUseCase {
 
     if (existingKey.isActive) {
       existingKey.isActive = false;
+      existingKey.isInvalidated = true;
+      existingKey.invalidatedAt = existingKey.invalidatedAt || new Date();
       existingKey.deletedAt = new Date();
       await RepositoryUtils.save({
         repository: keyRepository,

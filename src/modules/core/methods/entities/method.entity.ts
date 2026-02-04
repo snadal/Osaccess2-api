@@ -71,6 +71,9 @@ export class Method {
   })
   permission: Permission;
 
+  @RelationId((method: Method) => method.permission)
+  permissionId: number;
+
   @ManyToOne(() => User, user => user.createdMethods, { nullable: false })
   createdBy: User;
 

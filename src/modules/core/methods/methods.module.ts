@@ -14,12 +14,8 @@ import { OmnilockPasswordModule } from 'src/modules/integrations/omnilock/passwo
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-import { CreateEkeyController } from './models/ekeys/create-ekey/create-ekey.controller';
-import { CreateEkeyUseCase } from './models/ekeys/create-ekey/create-ekey.use-case';
 import { CreateIcCardController } from './models/ic-card/create-ic-card/create-ic-card.controller';
 import { CreateIcCardUseCase } from './models/ic-card/create-ic-card/create-ic-card.use-case';
-import { CreatePasscodeController } from './models/passcode/create-passcode.controller';
-import { CreatePasscodeUseCase } from './models/passcode/create-passcode.use-case';
 import { CreateMethodController } from './use-cases/create-method/create-method.controller';
 import { CreateMethodUseCase } from './use-cases/create-method/create-method.use-case';
 import { DeleteMethodController } from './use-cases/delete-method/delete-method.controller';
@@ -55,9 +51,6 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     UpdateMethodController,
     DeleteMethodController,
     CreateIcCardController,
-    CreatePasscodeController,
-    CreateEkeyController,
-    CreateEkeyController,
   ],
   providers: [
     CreateMethodUseCase,
@@ -66,8 +59,6 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     UpdateMethodUseCase,
     DeleteMethodUseCase,
     CreateIcCardUseCase,
-    CreatePasscodeUseCase,
-    CreateEkeyUseCase,
   ],
   exports: [
     CreateMethodUseCase,
@@ -76,7 +67,6 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     UpdateMethodUseCase,
     DeleteMethodUseCase,
     CreateIcCardUseCase,
-    CreatePasscodeUseCase,
   ],
 })
 export class MethodsModule {}
