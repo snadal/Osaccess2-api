@@ -76,7 +76,7 @@ export class PutOmnilockLockRenameUseCase {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Accept: 'application/json',
-            // Agregar Authorization header si está disponible en el request
+            // Add Authorization header if available in the request
             ...(this.request.headers.authorization && {
               Authorization: this.request.headers.authorization,
             }),

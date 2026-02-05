@@ -9,4 +9,4 @@ import { OSAdminIntegrationsModule } from '../integrations/osadmin/osadmin-integ
   providers: [RepositoryService],
   exports: [RepositoryService],
 })
-export class RepositoryModule { }
+export class RepositoryModule {}

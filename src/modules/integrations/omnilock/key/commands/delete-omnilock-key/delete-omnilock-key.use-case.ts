@@ -46,7 +46,7 @@ export class DeleteOmnilockKeyUseCase {
       throw new NotFoundException('Missing required field: key.');
     }
 
-    // Obtener credenciales si no están proporcionadas
+    // Get credentials if not provided
     if (!clientId || !token) {
       const credentials = await this.getOmnilockCredentialsUseCase.execute({
         doLogin: true,
@@ -74,7 +74,7 @@ export class DeleteOmnilockKeyUseCase {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Accept: 'application/json',
-          // Agregar Authorization header si está disponible en el request
+          // Add Authorization header if available in the request
           ...(this.request.headers.authorization && {
             Authorization: this.request.headers.authorization,
           }),

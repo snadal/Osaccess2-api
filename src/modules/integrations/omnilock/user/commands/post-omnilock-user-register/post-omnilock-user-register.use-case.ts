@@ -71,7 +71,7 @@ export class PostOmnilockUserRegisterUseCase {
     const body = form.toString();
 
     try {
-      // 3) Llamada idéntica al cURL
+      // 3) Identical call to cURL
       const response = await axios.post<PostOmnilockUserRegisterResponseData>(
         this.url,
         body,
@@ -83,7 +83,7 @@ export class PostOmnilockUserRegisterUseCase {
         },
       );
 
-      // 4) Validación de posibles formatos de error
+      // 4) Validation of possible error formats
       if (response.data?.errcode) {
         throw new BadRequestException(
           response.data.errmsg || 'Omnilock API error',
@@ -110,7 +110,7 @@ export class PostOmnilockUserRegisterUseCase {
       const exceptionMessage: string =
         error?.response?.statusText || error?.message || 'Unknown error';
 
-      // Mensaje amable según formato de error
+      // Friendly message according to error format
       let errorMessage = exceptionMessage;
       if (responseData?.errmsg) {
         errorMessage = responseData.errmsg;

@@ -1,10 +1,6 @@
-/* valida que content cumpla el esquema (faltantes, tipos, arrays de objetos) y opcionalmente prohíbe extras. */
+// Validates that content matches the schema (missing fields, types, object arrays) and optionally prohibits extra properties.
 
-// utils/schema-validate.util.ts
-import {
-  type Schema,
-  type TemplateSchema,
-} from 'src/modules/core/email-templates/commands/post-email-template-send/utils/handlebars-schema.util';
+import { Schema, TemplateSchema } from './handlebars-schema.util';
 
 export interface ValidationOptions {
   allowExtraProps?: boolean;
@@ -39,11 +35,11 @@ export function validateContentAgainstSchema(
     content === null ||
     Array.isArray(content)
   ) {
-    acc.typeErrors.push(`${path || '<root>'} debe ser object`);
+    acc.typeErrors.push(`${path || '<root>'} must be object`);
     throw new SchemaValidationError(acc);
   }
 
-  // Requeridos + tipos
+  // Required fields + types
   for (const [key, propSchema] of Object.entries(schema.props)) {
     const p = path ? `${path}.${key}` : key;
     const value = content[key];
@@ -58,7 +54,7 @@ export function validateContentAgainstSchema(
       case 'boolean':
       case 'any':
         if (propSchema.type !== 'any' && typeof value !== propSchema.type) {
-          acc.typeErrors.push(`${p} debe ser ${propSchema.type}`);
+          acc.typeErrors.push(`${p} must be ${propSchema.type}`);
         }
         break;
 
@@ -68,7 +64,7 @@ export function validateContentAgainstSchema(
           value === null ||
           Array.isArray(value)
         ) {
-          acc.typeErrors.push(`${p} debe ser object`);
+          acc.typeErrors.push(`${p} must be object`);
         } else {
           validateContentAgainstSchema(propSchema as any, value, p, opts, acc);
         }
@@ -76,7 +72,7 @@ export function validateContentAgainstSchema(
 
       case 'array':
         if (!Array.isArray(value)) {
-          acc.typeErrors.push(`${p} debe ser array`);
+          acc.typeErrors.push(`${p} must be array`);
         } else {
           const itemsSchema = (propSchema as any).items as
             | TemplateSchema
@@ -94,7 +90,7 @@ export function validateContentAgainstSchema(
             } else {
               const t = (itemsSchema as any).type as string;
               if (t !== 'any' && typeof item !== t) {
-                acc.typeErrors.push(`${ip} debe ser ${t}`);
+                acc.typeErrors.push(`${ip} must be ${t}`);
               }
             }
           });

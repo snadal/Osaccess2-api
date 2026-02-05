@@ -6,9 +6,19 @@ import { OmnilockModule } from './omnilock/omnilock.module';
 import { OSAdminIntegrationsModule } from './osadmin/osadmin-integrations.module';
 
 @Module({
-  imports: [AWSModule, OmnilockModule, CardOSAccessModule,OSAdminIntegrationsModule ],
+  imports: [
+    AWSModule,
+    OmnilockModule,
+    CardOSAccessModule,
+    OSAdminIntegrationsModule,
+  ],
   controllers: [],
   providers: [],
-  exports: [AWSModule, OmnilockModule, CardOSAccessModule,OSAdminIntegrationsModule],
+  exports: [
+    AWSModule,
+    OmnilockModule,
+    CardOSAccessModule,
+    OSAdminIntegrationsModule,
+  ],
 })
 export class IntegrationsModule {}

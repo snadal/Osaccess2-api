@@ -14,6 +14,17 @@ import {
   En Front, el lenguaje se selecciona por dentro del template.
 */
 
+/** enum extensiones
+ * SYSTEM - NO TIENE POR AHORA
+ * STAFF - Empleado
+ * HOTEL - Huesped
+ */
+
+/** enum de actipn
+ * SEND PIN CODES = passcodes
+ * SEND MOBILE KEYS
+ */
+
 @Entity()
 export class EmailTemplate {
   /* PRIMARY COLUMNS */
@@ -34,36 +45,32 @@ export class EmailTemplate {
 
   /* PROPERTIES */
 
-  @Column({ default: false })
-  isCustom: boolean; // Es una plantilla personalizada
+  @Column({ default: true })
+  isDefault: boolean; // true if it comes from osadmin
+
+  //======================================================
 
   @Column({ nullable: true })
   reference: string; // ID unico
 
   @Column({ nullable: true })
-  category: string; // Proposito: Ekey - Passcode
+  extension: string; // Extension : Staff - Hotel Guess
 
   @Column({ nullable: true })
-  userType: string; // Extension : Staff - Hotel Guess
+  action: string; // Proposito: Ekey - Passcode
 
   @Column({ nullable: true })
   language: string;
 
   @Column({ nullable: true })
-  name: string;
-
-  @Column({ nullable: true })
-  description: string;
+  version: string;
 
   @Column({ nullable: true })
   subject: string;
 
   @Column({ nullable: true })
-  body: string;
+  name: string;
 
   @Column({ nullable: true })
-  version: string;
-
-  @Column({ default: true })
-  isDefault: boolean; // Pasa a ser autoselecion por defecto.
+  body: string;
 }

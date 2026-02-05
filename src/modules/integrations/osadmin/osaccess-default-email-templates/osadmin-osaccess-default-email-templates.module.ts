@@ -5,8 +5,8 @@ import { OSAdminListOsaccessDefaultEmailTemplatesUseCase } from './use-cases/osa
 
 @Module({
   imports: [],
-  controllers: [OSAdminListOsaccessDefaultEmailTemplatesController,],
+  controllers: [OSAdminListOsaccessDefaultEmailTemplatesController],
   providers: [OSAdminListOsaccessDefaultEmailTemplatesUseCase],
   exports: [OSAdminListOsaccessDefaultEmailTemplatesUseCase],
 })
-export class OSAdminOsaccessDefaultEmailTemplatesModule { }
+export class OSAdminOsaccessDefaultEmailTemplatesModule {}

@@ -36,11 +36,6 @@ export class PostOmnilockPasswordUseCase {
       throw new Error('Omnilock service URL not found on tenant.');
     }
 
-    /* console.log(
-        'PostOmnilockPasswordUseCase with postOmnilockPasswordDto:',
-        postOmnilockPasswordDto,
-      ); */
-
     // Destructure DTO fields.
     const { ID, password, name, startDate, endDate, reference } =
       postOmnilockPasswordDto;

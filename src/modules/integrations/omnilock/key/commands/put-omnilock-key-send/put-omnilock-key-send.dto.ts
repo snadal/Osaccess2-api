@@ -69,7 +69,7 @@ export class PutOmnilockKeySendDto {
 }
 
 export interface PutOmnilockKeySendResponseDto {
-  // Éxito (formato Omnilock clásico)
+  // Success (classic Omnilock format)
   data?: {
     keyId?: number;
   };

@@ -7,15 +7,16 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import * as Handlebars from 'handlebars';
-import { PostEmailTemplateSendDto } from 'src/modules/core/email-templates/commands/post-email-template-send/post-email-template-send.dto';
-import { extractSchemaFromTemplate } from 'src/modules/core/email-templates/commands/post-email-template-send/utils/handlebars-schema.util';
-import {
-  SchemaValidationError,
-  validateContentAgainstSchema,
-} from 'src/modules/core/email-templates/commands/post-email-template-send/utils/schema-validate.util';
+
 import { GetEmailTemplateUseCase } from 'src/modules/core/email-templates/use-cases/get-email-template/get-email-template.use-case';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { extractSchemaFromTemplate } from './utils/handlebars-schema.util';
+import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
+import {
+  SchemaValidationError,
+  validateContentAgainstSchema,
+} from './utils/schema-validate.util';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateSendUseCase {

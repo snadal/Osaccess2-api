@@ -15,9 +15,9 @@ export class DeleteOmnilockKeyDto {
 }
 
 export interface DeleteOmnilockKeyResponseDto {
-  // Éxito (formato Omnilock clásico)
+  // Success (classic Omnilock format)
   data?: {
-    errcode?: number; // 0 en éxito
+    errcode?: number; // 0 on success
     errmsg?: string;
     description?: string;
   };

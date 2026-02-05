@@ -3,6 +3,15 @@
 /node_modules
 /build
 
+#=========================================================
+
+# Debug helpers locales
+src/debugging
+src/debugging/
+src/debugging/
+src/debugging/debug.example.controller.ts
+#=========================================================
+
 # Logs
 logs
 *.log
