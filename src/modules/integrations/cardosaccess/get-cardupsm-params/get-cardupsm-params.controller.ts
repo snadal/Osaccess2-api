@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
@@ -10,7 +10,8 @@ export class GetCardOsAccessCardUpsmParamsController {
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
   ) {}
 
-  @Get('v1/integrations/cardosaccess/cardupsm-params')
+  @Get('integrations/cardosaccess/cardupsm-params')
+  @Version('1')
   async getCardUpsmParams(
     @Query() getCardOsAccessCardUpsmParamsDto: GetCardOsAccessCardUpsmParamsDto,
   ): Promise<any> {
