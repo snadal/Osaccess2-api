@@ -4,7 +4,7 @@ import { Request } from 'express';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
-import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
+import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/client/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -15,7 +15,7 @@ export class RenewTenantOmnilockHotelDataUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly getOmnilockHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
+    private readonly getOmnilockHotelInfoUseCase: OmnilockGetClientHotelInfoUseCase,
     private readonly updateTenantUseCase: UpdateTenantUseCase,
   ) {}
 

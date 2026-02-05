@@ -10,7 +10,7 @@ import { Request } from 'express';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { GetLockUseCase } from 'src/modules/core/locks/use-cases/get-lock/get-lock.use-case';
 import { UpdateLockUseCase } from 'src/modules/core/locks/use-cases/update-lock/update-lock.use-case';
-import { GetOmnilockLockDetailUseCase } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
+import { OmnilockGetLockDetailUseCase } from 'src/modules/integrations/omnilock/modules/lock/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { SyncLockDto } from './sync-lock.dto';
@@ -22,7 +22,7 @@ export class SyncLockUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getLockUseCase: GetLockUseCase,
     private readonly updateLockUseCase: UpdateLockUseCase,
-    private readonly getOmnilockLockDetailUseCase: GetOmnilockLockDetailUseCase,
+    private readonly omnilockGetLockDetailUseCase: OmnilockGetLockDetailUseCase,
   ) {}
 
   async execute(syncLockDto: SyncLockDto): Promise<{ data: Lock }> {
@@ -61,7 +61,7 @@ export class SyncLockUseCase {
 
     let omnilockLockDetail;
     try {
-      const omnilockResponse = await this.getOmnilockLockDetailUseCase.execute({
+      const omnilockResponse = await this.omnilockGetLockDetailUseCase.execute({
         ID: existingLock.externalId.toString(),
       });
 

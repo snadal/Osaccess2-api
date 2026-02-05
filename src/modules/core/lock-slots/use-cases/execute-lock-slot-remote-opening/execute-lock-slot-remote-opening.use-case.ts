@@ -11,9 +11,9 @@ import { Request } from 'express';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { PutOmnilockLockUnlockUseCase } from 'src/modules/integrations/omnilock/lock/commands/put-omnilock-lock-unlock/put-omnilock-lock-unlock.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
+import { OmnilockUnlockLockUseCase } from 'src/modules/integrations/omnilock/modules/lock/use-cases/omnilock-unlock-lock/omnilock-unlock-lock.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';
@@ -35,9 +35,9 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
-    private readonly putOmnilockLockUnlockUseCase: PutOmnilockLockUnlockUseCase,
+    private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
+    private readonly omnilockUnlockLockUseCase: OmnilockUnlockLockUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
   ) {}
 
@@ -124,7 +124,10 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
         doLogin: false, // Get access_token
       });
 
-    if (!omnilockCredentials.clientId || !omnilockCredentials.clientSecret) {
+    if (
+      !omnilockCredentials.omnilockClientId ||
+      !omnilockCredentials.omnilockClientSecret
+    ) {
       throw new BadRequestException(
         'Failed to retrieve Omnilock credentials from tenant.',
       );
@@ -141,10 +144,10 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     let signinResponse: any;
 
     try {
-      signinResponse = await this.getOmnilockSigninTokenUseCase.execute({
+      signinResponse = await this.omnilockLoginUseCase.execute({
         omnilockServiceUrl: tenantOmnilockServiceUrl,
-        clientId: omnilockCredentials.clientId,
-        clientSecret: omnilockCredentials.clientSecret,
+        clientId: omnilockCredentials.omnilockClientId,
+        clientSecret: omnilockCredentials.omnilockClientSecret,
         username: userOwnerUsername,
         password: userOwnerPassword,
       });
@@ -173,9 +176,9 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
 
     // Call lock unlock
     try {
-      const unlockResponse = await this.putOmnilockLockUnlockUseCase.execute({
+      const unlockResponse = await this.omnilockUnlockLockUseCase.execute({
         ID: lockIdString,
-        clientId: omnilockCredentials.clientId,
+        clientId: omnilockCredentials.omnilockClientId,
         token: ownerAccessToken, // User token, not master token
       });
 

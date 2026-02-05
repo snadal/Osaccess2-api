@@ -1,0 +1,1 @@
+- Renombrar y refactorizar a una clase normal sin injectable o funcion simple el get crdupsmparams hacerla simple, con test

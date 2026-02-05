@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { OmnilockCardModule } from 'src/modules/integrations/omnilock/card/omnilock-card.module';
-import { OmnilockClientModule } from 'src/modules/integrations/omnilock/client/omnilock-client.module';
-import { OmnilockGatewayModule } from 'src/modules/integrations/omnilock/gateway/omnilock-gateway.module';
-import { OmnilockKeyModule } from 'src/modules/integrations/omnilock/key/omnilock-key.module';
-import { OmnilockLockModule } from 'src/modules/integrations/omnilock/lock/omnilock-lock.module';
-import { OmnilockManagerModule } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/omnilock-manager.module';
-import { OmnilockPasswordModule } from 'src/modules/integrations/omnilock/password/omnilock-password.module';
-import { OmnilockSigninModule } from 'src/modules/integrations/omnilock/signin/omnilock-signin.module';
 
-import { OmnilockUserModule } from './user/omnilock-user.module';
+import { OmnilockCardModule } from './modules/card/omnilock-card.module';
+import { OmnilockClientModule } from './modules/client/omnilock-client.module';
+import { OmnilockGatewayModule } from './to-update/gateway/omnilock-gateway.module';
+import { OmnilockKeyModule } from 'src/modules/integrations/omnilock/to-update/key/omnilock-key.module';
+import { OmnilockLockModule } from './modules/lock/omnilock-lock.module';
+import { OmnilockPasswordModule } from './to-update/password/omnilock-password.module';
+import { OmnilockSigninModule } from './modules/signin/omnilock-signin.module';
+import { OmnilockUserModule } from './modules/user/omnilock-user.module';
+import { OmnilockSharedModule } from './shared/omnilock-shared.module';
 
 @Module({
   imports: [
@@ -18,7 +18,7 @@ import { OmnilockUserModule } from './user/omnilock-user.module';
     OmnilockKeyModule,
     OmnilockPasswordModule,
     OmnilockGatewayModule,
-    OmnilockManagerModule,
+    OmnilockSharedModule,
     OmnilockClientModule,
     OmnilockUserModule,
   ],
@@ -31,7 +31,7 @@ import { OmnilockUserModule } from './user/omnilock-user.module';
     OmnilockPasswordModule,
     OmnilockCardModule,
     OmnilockGatewayModule,
-    OmnilockManagerModule,
+    OmnilockSharedModule,
     OmnilockClientModule,
     OmnilockUserModule,
   ],

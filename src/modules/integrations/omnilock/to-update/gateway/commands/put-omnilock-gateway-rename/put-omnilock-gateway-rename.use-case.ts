@@ -1,0 +1,112 @@
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import axios from 'axios';
+import { Request } from 'express';
+import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+
+import { PutOmnilockGatewayRenameResponseData } from '../../../shared/omnilock-build-response';
+import { PutOmnilockGatewayRenameDto } from './put-omnilock-gateway-rename.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class PutOmnilockGatewayRenameUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request,
+    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+  ) {}
+
+  async execute(
+    putOmnilockGatewayRenameDto: PutOmnilockGatewayRenameDto,
+  ): Promise<{ data: PutOmnilockGatewayRenameResponseData }> {
+    // Retrieve tenant information
+    const tenant = this.request.tenant;
+    if (!tenant) {
+      throw new Error('Tenant not found on request.');
+    }
+
+    // Retrieve Omnilock service URL from tenant.
+    const omnilockServiceUrl = tenant.omnilockServiceUrl;
+    if (!omnilockServiceUrl) {
+      throw new Error('Omnilock service URL not found on tenant.');
+    }
+
+    const { gatewayId, newName } = putOmnilockGatewayRenameDto;
+
+    let { clientId, token } = putOmnilockGatewayRenameDto;
+
+    if (!gatewayId) {
+      throw new NotFoundException('Missing required field: gatewayId.');
+    }
+    if (!newName) {
+      throw new NotFoundException('Missing required field: newName.');
+    }
+
+    if (!clientId || !token) {
+      const { data: credentials } =
+        await this.getOmnilockCredentialsUseCase.execute({
+          doLogin: true,
+        });
+      clientId = credentials?.omnilockClientId;
+      token = credentials?.omnilockMasterAccessToken;
+      if (!clientId || !token) {
+        throw new BadRequestException(
+          `Could not retrieve Omnilock credentials.`,
+        );
+      }
+    }
+
+    const url = `${omnilockServiceUrl}/api/gateway/rename`;
+
+    try {
+      const response = await axios.put<PutOmnilockGatewayRenameResponseData>(
+        url,
+        {
+          clientId,
+          token,
+          gatewayId,
+          newName,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json',
+          },
+        },
+      );
+
+      // Validar todos los formatos de error
+      const payload = response.data;
+
+      const errcode = payload?.data?.errcode || 0;
+
+      const errmsg = payload?.data?.errmsg || payload?.error?.message || null;
+
+      if (errcode !== 0 || payload?.error) {
+        throw new BadRequestException(errmsg || 'Omnilock API error');
+      }
+
+      // Validar que la respuesta tenga los datos esperados
+      if (!response.data || typeof response.data !== 'object') {
+        throw new BadRequestException(
+          'Invalid response format from Omnilock API',
+        );
+      }
+
+      return { data: response.data };
+    } catch (error) {
+      const responseData = error.response?.data || {};
+      const exceptionMessage =
+        responseData?.errmsg ||
+        error.response?.statusText ||
+        error.message ||
+        'Unknown error';
+
+      throw new BadRequestException(exceptionMessage);
+    }
+  }
+}

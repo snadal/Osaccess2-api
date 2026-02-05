@@ -1,0 +1,1 @@
+- Renombrar con el sistema nuevo de nomenclarura, initialize-tenant-root, ademas tratar de usar el hotelInfo con el httpClient.

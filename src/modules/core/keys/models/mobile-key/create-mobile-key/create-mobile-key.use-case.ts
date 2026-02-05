@@ -18,13 +18,13 @@ import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
-import { PutOmnilockKeySendUseCase } from 'src/modules/integrations/omnilock/key/commands/put-omnilock-key-send/put-omnilock-key-send.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
-import { PostOmnilockUserRegisterUseCase } from 'src/modules/integrations/omnilock/user/commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
+import { PutOmnilockKeySendUseCase } from 'src/modules/integrations/omnilock/to-update/key/commands/put-omnilock-key-send/put-omnilock-key-send.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
+import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/user/use-cases/omnilock-create-user/omnilock-create-user.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { GetOmnilockKeyUseCase } from '../../../../../integrations/omnilock/key/queries/get-omnilock-key/get-omnilock-key.use-case';
+import { GetOmnilockKeyUseCase } from '../../../../../integrations/omnilock/to-update/key/queries/get-omnilock-key/get-omnilock-key.use-case';
 import { Method } from '../../../../methods/entities/method.entity';
 import { CreateMobileKeyDto } from './create-mobile-key.dto';
 
@@ -47,13 +47,13 @@ export class CreateMobileKeyUseCase {
     private readonly getExtensionSettingsUseCase: GetExtensionSettingsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly postOmnilockUserRegisterUseCase: PostOmnilockUserRegisterUseCase,
+    private readonly omnilockCreateUserUseCase: OmnilockCreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly putOmnilockKeySendUseCase: PutOmnilockKeySendUseCase,
     private readonly getOmnilockKeyUseCase: GetOmnilockKeyUseCase,
-    private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+    private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
+    private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -152,7 +152,7 @@ export class CreateMobileKeyUseCase {
 
       // Register the Omnilock user for the owner user.
       try {
-        await this.postOmnilockUserRegisterUseCase.execute({
+        await this.omnilockCreateUserUseCase.execute({
           username: ownerOmnilockUsername,
           password: ownerOmnilockPassword,
         });
@@ -294,15 +294,13 @@ export class CreateMobileKeyUseCase {
       let signin: any;
       try {
         // Sign in as the owner user to fetch their access token.
-        const signinResponse = await this.getOmnilockSigninTokenUseCase.execute(
-          {
-            omnilockServiceUrl: tenantOmnilockServiceUrl,
-            clientId: masterOmnilockCredentials.clientId,
-            clientSecret: masterOmnilockCredentials.clientSecret,
-            username: ownerOmnilockUsername,
-            password: ownerOmnilockPassword,
-          },
-        );
+        const signinResponse = await this.omnilockLoginUseCase.execute({
+          omnilockServiceUrl: tenantOmnilockServiceUrl,
+          clientId: masterOmnilockCredentials.clientId,
+          clientSecret: masterOmnilockCredentials.clientSecret,
+          username: ownerOmnilockUsername,
+          password: ownerOmnilockPassword,
+        });
         signin = signinResponse.data;
       } catch (error) {
         this.logger.error(

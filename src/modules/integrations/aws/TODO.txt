@@ -1,0 +1,1 @@
+- Renombrar con nueva estrucrtura: ses-send-mail, retirando el metodo. y en usecases.

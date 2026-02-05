@@ -13,10 +13,10 @@ import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
-import { DeleteOmnilockKeyUseCase } from 'src/modules/integrations/omnilock/key/commands/delete-omnilock-key/delete-omnilock-key.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { GetOmnilockSigninTokenUseCase } from 'src/modules/integrations/omnilock/signin/queries/get-omnilock-signin-token/get-omnilock-signin-token.use-case';
-import { PostOmnilockUserRegisterUseCase } from 'src/modules/integrations/omnilock/user/commands/post-omnilock-user-register/post-omnilock-user-register.use-case';
+import { DeleteOmnilockKeyUseCase } from 'src/modules/integrations/omnilock/to-update/key/commands/delete-omnilock-key/delete-omnilock-key.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
+import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/user/use-cases/omnilock-create-user/omnilock-create-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -44,10 +44,10 @@ export class DeleteMobileKeyUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly postOmnilockUserRegisterUseCase: PostOmnilockUserRegisterUseCase,
+    private readonly omnilockCreateUserUseCase: OmnilockCreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
-    private readonly getOmnilockSigninTokenUseCase: GetOmnilockSigninTokenUseCase,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+    private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
+    private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly deleteOmnilockKeyUseCase: DeleteOmnilockKeyUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -161,7 +161,7 @@ export class DeleteMobileKeyUseCase {
 
       // Register the Omnilock user for the owner user.
       try {
-        await this.postOmnilockUserRegisterUseCase.execute({
+        await this.omnilockCreateUserUseCase.execute({
           username: ownerOmnilockUsername,
           password: ownerOmnilockPassword,
         });
@@ -233,7 +233,7 @@ export class DeleteMobileKeyUseCase {
 
     let signin: any;
     try {
-      const signinResponse = await this.getOmnilockSigninTokenUseCase.execute({
+      const signinResponse = await this.omnilockLoginUseCase.execute({
         omnilockServiceUrl: tenantOmnilockServiceUrl,
         clientId: masterOmnilockCredentials.clientId,
         clientSecret: masterOmnilockCredentials.clientSecret,

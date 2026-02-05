@@ -13,7 +13,7 @@ import {
   LockSlot,
 } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
-import { DeleteOmnilockCardDeleteUseCase } from 'src/modules/integrations/omnilock/card/commands/delete-omnilock-card-delete/delete-omnilock-card-delete.use-case';
+import { OmnilockDeleteCardUseCase } from 'src/modules/integrations/omnilock/modules/card/use-cases/omnilock-delete-card/omnilock-delete-card.use-case';
 import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
@@ -39,7 +39,7 @@ export class DeleteKeycardDataOnLockUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly deleteOmnilockCardDeleteUseCase: DeleteOmnilockCardDeleteUseCase,
+    private readonly omnilockDeleteCardUseCase: OmnilockDeleteCardUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -124,8 +124,8 @@ export class DeleteKeycardDataOnLockUseCase {
     }
 
     if (
-      !masterOmnilockCredentials?.clientId ||
-      !masterOmnilockCredentials?.access_token
+      !masterOmnilockCredentials?.omnilockClientId ||
+      !masterOmnilockCredentials?.omnilockMasterAccessToken
     ) {
       throw new BadRequestException(
         'Failed to retrieve Omnilock credentials for card delete.',
@@ -135,9 +135,9 @@ export class DeleteKeycardDataOnLockUseCase {
     // DELETE CARD IN OMNILOCK
 
     try {
-      await this.deleteOmnilockCardDeleteUseCase.execute({
-        clientId: masterOmnilockCredentials.clientId,
-        token: masterOmnilockCredentials.access_token,
+      await this.omnilockDeleteCardUseCase.execute({
+        clientId: masterOmnilockCredentials.omnilockClientId,
+        token: masterOmnilockCredentials.omnilockMasterAccessToken,
         ID: lockSlot.lock.externalId.toString(), // External ID of the lock.
         card: key.externalId, // External ID of the card.
         type: '2', // 2 for Gateway Card.

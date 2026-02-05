@@ -11,8 +11,8 @@ import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/g
 import { LaunchTenantSeedUseCase } from 'src/modules/core/tenant/use-cases/launch-tenant-seed/launch-tenant-seed.use-case';
 import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { PostRootTenantInitializeDto } from 'src/modules/extensions/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.dto';
-import { GetOmnilockClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/client/queries/get-omnilock-client-hotel-info/get-omnilock-client-hotel-info.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/client/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 /**
@@ -27,10 +27,10 @@ export class PostRootTenantInitializeUseCase {
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly createTenantUseCase: CreateTenantUseCase,
     private readonly updateTenantUseCase: UpdateTenantUseCase,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly getOmnilockHotelInfoUseCase: GetOmnilockClientHotelInfoUseCase,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockGetClientHotelInfoUseCase: OmnilockGetClientHotelInfoUseCase,
     private readonly launchTenantSeedUseCase: LaunchTenantSeedUseCase,
-  ) {}
+  ) { }
 
   async execute(
     postRootTenantInitializeDto: PostRootTenantInitializeDto,
@@ -140,25 +140,25 @@ export class PostRootTenantInitializeUseCase {
     // Get Omnilock hotel data from Omnilock.
     if (!tenant.omnilockHotelData) {
       const { data: omnilockCredentials } =
-        await this.getOmnilockCredentialsUseCase.execute({
+        await this.omnilockGetCredentialsUseCase.execute({
           omnilockServiceUrl,
           omnilockId,
         });
 
-      const omnilockHotelInfo = await this.getOmnilockHotelInfoUseCase.execute({
+      const omnilockHotelInfo = await this.omnilockGetClientHotelInfoUseCase.execute({
         omnilockServiceUrl,
         ...omnilockCredentials,
       });
 
-      if (!omnilockHotelInfo.hotelInfo) {
+      if (!omnilockHotelInfo.data.hotelInfo) {
         throw new BadRequestException(
           'Failed to retrieve Omnilock hotel data. Error: ' +
-            omnilockHotelInfo.error,
+          omnilockHotelInfo.data.error,
         );
       }
 
       const scienerTTLockHotel = ScienerTTLockHotel.newInstanceByHotelInfo(
-        omnilockHotelInfo.hotelInfo,
+        omnilockHotelInfo.data.hotelInfo,
       );
       const scienerTTLockHotelData = scienerTTLockHotel.getHotelData();
 

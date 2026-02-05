@@ -16,8 +16,8 @@ import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lo
 import { UpdateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/update-lock-slot/update-lock-slot.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { DeleteLockUseCase } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.use-case';
-import { PostOmnilockLockInitializeUseCase } from 'src/modules/integrations/omnilock/lock/commands/post-omnilock-lock-inicialize/post-omnilock-lock-initialize.use-case';
-import { GetOmnilockLockDetailUseCase } from 'src/modules/integrations/omnilock/lock/queries/get-omnilock-lock-detail/get-omnilock-lock-detail.use-case';
+import { OmnilockInitializeLockUseCase } from 'src/modules/integrations/omnilock/modules/lock/use-cases/omnilock-initialize-lock/omnilock-initialize-lock.use-case';
+import { OmnilockGetLockDetailUseCase } from 'src/modules/integrations/omnilock/modules/lock/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -43,8 +43,8 @@ export class CreateLockUseCase {
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly updateLockSlotUseCase: UpdateLockSlotUseCase,
     private readonly deleteLockUseCase: DeleteLockUseCase,
-    private readonly postOmnilockLockInitializeUseCase: PostOmnilockLockInitializeUseCase,
-    private readonly getOmnilockLockDetailUseCase: GetOmnilockLockDetailUseCase,
+    private readonly omnilockInitializeLockUseCase: OmnilockInitializeLockUseCase,
+    private readonly omnilockGetLockDetailUseCase: OmnilockGetLockDetailUseCase,
   ) {}
 
   async execute(createLockDto: CreateLockDto): Promise<{ data: Lock }> {
@@ -139,7 +139,7 @@ export class CreateLockUseCase {
       externalId = manualExternalId;
     } else {
       try {
-        const response = await this.postOmnilockLockInitializeUseCase.execute({
+        const response = await this.omnilockInitializeLockUseCase.execute({
           data,
           alias,
         });
@@ -171,7 +171,7 @@ export class CreateLockUseCase {
     let lockDetails: any = null;
 
     try {
-      const response = await this.getOmnilockLockDetailUseCase.execute({
+      const response = await this.omnilockGetLockDetailUseCase.execute({
         ID: externalId,
       });
       lockDetails = response.data;
