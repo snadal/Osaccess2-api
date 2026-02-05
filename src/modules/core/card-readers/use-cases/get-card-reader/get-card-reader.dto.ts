@@ -7,12 +7,13 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { COMMON_PAGINATION_SORT_ENUM } from 'src/shared/common/dto/common-pagination.dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   CARD_READER_ENTITY_FIELDS_ENUM,
   CARD_READER_ENTITY_INCLUDE_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+} from '../../entities/card-reader.entity';
 
 export class GetCardReaderDto {
   @ApiPropertyOptional({

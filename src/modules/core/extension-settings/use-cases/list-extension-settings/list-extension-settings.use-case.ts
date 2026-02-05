@@ -1,10 +1,10 @@
 import { Injectable, Scope } from '@nestjs/common';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { RepositoryService } from 'src/modules/repository/repository.service';
-import { CommonListResponseDto } from 'src/shared/common/dto';
+} from 'src/shared/common/dto/common-pagination.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';

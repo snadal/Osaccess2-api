@@ -1,13 +1,15 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
-import { COMMON_PAGINATION_SORT_ENUM } from 'src/lib/constants/entity-enum.constant';
 import {
   SPACE_ENTITY_FIELDS_ENUM,
   SPACE_ENTITY_INCLUDE_ENUM,
   SPACE_ENTITY_TYPE_ENUM,
 } from 'src/modules/core/spaces/entities/space.entity';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import {
+  COMMON_PAGINATION_SORT_ENUM,
+  CommonPaginationDto,
+} from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class ListSpacesDto extends CommonPaginationDto {

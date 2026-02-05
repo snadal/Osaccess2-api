@@ -7,12 +7,13 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM,
   EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+} from '../../entities/email-template.entity';
 
 export class ListEmailTemplatesDto extends CommonPaginationDto {
   @ApiPropertyOptional({

@@ -1,12 +1,12 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { Lock } from 'src/modules/core/locks/entities/lock.entity';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { Lock } from 'src/modules/core/locks/entities/lock.entity';
-import { RepositoryService } from 'src/modules/repository/repository.service';
+} from 'src/shared/common/dto/common-pagination.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';

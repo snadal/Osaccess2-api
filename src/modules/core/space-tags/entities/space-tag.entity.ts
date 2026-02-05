@@ -9,6 +9,21 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum SPACE_TAG_ENTITY_TYPE_ENUM {}
+
+export enum SPACE_TAG_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  NAME = 'name',
+}
+
+export enum SPACE_TAG_ENTITY_INCLUDE_ENUM {
+  SPACES = 'spaces',
+}
+
 @Entity()
 export class SpaceTag {
   /* PRIMARY COLUMNS */

@@ -7,8 +7,9 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM } from '../../entities/email-template.entity';
 
 export class GetEmailTemplateDto {
   @ApiPropertyOptional({

@@ -2,16 +2,16 @@ import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import {
-  COMMON_PAGINATION_ORDER_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import {
   Space,
   SPACE_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesDto } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/shared/common/dto/common-pagination.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';

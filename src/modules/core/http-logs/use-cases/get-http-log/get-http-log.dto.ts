@@ -7,11 +7,12 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   HTTP_LOG_ENTITY_FIELDS_ENUM,
   HTTP_LOG_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+} from '../../entities/http-log.entity';
 
 export class GetHttpLogDto {
   @ApiPropertyOptional({

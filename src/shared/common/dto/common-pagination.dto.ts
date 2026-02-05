@@ -9,11 +9,18 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import {
-  COMMON_PAGINATION_ORDER_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+export enum COMMON_PAGINATION_SORT_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+}
+
+export enum COMMON_PAGINATION_ORDER_ENUM {
+  ASC = 'ASC',
+  DESC = 'DESC',
+}
 
 export class CommonPaginationDto {
   @ApiProperty({

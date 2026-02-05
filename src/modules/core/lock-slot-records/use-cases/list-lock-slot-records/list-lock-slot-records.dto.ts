@@ -8,13 +8,14 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM,
   LOCK_SLOT_RECORD_ENTITY_RECORD_TYPE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+} from '../../entities/lock-slot-record.entity';
 
 export class ListLockSlotRecordsDto extends CommonPaginationDto {
   @ApiPropertyOptional({

@@ -12,6 +12,23 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum LOCK_SLOT_RECORD_ENTITY_TYPE_ENUM {}
+
+export enum LOCK_SLOT_RECORD_ENTITY_RECORD_TYPE_ENUM {}
+
+export enum LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  IS_ACTIVE = 'isActive',
+}
+
+export enum LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM {
+  LOCK_SLOT = 'lockSlot',
+  KEY = 'key',
+  USER = 'user',
+}
+
 @Entity()
 export class LockSlotRecord {
   /* PRIMARY COLUMNS */

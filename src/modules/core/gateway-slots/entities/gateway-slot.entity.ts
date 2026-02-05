@@ -9,6 +9,21 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum GATEWAY_SLOT_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  GATEWAY = 'gateway',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+}
+
+export enum GATEWAY_SLOT_ENTITY_INCLUDE_ENUM {
+  GATATEWAY = 'gateway',
+}
+
 @Entity()
 export class GatewaySlot {
   /* PRIMARY COLUMNS */

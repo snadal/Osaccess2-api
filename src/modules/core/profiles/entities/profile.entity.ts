@@ -19,6 +19,37 @@ import { Space } from '../../spaces/entities/space.entity';
 import { SubSpace } from '../../sub-spaces/entities/sub-space.entity';
 import { Zone } from '../../zones/entities/zone.entity';
 
+export enum PROFILE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  USERS = 'users',
+  USER_IDS = 'userIds',
+  ZONES = 'zones',
+  ZONE_IDS = 'zoneIds',
+  FLOORS = 'floors',
+  FLOOR_IDS = 'floorIds',
+  SPACES = 'spaces',
+  SPACE_IDS = 'spaceIds',
+  SUB_SPACES = 'subSpaces',
+  SUB_SPACE_IDS = 'subSpaceIds',
+  EXTENSION = 'extension',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  VALID_FROM = 'validFrom',
+  VALID_TO = 'validTo',
+}
+
+export enum PROFILE_ENTITY_INCLUDE_ENUM {
+  USERS = 'users',
+  ZONES = 'zones',
+  FLOORS = 'floors',
+  SPACES = 'spaces',
+  SUB_SPACES = 'subSpaces',
+}
+
 @Entity({ name: 'profile' })
 export class Profile {
   /* PRIMARY COLUMNS */

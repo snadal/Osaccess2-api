@@ -7,12 +7,13 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   SPACE_TAG_ENTITY_FIELDS_ENUM,
   SPACE_TAG_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+} from '../../entities/space-tag.entity';
 
 export class ListSpaceTagsDto extends CommonPaginationDto {
   @ApiPropertyOptional({

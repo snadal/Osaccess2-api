@@ -1,14 +1,14 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import {
-  COMMON_PAGINATION_ORDER_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
 import { USER_ENTITY_INCLUDE_ENUM } from 'src/modules/core/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { GetHotelManagmentReservationListDto } from 'src/modules/extensions/hotel-management/queries/get-hotel-managment-reservation-list/get-hotel-managment-reservation-list.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/shared/common/dto/common-pagination.dto';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { buildListResponse } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';

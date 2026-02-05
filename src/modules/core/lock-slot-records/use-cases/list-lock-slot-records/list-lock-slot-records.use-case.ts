@@ -2,11 +2,6 @@ import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import {
-  COMMON_PAGINATION_ORDER_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
-  LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import {
   Key,
   KEY_ENTITY_FIELDS_ENUM,
 } from 'src/modules/core/keys/entities/key.entity';
@@ -14,12 +9,19 @@ import { ListKeysUseCase } from 'src/modules/core/keys/use-cases/list-keys/list-
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/shared/common/dto/common-pagination.dto';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
+import {
+  LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM,
+  LockSlotRecord,
+} from '../../entities/lock-slot-record.entity';
 import { ListLockSlotRecordsDto } from './list-lock-slot-records.dto';
 
 @Injectable({ scope: Scope.REQUEST })

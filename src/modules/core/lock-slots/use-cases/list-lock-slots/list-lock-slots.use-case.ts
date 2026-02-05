@@ -4,10 +4,6 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import {
-  COMMON_PAGINATION_ORDER_ENUM,
-  COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
 import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/modules/core/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/floors/use-cases/list-floors/list-floors.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
@@ -17,6 +13,10 @@ import { ZONE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/zones/entities/zone.e
 import { ListZonesUseCase } from 'src/modules/core/zones/use-cases/list-zones/list-zones.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+} from 'src/shared/common/dto/common-pagination.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';

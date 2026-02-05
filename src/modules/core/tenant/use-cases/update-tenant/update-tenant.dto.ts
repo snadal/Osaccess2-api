@@ -1,9 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
+
+import { TENANT_ENTITY_LANG_ENUM } from '../../entities/tenant.entity';
 
 export class UpdateTenantDto {
   @ApiProperty({
@@ -73,8 +74,8 @@ export class UpdateTenantDto {
     required: false,
   })
   @IsOptional()
-  @IsEnum(LANG_ENUM)
-  preferredLanguage?: LANG_ENUM;
+  @IsEnum(TENANT_ENTITY_LANG_ENUM)
+  preferredLanguage?: TENANT_ENTITY_LANG_ENUM;
 
   // OSACCESS URLs
   @ApiProperty({

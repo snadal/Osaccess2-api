@@ -7,11 +7,12 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM,
   LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+} from '../../entities/lock-slot-record.entity';
 
 export class GetLockSlotRecordDto {
   @ApiPropertyOptional({

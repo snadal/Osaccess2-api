@@ -14,6 +14,34 @@ import {
   En Front, el lenguaje se selecciona por dentro del template.
 */
 
+export enum EMAIL_TEMPLATE_ENTITY_TYPE_ENUM {
+  RESERVATION = 'reservation',
+  STAFF = 'staff',
+  OFFICE = 'office',
+  OTHER = 'other',
+}
+
+export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  IS_CUSTOM = 'isCustom',
+  REFERENCE = 'reference',
+  CATEGORY = 'category',
+  USER_TYPE = 'userType',
+  LANGUAGE = 'language',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  SUBJECT = 'subject',
+  BODY = 'body',
+  VERSION = 'version',
+  IS_DEFAULT = 'isDefault',
+}
+
+export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
+
 @Entity()
 export class EmailTemplate {
   /* PRIMARY COLUMNS */

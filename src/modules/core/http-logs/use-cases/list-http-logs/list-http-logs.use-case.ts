@@ -1,9 +1,9 @@
 import { Injectable, Scope } from '@nestjs/common';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { RepositoryService } from 'src/modules/repository/repository.service';
+} from 'src/shared/common/dto/common-pagination.dto';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { buildListResponse } from 'src/shared/common/utils/build-list-response.util';
 import { RepositoryUtils } from 'src/shared/common/utils/repository.util';

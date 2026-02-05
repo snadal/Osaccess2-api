@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { PROFILE_ENTITY_INCLUDE_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/floors/use-cases/list-floors/list-floors.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
@@ -24,7 +23,10 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { Profile } from '../../entities/profile.entity';
+import {
+  Profile,
+  PROFILE_ENTITY_INCLUDE_ENUM,
+} from '../../entities/profile.entity';
 import { GetProfileUseCase } from '../get-profile/get-profile.use-case';
 import { UpdateProfileDto } from './update-profile.dto';
 

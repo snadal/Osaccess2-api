@@ -2,7 +2,7 @@ import { API_VERSION } from 'src/config';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
+} from 'src/shared/common/dto/common-pagination.dto';
 import { type CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
 
 /**

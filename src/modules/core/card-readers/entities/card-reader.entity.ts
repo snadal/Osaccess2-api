@@ -6,6 +6,22 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum CARD_READER_ENTITY_FIELDS_ENUM {
+  ID = 'id',
+  CREATED_AT = 'createdAt',
+  UPDATED_AT = 'updatedAt',
+  DELETED_AT = 'deletedAt',
+  IS_ACTIVE = 'isActive',
+  TYPE = 'type',
+  NAME = 'name',
+  DESCRIPTION = 'description',
+  URL = 'url',
+  MAC = 'mac',
+  IS_ACR = 'isACR',
+}
+
+export enum CARD_READER_ENTITY_INCLUDE_ENUM {}
+
 @Entity()
 export class CardReader {
   /* PRIMARY COLUMNS */

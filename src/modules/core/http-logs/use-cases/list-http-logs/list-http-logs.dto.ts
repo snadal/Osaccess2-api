@@ -1,12 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
 import {
   HTTP_LOG_ENTITY_FIELDS_ENUM,
   HTTP_LOG_ENTITY_INCLUDE_ENUM,
-} from 'src/lib/constants/entity-enum.constant';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
-import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+} from '../../entities/http-log.entity';
 
 export class ListHttpLogsDto extends CommonPaginationDto {
   @ApiPropertyOptional({

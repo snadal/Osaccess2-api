@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { COMMON_PAGINATION_ORDER_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
 
 // ============================================================================
 // INTERFACES Y TIPOS BASE

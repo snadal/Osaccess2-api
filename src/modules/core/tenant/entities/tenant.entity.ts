@@ -1,4 +1,3 @@
-import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import {
   Column,
@@ -7,6 +6,14 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+
+export enum TENANT_ENTITY_LANG_ENUM {
+  ENGLISH = 'EN',
+  SPANISH = 'ES',
+  ITALIAN = 'IT',
+  FRENCH = 'FR',
+  GERMAN = 'DE',
+}
 
 export enum TENANT_ENTITY_FIELDS_ENUM {
   ID = 'id',
@@ -109,9 +116,8 @@ export class Tenant {
   externalLogServiceUrl: string;
 
   // SETTINGS - OPTIONAL
-
-  @Column({ nullable: true, default: LANG_ENUM.ENGLISH })
-  preferredLanguage: LANG_ENUM;
+  @Column({ nullable: true, default: TENANT_ENTITY_LANG_ENUM.ENGLISH })
+  preferredLanguage: TENANT_ENTITY_LANG_ENUM;
 
   @Column({ nullable: true, default: 4 })
   infrastructureCodeDigitsForRoomSpaces: number;
