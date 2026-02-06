@@ -11,9 +11,9 @@ import { Request } from 'express';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { OmnilockUnlockLockUseCase } from 'src/modules/integrations/omnilock/modules/lock/use-cases/omnilock-unlock-lock/omnilock-unlock-lock.use-case';
-import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { OmnilockUnlockLockUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-unlock-lock/omnilock-unlock-lock.use-case';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';

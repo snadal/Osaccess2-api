@@ -4,8 +4,8 @@ import { Request } from 'express';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
-import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/client/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/clients/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -14,8 +14,8 @@ export class RenewTenantOmnilockHotelDataUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly getOmnilockHotelInfoUseCase: OmnilockGetClientHotelInfoUseCase,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockGetClientHotelInfoUseCase: OmnilockGetClientHotelInfoUseCase,
     private readonly updateTenantUseCase: UpdateTenantUseCase,
   ) {}
 
@@ -48,7 +48,7 @@ export class RenewTenantOmnilockHotelDataUseCase {
     // GET OMNILOCK CREDENTIALS
 
     const { data: omnilockCredentials } =
-      await this.getOmnilockCredentialsUseCase.execute({
+      await this.omnilockGetCredentialsUseCase.execute({
         omnilockServiceUrl,
         omnilockId,
       });
@@ -60,15 +60,16 @@ export class RenewTenantOmnilockHotelDataUseCase {
 
     // GET OMNILOCK HOTEL INFO
 
-    const omnilockHotelInfo = await this.getOmnilockHotelInfoUseCase.execute({
-      omnilockServiceUrl,
-      ...omnilockCredentials,
-    });
+    const omnilockHotelInfo =
+      await this.omnilockGetClientHotelInfoUseCase.execute({
+        omnilockServiceUrl,
+        ...omnilockCredentials,
+      });
 
-    if (!omnilockHotelInfo.hotelInfo) {
+    if (!omnilockHotelInfo.data.hotelInfo) {
       throw new BadRequestException(
         'Failed to retrieve Omnilock hotel data. Error: ' +
-          omnilockHotelInfo.error,
+          omnilockHotelInfo.data.error,
       );
     }
 
@@ -80,7 +81,7 @@ export class RenewTenantOmnilockHotelDataUseCase {
     // CONVERT TO SCIENER TTLOCK HOTEL DATA
 
     const scienerTTLockHotel = ScienerTTLockHotel.newInstanceByHotelInfo(
-      omnilockHotelInfo.hotelInfo,
+      omnilockHotelInfo.data.hotelInfo,
     );
     const scienerTTLockHotelData = scienerTTLockHotel.getHotelData();
 

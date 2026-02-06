@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { OmnilockSigninModule } from 'src/modules/integrations/omnilock/modules/signin/omnilock-signin.module';
+
 import { OmnilockGetCredentialsController } from './omnilock-get-credentials/omnilock-get-credentials.controller';
 import { OmnilockGetCredentialsUseCase } from './omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { OmnilockHttpClientController } from './omnilock-http-client/omnilock-http-client.controller';

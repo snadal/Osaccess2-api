@@ -13,8 +13,8 @@ import {
   LockSlot,
 } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { DeleteOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/delete-omnilock-password/delete-omnilock-password.use-case';
+import { OmnilockDeletePasswordUseCase } from 'src/modules/integrations/omnilock/modules/passwords/use-cases/omnilock-delete-password/omnilock-delete-password.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -38,8 +38,8 @@ export class DeletePinCodeUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly deleteOmnilockPasswordUseCase: DeleteOmnilockPasswordUseCase,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockDeletePasswordUseCase: OmnilockDeletePasswordUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -117,7 +117,7 @@ export class DeletePinCodeUseCase {
     let masterOmnilockCredentials: any;
     try {
       const omnilockCredentialsResponse =
-        await this.getOmnilockCredentialsUseCase.execute({
+        await this.omnilockGetCredentialsUseCase.execute({
           doLogin: true,
         });
       masterOmnilockCredentials = omnilockCredentialsResponse.data;
@@ -141,12 +141,12 @@ export class DeletePinCodeUseCase {
     // DELETE PASSWORD IN OMNILOCK
 
     try {
-      await this.deleteOmnilockPasswordUseCase.execute({
+      await this.omnilockDeletePasswordUseCase.execute({
         clientId: masterOmnilockCredentials.clientId,
         token: masterOmnilockCredentials.access_token,
-        ID: lockSlot.lock.externalId.toString(),
-        passID: key.externalId.toString(),
-        type: '2',
+        ID: parseInt(lockSlot.lock.externalId, 10),
+        passID: parseInt(key.externalId, 10),
+        type: 2,
       });
     } catch (error) {
       const errorMessage = error?.message || 'Unknown error';

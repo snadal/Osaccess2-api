@@ -4,11 +4,11 @@ import axios from 'axios';
 import { Request } from 'express';
 
 import { OMNILOCK_ERROR_CODES } from '../../constants/omnilock-error-codes.constant';
+import { OmnilockGetCredentialsUseCase } from '../omnilock-get-credentials/omnilock-get-credentials.use-case';
 import {
   OmnilockHttpClientDto,
   OmnilockHttpClientResponseDto,
 } from './omnilock-http-client.dto';
-import { OmnilockGetCredentialsUseCase } from '../omnilock-get-credentials/omnilock-get-credentials.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class OmnilockHttpClientUseCase {

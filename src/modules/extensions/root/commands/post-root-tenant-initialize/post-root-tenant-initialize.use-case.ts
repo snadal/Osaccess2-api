@@ -11,7 +11,7 @@ import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/g
 import { LaunchTenantSeedUseCase } from 'src/modules/core/tenant/use-cases/launch-tenant-seed/launch-tenant-seed.use-case';
 import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { PostRootTenantInitializeDto } from 'src/modules/extensions/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.dto';
-import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/client/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
+import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/clients/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -30,7 +30,7 @@ export class PostRootTenantInitializeUseCase {
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockGetClientHotelInfoUseCase: OmnilockGetClientHotelInfoUseCase,
     private readonly launchTenantSeedUseCase: LaunchTenantSeedUseCase,
-  ) { }
+  ) {}
 
   async execute(
     postRootTenantInitializeDto: PostRootTenantInitializeDto,
@@ -145,15 +145,16 @@ export class PostRootTenantInitializeUseCase {
           omnilockId,
         });
 
-      const omnilockHotelInfo = await this.omnilockGetClientHotelInfoUseCase.execute({
-        omnilockServiceUrl,
-        ...omnilockCredentials,
-      });
+      const omnilockHotelInfo =
+        await this.omnilockGetClientHotelInfoUseCase.execute({
+          omnilockServiceUrl,
+          ...omnilockCredentials,
+        });
 
       if (!omnilockHotelInfo.data.hotelInfo) {
         throw new BadRequestException(
           'Failed to retrieve Omnilock hotel data. Error: ' +
-          omnilockHotelInfo.data.error,
+            omnilockHotelInfo.data.error,
         );
       }
 

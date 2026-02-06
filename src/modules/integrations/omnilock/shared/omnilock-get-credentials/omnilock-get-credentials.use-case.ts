@@ -7,12 +7,13 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
+
 import { OMNILOCK_KEYS } from '../../constants/omnilock-keys.constant';
 import {
   OmnilockGetCredentialsDto,
   OmnilockGetCredentialsResponseDto,
 } from './omnilock-get-credentials.dto';
-import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class OmnilockGetCredentialsUseCase {

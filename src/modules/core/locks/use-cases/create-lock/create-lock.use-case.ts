@@ -16,8 +16,8 @@ import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lo
 import { UpdateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/update-lock-slot/update-lock-slot.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { DeleteLockUseCase } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.use-case';
-import { OmnilockInitializeLockUseCase } from 'src/modules/integrations/omnilock/modules/lock/use-cases/omnilock-initialize-lock/omnilock-initialize-lock.use-case';
-import { OmnilockGetLockDetailUseCase } from 'src/modules/integrations/omnilock/modules/lock/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
+import { OmnilockGetLockDetailUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
+import { OmnilockInitializeLockUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-initialize-lock/omnilock-initialize-lock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';

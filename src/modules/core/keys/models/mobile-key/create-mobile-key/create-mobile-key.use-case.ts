@@ -18,13 +18,13 @@ import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
-import { PutOmnilockKeySendUseCase } from 'src/modules/integrations/omnilock/to-update/key/commands/put-omnilock-key-send/put-omnilock-key-send.use-case';
-import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { OmnilockGetKeyUseCase } from 'src/modules/integrations/omnilock/modules/keys/use-cases/omnilock-get-key/omnilock-get-key.use-case';
+import { OmnilockSendKeyUseCase } from 'src/modules/integrations/omnilock/modules/keys/use-cases/omnilock-send-key/omnilock-send-key.use-case';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
-import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/user/use-cases/omnilock-create-user/omnilock-create-user.use-case';
+import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-create-user/omnilock-create-user.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { GetOmnilockKeyUseCase } from '../../../../../integrations/omnilock/to-update/key/queries/get-omnilock-key/get-omnilock-key.use-case';
 import { Method } from '../../../../methods/entities/method.entity';
 import { CreateMobileKeyDto } from './create-mobile-key.dto';
 
@@ -50,10 +50,10 @@ export class CreateMobileKeyUseCase {
     private readonly omnilockCreateUserUseCase: OmnilockCreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly putOmnilockKeySendUseCase: PutOmnilockKeySendUseCase,
-    private readonly getOmnilockKeyUseCase: GetOmnilockKeyUseCase,
+    private readonly omnilockSendKeyUseCase: OmnilockSendKeyUseCase,
+    private readonly omnilockGetKeyUseCase: OmnilockGetKeyUseCase,
     private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
-    private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -230,7 +230,7 @@ export class CreateMobileKeyUseCase {
       let masterOmnilockCredentials: any;
       try {
         const omnilockCredentialsResponse =
-          await this.getOmnilockCredentialsUseCase.execute({
+          await this.omnilockGetCredentialsUseCase.execute({
             doLogin: true,
           });
 
@@ -259,7 +259,7 @@ export class CreateMobileKeyUseCase {
       let keySendResult: any = null;
 
       try {
-        const keySendResponse = await this.putOmnilockKeySendUseCase.execute({
+        const keySendResponse = await this.omnilockSendKeyUseCase.execute({
           clientId: masterOmnilockCredentials.clientId,
           token: masterOmnilockCredentials.access_token,
           ID: parseInt(externalId),
@@ -324,7 +324,7 @@ export class CreateMobileKeyUseCase {
       let keyDetails: any = null;
 
       try {
-        const keyDetailsResponse = await this.getOmnilockKeyUseCase.execute({
+        const keyDetailsResponse = await this.omnilockGetKeyUseCase.execute({
           clientId: masterOmnilockCredentials.clientId,
           token: receiverAccessToken,
           ID: parseInt(externalId, 10),

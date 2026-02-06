@@ -20,8 +20,8 @@ import {
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
-import { PostOmnilockPasswordUseCase } from 'src/modules/integrations/omnilock/password/commands/post-omnilock-password/post-omnilock-password.use-case';
+import { OmnilockCreatePasswordUseCase } from 'src/modules/integrations/omnilock/modules/passwords/use-cases/omnilock-create-password/omnilock-create-password.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreatePinCodeDto } from './create-pin-code.dto';
@@ -42,8 +42,8 @@ export class CreatePinCodeUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
-    private readonly postOmnilockPasswordUseCase: PostOmnilockPasswordUseCase,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockCreatePasswordUseCase: OmnilockCreatePasswordUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -142,7 +142,7 @@ export class CreatePinCodeUseCase {
     let masterOmnilockCredentials: any;
     try {
       const omnilockCredentialsResponse =
-        await this.getOmnilockCredentialsUseCase.execute({
+        await this.omnilockGetCredentialsUseCase.execute({
           doLogin: true,
         });
       masterOmnilockCredentials = omnilockCredentialsResponse.data;
@@ -177,28 +177,17 @@ export class CreatePinCodeUseCase {
 
     try {
       const passwordAddResponse =
-        await this.postOmnilockPasswordUseCase.execute({
+        await this.omnilockCreatePasswordUseCase.execute({
           clientId: masterOmnilockCredentials.clientId,
           token: masterOmnilockCredentials.access_token,
-          ID: externalId.toString(),
+          ID: parseInt(externalId, 10),
           password: pinCode.toString(),
           name: `${tenant.subdomain}-user-${ownerUser.id}`,
           startDate: startDate ? startDate.toString() : undefined,
           endDate: endDate ? endDate.toString() : undefined,
-          type: '2',
+          type: 2,
+          reference: `${tenant.subdomain}-user-${ownerUser.id}`,
         });
-
-      if (passwordAddResponse?.data?.errcode) {
-        throw new BadRequestException(
-          passwordAddResponse.data?.errmsg || 'Error adding Omnilock password.',
-        );
-      }
-      if (passwordAddResponse?.data?.error) {
-        throw new BadRequestException(
-          passwordAddResponse.data?.error?.message ||
-            'Error adding Omnilock password.',
-        );
-      }
 
       return {
         data: passwordAddResponse.data,

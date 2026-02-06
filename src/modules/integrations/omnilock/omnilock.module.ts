@@ -1,39 +1,39 @@
 import { Module } from '@nestjs/common';
 
-import { OmnilockCardModule } from './modules/card/omnilock-card.module';
-import { OmnilockClientModule } from './modules/client/omnilock-client.module';
-import { OmnilockGatewayModule } from './to-update/gateway/omnilock-gateway.module';
-import { OmnilockKeyModule } from 'src/modules/integrations/omnilock/to-update/key/omnilock-key.module';
-import { OmnilockLockModule } from './modules/lock/omnilock-lock.module';
-import { OmnilockPasswordModule } from './to-update/password/omnilock-password.module';
+import { OmnilockCardsModule } from './modules/cards/omnilock-cards.module';
+import { OmnilockClientsModule } from './modules/clients/omnilock-clients.module';
+import { OmnilockGatewaysModule } from './modules/gateways/omnilock-gateways.module';
+import { OmnilockKeysModule } from './modules/keys/omnilock-keys.module';
+import { OmnilockLocksModule } from './modules/locks/omnilock-locks.module';
+import { OmnilockPasswordsModule } from './modules/passwords/omnilock-passwords.module';
 import { OmnilockSigninModule } from './modules/signin/omnilock-signin.module';
-import { OmnilockUserModule } from './modules/user/omnilock-user.module';
+import { OmnilockUsersModule } from './modules/users/omnilock-users.module';
 import { OmnilockSharedModule } from './shared/omnilock-shared.module';
 
 @Module({
   imports: [
-    OmnilockSigninModule,
-    OmnilockCardModule,
-    OmnilockLockModule,
-    OmnilockKeyModule,
-    OmnilockPasswordModule,
-    OmnilockGatewayModule,
     OmnilockSharedModule,
-    OmnilockClientModule,
-    OmnilockUserModule,
+    OmnilockSigninModule,
+    OmnilockClientsModule,
+    OmnilockUsersModule,
+    OmnilockLocksModule,
+    OmnilockGatewaysModule,
+    OmnilockCardsModule,
+    OmnilockKeysModule,
+    OmnilockPasswordsModule,
   ],
   controllers: [],
   providers: [],
   exports: [
-    OmnilockSigninModule,
-    OmnilockLockModule,
-    OmnilockKeyModule,
-    OmnilockPasswordModule,
-    OmnilockCardModule,
-    OmnilockGatewayModule,
     OmnilockSharedModule,
-    OmnilockClientModule,
-    OmnilockUserModule,
+    OmnilockSigninModule,
+    OmnilockClientsModule,
+    OmnilockUsersModule,
+    OmnilockLocksModule,
+    OmnilockGatewaysModule,
+    OmnilockCardsModule,
+    OmnilockKeysModule,
+    OmnilockPasswordsModule,
   ],
 })
 export class OmnilockModule {}

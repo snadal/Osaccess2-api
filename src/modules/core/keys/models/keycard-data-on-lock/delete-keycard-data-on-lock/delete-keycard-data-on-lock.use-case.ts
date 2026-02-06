@@ -13,8 +13,8 @@ import {
   LockSlot,
 } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
-import { OmnilockDeleteCardUseCase } from 'src/modules/integrations/omnilock/modules/card/use-cases/omnilock-delete-card/omnilock-delete-card.use-case';
-import { GetOmnilockCredentialsUseCase } from 'src/modules/integrations/omnilock/manager/get-omnilock-credentials/get-omnilock-credentials.use-case';
+import { OmnilockDeleteCardUseCase } from 'src/modules/integrations/omnilock/modules/cards/use-cases/omnilock-delete-card/omnilock-delete-card.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -38,7 +38,7 @@ export class DeleteKeycardDataOnLockUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly getOmnilockCredentialsUseCase: GetOmnilockCredentialsUseCase,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockDeleteCardUseCase: OmnilockDeleteCardUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -111,7 +111,7 @@ export class DeleteKeycardDataOnLockUseCase {
     let masterOmnilockCredentials: any;
     try {
       const omnilockCredentialsResponse =
-        await this.getOmnilockCredentialsUseCase.execute({
+        await this.omnilockGetCredentialsUseCase.execute({
           doLogin: true,
         });
       masterOmnilockCredentials = omnilockCredentialsResponse.data;

@@ -10,7 +10,6 @@ import { UsersModule } from 'src/modules/core/users/users.module';
 import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
-import { OmnilockPasswordModule } from 'src/modules/integrations/omnilock/password/omnilock-password.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -39,7 +38,6 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     PermissionsModule,
     forwardRef(() => KeysModule),
     CardOSAccessModule,
-    OmnilockPasswordModule,
     ConsoleLoggerModule,
     ExtensionSettingsModule,
     OmnilockModule,

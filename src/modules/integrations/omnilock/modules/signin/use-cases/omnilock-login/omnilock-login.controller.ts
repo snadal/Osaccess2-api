@@ -1,5 +1,4 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
-import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import {
@@ -15,9 +14,6 @@ export class OmnilockLoginController {
 
   @Get('integrations/omnilock/signin/token')
   @Version('1')
-  @ApiOperation({
-    summary: 'Get Omnilock signin token',
-  })
   async login(
     @Query() omnilockLoginDto: OmnilockLoginDto,
   ): Promise<{ data: OmnilockLoginResponseDto }> {

@@ -4,7 +4,6 @@ import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
 import { HotelManagementModule } from './hotel-management/hotel-management.module';
 import { OmnilockExtensionModule } from './omnilock/omnilock-extension.module';
-import { PasscodeMethodModule } from './passcode-method/passcode-method.module';
 import { RootModule } from './root/root.module';
 import { StaffManagementModule } from './staff-management/staff-management.module';
 
@@ -14,7 +13,6 @@ import { StaffManagementModule } from './staff-management/staff-management.modul
     AuthModule,
     HotelManagementModule,
     OmnilockExtensionModule,
-    PasscodeMethodModule,
     RootModule,
     StaffManagementModule,
   ],
@@ -25,7 +23,6 @@ import { StaffManagementModule } from './staff-management/staff-management.modul
     AuthModule,
     HotelManagementModule,
     OmnilockExtensionModule,
-    PasscodeMethodModule,
     RootModule,
     StaffManagementModule,
   ],
