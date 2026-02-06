@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsOptional, IsString } from 'class-validator';
 
 export class OmnilockGetCredentialsDto {
@@ -11,6 +11,7 @@ export class OmnilockGetCredentialsDto {
   omnilockId?: number;
 
   @IsOptional()
+  @Transform(({ value }) => value === 'true')
   @IsBoolean()
   doLogin?: boolean;
 }

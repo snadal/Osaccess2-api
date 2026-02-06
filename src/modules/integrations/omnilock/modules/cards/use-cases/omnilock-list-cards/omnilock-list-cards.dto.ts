@@ -1,25 +1,28 @@
-import { IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class OmnilockListCardsDto {
   @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  ID: number;
 
   @IsOptional()
-  @IsString()
-  ID: string;
+  @Type(() => Number)
+  @IsNumber()
+  firstPage?: number;
 
   @IsOptional()
-  @IsString()
-  firstPage: string;
-
-  @IsOptional()
-  @IsString()
-  itemsPerPage: string;
+  @Type(() => Number)
+  @IsNumber()
+  itemsPerPage?: number;
 }
 
 export interface OmnilockListCardsResponseDto {

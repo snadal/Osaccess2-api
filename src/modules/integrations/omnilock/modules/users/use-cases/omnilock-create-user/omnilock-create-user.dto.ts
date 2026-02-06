@@ -9,11 +9,9 @@ export class OmnilockCreateUserDto {
   @IsString()
   token?: string;
 
-  @IsOptional()
   @IsString()
   username: string;
 
-  @IsOptional()
   @IsString()
   password: string;
 }

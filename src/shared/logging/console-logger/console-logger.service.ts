@@ -1,8 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+import { Request } from 'express';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class ConsoleLoggerService {
-  constructor() {}
+  constructor(@Inject(REQUEST) private readonly request: Request) {}
 
   log(
     level: 'INFO' | 'WARN' | 'ERROR' | 'DEBUG',
@@ -10,12 +12,22 @@ export class ConsoleLoggerService {
     message: string,
     trace?: string,
   ): void {
-    const logger = new Logger('OSAdminService');
+    const logger = new Logger('DOSAccessService');
 
-    let formattedMessage = `[INTERNAL] [${origin}] ${message}`;
+    const tenantId =
+      this.request?.headers?.['x-tenant-id'] ||
+      this.request?.headers?.['X-Tenant-Id'];
+    const traceId = (this.request as any)?.traceId;
 
+    const tenantPrefix = tenantId ? `[${tenantId}]` : '';
+    const tracePrefix = traceId ? `[${traceId}]` : '';
+    const prefixes = [tenantPrefix, tracePrefix].filter(Boolean).join(' ');
+
+    let formattedMessage: string;
     if (origin === '') {
-      formattedMessage = message;
+      formattedMessage = `[INTERNAL]${prefixes ? ` ${prefixes}` : ''} ${message}`;
+    } else {
+      formattedMessage = `[INTERNAL]${prefixes ? ` ${prefixes}` : ''} [${origin}] ${message}`;
     }
 
     switch (level) {

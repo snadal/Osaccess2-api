@@ -4,11 +4,11 @@ import { IsNumber, IsOptional, IsString } from 'class-validator';
 export class OmnilockDeletePasswordDto {
   @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
 
   @Type(() => Number)
   @IsNumber()
@@ -19,9 +19,10 @@ export class OmnilockDeletePasswordDto {
   @IsNumber()
   passID: number;
 
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  type: number;
+  type?: number;
 }
 
 export interface OmnilockDeletePasswordResponseDto {

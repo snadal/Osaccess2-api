@@ -157,14 +157,99 @@ export class CreateMobileKeyUseCase {
           password: ownerOmnilockPassword,
         });
       } catch (error) {
-        this.logger.error(
-          'CreateMobileKeyUseCase',
-          'Error registering Omnilock user',
-          error,
-        );
-        throw new UnprocessableEntityException(
-          'Failed to register Omnilock user.',
-        );
+        // Check if the error is "user already exists"
+        const errorMessage =
+          error?.response?.message ||
+          error?.message ||
+          error?.error?.message ||
+          '';
+        const isUserAlreadyExists =
+          errorMessage.toLowerCase().includes('user already exists') ||
+          errorMessage.toLowerCase().includes('already exists');
+
+        if (isUserAlreadyExists) {
+          // User already exists in Omnilock. Try to verify credentials by logging in.
+          this.logger.warn(
+            'CreateMobileKeyUseCase',
+            `Omnilock user '${ownerOmnilockUsername}' already exists. Attempting to verify credentials.`,
+          );
+
+          try {
+            // Try to login with the generated credentials to verify they work
+            const signinResponse = await this.omnilockLoginUseCase.execute({
+              username: ownerOmnilockUsername,
+              password: ownerOmnilockPassword,
+            });
+
+            if (
+              signinResponse?.data?.access_token &&
+              signinResponse?.data?.errcode === undefined
+            ) {
+              // Login successful - credentials are valid, user exists
+              this.logger.debug(
+                'CreateMobileKeyUseCase',
+                `Successfully verified existing Omnilock user '${ownerOmnilockUsername}' credentials.`,
+              );
+              // Continue with the flow - treat as if user was created successfully
+            } else {
+              // Login failed - user exists but password doesn't match
+              this.logger.error(
+                'CreateMobileKeyUseCase',
+                `Omnilock user '${ownerOmnilockUsername}' exists but password verification failed. Response: ${JSON.stringify(signinResponse?.data || signinResponse)}`,
+              );
+              throw new UnprocessableEntityException(
+                `Omnilock user '${ownerOmnilockUsername}' already exists with a different password. Cannot proceed with mobile key creation.`,
+              );
+            }
+          } catch (loginError) {
+            // Login verification failed - user exists but credentials don't match
+            const loginErrorMessage =
+              loginError?.response?.message ||
+              loginError?.message ||
+              loginError?.error?.message ||
+              '';
+            const isInvalidAccount =
+              loginErrorMessage.toLowerCase().includes('invalid account') ||
+              loginErrorMessage
+                .toLowerCase()
+                .includes('username or password error') ||
+              loginError?.response?.status === 401;
+
+            if (isInvalidAccount) {
+              // User exists in Omnilock but with different credentials
+              // This is a data inconsistency - the user was created in Omnilock
+              // but we don't have the correct credentials stored
+              this.logger.error(
+                'CreateMobileKeyUseCase',
+                `Omnilock user '${ownerOmnilockUsername}' exists but the generated password doesn't match the existing account. This indicates a data inconsistency.`,
+                loginError,
+              );
+              throw new UnprocessableEntityException(
+                `Omnilock user '${ownerOmnilockUsername}' already exists in Omnilock but with different credentials. The user account needs to be reset in Omnilock or the correct credentials need to be restored. Please contact support or reset the Omnilock user account.`,
+              );
+            } else {
+              // Other login error
+              this.logger.error(
+                'CreateMobileKeyUseCase',
+                `Failed to verify credentials for existing Omnilock user '${ownerOmnilockUsername}'.`,
+                loginError,
+              );
+              throw new UnprocessableEntityException(
+                `Omnilock user '${ownerOmnilockUsername}' already exists but credentials verification failed. Error: ${loginErrorMessage || 'Unknown error'}`,
+              );
+            }
+          }
+        } else {
+          // Different error - log and throw
+          this.logger.error(
+            'CreateMobileKeyUseCase',
+            'Error registering Omnilock user',
+            error,
+          );
+          throw new UnprocessableEntityException(
+            `Failed to register Omnilock user. Error: ${errorMessage || 'Unknown error'}`,
+          );
+        }
       }
 
       // Save the Omnilock credentials in the owner user.
@@ -214,152 +299,98 @@ export class CreateMobileKeyUseCase {
       );
     }
 
-    // VALIDATE OMINLOCK CREDENTIALS
+    // SEND THE MOBILE KEY FOR THE LOCK EXTERNAL ID
+
+    const externalId = lockSlot.lock.externalId;
+    let keySendResult: any = null;
 
     try {
-      // Omnilock base URL comes from tenant configuration.
-      const tenantOmnilockServiceUrl = tenant.omnilockServiceUrl;
-
-      if (!tenantOmnilockServiceUrl) {
-        throw new BadRequestException(
-          'Omnilock service URL not found in tenant.',
-        );
-      }
-
-      // Master credentials are used to sign/send keys.
-      let masterOmnilockCredentials: any;
-      try {
-        const omnilockCredentialsResponse =
-          await this.omnilockGetCredentialsUseCase.execute({
-            doLogin: true,
-          });
-
-        masterOmnilockCredentials = omnilockCredentialsResponse.data;
-      } catch (error) {
-        this.logger.error(
-          'CreateMobileKeyUseCase',
-          'Error getting Omnilock credentials',
-          error,
-        );
-      }
-
-      if (
-        !masterOmnilockCredentials?.clientId ||
-        !masterOmnilockCredentials?.clientSecret ||
-        !masterOmnilockCredentials?.access_token
-      ) {
-        throw new BadRequestException(
-          'Failed to retrieve master Omnilock credentials for key send.',
-        );
-      }
-
-      // SEND THE MOBILE KEY FOR THE LOCK EXTERNAL ID
-
-      const externalId = lockSlot.lock.externalId;
-      let keySendResult: any = null;
-
-      try {
-        const keySendResponse = await this.omnilockSendKeyUseCase.execute({
-          clientId: masterOmnilockCredentials.clientId,
-          token: masterOmnilockCredentials.access_token,
-          ID: parseInt(externalId),
-          user: ownerOmnilockUsername,
-          //keyName: keySendResult.keyName,// Key id. - tenant-key-id
-          startDate: method.validFrom?.getTime?.() ?? null,
-          endDate: method.validTo?.getTime?.() ?? null,
-          //details: method.keyResult,
-          remote: true,
-          //reference: key.id.toString(),// Key id. - tenant-key-id
-        });
-        keySendResult = keySendResponse.data;
-      } catch (error) {
-        const errorMessage = error?.message || 'Unknown error';
-        this.logger.error(
-          'CreateMobileKeyUseCase',
-          'Error sending mobile key to Omnilock',
-          error,
-        );
-        throw new UnprocessableEntityException(
-          `Failed to send mobile key for lockId ${externalId}. Error: ${errorMessage}`,
-        );
-      }
-
-      this.logger.debug(
-        'CreateMobileKeyUseCase',
-        `Key send result: ${JSON.stringify(keySendResult)}`,
-      );
-
-      // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
-
-      let signin: any;
-      try {
-        // Sign in as the owner user to fetch their access token.
-        const signinResponse = await this.omnilockLoginUseCase.execute({
-          omnilockServiceUrl: tenantOmnilockServiceUrl,
-          clientId: masterOmnilockCredentials.clientId,
-          clientSecret: masterOmnilockCredentials.clientSecret,
-          username: ownerOmnilockUsername,
-          password: ownerOmnilockPassword,
-        });
-        signin = signinResponse.data;
-      } catch (error) {
-        this.logger.error(
-          'CreateMobileKeyUseCase',
-          'Error logging in to Omnilock',
-          error,
-        );
-        throw new BadRequestException(
-          `Error authenticating in Omnilock: ${error?.message || 'Unknown error'}`,
-        );
-      }
-
-      if (!signin?.access_token || signin.errcode !== undefined) {
-        throw new BadRequestException(
-          signin?.errmsg || 'Error getting Omnilock authentication token.',
-        );
-      }
-
-      const receiverAccessToken = signin.access_token;
-
-      let keyDetails: any = null;
-
-      try {
-        const keyDetailsResponse = await this.omnilockGetKeyUseCase.execute({
-          clientId: masterOmnilockCredentials.clientId,
-          token: receiverAccessToken,
-          ID: parseInt(externalId, 10),
-        });
-        keyDetails = keyDetailsResponse?.data;
-
-        // NOTA: Aqui se obtiene el lockData y keyId. El lockData obtenido es el original para el usuario no admin, este no rompe privacidad. ADMIN: "userType":"110301", USER: "userType":"110302".
-
-        this.logger.debug(
-          'CreateMobileKeyUseCase',
-          `Key details response: ${JSON.stringify(keyDetails)}`,
-        );
-      } catch (error) {
-        this.logger.error(
-          'CreateMobileKeyUseCase',
-          'Error getting key details',
-          error,
-        );
-        throw new UnprocessableEntityException(
-          'Key details not found for tenant.',
-        );
-      }
-
-      return {
-        data: keyDetails,
-      };
+      const keySendResponse = await this.omnilockSendKeyUseCase.execute({
+        // clientId and token are not needed because the omnilock-http-client.use-case will use the master credentials.
+        ID: parseInt(externalId),
+        user: ownerOmnilockUsername,
+        //keyName: keySendResult.keyName,// Key id. - tenant-key-id
+        startDate: method.validFrom?.getTime?.() ?? null,
+        endDate: method.validTo?.getTime?.() ?? null,
+        //details: method.keyResult,
+        remote: true,
+        //reference: key.id.toString(),// Key id. - tenant-key-id
+      });
+      keySendResult = keySendResponse.data;
     } catch (error) {
+      const errorMessage = error?.message || 'Unknown error';
       this.logger.error(
         'CreateMobileKeyUseCase',
-        'Error creating mobile key',
+        'Error sending mobile key to Omnilock',
         error,
       );
       throw new UnprocessableEntityException(
-        `Failed to create mobile key. Error: ${error?.message || 'Unknown error'}`,
+        `Failed to send mobile key for lockId ${externalId}. Error: ${errorMessage}`,
       );
     }
+
+    this.logger.debug(
+      'CreateMobileKeyUseCase',
+      `Key send result: ${JSON.stringify(keySendResult)}`,
+    );
+
+    // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
+
+    let signin: any;
+    try {
+      // Sign in as the owner user to fetch their access token.
+      const signinResponse = await this.omnilockLoginUseCase.execute({
+        username: ownerOmnilockUsername,
+        password: ownerOmnilockPassword,
+      });
+      signin = signinResponse.data;
+    } catch (error) {
+      this.logger.error(
+        'CreateMobileKeyUseCase',
+        'Error logging in to Omnilock',
+        error,
+      );
+      throw new BadRequestException(
+        `Error authenticating in Omnilock: ${error?.message || 'Unknown error'}`,
+      );
+    }
+
+    if (!signin?.access_token || signin.errcode !== undefined) {
+      throw new BadRequestException(
+        signin?.errmsg || 'Error getting Omnilock authentication token.',
+      );
+    }
+
+    const receiverAccessToken = signin.access_token;
+
+    let keyDetails: any = null;
+
+    try {
+      const keyDetailsResponse = await this.omnilockGetKeyUseCase.execute({
+        token: receiverAccessToken,
+        ID: parseInt(externalId, 10),
+      });
+      keyDetails = keyDetailsResponse?.data;
+
+      // NOTA: Aqui se obtiene el lockData y keyId. El lockData obtenido es el original para el usuario no admin, este no rompe privacidad. ADMIN: "userType":"110301", USER: "userType":"110302".
+
+      this.logger.debug(
+        'CreateMobileKeyUseCase',
+        `Key details response: ${JSON.stringify(keyDetails)}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        'CreateMobileKeyUseCase',
+        'Error getting key details',
+        error,
+      );
+      throw new UnprocessableEntityException(
+        'Key details not found for tenant.',
+      );
+    }
+
+    return {
+      data: keyDetails,
+    };
   }
 }

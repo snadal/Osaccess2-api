@@ -1,4 +1,5 @@
-import { IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class OmnilockListLocksDto {
   @IsOptional()
@@ -10,12 +11,14 @@ export class OmnilockListLocksDto {
   token?: string;
 
   @IsOptional()
-  @IsString()
-  firstPage?: string;
+  @Type(() => Number)
+  @IsNumber()
+  firstPage?: number;
 
   @IsOptional()
-  @IsString()
-  itemsPerPage?: string;
+  @Type(() => Number)
+  @IsNumber()
+  itemsPerPage?: number;
 }
 
 export interface OmnilockListLocksResponseDto {

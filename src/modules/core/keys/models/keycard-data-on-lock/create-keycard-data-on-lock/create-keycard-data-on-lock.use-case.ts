@@ -183,28 +183,25 @@ export class CreateKeycardDataOnLockUseCase {
 
     try {
       const cardAddResponse = await this.omnilockCreateCardUseCase.execute({
-        clientId: masterOmnilockCredentials.omnilockClientId,
-        token: masterOmnilockCredentials.omnilockMasterAccessToken,
-        lockId: externalId.toString(),
-        cardNumber,
+        lockId: parseInt(externalId, 10),
+        cardNumber: parseInt(cardNumber, 10),
         cardName: `${tenant.subdomain}-user-${ownerUser.id}`,
         startDate: startDate.toString(),
         endDate: endDate.toString(),
-        type: '2',
+        type: 2,
       });
 
       return {
         data: cardAddResponse.data,
       };
     } catch (error) {
-      const errorMessage = error || 'Unknown error';
       this.logger.error(
         'CreateKeycardDataOnLockUseCase',
         'Error sending card add to Omnilock',
         error,
       );
       throw new UnprocessableEntityException(
-        `Failed to create keycard data on lock. Error: ${errorMessage}`,
+        `Failed to create keycard data on lock. Error: ${JSON.stringify(error.message)}`,
       );
     }
   }

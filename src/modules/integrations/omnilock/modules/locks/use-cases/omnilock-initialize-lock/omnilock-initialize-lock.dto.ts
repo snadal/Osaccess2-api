@@ -12,8 +12,9 @@ export class OmnilockInitializeLockDto {
   @IsString()
   data: string;
 
+  @IsOptional()
   @IsString()
-  alias: string;
+  alias?: string;
 }
 
 export interface OmnilockInitializeLockResponseDto {

@@ -88,7 +88,11 @@ export class GetUserUseCase {
     // INCLUDE SENSITIVE FIELDS
 
     if (includeSensitiveFields) {
-      const sensitiveFields = ['password'];
+      const sensitiveFields = [
+        'password',
+        'omnilockUsername',
+        'omnilockPassword',
+      ];
       RepositoryUtils.applySensitiveFields({
         queryBuilder,
         repository: userRepository,

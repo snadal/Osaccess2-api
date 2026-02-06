@@ -137,32 +137,6 @@ export class CreatePinCodeUseCase {
       );
     }
 
-    // VALIDATE OMNILOCK CREDENTIALS
-
-    let masterOmnilockCredentials: any;
-    try {
-      const omnilockCredentialsResponse =
-        await this.omnilockGetCredentialsUseCase.execute({
-          doLogin: true,
-        });
-      masterOmnilockCredentials = omnilockCredentialsResponse.data;
-    } catch (error) {
-      this.logger.error(
-        'CreatePinCodeUseCase',
-        'Error getting Omnilock credentials',
-        error,
-      );
-    }
-
-    if (
-      !masterOmnilockCredentials?.clientId ||
-      !masterOmnilockCredentials?.access_token
-    ) {
-      throw new BadRequestException(
-        'Failed to retrieve Omnilock credentials for password add.',
-      );
-    }
-
     // SEND PASSWORD ADD TO OMNILOCK
 
     const externalId = lockSlot.lock.externalId;
@@ -178,8 +152,6 @@ export class CreatePinCodeUseCase {
     try {
       const passwordAddResponse =
         await this.omnilockCreatePasswordUseCase.execute({
-          clientId: masterOmnilockCredentials.clientId,
-          token: masterOmnilockCredentials.access_token,
           ID: parseInt(externalId, 10),
           password: pinCode.toString(),
           name: `${tenant.subdomain}-user-${ownerUser.id}`,

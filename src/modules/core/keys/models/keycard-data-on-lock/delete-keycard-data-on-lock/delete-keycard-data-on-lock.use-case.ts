@@ -138,9 +138,9 @@ export class DeleteKeycardDataOnLockUseCase {
       await this.omnilockDeleteCardUseCase.execute({
         clientId: masterOmnilockCredentials.omnilockClientId,
         token: masterOmnilockCredentials.omnilockMasterAccessToken,
-        ID: lockSlot.lock.externalId.toString(), // External ID of the lock.
-        card: key.externalId, // External ID of the card.
-        type: '2', // 2 for Gateway Card.
+        ID: parseInt(lockSlot.lock.externalId, 10), // External ID of the lock.
+        card: parseInt(key.externalId, 10), // External ID of the card.
+        type: 2, // 2 for Gateway Card.
       });
     } catch (error) {
       const errorMessage = error?.message || 'Unknown error';

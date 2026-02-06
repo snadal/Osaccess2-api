@@ -4,11 +4,11 @@ import { IsNumber, IsOptional, IsString } from 'class-validator';
 export class OmnilockCreatePasswordDto {
   @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
 
   @Type(() => Number)
   @IsNumber()
@@ -20,7 +20,7 @@ export class OmnilockCreatePasswordDto {
 
   @IsOptional()
   @IsString()
-  name: string;
+  name?: string;
 
   @IsString()
   startDate: string;
@@ -29,9 +29,10 @@ export class OmnilockCreatePasswordDto {
   endDate: string;
 
   // 1.Adding via bluetooth (default). 2.Adding via gateway.
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  type: number;
+  type?: number;
 
   @IsOptional()
   @IsString()

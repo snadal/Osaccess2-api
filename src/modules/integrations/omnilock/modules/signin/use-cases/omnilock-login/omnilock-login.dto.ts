@@ -1,4 +1,3 @@
-import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsString } from 'class-validator';
 
 export class OmnilockLoginDto {
@@ -6,27 +5,17 @@ export class OmnilockLoginDto {
   @IsString()
   omnilockServiceUrl?: string;
 
-  @ApiProperty({
-    description: 'Omnilock client ID',
-  })
+  @IsOptional()
   @IsString()
-  clientId: string;
+  clientId?: string;
 
-  @ApiProperty({
-    description: 'Omnilock client secret',
-  })
+  @IsOptional()
   @IsString()
-  clientSecret: string;
+  clientSecret?: string;
 
-  @ApiProperty({
-    description: 'Username for authentication',
-  })
   @IsString()
   username: string;
 
-  @ApiProperty({
-    description: 'Password for authentication',
-  })
   @IsString()
   password: string;
 }

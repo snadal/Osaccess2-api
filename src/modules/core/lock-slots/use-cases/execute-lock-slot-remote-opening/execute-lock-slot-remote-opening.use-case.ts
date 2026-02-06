@@ -82,9 +82,6 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       );
     }
 
-    // Normalize to string because Omnilock expects ID as text
-    const lockIdString = String(lockId);
-
     // Get user from request
     const userOwnerRequest = (this.request as any).user;
 
@@ -177,7 +174,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     // Call lock unlock
     try {
       const unlockResponse = await this.omnilockUnlockLockUseCase.execute({
-        ID: lockIdString,
+        ID: Number(lockId),
         clientId: omnilockCredentials.omnilockClientId,
         token: ownerAccessToken, // User token, not master token
       });

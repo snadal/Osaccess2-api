@@ -21,6 +21,6 @@ export class CreateMethodController {
     @Request() req: any,
     @Body() createMethodDto: CreateMethodDto,
   ): Promise<CommonSingleResponseDto<Method>> {
-    return await this.createMethodUseCase.execute(createMethodDto);
+    return this.createMethodUseCase.execute(createMethodDto);
   }
 }

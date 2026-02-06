@@ -195,48 +195,14 @@ export class DeleteMobileKeyUseCase {
       }
     }
 
-    // VALIDATE OMINLOCK CREDENTIALS
-
-    const tenantOmnilockServiceUrl = tenant.omnilockServiceUrl;
-    if (!tenantOmnilockServiceUrl) {
-      throw new BadRequestException(
-        'Omnilock service URL not found in tenant.',
-      );
-    }
-
-    let masterOmnilockCredentials: any;
-    try {
-      const omnilockCredentialsResponse =
-        await this.omnilockGetCredentialsUseCase.execute({
-          doLogin: false,
-        });
-
-      masterOmnilockCredentials = omnilockCredentialsResponse.data;
-    } catch (error) {
-      this.logger.error(
-        'DeleteMobileKeyUseCase',
-        'Error getting Omnilock credentials',
-        error,
-      );
-    }
-
-    if (
-      !masterOmnilockCredentials?.clientId ||
-      !masterOmnilockCredentials?.clientSecret
-    ) {
-      throw new BadRequestException(
-        'Failed to retrieve Omnilock credentials for key deletion.',
-      );
-    }
-
     // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
 
     let signin: any;
     try {
       const signinResponse = await this.omnilockLoginUseCase.execute({
-        omnilockServiceUrl: tenantOmnilockServiceUrl,
-        clientId: masterOmnilockCredentials.clientId,
-        clientSecret: masterOmnilockCredentials.clientSecret,
+        //omnilockServiceUrl: tenantOmnilockServiceUrl,
+        //clientId: masterOmnilockCredentials.clientId,
+        //clientSecret: masterOmnilockCredentials.clientSecret,
         username: ownerOmnilockUsername,
         password: ownerOmnilockPassword,
       });
@@ -264,7 +230,7 @@ export class DeleteMobileKeyUseCase {
 
     try {
       await this.omnilockDeleteKeyUseCase.execute({
-        clientId: masterOmnilockCredentials.clientId,
+        //clientId: masterOmnilockCredentials.clientId,
         token: ownerAccessToken,
         key: externalKeyId,
       });

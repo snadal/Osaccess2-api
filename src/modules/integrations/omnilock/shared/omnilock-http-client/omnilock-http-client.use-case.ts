@@ -2,8 +2,10 @@ import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { OMNILOCK_ERROR_CODES } from '../../constants/omnilock-error-codes.constant';
+import { OmnilockGetCredentialsResponseDto } from '../omnilock-get-credentials/omnilock-get-credentials.dto';
 import { OmnilockGetCredentialsUseCase } from '../omnilock-get-credentials/omnilock-get-credentials.use-case';
 import {
   OmnilockHttpClientDto,
@@ -14,9 +16,11 @@ import {
 export class OmnilockHttpClientUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly logger: ConsoleLoggerService,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
   ) {}
 
+  // Executes an HTTP request against the Omnilock API, handling tenant-based authentication and credentials retrieval
   async execute<TResponse = OmnilockHttpClientResponseDto>({
     method,
     pathUrl,
@@ -26,31 +30,42 @@ export class OmnilockHttpClientUseCase {
     omnilockClientId,
     accessToken,
   }: OmnilockHttpClientDto): Promise<{ data: TResponse }> {
+    // Get the current tenant from the HTTP request
     const tenant = this.request.tenant;
     if (!tenant) {
+      // If there is no tenant found, throw an error
       throw new Error('Tenant not found on request.');
     }
 
+    // Retrieve the Omnilock service base URL from the tenant
     const baseUrl = tenant.omnilockServiceUrl;
     if (!baseUrl) {
+      // If the service URL is missing, throw an error
       throw new Error('Omnilock service URL not found on tenant.');
     }
 
+    // Initialize clientId and token, possibly provided via parameters
     let clientId = omnilockClientId;
     let token = accessToken;
-    const { data: omnilockCredentials } =
-      await this.getOmnilockCredentialsUseCase.execute({
+
+    // Attempt to obtain Omnilock credentials, logging in if needed
+    let omnilockCredentials: OmnilockGetCredentialsResponseDto;
+    try {
+      // Get credentials (and login if clientId or token is missing)
+      const { data } = await this.omnilockGetCredentialsUseCase.execute({
         doLogin: !clientId || !token,
       });
-    if (
-      !clientId ||
-      !token ||
-      !omnilockCredentials?.omnilockClientId ||
-      !omnilockCredentials?.omnilockMasterAccessToken
-    ) {
+      omnilockCredentials = data;
+    } catch (error) {
+      // Log the error and throw a BadRequestException if credentials retrieval fails
+      this.logger.error(
+        'OmnilockHttpClientUseCase',
+        `Failed to retrieve Omnilock credentials. Error: ${JSON.stringify(error)}`,
+      );
       throw new BadRequestException('Failed to retrieve Omnilock credentials.');
     }
 
+    // If clientId or token was not specified, use those received from credentials
     if (!clientId || !token) {
       clientId = omnilockCredentials.omnilockClientId;
       token = omnilockCredentials.omnilockMasterAccessToken;

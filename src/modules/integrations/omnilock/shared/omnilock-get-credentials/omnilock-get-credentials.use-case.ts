@@ -8,6 +8,7 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { OMNILOCK_KEYS } from '../../constants/omnilock-keys.constant';
 import {
@@ -20,6 +21,7 @@ export class OmnilockGetCredentialsUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
@@ -74,32 +76,37 @@ export class OmnilockGetCredentialsUseCase {
     }
 
     // Construct response DTO
-    const getOmnilockCredentialsResDto: OmnilockGetCredentialsResponseDto = {
+    const omnilockCredentialsResponseDto: OmnilockGetCredentialsResponseDto = {
       omnilockServiceUrl: effectiveOmnilockServiceUrl,
       omnilockId: effectiveOmnilockId,
       omnilockClientId: omnilockCredentials.clientId,
       omnilockClientSecret: omnilockCredentials.clientSecret,
-      omnilockMasterUsername: tenant?.omnilockUsername || null,
-      omnilockMasterPassword: tenant?.omnilockPassword || null,
+      omnilockMasterUsername: tenant?.omnilockUsername,
+      omnilockMasterPassword: tenant?.omnilockPassword,
     };
 
     // If login is required, obtain authentication token
     if (doLogin) {
-      const accessToken = await this.omnilockLoginUseCase.execute({
-        omnilockServiceUrl: effectiveOmnilockServiceUrl,
-        clientId: omnilockCredentials.clientId,
-        clientSecret: omnilockCredentials.clientSecret,
-        username: tenant?.omnilockUsername || null,
-        password: tenant?.omnilockPassword || null,
-      });
-      if (accessToken?.data?.errcode) {
+      try {
+        const omnilockLoginResponse = await this.omnilockLoginUseCase.execute({
+          omnilockServiceUrl: effectiveOmnilockServiceUrl,
+          clientId: omnilockCredentials.clientId,
+          clientSecret: omnilockCredentials.clientSecret,
+          username: tenant?.omnilockUsername,
+          password: tenant?.omnilockPassword,
+        });
+
+        omnilockCredentialsResponseDto.omnilockMasterAccessToken =
+          omnilockLoginResponse?.data?.access_token;
+      } catch (error) {
+        this.logger.error(
+          'OmnilockGetCredentialsUseCase',
+          `Failed to login to Omnilock. Error: ${JSON.stringify(error)}`,
+        );
         throw new BadRequestException('Bad Omnilock credentials from db.');
       }
-
-      getOmnilockCredentialsResDto.omnilockMasterAccessToken =
-        accessToken.data?.access_token;
     }
 
-    return { data: getOmnilockCredentialsResDto };
+    return { data: omnilockCredentialsResponseDto };
   }
 }
