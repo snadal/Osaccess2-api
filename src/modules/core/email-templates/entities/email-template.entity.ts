@@ -41,6 +41,9 @@ export class EmailTemplate {
   @Column({ default: true })
   isActive: boolean;
 
+  @Column({ default: true })
+  tebody: string;
+
   /* RELATIONS */
 
   /* PROPERTIES */

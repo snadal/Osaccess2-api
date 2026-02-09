@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Inject,
   Injectable,
   NotFoundException,
@@ -20,7 +19,7 @@ export class PullEmailTemplateUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly osadminListOsaccessDefaultEmailTemplatesUseCase: OSAdminListOsaccessDefaultEmailTemplatesUseCase,
-  ) {}
+  ) { }
 
   async execute(): Promise<any> {
     // Call function to get templates from OSADMIN
@@ -94,7 +93,7 @@ export class PullEmailTemplateUseCase {
         inserted++;
 
         updateOsaccessDefaultEmailTemplate.push(saved);
-      } catch (err) {
+      } catch (err: any) {
         this.logger.warn('SYNC /email-template - item failed', err?.message);
         invalid++;
       }

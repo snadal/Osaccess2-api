@@ -18,7 +18,7 @@ export class UpdateEmailTemplateUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getEmailTemplateUseCase: GetEmailTemplateUseCase,
-  ) {}
+  ) { }
 
   async execute(
     updateEmailTemplateDto: UpdateEmailTemplateDto,
@@ -38,7 +38,7 @@ export class UpdateEmailTemplateUseCase {
       const response = await this.getEmailTemplateUseCase.execute({ id });
       existingEmailTemplate = response.data;
     } catch (error) {
-      this.logger.warn('PUT /email-templates', error.message);
+      this.logger.warn('PUT /email-templates', `Email template with id ${id} not found.`);
       throw new NotFoundException(`Email template not found.`);
     }
 
