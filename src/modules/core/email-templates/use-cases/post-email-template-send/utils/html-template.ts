@@ -1,10 +1,12 @@
-<!doctype html>
-<html lang="en">
+/**
+ * Template HTML para emails de passcodes
+ * Este archivo contiene el HTML completo que se usará para envolver el contenido renderizado
+ * Las variables {{variable}} se reemplazarán con los valores del content
+ * El placeholder {{CONTENT_PLACEHOLDER}} será reemplazado con el contenido del template de BD
+ */
+export const htmlEmailTemplate = `
+<html>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-
     <style>
       body {
         font-family: Arial, Helvetica, sans-serif;
@@ -171,18 +173,24 @@
     <div class="email-container">
       <!-- Header -->
       <div class="header">
-        <div class="header-left">
-          <img class="hero-image" src="images/img4.png" alt="Hotel" />
-        </div>
-        <div class="header-right">{{hotelName}}</div>
+        <div class="header-left"><img 
+          class="hero-image"
+          src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/omnitec-logo.png" 
+          alt="Hotel"
+        /></div>
+        <div class="header-right"><<hotelName>></div>
       </div>
 
       <!-- Hero Section -->
       <div class="hero-section">
-        <img class="hero-image" src="images/img3.png" alt="Hotel" />
+        <img 
+          class="hero-image"
+          src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/hero-banner.jpg" 
+          alt="Hotel"
+        />
         <div class="hero-text">
           Bienvenido a<br />
-          {{hotelName}}
+          <<hotelName>>
         </div>
       </div>
 
@@ -195,12 +203,11 @@
         <div class="code-section">
           <p class="code-text">Para poder acceder utilice este código</p>
           <p class="code-text">
-            Código: <span class="code-value">{{passwordApp}}</span>
+            Código: <span class="code-value"><<passwordApp>></span>
           </p>
         </div>
 
         <!-- Content from Database Template -->
-        {{CONTENT_PLACEHOLDER}}
 
         <!-- Reservation Details -->
         <div>
@@ -209,66 +216,51 @@
           <!-- Check-in / Check-out -->
           <div class="detail-row">
             <div class="detail-icon">
-              <img
-                src="images/img2.png"
-                alt="Calendar"
-                width="35"
-                height="35"
-              />
+              <img src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/calendar-icon.png" alt="Calendar" width="35" height="35" />
             </div>
             <div class="detail-text">
-              <strong>Fecha de entrada y salida:</strong> {{reservationFrom}} -
-              {{reservationTo}}
+              <strong>Fecha de entrada y salida:</strong> <<reservationFrom>> - <<reservationTo>>
             </div>
           </div>
 
           <!-- Room Number -->
           <div class="detail-row">
             <div class="detail-icon">
-              <img src="images/img1.png" alt="Room" width="35" height="35" />
+              <img src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/bed-icon.png" alt="Room" width="35" height="35" />
             </div>
             <div class="detail-text">
-              <strong>Número de habitación:</strong> {{roomNumber}}
+              <strong>Número de habitación:</strong> <<roomNumber>>
             </div>
           </div>
 
           <!-- Hotel Address -->
           <div class="detail-row">
             <div class="detail-icon">
-              <img
-                src="images/img5.png"
-                alt="Location"
-                width="35"
-                height="35"
-              />
+              <img src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/location-icon.png" alt="Location" width="35" height="35" />
             </div>
             <div class="detail-text">
-              <strong>Dirección del hotel:</strong> {{locator}}
+              <strong>Dirección del hotel:</strong> <<locator>>
             </div>
           </div>
         </div>
 
         <!-- Add to Calendar Button -->
         <div class="btn-wrap">
-          <a href="#" class="btn" target="_blank" rel="noopener"
-            >Añadir al calendario →</a
-          >
+          <a href="#" class="btn" target="_blank" rel="noopener">Añadir al calendario →</a>
         </div>
 
         <!-- Alternative Code -->
         <div class="alternative-code">
+          <p>En caso de que el código de acceso no funcione utiliza este otro código</p>
           <p>
-            En caso de que el código de acceso no funcione utiliza este otro
-            código
+            Código: <span class="code-value"><<passwordApp>></span>
           </p>
-          <p>Código: <span class="code-value">{{passwordApp}}</span></p>
         </div>
 
         <!-- Contact -->
         <div class="contact-section">
           <p class="contact-text">
-            Si tienes cualquier problema con tu reserva. Ponte en contacto con
-            nosotros.
+            Si tienes cualquier problema con tu reserva. Ponte en contacto con nosotros.
           </p>
           <a href="#" class="btn" target="_blank" rel="noopener">Contacto →</a>
         </div>
@@ -277,15 +269,16 @@
       <!-- Footer -->
       <div class="footer">
         <div class="footer-links">
-          <a href="#" target="_blank" rel="noopener">Manage Preferences</a> |
+          <a href="#" target="_blank" rel="noopener">Manage Preferences</a> | 
           <a href="#" target="_blank" rel="noopener">Unsubscribe</a>
         </div>
         <div class="footer-info">
-          <p><strong>{{hotelName}}</strong></p>
-          <p style="text-decoration: underline">Datos del hotel</p>
-          <p class="footer-copyright">© {{hotelName}}</p>
+          <p><strong><<hotelName>></strong></p>
+          <p style="text-decoration: underline;">Datos del hotel</p>
+          <p class="footer-copyright">© <<hotelName>></p>
         </div>
       </div>
     </div>
   </body>
 </html>
+`;

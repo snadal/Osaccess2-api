@@ -10,7 +10,7 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 export class PostSESSendEmailController {
   constructor(
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
-  ) { }
+  ) {}
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Version('1')

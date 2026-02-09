@@ -1,11 +1,9 @@
 import {
-  Body,
   Controller,
   Post,
   HttpCode,
   HttpStatus,
   Version,
-  Patch,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { USER_ENTITY_ROLE_ENUM } from 'src/lib/constants/entity-enum.constant';
@@ -22,7 +20,7 @@ export class PullEmailTemplateController {
 
   @Roles(USER_ENTITY_ROLE_ENUM.ANY)
   @Version('1')
-  @Patch('email-templates')
+  @Post('email-templates')
   @ApiOperation({
     summary: 'Pull email template',
   })
