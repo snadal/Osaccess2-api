@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.32.1] 10/02/2025
+
+### Fix
+
+- fix/. feature/125. Fix and logging for all access system.
+
 ## [0.32.0] 10/02/2025
 
 ### Added
