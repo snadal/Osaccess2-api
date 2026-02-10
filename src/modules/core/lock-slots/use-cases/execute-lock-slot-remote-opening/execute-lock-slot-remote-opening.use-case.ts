@@ -105,6 +105,11 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       throw new NotFoundException('User not found.');
     }
 
+    this.logger.debug(
+      'ExecuteLockSlotRemoteOpeningUseCase',
+      `User ${userOwner.id} has started to execute remote opening of lock slot ${id}`,
+    );
+
     // Verify that user has Omnilock credentials
     if (!userOwner.omnilockUsername || !userOwner.omnilockPassword) {
       throw new BadRequestException(
@@ -179,11 +184,22 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
         token: ownerAccessToken, // User token, not master token
       });
 
+      this.logger.debug(
+        'ExecuteLockSlotRemoteOpeningUseCase',
+        `Omnilock unlock lock response: ${JSON.stringify(unlockResponse)}`,
+      );
+
       if (unlockResponse?.data?.errcode && unlockResponse.data.errcode !== 0) {
         throw new BadRequestException(
           unlockResponse.data.errmsg || 'Error unlocking lock.',
         );
       }
+
+      this.logger.debug(
+        'ExecuteLockSlotRemoteOpeningUseCase',
+        `User ${userOwner.id} has successfully unlocked with executed remote opening of lock slot ${id}`,
+      );
+
       return { data: unlockResponse.data };
     } catch (error) {
       this.logger.error(

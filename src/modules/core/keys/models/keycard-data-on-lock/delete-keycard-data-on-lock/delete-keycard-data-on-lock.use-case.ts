@@ -157,14 +157,26 @@ export class DeleteKeycardDataOnLockUseCase {
       );
     } catch (error) {
       const errorMessage = error?.message || 'Unknown error';
-      this.logger.error(
-        'DeleteKeycardDataOnLockUseCase',
-        'Error deleting keycard in Omnilock',
-        error,
-      );
-      throw new UnprocessableEntityException(
-        `Failed to delete keycard data on lock. Error: ${errorMessage}`,
-      );
+      const isInvalidCardId = errorMessage
+        .toLowerCase()
+        .includes('invalid cardid');
+
+      if (isInvalidCardId) {
+        // Card no longer exists or has been overwritten for this user; treat as successful delete.
+        this.logger.debug(
+          'DeleteKeycardDataOnLockUseCase',
+          `Keycard data on lock with id ${id} is already invalid/absent in Omnilock (invalid cardId). Treating as deleted.`,
+        );
+      } else {
+        this.logger.error(
+          'DeleteKeycardDataOnLockUseCase',
+          'Error deleting keycard in Omnilock',
+          error,
+        );
+        throw new UnprocessableEntityException(
+          `Failed to delete keycard data on lock. Error: ${errorMessage}`,
+        );
+      }
     }
 
     return { data: { message: 'Keycard data on lock deleted successfully' } };
