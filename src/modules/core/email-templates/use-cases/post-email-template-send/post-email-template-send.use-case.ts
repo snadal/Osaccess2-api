@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
-
 import { GetEmailTemplateUseCase } from 'src/modules/core/email-templates/use-cases/get-email-template/get-email-template.use-case';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+
 import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
 import {
+  generateHtmlEmail,
   renderTemplate,
   sendEmail,
-  generateHtmlEmail,
 } from './utils/render-email-template.utils';
 
 @Injectable({ scope: Scope.REQUEST })

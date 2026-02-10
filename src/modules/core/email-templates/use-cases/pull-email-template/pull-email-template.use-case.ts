@@ -1,11 +1,12 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { OSAdminListOsaccessDefaultEmailTemplatesUseCase } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/use-cases/osadmin-list-osaccess-default-email-templates/osadmin-list-osaccess-default-email-templates.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
+
 import { EmailTemplate } from '../../entities/email-template.entity';
-import { OSAdminListOsaccessDefaultEmailTemplatesUseCase } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/use-cases/osadmin-list-osaccess-default-email-templates/osadmin-list-osaccess-default-email-templates.use-case';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PullEmailTemplateUseCase {
@@ -53,7 +54,7 @@ export class PullEmailTemplateUseCase {
     let skipped = 0;
     let invalid = 0;
 
-    let updateOsaccessDefaultEmailTemplate: EmailTemplate[] = [];
+    const updateOsaccessDefaultEmailTemplate: EmailTemplate[] = [];
 
     for (const item of templatesItems) {
       try {

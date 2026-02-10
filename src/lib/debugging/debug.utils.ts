@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { Request } from 'express';
 import { performance } from 'perf_hooks';
 
-type DebugOptions = {
+interface DebugOptions {
   label?: string;
   maxDepth?: number;
   includeHeaders?: boolean;
@@ -12,7 +12,7 @@ type DebugOptions = {
   includeMemory?: boolean;
   includeStack?: boolean;
   headerAllowlist?: string[];
-};
+}
 
 const DEFAULT_HEADER_ALLOWLIST = [
   'host',
@@ -25,42 +25,62 @@ const DEFAULT_HEADER_ALLOWLIST = [
   'x-real-ip',
 ];
 
-function safeSerialize(value: any, maxDepth: number) {
+function safeSerialize(value: any, maxDepth: number): any {
   const seen = new WeakSet();
 
   const walk = (v: any, depth: number): any => {
-    if (depth > maxDepth) return '[MaxDepth]';
-    if (v === null || v === undefined) return v;
+    if (depth > maxDepth) {
+      return '[MaxDepth]';
+    }
+    if (v === null || v === undefined) {
+      return v;
+    }
 
     const t = typeof v;
-    if (t === 'string' || t === 'number' || t === 'boolean') return v;
-    if (t === 'bigint') return v.toString();
-    if (t === 'function') return `[Function ${v.name || 'anonymous'}]`;
-    if (t !== 'object') return String(v);
+    if (t === 'string' || t === 'number' || t === 'boolean') {
+      return v;
+    }
+    if (t === 'bigint') {
+      return v.toString();
+    }
+    if (t === 'function') {
+      return `[Function ${v.name || 'anonymous'}]`;
+    }
+    if (t !== 'object') {
+      return String(v);
+    }
 
-    if (seen.has(v)) return '[Circular]';
+    if (seen.has(v)) {
+      return '[Circular]';
+    }
     seen.add(v);
 
-    if (Array.isArray(v)) return v.map(x => walk(x, depth + 1));
+    if (Array.isArray(v)) {
+      return v.map(x => walk(x, depth + 1));
+    }
 
     const out: Record<string, any> = {};
-    for (const k of Object.keys(v)) out[k] = walk(v[k], depth + 1);
+    for (const k of Object.keys(v)) {
+      out[k] = walk(v[k], depth + 1);
+    }
     return out;
   };
 
   return walk(value, 0);
 }
 
-function pickHeaders(req: Request, allowlist: string[]) {
+function pickHeaders(req: Request, allowlist: string[]): Record<string, any> {
   const headers: Record<string, any> = {};
   for (const key of allowlist) {
     const v = req.headers[key.toLowerCase()];
-    if (v !== undefined) headers[key] = v;
+    if (v !== undefined) {
+      headers[key] = v;
+    }
   }
   return headers;
 }
 
-export function debugStart(label = 'DEBUG') {
+export function debugStart(label = 'DEBUG'): { label: string; t0: number } {
   const t0 = performance.now();
   return { label, t0 };
 }
@@ -74,7 +94,7 @@ export function debugDump(params: {
   error?: any;
   timing?: { t0: number; label?: string };
   options?: DebugOptions;
-}) {
+}): any {
   const { instance, req, extra, result, error, timing, options = {} } = params;
 
   const {

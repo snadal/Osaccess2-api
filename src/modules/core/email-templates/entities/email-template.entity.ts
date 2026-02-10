@@ -14,6 +14,18 @@ import {
   En Front, el lenguaje se selecciona por dentro del template.
 */
 
+// EMAIL TEMPALTE ENTITY
+export enum EMAIL_TEMPLATE_EXTENSION_ENUM {
+  SYSTEM = 'SYSTEM',
+  STAFF = 'STAFF',
+  HOTEL = 'GUEST',
+}
+
+export enum EMAIL_TEMPLATE_ACTION_ENUM {
+  SEND_PIN_CODES = 'SEND_PIN_CODES',
+  SEND_MOBILE_KEYS = 'SEND_MOBILE_KEYS',
+}
+
 export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
 
 export enum EMAIL_TEMPLATE_ENTITY_TYPE_ENUM {
@@ -43,8 +55,6 @@ export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
 }
 
 export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
-
-
 
 @Entity()
 export class EmailTemplate {

@@ -40,7 +40,7 @@ export class UpdateEmailTemplateUseCase {
     } catch (error) {
       this.logger.warn(
         'PUT /email-templates',
-        `Email template with id ${id} not found.`,
+        `Email template with id ${id} not found. ${JSON.stringify(error)}`,
       );
       throw new NotFoundException(`Email template not found.`);
     }

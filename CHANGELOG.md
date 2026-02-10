@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [0.32.0] 10/02/2025
+
+### Added
+
+- feature/125. Limpieza de creación de Method y Keys para diferentes metodos en DOSAccessService.
+- feature/103. Refactorizar libreria de integración de Omnilock para manejar centralizadamente los errores y mas, en DOSAccessService.
+- feature/109. Tarjetas por Gateway | Omnilock - Resuelta en feature/125.
+- feature/115. Plantilla Email para Ekeys.
+
 ## [0.31.1] 23/01/2025
 
 ### Fix

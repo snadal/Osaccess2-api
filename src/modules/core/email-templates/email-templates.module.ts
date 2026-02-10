@@ -10,13 +10,14 @@ import { ListEmailTemplatesUseCase } from 'src/modules/core/email-templates/use-
 import { UpdateEmailTemplateController } from 'src/modules/core/email-templates/use-cases/update-email-template/update-email-template.controller';
 import { UpdateEmailTemplateUseCase } from 'src/modules/core/email-templates/use-cases/update-email-template/update-email-template.use-case';
 import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
+import { OSAdminOsaccessDefaultEmailTemplatesModule } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/osadmin-osaccess-default-email-templates.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
-import { PostEmailTemplateSendUseCase } from './use-cases/post-email-template-send/post-email-template-send.use-case';
+
 import { PostEmailTemplateSendController } from './use-cases/post-email-template-send/post-email-template-send.controller';
-import { PullEmailTemplateUseCase } from './use-cases/pull-email-template/pull-email-template.use-case';
-import { OSAdminOsaccessDefaultEmailTemplatesModule } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/osadmin-osaccess-default-email-templates.module';
+import { PostEmailTemplateSendUseCase } from './use-cases/post-email-template-send/post-email-template-send.use-case';
 import { PullEmailTemplateController } from './use-cases/pull-email-template/pull-email-template.controller';
+import { PullEmailTemplateUseCase } from './use-cases/pull-email-template/pull-email-template.use-case';
 
 @Module({
   imports: [

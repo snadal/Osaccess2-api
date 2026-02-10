@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { OSADMIN_SERVICE_URL } from 'src/config';
 import axios, { AxiosError } from 'axios';
+import { OSADMIN_SERVICE_URL } from 'src/config';
 
 @Injectable()
 export class OSAdminListOsaccessDefaultEmailTemplatesUseCase {

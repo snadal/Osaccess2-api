@@ -1,6 +1,6 @@
 // Validates that content matches the schema (missing fields, types, object arrays) and optionally prohibits extra properties.
 
-import { Schema, TemplateSchema } from './handlebars-schema.util';
+import { type Schema, type TemplateSchema } from './handlebars-schema.util';
 
 export interface ValidationOptions {
   allowExtraProps?: boolean;

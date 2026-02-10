@@ -1,7 +1,8 @@
 import { Controller, Get, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import { debugDump, debugStart } from './debug.utils';
 import { OSAdminListOsaccessDefaultEmailTemplatesUseCase } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/use-cases/osadmin-list-osaccess-default-email-templates/osadmin-list-osaccess-default-email-templates.use-case';
+
+import { debugDump, debugStart } from './debug.utils';
 
 @Controller()
 export class OSAdminListOsaccessDefaultEmailTemplatesController {
@@ -10,7 +11,7 @@ export class OSAdminListOsaccessDefaultEmailTemplatesController {
   ) {}
 
   @Get('debug')
-  debug(@Req() req: Request) {
+  debug(@Req() req: Request): any {
     return debugDump({
       instance: this,
       req,
@@ -32,7 +33,7 @@ export class OSAdminListOsaccessDefaultEmailTemplatesController {
   }
 
   @Get('osaccess-default-email-templates')
-  async listDefaultEmailTemplates(@Req() req: Request) {
+  async listDefaultEmailTemplates(@Req() req: Request): Promise<any> {
     const t = debugStart('listDefaultEmailTemplates');
 
     try {

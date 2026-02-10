@@ -5,12 +5,13 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
+import axios, { AxiosError } from 'axios';
+import { OSADMIN_SERVICE_URL } from 'src/config';
+
 import {
   OSAdminGetTenantBySubdomainDto,
   OSAdminGetTenantBySubdomainResponseDto,
 } from './osadmin-get-tenant-by-subdomain.dto';
-import { OSADMIN_SERVICE_URL } from 'src/config';
-import axios, { AxiosError } from 'axios';
 
 @Injectable()
 export class OSAdminGetTenantBySubdomainUseCase {
@@ -18,10 +19,10 @@ export class OSAdminGetTenantBySubdomainUseCase {
   constructor() {}
 
   async execute(
-    OSAdminGetTenantBySubdomainDto: OSAdminGetTenantBySubdomainDto,
+    osadminGetTenantBySubdomainDto: OSAdminGetTenantBySubdomainDto,
   ): Promise<OSAdminGetTenantBySubdomainResponseDto> {
     try {
-      const { subdomain } = OSAdminGetTenantBySubdomainDto;
+      const { subdomain } = osadminGetTenantBySubdomainDto;
 
       // INPUT VALIDATION
 

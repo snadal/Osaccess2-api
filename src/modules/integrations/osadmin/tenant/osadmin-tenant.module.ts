@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { OSAdminGetTenantBySubdomainController } from './use-cases/osadmin-get-tenant-by-subdomain.controller';
+
 import { OSAdminGetTenantBySubdomainUseCase } from './use-cases/osadmin-get-tenant-by-subdomain..use-case';
+import { OSAdminGetTenantBySubdomainController } from './use-cases/osadmin-get-tenant-by-subdomain.controller';
 
 @Module({
   imports: [],

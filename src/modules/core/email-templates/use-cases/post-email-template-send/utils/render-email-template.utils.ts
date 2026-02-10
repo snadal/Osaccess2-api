@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import * as Handlebars from 'handlebars';
+import { type ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { htmlEmailTemplate } from './html-template';
 
 // Renders a template with variables, throwing BadRequestException on errors
@@ -13,7 +13,9 @@ export function renderTemplate(
   try {
     return renderTemplateStandalone(logger, template, variables);
   } catch (err) {
-    if (err instanceof BadRequestException) throw err;
+    if (err instanceof BadRequestException) {
+      throw err;
+    }
     logger.warn(
       'PostEmailTemplateSendUseCase',
       `TEMPLATE RENDER ERROR: ${String(err)}`,
@@ -23,7 +25,9 @@ export function renderTemplate(
 }
 // Preprocesses the template to convert <<var>> placeholders to Handlebars syntax
 export function preprocessToHandlebars(template: string): string {
-  if (!template) return template;
+  if (!template) {
+    return template;
+  }
   let out = template;
   out = out.replace(/<<&([\w.]+)>>/g, '{{{$1}}}');
   out = out.replace(/<<#([\w.]+)>>/g, '{{#$1}}');
@@ -81,7 +85,7 @@ export function generateHtmlEmail(
   variables: Record<string, any>,
 ): string {
   // Replace the content placeholder with the rendered body
-  let htmlWithContent = htmlEmailTemplate.replace(
+  const htmlWithContent = htmlEmailTemplate.replace(
     '{{CONTENT_PLACEHOLDER}}',
     body,
   );
