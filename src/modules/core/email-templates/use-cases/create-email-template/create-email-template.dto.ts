@@ -1,7 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import {
+  EMAIL_TEMPLATE_ACTION_ENUM,
+  EMAIL_TEMPLATE_EXTENSION_ENUM,
+} from '../../entities/email-template.entity';
 
 export class CreateEmailTemplateDto {
   @ApiPropertyOptional({
@@ -20,22 +26,22 @@ export class CreateEmailTemplateDto {
   reference: string;
 
   @ApiProperty({
-    type: String,
+    enum: EMAIL_TEMPLATE_EXTENSION_ENUM,
   })
-  @IsString()
-  extension: string; // hotelGuest, Staff, Admin, residenceOwner...
+  @IsEnum(EMAIL_TEMPLATE_EXTENSION_ENUM)
+  extension: EMAIL_TEMPLATE_EXTENSION_ENUM;
 
   @ApiProperty({
-    type: String,
+    enum: EMAIL_TEMPLATE_ACTION_ENUM,
   })
-  @IsString()
-  action: string; // passcode, ekey, wallet, notification...
+  @IsEnum(EMAIL_TEMPLATE_ACTION_ENUM)
+  action: EMAIL_TEMPLATE_ACTION_ENUM;
 
   @ApiProperty({
-    type: String,
+    enum: LANG_ENUM,
   })
-  @IsString()
-  language: string; // es, en, fr, de...
+  @IsEnum(LANG_ENUM)
+  language: LANG_ENUM;
 
   @ApiProperty({
     type: String,

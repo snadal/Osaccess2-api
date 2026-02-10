@@ -1,3 +1,4 @@
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import {
   Column,
   CreateDateColumn,
@@ -24,15 +25,6 @@ export enum EMAIL_TEMPLATE_EXTENSION_ENUM {
 export enum EMAIL_TEMPLATE_ACTION_ENUM {
   SEND_PIN_CODES = 'SEND_PIN_CODES',
   SEND_MOBILE_KEYS = 'SEND_MOBILE_KEYS',
-}
-
-export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
-
-export enum EMAIL_TEMPLATE_ENTITY_TYPE_ENUM {
-  RESERVATION = 'reservation',
-  STAFF = 'staff',
-  OFFICE = 'office',
-  OTHER = 'other',
 }
 
 export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
@@ -91,13 +83,13 @@ export class EmailTemplate {
   reference: string; // ID unico
 
   @Column({ nullable: true })
-  extension: string; // Extension : Staff - Hotel Guess
+  extension: EMAIL_TEMPLATE_EXTENSION_ENUM; // Extension : Staff - Hotel Guess
 
   @Column({ nullable: true })
-  action: string; // Proposito: Ekey - Passcode
+  action: EMAIL_TEMPLATE_ACTION_ENUM; // Proposito: Ekey - Passcode
 
   @Column({ nullable: true })
-  language: string;
+  language: LANG_ENUM;
 
   @Column({ nullable: true })
   version: string;
