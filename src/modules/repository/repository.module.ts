@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
-import { OSAdminTenantModule } from 'src/modules/repository/osadmin/tenant/osadmin-tenant.module';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { OSAdminIntegrationsModule } from '../integrations/osadmin/osadmin-integrations.module';
+// import { OSAdminRepositoryModule } from './osadmin/osadmin-repository.module';
 
 @Module({
-  imports: [OSAdminTenantModule],
+  imports: [OSAdminIntegrationsModule], // OSAdminRepositoryModule is commented out
   controllers: [],
   providers: [RepositoryService],
   exports: [RepositoryService],

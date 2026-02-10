@@ -4,15 +4,14 @@ import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class CreateEmailTemplateDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Boolean,
-    required: false,
     example: true,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  isCustom?: boolean;
+  isDefault?: boolean;
 
   @ApiProperty({
     type: String,
@@ -24,13 +23,13 @@ export class CreateEmailTemplateDto {
     type: String,
   })
   @IsString()
-  userType: string; // hotelGuest, Staff, Admin, residenceOwner...
+  extension: string; // hotelGuest, Staff, Admin, residenceOwner...
 
   @ApiProperty({
     type: String,
   })
   @IsString()
-  category: string; // passcode, ekey, wallet, notification...
+  action: string; // passcode, ekey, wallet, notification...
 
   @ApiProperty({
     type: String,
@@ -42,14 +41,7 @@ export class CreateEmailTemplateDto {
     type: String,
   })
   @IsString()
-  name: string; // Hotel Guest Passcode, Residence Owner Wallet...
-
-  @ApiPropertyOptional({
-    type: String,
-  })
-  @IsOptional()
-  @IsString()
-  description?: string;
+  version: string;
 
   @ApiProperty({
     type: String,
@@ -61,20 +53,25 @@ export class CreateEmailTemplateDto {
     type: String,
   })
   @IsString()
-  body: string;
+  name: string; // Hotel Guest Passcode, Residence Owner Wallet...
 
   @ApiProperty({
     type: String,
   })
   @IsString()
-  version: string;
+  body: string;
+}
 
-  @ApiPropertyOptional({
-    type: Boolean,
-    example: true,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  isDefault?: boolean;
+// Definition of EmailTemplate interface
+export interface EmailTemplate {
+  id?: string;
+  reference: string;
+  extension?: string;
+  action?: string;
+  language?: string;
+  version?: string;
+  subject?: string;
+  name?: string;
+  body?: string;
+  isActive?: boolean;
 }

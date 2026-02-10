@@ -1,0 +1,33 @@
+# Dependencias
+node_modules
+
+# Builds
+dist
+build
+out
+coverage
+
+# Nest / TS
+*.map
+*.d.ts
+tsconfig.tsbuildinfo
+
+# Logs
+logs
+*.log
+
+# DB / Prisma
+prisma/migrations
+*.sqlite
+*.db
+
+# Tests
+reports
+junit.xml
+
+# Misc
+.env
+.env.*
+package-lock.json
+pnpm-lock.yaml
+yarn.lock

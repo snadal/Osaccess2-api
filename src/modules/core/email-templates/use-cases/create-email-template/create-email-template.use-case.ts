@@ -21,10 +21,20 @@ export class CreateEmailTemplateUseCase {
   async execute(
     createEmailTemplateDto: CreateEmailTemplateDto,
   ): Promise<CommonSingleResponseDto<EmailTemplate>> {
-    // INPUT DESTRUCTURING
+    // -------------------------------------------------------------------------------------
 
-    const { reference, version, name, subject, body, ...rest } =
-      createEmailTemplateDto;
+    // DTO INPUT DESTRUCTURING
+    const {
+      reference,
+      extension,
+      isDefault = false,
+      action,
+      name,
+      version,
+      body,
+      subject,
+      ...rest
+    } = createEmailTemplateDto;
 
     // INPUT VALIDATION
 
@@ -50,14 +60,21 @@ export class CreateEmailTemplateUseCase {
       logger: this.logger,
     });
 
+    // VALIDATION TEMPLATE TEMPLATE
+
+    ValidationUtils.validateRequiredFields({ reference });
+
     // CREATE MODEL
 
     const createdEmailTemplateModel = emailTemplateRepository.create({
       reference,
-      version,
+      extension,
+      isDefault,
+      action,
       name,
-      subject,
+      version,
       body,
+      subject,
       ...rest,
     });
 

@@ -63,11 +63,9 @@ export class PostSESSendEmailUseCase {
       };
 
       await this.sesClient.send(new SendRawEmailCommand(params));
-      //console.log(`Email successfully sent to ${to}`);
 
       return { status: 'ok' };
     } catch {
-      //console.error('Error sending email:', error);
       throw new Error('Failed to send email');
     }
   }

@@ -14,6 +14,8 @@ import {
   En Front, el lenguaje se selecciona por dentro del template.
 */
 
+export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
+
 export enum EMAIL_TEMPLATE_ENTITY_TYPE_ENUM {
   RESERVATION = 'reservation',
   STAFF = 'staff',
@@ -42,6 +44,8 @@ export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
 
 export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
 
+
+
 @Entity()
 export class EmailTemplate {
   /* PRIMARY COLUMNS */
@@ -61,40 +65,39 @@ export class EmailTemplate {
   @Column({ default: true })
   isActive: boolean;
 
+  @Column({ default: true })
+  tebody: string;
+
   /* RELATIONS */
 
   /* PROPERTIES */
 
-  @Column({ default: false })
-  isCustom: boolean; // Es una plantilla personalizada
+  @Column({ default: true })
+  isDefault: boolean; // true if it comes from osadmin
+
+  //======================================================
 
   @Column({ nullable: true })
   reference: string; // ID unico
 
   @Column({ nullable: true })
-  category: string; // Proposito: Ekey - Passcode
+  extension: string; // Extension : Staff - Hotel Guess
 
   @Column({ nullable: true })
-  userType: string; // Extension : Staff - Hotel Guess
+  action: string; // Proposito: Ekey - Passcode
 
   @Column({ nullable: true })
   language: string;
 
   @Column({ nullable: true })
-  name: string;
-
-  @Column({ nullable: true })
-  description: string;
+  version: string;
 
   @Column({ nullable: true })
   subject: string;
 
   @Column({ nullable: true })
-  body: string;
+  name: string;
 
   @Column({ nullable: true })
-  version: string;
-
-  @Column({ default: true })
-  isDefault: boolean; // Pasa a ser autoselecion por defecto.
+  body: string;
 }

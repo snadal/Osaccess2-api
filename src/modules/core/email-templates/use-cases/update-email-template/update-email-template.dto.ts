@@ -20,14 +20,6 @@ export class UpdateEmailTemplateDto {
   reference?: string;
 
   @ApiPropertyOptional({
-    type: Boolean,
-    example: true,
-  })
-  @IsOptional()
-  @IsBoolean()
-  isDefault?: boolean;
-
-  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()
@@ -39,7 +31,21 @@ export class UpdateEmailTemplateDto {
   })
   @IsOptional()
   @IsString()
-  description?: string;
+  action?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  language?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  version?: string;
 
   @ApiPropertyOptional({
     type: String,
@@ -53,12 +59,12 @@ export class UpdateEmailTemplateDto {
   })
   @IsOptional()
   @IsString()
-  body?: string;
+  description?: string;
 
   @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()
   @IsString()
-  version?: string;
+  body?: string;
 }

@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PostEmailTemplateSendController } from 'src/modules/core/email-templates/commands/post-email-template-send/post-email-template-send.controller';
-import { PostEmailTemplateSendUseCase } from 'src/modules/core/email-templates/commands/post-email-template-send/post-email-template-send.use-case';
 import { CreateEmailTemplateController } from 'src/modules/core/email-templates/use-cases/create-email-template/create-email-template.controller';
 import { CreateEmailTemplateUseCase } from 'src/modules/core/email-templates/use-cases/create-email-template/create-email-template.use-case';
 import { DeleteEmailTemplateController } from 'src/modules/core/email-templates/use-cases/delete-email-template/delete-email-template.controller';
@@ -14,9 +12,19 @@ import { UpdateEmailTemplateUseCase } from 'src/modules/core/email-templates/use
 import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
+import { PostEmailTemplateSendUseCase } from './use-cases/post-email-template-send/post-email-template-send.use-case';
+import { PostEmailTemplateSendController } from './use-cases/post-email-template-send/post-email-template-send.controller';
+import { PullEmailTemplateUseCase } from './use-cases/pull-email-template/pull-email-template.use-case';
+import { OSAdminOsaccessDefaultEmailTemplatesModule } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/osadmin-osaccess-default-email-templates.module';
+import { PullEmailTemplateController } from './use-cases/pull-email-template/pull-email-template.controller';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule, SESModule],
+  imports: [
+    RepositoryModule,
+    ConsoleLoggerModule,
+    SESModule,
+    OSAdminOsaccessDefaultEmailTemplatesModule,
+  ],
   controllers: [
     CreateEmailTemplateController,
     PostEmailTemplateSendController,
@@ -24,6 +32,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     GetEmailTemplateController,
     UpdateEmailTemplateController,
     DeleteEmailTemplateController,
+    PullEmailTemplateController,
   ],
   providers: [
     CreateEmailTemplateUseCase,
@@ -32,6 +41,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     GetEmailTemplateUseCase,
     UpdateEmailTemplateUseCase,
     DeleteEmailTemplateUseCase,
+    PullEmailTemplateUseCase,
   ],
   exports: [
     CreateEmailTemplateUseCase,
@@ -40,6 +50,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     GetEmailTemplateUseCase,
     UpdateEmailTemplateUseCase,
     DeleteEmailTemplateUseCase,
+    PullEmailTemplateUseCase,
   ],
 })
 export class EmailTemplatesModule {}

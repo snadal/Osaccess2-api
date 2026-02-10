@@ -44,6 +44,11 @@ export class DeleteEmailTemplateUseCase {
       throw new NotFoundException(`Email template with id ${id} not found.`);
     }
 
+    //VALIDATION FOR DEFAULT TEMPLATE CANT BE DELETED
+    if (existingEmailTemplate.isDefault) {
+      throw new NotFoundException(`Default email template  cannot be deleted.`);
+    }
+
     // SOFT DELETE MODEL
 
     existingEmailTemplate.isActive = false;

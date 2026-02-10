@@ -1,7 +1,8 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { PostEmailTemplateSendDto } from 'src/modules/core/email-templates/commands/post-email-template-send/post-email-template-send.dto';
-import { PostEmailTemplateSendUseCase } from 'src/modules/core/email-templates/commands/post-email-template-send/post-email-template-send.use-case';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+
+import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
+import { PostEmailTemplateSendUseCase } from './post-email-template-send.use-case';
 
 @SwaggerDecorator('Core - Email Templates')
 @Controller()
