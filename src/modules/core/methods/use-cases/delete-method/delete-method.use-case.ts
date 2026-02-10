@@ -52,6 +52,13 @@ export class DeleteMethodUseCase {
     const methodKeys = (existingMethod?.keys ?? []).filter(
       key => key?.isActive,
     );
+
+    const requestUser = (this.request as any)?.user;
+    this.logger.debug(
+      'DeleteMethodUseCase',
+      `User ${requestUser?.id} has started to delete method ${id} with keys [${methodKeys.map(key => key.id).join(', ')}]`,
+    );
+
     for (const key of methodKeys) {
       await this.deleteKeyUseCase.execute({ id: key.id });
     }
@@ -67,8 +74,17 @@ export class DeleteMethodUseCase {
       logger: this.logger,
     });
 
+    this.logger.debug(
+      'DeleteMethodUseCase',
+      `User ${requestUser?.id} has deleted successfully method ${id} with keys [${methodKeys.map(key => key.id).join(', ')}]`,
+    );
+
     // RESPONSE
 
-    return { data: { message: 'Method deleted successfully' } };
+    return {
+      data: {
+        message: `Method ${id} deleted successfully with keys [${methodKeys.map(key => key.id).join(', ')}]`,
+      },
+    };
   }
 }

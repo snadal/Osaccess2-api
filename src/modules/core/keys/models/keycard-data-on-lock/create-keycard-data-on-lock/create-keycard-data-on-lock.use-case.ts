@@ -21,7 +21,6 @@ import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { OmnilockCreateCardUseCase } from 'src/modules/integrations/omnilock/modules/cards/use-cases/omnilock-create-card/omnilock-create-card.use-case';
-import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreateKeycardDataOnLockDto } from './create-keycard-data-on-lock.dto';
@@ -42,7 +41,6 @@ export class CreateKeycardDataOnLockUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockCreateCardUseCase: OmnilockCreateCardUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -143,32 +141,6 @@ export class CreateKeycardDataOnLockUseCase {
       );
     }
 
-    // VALIDATE OMNILOCK CREDENTIALS
-
-    let masterOmnilockCredentials: any;
-
-    try {
-      const { data } = await this.omnilockGetCredentialsUseCase.execute({
-        doLogin: true, // Ahora es innesesario, si se manda key send sin clientId y token, automaticamente usa el master credentials.
-      });
-      masterOmnilockCredentials = data;
-    } catch (error) {
-      this.logger.error(
-        'CreateKeycardDataOnLockUseCase',
-        'Error getting Omnilock credentials',
-        error,
-      );
-    }
-
-    if (
-      !masterOmnilockCredentials?.omnilockClientId ||
-      !masterOmnilockCredentials?.omnilockMasterAccessToken
-    ) {
-      throw new BadRequestException(
-        'Failed to retrieve Omnilock credentials for card add.',
-      );
-    }
-
     // SEND CARD ADD TO OMNILOCK
 
     const externalId = lockSlot.lock.externalId;
@@ -181,6 +153,11 @@ export class CreateKeycardDataOnLockUseCase {
       );
     }
 
+    this.logger.debug(
+      'CreateKeycardDataOnLockUseCase',
+      `Creating card on Omnilock with lock ID: ${externalId}, card UID: ${cardNumber}`,
+    );
+
     try {
       const cardAddResponse = await this.omnilockCreateCardUseCase.execute({
         lockId: parseInt(externalId, 10),
@@ -190,6 +167,11 @@ export class CreateKeycardDataOnLockUseCase {
         endDate: endDate.toString(),
         type: 2,
       });
+
+      this.logger.debug(
+        'CreateKeycardDataOnLockUseCase',
+        `Omnilock card add result: ${JSON.stringify(cardAddResponse.data)}`,
+      );
 
       return {
         data: cardAddResponse.data,

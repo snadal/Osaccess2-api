@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { OmnilockHttpMethodEnum } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
 import { OmnilockHttpClientUseCase } from '../../../../shared/omnilock-http-client/omnilock-http-client.use-case';
@@ -11,6 +12,7 @@ import {
 export class OmnilockSendKeyUseCase {
   constructor(
     private readonly omnilockHttpClientUseCase: OmnilockHttpClientUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
@@ -33,6 +35,11 @@ export class OmnilockSendKeyUseCase {
       clientId,
       token,
     } = omnilockSendKeyDto;
+
+    this.logger.debug(
+      'OmnilockSendKeyUseCase',
+      `Sending key to Omnilock with ID: ${ID}`,
+    );
 
     return await this.omnilockHttpClientUseCase.execute<OmnilockSendKeyResponseDto>(
       {

@@ -21,7 +21,7 @@ export class OmnilockDeleteKeyUseCase {
     return await this.omnilockHttpClientUseCase.execute<OmnilockDeleteKeyResponseDto>(
       {
         method: OmnilockHttpMethodEnum.DELETE,
-        pathUrl: 'key',
+        pathUrl: 'key/delete',
         body: {
           key,
         },

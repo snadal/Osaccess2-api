@@ -82,6 +82,17 @@ export class OmnilockLoginUseCase {
     // Construct the URL.
     const url = `${effectiveOmnilockServiceUrl}/api/signin/token?clientId=${effectiveClientId}&clientSecret=${effectiveClientSecret}&username=${username}&password=${password}`;
 
+    const queryParams = {
+      clientId: effectiveClientId,
+      clientSecret: effectiveClientSecret,
+      username,
+      password,
+    };
+    this.logger.debug(
+      'OmnilockLoginUseCase',
+      `Sending request to Omnilock with method: GET, url: ${effectiveOmnilockServiceUrl}/api/signin/token, queryParams: ${JSON.stringify(queryParams)}`,
+    );
+
     // Make the request.
     try {
       const response = await axios.get<OmnilockLoginResponseDto>(url);

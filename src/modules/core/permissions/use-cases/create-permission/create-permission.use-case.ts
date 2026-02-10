@@ -110,7 +110,7 @@ export class CreatePermissionUseCase {
       owner = ownerRes.data;
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
-        this.logger.warn('POST /permissions', error.message);
+        this.logger.warn('CreatePermissionUseCase', error.message);
       }
     }
     if (!createdBy) {
@@ -145,13 +145,16 @@ export class CreatePermissionUseCase {
         profile = profileRes.data;
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
-          this.logger.warn('POST /permissions', error.message);
+          this.logger.warn('CreatePermissionUseCase', error.message);
         }
       }
 
       if (!profile) {
         // If profile doesn't exist, continue without profile-based permissions.
-        this.logger.warn('POST /permissions', 'Profile not found. Continue.');
+        this.logger.warn(
+          'CreatePermissionUseCase',
+          'Profile not found. Continue.',
+        );
       }
     }
 
@@ -329,7 +332,7 @@ export class CreatePermissionUseCase {
     // Premise: If it is decided to invalidate, all permissions with isReserved = true are invalidated. Where Space and SubSpace with canBeReserved = true that enter into conflict are analyzed.
     if (invalidateConflictingPermissions === true) {
       this.logger.debug(
-        'POST /permissions',
+        'CreatePermissionUseCase',
         `Invalidate conflicting permissions is true, invalidating previous permissions. `,
       );
       // TODO: Implement this.
@@ -358,6 +361,11 @@ export class CreatePermissionUseCase {
 
     const savedPermission = await permissionRepository.save(
       createdPermissionModel,
+    );
+
+    this.logger.debug(
+      'CreatePermissionUseCase',
+      `User ${createdById} has created a new permission with id ${savedPermission.id} for user ${owner.id} with zones [${zones.map(zone => zone.id).join(', ')}], floors [${floors.map(floor => floor.id).join(', ')}], spaces [${spaces.map(space => space.id).join(', ')}], sub spaces [${subSpaces.map(subSpace => subSpace.id).join(', ')}] for dates from ${validFrom} to ${validTo}`,
     );
 
     // RESPONSE

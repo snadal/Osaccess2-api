@@ -73,6 +73,16 @@ export class DeleteKeyUseCase {
       throw new BadRequestException('Method not found.');
     }
 
+    const requestUser = (this.request as any)?.user;
+    this.logger.debug(
+      'DeleteKeyUseCase',
+      `User ${requestUser?.id} has started to delete key ${existingKey.id} with method ${method.id} and lock slot ${existingKey.lockSlotId}`,
+    );
+
+    // Initialize remote invalidation succeeded flag.
+    // If none of the remote invalidations succeed, the key will not be marked as invalidated.
+    let remoteInvalidationSucceeded = false;
+
     if (existingKey.isRecorded) {
       try {
         switch (method.type) {
@@ -80,35 +90,45 @@ export class DeleteKeyUseCase {
             await this.deleteMobileKeyUseCase.execute({
               id: existingKey.id,
             });
+            remoteInvalidationSucceeded = true;
             break;
           case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
             await this.deleteKeycardDataOnLockUseCase.execute({
               id: existingKey.id,
             });
+            remoteInvalidationSucceeded = true;
             break;
           case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
             await this.deletePinCodeUseCase.execute({
               id: existingKey.id,
             });
+            remoteInvalidationSucceeded = true;
             break;
           default:
             break;
         }
       } catch (error) {
-        this.logger.error('DELETE /keys', error.message, error.stack);
+        this.logger.error('DeleteKeyUseCase', error.message, error.stack);
         existingKey.error = error.message;
       }
 
-      existingKey.invalidationTime =
-        new Date().getTime() - timeStartInvalidation.getTime();
+      if (remoteInvalidationSucceeded) {
+        existingKey.invalidationTime =
+          new Date().getTime() - timeStartInvalidation.getTime();
+      }
     }
 
     // SOFT DELETE MODEL
 
     if (existingKey.isActive) {
       existingKey.isActive = false;
-      existingKey.isInvalidated = true;
-      existingKey.invalidatedAt = existingKey.invalidatedAt || new Date();
+
+      // Only mark as invalidated if the remote invalidation succeeded.
+      if (remoteInvalidationSucceeded) {
+        existingKey.isInvalidated = true;
+        existingKey.invalidatedAt = existingKey.invalidatedAt || new Date();
+      }
+
       existingKey.deletedAt = new Date();
       await RepositoryUtils.save({
         repository: keyRepository,
@@ -118,8 +138,17 @@ export class DeleteKeyUseCase {
       });
     }
 
+    this.logger.debug(
+      'DeleteKeyUseCase',
+      `User ${requestUser?.id} has deleted successfully key ${existingKey.id} with method ${method.id} and lock slot ${existingKey.lockSlotId}`,
+    );
+
     // RESPONSE
 
-    return { data: { message: 'Key deleted successfully' } };
+    return {
+      data: {
+        message: `Key ${existingKey.id} deleted successfully with method ${method.id} and lock slot ${existingKey.lockSlotId}`,
+      },
+    };
   }
 }

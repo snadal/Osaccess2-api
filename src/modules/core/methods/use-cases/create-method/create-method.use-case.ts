@@ -211,6 +211,11 @@ export class CreateMethodUseCase {
       logger: this.logger,
     });
 
+    this.logger.debug(
+      'CreateMethodUseCase',
+      `User ${userCreatorId} has started to create a new method with id ${savedMethod.id} for permission ${permission.id} with type ${type}, value ${value ?? 'none'}, email ${email ?? 'none'}, phone number ${phoneNumber ?? 'none'} and invalidate previous methods ${invalidatePreviousMethods ? 'true' : 'false'}`,
+    );
+
     // CREATE KEYS
 
     const keys: Key[] = [];
@@ -224,26 +229,31 @@ export class CreateMethodUseCase {
         });
         keys.push(keyResponse.data);
       } catch (error) {
-        this.logger.warn('POST /methods', error.message);
+        this.logger.warn('CreateMethodUseCase', error.message);
       }
     }
 
     // ONLY REFERENCE FOR RESPONSE, NOT SAVE TO DATABASE HERE, EACH KEY IS SAVED INTERNALLY
     savedMethod.keys = keys;
 
+    this.logger.debug(
+      'CreateMethodUseCase',
+      `User ${userCreatorId} has created successfully the new method with id ${savedMethod.id} for permission ${permission.id} with type ${type}, value ${value ?? 'none'}, email ${email ?? 'none'}, phone number ${phoneNumber ?? 'none'} and invalidate previous methods ${invalidatePreviousMethods ? 'true' : 'false'} with keys [${keys.map(key => key.id).join(', ')}]`,
+    );
+
     // SEND EMAIL OR SMS
 
     if (email) {
       // TODO: IMPLEMENT EMAIL SENDING
       this.logger.debug(
-        'POST /methods',
+        'CreateMethodUseCase',
         `Sending email to ${email} for method ${savedMethod.id}`,
       );
     }
     if (phoneNumber) {
       // TODO: IMPLEMENT SMS SENDING
       this.logger.debug(
-        'POST /methods',
+        'CreateMethodUseCase',
         `Sending SMS to ${phoneNumber} for method ${savedMethod.id}`,
       );
     }
@@ -253,7 +263,7 @@ export class CreateMethodUseCase {
     if (invalidatePreviousMethods) {
       // TODO: IMPLEMENT PREVIOUS METHODS INVALIDATION
       this.logger.debug(
-        'POST /methods',
+        'CreateMethodUseCase',
         `Invalidating previous methods for permission ${permission.id}.`,
       );
     }

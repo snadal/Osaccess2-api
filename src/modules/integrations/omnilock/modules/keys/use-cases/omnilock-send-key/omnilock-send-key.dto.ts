@@ -63,5 +63,13 @@ export class OmnilockSendKeyDto {
 }
 
 export interface OmnilockSendKeyResponseDto {
+  // NOTE: This is the keyId of the GUEST user. Used to delete the key.
   keyId?: number;
 }
+
+// Success response example:
+/*
+{
+  "keyId": 10211540,
+}
+*/

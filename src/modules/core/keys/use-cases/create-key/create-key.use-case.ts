@@ -80,7 +80,7 @@ export class CreateKeyUseCase {
       });
       method = methodResponse.data;
     } catch (error) {
-      this.logger.error('POST /keys', error.message, error.stack);
+      this.logger.error('CreateKeyUseCase', error.message, error.stack);
       throw new BadRequestException('Invalid methodId.');
     }
 
@@ -91,7 +91,7 @@ export class CreateKeyUseCase {
       });
       lockSlot = lockSlotResponse.data;
     } catch (error) {
-      this.logger.error('POST /keys', error.message, error.stack);
+      this.logger.error('CreateKeyUseCase', error.message, error.stack);
       throw new BadRequestException('Invalid lockSlotId.');
     }
 
@@ -129,9 +129,10 @@ export class CreateKeyUseCase {
       logger: this.logger,
     });
 
+    const requestUser = (this.request as any)?.user;
     this.logger.debug(
-      'POST /keys',
-      `Key ${savedKey.id} created successfully for method ${method.id}`,
+      'CreateKeyUseCase',
+      `User ${requestUser?.id} has started to create a new key with id ${savedKey.id} for method ${method.id} and lock slot ${lockSlot.id}`,
     );
 
     // SWITCH CASE FOR EACH METHOD TYPE
@@ -144,14 +145,14 @@ export class CreateKeyUseCase {
           try {
             // TODO: IMPLEMENT KEYCARD DATA ON CARD CREATION
             this.logger.debug(
-              'POST /keys',
-              `Creating keycard data on card for key ${savedKey.id} and method ${method.id}`,
+              'CreateKeyUseCase',
+              `Creating keycard data on card for key ${savedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
             );
             updatedKeyModel.value = value;
             updatedKeyModel.externalId = savedKey.externalId;
             updatedKeyModel.raw = savedKey.raw;
           } catch (error) {
-            this.logger.error('POST /keys', error.message, error.stack);
+            this.logger.error('CreateKeyUseCase', error.message, error.stack);
             throw new BadRequestException(
               'Error creating keycard data on card.',
             );
@@ -160,8 +161,8 @@ export class CreateKeyUseCase {
         case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
           try {
             this.logger.debug(
-              'POST /keys',
-              `Creating keycard data on lock for key ${savedKey.id} and method ${method.id}`,
+              'CreateKeyUseCase',
+              `Creating keycard data on lock for key ${savedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
             );
 
             const cardNumber = value;
@@ -178,6 +179,11 @@ export class CreateKeyUseCase {
                 cardNumber,
               });
 
+            this.logger.debug(
+              'CreateKeyUseCase',
+              `Keycard data on lock created successfully for key ${savedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
+            );
+
             updatedKeyModel.isRecorded = true;
             updatedKeyModel.recordedAt = new Date();
             updatedKeyModel.raw = cardAddResponse.data;
@@ -187,7 +193,7 @@ export class CreateKeyUseCase {
             updatedKeyModel.recordingTime =
               new Date().getTime() - timeStartRecording.getTime();
           } catch (error) {
-            this.logger.error('POST /keys', error.message, error.stack);
+            this.logger.error('CreateKeyUseCase', error.message, error.stack);
             throw new BadRequestException(
               'Error creating keycard data on lock.',
             );
@@ -196,8 +202,8 @@ export class CreateKeyUseCase {
         case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
           try {
             this.logger.debug(
-              'POST /keys',
-              `Creating mobile key for key ${savedKey.id} and method ${method.id}`,
+              'CreateKeyUseCase',
+              `Creating mobile key for key ${savedKey.id} and method ${method.id} with lock slot ${lockSlot.id}`,
             );
             const ownerId = method.permission?.ownerId;
             if (!ownerId) {
@@ -212,8 +218,8 @@ export class CreateKeyUseCase {
             );
 
             this.logger.debug(
-              'POST /keys',
-              `Mobile key created successfully for key ${savedKey.id} and method ${method.id} ${JSON.stringify(mobileKeyResponse.data)}`,
+              'CreateKeyUseCase',
+              `Mobile key created successfully for key ${savedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
             );
 
             updatedKeyModel.isRecorded = true;
@@ -224,14 +230,14 @@ export class CreateKeyUseCase {
             updatedKeyModel.recordingTime =
               new Date().getTime() - timeStartRecording.getTime();
           } catch (error) {
-            this.logger.error('POST /keys', error.message, error.stack);
+            this.logger.error('CreateKeyUseCase', error.message, error.stack);
             throw new BadRequestException('Error creating mobile key.');
           }
           break;
         case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
           try {
             this.logger.debug(
-              'POST /keys',
+              'CreateKeyUseCase',
               `Creating pin code for key ${savedKey.id} and method ${method.id}`,
             );
             const hasValue =
@@ -251,6 +257,11 @@ export class CreateKeyUseCase {
               pinCode,
             });
 
+            this.logger.debug(
+              'CreateKeyUseCase',
+              `Pin code created successfully for key ${savedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
+            );
+
             const keyboardPwdId =
               pinCodeResponse.data?.keyboardPwdId ||
               pinCodeResponse.data?.data?.keyboardPwdId;
@@ -263,7 +274,7 @@ export class CreateKeyUseCase {
             updatedKeyModel.recordingTime =
               new Date().getTime() - timeStartRecording.getTime();
           } catch (error) {
-            this.logger.error('POST /keys', error.message, error.stack);
+            this.logger.error('CreateKeyUseCase', error.message, error.stack);
             throw new BadRequestException('Error creating pin code.');
           }
           break;
@@ -273,7 +284,7 @@ export class CreateKeyUseCase {
           );
       }
     } catch (error) {
-      this.logger.error('POST /keys', error.message, error.stack);
+      this.logger.error('CreateKeyUseCase', error.message, error.stack);
       updatedKeyModel.error = error;
     }
 
@@ -289,6 +300,11 @@ export class CreateKeyUseCase {
     // REMOVE SENSITIVE DATA FROM RESPONSE
 
     delete updatedKey.raw;
+
+    this.logger.debug(
+      'CreateKeyUseCase',
+      `User ${requestUser?.id} has created successfully key ${updatedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
+    );
 
     // RESPONSE
 

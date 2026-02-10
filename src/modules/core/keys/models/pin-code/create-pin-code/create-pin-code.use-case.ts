@@ -149,6 +149,11 @@ export class CreatePinCodeUseCase {
       );
     }
 
+    this.logger.debug(
+      'CreatePinCodeUseCase',
+      `Creating pin code on Omnilock with lock ID: ${externalId}, PIN: ${pinCode}`,
+    );
+
     try {
       const passwordAddResponse =
         await this.omnilockCreatePasswordUseCase.execute({
@@ -160,6 +165,11 @@ export class CreatePinCodeUseCase {
           type: 2,
           reference: `${tenant.subdomain}-user-${ownerUser.id}`,
         });
+
+      this.logger.debug(
+        'CreatePinCodeUseCase',
+        `Omnilock pin code result: ${JSON.stringify(passwordAddResponse.data)}`,
+      );
 
       return {
         data: passwordAddResponse.data,

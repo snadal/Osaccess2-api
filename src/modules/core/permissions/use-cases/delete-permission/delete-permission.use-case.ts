@@ -58,6 +58,13 @@ export class DeletePermissionUseCase {
     const permissionMethods = (existingPermission?.methods ?? []).filter(
       method => method?.isActive,
     );
+
+    const requestUser = (this.request as any)?.user;
+    this.logger.debug(
+      'DeletePermissionUseCase',
+      `User ${requestUser?.id} has started to delete permission ${id} with methods [${permissionMethods.map(method => method.id).join(', ')}]`,
+    );
+
     for (const method of permissionMethods) {
       await this.deleteMethodUseCase.execute({ id: method.id });
     }
@@ -73,8 +80,17 @@ export class DeletePermissionUseCase {
       logger: this.logger,
     });
 
+    this.logger.debug(
+      'DeletePermissionUseCase',
+      `User ${requestUser?.id} has deleted successfully permission ${id} with methods [${permissionMethods.map(method => method.id).join(', ')}]`,
+    );
+
     // RESPONSE
 
-    return { data: { message: 'Permission deleted successfully' } };
+    return {
+      data: {
+        message: `Permission ${id} deleted successfully with methods [${permissionMethods.map(method => method.id).join(', ')}]`,
+      },
+    };
   }
 }

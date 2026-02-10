@@ -1,11 +1,11 @@
 import { type Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { type User } from 'src/modules/core/users/entities/user.entity';
+import { type User as AppUser } from 'src/modules/core/users/entities/user.entity';
 
 declare global {
   namespace Express {
     interface Request {
       tenant?: Tenant;
-      user?: User;
+      user?: AppUser;
       traceId?: string;
     }
   }

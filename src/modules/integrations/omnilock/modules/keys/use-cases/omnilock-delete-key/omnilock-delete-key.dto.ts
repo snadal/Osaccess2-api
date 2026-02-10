@@ -20,3 +20,12 @@ export interface OmnilockDeleteKeyResponseDto {
   errmsg?: string;
   description?: string;
 }
+
+// Success response example:
+/*
+{
+  "errcode": 0,
+  "errmsg": "none error message",
+  "description": "Success, none error message received"
+}
+*/

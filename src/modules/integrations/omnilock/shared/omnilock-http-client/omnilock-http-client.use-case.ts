@@ -65,9 +65,11 @@ export class OmnilockHttpClientUseCase {
       throw new BadRequestException('Failed to retrieve Omnilock credentials.');
     }
 
-    // If clientId or token was not specified, use those received from credentials
-    if (!clientId || !token) {
+    // Fill only missing clientId or token from credentials (so caller can pass user token and still use tenant clientId)
+    if (!clientId) {
       clientId = omnilockCredentials.omnilockClientId;
+    }
+    if (!token) {
       token = omnilockCredentials.omnilockMasterAccessToken;
     }
 
@@ -90,6 +92,11 @@ export class OmnilockHttpClientUseCase {
     const finalQueryParams =
       method === 'GET' ? requestQueryParams : queryParams || requestQueryParams;
 
+    this.logger.debug(
+      'OmnilockHttpClientUseCase',
+      `Sending request to Omnilock with method: ${method}, url: ${resolvedUrl}, queryParams: ${JSON.stringify(finalQueryParams)}, body: ${JSON.stringify(finalBody)}`,
+    );
+
     try {
       const response = await axios.request<OmnilockHttpClientResponseDto>({
         method: method.toLowerCase() as 'get' | 'post' | 'put' | 'delete',
@@ -111,6 +118,11 @@ export class OmnilockHttpClientUseCase {
         data?.errcode ?? data?.error?.code ?? data?.error?.statusCode;
       const isErrorCode = errorCode !== undefined && Number(errorCode) !== 0;
       if (data?.error?.message || isErrorCode) {
+        this.logger.error(
+          'OmnilockHttpClientUseCase',
+          `Omnilock error response: ${JSON.stringify(data)}`,
+        );
+
         const mappedError =
           errorCode !== undefined
             ? OMNILOCK_ERROR_CODES[String(errorCode)]

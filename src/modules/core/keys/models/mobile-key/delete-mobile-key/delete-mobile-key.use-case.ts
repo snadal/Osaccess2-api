@@ -151,54 +151,20 @@ export class DeleteMobileKeyUseCase {
       ownerOmnilockUsername = ownerUser.omnilockUsername;
       ownerOmnilockPassword = ownerUser.omnilockPassword;
     } else {
-      // Create Omnilock credentials for the owner user.
-      // Password is generated randomly (6 digits only).
-      const generateOmnilockPassword = (): string =>
-        Math.floor(Math.random() * 900000 + 100000).toString();
-
-      ownerOmnilockUsername = `${tenant.subdomain}-user-${ownerUser.id}`;
-      ownerOmnilockPassword = generateOmnilockPassword();
-
-      // Register the Omnilock user for the owner user.
-      try {
-        await this.omnilockCreateUserUseCase.execute({
-          username: ownerOmnilockUsername,
-          password: ownerOmnilockPassword,
-        });
-      } catch (error) {
-        this.logger.error(
-          'DeleteMobileKeyUseCase',
-          'Error registering Omnilock user',
-          error,
-        );
-        throw new UnprocessableEntityException(
-          'Failed to register Omnilock user.',
-        );
-      }
-
-      // Save the Omnilock credentials in the owner user.
-      try {
-        await this.updateUserUseCase.execute({
-          id: ownerUser.id,
-          omnilockUsername: ownerOmnilockUsername,
-          omnilockPassword: ownerOmnilockPassword,
-        });
-      } catch (error) {
-        this.logger.error(
-          'DeleteMobileKeyUseCase',
-          'Error updating user with Omnilock credentials',
-          error,
-        );
-        throw new UnprocessableEntityException(
-          'Failed to persist Omnilock credentials in user.',
-        );
-      }
+      // Error because the owner user does not have Omnilock credentials.
+      throw new UnprocessableEntityException(
+        'Owner user does not have Omnilock credentials.',
+      );
     }
 
     // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
 
     let signin: any;
     try {
+      this.logger.debug(
+        'DeleteMobileKeyUseCase',
+        `Signing in to Omnilock with username: ${ownerOmnilockUsername} and password: ${ownerOmnilockPassword}`,
+      );
       const signinResponse = await this.omnilockLoginUseCase.execute({
         //omnilockServiceUrl: tenantOmnilockServiceUrl,
         //clientId: masterOmnilockCredentials.clientId,
@@ -229,20 +195,53 @@ export class DeleteMobileKeyUseCase {
     // DELETE KEY IN OMINLOCK
 
     try {
-      await this.omnilockDeleteKeyUseCase.execute({
+      this.logger.debug(
+        'DeleteMobileKeyUseCase',
+        `Deleting mobile key with id ${id} in Omnilock with externalKeyId: ${externalKeyId}`,
+      );
+      const deleteKeyResponse = await this.omnilockDeleteKeyUseCase.execute({
         //clientId: masterOmnilockCredentials.clientId,
         token: ownerAccessToken,
         key: externalKeyId,
       });
+      this.logger.debug(
+        'DeleteMobileKeyUseCase',
+        `Omnilock delete key response: ${JSON.stringify(deleteKeyResponse)}`,
+      );
+      this.logger.debug(
+        'DeleteMobileKeyUseCase',
+        `Mobile key with id ${id} deleted successfully in Omnilock with externalKeyId: ${externalKeyId}`,
+      );
     } catch (error) {
       const errorMessage = error?.message || 'Unknown error';
-      this.logger.error(
-        'DeleteMobileKeyUseCase',
-        'Error deleting mobile key in Omnilock',
-        error,
-      );
-      // Se maneja error de Invalid Key como success. Significa que la llave ya no existe.
-      if (!errorMessage.includes('invalid key')) {
+      const isInvalidKey = errorMessage.toLowerCase().includes('invalid key');
+      const isKeyOverwritten =
+        errorMessage.includes(
+          'Correspondence relationship between key id and lock id and user',
+        ) ||
+        (error?.response?.status === 400 &&
+          String(error?.response?.message || '').includes(
+            'Correspondence relationship',
+          ));
+
+      if (isInvalidKey) {
+        // Key no longer exists in Omnilock; treat as success.
+        this.logger.debug(
+          'DeleteMobileKeyUseCase',
+          `Key with id ${id} and externalKeyId ${externalKeyId} already invalid/absent in Omnilock (invalid key).`,
+        );
+      } else if (isKeyOverwritten) {
+        // Key was overwritten by another for the same user (keyId changed); treat as success.
+        this.logger.debug(
+          'DeleteMobileKeyUseCase',
+          `Key no longer matches in Omnilock (overwritten). Treating as success.`,
+        );
+      } else {
+        this.logger.error(
+          'DeleteMobileKeyUseCase',
+          'Error deleting mobile key in Omnilock',
+          error,
+        );
         throw new UnprocessableEntityException(
           `Failed to delete mobile key. Error: ${errorMessage}`,
         );

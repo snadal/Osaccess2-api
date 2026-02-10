@@ -134,14 +134,27 @@ export class DeleteKeycardDataOnLockUseCase {
 
     // DELETE CARD IN OMNILOCK
 
+    const lockExternalId = lockSlot.lock.externalId;
+    const cardId = parseInt(key.externalId, 10);
+
+    this.logger.debug(
+      'DeleteKeycardDataOnLockUseCase',
+      `Deleting keycard data on lock with id ${id} in Omnilock with lockId ${lockExternalId} and cardId ${cardId}`,
+    );
+
     try {
       await this.omnilockDeleteCardUseCase.execute({
         clientId: masterOmnilockCredentials.omnilockClientId,
         token: masterOmnilockCredentials.omnilockMasterAccessToken,
-        ID: parseInt(lockSlot.lock.externalId, 10), // External ID of the lock.
-        card: parseInt(key.externalId, 10), // External ID of the card.
+        ID: parseInt(lockExternalId, 10), // External ID of the lock.
+        card: cardId, // External ID of the card.
         type: 2, // 2 for Gateway Card.
       });
+
+      this.logger.debug(
+        'DeleteKeycardDataOnLockUseCase',
+        `Keycard data on lock with id ${id} deleted successfully in Omnilock with lockId ${lockExternalId} and cardId ${cardId}`,
+      );
     } catch (error) {
       const errorMessage = error?.message || 'Unknown error';
       this.logger.error(

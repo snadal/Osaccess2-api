@@ -2,13 +2,13 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/get-extension-settings/get-extension-settings.use-case';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
@@ -22,7 +22,6 @@ import { OmnilockGetKeyUseCase } from 'src/modules/integrations/omnilock/modules
 import { OmnilockSendKeyUseCase } from 'src/modules/integrations/omnilock/modules/keys/use-cases/omnilock-send-key/omnilock-send-key.use-case';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
 import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-create-user/omnilock-create-user.use-case';
-import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { Method } from '../../../../methods/entities/method.entity';
@@ -44,7 +43,6 @@ import { CreateMobileKeyDto } from './create-mobile-key.dto';
 export class CreateMobileKeyUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly getExtensionSettingsUseCase: GetExtensionSettingsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly omnilockCreateUserUseCase: OmnilockCreateUserUseCase,
@@ -53,7 +51,6 @@ export class CreateMobileKeyUseCase {
     private readonly omnilockSendKeyUseCase: OmnilockSendKeyUseCase,
     private readonly omnilockGetKeyUseCase: OmnilockGetKeyUseCase,
     private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
-    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -331,7 +328,7 @@ export class CreateMobileKeyUseCase {
 
     this.logger.debug(
       'CreateMobileKeyUseCase',
-      `Key send result: ${JSON.stringify(keySendResult)}`,
+      `Omnilock key send result: ${JSON.stringify(keySendResult)}`,
     );
 
     // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
@@ -363,21 +360,25 @@ export class CreateMobileKeyUseCase {
 
     const receiverAccessToken = signin.access_token;
 
-    let keyDetails: any = null;
+    let keyDetailsResult: any = null;
 
     try {
       const keyDetailsResponse = await this.omnilockGetKeyUseCase.execute({
         token: receiverAccessToken,
         ID: parseInt(externalId, 10),
       });
-      keyDetails = keyDetailsResponse?.data;
+      keyDetailsResult = keyDetailsResponse?.data;
 
-      // NOTA: Aqui se obtiene el lockData y keyId. El lockData obtenido es el original para el usuario no admin, este no rompe privacidad. ADMIN: "userType":"110301", USER: "userType":"110302".
-
-      this.logger.debug(
-        'CreateMobileKeyUseCase',
-        `Key details response: ${JSON.stringify(keyDetails)}`,
-      );
+      // Verify if keyId matches, if not, throw error and log
+      if (keyDetailsResult?.keyId !== keySendResult?.keyId) {
+        this.logger.error(
+          'CreateMobileKeyUseCase',
+          `Mismatch between key details keyId (${keyDetailsResult?.keyId}) and key send keyId (${keySendResult?.keyId})`,
+        );
+        throw new InternalServerErrorException(
+          `Mismatch between returned keyId (${keyDetailsResult?.keyId}) and sent keyId (${keySendResult?.keyId})`,
+        );
+      }
     } catch (error) {
       this.logger.error(
         'CreateMobileKeyUseCase',
@@ -390,7 +391,7 @@ export class CreateMobileKeyUseCase {
     }
 
     return {
-      data: keyDetails,
+      data: keyDetailsResult,
     };
   }
 }
