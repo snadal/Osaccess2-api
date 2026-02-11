@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.33.1] 11/02/2025
+
+### Added
+
+- feature/126. Swagger para Omnilock.
+
 ## [0.33.0] 11/02/2025
 
 ### Added

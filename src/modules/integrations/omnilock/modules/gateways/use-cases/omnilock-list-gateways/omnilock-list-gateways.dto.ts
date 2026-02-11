@@ -1,22 +1,39 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
 
 export class OmnilockListGatewaysDto {
+  @ApiPropertyOptional({
+    description: 'Omnilock client ID',
+    example: '1234567890',
+  })
   @IsOptional()
   @IsString()
   clientId?: string;
 
+  @ApiPropertyOptional({
+    description: 'Omnilock token',
+    example: '1234567890',
+  })
   @IsOptional()
   @IsString()
   token?: string;
 
+  @ApiPropertyOptional({
+    description: 'First page number',
+    example: 1,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   firstPage?: number;
 
+  @ApiPropertyOptional({
+    description: 'Number of items per page',
+    example: 10,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
