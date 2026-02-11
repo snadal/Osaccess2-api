@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import { OmnilockHttpClientUseCase } from '../../shared/omnilock-http-client/omnilock-http-client.use-case';
 import { OmnilockSharedModule } from '../../shared/omnilock-shared.module';
 import { OmnilockGetLockDateController } from './use-cases/omnilock-get-lock-date/omnilock-get-lock-date.controller';
 import { OmnilockGetLockDateUseCase } from './use-cases/omnilock-get-lock-date/omnilock-get-lock-date.use-case';
@@ -28,7 +27,6 @@ import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omni
     OmnilockGetLockDateUseCase,
     OmnilockInitializeLockUseCase,
     OmnilockUnlockLockUseCase,
-    OmnilockHttpClientUseCase,
   ],
   exports: [
     OmnilockListLocksUseCase,
@@ -36,7 +34,6 @@ import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omni
     OmnilockGetLockDateUseCase,
     OmnilockInitializeLockUseCase,
     OmnilockUnlockLockUseCase,
-    OmnilockHttpClientUseCase,
   ],
 })
 export class OmnilockLocksModule {}

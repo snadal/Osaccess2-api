@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockGetLockDateDto {
   @IsOptional()
   @IsString()
@@ -15,14 +17,14 @@ export class OmnilockGetLockDateDto {
   ID: number;
 }
 
-export interface OmnilockGetLockDateResponseDto {
-  errcode?: number;
-  errmsg?: string;
-  description?: string;
-  error?: {
-    statusCode?: number;
-    message?: string;
-    name?: string;
-    code?: string;
-  };
+export interface OmnilockGetLockDateResponseDto
+  extends OmnilockHttpClientResponseDto {
+  date?: number;
 }
+
+// Success response example:
+/*
+{
+  "date": 1770805191000
+}
+*/

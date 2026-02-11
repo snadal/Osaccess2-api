@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockCreatePasswordDto {
   @IsOptional()
   @IsString()
@@ -39,11 +41,12 @@ export class OmnilockCreatePasswordDto {
   reference?: string;
 }
 
-export interface OmnilockCreatePasswordResponseDto {
+export interface OmnilockCreatePasswordResponseDto
+  extends OmnilockHttpClientResponseDto {
   passID: number;
 }
 
-// Example response
+// Success response example:
 /*
 {
     "passID": 1802609

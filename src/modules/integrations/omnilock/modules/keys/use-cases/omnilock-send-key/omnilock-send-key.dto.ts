@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockSendKeyDto {
   @IsOptional()
   @IsString()
@@ -62,7 +64,8 @@ export class OmnilockSendKeyDto {
   reference?: string;
 }
 
-export interface OmnilockSendKeyResponseDto {
+export interface OmnilockSendKeyResponseDto
+  extends OmnilockHttpClientResponseDto {
   // NOTE: This is the keyId of the GUEST user. Used to delete the key.
   keyId?: number;
 }

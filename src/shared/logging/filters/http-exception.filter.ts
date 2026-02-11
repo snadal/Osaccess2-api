@@ -13,6 +13,7 @@ import {
   UnauthorizedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/http-logs/entities/http-log.entity';
 
 import { CreateHttpLogDto } from '../../../modules/core/http-logs/use-cases/create-http-log/create-http-log.dto';
 import { CreateHttpLogUseCase } from '../../../modules/core/http-logs/use-cases/create-http-log/create-http-log.use-case';
@@ -385,6 +386,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
 
     return {
       method,
+      direction: HTTP_LOG_DIRECTION_ENUM.INBOUND,
       url: urlWithoutQuery,
       statusCode,
       responseTime: Date.now() - startTime,

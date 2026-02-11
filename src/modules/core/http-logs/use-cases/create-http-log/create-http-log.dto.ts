@@ -2,6 +2,8 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { HTTP_LOG_DIRECTION_ENUM } from '../../entities/http-log.entity';
+
 export class CreateHttpLogDto {
   @ApiPropertyOptional({
     type: String,
@@ -25,6 +27,12 @@ export class CreateHttpLogDto {
   @Type(() => Number)
   @IsNumber()
   apiKeyId?: number;
+
+  @ApiProperty({
+    type: String,
+  })
+  @IsString()
+  direction: HTTP_LOG_DIRECTION_ENUM;
 
   @ApiProperty({
     type: String,

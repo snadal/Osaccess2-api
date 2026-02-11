@@ -1,5 +1,7 @@
 import { IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockInitializeLockDto {
   @IsOptional()
   @IsString()
@@ -17,6 +19,7 @@ export class OmnilockInitializeLockDto {
   alias?: string;
 }
 
-export interface OmnilockInitializeLockResponseDto {
+export interface OmnilockInitializeLockResponseDto
+  extends OmnilockHttpClientResponseDto {
   lockId?: number;
 }

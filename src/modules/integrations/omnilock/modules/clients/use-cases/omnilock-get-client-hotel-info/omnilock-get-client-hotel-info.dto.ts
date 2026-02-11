@@ -1,5 +1,7 @@
 import { IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockGetClientHotelInfoDto {
   @IsOptional()
   @IsString()
@@ -14,15 +16,14 @@ export class OmnilockGetClientHotelInfoDto {
   clientSecret?: string;
 }
 
-export interface OmnilockGetClientHotelInfoResponseDto {
-  hotelInfo: string;
-  errcode?: number;
-  errmsg?: string;
-  description?: string;
-  error?: {
-    statusCode?: number;
-    message?: string;
-    name?: string;
-    code?: string;
-  };
+export interface OmnilockGetClientHotelInfoResponseDto
+  extends OmnilockHttpClientResponseDto {
+  hotelInfo?: string;
 }
+
+// Success response example:
+/*
+{
+  "hotelInfo": "LTU3LC01NSwtNjMsLTY0LC0zNSwtNjMsLTExMiwtMTA... (truncated)"
+}
+*/

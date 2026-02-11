@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockListCardsDto {
   @IsOptional()
   @IsString()
@@ -25,7 +27,8 @@ export class OmnilockListCardsDto {
   itemsPerPage?: number;
 }
 
-export interface OmnilockListCardsResponseDto {
+export interface OmnilockListCardsResponseDto
+  extends OmnilockHttpClientResponseDto {
   total?: number;
   pages?: number;
   pageNo?: number;
@@ -43,7 +46,7 @@ export interface OmnilockListCardsResponseDto {
   }>;
 }
 
-// Example response
+// Success response example:
 /*
 {
     "total": 1,

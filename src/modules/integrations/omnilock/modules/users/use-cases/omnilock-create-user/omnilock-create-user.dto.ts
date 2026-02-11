@@ -1,5 +1,7 @@
 import { IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockCreateUserDto {
   @IsOptional()
   @IsString()
@@ -16,6 +18,9 @@ export class OmnilockCreateUserDto {
   password: string;
 }
 
-export interface OmnilockCreateUserResponseDto {
+export interface OmnilockCreateUserResponseDto
+  extends OmnilockHttpClientResponseDto {
   username?: string;
 }
+
+// Success response example:

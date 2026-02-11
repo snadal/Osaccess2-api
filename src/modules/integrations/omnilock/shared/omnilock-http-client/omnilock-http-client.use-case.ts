@@ -1,7 +1,15 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Scope,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { Request } from 'express';
+import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/http-logs/entities/http-log.entity';
+import { CreateHttpLogUseCase } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { OMNILOCK_ERROR_CODES } from '../../constants/omnilock-error-codes.constant';
@@ -18,6 +26,7 @@ export class OmnilockHttpClientUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly createHttpLogUseCase: CreateHttpLogUseCase,
   ) {}
 
   // Executes an HTTP request against the Omnilock API, handling tenant-based authentication and credentials retrieval
@@ -53,7 +62,7 @@ export class OmnilockHttpClientUseCase {
     try {
       // Get credentials (and login if clientId or token is missing)
       const { data } = await this.omnilockGetCredentialsUseCase.execute({
-        doLogin: !clientId || !token,
+        doLogin: !token, // Login is only required if the token is not provided
       });
       omnilockCredentials = data;
     } catch (error) {
@@ -97,6 +106,8 @@ export class OmnilockHttpClientUseCase {
       `Sending request to Omnilock with method: ${method}, url: ${resolvedUrl}, queryParams: ${JSON.stringify(finalQueryParams)}, body: ${JSON.stringify(finalBody)}`,
     );
 
+    const startTime = Date.now();
+
     try {
       const response = await axios.request<OmnilockHttpClientResponseDto>({
         method: method.toLowerCase() as 'get' | 'post' | 'put' | 'delete',
@@ -118,29 +129,70 @@ export class OmnilockHttpClientUseCase {
         data?.errcode ?? data?.error?.code ?? data?.error?.statusCode;
       const isErrorCode = errorCode !== undefined && Number(errorCode) !== 0;
       if (data?.error?.message || isErrorCode) {
-        this.logger.error(
-          'OmnilockHttpClientUseCase',
-          `Omnilock error response: ${JSON.stringify(data)}`,
+        const rawError: Error & { response?: { data?: unknown } } = new Error(
+          'Omnilock error response',
         );
-
-        const mappedError =
-          errorCode !== undefined
-            ? OMNILOCK_ERROR_CODES[String(errorCode)]
-            : undefined;
-        throw new BadRequestException(
-          mappedError?.i18n ||
-            data?.error?.message ||
-            data?.errmsg ||
-            data?.description ||
-            'Omnilock error.',
-        );
+        rawError.response = { data: normalizedResponse };
+        throw rawError;
       }
+
+      await this.saveOutboundHttpLog({
+        startTime,
+        method: method as string,
+        url: resolvedUrl,
+        statusCode: response.status,
+        queryParams: finalQueryParams,
+        requestBody: finalBody,
+        responseBody: normalizedResponse,
+      });
 
       return { data: normalizedResponse as unknown as TResponse };
     } catch (error) {
       const responseData: OmnilockHttpClientResponseDto = {
         ...(error.response?.data || {}),
       };
+
+      const errorStatusCode = error.response?.status ?? 500;
+      const errorMessage =
+        responseData?.error?.message ||
+        responseData?.errmsg ||
+        responseData?.description ||
+        error.message ||
+        'Unknown error';
+
+      await this.saveOutboundHttpLog({
+        startTime,
+        method: method as string,
+        url: resolvedUrl,
+        statusCode: errorStatusCode,
+        queryParams: finalQueryParams,
+        requestBody: finalBody,
+        responseBody: responseData,
+        errorMessage,
+      });
+
+      this.logger.error(
+        'OmnilockHttpClientUseCase',
+        `Omnilock error raw response: ${JSON.stringify(responseData)}`,
+      );
+
+      // Handle specific error: 401 with INVALID_API_CREDENTIALS code
+      if (
+        responseData?.error?.statusCode === 401 &&
+        responseData?.error?.code === 'INVALID_API_CREDENTIALS'
+      ) {
+        throw new UnauthorizedException(
+          'Omnilock invalid client, please check your clientId and clientSecret. Error code: 401',
+        );
+      }
+
+      // Handle specific error code 10007 (invalid account)
+      if (responseData?.errcode === 10007) {
+        throw new UnauthorizedException(
+          'Omnilock invalid account, please check your username and password. Error code: 10007',
+        );
+      }
+
       const data = responseData;
       const errorCode =
         data?.errcode ?? data?.error?.code ?? data?.error?.statusCode;
@@ -170,6 +222,50 @@ export class OmnilockHttpClientUseCase {
       }
 
       throw new BadRequestException(exceptionMessage);
+    }
+  }
+
+  private async saveOutboundHttpLog(params: {
+    startTime: number;
+    method: string;
+    url: string;
+    statusCode: number;
+    queryParams?: Record<string, string | number | boolean>;
+    requestBody?: unknown;
+    responseBody?: unknown;
+    errorMessage?: string;
+  }): Promise<void> {
+    try {
+      const responseTime = Date.now() - params.startTime;
+      const user = (this.request as any)?.user;
+      await this.createHttpLogUseCase.execute({
+        direction: HTTP_LOG_DIRECTION_ENUM.OUTBOUND,
+        method: params.method,
+        url: params.url,
+        statusCode: params.statusCode,
+        responseTime,
+        queryParams:
+          params.queryParams && Object.keys(params.queryParams).length > 0
+            ? JSON.stringify(params.queryParams)
+            : undefined,
+        requestBody:
+          params.requestBody !== undefined && params.requestBody !== null
+            ? JSON.stringify(params.requestBody)
+            : undefined,
+        responseBody:
+          params.responseBody !== undefined && params.responseBody !== null
+            ? JSON.stringify(params.responseBody)
+            : undefined,
+        errorMessage: params.errorMessage,
+        traceId: (this.request as any)?.traceId,
+        userId: user?.authType === 'apikey' ? undefined : user?.id,
+        apiKeyId: user?.authType === 'apikey' ? user?.apiKeyId : undefined,
+      });
+    } catch (e) {
+      this.logger.warn(
+        'OmnilockHttpClientUseCase',
+        `Failed to create outbound http log: ${e?.message ?? e}`,
+      );
     }
   }
 }

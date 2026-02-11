@@ -12,11 +12,8 @@ import { METHOD_ENTITY_INCLUDE_ENUM } from 'src/modules/core/methods/entities/me
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
 import { OmnilockDeleteKeyUseCase } from 'src/modules/integrations/omnilock/modules/keys/use-cases/omnilock-delete-key/omnilock-delete-key.use-case';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
-import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-create-user/omnilock-create-user.use-case';
-import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -44,10 +41,7 @@ export class DeleteMobileKeyUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly omnilockCreateUserUseCase: OmnilockCreateUserUseCase,
-    private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
-    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockDeleteKeyUseCase: OmnilockDeleteKeyUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -166,9 +160,6 @@ export class DeleteMobileKeyUseCase {
         `Signing in to Omnilock with username: ${ownerOmnilockUsername} and password: ${ownerOmnilockPassword}`,
       );
       const signinResponse = await this.omnilockLoginUseCase.execute({
-        //omnilockServiceUrl: tenantOmnilockServiceUrl,
-        //clientId: masterOmnilockCredentials.clientId,
-        //clientSecret: masterOmnilockCredentials.clientSecret,
         username: ownerOmnilockUsername,
         password: ownerOmnilockPassword,
       });
@@ -200,7 +191,6 @@ export class DeleteMobileKeyUseCase {
         `Deleting mobile key with id ${id} in Omnilock with externalKeyId: ${externalKeyId}`,
       );
       const deleteKeyResponse = await this.omnilockDeleteKeyUseCase.execute({
-        //clientId: masterOmnilockCredentials.clientId,
         token: ownerAccessToken,
         key: externalKeyId,
       });

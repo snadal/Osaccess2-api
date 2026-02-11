@@ -10,6 +10,11 @@ import {
 
 import { User } from '../../users/entities/user.entity';
 
+export enum HTTP_LOG_DIRECTION_ENUM {
+  INBOUND = 'INBOUND',
+  OUTBOUND = 'OUTBOUND',
+}
+
 export enum HTTP_LOG_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
@@ -60,7 +65,7 @@ export class HttpLog {
   userIdRelation?: number;
 
   @Column({ nullable: true })
-  apiKeyId?: number;
+  direction: HTTP_LOG_DIRECTION_ENUM;
 
   @Column({ nullable: true })
   method: string;

@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockUnlockLockDto {
   @IsOptional()
   @IsString()
@@ -15,14 +17,13 @@ export class OmnilockUnlockLockDto {
   ID: number;
 }
 
-export interface OmnilockUnlockLockResponseDto {
-  errcode?: number;
-  errmsg?: string;
-  description?: string;
-  error?: {
-    statusCode?: number;
-    message?: string;
-    name?: string;
-    code?: string;
-  };
+export type OmnilockUnlockLockResponseDto = OmnilockHttpClientResponseDto;
+
+// Success response example:
+/*
+{
+  "errcode": 0,
+  "errmsg": "none error message",
+  "description": "Success, none error message received"
 }
+*/

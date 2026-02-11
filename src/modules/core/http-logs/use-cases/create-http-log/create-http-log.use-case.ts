@@ -42,6 +42,9 @@ export class CreateHttpLogUseCase {
 
     const createdHttpLogModel = httpLogRepository.create(createHttpLogDto);
 
+    // CALL ELK LOGGER IF ENABLED
+    // TODO: Implement ELK logger
+
     // SAVE NEW MODEL TO DATABASE
 
     const savedHttpLog = await RepositoryUtils.save({

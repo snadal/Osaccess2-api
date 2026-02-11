@@ -8,6 +8,7 @@ import { Request, Response } from 'express';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { API_VERSION } from 'src/config';
+import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/http-logs/entities/http-log.entity';
 import { CreateHttpLogDto } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.dto';
 import { CreateHttpLogUseCase } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.use-case';
 
@@ -103,6 +104,7 @@ export class HttpResponseInterceptor implements NestInterceptor {
     const responseTime = Date.now() - startTime;
 
     const httpLogDto: CreateHttpLogDto = {
+      direction: HTTP_LOG_DIRECTION_ENUM.INBOUND,
       method,
       url: urlWithoutQuery,
       statusCode,

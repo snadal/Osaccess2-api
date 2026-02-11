@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import { OmnilockHttpClientUseCase } from '../../shared/omnilock-http-client/omnilock-http-client.use-case';
 import { OmnilockSharedModule } from '../../shared/omnilock-shared.module';
 import { OmnilockCreateCardController } from './use-cases/omnilock-create-card/omnilock-create-card.controller';
 import { OmnilockCreateCardUseCase } from './use-cases/omnilock-create-card/omnilock-create-card.use-case';
@@ -20,13 +19,11 @@ import { OmnilockListCardsUseCase } from './use-cases/omnilock-list-cards/omnilo
     OmnilockListCardsUseCase,
     OmnilockDeleteCardUseCase,
     OmnilockCreateCardUseCase,
-    OmnilockHttpClientUseCase,
   ],
   exports: [
     OmnilockListCardsUseCase,
     OmnilockDeleteCardUseCase,
     OmnilockCreateCardUseCase,
-    OmnilockHttpClientUseCase,
   ],
 })
 export class OmnilockCardsModule {}

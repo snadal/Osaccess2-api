@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockCreateCardDto {
   @IsOptional()
   @IsString()
@@ -34,11 +36,12 @@ export class OmnilockCreateCardDto {
   type?: number;
 }
 
-export interface OmnilockCreateCardResponseDto {
-  cardId: number;
+export interface OmnilockCreateCardResponseDto
+  extends OmnilockHttpClientResponseDto {
+  cardId?: number;
 }
 
-// Example response
+// Success response example:
 /*
 {
     "cardId": 1802609

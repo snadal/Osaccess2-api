@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockDeletePasswordDto {
   @IsOptional()
   @IsString()
@@ -25,11 +27,12 @@ export class OmnilockDeletePasswordDto {
   type?: number;
 }
 
-export interface OmnilockDeletePasswordResponseDto {
+export interface OmnilockDeletePasswordResponseDto
+  extends OmnilockHttpClientResponseDto {
   message: string;
 }
 
-// Example response
+// Success response example:
 /*
 {
     "message": "Password deleted successfully"

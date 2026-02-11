@@ -1,6 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockGetKeyDto {
   @IsOptional()
   @IsString()
@@ -15,7 +17,8 @@ export class OmnilockGetKeyDto {
   ID: number;
 }
 
-export interface OmnilockGetKeyResponseDto {
+export interface OmnilockGetKeyResponseDto
+  extends OmnilockHttpClientResponseDto {
   date: number;
   lockAlias: string;
   endDate: number;

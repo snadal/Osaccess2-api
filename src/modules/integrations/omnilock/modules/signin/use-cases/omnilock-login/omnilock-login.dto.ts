@@ -1,5 +1,7 @@
 import { IsOptional, IsString } from 'class-validator';
 
+import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+
 export class OmnilockLoginDto {
   @IsOptional()
   @IsString()
@@ -20,23 +22,15 @@ export class OmnilockLoginDto {
   password: string;
 }
 
-export interface OmnilockLoginResponseDto {
+export interface OmnilockLoginResponseDto
+  extends OmnilockHttpClientResponseDto {
   access_token?: string;
   token_type?: string;
   expires_in?: number;
   scope?: string;
-  errcode?: number;
-  errmsg?: string;
-  description?: string;
-  error?: {
-    statusCode?: number;
-    message?: string;
-    name?: string;
-    code?: string;
-  };
 }
 
-// Example response
+// Success response example:
 /*
 {
     "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
