@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.33.0] 11/02/2025
+
+### Added
+
+- feature/126. Agregar nuevos endpoints para inicializar Gateways de Omnilock en DOSAccessService. Añadido HttpLog a Omnilock Client y Omnilock Signin.
+
 ## [0.32.1] 10/02/2025
 
 ### Fix
