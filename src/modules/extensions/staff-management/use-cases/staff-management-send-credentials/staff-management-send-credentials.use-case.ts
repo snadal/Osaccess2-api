@@ -9,6 +9,7 @@ import {
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { ListPermissionUseCase } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.use-case';
 import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
@@ -17,8 +18,7 @@ import {
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { CommonListResponseDto } from 'src/shared/common/dto';
-import { buildListResponse, ValidationUtils } from 'src/shared/common/utils';
+import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { StaffManagementSendCredentialsDto } from './staff-management-send-credentials.dto';
@@ -36,15 +36,20 @@ export class StaffManagementSendCredentialsUseCase {
 
   async execute(
     staffManagementSendCredentialsDto: StaffManagementSendCredentialsDto,
-  ): Promise<CommonListResponseDto<Method>> {
+  ): Promise<{
+    data: {
+      permission: Partial<Permission>;
+      methods: Array<Partial<Method>>;
+    };
+  }> {
     // INPUT DESTRUCTURING
 
     const {
       staffMemberId,
-      createEkey,
-      createPasscode,
-      createIcCard,
-      createWallet,
+      createKeycardDataOnCard,
+      createKeycardDataOnLock,
+      createMobileKey,
+      createPinCode,
     } = staffManagementSendCredentialsDto;
 
     // INPUT VALIDATION
@@ -53,10 +58,14 @@ export class StaffManagementSendCredentialsUseCase {
       staffMemberId,
     });
 
-    // At least one credential type must be selected
-    if (!createEkey && !createPasscode && !createIcCard && !createWallet) {
+    if (
+      !createKeycardDataOnCard &&
+      !createKeycardDataOnLock &&
+      !createMobileKey &&
+      !createPinCode
+    ) {
       throw new UnprocessableEntityException(
-        'At least one credential type must be selected (createEkey, createPasscode, createIcCard, or createWallet)',
+        'At least one credential type must be selected (createKeycardDataOnCard, createKeycardDataOnLock, createMobileKey, createPinCode)',
       );
     }
 
@@ -91,7 +100,7 @@ export class StaffManagementSendCredentialsUseCase {
     }
 
     this.logger.info(
-      'POST /staff-management/send-credentials',
+      'StaffManagementSendCredentialsUseCase',
       `Staff member ${staffMemberId} has profile ${user.profileId}`,
     );
 
@@ -101,7 +110,7 @@ export class StaffManagementSendCredentialsUseCase {
 
     if (!user.ownedPermissions || user.ownedPermissions.length === 0) {
       this.logger.info(
-        'POST /staff-management/send-credentials',
+        'StaffManagementSendCredentialsUseCase',
         `Creating new permission for user ${user.id}`,
       );
 
@@ -121,23 +130,45 @@ export class StaffManagementSendCredentialsUseCase {
 
       user.ownedPermissions.push(createPermissionResponse.data);
     } else {
-      // Update existing permission with current profile's infrastructure
-      this.logger.info(
-        'POST /staff-management/send-credentials',
-        `Updating existing permission ${user.ownedPermissions[0].id} for user ${user.id} with current profile data`,
-      );
+      // Update existing permission with current profile's infrastructure (or create if not found)
+      try {
+        this.logger.info(
+          'StaffManagementSendCredentialsUseCase',
+          `Updating existing permission ${user.ownedPermissions[0].id} for user ${user.id} with current profile data`,
+        );
 
-      const updatePermissionResponse =
-        await this.updatePermissionUseCase.execute({
-          id: user.ownedPermissions[0].id,
-          zoneIds: profile.zoneIds || [],
-          floorIds: profile.floorIds || [],
-          spaceIds: profile.spaceIds || [],
-          subSpaceIds: profile.subSpaceIds || [],
-        });
+        const updatePermissionResponse =
+          await this.updatePermissionUseCase.execute({
+            id: user.ownedPermissions[0].id,
+            zoneIds: profile.zoneIds || [],
+            floorIds: profile.floorIds || [],
+            spaceIds: profile.spaceIds || [],
+            subSpaceIds: profile.subSpaceIds || [],
+          });
 
-      // Update the permission in the user object
-      user.ownedPermissions[0] = updatePermissionResponse.data;
+        user.ownedPermissions[0] = updatePermissionResponse.data;
+      } catch (error) {
+        if (error instanceof NotFoundException) {
+          this.logger.info(
+            'StaffManagementSendCredentialsUseCase',
+            `Permission ${user.ownedPermissions[0].id} not found, creating new permission for user ${user.id}`,
+          );
+          const createPermissionResponse =
+            await this.createPermissionUseCase.execute({
+              createdById: user.id,
+              ownerId: user.id,
+              validFrom: new Date(),
+              validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+              zoneIds: profile.zoneIds || [],
+              floorIds: profile.floorIds || [],
+              spaceIds: profile.spaceIds || [],
+              subSpaceIds: profile.subSpaceIds || [],
+            });
+          user.ownedPermissions = [createPermissionResponse.data];
+        } else {
+          throw error;
+        }
+      }
     }
 
     // GENERATE METHODS
@@ -145,9 +176,9 @@ export class StaffManagementSendCredentialsUseCase {
     const createdMethods: Method[] = [];
 
     // Create eKey method
-    if (createEkey) {
+    if (createMobileKey) {
       this.logger.info(
-        'POST /staff-management/send-credentials',
+        'StaffManagementSendCredentialsUseCase',
         `Creating eKey method for permission ${user.ownedPermissions[0].id}`,
       );
       try {
@@ -159,16 +190,16 @@ export class StaffManagementSendCredentialsUseCase {
         createdMethods.push(ekeyResponse.data);
       } catch (error) {
         this.logger.warn(
-          'POST /staff-management/send-credentials',
+          'StaffManagementSendCredentialsUseCase',
           `Failed to create eKey method: ${error.message}`,
         );
       }
     }
 
     // Create Passcode method
-    if (createPasscode) {
+    if (createPinCode) {
       this.logger.info(
-        'POST /staff-management/send-credentials',
+        'StaffManagementSendCredentialsUseCase',
         `Creating Passcode method for permission ${user.ownedPermissions[0].id}`,
       );
       try {
@@ -179,60 +210,50 @@ export class StaffManagementSendCredentialsUseCase {
         createdMethods.push(passcodeResponse.data);
       } catch (error) {
         this.logger.warn(
-          'POST /staff-management/send-credentials',
+          'StaffManagementSendCredentialsUseCase',
           `Failed to create Passcode method: ${error.message}`,
         );
       }
     }
 
     // Create IC Card method
-    if (createIcCard) {
+    if (createKeycardDataOnCard) {
       this.logger.info(
-        'POST /staff-management/send-credentials',
-        `Creating IC Card method for permission ${user.ownedPermissions[0].id}`,
+        'StaffManagementSendCredentialsUseCase',
+        `Creating Keycard Data On Card method for permission ${user.ownedPermissions[0].id}`,
       );
       try {
-        const icCardResponse = await this.createMethodUseCase.execute({
-          permissionId: user.ownedPermissions[0].id,
-          type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
-        });
-        createdMethods.push(icCardResponse.data);
+        const keycardDataOnCardResponse =
+          await this.createMethodUseCase.execute({
+            permissionId: user.ownedPermissions[0].id,
+            type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
+          });
+        createdMethods.push(keycardDataOnCardResponse.data);
       } catch (error) {
         this.logger.warn(
-          'POST /staff-management/send-credentials',
-          `Failed to create IC Card method: ${error.message}`,
-        );
-      }
-    }
-
-    // Create Wallet method
-    if (createWallet) {
-      this.logger.info(
-        'POST /staff-management/send-credentials',
-        `Creating Wallet method for permission ${user.ownedPermissions[0].id}`,
-      );
-      try {
-        const walletResponse = await this.createMethodUseCase.execute({
-          permissionId: user.ownedPermissions[0].id,
-          type: METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY,
-          email: user.email,
-        });
-        createdMethods.push(walletResponse.data);
-      } catch (error) {
-        this.logger.warn(
-          'POST /staff-management/send-credentials',
-          `Failed to create Wallet method: ${error.message}`,
+          'StaffManagementSendCredentialsUseCase',
+          `Failed to create Keycard Data On Card method: ${error.message}`,
         );
       }
     }
 
     // RESPONSE
 
-    return buildListResponse({
-      data: createdMethods,
-      total: createdMethods.length,
-      page: 1,
-      limit: createdMethods.length,
-    });
+    return {
+      data: {
+        permission: {
+          id: user.ownedPermissions[0].id,
+          createdAt: user.ownedPermissions[0].createdAt,
+          ownerId: user.ownedPermissions[0].ownerId,
+          validFrom: user.ownedPermissions[0].validFrom,
+          validTo: user.ownedPermissions[0].validTo,
+        },
+        methods: createdMethods.map(method => ({
+          id: method.id,
+          type: method.type,
+          createdAt: method.createdAt,
+        })),
+      },
+    };
   }
 }

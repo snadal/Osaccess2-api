@@ -15,49 +15,45 @@ export class StaffManagementSendCredentialsDto {
 
   @ApiPropertyOptional({
     type: Boolean,
-    description:
-      'Create eKey method (at least one credential type is required)',
+    description: 'Create Keycard Data On Card method',
+    example: false,
+    default: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  createKeycardDataOnCard?: boolean = false;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Create Keycard Data On Lock method',
+    example: false,
+    default: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  createKeycardDataOnLock?: boolean = false;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Create Mobile Key method',
     example: true,
     default: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  createEkey?: boolean = false;
+  createMobileKey?: boolean = false;
 
   @ApiPropertyOptional({
     type: Boolean,
-    description:
-      'Create Passcode method (at least one credential type is required)',
+    description: 'Create Pin Code method',
     example: false,
     default: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  createPasscode?: boolean = false;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-    description:
-      'Create IC Card method (at least one credential type is required)',
-    example: false,
-    default: false,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  createIcCard?: boolean = false;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-    description:
-      'Create Wallet method (at least one credential type is required)',
-    example: false,
-    default: false,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  createWallet?: boolean = false;
+  createPinCode?: boolean = false;
 }

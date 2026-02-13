@@ -1,8 +1,9 @@
 import { Body, Controller, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
+import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
-import { CommonListResponseDto } from 'src/shared/common/dto';
+import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { StaffManagementSendCredentialsDto } from './staff-management-send-credentials.dto';
 import { StaffManagementSendCredentialsUseCase } from './staff-management-send-credentials.use-case';
@@ -22,7 +23,12 @@ export class StaffManagementSendCredentialsController {
   async sendCredentials(
     @Body()
     staffManagementSendCredentialsDto: StaffManagementSendCredentialsDto,
-  ): Promise<CommonListResponseDto<Method>> {
+  ): Promise<
+    CommonSingleResponseDto<{
+      permission: Partial<Permission>;
+      methods: Array<Partial<Method>>;
+    }>
+  > {
     return await this.staffManagementSendCredentialsUseCase.execute(
       staffManagementSendCredentialsDto,
     );

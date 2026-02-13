@@ -4,8 +4,8 @@ import { PermissionsModule } from 'src/modules/core/permissions/permissions.modu
 import { UsersModule } from 'src/modules/core/users/users.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-import { StaffManagementSendCredentialsController } from './staff-management-send-credentials/staff-management-send-credentials.controller';
-import { StaffManagementSendCredentialsUseCase } from './staff-management-send-credentials/staff-management-send-credentials.use-case';
+import { StaffManagementSendCredentialsController } from './use-cases/staff-management-send-credentials/staff-management-send-credentials.controller';
+import { StaffManagementSendCredentialsUseCase } from './use-cases/staff-management-send-credentials/staff-management-send-credentials.use-case';
 
 @Module({
   imports: [UsersModule, PermissionsModule, MethodsModule, ConsoleLoggerModule],
