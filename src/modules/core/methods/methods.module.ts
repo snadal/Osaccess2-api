@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { EmailTemplatesModule } from 'src/modules/core/email-templates/email-templates.module';
 import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { KeysModule } from 'src/modules/core/keys/keys.module';
@@ -29,6 +30,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
 @Module({
   imports: [
     RepositoryModule,
+    EmailTemplatesModule,
     UsersModule,
     FloorsModule,
     ZonesModule,

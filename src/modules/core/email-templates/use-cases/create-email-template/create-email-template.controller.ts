@@ -14,8 +14,8 @@ export class CreateEmailTemplateController {
     private readonly createEmailTemplateUseCase: CreateEmailTemplateUseCase,
   ) {}
 
-  @Post('email-templates')
   @Version('1')
+  @Post('email-templates')
   @ApiOperation({
     summary: 'Create a new email template',
   })

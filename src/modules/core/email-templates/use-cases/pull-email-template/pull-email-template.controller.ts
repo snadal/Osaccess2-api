@@ -18,7 +18,7 @@ export class PullEmailTemplateController {
   ) {}
 
   @Version('1')
-  @Post('email-templates')
+  @Post('email-templates/pull')
   @ApiOperation({
     summary: 'Pull email template',
   })

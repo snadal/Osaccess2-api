@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Version } from '@nestjs/common';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
@@ -11,7 +11,8 @@ export class PostEmailTemplateSendController {
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
   ) {}
 
-  @Post('v1/email-templates/send')
+  @Post('email-templates/send')
+  @Version('1')
   async postEmailTemplateSend(
     @Body() postEmailTemplateSendDto: PostEmailTemplateSendDto,
   ): Promise<{ data: { name: string }; body: string }> {

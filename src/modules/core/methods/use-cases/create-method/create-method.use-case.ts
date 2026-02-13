@@ -8,6 +8,9 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
+import { PostEmailTemplateSendUseCase } from 'src/modules/core/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
+import { ListExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/list-extension-settings/list-extension-settings.use-case';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
@@ -28,6 +31,9 @@ import { Repository } from 'typeorm';
 import { Method, METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
 import { CreateMethodDto } from './create-method.dto';
+
+/** ID del template de email para envío de códigos PIN. Configurable por tenant. */
+const EMAIL_TEMPLATE_SEND_PIN_CODES_ID = 70;
 
 /*
   Method creation flow (step-by-step):
@@ -53,6 +59,8 @@ export class CreateMethodUseCase {
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly createKeyUseCase: CreateKeyUseCase,
+    private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
+    private readonly listExtensionSettingsUseCase: ListExtensionSettingsUseCase,
   ) {}
 
   async execute(
@@ -108,6 +116,7 @@ export class CreateMethodUseCase {
       const permissionResponse = await this.getPermissionUseCase.execute({
         id: permissionId,
         includeRelations: [
+          PERMISSION_ENTITY_INCLUDE_ENUM.OWNER,
           PERMISSION_ENTITY_INCLUDE_ENUM.ZONES,
           PERMISSION_ENTITY_INCLUDE_ENUM.FLOORS,
           PERMISSION_ENTITY_INCLUDE_ENUM.SPACES,
@@ -243,12 +252,82 @@ export class CreateMethodUseCase {
 
     // SEND EMAIL OR SMS
 
-    if (email) {
-      // TODO: IMPLEMENT EMAIL SENDING
+    const emailToSend = email ?? permission.owner?.email;
+    if (emailToSend) {
       this.logger.debug(
         'CreateMethodUseCase',
-        `Sending email to ${email} for method ${savedMethod.id}`,
+        `Sending email to ${emailToSend} for method ${savedMethod.id}`,
       );
+
+      const tenant = (this.request as any).tenant;
+      const hotelName = tenant?.name ?? tenant?.subdomain ?? 'Hotel';
+      const spaceCode =
+        permission.spaces?.[0]?.code ?? permission.subSpaces?.[0]?.space?.code;
+      const roomNumber =
+        permission.subSpaces?.[0]?.name ??
+        permission.spaces?.[0]?.description ??
+        (spaceCode !== null &&
+        spaceCode !== undefined &&
+        tenant?.infrastructureCodeDigitsForRoomSpaces !== null &&
+        tenant?.infrastructureCodeDigitsForRoomSpaces !== undefined
+          ? formatCodeWithZeros(
+              tenant.infrastructureCodeDigitsForRoomSpaces,
+              spaceCode,
+            )
+          : String(spaceCode ?? ''));
+      const formatReservationDate = (d: Date | null | undefined): string => {
+        if (!d) {
+          return '';
+        }
+        return new Date(d).toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+      };
+      const locator = [tenant?.address, tenant?.city, tenant?.country]
+        .filter(Boolean)
+        .join(', ');
+
+      let appUrlIos = '';
+      let appUrlAndroid = '';
+      try {
+        const extSettingsResponse =
+          await this.listExtensionSettingsUseCase.execute({ limit: 1 });
+        const extSettings = extSettingsResponse.data?.[0];
+        if (extSettings) {
+          appUrlIos = extSettings.ekeyMethodMovileAppIOSURL ?? '';
+          appUrlAndroid = extSettings.ekeyMethodMovileAppAndroidURL ?? '';
+        }
+      } catch {
+        // Extension settings optional; use empty URLs
+      }
+
+      try {
+        await this.postEmailTemplateSendUseCase.execute({
+          id: EMAIL_TEMPLATE_SEND_PIN_CODES_ID,
+          to: emailToSend,
+          content: {
+            hotelName,
+            passwordApp: keys?.[0]?.value ?? value ?? '',
+            roomNumber,
+            reservationFrom: formatReservationDate(permission.validFrom),
+            reservationTo: formatReservationDate(permission.validTo),
+            locator: locator || undefined,
+            appUrlIos,
+            appUrlAndroid,
+          },
+        });
+        this.logger.debug(
+          'CreateMethodUseCase',
+          `Email sent successfully to ${emailToSend} for method ${savedMethod.id}`,
+        );
+      } catch (error) {
+        this.logger.warn(
+          'CreateMethodUseCase',
+          `Failed to send email to ${emailToSend} for method ${savedMethod.id}: ${error?.message ?? error}`,
+        );
+      }
     }
     if (phoneNumber) {
       // TODO: IMPLEMENT SMS SENDING
