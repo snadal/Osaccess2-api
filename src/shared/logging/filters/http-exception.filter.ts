@@ -202,12 +202,13 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       );
       this.sendErrorResponse(response, problemDetails);
 
-      // Handle logging persistence and service availability
+      // Handle logging persistence and service availability (include response body for debugging)
       await this.handleLoggingAndAvailability(
         requestContext,
         errorContext,
         exception,
         startTime,
+        problemDetails,
       );
     } catch (error) {
       // Fallback error handling for internal filter errors
@@ -346,6 +347,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
     errorContext: any,
     exception: any,
     startTime: number,
+    responseBody?: ProblemDetails,
   ): Promise<void> {
     // Handle service unavailable exceptions - don't attempt to save logs
     if (isReportException(exception)) {
@@ -361,6 +363,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
         requestContext,
         errorContext,
         startTime,
+        responseBody,
       );
       await this.createHttpLogUseCase.execute(httpLogDto);
     } catch (error) {
@@ -379,6 +382,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
     requestContext: any,
     errorContext: any,
     startTime: number,
+    responseBody?: ProblemDetails,
   ): CreateHttpLogDto {
     const { method, urlWithoutQuery, query, body, ip, headers, user, traceId } =
       requestContext;
@@ -393,7 +397,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       userAgent: headers['user-agent'] || null,
       ipAddress: ip,
       requestBody: body ? JSON.stringify(body) : null,
-      responseBody: null, // Error responses don't have response data
+      responseBody: responseBody != null ? JSON.stringify(responseBody) : null,
       queryParams:
         query && Object.keys(query).length > 0 ? JSON.stringify(query) : null,
       errorMessage: message,

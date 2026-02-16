@@ -11,7 +11,25 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { HttpLog } from '../../entities/http-log.entity';
-import { ListHttpLogsDto } from './list-http-logs.dto';
+import { HttpLogStatusCodeRange, ListHttpLogsDto } from './list-http-logs.dto';
+
+/** List endpoint omits these by default to keep response size safe (avoid RangeError on JSON.stringify) */
+const HEAVY_FIELDS = ['queryParams', 'requestBody', 'responseBody'] as const;
+
+const LIST_SAFE_FIELDS = [
+  'id',
+  'createdAt',
+  'traceId',
+  'userId',
+  'direction',
+  'method',
+  'url',
+  'statusCode',
+  'errorMessage',
+  'ipAddress',
+  'userAgent',
+  'responseTime',
+] as const;
 
 @Injectable({ scope: Scope.REQUEST })
 export class ListHttpLogsUseCase {
@@ -27,14 +45,28 @@ export class ListHttpLogsUseCase {
 
     const {
       ids,
+      createdAtStart,
+      createdAtEnd,
+      statusCodeRanges,
+      traceId,
       includeSensitiveFields,
       fields,
       includeRelations,
       page = 1,
-      limit = 10,
+      limit: rawLimit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
     } = listHttpLogsDto;
+
+    const limit = (() => {
+      const n = Number(rawLimit);
+      if (!Number.isFinite(n) || n < 0) return 20;
+      if (n === -1) return 100;
+      if (n === 0 || n > 1000) return 20;
+      return n;
+    })();
+    const pageNum =
+      Number.isFinite(Number(page)) && Number(page) >= 1 ? Number(page) : 1;
 
     // REPOSITORY
 
@@ -50,44 +82,83 @@ export class ListHttpLogsUseCase {
       queryBuilder.andWhere('httpLog.id IN (:...ids)', { ids });
     }
 
+    if (traceId?.trim()) {
+      queryBuilder.andWhere('httpLog.traceId = :traceId', {
+        traceId: traceId.trim(),
+      });
+    }
+
+    if (createdAtStart) {
+      queryBuilder.andWhere('httpLog.createdAt >= :createdAtStart', {
+        createdAtStart,
+      });
+    }
+    if (createdAtEnd) {
+      queryBuilder.andWhere('httpLog.createdAt <= :createdAtEnd', {
+        createdAtEnd,
+      });
+    }
+
+    if (statusCodeRanges?.length > 0) {
+      const ranges: Array<{ min: number; max: number }> = [];
+      for (const range of statusCodeRanges as HttpLogStatusCodeRange[]) {
+        switch (range) {
+          case '2XX':
+            ranges.push({ min: 200, max: 299 });
+            break;
+          case '3XX':
+            ranges.push({ min: 300, max: 399 });
+            break;
+          case '4XX':
+            ranges.push({ min: 400, max: 499 });
+            break;
+          case '5XX':
+            ranges.push({ min: 500, max: 599 });
+            break;
+        }
+      }
+      if (ranges.length > 0) {
+        queryBuilder.andWhere(
+          ranges
+            .map(
+              (_, i) =>
+                `(httpLog.statusCode >= :min${i} AND httpLog.statusCode <= :max${i})`,
+            )
+            .join(' OR '),
+          Object.fromEntries(
+            ranges.flatMap((r, i) => [
+              [`min${i}`, r.min],
+              [`max${i}`, r.max],
+            ]),
+          ),
+        );
+      }
+    }
+
     // INCLUDE DELETED RECORDS
     // HttpLogs don't have isActive field, so we don't filter by it
     // All logs are always included unless explicitly filtered by other criteria
 
     // FIELD SELECTION
+    // Default: select only list-safe fields (exclude queryParams, requestBody, responseBody)
+    // to avoid RangeError: Invalid string length when serializing the response.
     if (fields?.length > 0) {
-      // Validate that all requested fields exist in the entity
       const validFields = RepositoryUtils.validateEntityFields(
         httpLogRepository,
         fields,
       );
-
       const selectedFields = validFields.map(field => `httpLog.${field}`);
       queryBuilder.select(selectedFields);
-
       if (!selectedFields.includes('httpLog.id')) {
         queryBuilder.addSelect('httpLog.id');
       }
     } else {
-      queryBuilder.select('httpLog');
-    }
-
-    // INCLUDE SENSITIVE FIELDS
-    if (includeSensitiveFields) {
-      const sensitiveFields = ['requestBody', 'responseBody', 'queryParams']; // Define per entity
-
-      // Validate and filter sensitive fields using ValidationUtils
-      const validSensitiveFields =
-        RepositoryUtils.validateEntitySensitiveFields({
-          repository: httpLogRepository,
-          requestedSensitiveFields: sensitiveFields,
-        });
-
-      if (validSensitiveFields.length > 0) {
-        queryBuilder.addSelect(
-          validSensitiveFields.map(field => `httpLog.${field}`),
-        );
-      }
+      const safeFields =
+        includeSensitiveFields === true
+          ? [...LIST_SAFE_FIELDS, ...HEAVY_FIELDS]
+          : [...LIST_SAFE_FIELDS];
+      const selectedFields = safeFields.map(f => `httpLog.${f}`);
+      queryBuilder.select(selectedFields);
     }
 
     // INCLUDE RELATIONS
@@ -108,14 +179,12 @@ export class ListHttpLogsUseCase {
     );
     queryBuilder.orderBy(`httpLog.${validatedSortField}`, order);
 
-    // PAGINATION
-    if (limit > 0) {
-      const offset = (page - 1) * limit;
-      queryBuilder.skip(offset).take(limit);
-    }
-    if (limit === 0) {
-      queryBuilder.take(0);
-    }
+    // PAGINATION (limit -1 treated as 100; invalid page/limit fallback to safe defaults)
+    RepositoryUtils.applyPagination({
+      queryBuilder,
+      page: pageNum,
+      limit,
+    });
 
     // EXECUTE QUERIES
 
@@ -129,7 +198,7 @@ export class ListHttpLogsUseCase {
     return buildListResponse<HttpLog>({
       data: httpLogs,
       total,
-      page,
+      page: pageNum,
       limit,
       sort,
       order,
