@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Version } from '@nestjs/common';
 import { GetHotelManagmentGuestListDto } from 'src/modules/extensions/hotel-management/queries/get-hotel-managment-guest-list/get-hotel-managment-guest-list.dto';
 import { GetHotelManagmentGuestListUseCase } from 'src/modules/extensions/hotel-management/queries/get-hotel-managment-guest-list/get-hotel-managment-guest-list.use-case';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
@@ -10,7 +10,8 @@ export class GetHotelManagmentGuestListController {
     private readonly getHotelManagmentGuestListUseCase: GetHotelManagmentGuestListUseCase,
   ) {}
 
-  @Get('v1/extensions/hotel-management/guests')
+  @Version('1')
+  @Get('extensions/hotel-management/guests')
   async getHotelManagmentGuestList(
     @Query()
     getHotelManagmentGuestListDto: GetHotelManagmentGuestListDto,

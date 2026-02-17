@@ -40,3 +40,12 @@ export type OmnilockUnlockLockResponseDto = OmnilockHttpClientResponseDto;
   "description": "Success, none error message received"
 }
 */
+
+/* Specific error codes:
+{
+  "errcode": 30001,
+  "errmsg": "Do not have permission",
+  "description": "There is no permission for this interface"
+}
+Este codigo significa que existe una Key en el usuario pero esta fuera del rango de fechas.
+*/

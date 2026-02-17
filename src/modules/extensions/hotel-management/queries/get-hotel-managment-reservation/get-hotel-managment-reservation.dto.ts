@@ -1,0 +1,36 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
+import {
+  PERMISSION_ENTITY_FIELDS_ENUM,
+  PERMISSION_ENTITY_INCLUDE_ENUM,
+} from 'src/modules/core/permissions/entities/permission.entity';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+export class GetHotelManagmentReservationDto {
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeDeleted?: boolean;
+
+  @ApiPropertyOptional({
+    enum: PERMISSION_ENTITY_FIELDS_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(PERMISSION_ENTITY_FIELDS_ENUM, { each: true })
+  fields?: PERMISSION_ENTITY_FIELDS_ENUM[];
+
+  @ApiPropertyOptional({
+    enum: PERMISSION_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(PERMISSION_ENTITY_INCLUDE_ENUM, { each: true })
+  includeRelations?: PERMISSION_ENTITY_INCLUDE_ENUM[];
+}

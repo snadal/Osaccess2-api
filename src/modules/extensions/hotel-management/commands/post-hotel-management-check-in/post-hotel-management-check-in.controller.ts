@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Request } from '@nestjs/common';
+import { Body, Controller, Post, Request, Version } from '@nestjs/common';
 import { PostHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/commands/post-hotel-management-check-in/post-hotel-management-check-in.dto';
 import { PostHotelManagementCheckInUseCase } from 'src/modules/extensions/hotel-management/commands/post-hotel-management-check-in/post-hotel-management-check-in.use-case';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
@@ -10,7 +10,8 @@ export class PostHotelManagementCheckInController {
     private readonly postHotelManagementCheckInUseCase: PostHotelManagementCheckInUseCase,
   ) {}
 
-  @Post('v1/extensions/hotel-management/check-in')
+  @Version('1')
+  @Post('extensions/hotel-management/check-in')
   async postHotelManagementCheckIn(
     @Request() req: any,
     @Body() postHotelManagementCheckInDto: PostHotelManagementCheckInDto,

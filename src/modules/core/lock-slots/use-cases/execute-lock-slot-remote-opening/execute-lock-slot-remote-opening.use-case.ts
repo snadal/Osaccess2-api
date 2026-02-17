@@ -82,17 +82,18 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       );
     }
 
-    // Get user from request
-    const userOwnerRequest = (this.request as any).user;
+    // Resolve user: optional userId in DTO (e.g. guest flow uses permission owner), otherwise request.user
+    const requestedUserId =
+      executeLockSlotRemoteOpeningDto.userId ?? (this.request as any).user?.id;
 
-    if (!userOwnerRequest?.id) {
+    if (!requestedUserId) {
       throw new UnauthorizedException('User not found in request.');
     }
 
     let userOwner: User = null;
     try {
       const userOwnerResponse = await this.getUserUseCase.execute({
-        id: userOwnerRequest.id,
+        id: requestedUserId,
         includeSensitiveFields: true, // We need omnilockPassword
       });
       userOwner = userOwnerResponse.data;

@@ -1,13 +1,16 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  IsArray,
   IsBoolean,
   IsDate,
   IsEmail,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class PostHotelManagementCheckInDto {
@@ -44,6 +47,14 @@ export class PostHotelManagementCheckInDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
   validTo: Date; // Timestamp in miliseconds
+
+  @ApiPropertyOptional({
+    description: 'Reservation/booking code to store on the permission.',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  code?: string;
 
   @ApiProperty({
     type: Number,
@@ -96,4 +107,18 @@ export class PostHotelManagementCheckInDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   invalidateConflictingPermissions?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Access method types to create for this reservation (e.g. MOBILE_KEY, PIN_CODE).',
+    enum: METHOD_ENTITY_TYPE_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) =>
+    Array.isArray(value) ? value : value ? [value] : [],
+  )
+  @IsArray()
+  @IsEnum(METHOD_ENTITY_TYPE_ENUM, { each: true })
+  methodTypes?: METHOD_ENTITY_TYPE_ENUM[];
 }

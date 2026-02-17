@@ -9,6 +9,8 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
+import { Method } from 'src/modules/core/methods/entities/method.entity';
+import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
@@ -37,6 +39,7 @@ export class PostHotelManagementCheckInUseCase {
     private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
+    private readonly createMethodUseCase: CreateMethodUseCase,
   ) {}
 
   async execute(
@@ -46,15 +49,17 @@ export class PostHotelManagementCheckInUseCase {
 
     const {
       userCreatorId,
-      //email,  // Podrian usarse para el usuario guest.
-      //phoneNumber,
+      email,
+      phoneNumber,
       validFrom,
       validTo,
+      code,
       spaceIds,
       subSpaceIds,
       skipWarningForInvalidLockSlots = false,
       skipWarningForConflictingPermissions = false,
       invalidateConflictingPermissions = false,
+      methodTypes = [],
     } = postHotelManagementCheckInDto;
 
     // INPUT VALIDATION
@@ -119,9 +124,19 @@ export class PostHotelManagementCheckInUseCase {
 
     const spaceCode = spaces[0].code || subSpaces[0].space.code;
 
-    // CREATE GUEST USER
-
     const tenant = this.request.tenant;
+    // Código simple tipo vuelo: 6 caracteres alfanuméricos (ej. AB3X9K).
+    const reservationCode =
+      code ||
+      (() => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        return Array.from(
+          { length: 6 },
+          () => chars[Math.floor(Math.random() * chars.length)],
+        ).join('');
+      })();
+
+    // CREATE GUEST USER
 
     let guestUser: User = null;
 
@@ -165,8 +180,37 @@ export class PostHotelManagementCheckInUseCase {
       skipWarningForInvalidLockSlots,
       skipWarningForConflictingPermissions,
       invalidateConflictingPermissions,
+      code: reservationCode,
+      isReserved: true,
     });
     guestPermission = guestPermissionResponse.data;
+
+    // CREATE REQUESTED METHODS
+
+    const createdMethods: Method[] = [];
+    if (methodTypes.length > 0 && (email || phoneNumber)) {
+      for (const type of methodTypes) {
+        try {
+          const methodResponse = await this.createMethodUseCase.execute({
+            permissionId: guestPermission.id,
+            type,
+            email: email || undefined,
+            phoneNumber: phoneNumber || undefined,
+            invalidatePreviousMethods: false,
+          });
+          if (methodResponse?.data) {
+            createdMethods.push(methodResponse.data);
+          }
+        } catch (err) {
+          if (!(err instanceof NotFoundException)) {
+            this.logger.warn(
+              'POST /hotel-management/check-in',
+              `Failed to create method ${type}: ${err?.message ?? err}`,
+            );
+          }
+        }
+      }
+    }
 
     // EXTENSION LOG
 
@@ -180,6 +224,7 @@ export class PostHotelManagementCheckInUseCase {
     return {
       guestUser,
       guestPermission,
+      methods: createdMethods,
     };
   }
 }

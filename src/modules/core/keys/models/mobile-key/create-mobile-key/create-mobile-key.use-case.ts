@@ -135,12 +135,10 @@ export class CreateMobileKeyUseCase {
     let ownerOmnilockPassword: string;
 
     if (ownerUser?.omnilockUsername && ownerUser?.omnilockPassword) {
-      // Reuse existing Omnilock credentials if present.
       ownerOmnilockUsername = ownerUser.omnilockUsername;
       ownerOmnilockPassword = ownerUser.omnilockPassword;
     } else {
-      // Create Omnilock credentials for the owner user.
-      // Password is generated randomly (6 digits only).
+      // Create Omnilock user with tenant-prefixed username the first time (subdomain-user-id).
       const generateOmnilockPassword = (): string =>
         Math.floor(Math.random() * 900000 + 100000).toString();
 
