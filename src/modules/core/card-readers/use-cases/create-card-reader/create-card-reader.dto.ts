@@ -54,4 +54,15 @@ export class CreateCardReaderDto {
   @Type(() => Boolean)
   @IsBoolean()
   isACR?: boolean = false;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    default: false,
+    description: 'Whether this card reader is the default recorder to use',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @Type(() => Boolean)
+  @IsBoolean()
+  isDefault?: boolean;
 }

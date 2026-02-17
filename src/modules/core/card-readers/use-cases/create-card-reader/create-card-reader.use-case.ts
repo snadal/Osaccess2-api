@@ -28,11 +28,32 @@ export class CreateCardReaderUseCase {
       url,
       mac,
       isACR = false,
+      isDefault,
     } = createCardReaderDto;
 
     // REPOSITORY
     const cardReaderRepository: Repository<CardReader> =
       await this.repositoryService.getRepository(CardReader);
+
+    // If it's the first card reader (per tenant), mark it as default by default
+    // unless the client explicitly sends isDefault = false.
+    let effectiveIsDefault = isDefault;
+    if (effectiveIsDefault === undefined) {
+      const totalExisting = await cardReaderRepository.count();
+      if (totalExisting === 0) {
+        effectiveIsDefault = true;
+      }
+    }
+
+    // Ensure only one default card reader (per tenant)
+    if (effectiveIsDefault === true) {
+      await cardReaderRepository
+        .createQueryBuilder()
+        .update(CardReader)
+        .set({ isDefault: false })
+        .where('isDefault = :isDefault', { isDefault: true })
+        .execute();
+    }
 
     // CONFLICT VALIDATION (if name is provided)
     if (name) {
@@ -62,6 +83,7 @@ export class CreateCardReaderUseCase {
       url,
       mac,
       isACR,
+      isDefault: effectiveIsDefault ?? false,
     });
 
     // SAVE NEW MODEL TO DATABASE

@@ -102,12 +102,33 @@ export class UpdateCardReaderUseCase {
     const cardReaderRepository: Repository<CardReader> =
       await this.repositoryService.getRepository(CardReader);
 
+    // If there is only one card reader (per tenant), mark it as default by default
+    // unless the client explicitly sends isDefault = false.
+    let effectiveUpdateDto: UpdateCardReaderDto = updateCardReaderDto;
+    if (effectiveUpdateDto.isDefault === undefined) {
+      const totalExisting = await cardReaderRepository.count();
+      if (totalExisting === 1 && existingCardReader.isDefault !== true) {
+        effectiveUpdateDto = { ...effectiveUpdateDto, isDefault: true };
+      }
+    }
+
+    // Ensure only one default card reader (per tenant)
+    if (effectiveUpdateDto.isDefault === true) {
+      await cardReaderRepository
+        .createQueryBuilder()
+        .update(CardReader)
+        .set({ isDefault: false })
+        .where('isDefault = :isDefault', { isDefault: true })
+        .andWhere('id != :id', { id })
+        .execute();
+    }
+
     // UPDATE
     const updatedCardReader = await RepositoryUtils.save({
       repository: cardReaderRepository,
       entity: {
         ...existingCardReader,
-        ...updateCardReaderDto,
+        ...effectiveUpdateDto,
       } as CardReader,
       operation: 'updating',
       logger: this.logger,

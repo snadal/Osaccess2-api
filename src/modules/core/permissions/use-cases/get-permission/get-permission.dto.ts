@@ -1,6 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import {
   PERMISSION_ENTITY_FIELDS_ENUM,
   PERMISSION_ENTITY_INCLUDE_ENUM,
@@ -15,6 +21,14 @@ export class GetPermissionDto {
   @Type(() => Number)
   @IsNumber()
   id?: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Reservation code (permission code) like MD3X-DX42',
+  })
+  @IsOptional()
+  @IsString()
+  code?: string;
 
   @ApiPropertyOptional({
     type: Boolean,

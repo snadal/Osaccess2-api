@@ -30,6 +30,8 @@ export enum KEY_ENTITY_FIELDS_ENUM {
   VALUE = 'value',
   ATTEMPTS = 'attempts',
   ERROR = 'error',
+  IS_FAILED = 'isFailed',
+  FAILED_AT = 'failedAt',
   //RAW = 'raw', // select: false
   IS_RECORDED = 'isRecorded',
   RECORDED_AT = 'recordedAt',
@@ -110,6 +112,14 @@ export class Key {
   // If it fails, catch the last error.
   @Column({ nullable: true })
   error: string;
+
+  // If the key recording failed. By default is false.
+  @Column({ default: false })
+  isFailed: boolean;
+
+  // When the key recording failed.
+  @Column({ nullable: true })
+  failedAt: Date;
 
   // Raw response. If it fails, catch the last raw response.
   @Column({ type: 'json', nullable: true, select: false })

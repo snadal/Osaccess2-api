@@ -1,9 +1,15 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
-import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
+import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
@@ -23,18 +29,21 @@ export class GetPermissionUseCase {
   ): Promise<CommonSingleResponseDto<Permission>> {
     // INPUT DESTRUCTURING
 
-    const { id, includeDeleted, fields, includeRelations } = getPermissionDto;
+    const { id, code, includeDeleted, fields, includeRelations } =
+      getPermissionDto;
 
     // INPUT VALIDATION
 
-    ValidationUtils.validateRequiredFields({
-      id,
-    });
+    if (!id && (!code || String(code).trim().length === 0)) {
+      throw new BadRequestException(`Either 'id' or 'code' is required.`);
+    }
 
     // REPOSITORY
 
     const permissionRepository: Repository<Permission> =
       await this.repositoryService.getRepository(Permission);
+
+    const normalizedCode = code ? String(code).trim().toUpperCase() : undefined;
 
     // BUILD QUERY
 
@@ -42,7 +51,13 @@ export class GetPermissionUseCase {
 
     // WHERE CONDITIONS
 
-    queryBuilder.where('permission.id = :id', { id });
+    if (id) {
+      queryBuilder.where('permission.id = :id', { id });
+    } else {
+      queryBuilder.where('TRIM(UPPER(permission.code)) = :code', {
+        code: normalizedCode,
+      });
+    }
 
     // INCLUDE DELETED RECORDS
 
@@ -79,8 +94,13 @@ export class GetPermissionUseCase {
       });
 
     if (!permission) {
+      if (id) {
+        throw new NotFoundException(
+          `Permission with ID ${id} not found. Please provide a valid identifier.`,
+        );
+      }
       throw new NotFoundException(
-        `Permission with ID ${id} not found. Please provide a valid identifier.`,
+        `Permission with code '${normalizedCode}' not found. Please provide a valid reservation code.`,
       );
     }
 

@@ -61,4 +61,14 @@ export class UpdateCardReaderDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   isACR?: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+    description: 'Whether this card reader is the default recorder to use',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isDefault?: boolean;
 }

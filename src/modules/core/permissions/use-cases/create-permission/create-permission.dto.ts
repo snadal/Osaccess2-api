@@ -1,6 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsDate, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsBoolean,
+  IsDate,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class CreatePermissionDto {
@@ -136,4 +142,23 @@ export class CreatePermissionDto {
   @IsBoolean()
   invalidateConflictingPermissions?: boolean;
   // Premisa: Si se decide invalidar, se invalidan todos los permisos con isReserved = true. Donde se analizan los Space y SubSpace con canBeReserved = true que entran en el conflicto.
+
+  @ApiPropertyOptional({
+    description:
+      'Reservation or booking code. USE CASE: Hotel Management Check-In',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  code?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Whether this permission is a reservation (e.g. hotel stay). USE CASE: Hotel Management Check-In',
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isReserved?: boolean;
 }

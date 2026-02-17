@@ -18,6 +18,7 @@ export enum CARD_READER_ENTITY_FIELDS_ENUM {
   URL = 'url',
   MAC = 'mac',
   IS_ACR = 'isACR',
+  IS_DEFAULT = 'isDefault',
 }
 
 export enum CARD_READER_ENTITY_INCLUDE_ENUM {}
@@ -62,4 +63,7 @@ export class CardReader {
 
   @Column({ nullable: false, default: false })
   isACR: boolean;
+
+  @Column({ nullable: false, default: false })
+  isDefault: boolean;
 }
