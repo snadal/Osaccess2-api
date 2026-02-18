@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.34.0] 18/02/2025
+
+### Added
+
+- feature/129. Actualizar API Client de DOSAccessWeb para estar al dia con DOSAccessService V0.32.0+. Restructura de Hooks para centralizar los datos.
+- feature/117. Marketplace con Datos reales. Solucionado en feature/129.
+- feature/116. Actualizar Reservas del Hotel para utilizar datos reales. Solucionado en feature/129.
+
 ## [0.33.1] 11/02/2025
 
 ### Added
