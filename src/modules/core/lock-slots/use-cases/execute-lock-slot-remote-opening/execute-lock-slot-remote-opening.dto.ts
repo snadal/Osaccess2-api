@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsNumber, IsOptional } from 'class-validator';
 
 export class ExecuteLockSlotRemoteOpeningDto {
   @ApiProperty({
@@ -22,18 +22,4 @@ export class ExecuteLockSlotRemoteOpeningDto {
   @Type(() => Number)
   @IsNumber()
   userId?: number;
-
-  /**
-   * When true, use tenant Omnilock credentials for unlock (e.g. hotel remote opening by reservation code).
-   * Authorization (code + lock slot in reservation) must be done by the caller.
-   */
-  @ApiPropertyOptional({
-    type: Boolean,
-    description:
-      'Use tenant (hotel) Omnilock credentials for unlock instead of user credentials; used when guest has no Omnilock permission (e.g. hotel remote opening by code).',
-  })
-  @IsOptional()
-  @Transform(({ value }) => value === true || value === 'true')
-  @IsBoolean()
-  useTenantCredentials?: boolean;
 }
