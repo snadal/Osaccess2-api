@@ -50,6 +50,7 @@ export class StaffManagementSendCredentialsUseCase {
       createKeycardDataOnLock,
       createMobileKey,
       createPinCode,
+      keycardUid,
     } = staffManagementSendCredentialsDto;
 
     // INPUT VALIDATION
@@ -66,6 +67,12 @@ export class StaffManagementSendCredentialsUseCase {
     ) {
       throw new UnprocessableEntityException(
         'At least one credential type must be selected (createKeycardDataOnCard, createKeycardDataOnLock, createMobileKey, createPinCode)',
+      );
+    }
+
+    if (createKeycardDataOnLock && !keycardUid?.trim()) {
+      throw new UnprocessableEntityException(
+        'keycardUid is required when createKeycardDataOnLock is true. Obtain the card UID from the card reader (e.g. POST /card/uid) and send it as keycardUid.',
       );
     }
 
@@ -216,7 +223,7 @@ export class StaffManagementSendCredentialsUseCase {
       }
     }
 
-    // Create IC Card method
+    // Create IC Card method (data on card)
     if (createKeycardDataOnCard) {
       this.logger.info(
         'StaffManagementSendCredentialsUseCase',
@@ -233,6 +240,28 @@ export class StaffManagementSendCredentialsUseCase {
         this.logger.warn(
           'StaffManagementSendCredentialsUseCase',
           `Failed to create Keycard Data On Card method: ${error.message}`,
+        );
+      }
+    }
+
+    // Create Keycard Data On Lock method (value = card UID from reader)
+    if (createKeycardDataOnLock && keycardUid?.trim()) {
+      this.logger.info(
+        'StaffManagementSendCredentialsUseCase',
+        `Creating Keycard Data On Lock method for permission ${user.ownedPermissions[0].id} with keycardUid`,
+      );
+      try {
+        const keycardDataOnLockResponse =
+          await this.createMethodUseCase.execute({
+            permissionId: user.ownedPermissions[0].id,
+            type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK,
+            value: keycardUid.trim(),
+          });
+        createdMethods.push(keycardDataOnLockResponse.data);
+      } catch (error) {
+        this.logger.warn(
+          'StaffManagementSendCredentialsUseCase',
+          `Failed to create Keycard Data On Lock method: ${error.message}`,
         );
       }
     }

@@ -250,10 +250,12 @@ export class CreateMethodUseCase {
       `User ${userCreatorId} has created successfully the new method with id ${savedMethod.id} for permission ${permission.id} with type ${type}, value ${value ?? 'none'}, email ${email ?? 'none'}, phone number ${phoneNumber ?? 'none'} and invalidate previous methods ${invalidatePreviousMethods ? 'true' : 'false'} with keys [${keys.map(key => key.id).join(', ')}]`,
     );
 
-    // SEND EMAIL OR SMS
+    // SELECT EMAIL TEMPLATE TO SEND
+    //TODO: IMPLEMENT THIS
 
+    // SEND EMAIL OR SMS (email only for PIN_CODE type)
     const emailToSend = email ?? permission.owner?.email;
-    if (emailToSend) {
+    if (emailToSend && type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
       this.logger.debug(
         'CreateMethodUseCase',
         `Sending email to ${emailToSend} for method ${savedMethod.id}`,
@@ -329,6 +331,7 @@ export class CreateMethodUseCase {
         );
       }
     }
+
     if (phoneNumber) {
       // TODO: IMPLEMENT SMS SENDING
       this.logger.debug(

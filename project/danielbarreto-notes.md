@@ -76,3 +76,59 @@ LUIS
 - En OSA1 se permite grabar varias veces el mismo UID y aunqie no se da invalidar, salen en propiedad diderentes registros pero con mismo UID y activos. Pero nuevamente solo tiene los datos de la ultima grabacion.
 
 - Posibilidad de agregar nueva feature CardReaderJobs y asi permitir agregar tarjetas por grabar, consumo desde grabadores asyncronos e integraciones.
+
+------------------------------------------------------
+CHEMA 20/02/26
+
+—-
+
+Tris ------------
+ 
+En detalles de grabadores de tarjetas agregar para descargar cardosacxess, además en mensajes de error de cardosaccess poner ruta de cardosacxess en el ordenador por defecto para lazar el Exe
+ 
+Campo Ubicación para los gateways
+ 
+Si se quieren grabar más de 50 cerraduras en una tarjeta, lanzar mensaje de error claro de esto
+ 
+Poder reenviar credenciales de reservas desde el detalle de reservas
+ 
+Popup o algo para confirmar que todo fue bien en checkin hogel
+ 
+En español, tarjeta online y tarjeta codificada a los metod de sendcredentials
+ 
+En staff cuando cambia a permisos individuales pierde el perfil
+ 
+Contemplar edificio para remplazar zona o como entidad superior a zona
+ 
+Priorizndo que sea una entidas superior
+ 
+Panel para decidir porque Gateway van los datos a una cerradura
+ 
+Controlar retiradoa de gateways
+
+
+CHEMA -----------
+ 
+Paralabra para lector de tarjetas -> encoder o grabador de tarjetas
+ 
+En http logs, añadir ene el StatusCode la plabala OK en 200, etc,... Luego en para detail ofrecer una versión amigable de concclucion
+ 
+Nueva pagina como ocupación que muestre todas las habitaciones en grid con card para saber si esta libre o reservada, info variada en la card
+ 
+Aqui podrían ir en la card indicadores como temperatura, si el doble seguro esta puesto, etc, Para hoteles pequeños algo visual
+ 
+Web app con Slide para abrir
+ 
+hacer protoripoi de dialog con pulsado para abrir manteniendo pulsado y llena circulo de 1 seg
+ 
+Para web app pedir localización para solo permitir abrir a menos de 1km del hotel
+ 
+Importante: Cambio de Zona por Building en concepto, y Zona seria como profile que agrupa cosas
+ 
+Pero sin usuario
+ 
+ 
+En herramientas pag nueva de Reports para ver los reportados por usuario con traceId
+ 
+También Key List Startus de pending, saber cualses keys siguen pendientes
+----------------------------------------------------

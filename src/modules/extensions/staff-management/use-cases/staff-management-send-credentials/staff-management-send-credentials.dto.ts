@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class StaffManagementSendCredentialsDto {
@@ -34,6 +34,16 @@ export class StaffManagementSendCredentialsDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   createKeycardDataOnLock?: boolean = false;
+
+  @ApiPropertyOptional({
+    type: String,
+    description:
+      'Card UID for KEYCARD_DATA_ON_LOCK. Required when createKeycardDataOnLock is true. Obtained from card reader (e.g. POST /card/uid).',
+    example: '3C65D3C2',
+  })
+  @IsOptional()
+  @IsString()
+  keycardUid?: string;
 
   @ApiPropertyOptional({
     type: Boolean,
