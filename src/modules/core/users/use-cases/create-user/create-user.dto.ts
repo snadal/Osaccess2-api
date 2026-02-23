@@ -26,6 +26,14 @@ export class CreateUserDto {
   @IsNumber()
   roleId?: number;
 
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  shedulerId?: number;
+
   @ApiProperty({
     type: String,
   })

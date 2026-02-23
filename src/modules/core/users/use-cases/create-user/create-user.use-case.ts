@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
+import { GetShedulerUseCase } from 'src/modules/core/shedulers/use-cases/get-sheduler/get-sheduler.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -24,6 +25,7 @@ export class CreateUserUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getProfileUseCase: GetProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
+    private readonly getShedulerUseCase: GetShedulerUseCase,
   ) {}
 
   async execute(
@@ -31,7 +33,8 @@ export class CreateUserUseCase {
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
-    const { roleId, email, password, name, profileId, ...rest } = createUserDto;
+    const { roleId, shedulerId, email, password, name, profileId, ...rest } =
+      createUserDto;
 
     // INPUT VALIDATION
 
@@ -103,6 +106,24 @@ export class CreateUserUseCase {
       }
     }
 
+    // SHEDULER VALIDATION
+
+    let sheduler: any = null;
+
+    if (shedulerId) {
+      try {
+        const shedulerResponse = await this.getShedulerUseCase.execute({
+          id: shedulerId,
+        });
+        sheduler = shedulerResponse.data;
+      } catch (error) {
+        this.logger.warn('POST /users', error.message);
+        throw new NotFoundException(
+          `Sheduler with id ${shedulerId} not found.`,
+        );
+      }
+    }
+
     // ENCRYPTION (only if password is provided)
 
     let hashedPassword: string | undefined = undefined;
@@ -127,6 +148,11 @@ export class CreateUserUseCase {
     // ASSIGN ROLE
     if (role) {
       createdUserModel.role = role;
+    }
+
+    // ASSIGN SHEDULER
+    if (sheduler) {
+      createdUserModel.sheduler = sheduler;
     }
 
     // SAVE NEW MODEL TO DATABASE

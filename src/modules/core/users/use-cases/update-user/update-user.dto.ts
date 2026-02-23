@@ -36,6 +36,14 @@ export class UpdateUserDto {
   roleId?: number;
 
   @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  shedulerId?: number;
+
+  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()

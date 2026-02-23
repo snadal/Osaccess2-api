@@ -8,6 +8,7 @@ import { FloorsModule } from './floors/floors.module';
 import { GatewaySlotsModule } from './gateway-slots/gateway-slots.module';
 import { GatewaysModule } from './gateways/gateways.module';
 import { HttpLogsModule } from './http-logs/http-logs.module';
+import { IncidenceReportsModule } from './incidence-reports/incidence-reports.module';
 import { KeysModule } from './keys/keys.module';
 import { LockSlotRecordsModule } from './lock-slot-records/lock-slot-records.module';
 import { LockSlotsModule } from './lock-slots/lock-slots.module';
@@ -16,6 +17,7 @@ import { MethodsModule } from './methods/methods.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { RolesModule } from './roles/roles.module';
+import { ShedulersModule } from './shedulers/shedulers.module';
 import { SpaceTagsModule } from './space-tags/space-tags.module';
 import { SpacesModule } from './spaces/spaces.module';
 import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
@@ -26,6 +28,7 @@ import { ZonesModule } from './zones/zones.module';
 @Module({
   imports: [
     RolesModule,
+    ShedulersModule,
     RepositoryModule,
     ProfilesModule,
     ExtensionSettingsModule,
@@ -36,6 +39,7 @@ import { ZonesModule } from './zones/zones.module';
     GatewaysModule,
     GatewaySlotsModule,
     HttpLogsModule,
+    IncidenceReportsModule,
     KeysModule,
     LocksModule,
     LockSlotsModule,
@@ -60,6 +64,7 @@ import { ZonesModule } from './zones/zones.module';
     GatewaysModule,
     GatewaySlotsModule,
     HttpLogsModule,
+    IncidenceReportsModule,
     KeysModule,
     LocksModule,
     LockSlotsModule,
