@@ -46,7 +46,7 @@ export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
   IS_DEFAULT = 'isDefault',
 }
 
-export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
+export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM { }
 
 @Entity()
 export class EmailTemplate {
@@ -67,8 +67,8 @@ export class EmailTemplate {
   @Column({ default: true })
   isActive: boolean;
 
-  @Column({ default: true })
-  tebody: string;
+  // @Column({ default: true })
+  // tebody: string;
 
   /* RELATIONS */
 
@@ -102,4 +102,7 @@ export class EmailTemplate {
 
   @Column({ nullable: true })
   body: string;
+
+  @Column({ nullable: true })
+  params: string;
 }

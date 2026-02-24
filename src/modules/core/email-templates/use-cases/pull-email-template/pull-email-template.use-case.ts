@@ -7,6 +7,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { EmailTemplate } from '../../entities/email-template.entity';
+import { savePinCodeEmailTemplateToDatabase } from '../post-email-template-send/utils/render-email-template.utils';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PullEmailTemplateUseCase {
@@ -72,6 +73,23 @@ export class PullEmailTemplateUseCase {
           continue;
         }
 
+        // Resolver el body: si está vacío, usar el HTML default
+        let templateBody = item.body?.trim() || null;
+        if (!templateBody) {
+          templateBody = savePinCodeEmailTemplateToDatabase();
+          this.logger.info(
+            'PullEmailTemplateUseCase',
+            `Template ${reference} body is empty, using default HTML template`,
+          );
+        }
+
+        // Convertir params de string a esquema JSON y guardarlo como string JSON
+        let paramsSchemaString: string | null = null;
+        if (item.params) {
+          const paramsSchema = this.parseParamsToSchema(item.params);
+          paramsSchemaString = JSON.stringify(paramsSchema);
+        }
+
         const createEntity = emailTemplateRepository.create({
           reference,
           extension: item.extension || null,
@@ -80,7 +98,8 @@ export class PullEmailTemplateUseCase {
           version: item.version || '1.0.0',
           subject: item.subject || null,
           name: item.name || null,
-          body: item.body || null,
+          body: templateBody,
+          params: paramsSchemaString,
           isDefault: true,
           isActive: true,
         } as Partial<EmailTemplate>);
@@ -101,5 +120,66 @@ export class PullEmailTemplateUseCase {
       skipped: skipped,
       invalid: invalid,
     };
+  }
+
+  /**
+   * Convierte un string de params (ej: "<<hotelName>> <<roomNumber>>, <<reservationFrom>>")
+   * a un esquema JSON válido para validación
+   */
+  private parseParamsToSchema(paramsString: string): Record<string, any> {
+    if (!paramsString || !paramsString.trim()) {
+      return {};
+    }
+
+    // Extraer nombres de variables del formato <<variable>>
+    const paramMatches = paramsString.match(/<<([^>]+)>>/g);
+    if (!paramMatches || paramMatches.length === 0) {
+      return {};
+    }
+
+    const schema: Record<string, any> = {};
+
+    // Mapeo de tipos comunes basado en el nombre de la variable
+    const typeMap: Record<string, 'string' | 'number' | 'boolean' | 'array' | 'object'> = {
+      hotelName: 'string',
+      roomNumber: 'string',
+      reservationFrom: 'string',
+      reservationTo: 'string',
+      locator: 'string',
+      passwordApp: 'string',
+      passcode: 'string',
+      passcodes: 'array',
+      appUrlIos: 'string',
+      appUrlAndroid: 'string',
+      descripcion: 'string',
+      keyboardPwd: 'string',
+    };
+
+    // Parámetros requeridos comunes
+    const requiredParams = ['hotelName', 'roomNumber', 'passwordApp'];
+
+    paramMatches.forEach((match) => {
+      // Extraer el nombre de la variable (sin << >>)
+      const varName = match.replace(/<<|>>/g, '').trim();
+      
+      // Si es un bloque condicional (<<#passcodes>>), tratarlo como array
+      if (varName.startsWith('#')) {
+        const arrayName = varName.substring(1);
+        schema[arrayName] = {
+          type: 'array',
+          required: false,
+          description: `Array de ${arrayName}`,
+        };
+      } else {
+        // Variable normal
+        schema[varName] = {
+          type: typeMap[varName] || 'string',
+          required: requiredParams.includes(varName),
+          description: `Parámetro ${varName}`,
+        };
+      }
+    });
+
+    return schema;
   }
 }
