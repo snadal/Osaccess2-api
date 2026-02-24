@@ -8,6 +8,8 @@ import {
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+
 export class ListPermissionDto extends CommonPaginationDto {
   @ApiPropertyOptional({
     type: Number,
@@ -43,4 +45,13 @@ export class ListPermissionDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(PERMISSION_ENTITY_INCLUDE_ENUM, { each: true })
   include?: PERMISSION_ENTITY_INCLUDE_ENUM[];
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM, { each: true })
+  extensions?: EXTENSION_MANAGEMENT_LIST_ENUM[];
 }

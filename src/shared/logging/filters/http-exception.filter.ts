@@ -397,7 +397,10 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       userAgent: headers['user-agent'] || null,
       ipAddress: ip,
       requestBody: body ? JSON.stringify(body) : null,
-      responseBody: responseBody != null ? JSON.stringify(responseBody) : null,
+      responseBody:
+        responseBody !== null && responseBody !== undefined
+          ? JSON.stringify(responseBody)
+          : null,
       queryParams:
         query && Object.keys(query).length > 0 ? JSON.stringify(query) : null,
       errorMessage: message,

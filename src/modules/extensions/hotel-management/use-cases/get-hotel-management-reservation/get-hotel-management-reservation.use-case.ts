@@ -2,8 +2,10 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { ListKeysUseCase } from 'src/modules/core/keys/use-cases/list-keys/list-keys.use-case';
-import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
-import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import {
   METHOD_ENTITY_INCLUDE_ENUM,
@@ -19,13 +21,13 @@ import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 
-import { GetHotelManagmentReservationDto } from './get-hotel-managment-reservation.dto';
+import { GetHotelManagementReservationDto } from './get-hotel-management-reservation.dto';
 
 export interface SubSpaceWithLockSlots extends SubSpace {
   lockSlots: LockSlot[];
 }
 
-export interface GetHotelManagmentReservationResponseData {
+export interface GetHotelManagementReservationResponseData {
   permission: Permission;
   mobileKey: {
     hasMethod: boolean;
@@ -41,7 +43,7 @@ export interface GetHotelManagmentReservationResponseData {
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetHotelManagmentReservationUseCase {
+export class GetHotelManagementReservationUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly getPermissionUseCase: GetPermissionUseCase,
@@ -52,9 +54,9 @@ export class GetHotelManagmentReservationUseCase {
 
   async execute(
     code: string,
-    dto: GetHotelManagmentReservationDto,
+    dto: GetHotelManagementReservationDto,
   ): Promise<
-    CommonSingleResponseDto<GetHotelManagmentReservationResponseData>
+    CommonSingleResponseDto<GetHotelManagementReservationResponseData>
   > {
     // Always include methods so we can verify MOBILE_KEY presence
     const includeRelations = Array.from(
@@ -128,14 +130,16 @@ export class GetHotelManagmentReservationUseCase {
         const subSpaceMap = new Map<number, SubSpaceWithLockSlots>();
         for (const ls of lockSlots) {
           const ssId = ls.subSpaceId ?? (ls as any)?.subSpace?.id;
-          if (!ssId) continue;
+          if (!ssId) {
+            continue;
+          }
 
           if (!subSpaceMap.has(ssId)) {
             const baseSubSpace = (ls as any)?.subSpace
               ? { ...(ls as any).subSpace }
               : ({ id: ssId } as any);
             subSpaceMap.set(ssId, {
-              ...(baseSubSpace as any),
+              ...baseSubSpace,
               lockSlots: [],
             });
           }

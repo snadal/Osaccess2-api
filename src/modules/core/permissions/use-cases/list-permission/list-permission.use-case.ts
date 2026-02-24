@@ -32,6 +32,7 @@ export class ListPermissionUseCase {
       includeDeleted,
       fields,
       include,
+      extensions,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
@@ -51,6 +52,12 @@ export class ListPermissionUseCase {
 
     if (ids?.length > 0) {
       queryBuilder.andWhere('permission.id IN (:...ids)', { ids });
+    }
+
+    if (extensions?.length > 0) {
+      queryBuilder.andWhere('permission.extension IN (:...extensions)', {
+        extensions,
+      });
     }
 
     // INCLUDE DELETED RECORDS

@@ -9,6 +9,7 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -20,17 +21,14 @@ import {
   SubSpace,
 } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
-import {
-  User,
-  USER_ENTITY_EXTENSION_ENUM,
-} from 'src/modules/core/users/entities/user.entity';
+import { User } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { PostHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/commands/post-hotel-management-check-in/post-hotel-management-check-in.dto';
+import { GenerateHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
-export class PostHotelManagementCheckInUseCase {
+export class GenerateHotelManagementCheckInUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
@@ -43,7 +41,7 @@ export class PostHotelManagementCheckInUseCase {
   ) {}
 
   async execute(
-    postHotelManagementCheckInDto: PostHotelManagementCheckInDto,
+    generateHotelManagementCheckInDto: GenerateHotelManagementCheckInDto,
   ): Promise<any> {
     // INPUT DESTRUCTURE
 
@@ -60,7 +58,7 @@ export class PostHotelManagementCheckInUseCase {
       skipWarningForConflictingPermissions = false,
       invalidateConflictingPermissions = false,
       methodTypes = [],
-    } = postHotelManagementCheckInDto;
+    } = generateHotelManagementCheckInDto;
 
     // INPUT VALIDATION
     if (!userCreatorId || !validFrom || !validTo) {
@@ -146,7 +144,7 @@ export class PostHotelManagementCheckInUseCase {
     );
 
     const guestUserResponse = await this.createUserUseCase.execute({
-      extension: USER_ENTITY_EXTENSION_ENUM.HOTEL_MANAGEMENT,
+      extension: EXTENSION_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
       name:
         'Guest@' +
         formatCodeWithZeros(

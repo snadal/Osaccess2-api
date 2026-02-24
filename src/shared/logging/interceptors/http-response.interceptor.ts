@@ -103,6 +103,27 @@ export class HttpResponseInterceptor implements NestInterceptor {
     const statusCode = response.statusCode;
     const responseTime = Date.now() - startTime;
 
+    let responseBodyStr: string | null = null;
+    if (responseData) {
+      // Truncate list responses to avoid storing massive payloads
+      if (
+        responseData.data &&
+        Array.isArray(responseData.data) &&
+        responseData.data.length > 0
+      ) {
+        const truncatedData = {
+          ...responseData,
+          data: responseData.data.map((item: any) =>
+            item?.id !== undefined ? { id: item.id } : { _truncated: true },
+          ),
+          _truncated: true,
+        };
+        responseBodyStr = JSON.stringify(truncatedData);
+      } else {
+        responseBodyStr = JSON.stringify(responseData);
+      }
+    }
+
     const httpLogDto: CreateHttpLogDto = {
       direction: HTTP_LOG_DIRECTION_ENUM.INBOUND,
       method,
@@ -112,7 +133,7 @@ export class HttpResponseInterceptor implements NestInterceptor {
       userAgent: headers['user-agent'] || null,
       ipAddress: ip,
       requestBody: body ? JSON.stringify(body) : null,
-      responseBody: responseData ? JSON.stringify(responseData) : null,
+      responseBody: responseBodyStr,
       queryParams:
         query && Object.keys(query).length > 0 ? JSON.stringify(query) : null,
       errorMessage: null, // Successful requests have no errors

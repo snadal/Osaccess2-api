@@ -4,7 +4,7 @@ import { IsNumber, IsOptional } from 'class-validator';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
-export class GetHotelManagmentGuestListDto extends CommonPaginationDto {
+export class GetHotelManagementReservationListDto extends CommonPaginationDto {
   @ApiProperty({
     type: Number,
     isArray: true,

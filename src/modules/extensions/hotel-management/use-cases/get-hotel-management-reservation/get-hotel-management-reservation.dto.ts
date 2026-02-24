@@ -7,7 +7,7 @@ import {
 } from 'src/modules/core/permissions/entities/permission.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class GetHotelManagmentReservationDto {
+export class GetHotelManagementReservationDto {
   @ApiPropertyOptional({
     type: Boolean,
   })

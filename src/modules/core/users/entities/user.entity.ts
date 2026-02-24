@@ -16,12 +16,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-// Pasar esto a Extension Settings Entity?
-export enum USER_ENTITY_EXTENSION_ENUM {
-  STAFF_MANAGEMENT = 'STAFF_MANAGEMENT',
-  HOTEL_MANAGEMENT = 'HOTEL_MANAGEMENT',
-  OFFICE_MANAGEMENT = 'OFFICE_MANAGEMENT',
-}
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
 
 export enum USER_ENTITY_FIELDS_ENUM {
   ID = 'id',
@@ -121,7 +116,7 @@ export class User {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: USER_ENTITY_EXTENSION_ENUM;
+  extension: EXTENSION_MANAGEMENT_LIST_ENUM;
 
   // The name is auto-generated for guests.
   @Column({ nullable: true })

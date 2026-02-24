@@ -11,7 +11,7 @@ import {
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
-export class PostHotelManagementReservationMethodDto {
+export class InitializeHotelManagementDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()

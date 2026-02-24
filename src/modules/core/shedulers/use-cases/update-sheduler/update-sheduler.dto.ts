@@ -5,6 +5,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
@@ -13,6 +14,7 @@ import {
 } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 import {
   CreateShedulerRestrictionDto,
   CreateShedulerTimeRangeDto,
@@ -26,6 +28,13 @@ export class UpdateShedulerDto {
   @Type(() => Number)
   @IsNumber()
   id?: number;
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_MANAGEMENT_LIST_ENUM;
 
   @ApiPropertyOptional({
     type: String,

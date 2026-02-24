@@ -27,6 +27,7 @@ export class ListShedulersUseCase {
     const {
       ids,
       names,
+      extensions,
       includeDeleted,
       fields,
       includeRelations,
@@ -53,6 +54,12 @@ export class ListShedulersUseCase {
 
     if (names?.length > 0) {
       queryBuilder.andWhere('sheduler.name IN (:...names)', { names });
+    }
+
+    if (extensions?.length > 0) {
+      queryBuilder.andWhere('sheduler.extension IN (:...extensions)', {
+        extensions,
+      });
     }
 
     // INCLUDE DELETED RECORDS

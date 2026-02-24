@@ -126,7 +126,7 @@ export class CreatePermissionUseCase {
 
     // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has an accessGroup.
     // if (
-    //   owner.extension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT &&
+    //   owner.extension === EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT &&
     //   !owner.accessGroup
     // ) {
     //   throw new UnprocessableEntityException(

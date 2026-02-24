@@ -12,11 +12,12 @@ import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
-import { PostHotelManagementReservationMethodDto } from 'src/modules/extensions/hotel-management/commands/post-hotel-management-reservation-method/post-hotel-management-reservation-method.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
+import { InitializeHotelManagementDto } from './initialize-hotel-management.dto';
+
 @Injectable({ scope: Scope.REQUEST })
-export class PostHotelManagementReservationMethodUseCase {
+export class InitializeHotelManagementUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
@@ -25,7 +26,7 @@ export class PostHotelManagementReservationMethodUseCase {
   ) {}
 
   async execute(
-    postHotelManagementReservationMethodDto: PostHotelManagementReservationMethodDto,
+    initializeHotelManagementDto: InitializeHotelManagementDto,
   ): Promise<any> {
     // INPUT DESTRUCTURE
 
@@ -35,7 +36,7 @@ export class PostHotelManagementReservationMethodUseCase {
       email,
       phoneNumber,
       invalidatePreviousMethods = false,
-    } = postHotelManagementReservationMethodDto;
+    } = initializeHotelManagementDto;
 
     if (!reservationId) {
       throw new BadRequestException(

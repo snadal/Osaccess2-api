@@ -13,7 +13,7 @@ import {
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
-export class PostHotelManagementCheckInDto {
+export class GenerateHotelManagementCheckInDto {
   // It comes from the token.
   @IsOptional()
   @Type(() => Number)

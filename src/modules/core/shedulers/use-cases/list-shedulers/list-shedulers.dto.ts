@@ -1,8 +1,16 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class ListShedulersDto extends CommonPaginationDto {
   @ApiPropertyOptional({
@@ -21,6 +29,15 @@ export class ListShedulersDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsString({ each: true })
   names?: string[];
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM, { each: true })
+  extensions?: EXTENSION_MANAGEMENT_LIST_ENUM[];
 
   @ApiPropertyOptional({
     type: Boolean,

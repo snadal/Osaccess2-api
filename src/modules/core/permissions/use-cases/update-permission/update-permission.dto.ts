@@ -1,7 +1,15 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+} from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class UpdatePermissionDto {
   @ApiProperty({
@@ -12,6 +20,13 @@ export class UpdatePermissionDto {
   @Type(() => Number)
   @IsNumber()
   id?: number;
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_MANAGEMENT_LIST_ENUM;
 
   @ApiProperty({
     type: String,

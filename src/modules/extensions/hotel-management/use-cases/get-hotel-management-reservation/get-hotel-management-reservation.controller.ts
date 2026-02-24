@@ -3,14 +3,14 @@ import { ApiOperation } from '@nestjs/swagger';
 import { Public } from 'src/shared/auth/decorators';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
-import { GetHotelManagmentReservationDto } from './get-hotel-managment-reservation.dto';
-import { GetHotelManagmentReservationUseCase } from './get-hotel-managment-reservation.use-case';
+import { GetHotelManagementReservationDto } from './get-hotel-management-reservation.dto';
+import { GetHotelManagementReservationUseCase } from './get-hotel-management-reservation.use-case';
 
 @SwaggerDecorator('Extensions - Hotel Management')
 @Controller()
-export class GetHotelManagmentReservationController {
+export class GetHotelManagementReservationController {
   constructor(
-    private readonly getHotelManagmentReservationUseCase: GetHotelManagmentReservationUseCase,
+    private readonly getHotelManagementReservationUseCase: GetHotelManagementReservationUseCase,
   ) {}
 
   @Public()
@@ -19,10 +19,10 @@ export class GetHotelManagmentReservationController {
   @ApiOperation({
     summary: 'Get hotel management reservation by code (public)',
   })
-  async getHotelManagmentReservation(
+  async getHotelManagementReservation(
     @Param('code') code: string,
-    @Query() dto: GetHotelManagmentReservationDto,
+    @Query() dto: GetHotelManagementReservationDto,
   ): Promise<any> {
-    return await this.getHotelManagmentReservationUseCase.execute(code, dto);
+    return await this.getHotelManagementReservationUseCase.execute(code, dto);
   }
 }

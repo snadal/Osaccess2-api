@@ -2,12 +2,13 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsNumber, IsOptional } from 'class-validator';
 import {
-  USER_ENTITY_EXTENSION_ENUM,
   USER_ENTITY_FIELDS_ENUM,
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/users/entities/user.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class ListUsersDto extends CommonPaginationDto {
   @ApiPropertyOptional({
@@ -31,14 +32,14 @@ export class ListUsersDto extends CommonPaginationDto {
   roles?: number[]; // Now represents roleIds
 
   @ApiPropertyOptional({
-    enum: USER_ENTITY_EXTENSION_ENUM,
+    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
     isArray: true,
     required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsEnum(USER_ENTITY_EXTENSION_ENUM, { each: true })
-  extensions?: USER_ENTITY_EXTENSION_ENUM[];
+  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM, { each: true })
+  extensions?: EXTENSION_MANAGEMENT_LIST_ENUM[];
 
   @ApiPropertyOptional({
     type: Boolean,

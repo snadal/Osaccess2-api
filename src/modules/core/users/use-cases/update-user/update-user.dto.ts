@@ -8,8 +8,9 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { USER_ENTITY_EXTENSION_ENUM } from 'src/modules/core/users/entities/user.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class UpdateUserDto {
   @ApiPropertyOptional({
@@ -58,11 +59,11 @@ export class UpdateUserDto {
   phoneNumber?: string;
 
   @ApiPropertyOptional({
-    enum: USER_ENTITY_EXTENSION_ENUM,
+    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
   })
   @IsOptional()
-  @IsEnum(USER_ENTITY_EXTENSION_ENUM)
-  extension?: USER_ENTITY_EXTENSION_ENUM;
+  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_MANAGEMENT_LIST_ENUM;
 
   @ApiPropertyOptional({
     type: Number,

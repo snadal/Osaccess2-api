@@ -1,13 +1,13 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { CreateFloorUseCase } from 'src/modules/core/floors/use-cases/create-floor/create-floor.use-case';
 import { CreateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/spaces/entities/space.entity';
 import { CreateSpaceUseCase } from 'src/modules/core/spaces/use-cases/create-space/create-space.use-case';
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { CreateSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
-import { USER_ENTITY_EXTENSION_ENUM } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { CreateZoneUseCase } from 'src/modules/core/zones/use-cases/create-zone/create-zone.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -54,7 +54,7 @@ export class LaunchTenantSeedUseCase {
 
       const rootUser = await this.createUserUseCase.execute({
         //roleId: rootRole.id,
-        extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
+        extension: EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
         name: launchTenantSeedDto.rootUserName,
         email: launchTenantSeedDto.rootUserEmail,
         password: rootUserPassword,
@@ -69,7 +69,7 @@ export class LaunchTenantSeedUseCase {
 
       const adminUser = await this.createUserUseCase.execute({
         //roleId: adminRole.id,
-        extension: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT,
+        extension: EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
         name: launchTenantSeedDto.adminUserName,
         email: launchTenantSeedDto.adminUserEmail,
         password: adminUserPassword,

@@ -30,6 +30,9 @@ export class ListProfilesUseCase {
     const {
       ids,
       includeDeleted,
+      extensions,
+      fields,
+      include,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
@@ -51,12 +54,36 @@ export class ListProfilesUseCase {
       queryBuilder.andWhere('profile.id IN (:...ids)', { ids });
     }
 
+    if (extensions?.length > 0) {
+      queryBuilder.andWhere('profile.extension IN (:...extensions)', {
+        extensions,
+      });
+    }
+
     // INCLUDE DELETED RECORDS
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
       alias: 'profile',
       includeDeleted,
+    });
+
+    // FIELD SELECTION
+
+    RepositoryUtils.applyFieldSelection({
+      queryBuilder,
+      repository: profileRepository,
+      alias: 'profile',
+      fields,
+    });
+
+    // INCLUDE RELATIONS
+
+    RepositoryUtils.applyRelations({
+      queryBuilder,
+      repository: profileRepository,
+      alias: 'profile',
+      relations: include,
     });
 
     // SORTING & ORDERING

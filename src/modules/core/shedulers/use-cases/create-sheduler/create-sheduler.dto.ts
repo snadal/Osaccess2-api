@@ -17,6 +17,8 @@ import {
 import { SHEDULER_RESTRICTION_TYPE_ENUM } from 'src/modules/core/shedulers/entities/shedulers.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+
 const TIME_RANGE_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const MONTH_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -80,6 +82,13 @@ export class CreateShedulerRestrictionDto {
 }
 
 export class CreateShedulerDto {
+  @ApiPropertyOptional({
+    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_MANAGEMENT_LIST_ENUM;
+
   @ApiProperty({
     type: String,
     description: 'Sheduler name',

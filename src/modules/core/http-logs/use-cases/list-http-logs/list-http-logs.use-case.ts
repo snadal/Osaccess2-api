@@ -11,7 +11,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { HttpLog } from '../../entities/http-log.entity';
-import { HttpLogStatusCodeRange, ListHttpLogsDto } from './list-http-logs.dto';
+import { ListHttpLogsDto } from './list-http-logs.dto';
 
 /** List endpoint omits these by default to keep response size safe (avoid RangeError on JSON.stringify) */
 const HEAVY_FIELDS = ['queryParams', 'requestBody', 'responseBody'] as const;
@@ -60,9 +60,15 @@ export class ListHttpLogsUseCase {
 
     const limit = (() => {
       const n = Number(rawLimit);
-      if (!Number.isFinite(n) || n < 0) return 20;
-      if (n === -1) return 100;
-      if (n === 0 || n > 1000) return 20;
+      if (!Number.isFinite(n) || n < 0) {
+        return 20;
+      }
+      if (n === -1) {
+        return 100;
+      }
+      if (n === 0 || n > 1000) {
+        return 20;
+      }
       return n;
     })();
     const pageNum =
@@ -101,7 +107,7 @@ export class ListHttpLogsUseCase {
 
     if (statusCodeRanges?.length > 0) {
       const ranges: Array<{ min: number; max: number }> = [];
-      for (const range of statusCodeRanges as HttpLogStatusCodeRange[]) {
+      for (const range of statusCodeRanges) {
         switch (range) {
           case '2XX':
             ranges.push({ min: 200, max: 299 });

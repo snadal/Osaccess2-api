@@ -1,7 +1,4 @@
-import {
-  User,
-  USER_ENTITY_EXTENSION_ENUM,
-} from 'src/modules/core/users/entities/user.entity';
+import { User } from 'src/modules/core/users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -14,6 +11,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
 import { Floor } from '../../floors/entities/floor.entity';
 import { Space } from '../../spaces/entities/space.entity';
 import { SubSpace } from '../../sub-spaces/entities/sub-space.entity';
@@ -124,7 +122,7 @@ export class Profile {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: USER_ENTITY_EXTENSION_ENUM;
+  extension: EXTENSION_MANAGEMENT_LIST_ENUM;
 
   @Column({ nullable: false })
   name: string;
