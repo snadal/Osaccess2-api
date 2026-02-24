@@ -21,7 +21,7 @@ export interface TemplateParamsSchema {
 
 /**
  * Valida que los parámetros recibidos cumplan con el esquema esperado
- * 
+ *
  * @param receivedParams - Parámetros recibidos del usuario
  * @param schema - Esquema de parámetros esperados (desde la BD)
  * @throws BadRequestException si los parámetros no cumplen el esquema
@@ -112,7 +112,11 @@ function validateParamType(
       // Si hay schema para items, validar cada elemento
       if (schema.items) {
         for (let i = 0; i < value.length; i++) {
-          const itemError = validateParamType(`${key}[${i}]`, value[i], schema.items);
+          const itemError = validateParamType(
+            `${key}[${i}]`,
+            value[i],
+            schema.items,
+          );
           if (itemError) {
             return itemError;
           }

@@ -18,6 +18,8 @@ import { PostEmailTemplateSendController } from './use-cases/post-email-template
 import { PostEmailTemplateSendUseCase } from './use-cases/post-email-template-send/post-email-template-send.use-case';
 import { PullEmailTemplateController } from './use-cases/pull-email-template/pull-email-template.controller';
 import { PullEmailTemplateUseCase } from './use-cases/pull-email-template/pull-email-template.use-case';
+import { SelectEmailTemplateAndSendController } from './use-cases/select-email-template-and-send/select-email-template-and-send.controller';
+import { SelectEmailTemplateAndSendUseCase } from './use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 
 @Module({
   imports: [
@@ -34,6 +36,7 @@ import { PullEmailTemplateUseCase } from './use-cases/pull-email-template/pull-e
     UpdateEmailTemplateController,
     DeleteEmailTemplateController,
     PullEmailTemplateController,
+    SelectEmailTemplateAndSendController,
   ],
   providers: [
     CreateEmailTemplateUseCase,
@@ -43,6 +46,7 @@ import { PullEmailTemplateUseCase } from './use-cases/pull-email-template/pull-e
     UpdateEmailTemplateUseCase,
     DeleteEmailTemplateUseCase,
     PullEmailTemplateUseCase,
+    SelectEmailTemplateAndSendUseCase,
   ],
   exports: [
     CreateEmailTemplateUseCase,
@@ -52,6 +56,7 @@ import { PullEmailTemplateUseCase } from './use-cases/pull-email-template/pull-e
     UpdateEmailTemplateUseCase,
     DeleteEmailTemplateUseCase,
     PullEmailTemplateUseCase,
+    SelectEmailTemplateAndSendUseCase,
   ],
 })
 export class EmailTemplatesModule {}

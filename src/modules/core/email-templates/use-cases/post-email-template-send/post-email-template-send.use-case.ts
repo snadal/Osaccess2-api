@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { GetEmailTemplateUseCase } from 'src/modules/core/email-templates/use-cases/get-email-template/get-email-template.use-case';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -10,7 +15,10 @@ import {
   resolveTemplateSource,
   sendEmail,
 } from './utils/render-email-template.utils';
-import { validateParamsAgainstSchema, TemplateParamsSchema } from './utils/validate-params.utils';
+import {
+  validateParamsAgainstSchema,
+  TemplateParamsSchema,
+} from './utils/validate-params.utils';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostEmailTemplateSendUseCase {
@@ -44,7 +52,9 @@ export class PostEmailTemplateSendUseCase {
     // Validar params si existe esquema en el template
     if (emailTemplate.params) {
       try {
-        const paramsSchema: TemplateParamsSchema = JSON.parse(emailTemplate.params);
+        const paramsSchema: TemplateParamsSchema = JSON.parse(
+          emailTemplate.params,
+        );
         this.logger.debug(
           'PostEmailTemplateSendUseCase',
           `Validating params against schema for template ${emailTemplate.id}`,

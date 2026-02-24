@@ -46,7 +46,7 @@ export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
   IS_DEFAULT = 'isDefault',
 }
 
-export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM { }
+export enum EMAIL_TEMPLATE_ENTITY_INCLUDE_ENUM {}
 
 @Entity()
 export class EmailTemplate {

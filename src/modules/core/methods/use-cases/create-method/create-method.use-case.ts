@@ -10,7 +10,17 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
+import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
+import {
+  validateParamsAgainstSchema,
+  TemplateParamsSchema,
+} from 'src/modules/core/email-templates/use-cases/post-email-template-send/utils/validate-params.utils';
 import { ListExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/list-extension-settings/list-extension-settings.use-case';
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
+import {
+  EMAIL_TEMPLATE_ACTION_ENUM,
+  EMAIL_TEMPLATE_EXTENSION_ENUM,
+} from 'src/modules/core/email-templates/entities/email-template.entity';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
@@ -31,9 +41,6 @@ import { Repository } from 'typeorm';
 import { Method, METHOD_ENTITY_TYPE_ENUM } from '../../entities/method.entity';
 import { GetMethodUseCase } from '../get-method/get-method.use-case';
 import { CreateMethodDto } from './create-method.dto';
-
-/** ID del template de email para envío de códigos PIN. Configurable por tenant. */
-const EMAIL_TEMPLATE_SEND_PIN_CODES_ID = 70;
 
 /*
   Method creation flow (step-by-step):
@@ -61,6 +68,7 @@ export class CreateMethodUseCase {
     private readonly createKeyUseCase: CreateKeyUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly listExtensionSettingsUseCase: ListExtensionSettingsUseCase,
+    private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
   ) {}
 
   async execute(
@@ -251,7 +259,6 @@ export class CreateMethodUseCase {
     );
 
     // SEND EMAIL OR SMS
-
     const emailToSend = email ?? permission.owner?.email;
     if (emailToSend) {
       this.logger.debug(
@@ -275,16 +282,6 @@ export class CreateMethodUseCase {
               spaceCode,
             )
           : String(spaceCode ?? ''));
-      const formatReservationDate = (d: Date | null | undefined): string => {
-        if (!d) {
-          return '';
-        }
-        return new Date(d).toLocaleDateString('es-ES', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        });
-      };
       const locator = [tenant?.address, tenant?.city, tenant?.country]
         .filter(Boolean)
         .join(', ');
@@ -303,24 +300,96 @@ export class CreateMethodUseCase {
         // Extension settings optional; use empty URLs
       }
 
+      // Email template selection and sending
       try {
+        // Determine extension and action based on method type
+        // Language is not passed - template has its own language defined
+        const { extension, action } = this.getEmailTemplateCriteria(type);
+
+        // Select template using middleware (without specifying language)
+        // Selected template will have its own language
+        const { template } =
+          await this.selectEmailTemplateAndSendUseCase.execute({
+            extension,
+            action,
+            params: {}, // Empty params initially, will be built after with template language
+            to: emailToSend, // Only for validation, not used for sending
+          });
+
+        // Use template language for date formatting and params construction
+        const templateLanguage = template.language;
+        if (!templateLanguage) {
+          throw new BadRequestException(
+            `Template ${template.id} does not have a language defined`,
+          );
+        }
+
+        this.logger.debug(
+          'CreateMethodUseCase',
+          `Using template language: ${templateLanguage} from template ${template.id}`,
+        );
+
+        // Format dates using template language
+        const formatReservationDate = (d: Date | null | undefined): string => {
+          if (!d) {
+            return '';
+          }
+          return new Date(d).toLocaleDateString(templateLanguage, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          });
+        };
+
+        // Build email params using template language
+        const emailParams = {
+          hotelName,
+          passwordApp: keys?.[0]?.value ?? value ?? '',
+          roomNumber,
+          reservationFrom: formatReservationDate(permission.validFrom),
+          reservationTo: formatReservationDate(permission.validTo),
+          locator: locator || undefined,
+          appUrlIos,
+          appUrlAndroid,
+        };
+
+        // Validate params against template schema
+        let validatedParams = emailParams;
+        if (template.params) {
+          try {
+            const paramsSchema: TemplateParamsSchema = JSON.parse(
+              template.params,
+            );
+            validateParamsAgainstSchema(emailParams, paramsSchema);
+            this.logger.debug(
+              'CreateMethodUseCase',
+              `Params validation passed for template ${template.id}`,
+            );
+          } catch (error) {
+            if (error instanceof BadRequestException) {
+              this.logger.error(
+                'CreateMethodUseCase',
+                `Params validation failed: ${error.message}`,
+              );
+              throw error;
+            }
+            this.logger.warn(
+              'CreateMethodUseCase',
+              `Error parsing params schema: ${error instanceof Error ? error.message : String(error)}`,
+            );
+            // If schema parsing fails, continue without validation (backward compatibility)
+          }
+        }
+
+        // Send email using selected template
         await this.postEmailTemplateSendUseCase.execute({
-          id: EMAIL_TEMPLATE_SEND_PIN_CODES_ID,
+          id: template.id,
           to: emailToSend,
-          content: {
-            hotelName,
-            passwordApp: keys?.[0]?.value ?? value ?? '',
-            roomNumber,
-            reservationFrom: formatReservationDate(permission.validFrom),
-            reservationTo: formatReservationDate(permission.validTo),
-            locator: locator || undefined,
-            appUrlIos,
-            appUrlAndroid,
-          },
+          content: validatedParams,
         });
         this.logger.debug(
           'CreateMethodUseCase',
-          `Email sent successfully to ${emailToSend} for method ${savedMethod.id}`,
+          `Email sent successfully to ${emailToSend} for method ${savedMethod.id} using template ${template.id}`,
         );
       } catch (error) {
         this.logger.warn(
@@ -350,5 +419,31 @@ export class CreateMethodUseCase {
     // RESPONSE
 
     return { data: savedMethod };
+  }
+
+  /**
+   * Determines extension and action based on method type.
+   *
+   * Email types:
+   * - PIN codes: extension=STAFF, action=SEND_PIN_CODES
+   * - Mobile keys: extension=HOTEL, action=SEND_MOBILE_KEYS
+   */
+  private getEmailTemplateCriteria(type: METHOD_ENTITY_TYPE_ENUM): {
+    extension: EMAIL_TEMPLATE_EXTENSION_ENUM;
+    action: EMAIL_TEMPLATE_ACTION_ENUM;
+  } {
+    switch (type) {
+      case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
+        return {
+          extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
+          action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
+        };
+
+      case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
+        return {
+          extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
+          action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_KEYS,
+        };
+    }
   }
 }

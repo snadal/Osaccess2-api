@@ -140,7 +140,10 @@ export class PullEmailTemplateUseCase {
     const schema: Record<string, any> = {};
 
     // Mapeo de tipos comunes basado en el nombre de la variable
-    const typeMap: Record<string, 'string' | 'number' | 'boolean' | 'array' | 'object'> = {
+    const typeMap: Record<
+      string,
+      'string' | 'number' | 'boolean' | 'array' | 'object'
+    > = {
       hotelName: 'string',
       roomNumber: 'string',
       reservationFrom: 'string',
@@ -158,10 +161,10 @@ export class PullEmailTemplateUseCase {
     // Parámetros requeridos comunes
     const requiredParams = ['hotelName', 'roomNumber', 'passwordApp'];
 
-    paramMatches.forEach((match) => {
+    paramMatches.forEach(match => {
       // Extraer el nombre de la variable (sin << >>)
       const varName = match.replace(/<<|>>/g, '').trim();
-      
+
       // Si es un bloque condicional (<<#passcodes>>), tratarlo como array
       if (varName.startsWith('#')) {
         const arrayName = varName.substring(1);

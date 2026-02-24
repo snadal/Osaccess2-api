@@ -442,5 +442,5 @@ export function savePinCodeEmailTemplateToDatabase() {
 </html>
 
 
-  `
+  `;
 }
