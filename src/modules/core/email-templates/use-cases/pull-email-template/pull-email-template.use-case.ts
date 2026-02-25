@@ -7,7 +7,8 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { EmailTemplate } from '../../entities/email-template.entity';
-import { savePinCodeEmailTemplateToDatabase } from '../post-email-template-send/utils/render-email-template.utils';
+// NOTE: savePinCodeEmailTemplateToDatabase is no longer available
+// HTML templates now come complete from DOSAdmin
 
 @Injectable({ scope: Scope.REQUEST })
 export class PullEmailTemplateUseCase {
@@ -16,7 +17,7 @@ export class PullEmailTemplateUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly osadminListOsaccessDefaultEmailTemplatesUseCase: OSAdminListOsaccessDefaultEmailTemplatesUseCase,
-  ) {}
+  ) { }
 
   async execute(): Promise<any> {
     // Call function to get templates from OSADMIN
@@ -73,14 +74,16 @@ export class PullEmailTemplateUseCase {
           continue;
         }
 
-        // Resolver el body: si está vacío, usar el HTML default
-        let templateBody = item.body?.trim() || null;
+        // Resolver el body: si está vacío, saltar este template
+        // HTML templates now come complete from DOSAdmin, so empty body means invalid template
+        const templateBody = item.body?.trim() || null;
         if (!templateBody) {
-          templateBody = savePinCodeEmailTemplateToDatabase();
-          this.logger.info(
+          this.logger.warn(
             'PullEmailTemplateUseCase',
-            `Template ${reference} body is empty, using default HTML template`,
+            `Template ${reference} body is empty, skipping. HTML templates must come from DOSAdmin.`,
           );
+          invalid++;
+          continue;
         }
 
         // Convertir params de string a esquema JSON y guardarlo como string JSON

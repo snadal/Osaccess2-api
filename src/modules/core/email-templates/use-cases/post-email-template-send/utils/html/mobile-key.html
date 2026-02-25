@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -111,13 +110,61 @@
         text-decoration: none;
         font-size: 15px;
       }
-      .alternative-code {
+      .upkey-image {
+        margin: 30px -20px;
+        text-align: center;
+      }
+      .upkey-image img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 0;
+      }
+      .upkey-section {
         text-align: center;
         margin: 30px 0;
-        font-size: 14px;
       }
-      .alternative-code p {
-        margin-bottom: 5px;
+      .upkey-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 0 12px;
+        line-height: 1.2;
+      }
+      .upkey-text {
+        font-size: 16px;
+        line-height: 1.35;
+        margin: 0 0 14px;
+      }
+      .upkey-code {
+        display: inline-block;
+        background-color: #d2ddf4;
+        padding: 4px 10px;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0 0 20px;
+      }
+      .download-note {
+        font-size: 14px;
+        margin: 0 0 20px;
+        line-height: 1.35;
+      }
+      .store-row {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin: 0 0 18px;
+      }
+      .store-link {
+        display: block;
+        width: 100%;
+        max-width: 228px;
+      }
+      .store-link img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 0;
       }
       .contact-section {
         text-align: center;
@@ -163,6 +210,12 @@
         .hero-text {
           font-size: 24px !important;
         }
+        .store-row {
+          display: block;
+        }
+        .store-link {
+          margin: 0 auto 12px;
+        }
       }
     </style>
   </head>
@@ -174,7 +227,7 @@
         <div class="header-left"><img 
           class="hero-image"
           src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/omnitec-logo.png" 
-          alt="Hotel"
+          alt="Omnitec"
         /></div>
         <div class="header-right"><<hotelName>></div>
       </div>
@@ -204,8 +257,6 @@
             Código: <span class="code-value"><<passwordApp>></span>
           </p>
         </div>
-
-        <!-- Content from Database Template -->
 
         <!-- Reservation Details -->
         <div>
@@ -247,18 +298,35 @@
           <a href="#" class="btn" target="_blank" rel="noopener">Añadir al calendario →</a>
         </div>
 
-        <!-- Alternative Code -->
-        <div class="alternative-code">
-          <p>En caso de que el código de acceso no funcione utiliza este otro código</p>
-          <p>
-            Código: <span class="code-value"><<passwordApp>></span>
+        <!-- Upkey Image -->
+        <div class="upkey-image">
+          <img src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/email-template-upkey-room.png" alt="Cómo acceder con Upkey">
+        </div>
+
+        <!-- Upkey Section -->
+        <div class="upkey-section">
+          <h3 class="upkey-title">Abre con Upkey</h3>
+          <p class="upkey-text">
+            Descarga o actualiza Upkey desde tu tienda habitual. Una vez dentro de la app,
+            utiliza el siguiente <strong>código de reserva:</strong>
           </p>
+          <div class="upkey-code">Código de la reserva: <<passwordApp>></div>
+          <p class="download-note">Pincha encima del logo para descargarla.</p>
+
+          <div class="store-row">
+            <a class="store-link" href="https://play.google.com/store/apps/details?id=com.omnitecsystems.upkey" target="_blank" rel="noopener nofollow">
+              <img src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/google-play-icon.png" alt="Google Play">
+            </a>
+            <a class="store-link" href="https://apps.apple.com/es/app/upkey/id1455347026" target="_blank" rel="noopener nofollow">
+              <img src="https://osaccess-2-s3-email-template-resources.s3.us-east-1.amazonaws.com/app-store-icon.png" alt="App Store">
+            </a>
+          </div>
         </div>
 
         <!-- Contact -->
         <div class="contact-section">
           <p class="contact-text">
-            Si tienes cualquier problema con tu reserva. Ponte en contacto con nosotros.
+            Si tienes cualquier problema o necesitas modificar algún dato de la reserva, contacta con nosotros.
           </p>
           <a href="#" class="btn" target="_blank" rel="noopener">Contacto →</a>
         </div>
@@ -280,4 +348,3 @@
 
 </body>
 </html>
-

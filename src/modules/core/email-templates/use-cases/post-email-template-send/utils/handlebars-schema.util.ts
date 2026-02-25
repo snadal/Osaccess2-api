@@ -1,3 +1,10 @@
+/**
+ * NOTE: This file is not currently used.
+ * It was intended to extract schema from Handlebars templates,
+ * but validation is now done via JSON schema stored in the params column.
+ * Kept for reference but should not be imported or used.
+ */
+
 /*
 xtrae el esquema de variables requerido por el template (AST de Handlebars). Soporta {{var}} y {{#each array}} ... {{/each}}.
 */

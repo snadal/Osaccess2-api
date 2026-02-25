@@ -10,9 +10,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 
 import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
 import {
-  generateHtmlEmail,
   renderTemplate,
-  resolveTemplateSource,
   sendEmail,
 } from './utils/render-email-template.utils';
 import {
@@ -49,7 +47,7 @@ export class PostEmailTemplateSendUseCase {
       throw new NotFoundException('Email template not found.');
     }
 
-    // Validar params si existe esquema en el template
+    // Validate params if schema exists in template
     if (emailTemplate.params) {
       try {
         const paramsSchema: TemplateParamsSchema = JSON.parse(
@@ -72,23 +70,27 @@ export class PostEmailTemplateSendUseCase {
           'PostEmailTemplateSendUseCase',
           `Error parsing or validating params schema: ${error instanceof Error ? error.message : String(error)}`,
         );
-        // Si hay error parseando el schema, continuar sin validar (retrocompatibilidad)
+        // If there's an error parsing the schema, continue without validation (backward compatibility)
       }
     }
 
-    const sourceTemplate = resolveTemplateSource(emailTemplate.body);
+    // Ensure template body exists (HTML comes from DOSAdmin and is stored in DB)
+    if (!emailTemplate.body || !emailTemplate.body.trim()) {
+      throw new BadRequestException(
+        'Email template body is empty. Template must have HTML content from database.',
+      );
+    }
 
-    // Render the body content with provided variables
-    const renderedBody = renderTemplate(
-      this.logger,
-      sourceTemplate,
-      content || {},
+    this.logger.debug(
+      'PostEmailTemplateSendUseCase',
+      `Using template body from database (length: ${emailTemplate.body.length} chars) for template ${emailTemplate.id}`,
     );
 
-    // Wrap the body inside the email HTML shell
-    const htmlEmail = generateHtmlEmail(
+    // Render the HTML template with provided variables
+    // The HTML comes complete from DOSAdmin and is stored in the body column of the database
+    const renderedHtml = renderTemplate(
       this.logger,
-      renderedBody,
+      emailTemplate.body,
       content || {},
     );
 
@@ -98,12 +100,12 @@ export class PostEmailTemplateSendUseCase {
       this.logger,
       to,
       emailTemplate.subject,
-      htmlEmail,
+      renderedHtml,
     );
 
     return {
       data: { name: emailTemplate.name },
-      body: `<div>${renderedBody}</div>`,
+      body: renderedHtml,
     };
   }
 }
