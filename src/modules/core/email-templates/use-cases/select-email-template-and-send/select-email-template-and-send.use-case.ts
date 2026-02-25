@@ -64,9 +64,13 @@ export class SelectEmailTemplateAndSendUseCase {
       `Email template selected: ${selectedTemplate.id} - ${selectedTemplate.name} (language: ${selectedTemplate.language || 'not set'})`,
     );
 
-    // Validate params against template schema
+    // Validate params against template schema (only if params are provided)
+    // Note: If params are empty (e.g., {}), skip validation as params will be built later
+    // The actual validation will happen in PostEmailTemplateSendUseCase with the final params
     let validatedParams = params;
-    if (selectedTemplate.params) {
+    const hasParams = params && Object.keys(params).length > 0;
+    
+    if (selectedTemplate.params && hasParams) {
       this.logger.debug(
         'SelectEmailTemplateAndSendUseCase',
         `Validating params against schema for template ${selectedTemplate.id}`,
@@ -96,6 +100,11 @@ export class SelectEmailTemplateAndSendUseCase {
         // If schema parsing fails, continue without validation (backward compatibility)
         validatedParams = params;
       }
+    } else if (!hasParams) {
+      this.logger.debug(
+        'SelectEmailTemplateAndSendUseCase',
+        `Params are empty - skipping validation (params will be validated later in PostEmailTemplateSendUseCase)`,
+      );
     } else {
       this.logger.debug(
         'SelectEmailTemplateAndSendUseCase',

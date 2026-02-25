@@ -30,7 +30,10 @@ import {
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import {
+  User,
+  USER_ENTITY_EXTENSION_ENUM,
+} from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -301,101 +304,207 @@ export class CreateMethodUseCase {
       }
 
       // Email template selection and sending
+      // Business rules: Template selection depends on User Type (Staff/Hotel) + Credential Type (Pin Code/Mobile Key)
       try {
-        // Determine extension and action based on method type
-        // Language is not passed - template has its own language defined
-        const { extension, action } = this.getEmailTemplateCriteria(type);
-
-        // Select template using middleware (without specifying language)
-        // Selected template will have its own language
-        const { template } =
-          await this.selectEmailTemplateAndSendUseCase.execute({
-            extension,
-            action,
-            params: {}, // Empty params initially, will be built after with template language
-            to: emailToSend, // Only for validation, not used for sending
-          });
-
-        // Use template language for date formatting and params construction
-        const templateLanguage = template.language;
-        if (!templateLanguage) {
-          throw new BadRequestException(
-            `Template ${template.id} does not have a language defined`,
+        // Determine user type from permission owner
+        const ownerExtension = permission.owner?.extension;
+        
+        this.logger.debug(
+          'CreateMethodUseCase',
+          `Email sending: permission.ownerId=${permission.ownerId}, ownerExtension=${ownerExtension}, methodType=${type}`,
+        );
+        
+        if (!ownerExtension) {
+          this.logger.warn(
+            'CreateMethodUseCase',
+            `Permission owner (ID: ${permission.ownerId}) does not have extension defined. Cannot determine user type for email template selection. Skipping email.`,
           );
+          // Skip email if owner extension is not defined
+          return { data: savedMethod };
         }
+
+        const isStaff =
+          ownerExtension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT;
+        const isHotel =
+          ownerExtension === USER_ENTITY_EXTENSION_ENUM.HOTEL_MANAGEMENT;
 
         this.logger.debug(
           'CreateMethodUseCase',
-          `Using template language: ${templateLanguage} from template ${template.id}`,
+          `User type determined: isStaff=${isStaff}, isHotel=${isHotel}, methodType=${type}`,
         );
 
-        // Format dates using template language
-        const formatReservationDate = (d: Date | null | undefined): string => {
-          if (!d) {
-            return '';
-          }
-          return new Date(d).toLocaleDateString(templateLanguage, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          });
-        };
+        // Determine email template criteria based on user type and credential type
+        const emailTemplateConfig = this.getEmailTemplateConfig(
+          type,
+          isStaff,
+          isHotel,
+        );
 
-        // Build email params using template language
-        const emailParams = {
-          hotelName,
-          passwordApp: keys?.[0]?.value ?? value ?? '',
-          roomNumber,
-          reservationFrom: formatReservationDate(permission.validFrom),
-          reservationTo: formatReservationDate(permission.validTo),
-          locator: locator || undefined,
-          appUrlIos,
-          appUrlAndroid,
-        };
+        this.logger.debug(
+          'CreateMethodUseCase',
+          `Email template config: ${emailTemplateConfig ? JSON.stringify(emailTemplateConfig) : 'null (no email)'}`,
+        );
 
-        // Validate params against template schema
-        let validatedParams = emailParams;
-        if (template.params) {
-          try {
-            const paramsSchema: TemplateParamsSchema = JSON.parse(
-              template.params,
+        // Case 2: Staff + Mobile Key - Do not send email
+        if (emailTemplateConfig === null) {
+          this.logger.debug(
+            'CreateMethodUseCase',
+            `Skipping email send: Staff + Mobile Key combination does not send email (only user email identifier, no password)`,
+          );
+          // Do not send email for this case - continue with rest of flow
+        } else {
+
+          // Cases 1, 3, 4: Send email with appropriate template
+          const { extension, action } = emailTemplateConfig;
+
+          // Select template using middleware (without specifying language)
+          // Selected template will have its own language
+          this.logger.debug(
+            'CreateMethodUseCase',
+            `Selecting email template: extension=${extension}, action=${action}`,
+          );
+          
+          const { template } =
+            await this.selectEmailTemplateAndSendUseCase.execute({
+              extension,
+              action,
+              params: {}, // Empty params initially, will be built after with template language
+              to: emailToSend, // Only for validation, not used for sending
+            });
+
+          this.logger.debug(
+            'CreateMethodUseCase',
+            `Email template selected: id=${template.id}, name=${template.name}, language=${template.language}`,
+          );
+
+          // Use template language for date formatting and params construction
+          const templateLanguage = template.language;
+          if (!templateLanguage) {
+            throw new BadRequestException(
+              `Template ${template.id} does not have a language defined`,
             );
-            validateParamsAgainstSchema(emailParams, paramsSchema);
+          }
+
+          this.logger.debug(
+            'CreateMethodUseCase',
+            `Using template language: ${templateLanguage} from template ${template.id}`,
+          );
+
+          // Format dates using template language
+          const formatReservationDate = (d: Date | null | undefined): string => {
+            if (!d) {
+              return '';
+            }
+            return new Date(d).toLocaleDateString(templateLanguage, {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            });
+          };
+
+          // Build email params using template language
+          const emailParams = {
+            hotelName,
+            passwordApp: keys?.[0]?.value ?? value ?? '',
+            roomNumber,
+            reservationFrom: formatReservationDate(permission.validFrom),
+            reservationTo: formatReservationDate(permission.validTo),
+            locator: locator || undefined,
+            appUrlIos,
+            appUrlAndroid,
+          };
+
+          this.logger.debug(
+            'CreateMethodUseCase',
+            `Email params built: ${JSON.stringify(emailParams)}`,
+          );
+
+          // Validate params against template schema (optional - also validated in PostEmailTemplateSendUseCase)
+          let validatedParams = emailParams;
+          if (template.params) {
             this.logger.debug(
               'CreateMethodUseCase',
-              `Params validation passed for template ${template.id}`,
+              `Template has params schema: ${template.params.substring(0, 100)}...`,
             );
-          } catch (error) {
-            if (error instanceof BadRequestException) {
-              this.logger.error(
-                'CreateMethodUseCase',
-                `Params validation failed: ${error.message}`,
+            try {
+              const paramsSchema: TemplateParamsSchema = JSON.parse(
+                template.params,
               );
-              throw error;
+              this.logger.debug(
+                'CreateMethodUseCase',
+                `Validating params against schema for template ${template.id}`,
+              );
+              validateParamsAgainstSchema(emailParams, paramsSchema);
+              this.logger.debug(
+                'CreateMethodUseCase',
+                `Params validation passed for template ${template.id}`,
+              );
+            } catch (error) {
+              if (error instanceof BadRequestException) {
+                this.logger.error(
+                  'CreateMethodUseCase',
+                  `Params validation failed: ${error.message}`,
+                );
+                // Don't throw - let PostEmailTemplateSendUseCase handle validation
+                // This allows backward compatibility if schema format changes
+                this.logger.warn(
+                  'CreateMethodUseCase',
+                  `Continuing despite validation error - PostEmailTemplateSendUseCase will re-validate`,
+                );
+              } else {
+                this.logger.warn(
+                  'CreateMethodUseCase',
+                  `Error parsing params schema: ${error instanceof Error ? error.message : String(error)}`,
+                );
+                // If schema parsing fails, continue without validation (backward compatibility)
+              }
             }
-            this.logger.warn(
+          } else {
+            this.logger.debug(
               'CreateMethodUseCase',
-              `Error parsing params schema: ${error instanceof Error ? error.message : String(error)}`,
+              `Template ${template.id} has no params schema - skipping validation`,
             );
-            // If schema parsing fails, continue without validation (backward compatibility)
           }
-        }
 
-        // Send email using selected template
-        await this.postEmailTemplateSendUseCase.execute({
-          id: template.id,
-          to: emailToSend,
-          content: validatedParams,
-        });
-        this.logger.debug(
-          'CreateMethodUseCase',
-          `Email sent successfully to ${emailToSend} for method ${savedMethod.id} using template ${template.id}`,
-        );
+          // Send email using selected template
+          this.logger.debug(
+            'CreateMethodUseCase',
+            `Calling PostEmailTemplateSendUseCase with template id=${template.id}, to=${emailToSend}`,
+          );
+          
+          try {
+            await this.postEmailTemplateSendUseCase.execute({
+              id: template.id,
+              to: emailToSend,
+              content: validatedParams,
+            });
+            
+            this.logger.info(
+              'CreateMethodUseCase',
+              `Email sent successfully to ${emailToSend} for method ${savedMethod.id} using template ${template.id}`,
+            );
+          } catch (emailError) {
+            this.logger.error(
+              'CreateMethodUseCase',
+              `PostEmailTemplateSendUseCase.execute failed: ${emailError instanceof Error ? emailError.message : String(emailError)}`,
+              emailError instanceof Error ? emailError.stack : undefined,
+            );
+            // Re-throw to be caught by outer catch block
+            throw emailError;
+          }
+          this.logger.debug(
+            'CreateMethodUseCase',
+            `Email sent successfully to ${emailToSend} for method ${savedMethod.id} using template ${template.id}`,
+          );
+        }
       } catch (error) {
-        this.logger.warn(
+        this.logger.error(
           'CreateMethodUseCase',
-          `Failed to send email to ${emailToSend} for method ${savedMethod.id}: ${error?.message ?? error}`,
+          `Failed to send email to ${emailToSend} for method ${savedMethod.id}: ${error instanceof Error ? error.message : String(error)}`,
+          error instanceof Error ? error.stack : undefined,
         );
+        // Don't throw - method creation should succeed even if email fails
+        // But log as error so it's visible in production logs
       }
     }
     if (phoneNumber) {
@@ -422,28 +531,75 @@ export class CreateMethodUseCase {
   }
 
   /**
-   * Determines extension and action based on method type.
+   * Determines email template configuration based on user type and credential type.
    *
-   * Email types:
-   * - PIN codes: extension=STAFF, action=SEND_PIN_CODES
-   * - Mobile keys: extension=HOTEL, action=SEND_MOBILE_KEYS
+   * Business Rules:
+   * - Case 1: Staff + Pin Code → extension=STAFF, action=SEND_PIN_CODES
+   * - Case 2: Staff + Mobile Key → null (do not send email)
+   * - Case 3: Hotel + Pin Code → extension=HOTEL, action=SEND_PIN_CODES
+   * - Case 4: Hotel + Mobile Key → extension=HOTEL, action=SEND_MOBILE_KEYS
+   *
+   * @returns Template configuration or null if email should not be sent
    */
-  private getEmailTemplateCriteria(type: METHOD_ENTITY_TYPE_ENUM): {
+  private getEmailTemplateConfig(
+    type: METHOD_ENTITY_TYPE_ENUM,
+    isStaff: boolean,
+    isHotel: boolean,
+  ): {
     extension: EMAIL_TEMPLATE_EXTENSION_ENUM;
     action: EMAIL_TEMPLATE_ACTION_ENUM;
-  } {
-    switch (type) {
-      case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
-        return {
-          extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
-          action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
-        };
-
-      case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
-        return {
-          extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
-          action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_KEYS,
-        };
+  } | null {
+    // Case 1: Staff + Pin Code
+    if (isStaff && type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
+      return {
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
+      };
     }
+
+    // Case 2: Staff + Mobile Key - Do not send email
+    if (isStaff && type === METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY) {
+      return null; // No email sent, only user email identifier (no password)
+    }
+
+    // Case 3: Hotel + Pin Code
+    if (isHotel && type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
+      return {
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
+      };
+    }
+
+    // Case 4: Hotel + Mobile Key
+    if (isHotel && type === METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY) {
+      return {
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_KEYS,
+      };
+    }
+
+    // Fallback: If user type is not clearly Staff or Hotel, use default behavior
+    // This should not happen in normal flow, but provides backward compatibility
+    this.logger.warn(
+      'CreateMethodUseCase',
+      `Unknown user type combination: isStaff=${isStaff}, isHotel=${isHotel}, type=${type}. Using default template selection.`,
+    );
+
+    // Default behavior (backward compatibility)
+    if (type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
+      return {
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
+      };
+    }
+
+    if (type === METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY) {
+      return {
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_KEYS,
+      };
+    }
+
+    return null;
   }
 }
