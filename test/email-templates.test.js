@@ -117,9 +117,9 @@ async function runTests() {
       headers: authHeaders,
       body: {
         reference: `ref-${timestamp}`,
-        userType: 'hotelGuest',
-        category: 'passcode',
-        language: 'es',
+        extension: 'GUEST',
+        action: 'SEND_PIN_CODES',
+        language: 'ES',
         name: `Test Template ${timestamp}`,
         subject: 'Test Subject',
         body: 'Test Body Content',
@@ -147,9 +147,9 @@ async function runTests() {
         headers: authHeaders,
         body: {
           reference: `ref-${timestamp}`,
-          userType: 'Staff',
-          category: 'ekey',
-          language: 'en',
+          extension: 'STAFF',
+          action: 'SEND_MOBILE_KEYS',
+          language: 'EN',
           name: `Test Template ${timestamp}`,
           subject: `Subject ${timestamp}`,
           body: `Body ${timestamp}`,
@@ -196,8 +196,8 @@ async function runTests() {
       headers: authHeaders,
       body: {
         reference: '',
-        userType: '',
-        category: '',
+        extension: '',
+        action: '',
         language: '',
         name: '',
         subject: '',
@@ -352,7 +352,6 @@ async function runTests() {
           subject: `Multi Update ${Date.now()}`,
           body: 'Updated body content',
           description: 'Updated description',
-          isDefault: true,
         },
       });
 
@@ -424,9 +423,9 @@ async function runTests() {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         reference: 'ref-test',
-        userType: 'hotelGuest',
-        category: 'passcode',
-        language: 'es',
+        extension: 'GUEST',
+        action: 'SEND_PIN_CODES',
+        language: 'ES',
         name: 'Unauthorized Template',
         subject: 'Subject',
         body: 'Body',
