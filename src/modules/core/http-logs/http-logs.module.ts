@@ -16,7 +16,15 @@ import { ListHttpLogsUseCase } from './use-cases/list-http-logs/list-http-logs.u
     GetHttpLogController,
     ListHttpLogsController,
   ],
-  providers: [CreateHttpLogUseCase, GetHttpLogUseCase, ListHttpLogsUseCase],
-  exports: [CreateHttpLogUseCase, GetHttpLogUseCase, ListHttpLogsUseCase],
+  providers: [
+    CreateHttpLogUseCase,
+    GetHttpLogUseCase,
+    ListHttpLogsUseCase,
+  ],
+  exports: [
+    CreateHttpLogUseCase,
+    GetHttpLogUseCase,
+    ListHttpLogsUseCase,
+  ],
 })
 export class HttpLogsModule {}
