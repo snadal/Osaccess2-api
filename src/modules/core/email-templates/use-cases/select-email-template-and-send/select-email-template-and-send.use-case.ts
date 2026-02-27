@@ -22,11 +22,11 @@ import {
 } from '../post-email-template-send/utils/validate-params.utils';
 
 /**
- * Email template selection middleware.
+ * Middleware de selección de plantillas de email.
  *
- * Automatically selects the appropriate email template based on extension, action,
- * and optionally language and version. Only performs selection and validation,
- * does NOT send the email. The actual sending is handled by the invoking use case.
+ * Selecciona automáticamente la plantilla de email adecuada según extensión, acción
+ * y opcionalmente idioma y versión. Solo realiza selección y validación,
+ * NO envía el email. El envío real lo gestiona el caso de uso invocador.
  */
 @Injectable({ scope: Scope.REQUEST })
 export class SelectEmailTemplateAndSendUseCase {
@@ -65,11 +65,11 @@ export class SelectEmailTemplateAndSendUseCase {
     );
 
     // Validate params against template schema (only if params are provided)
-    // Note: If params are empty (e.g., {}), skip validation as params will be built later
-    // The actual validation will happen in PostEmailTemplateSendUseCase with the final params
+    // Note: If params is empty (e.g. {}), validation is skipped because they will be built later
+    // Real validation will occur in PostEmailTemplateSendUseCase with final params
     let validatedParams = params;
     const hasParams = params && Object.keys(params).length > 0;
-    
+
     if (selectedTemplate.params && hasParams) {
       this.logger.debug(
         'SelectEmailTemplateAndSendUseCase',
@@ -84,7 +84,7 @@ export class SelectEmailTemplateAndSendUseCase {
           'SelectEmailTemplateAndSendUseCase',
           'Params validation passed',
         );
-        validatedParams = params; // Params already validated
+        validatedParams = params; // Params ya validados
       } catch (error) {
         if (error instanceof BadRequestException) {
           this.logger.error(
@@ -113,7 +113,7 @@ export class SelectEmailTemplateAndSendUseCase {
     }
 
     // Return selected template and validated params
-    // Email sending is handled by the invoking use case
+    // Email sending is managed by the invoking use case
     return {
       template: selectedTemplate,
       validatedParams,
@@ -131,18 +131,20 @@ export class SelectEmailTemplateAndSendUseCase {
     language?: LANG_ENUM,
     version?: string,
   ): Promise<EmailTemplate | null> {
-    // REPOSITORY
+    // REPOSITORIO
     const emailTemplateRepository: Repository<EmailTemplate> =
       await this.repositoryService.getRepository(EmailTemplate);
 
-    // Build query - search by extension, action and optional language
+    // Build query: search by extension, action and optional language
     const queryBuilder =
       emailTemplateRepository.createQueryBuilder('emailTemplate');
 
-    queryBuilder.where('emailTemplate.extension = :extension', { extension });
+    queryBuilder.where('emailTemplate.extension = :extension', {
+      extension,
+    });
     queryBuilder.andWhere('emailTemplate.action = :action', { action });
 
-    // If language is provided, filter by it; otherwise search for any template
+    // If language is provided, filter by that language; otherwise, search for any template
     if (language) {
       queryBuilder.andWhere('emailTemplate.language = :language', { language });
     }
@@ -171,7 +173,7 @@ export class SelectEmailTemplateAndSendUseCase {
       );
     }
 
-    // Selection - if version specified, use first match; otherwise select latest
+    // Selection: if version is specified, use first match; otherwise, choose the latest
     const selectedTemplate = version
       ? templates[0]
       : templates.reduce((latest, current) => {
@@ -188,27 +190,27 @@ export class SelectEmailTemplateAndSendUseCase {
     return selectedTemplate;
   }
 
-  /**
-   * Generates template reference based on parameters.
-   * Format: {EXTENSION}-{ACTION}-{LANGUAGE}-{VERSION}
-   * Example: STAFF-SEND_PIN_CODES-ES-1
-   */
-  private generateTemplateReference(
-    extension: string,
-    action: string,
-    language: string,
-    version?: string,
-  ): string {
-    const parts = [extension, action, language];
-    if (version) {
-      parts.push(version);
-    }
-    return parts.join('-');
-  }
+  // /**
+  //  * Genera la referencia de plantilla en base a parámetros.
+  //  * Formato: {EXTENSION}-{ACTION}-{LANGUAGE}-{VERSION}
+  //  * Ejemplo: STAFF-SEND_PIN_CODES-ES-1
+  //  */
+  // private generateTemplateReference(
+  //   extension: string,
+  //   action: string,
+  //   language: string,
+  //   version?: string,
+  // ): string {
+  //   const parts = [extension, action, language];
+  //   if (version) {
+  //     parts.push(version);
+  //   }
+  //   return parts.join('-');
+  // }
 
   /**
-   * Compares two version strings.
-   * Returns: 1 if firstVersion > secondVersion, -1 if firstVersion < secondVersion, 0 if equal
+   * Compara dos cadenas de versión.
+   * Retorna: 1 si firstVersion > secondVersion, -1 si firstVersion < secondVersion, 0 si son iguales
    */
   private compareVersionStrings(
     firstVersion?: string,
@@ -230,7 +232,7 @@ export class SelectEmailTemplateAndSendUseCase {
   }
 
   /**
-   * Extracts numeric parts from a version string
+   * Extrae las partes numéricas de una cadena de versión
    */
   private extractVersionParts(version?: string): number[] {
     const parts = version?.match(/\d+/g);

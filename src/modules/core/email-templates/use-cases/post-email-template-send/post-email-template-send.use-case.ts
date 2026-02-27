@@ -9,10 +9,7 @@ import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-s
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
-import {
-  renderTemplate,
-  sendEmail,
-} from './utils/render-email-template.utils';
+import { renderTemplate, sendEmail } from './utils/render-email-template.utils';
 import {
   validateParamsAgainstSchema,
   TemplateParamsSchema,
@@ -40,7 +37,7 @@ export class PostEmailTemplateSendUseCase {
     const emailTemplate = templateResponse.data;
     this.logger.info(
       'PostEmailTemplateSendUseCase',
-      `Email template retrieved: ${emailTemplate ? (emailTemplate.id ?? emailTemplate.name ?? 'OK') : 'null'}`,
+      `Email template retrieved: ${emailTemplate ? `${emailTemplate.id} (${emailTemplate.reference || emailTemplate.name || 'no-ref'}) ext=${emailTemplate.extension}` : 'null'}`,
     );
 
     if (!emailTemplate) {
@@ -109,7 +106,7 @@ export class PostEmailTemplateSendUseCase {
       'PostEmailTemplateSendUseCase',
       `Rendering HTML template with ${Object.keys(content || {}).length} variables`,
     );
-    
+
     let renderedHtml: string;
     try {
       renderedHtml = renderTemplate(
@@ -155,7 +152,7 @@ export class PostEmailTemplateSendUseCase {
       'PostEmailTemplateSendUseCase',
       `Sending email to ${to} with subject "${renderedSubject}"`,
     );
-    
+
     try {
       await sendEmail(
         this.postSESSendEmailUseCase,

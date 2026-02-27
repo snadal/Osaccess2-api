@@ -2,10 +2,9 @@ import { BadRequestException } from '@nestjs/common';
 import * as Handlebars from 'handlebars';
 import { type ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-// NOTE: htmlEmailTemplate is no longer used since HTML comes complete from DOSAdmin
-// import { htmlEmailTemplate } from './html-template';
-
-// Renders a template with variables, throwing BadRequestException on errors
+/**
+ * Renders a template with variables, throwing BadRequestException on errors
+ */
 export function renderTemplate(
   logger: ConsoleLoggerService,
   template: string,
@@ -24,7 +23,9 @@ export function renderTemplate(
     throw new BadRequestException(String(err));
   }
 }
-// Preprocesses the template to convert <<var>> placeholders to Handlebars syntax
+/**
+ * Preprocesses the template to convert <<var>> placeholders to Handlebars syntax
+ */
 export function preprocessToHandlebars(template: string): string {
   if (!template) {
     return template;
@@ -36,7 +37,9 @@ export function preprocessToHandlebars(template: string): string {
   out = out.replace(/<<([\w.]+)>>/g, '{{$1}}');
   return out;
 }
-// Renders a template without catching errors, allowing them to propagate as BadRequestException
+/**
+ * Renders a template without catching errors, allowing them to propagate as BadRequestException
+ */
 export function renderTemplateStandalone(
   logger: ConsoleLoggerService,
   template: string,
@@ -60,7 +63,7 @@ export function renderTemplateStandalone(
       `TEMPLATE LEFTOVERS: ${leftovers.join(', ')}`,
     );
     throw new BadRequestException(
-      `placeholders no soportados: ${leftovers.join(', ')}`,
+      `Unsupported placeholders: ${leftovers.join(', ')}`,
     );
   }
 
@@ -77,27 +80,9 @@ export function renderTemplateStandalone(
   }
 }
 
-// NOTE: generateHtmlEmail is no longer needed since HTML comes complete from DOSAdmin
-// The HTML template already includes all the structure, we just render variables
-
-// NOTE: resolveTemplateSource is no longer needed since body always comes from DOSAdmin
-// export function resolveTemplateSource(templateBody?: string | null): string {
-//   const normalizedTemplateBody = templateBody?.trim();
-//   if (normalizedTemplateBody) {
-//     return normalizedTemplateBody;
-//   }
-//   return savePinCodeEmailTemplateToDatabase();
-// }
-
-// NOTE: isFullHtmlDocument is no longer needed
-// function isFullHtmlDocument(content: string): boolean {
-//   if (!content) {
-//     return false;
-//   }
-//   return /<html[\s>]/i.test(content) && /<body[\s>]/i.test(content);
-// }
-
-// Utility function to send email via AWS SES with error handling
+/**
+ * Utility function to send email via AWS SES with error handling
+ */
 export async function sendEmail(
   postSESSendEmailUseCase: any,
   logger: ConsoleLoggerService,
@@ -121,9 +106,3 @@ export async function sendEmail(
     );
   }
 }
-
-// NOTE: savePinCodeEmailTemplateToDatabase is no longer needed
-// HTML templates now come from DOSAdmin and are stored in the body column
-// export function savePinCodeEmailTemplateToDatabase() {
-//   return `...`;
-// }

@@ -17,7 +17,7 @@ export class PullEmailTemplateUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly osadminListOsaccessDefaultEmailTemplatesUseCase: OSAdminListOsaccessDefaultEmailTemplatesUseCase,
-  ) { }
+  ) {}
 
   async execute(): Promise<any> {
     // Call function to get templates from OSADMIN
@@ -74,7 +74,7 @@ export class PullEmailTemplateUseCase {
           continue;
         }
 
-        // Resolver el body: si está vacío, saltar este template
+        // Resolve body: if empty, skip this template
         // HTML templates now come complete from DOSAdmin, so empty body means invalid template
         const templateBody = item.body?.trim() || null;
         if (!templateBody) {
@@ -86,7 +86,7 @@ export class PullEmailTemplateUseCase {
           continue;
         }
 
-        // Convertir params de string a esquema JSON y guardarlo como string JSON
+        // Convert params from string to JSON schema and save as JSON string
         let paramsSchemaString: string | null = null;
         if (item.params) {
           const paramsSchema = this.parseParamsToSchema(item.params);
@@ -126,15 +126,15 @@ export class PullEmailTemplateUseCase {
   }
 
   /**
-   * Convierte un string de params (ej: "<<hotelName>> <<roomNumber>>, <<reservationFrom>>")
-   * a un esquema JSON válido para validación
+   * Converts a params string (e.g. "<<hotelName>> <<roomNumber>>, <<reservationFrom>>")
+   * to a valid JSON schema for validation
    */
   private parseParamsToSchema(paramsString: string): Record<string, any> {
     if (!paramsString || !paramsString.trim()) {
       return {};
     }
 
-    // Extraer nombres de variables del formato <<variable>>
+    // Extract variable names from format <<variable>>
     const paramMatches = paramsString.match(/<<([^>]+)>>/g);
     if (!paramMatches || paramMatches.length === 0) {
       return {};
@@ -142,7 +142,7 @@ export class PullEmailTemplateUseCase {
 
     const schema: Record<string, any> = {};
 
-    // Mapeo de tipos comunes basado en el nombre de la variable
+    // Common type mapping based on variable name
     const typeMap: Record<
       string,
       'string' | 'number' | 'boolean' | 'array' | 'object'
@@ -161,27 +161,27 @@ export class PullEmailTemplateUseCase {
       keyboardPwd: 'string',
     };
 
-    // Parámetros requeridos comunes
+    // Common required parameters
     const requiredParams = ['hotelName', 'roomNumber', 'passwordApp'];
 
     paramMatches.forEach(match => {
-      // Extraer el nombre de la variable (sin << >>)
+      // Extract variable name (without << >>)
       const varName = match.replace(/<<|>>/g, '').trim();
 
-      // Si es un bloque condicional (<<#passcodes>>), tratarlo como array
+      // If it's a conditional block (<<#passcodes>>), treat it as array
       if (varName.startsWith('#')) {
         const arrayName = varName.substring(1);
         schema[arrayName] = {
           type: 'array',
           required: false,
-          description: `Array de ${arrayName}`,
+          description: `Array of ${arrayName}`,
         };
       } else {
-        // Variable normal
+        // Normal variable
         schema[varName] = {
           type: typeMap[varName] || 'string',
           required: requiredParams.includes(varName),
-          description: `Parámetro ${varName}`,
+          description: `Parameter ${varName}`,
         };
       }
     });
