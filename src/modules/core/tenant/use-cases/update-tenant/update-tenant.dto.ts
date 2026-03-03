@@ -68,6 +68,29 @@ export class UpdateTenantDto {
   omnilockPassword?: string;
 
   // SETTINGS
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  zipCode?: string;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  address?: string;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  city?: string;
 
   @ApiProperty({
     type: String,

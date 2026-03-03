@@ -8,7 +8,6 @@
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { ListExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/list-extension-settings/list-extension-settings.use-case';
@@ -181,9 +180,16 @@ export class CreateMethodUseCase {
           lockSlotId: lockSlot.id,
           value,
         });
-        keys.push(keyResponse.data);
+        // Add key to array if it has a value (even if Omnilock creation failed)
+        // This ensures PIN codes are available for email even if lock is not connected
+        if (keyResponse.data?.value) {
+          keys.push(keyResponse.data);
+        }
       } catch (error) {
-        this.logger.warn('CreateMethodUseCase', error.message);
+        this.logger.warn(
+          'CreateMethodUseCase',
+          `Failed to create key for lock slot ${lockSlot.id}: ${error.message}`,
+        );
       }
     }
     savedMethod.keys = keys;
@@ -221,24 +227,25 @@ export class CreateMethodUseCase {
           // Prepare tenant and reservation data
           const tenant = (this.request as any).tenant;
           const hotelName = tenant?.name ?? tenant?.subdomain ?? 'Hotel';
-          const spaceCode =
-            permission.spaces?.[0]?.code ??
-            permission.subSpaces?.[0]?.space?.code;
+          
+          // Extract room number: code + description from space
+          const firstSpace = permission.spaces?.[0];
+          const spaceCode = firstSpace?.code;
+          const spaceDescription = firstSpace?.description;
+          
+          // Build room number as: code + description
+          const roomNumberParts: string[] = [];
+          if (spaceCode !== null && spaceCode !== undefined) {
+            roomNumberParts.push(String(spaceCode));
+          }
+          if (spaceDescription) {
+            roomNumberParts.push(spaceDescription);
+          }
+          const roomNumber = roomNumberParts.length > 0 
+            ? roomNumberParts.join(' ') 
+            : '';
 
-          // Extract room number (priority: subSpace.name > space.description > formatted spaceCode)
-          const roomNumber =
-            permission.subSpaces?.[0]?.name ??
-            permission.spaces?.[0]?.description ??
-            (spaceCode !== null &&
-            spaceCode !== undefined &&
-            tenant?.infrastructureCodeDigitsForRoomSpaces
-              ? formatCodeWithZeros(
-                  tenant.infrastructureCodeDigitsForRoomSpaces,
-                  spaceCode,
-                )
-              : String(spaceCode ?? ''));
-
-          const locator = [tenant?.address, tenant?.city, tenant?.country]
+          const locator = [tenant?.address, tenant?.city, tenant?.zipCode]
             .filter(Boolean)
             .join(', ');
 
@@ -294,9 +301,29 @@ export class CreateMethodUseCase {
                 : '';
 
             // Build email parameters
+            // Separate logic for each method type:
+            // - MOBILE_KEY + Hotel: use permission.code
+            // - PIN_CODE: use key.value (the generated PIN code)
+            // - Other types: use key.value or fallback to DTO value
+            let passwordAppValue = '';
+            if (type === METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY && isHotel) {
+              // MOBILE_KEY for Hotel: use permission code
+              passwordAppValue = permission.code ?? '';
+            } else if (type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
+              // PIN_CODE: use the generated PIN code from key
+              passwordAppValue = keys && keys.length > 0 && keys[0]?.value
+                ? keys[0].value
+                : value ?? '';
+            } else {
+              // Other types (MOBILE_KEY Staff, KEYCARD, etc.): use key.value or DTO value
+              passwordAppValue = keys && keys.length > 0 && keys[0]?.value
+                ? keys[0].value
+                : value ?? '';
+            }
+
             const emailParams = {
               hotelName,
-              passwordApp: keys?.[0]?.value ?? value ?? '',
+              passwordApp: passwordAppValue,
               recipientEmail: emailToSend,
               roomNumber,
               reservationFrom: formatReservationDate(permission.validFrom),
