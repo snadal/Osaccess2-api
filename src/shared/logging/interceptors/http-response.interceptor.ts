@@ -60,6 +60,11 @@ export class HttpResponseInterceptor implements NestInterceptor {
   private enrichResponseWithMetadata(data: any, request: Request): any {
     const traceId = (request as any).traceId;
 
+    // Arrays must be wrapped in { data } so spread does not turn them into { "0", "1", ... }
+    if (Array.isArray(data)) {
+      return this.enrichResponseWithMetadata({ data }, request);
+    }
+
     if (data && typeof data === 'object') {
       // Check if response already has meta (from LIST endpoints)
       const hasMeta = data.meta && typeof data.meta === 'object';

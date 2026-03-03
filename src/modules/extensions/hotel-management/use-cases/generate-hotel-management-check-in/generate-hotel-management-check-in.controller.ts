@@ -14,7 +14,8 @@ export class GenerateHotelManagementCheckInController {
   @Post('extensions/hotel-management/check-in')
   async generateHotelManagementCheckIn(
     @Request() req: any,
-    @Body() generateHotelManagementCheckInDto: GenerateHotelManagementCheckInDto,
+    @Body()
+    generateHotelManagementCheckInDto: GenerateHotelManagementCheckInDto,
   ): Promise<any> {
     generateHotelManagementCheckInDto.userCreatorId = req.user.id;
     return await this.generateHotelManagementCheckInUseCase.execute(

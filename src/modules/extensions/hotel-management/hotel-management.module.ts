@@ -1,29 +1,9 @@
 import { Module } from '@nestjs/common';
-import { CoreModule } from 'src/modules/core/core.module';
 
-import { GenerateHotelManagementCheckInController } from './use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.controller';
-import { GenerateHotelManagementCheckInUseCase } from './use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.use-case';
-import { GetHotelManagementReservationController } from './use-cases/get-hotel-management-reservation/get-hotel-management-reservation.controller';
-import { GetHotelManagementReservationUseCase } from './use-cases/get-hotel-management-reservation/get-hotel-management-reservation.use-case';
-import { GetHotelManagementReservationListController } from './use-cases/get-hotel-management-reservation-list/get-hotel-management-reservation-list.controller';
-import { GetHotelManagementReservationListUseCase } from './use-cases/get-hotel-management-reservation-list/get-hotel-management-reservation-list.use-case';
+import { HotelManagementReservationsModule } from './reservations/hotel-management-reservations.module';
 
 @Module({
-  imports: [CoreModule],
-  controllers: [
-    GenerateHotelManagementCheckInController,
-    GetHotelManagementReservationListController,
-    GetHotelManagementReservationController,
-  ],
-  providers: [
-    GenerateHotelManagementCheckInUseCase,
-    GetHotelManagementReservationListUseCase,
-    GetHotelManagementReservationUseCase,
-  ],
-  exports: [
-    GenerateHotelManagementCheckInUseCase,
-    GetHotelManagementReservationListUseCase,
-    GetHotelManagementReservationUseCase,
-  ],
+  imports: [HotelManagementReservationsModule],
+  exports: [HotelManagementReservationsModule],
 })
 export class HotelManagementModule {}

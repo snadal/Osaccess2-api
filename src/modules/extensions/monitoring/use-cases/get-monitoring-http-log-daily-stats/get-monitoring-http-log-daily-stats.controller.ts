@@ -21,7 +21,8 @@ export class GetMonitoringHttpLogDailyStatsController {
     summary: 'Get HTTP logs daily statistics by status code groups',
   })
   async getMonitoringHttpLogDailyStats(
-    @Query() getMonitoringHttpLogDailyStatsDto: GetMonitoringHttpLogDailyStatsDto,
+    @Query()
+    getMonitoringHttpLogDailyStatsDto: GetMonitoringHttpLogDailyStatsDto,
   ): Promise<HttpLogDailyStat[]> {
     return await this.getMonitoringHttpLogDailyStatsUseCase.execute(
       getMonitoringHttpLogDailyStatsDto,

@@ -15,34 +15,21 @@ import {
 export class GetMonitoringHttpLogDailyStatsUseCase {
   constructor(private readonly listHttpLogsUseCase: ListHttpLogsUseCase) {}
 
-  private generateDateRange(startDate: Date, endDate: Date): string[] {
-    const dates: string[] = [];
-    const current = new Date(startDate);
-    const end = new Date(endDate);
-
-    while (current <= end) {
-      dates.push(current.toISOString().split('T')[0]);
-      current.setDate(current.getDate() + 1);
-    }
-
-    return dates;
-  }
-
   async execute(
     getMonitoringHttpLogDailyStatsDto: GetMonitoringHttpLogDailyStatsDto,
   ): Promise<HttpLogDailyStat[]> {
-    const { startDate, endDate, statusCodeRanges } = getMonitoringHttpLogDailyStatsDto;
+    const { startDate, endDate, statusCodeRanges } =
+      getMonitoringHttpLogDailyStatsDto;
 
     const effectiveStartDate =
       startDate || new Date(new Date().setDate(new Date().getDate() - 30));
 
-    const effectiveEndDate = endDate
-      ? new Date(endDate.getTime() + 24 * 60 * 60 * 1000 - 1)
-      : new Date();
+    // Use endDate as-is for createdAtEnd (same as list http-logs: inclusive end)
+    const effectiveEndDate = endDate ?? new Date();
 
     const dateRange = this.generateDateRange(
       effectiveStartDate,
-      endDate || new Date(),
+      effectiveEndDate,
     );
 
     const allStats: HttpLogDailyStat[] = [];
@@ -53,9 +40,10 @@ export class GetMonitoringHttpLogDailyStatsUseCase {
       const httpLogs = await this.listHttpLogsUseCase.execute({
         createdAtStart: effectiveStartDate,
         createdAtEnd: effectiveEndDate,
-        ...(statusCodeRanges && statusCodeRanges.length > 0 && {
-          statusCodeRanges,
-        }),
+        ...(statusCodeRanges &&
+          statusCodeRanges.length > 0 && {
+            statusCodeRanges,
+          }),
         fields: [
           HTTP_LOG_ENTITY_FIELDS_ENUM.CREATED_AT,
           HTTP_LOG_ENTITY_FIELDS_ENUM.STATUS_CODE,
@@ -73,19 +61,24 @@ export class GetMonitoringHttpLogDailyStatsUseCase {
 
       const statsMap = new Map<
         string,
-        { '2xx': number; '3xx': number; '4xx': number; '5xx': number; total: number }
+        {
+          '2xx': number;
+          '3xx': number;
+          '4xx': number;
+          '5xx': number;
+          total: number;
+        }
       >();
 
       for (const log of httpLogs.data) {
         const dateStr = new Date(log.createdAt).toISOString().split('T')[0];
-        const existing =
-          statsMap.get(dateStr) || {
-            '2xx': 0,
-            '3xx': 0,
-            '4xx': 0,
-            '5xx': 0,
-            total: 0,
-          };
+        const existing = statsMap.get(dateStr) || {
+          '2xx': 0,
+          '3xx': 0,
+          '4xx': 0,
+          '5xx': 0,
+          total: 0,
+        };
 
         if (log.statusCode >= 200 && log.statusCode < 300) {
           existing['2xx']++;
@@ -142,5 +135,23 @@ export class GetMonitoringHttpLogDailyStatsUseCase {
         total: stats?.total ?? 0,
       };
     });
+  }
+
+  /**
+   * Generates date strings (yyyy-MM-dd) from start to end inclusive, by UTC date.
+   */
+  private generateDateRange(startDate: Date, endDate: Date): string[] {
+    const dates: string[] = [];
+    const current = new Date(startDate);
+    current.setUTCHours(0, 0, 0, 0);
+    const end = new Date(endDate);
+    end.setUTCHours(0, 0, 0, 0);
+
+    while (current.getTime() <= end.getTime()) {
+      dates.push(current.toISOString().split('T')[0]);
+      current.setUTCDate(current.getUTCDate() + 1);
+    }
+
+    return dates;
   }
 }

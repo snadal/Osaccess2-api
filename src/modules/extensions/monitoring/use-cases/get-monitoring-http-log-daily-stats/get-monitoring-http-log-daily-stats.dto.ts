@@ -14,8 +14,7 @@ export type HttpLogStatusCodeRange =
 
 export class GetMonitoringHttpLogDailyStatsDto {
   @ApiPropertyOptional({
-    description:
-      'Filter by createdAt >= startDate (ISO date or yyyy-MM-dd)',
+    description: 'Filter by createdAt >= startDate (ISO date or yyyy-MM-dd)',
     type: Date,
   })
   @IsOptional()

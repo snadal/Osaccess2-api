@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TenantModule } from 'src/modules/core/tenant/tenant.module';
-import { PostRootTenantInitializeController } from 'src/modules/extensions/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.controller';
-import { PostRootTenantInitializeUseCase } from 'src/modules/extensions/root/commands/post-root-tenant-initialize/post-root-tenant-initialize.use-case';
+import { RootInitializeTenantController } from 'src/modules/extensions/root/use-cases/root-initialize-tenant/root-initialize-tenant.controller';
+import { RootInitializeTenantUseCase } from 'src/modules/extensions/root/use-cases/root-initialize-tenant/root-initialize-tenant.use-case';
 
 @Module({
   imports: [TenantModule],
-  controllers: [PostRootTenantInitializeController],
-  providers: [PostRootTenantInitializeUseCase],
-  exports: [PostRootTenantInitializeUseCase],
+  controllers: [RootInitializeTenantController],
+  providers: [RootInitializeTenantUseCase],
+  exports: [RootInitializeTenantUseCase],
 })
 export class RootModule {}

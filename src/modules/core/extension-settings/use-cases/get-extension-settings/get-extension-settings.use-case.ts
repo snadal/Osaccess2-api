@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -27,15 +22,6 @@ export class GetExtensionSettingsUseCase {
 
     const { id, includeDeleted, fields, includeRelations } =
       getExtensionSettingsDto;
-
-    // INPUT VALIDATION
-
-    // At least one of id must be provided
-    if (!id) {
-      throw new BadRequestException(
-        'Missing required fields. Please provide id.',
-      );
-    }
 
     // REPOSITORY
 
@@ -88,9 +74,10 @@ export class GetExtensionSettingsUseCase {
       });
 
     if (!extensionSettings) {
-      const identifier = `ID ${id}`;
+      const identifier =
+        id !== undefined && id !== null ? `ID ${id}` : 'singleton record';
       throw new NotFoundException(
-        `Extension settings with ${identifier} not found. Please provide a valid identifier.`,
+        `Extension settings with ${identifier} not found. Please provide a valid identifier or ensure a default record exists.`,
       );
     }
 
