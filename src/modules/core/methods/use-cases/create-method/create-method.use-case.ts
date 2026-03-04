@@ -63,7 +63,7 @@ export class CreateMethodUseCase {
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly listExtensionSettingsUseCase: ListExtensionSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
-  ) {}
+  ) { }
 
   async execute(
     createMethodDto: CreateMethodDto,
@@ -206,13 +206,7 @@ export class CreateMethodUseCase {
       const isHotel =
         ownerExtension === USER_ENTITY_EXTENSION_ENUM.HOTEL_MANAGEMENT;
 
-      // Determine recipient based on method type and user
-      // PIN_CODE always uses DTO email (both Staff and Hotel)
-      // MOBILE_KEY + Hotel uses DTO email
-      // MOBILE_KEY + Staff uses DTO email if provided, otherwise falls back to
-      // permission owner email (usually the staff who creates the method).
-      // This allows a CURL call that includes the "email" parameter to send to
-      // that address instead of always forcing the owner.
+      // Determine recipient () based on method type and user
       const emailToSend =
         type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE
           ? (email ?? null)
@@ -227,12 +221,12 @@ export class CreateMethodUseCase {
           // Prepare tenant and reservation data
           const tenant = (this.request as any).tenant;
           const hotelName = tenant?.name ?? tenant?.subdomain ?? 'Hotel';
-          
+
           // Extract room number: code + description from space
           const firstSpace = permission.spaces?.[0];
           const spaceCode = firstSpace?.code;
           const spaceDescription = firstSpace?.description;
-          
+
           // Build room number as: code + description
           const roomNumberParts: string[] = [];
           if (spaceCode !== null && spaceCode !== undefined) {
@@ -241,8 +235,8 @@ export class CreateMethodUseCase {
           if (spaceDescription) {
             roomNumberParts.push(spaceDescription);
           }
-          const roomNumber = roomNumberParts.length > 0 
-            ? roomNumberParts.join(' ') 
+          const roomNumber = roomNumberParts.length > 0
+            ? roomNumberParts.join(' ')
             : '';
 
           const locator = [tenant?.address, tenant?.city, tenant?.zipCode]
@@ -294,10 +288,10 @@ export class CreateMethodUseCase {
             const formatReservationDate = (d?: Date | null): string =>
               d
                 ? new Date(d).toLocaleDateString(template.language, {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })
                 : '';
 
             // Build email parameters
