@@ -8,8 +8,6 @@ import {
 import { ListZonesUseCase } from 'src/modules/core/zones/use-cases/list-zones/list-zones.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
-import { FacilitiesManagementListInfrastructureDto } from './facilities-management-list-infrastructure.dto';
-
 @Injectable({ scope: Scope.REQUEST })
 export class FacilitiesManagementListInfrastructureUseCase {
   constructor(
@@ -17,11 +15,7 @@ export class FacilitiesManagementListInfrastructureUseCase {
     private readonly listZonesUseCase: ListZonesUseCase,
   ) {}
 
-  async execute(
-    _: FacilitiesManagementListInfrastructureDto,
-  ): Promise<CommonListResponseDto<Zone>> {
-    // Por ahora simplemente delegamos en ListZonesUseCase con los filtros recibidos.
-    // Más adelante se puede enriquecer con lógica específica de la extensión.
+  async execute(): Promise<CommonListResponseDto<Zone>> {
     return this.listZonesUseCase.execute({
       limit: -1,
       includeNestedChildren: true,

@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import {
   KEY_ENTITY_FIELDS_ENUM,
   KEY_ENTITY_INCLUDE_ENUM,
@@ -22,6 +23,13 @@ export class GetKeyDto {
   @Type(() => Number)
   @IsNumber()
   id?: number;
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiPropertyOptional({
     enum: METHOD_ENTITY_TYPE_ENUM,

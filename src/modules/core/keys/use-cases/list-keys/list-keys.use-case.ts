@@ -28,6 +28,7 @@ export class ListKeysUseCase {
     const {
       ids,
       types,
+      extensions,
       isRecorded,
       //userIds,
       //permissionIds,
@@ -60,6 +61,12 @@ export class ListKeysUseCase {
 
     if (types?.length > 0) {
       queryBuilder.andWhere('key.type IN (:...types)', { types });
+    }
+
+    if (extensions?.length > 0) {
+      queryBuilder.andWhere('key.extension IN (:...extensions)', {
+        extensions,
+      });
     }
 
     if (isRecorded !== undefined) {

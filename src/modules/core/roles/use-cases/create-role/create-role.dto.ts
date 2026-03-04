@@ -1,7 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class CreateRoleDto {
   @ApiProperty({
@@ -10,6 +18,13 @@ export class CreateRoleDto {
   })
   @IsString()
   name: string;
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiPropertyOptional({
     type: Boolean,

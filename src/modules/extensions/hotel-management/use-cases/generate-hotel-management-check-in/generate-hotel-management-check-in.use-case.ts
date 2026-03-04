@@ -171,16 +171,17 @@ export class GenerateHotelManagementCheckInUseCase {
     const guestPermissionResponse = await this.createPermissionUseCase.execute({
       createdById: userCreator.id,
       ownerId: guestUser.id,
-      validFrom: validFrom,
-      validTo: validTo,
-      spaceIds: spaceIds,
-      subSpaceIds: subSpaceIds,
+      validFrom,
+      validTo,
+      spaceIds,
+      subSpaceIds,
       skipWarningForInvalidLockSlots,
       skipWarningForConflictingPermissions,
       invalidateConflictingPermissions,
       code: reservationCode,
       isReserved: true,
-    });
+      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+    } as any);
     guestPermission = guestPermissionResponse.data;
 
     // CREATE REQUESTED METHODS
@@ -195,6 +196,7 @@ export class GenerateHotelManagementCheckInUseCase {
             email: email || undefined,
             phoneNumber: phoneNumber || undefined,
             invalidatePreviousMethods: false,
+            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
           });
           if (methodResponse?.data) {
             createdMethods.push(methodResponse.data);

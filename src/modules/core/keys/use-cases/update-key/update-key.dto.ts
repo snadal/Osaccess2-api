@@ -12,6 +12,8 @@ import {
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+
 export class UpdateKeyDto {
   @ApiProperty({
     type: Number,
@@ -21,6 +23,13 @@ export class UpdateKeyDto {
   @Type(() => Number)
   @IsNumber()
   id?: number;
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiProperty({
     type: Number,

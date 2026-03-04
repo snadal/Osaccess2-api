@@ -18,6 +18,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
+
 export enum METHOD_ENTITY_TYPE_ENUM {
   KEYCARD_DATA_ON_CARD = 'KEYCARD_DATA_ON_CARD',
   KEYCARD_DATA_ON_LOCK = 'KEYCARD_DATA_ON_LOCK',
@@ -30,6 +32,7 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
+  EXTENSION = 'extension',
   TYPE = 'type',
   VALID_FROM = 'startAt',
   VALID_TO = 'endAt',
@@ -116,6 +119,9 @@ export class Method {
   keys: Key[];
 
   /* PROPERTIES */
+
+  @Column({ nullable: true })
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @Column()
   type: METHOD_ENTITY_TYPE_ENUM;

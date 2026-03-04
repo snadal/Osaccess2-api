@@ -50,7 +50,7 @@ export class CreateKeyUseCase {
   ): Promise<CommonSingleResponseDto<Key>> {
     // INPUT DESTRUCTURING
 
-    const { methodId, lockSlotId, value } = createKeyDto;
+    const { methodId, lockSlotId, value, extension } = createKeyDto;
 
     // INPUT VALIDATION
 
@@ -118,6 +118,7 @@ export class CreateKeyUseCase {
       validFrom: method.validFrom,
       validTo: method.validTo,
       attempts: 1,
+      extension: extension ?? method.extension ?? undefined,
     });
 
     // SAVE NEW MODEL TO DATABASE

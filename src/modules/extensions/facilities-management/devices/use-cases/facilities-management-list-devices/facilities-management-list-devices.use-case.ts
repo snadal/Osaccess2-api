@@ -10,8 +10,6 @@ import { ListLocksUseCase } from 'src/modules/core/locks/use-cases/list-locks/li
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 
-import { FacilitiesManagementListDevicesDto } from './facilities-management-list-devices.dto';
-
 export interface FacilitiesManagementListDevicesData {
   locks: CommonListResponseDto<Lock>;
   gateways: CommonListResponseDto<Gateway>;
@@ -27,31 +25,20 @@ export class FacilitiesManagementListDevicesUseCase {
     private readonly listCardReadersUseCase: ListCardReadersUseCase,
   ) {}
 
-  async execute(
-    dto: FacilitiesManagementListDevicesDto,
-  ): Promise<CommonSingleResponseDto<FacilitiesManagementListDevicesData>> {
-    const { page = 1, limit = 10, sort, order, includeDeleted } = dto;
-
+  async execute(): Promise<
+    CommonSingleResponseDto<FacilitiesManagementListDevicesData>
+  > {
     const [locks, gateways, cardReaders] = await Promise.all([
-      this.listLocksUseCase.execute({
-        page,
-        limit,
-        sort,
-        order,
-      } as any),
+      this.listLocksUseCase.execute({ page: 1, limit: -1 } as any),
       this.listGatewaysUseCase.execute({
-        page,
-        limit,
-        sort,
-        order,
-        includeDeleted,
+        page: 1,
+        limit: -1,
+        includeDeleted: false,
       } as any),
       this.listCardReadersUseCase.execute({
-        page,
-        limit,
-        sort,
-        order,
-        includeDeleted,
+        page: 1,
+        limit: -1,
+        includeDeleted: false,
       } as any),
     ]);
 

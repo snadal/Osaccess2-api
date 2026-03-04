@@ -2,12 +2,15 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
   MinLength,
 } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class UpdateRoleDto {
   @ApiPropertyOptional({
@@ -24,6 +27,13 @@ export class UpdateRoleDto {
   @IsString()
   @MinLength(1, { message: 'Name cannot be empty' })
   name?: string;
+
+  @ApiPropertyOptional({
+    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiPropertyOptional({
     type: Boolean,

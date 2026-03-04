@@ -1,9 +1,8 @@
-import { Controller, Get, Query, Version } from '@nestjs/common';
+import { Controller, Get, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 
-import { FacilitiesManagementListDevicesDto } from './facilities-management-list-devices.dto';
 import {
   FacilitiesManagementListDevicesData,
   FacilitiesManagementListDevicesUseCase,
@@ -21,9 +20,9 @@ export class FacilitiesManagementListDevicesController {
   @ApiOperation({
     summary: 'List facilities devices (locks, gateways, card readers)',
   })
-  async listDevices(
-    @Query() dto: FacilitiesManagementListDevicesDto,
-  ): Promise<CommonSingleResponseDto<FacilitiesManagementListDevicesData>> {
-    return await this.facilitiesManagementListDevicesUseCase.execute(dto);
+  async listDevices(): Promise<
+    CommonSingleResponseDto<FacilitiesManagementListDevicesData>
+  > {
+    return await this.facilitiesManagementListDevicesUseCase.execute();
   }
 }

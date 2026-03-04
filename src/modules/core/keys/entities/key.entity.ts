@@ -1,3 +1,4 @@
+import { Job } from 'src/modules/core/jobs/entities/job.entity';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import {
@@ -15,12 +16,15 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
+
 export enum KEY_ENTITY_FIELDS_ENUM {
   ID = 'id',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
+  EXTENSION = 'extension',
   METHOD_ID = 'methodId',
   LOCK_SLOT_ID = 'lockSlotId',
   TYPE = 'type',
@@ -45,6 +49,7 @@ export enum KEY_ENTITY_INCLUDE_ENUM {
   METHOD = 'method',
   LOCK_SLOT_RECORDS = 'lockSlotRecords',
   LOCK_SLOT = 'lockSlot',
+  JOBS = 'jobs',
 }
 
 @Entity()
@@ -83,7 +88,13 @@ export class Key {
   @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.key)
   lockSlotRecords: LockSlotRecord[];
 
+  @OneToMany(() => Job, job => job.key)
+  jobs: Job[];
+
   /* PROPERTIES */
+
+  @Column({ nullable: true })
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   // Type of key. E_KEY, KEYCARD_DATA_ON_CARD, KEYCARD_DATA_ON_LOCK, PIN_CODE.
   @Column()

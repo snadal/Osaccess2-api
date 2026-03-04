@@ -9,6 +9,7 @@ import { GatewaySlotsModule } from './gateway-slots/gateway-slots.module';
 import { GatewaysModule } from './gateways/gateways.module';
 import { HttpLogsModule } from './http-logs/http-logs.module';
 import { IncidenceReportsModule } from './incidence-reports/incidence-reports.module';
+import { JobsModule } from './jobs/jobs.module';
 import { KeysModule } from './keys/keys.module';
 import { LockSlotRecordsModule } from './lock-slot-records/lock-slot-records.module';
 import { LockSlotsModule } from './lock-slots/lock-slots.module';
@@ -40,6 +41,7 @@ import { ZonesModule } from './zones/zones.module';
     GatewaySlotsModule,
     HttpLogsModule,
     IncidenceReportsModule,
+    JobsModule,
     KeysModule,
     LocksModule,
     LockSlotsModule,
@@ -65,6 +67,7 @@ import { ZonesModule } from './zones/zones.module';
     GatewaySlotsModule,
     HttpLogsModule,
     IncidenceReportsModule,
+    JobsModule,
     KeysModule,
     LocksModule,
     LockSlotsModule,

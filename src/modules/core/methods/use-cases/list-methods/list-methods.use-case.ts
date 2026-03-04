@@ -30,6 +30,7 @@ export class ListMethodsUseCase {
     const {
       ids,
       types,
+      extensions,
       includeDeleted,
       fields,
       include,
@@ -56,6 +57,12 @@ export class ListMethodsUseCase {
 
     if (types?.length > 0) {
       queryBuilder.andWhere('method.type IN (:...types)', { types });
+    }
+
+    if (extensions?.length > 0) {
+      queryBuilder.andWhere('method.extension IN (:...extensions)', {
+        extensions,
+      });
     }
 
     // INCLUDE DELETED RECORDS

@@ -27,6 +27,7 @@ export class ListRolesUseCase {
     const {
       ids,
       names,
+      extensions,
       includeDeleted,
       fields,
       includeRelations,
@@ -53,6 +54,12 @@ export class ListRolesUseCase {
 
     if (names?.length > 0) {
       queryBuilder.andWhere('role.name IN (:...names)', { names });
+    }
+
+    if (extensions?.length > 0) {
+      queryBuilder.andWhere('role.extension IN (:...extensions)', {
+        extensions,
+      });
     }
 
     // INCLUDE DELETED RECORDS
