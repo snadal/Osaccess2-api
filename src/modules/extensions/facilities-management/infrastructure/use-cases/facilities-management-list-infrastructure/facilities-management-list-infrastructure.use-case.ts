@@ -18,7 +18,7 @@ export class FacilitiesManagementListInfrastructureUseCase {
   ) {}
 
   async execute(
-    dto: FacilitiesManagementListInfrastructureDto,
+    _: FacilitiesManagementListInfrastructureDto,
   ): Promise<CommonListResponseDto<Zone>> {
     // Por ahora simplemente delegamos en ListZonesUseCase con los filtros recibidos.
     // Más adelante se puede enriquecer con lógica específica de la extensión.

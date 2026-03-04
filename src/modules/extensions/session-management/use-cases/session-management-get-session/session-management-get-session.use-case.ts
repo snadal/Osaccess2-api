@@ -62,6 +62,7 @@ export class SessionManagementGetSessionUseCase {
       }
       extensionSettings = null;
     }
+
     // USER (ME)
     const userResponse = await this.getUserUseCase.execute({
       id: requestUser.id,

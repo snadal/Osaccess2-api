@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { HttpLogsModule } from '../http-logs/http-logs.module';
 import { CreateIncidenceReportController } from './use-cases/create-incidence-report/create-incidence-report.controller';
 import { CreateIncidenceReportUseCase } from './use-cases/create-incidence-report/create-incidence-report.use-case';
 import { DeleteIncidenceReportController } from './use-cases/delete-incidence-report/delete-incidence-report.controller';
@@ -14,7 +15,7 @@ import { UpdateIncidenceReportController } from './use-cases/update-incidence-re
 import { UpdateIncidenceReportUseCase } from './use-cases/update-incidence-report/update-incidence-report.use-case';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule],
+  imports: [RepositoryModule, ConsoleLoggerModule, HttpLogsModule],
   controllers: [
     CreateIncidenceReportController,
     GetIncidenceReportController,

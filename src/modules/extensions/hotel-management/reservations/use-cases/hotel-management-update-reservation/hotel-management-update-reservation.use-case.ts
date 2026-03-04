@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { UpdatePermissionDto } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.dto';
@@ -41,7 +41,8 @@ export class HotelManagementUpdateReservationUseCase {
     const permission = permissionResponse.data;
 
     if (
-      permission.extension !== EXTENSION_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT
+      permission.extension !==
+      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT
     ) {
       throw new UnprocessableEntityException(
         'Permission does not belong to Hotel Management extension.',

@@ -9,7 +9,7 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
@@ -144,7 +144,7 @@ export class GenerateHotelManagementCheckInUseCase {
     );
 
     const guestUserResponse = await this.createUserUseCase.execute({
-      extension: EXTENSION_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
       name:
         'Guest@' +
         formatCodeWithZeros(

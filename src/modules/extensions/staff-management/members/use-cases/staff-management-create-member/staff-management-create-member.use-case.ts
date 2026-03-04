@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -19,7 +19,7 @@ export class StaffManagementCreateMemberUseCase {
 
     return this.createUserUseCase.execute({
       ...dto,
-      extension: EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
     });
   }
 }

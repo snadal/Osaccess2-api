@@ -4,7 +4,7 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { DeleteUserDto } from 'src/modules/core/users/use-cases/delete-user/delete-user.dto';
 import { DeleteUserUseCase } from 'src/modules/core/users/use-cases/delete-user/delete-user.use-case';
@@ -31,7 +31,10 @@ export class StaffManagementDeleteMemberUseCase {
     const userResponse = await this.getUserUseCase.execute({ id });
     const user: User = userResponse.data;
 
-    if (user.extension !== EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT) {
+    if (
+      user.extension !==
+      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+    ) {
       throw new UnprocessableEntityException(
         'User does not belong to Staff Management extension.',
       );

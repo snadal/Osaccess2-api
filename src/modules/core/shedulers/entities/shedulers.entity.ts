@@ -9,7 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
 
 export enum SHEDULER_RESTRICTION_TYPE_ENUM {
   NONE = 'none',
@@ -62,7 +62,7 @@ export class Sheduler {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: EXTENSION_MANAGEMENT_LIST_ENUM;
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @Column({ unique: true })
   name: string;

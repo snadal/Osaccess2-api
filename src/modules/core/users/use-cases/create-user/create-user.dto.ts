@@ -9,15 +9,15 @@ import {
   IsString,
 } from 'class-validator';
 
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class CreateUserDto {
   @ApiPropertyOptional({
-    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
   })
   @IsOptional()
-  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM)
-  extension?: EXTENSION_MANAGEMENT_LIST_ENUM;
+  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiPropertyOptional({
     type: Number,

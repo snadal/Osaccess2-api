@@ -17,7 +17,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
 
 export enum PERMISSION_ENTITY_FIELDS_ENUM {
   ID = 'id',
@@ -118,7 +118,7 @@ export class Permission {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: EXTENSION_MANAGEMENT_LIST_ENUM;
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   // Guest reservation code like Tenant Code + Random Code: DBTA-8D4AC (Tenant Code: DBTA, Random Code: 8D4AC) 4 digits (36^4) long make 1.679.616 combinations.
   @Column({ nullable: true })

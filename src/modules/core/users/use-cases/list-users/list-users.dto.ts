@@ -8,7 +8,7 @@ import {
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class ListUsersDto extends CommonPaginationDto {
   @ApiPropertyOptional({
@@ -32,14 +32,14 @@ export class ListUsersDto extends CommonPaginationDto {
   roles?: number[]; // Now represents roleIds
 
   @ApiPropertyOptional({
-    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
     isArray: true,
     required: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM, { each: true })
-  extensions?: EXTENSION_MANAGEMENT_LIST_ENUM[];
+  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM, { each: true })
+  extensions?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM[];
 
   @ApiPropertyOptional({
     type: Boolean,

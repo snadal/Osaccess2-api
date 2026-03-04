@@ -1,3 +1,4 @@
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import {
   Column,
@@ -37,6 +38,9 @@ export class Role {
   userIds: number[];
 
   /* PROPERTIES */
+
+  @Column({ nullable: true })
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @Column({ unique: true })
   name: string;

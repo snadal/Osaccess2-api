@@ -11,7 +11,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
 import { Floor } from '../../floors/entities/floor.entity';
 import { Space } from '../../spaces/entities/space.entity';
 import { SubSpace } from '../../sub-spaces/entities/sub-space.entity';
@@ -122,7 +122,7 @@ export class Profile {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: EXTENSION_MANAGEMENT_LIST_ENUM;
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @Column({ nullable: false })
   name: string;

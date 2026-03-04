@@ -1,7 +1,7 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { ListPermissionUseCase } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
@@ -27,7 +27,7 @@ export class HotelManagementListReservationsUseCase {
 
     return this.listPermissionUseCase.execute({
       ...rest,
-      extensions: [EXTENSION_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT],
+      extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT],
     });
   }
 }

@@ -9,7 +9,7 @@ import {
 } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
 
 export class UpdatePermissionDto {
   @ApiProperty({
@@ -22,11 +22,11 @@ export class UpdatePermissionDto {
   id?: number;
 
   @ApiPropertyOptional({
-    enum: EXTENSION_MANAGEMENT_LIST_ENUM,
+    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
   })
   @IsOptional()
-  @IsEnum(EXTENSION_MANAGEMENT_LIST_ENUM)
-  extension?: EXTENSION_MANAGEMENT_LIST_ENUM;
+  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
+  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiProperty({
     type: String,

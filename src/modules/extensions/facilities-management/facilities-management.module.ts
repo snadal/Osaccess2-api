@@ -1,24 +1,16 @@
 import { Module } from '@nestjs/common';
-import { CoreModule } from 'src/modules/core/core.module';
 
-import { FacilitiesManagementListDevicesController } from './use-cases/facilities-management-list-devices/facilities-management-list-devices.controller';
-import { FacilitiesManagementListDevicesUseCase } from './use-cases/facilities-management-list-devices/facilities-management-list-devices.use-case';
-import { FacilitiesManagementListInfrastructureController } from './use-cases/facilities-management-list-infrastructure/facilities-management-list-infrastructure.controller';
-import { FacilitiesManagementListInfrastructureUseCase } from './use-cases/facilities-management-list-infrastructure/facilities-management-list-infrastructure.use-case';
+import { FacilitiesManagementDevicesModule } from './devices/facilities-managment-devices.module';
+import { FacilitiesManagementInfrastructureModule } from './infrastructure/facilities-managment-devices.module';
 
 @Module({
-  imports: [CoreModule],
-  controllers: [
-    FacilitiesManagementListInfrastructureController,
-    FacilitiesManagementListDevicesController,
-  ],
-  providers: [
-    FacilitiesManagementListInfrastructureUseCase,
-    FacilitiesManagementListDevicesUseCase,
+  imports: [
+    FacilitiesManagementInfrastructureModule,
+    FacilitiesManagementDevicesModule,
   ],
   exports: [
-    FacilitiesManagementListInfrastructureUseCase,
-    FacilitiesManagementListDevicesUseCase,
+    FacilitiesManagementInfrastructureModule,
+    FacilitiesManagementDevicesModule,
   ],
 })
 export class FacilitiesManagementModule {}

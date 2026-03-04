@@ -1,7 +1,7 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -31,7 +31,7 @@ export class HotelManagementCreateReservationUseCase {
     return this.createPermissionUseCase.execute({
       ...dto,
       createdById: userFromRequest.id,
-      extension: EXTENSION_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
       isReserved: true,
     });
   }

@@ -1,6 +1,7 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { ListHttpLogsUseCase } from 'src/modules/core/http-logs/use-cases/list-http-logs/list-http-logs.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
@@ -20,6 +21,7 @@ export class ListIncidenceReportsUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly listHttpLogsUseCase: ListHttpLogsUseCase,
   ) {}
 
   async execute(
@@ -109,6 +111,25 @@ export class ListIncidenceReportsUseCase {
         );
       }
     }
+
+    await Promise.all(
+      incidenceReports.map(async incidenceReport => {
+        const traceIdValue = incidenceReport.traceId?.trim();
+
+        if (!traceIdValue) {
+          (incidenceReport as any).httpLogs = [];
+          return;
+        }
+
+        const httpLogsResponse = await this.listHttpLogsUseCase.execute({
+          traceId: traceIdValue,
+          page: 1,
+          limit: 1000,
+        });
+
+        (incidenceReport as any).httpLogs = httpLogsResponse.data;
+      }),
+    );
 
     return buildListResponse<IncidenceReport>({
       data: incidenceReports,

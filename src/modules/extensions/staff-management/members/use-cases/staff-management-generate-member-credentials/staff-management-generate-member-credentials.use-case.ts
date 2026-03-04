@@ -4,7 +4,7 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import {
   Method,
   METHOD_ENTITY_TYPE_ENUM,
@@ -91,7 +91,10 @@ export class StaffManagementGenerateMemberCredentialsUseCase {
       throw error;
     }
 
-    if (user.extension !== EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT) {
+    if (
+      user.extension !==
+      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+    ) {
       throw new UnprocessableEntityException(
         'User does not belong to Staff Management extension.',
       );

@@ -1,7 +1,7 @@
 import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto';
@@ -27,7 +27,7 @@ export class StaffManagementListMembersUseCase {
 
     return this.listUsersUseCase.execute({
       ...rest,
-      extensions: [EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT],
+      extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT],
     });
   }
 }

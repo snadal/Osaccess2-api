@@ -1,7 +1,7 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { EXTENSION_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { CreateFloorUseCase } from 'src/modules/core/floors/use-cases/create-floor/create-floor.use-case';
 import { CreateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/spaces/entities/space.entity';
@@ -54,7 +54,7 @@ export class LaunchTenantSeedUseCase {
 
       const rootUser = await this.createUserUseCase.execute({
         //roleId: rootRole.id,
-        extension: EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
         name: launchTenantSeedDto.rootUserName,
         email: launchTenantSeedDto.rootUserEmail,
         password: rootUserPassword,
@@ -69,7 +69,7 @@ export class LaunchTenantSeedUseCase {
 
       const adminUser = await this.createUserUseCase.execute({
         //roleId: adminRole.id,
-        extension: EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
         name: launchTenantSeedDto.adminUserName,
         email: launchTenantSeedDto.adminUserEmail,
         password: adminUserPassword,
