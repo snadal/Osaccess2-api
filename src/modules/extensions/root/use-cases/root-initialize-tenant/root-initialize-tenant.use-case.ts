@@ -52,7 +52,20 @@ export class RootInitializeTenantUseCase {
       adminUserEmail,
     } = rootInitializeTenantDto;
 
+    this.logger.info(
+      this.constructor.name,
+      `Starting root tenant initialization. name=${name}, subdomain=${subdomain}, timeZone=${timeZone}, hasOmnilockServiceUrl=${Boolean(
+        omnilockServiceUrl,
+      )}, hasOmnilockId=${Boolean(omnilockId)}, hasOmnilockUsername=${Boolean(
+        omnilockUsername,
+      )}, hasOmnilockPassword=${Boolean(omnilockPassword)}`,
+    );
+
     if (!name || !subdomain || !timeZone) {
+      this.logger.warn(
+        this.constructor.name,
+        `Validation failed: missing one of required fields [name, subdomain, timeZone].`,
+      );
       throw new BadRequestException(
         'Missing required fields name, subdomain, timeZone',
       );
@@ -65,6 +78,10 @@ export class RootInitializeTenantUseCase {
       !adminUserName ||
       !adminUserEmail
     ) {
+      this.logger.warn(
+        this.constructor.name,
+        `Validation failed: missing one of required fields [osaccessServiceUrl, osaccessWebUrl, rootUserName, rootUserEmail, adminUserName, adminUserEmail].`,
+      );
       throw new BadRequestException(
         'Missing required fields osaccessServiceUrl, osaccessWebUrl, rootUserName, rootUserEmail, adminUserName, adminUserEmail',
       );
@@ -75,6 +92,10 @@ export class RootInitializeTenantUseCase {
       !omnilockUsername ||
       !omnilockPassword
     ) {
+      this.logger.warn(
+        this.constructor.name,
+        `Validation failed: missing one of required fields [omnilockServiceUrl, omnilockId, omnilockUsername, omnilockPassword].`,
+      );
       throw new BadRequestException(
         `Missing required fields: omnilockServiceUrl, omnilockId, omnilockUsername, omnilockPassword .`,
       );
@@ -85,18 +106,28 @@ export class RootInitializeTenantUseCase {
     try {
       const response = await this.getTenantUseCase.execute({});
       tenant = response.data;
-
-      this.logger.info(
-        'RootInitializeTenantUseCase',
-        `Tenant found: ${JSON.stringify(tenant)} with isFullInitialized: ${tenant.isFullInitialized}`,
-      );
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       if (!(error instanceof NotFoundException)) {
-        this.logger.error('/v1/root/tenant/initialize', error);
+        this.logger.error(
+          this.constructor.name,
+          `Unexpected error while loading tenant: ${errorMessage}`,
+          error instanceof Error ? error.stack : undefined,
+        );
+      } else {
+        this.logger.info(
+          this.constructor.name,
+          `Tenant was not found in database. A new tenant will be created.`,
+        );
       }
     }
 
     if (tenant?.isFullInitialized) {
+      this.logger.warn(
+        this.constructor.name,
+        `Tenant '${tenant.subdomain}' is already fully initialized.`,
+      );
       throw new ConflictException('Tenant is already initialized');
     }
 
@@ -105,14 +136,14 @@ export class RootInitializeTenantUseCase {
         rootInitializeTenantDto,
       );
       tenant = response.data;
-
-      this.logger.info(
-        'RootInitializeTenantUseCase',
-        `Tenant created: ${JSON.stringify(tenant)}`,
-      );
     }
 
     if (!tenant.omnilockHotelData) {
+      this.logger.info(
+        this.constructor.name,
+        `Tenant has no omnilockHotelData. Starting Omnilock credential and hotel sync.`,
+      );
+
       const { data: omnilockCredentials } =
         await this.omnilockGetCredentialsUseCase.execute({
           omnilockServiceUrl,
@@ -122,10 +153,15 @@ export class RootInitializeTenantUseCase {
       const omnilockHotelInfo =
         await this.omnilockGetClientHotelInfoUseCase.execute({
           omnilockServiceUrl,
-          ...omnilockCredentials,
+          clientId: omnilockCredentials.omnilockClientId,
+          clientSecret: omnilockCredentials.omnilockClientSecret,
         });
 
       if (!omnilockHotelInfo.data.hotelInfo) {
+        this.logger.error(
+          origin,
+          `Failed to retrieve Omnilock hotel data. error=${omnilockHotelInfo.data.error}`,
+        );
         throw new BadRequestException(
           'Failed to retrieve Omnilock hotel data. Error: ' +
             omnilockHotelInfo.data.error,
@@ -142,16 +178,25 @@ export class RootInitializeTenantUseCase {
       try {
         await this.updateTenantUseCase.execute(tenant);
       } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
         this.logger.error(
-          'Error updating tenant with Omnilock Hotel Data',
-          error,
+          this.constructor.name,
+          `Error updating tenant with Omnilock Hotel Data: ${errorMessage}`,
+          error instanceof Error ? error.stack : undefined,
         );
       }
+    } else {
+      this.logger.info(
+        this.constructor.name,
+        `Omnilock sync skipped: hotel data already set.`,
+      );
     }
 
     let seedResponse: any = null;
 
     try {
+      this.logger.info(origin, `Launching tenant seed process.`);
       seedResponse = await this.launchTenantSeedUseCase.execute({
         rootUserName,
         rootUserEmail,
@@ -159,10 +204,12 @@ export class RootInitializeTenantUseCase {
         adminUserEmail,
       });
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       this.logger.error(
-        'RootInitializeTenantUseCase',
-        'Error launching seed',
-        error,
+        this.constructor.name,
+        `Error launching seed: ${errorMessage}`,
+        error instanceof Error ? error.stack : undefined,
       );
     }
     if (
@@ -172,10 +219,15 @@ export class RootInitializeTenantUseCase {
     ) {
       tenant.isFullInitialized = true;
       await this.updateTenantUseCase.execute(tenant);
+    } else {
+      this.logger.warn(
+        this.constructor.name,
+        `Seed did not return all required outputs. Tenant will remain partially initialized.`,
+      );
     }
 
     this.logger.info(
-      'RootInitializeTenantUseCase',
+      this.constructor.name,
       `Tenant fully initialized with root user, admin user and infrastructure samples.`,
     );
 

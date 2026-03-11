@@ -11,11 +11,11 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { Building } from '../../buildings/entities/building.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../extension-settings/entities/extension-settings.entity';
 import { Floor } from '../../floors/entities/floor.entity';
 import { Space } from '../../spaces/entities/space.entity';
 import { SubSpace } from '../../sub-spaces/entities/sub-space.entity';
-import { Zone } from '../../zones/entities/zone.entity';
 
 export enum PROFILE_ENTITY_FIELDS_ENUM {
   ID = 'id',
@@ -25,8 +25,8 @@ export enum PROFILE_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   USERS = 'users',
   USER_IDS = 'userIds',
-  ZONES = 'zones',
-  ZONE_IDS = 'zoneIds',
+  BUILDINGS = 'buildings',
+  BUILDING_IDS = 'buildingIds',
   FLOORS = 'floors',
   FLOOR_IDS = 'floorIds',
   SPACES = 'spaces',
@@ -42,7 +42,7 @@ export enum PROFILE_ENTITY_FIELDS_ENUM {
 
 export enum PROFILE_ENTITY_INCLUDE_ENUM {
   USERS = 'users',
-  ZONES = 'zones',
+  BUILDINGS = 'buildings',
   FLOORS = 'floors',
   SPACES = 'spaces',
   SUB_SPACES = 'subSpaces',
@@ -75,16 +75,16 @@ export class Profile {
   @RelationId((profile: Profile) => profile.users)
   userIds: number[];
 
-  @ManyToMany(() => Zone, zone => zone.profiles)
+  @ManyToMany(() => Building, building => building.profiles)
   @JoinTable({
     name: 'join_profile_zone',
     joinColumn: { name: 'profile_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'zone_id', referencedColumnName: 'id' },
   })
-  zones: Zone[];
+  buildings: Building[];
 
-  @RelationId((profile: Profile) => profile.zones)
-  zoneIds: number[];
+  @RelationId((profile: Profile) => profile.buildings)
+  buildingIds: number[];
 
   @ManyToMany(() => Floor, floor => floor.profiles)
   @JoinTable({

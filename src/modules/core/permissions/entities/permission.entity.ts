@@ -1,9 +1,9 @@
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import {
   Column,
   CreateDateColumn,
@@ -41,7 +41,7 @@ export enum PERMISSION_ENTITY_INCLUDE_ENUM {
   CREATED_BY = 'createdBy',
   OWNER = 'owner',
   METHODS = 'methods',
-  ZONES = 'zones',
+  BUILDINGS = 'buildings',
   FLOORS = 'floors',
   SPACES = 'spaces',
   SUB_SPACES = 'subSpaces',
@@ -83,13 +83,13 @@ export class Permission {
   @RelationId((permission: Permission) => permission.owner)
   ownerId: number;
 
-  @ManyToMany(() => Zone, zone => zone.permissions)
+  @ManyToMany(() => Building, building => building.permissions)
   @JoinTable({
     name: 'join_permission_zone',
     joinColumn: { name: 'permission_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'zone_id', referencedColumnName: 'id' },
   })
-  zones: Zone[];
+  buildings: Building[];
 
   @ManyToMany(() => Floor, floor => floor.permissions)
   @JoinTable({

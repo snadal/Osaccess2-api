@@ -156,7 +156,7 @@ export interface ApplyRelationsParams<T> {
   /** The entity alias used in the query builder (e.g., 'user', 'permission') */
   alias: string;
   /** Array of relation names to include */
-  relations: string[];
+  relations: string[] | string;
 }
 
 /**
@@ -728,9 +728,21 @@ export class RepositoryUtils {
    */
   static validateEntityRelations<T>(
     repository: Repository<T>,
-    requestedRelations: string[],
+    requestedRelations: string[] | string,
   ): string[] {
-    if (!requestedRelations || requestedRelations.length === 0) {
+    if (!requestedRelations) {
+      return [];
+    }
+
+    const normalizedRequestedRelations = (
+      Array.isArray(requestedRelations)
+        ? requestedRelations
+        : [requestedRelations]
+    )
+      .map(relation => String(relation).trim())
+      .filter(relation => relation.length > 0);
+
+    if (normalizedRequestedRelations.length === 0) {
       return [];
     }
 
@@ -738,7 +750,7 @@ export class RepositoryUtils {
     const entityRelations = this.getEntityRelations(repository);
 
     // Validate that all requested relations exist in the entity
-    const invalidRelations = requestedRelations.filter(
+    const invalidRelations = normalizedRequestedRelations.filter(
       relation => !entityRelations.includes(relation),
     );
 
@@ -749,7 +761,7 @@ export class RepositoryUtils {
     }
 
     // Return only the valid relations
-    return requestedRelations.filter(relation =>
+    return normalizedRequestedRelations.filter(relation =>
       entityRelations.includes(relation),
     );
   }

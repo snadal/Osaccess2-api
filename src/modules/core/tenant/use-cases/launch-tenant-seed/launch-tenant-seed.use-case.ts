@@ -1,6 +1,7 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { CreateBuildingUseCase } from 'src/modules/core/buildings/use-cases/create-building/create-building.use-case';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { CreateFloorUseCase } from 'src/modules/core/floors/use-cases/create-floor/create-floor.use-case';
 import { CreateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
@@ -9,7 +10,6 @@ import { CreateSpaceUseCase } from 'src/modules/core/spaces/use-cases/create-spa
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { CreateSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
-import { CreateZoneUseCase } from 'src/modules/core/zones/use-cases/create-zone/create-zone.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
@@ -18,7 +18,7 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
  * This use case is used to create a tenant seed.
  * 1. Create Root User.
  * 2. Create Admin User.
- * 3. Create Example Zone.
+ * 3. Create Example Building.
  * 4. Create Example Floor.
  * 5. Create Example Space Type Room.
  * 6. Create Example Space Type CommonArea.
@@ -30,7 +30,7 @@ export class LaunchTenantSeedUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly createUserUseCase: CreateUserUseCase,
-    private readonly createZoneUseCase: CreateZoneUseCase,
+    private readonly createBuildingUseCase: CreateBuildingUseCase,
     private readonly createFloorUseCase: CreateFloorUseCase,
     private readonly postSpaceUseCase: CreateSpaceUseCase,
     private readonly createSubSpaceUseCase: CreateSubSpaceUseCase,
@@ -87,27 +87,28 @@ export class LaunchTenantSeedUseCase {
       };
 
       try {
-        // 3. Create Example Zone.
+        // 3. Create Example Building.
 
-        const exampleZoneResponse = await this.createZoneUseCase.execute({
-          name: 'Building',
-          description: 'Main',
-        });
-        const exampleZone = exampleZoneResponse.data;
+        const exampleBuildingResponse =
+          await this.createBuildingUseCase.execute({
+            name: 'Building',
+            description: 'Main',
+          });
+        const exampleBuilding = exampleBuildingResponse.data;
 
         this.logger.info(
           'POST /tenant-seed',
-          `Example zone created: ${JSON.stringify(exampleZone)}`,
+          `Example building created: ${JSON.stringify(exampleBuilding)}`,
         );
 
-        infrastructureResponse.zone = exampleZone;
+        infrastructureResponse.building = exampleBuilding;
 
         // 4. Create Example Floor.
 
         const exampleFloorResponse = await this.createFloorUseCase.execute({
           name: 'Basement',
           description: 'Access floor',
-          zoneId: exampleZone.id,
+          buildingId: exampleBuilding.id,
         });
         const exampleFloor = exampleFloorResponse.data;
 

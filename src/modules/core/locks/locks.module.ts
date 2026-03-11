@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { BuildingsModule } from 'src/modules/core/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { CreateLockController } from 'src/modules/core/locks/use-cases/create-lock/create-lock.controller';
@@ -17,7 +18,6 @@ import { SyncLockController } from 'src/modules/core/locks/use-cases/sync-lock/s
 import { SyncLockUseCase } from 'src/modules/core/locks/use-cases/sync-lock/sync-lock.use-case';
 import { UpdateLockController } from 'src/modules/core/locks/use-cases/update-lock/update-lock.controller';
 import { UpdateLockUseCase } from 'src/modules/core/locks/use-cases/update-lock/update-lock.use-case';
-import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -26,7 +26,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
   imports: [
     RepositoryModule,
     forwardRef(() => FloorsModule),
-    forwardRef(() => ZonesModule),
+    forwardRef(() => BuildingsModule),
     forwardRef(() => LockSlotsModule),
     ConsoleLoggerModule,
     OmnilockModule,

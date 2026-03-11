@@ -74,7 +74,7 @@ async function runTests() {
   printHeader('Lock-Slots E2E Tests');
 
   let adminToken = null;
-  let createdZoneId = null;
+  let createdBuildingId = null;
   let createdFloorId = null;
   let createdSpaceId = null;
   let createdSubSpaceId = null;
@@ -117,27 +117,27 @@ async function runTests() {
     'Authorization': `Bearer ${adminToken}`,
   };
 
-  // Create zone
-  logTest('POST /api/v1/zones - Create Zone for LockSlot Tests');
+  // Create building
+  logTest('POST /api/v1/buildings - Create Building for LockSlot Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/zones', {
+    const response = await makeRequest('POST', '/api/v1/buildings', {
       headers: authHeaders,
       body: {
-        name: `Test Zone for LockSlots ${Date.now()}`,
+        name: `Test Building for LockSlots ${Date.now()}`,
       },
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdZoneId = response.body.data.id;
-      logPass(`Zone created successfully with ID: ${createdZoneId}`);
+      createdBuildingId = response.body.data.id;
+      logPass(`Building created successfully with ID: ${createdBuildingId}`);
     } else {
-      logFail('Create zone', `Expected 201, received ${response.status}`);
-      log('\n[ERROR] Cannot proceed without zone', 'red');
+      logFail('Create building', `Expected 201, received ${response.status}`);
+      log('\n[ERROR] Cannot proceed without building', 'red');
       exit();
     }
   } catch (error) {
-    logFail('Create zone', error.message);
-    log('\n[ERROR] Cannot proceed without zone', 'red');
+    logFail('Create building', error.message);
+    log('\n[ERROR] Cannot proceed without building', 'red');
     exit();
   }
 
@@ -147,7 +147,7 @@ async function runTests() {
     const response = await makeRequest('POST', '/api/v1/floors', {
       headers: authHeaders,
       body: {
-        zoneId: createdZoneId,
+        buildingId: createdBuildingId,
         name: `Test Floor for LockSlots ${Date.now()}`,
       },
     });
@@ -394,7 +394,7 @@ async function runTests() {
   if (createdLockSlotIds.length > 0) {
     logTest('GET /api/v1/lock-slots - List LockSlots Filtered by Zone (Hierarchical)');
     try {
-      const response = await makeRequest('GET', `/api/v1/lock-slots?zoneIds=${createdZoneId}`, {
+      const response = await makeRequest('GET', `/api/v1/lock-slots?buildingIds=${createdBuildingId}`, {
         headers: authHeaders,
       });
 
@@ -753,20 +753,20 @@ async function runTests() {
   }
 
   // Delete zone
-  if (createdZoneId) {
-    logTest(`DELETE /api/v1/zones/:id - Delete Zone ID: ${createdZoneId}`);
+  if (createdBuildingId) {
+    logTest(`DELETE /api/v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/zones/${createdZoneId}`, {
+      const response = await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
         headers: authHeaders,
       });
 
       if (response.status === 200) {
-        logPass(`Zone ID ${createdZoneId} deleted successfully`);
+        logPass(`Building ID ${createdBuildingId} deleted successfully`);
       } else {
-        logPass(`Zone ID ${createdZoneId} deletion attempted (status: ${response.status})`);
+        logPass(`Building ID ${createdBuildingId} deletion attempted (status: ${response.status})`);
       }
     } catch (error) {
-      logPass(`Zone ID ${createdZoneId} deletion attempted (error: ${error.message})`);
+      logPass(`Building ID ${createdBuildingId} deletion attempted (error: ${error.message})`);
     }
   }
 

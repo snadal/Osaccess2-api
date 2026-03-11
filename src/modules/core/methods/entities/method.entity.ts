@@ -1,10 +1,10 @@
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import {
   Column,
   CreateDateColumn,
@@ -41,7 +41,7 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
 export enum METHOD_ENTITY_INCLUDE_ENUM {
   CREATED_BY = 'createdBy',
   PERMISSION = 'permission',
-  ZONES = 'zones',
+  BUILDINGS = 'buildings',
   FLOORS = 'floors',
   SPACES = 'spaces',
   SUB_SPACES = 'subSpaces',
@@ -83,13 +83,13 @@ export class Method {
   @RelationId((method: Method) => method.createdBy)
   createdById: number;
 
-  @ManyToMany(() => Zone, zone => zone.methods)
+  @ManyToMany(() => Building, building => building.methods)
   @JoinTable({
     name: 'join_method_zone',
     joinColumn: { name: 'method_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'zone_id', referencedColumnName: 'id' },
   })
-  zones: Zone[];
+  buildings: Building[];
 
   @ManyToMany(() => Floor, floor => floor.methods)
   @JoinTable({

@@ -27,14 +27,21 @@ export class GetGatewayUseCase {
     getGatewayDto: GetGatewayDto,
   ): Promise<CommonSingleResponseDto<Gateway>> {
     // INPUT DESTRUCTURING
-    const { id, macAddress, name, includeDeleted, fields, includeRelations } =
-      getGatewayDto;
+    const {
+      id,
+      macAddress,
+      externalId,
+      name,
+      includeDeleted,
+      fields,
+      includeRelations,
+    } = getGatewayDto;
 
     // INPUT VALIDATION
-    // At least one of id, macAddress, or name must be provided
-    if (!id && !macAddress && !name) {
+    // At least one of id, macAddress, externalId or name must be provided
+    if (!id && !macAddress && externalId === undefined && !name) {
       throw new BadRequestException(
-        'Missing required fields. Please provide id, macAddress, or name.',
+        'Missing required fields. Please provide id, macAddress, externalId, or name.',
       );
     }
 
@@ -50,6 +57,8 @@ export class GetGatewayUseCase {
       queryBuilder.where('gateway.id = :id', { id });
     } else if (macAddress) {
       queryBuilder.where('gateway.macAddress = :macAddress', { macAddress });
+    } else if (externalId !== undefined) {
+      queryBuilder.where('gateway.externalId = :externalId', { externalId });
     } else if (name) {
       queryBuilder.where('gateway.name = :name', { name });
     }
@@ -88,7 +97,9 @@ export class GetGatewayUseCase {
         ? `ID ${id}`
         : macAddress
           ? `macAddress ${macAddress}`
-          : `name ${name}`;
+          : externalId !== undefined
+            ? `externalId ${externalId}`
+            : `name ${name}`;
       throw new NotFoundException(
         `Gateway with ${identifier} not found. Please provide a valid identifier.`,
       );

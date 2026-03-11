@@ -113,7 +113,7 @@ export class HotelManagementGenerateUserCredentialsUseCase {
           ownerId: user.id,
           validFrom: new Date(),
           validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-          zoneIds: hasProfile ? profile.zoneIds || [] : [],
+          buildingIds: hasProfile ? profile.buildingIds || [] : [],
           floorIds: hasProfile ? profile.floorIds || [] : [],
           spaceIds: hasProfile ? profile.spaceIds || [] : [],
           subSpaceIds: hasProfile ? profile.subSpaceIds || [] : [],
@@ -131,7 +131,8 @@ export class HotelManagementGenerateUserCredentialsUseCase {
         const updatePermissionResponse =
           await this.updatePermissionUseCase.execute({
             id: user.ownedPermissions[0].id,
-            zoneIds: hasProfile ? profile.zoneIds || [] : [],
+            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+            buildingIds: hasProfile ? profile.buildingIds || [] : [],
             floorIds: hasProfile ? profile.floorIds || [] : [],
             spaceIds: hasProfile ? profile.spaceIds || [] : [],
             subSpaceIds: hasProfile ? profile.subSpaceIds || [] : [],
@@ -150,7 +151,7 @@ export class HotelManagementGenerateUserCredentialsUseCase {
               ownerId: user.id,
               validFrom: new Date(),
               validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-              zoneIds: hasProfile ? profile.zoneIds || [] : [],
+              buildingIds: hasProfile ? profile.buildingIds || [] : [],
               floorIds: hasProfile ? profile.floorIds || [] : [],
               spaceIds: hasProfile ? profile.spaceIds || [] : [],
               subSpaceIds: hasProfile ? profile.subSpaceIds || [] : [],
@@ -238,6 +239,7 @@ export class HotelManagementGenerateUserCredentialsUseCase {
       data: {
         permission: {
           id: user.ownedPermissions[0].id,
+          extension: user.ownedPermissions[0].extension,
           createdAt: user.ownedPermissions[0].createdAt,
           ownerId: user.ownedPermissions[0].ownerId,
           validFrom: user.ownedPermissions[0].validFrom,
@@ -245,6 +247,7 @@ export class HotelManagementGenerateUserCredentialsUseCase {
         },
         methods: createdMethods.map(method => ({
           id: method.id,
+          extension: method.extension,
           type: method.type,
           createdAt: method.createdAt,
         })),

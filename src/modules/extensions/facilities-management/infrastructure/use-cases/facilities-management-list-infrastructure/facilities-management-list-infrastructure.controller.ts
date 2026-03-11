@@ -1,6 +1,6 @@
 import { Controller, Get, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
@@ -16,9 +16,9 @@ export class FacilitiesManagementListInfrastructureController {
   @Get('extensions/facilities-management/infrastructure')
   @Version('1')
   @ApiOperation({
-    summary: 'List facilities infrastructure (zones, nested children)',
+    summary: 'List facilities infrastructure (buildings, nested children)',
   })
-  async listInfrastructure(): Promise<CommonListResponseDto<Zone>> {
+  async listInfrastructure(): Promise<CommonListResponseDto<Building>> {
     return await this.facilitiesManagementListInfrastructureUseCase.execute();
   }
 }

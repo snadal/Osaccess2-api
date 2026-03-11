@@ -32,6 +32,14 @@ export class GetGatewayDto {
   macAddress?: string;
 
   @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  externalId?: number;
+
+  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()

@@ -2,24 +2,24 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import {
-  Zone,
-  ZONE_ENTITY_INCLUDE_ENUM,
-} from 'src/modules/core/zones/entities/zone.entity';
-import { ListZonesUseCase } from 'src/modules/core/zones/use-cases/list-zones/list-zones.use-case';
+  Building,
+  BUILDING_ENTITY_INCLUDE_ENUM,
+} from 'src/modules/core/buildings/entities/building.entity';
+import { ListBuildingsUseCase } from 'src/modules/core/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class FacilitiesManagementListInfrastructureUseCase {
   constructor(
     @Inject(REQUEST) private readonly request: Request,
-    private readonly listZonesUseCase: ListZonesUseCase,
+    private readonly listBuildingsUseCase: ListBuildingsUseCase,
   ) {}
 
-  async execute(): Promise<CommonListResponseDto<Zone>> {
-    return this.listZonesUseCase.execute({
+  async execute(): Promise<CommonListResponseDto<Building>> {
+    return this.listBuildingsUseCase.execute({
       limit: -1,
       includeNestedChildren: true,
-      includeRelations: [ZONE_ENTITY_INCLUDE_ENUM.FLOORS],
+      includeRelations: [BUILDING_ENTITY_INCLUDE_ENUM.FLOORS],
     });
   }
 }

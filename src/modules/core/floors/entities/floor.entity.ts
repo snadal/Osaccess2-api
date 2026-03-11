@@ -1,8 +1,8 @@
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import {
   Column,
   CreateDateColumn,
@@ -21,14 +21,14 @@ export enum FLOOR_ENTITY_FIELDS_ENUM {
   UPDATED_AT = 'updatedAt',
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
-  ZONE_ID = 'zoneId',
+  BUILDING_ID = 'buildingId',
   NAME = 'name',
   DESCRIPTION = 'description',
   FLOOR_NO = 'floorNo',
 }
 
 export enum FLOOR_ENTITY_INCLUDE_ENUM {
-  ZONE = 'zone',
+  BUILDING = 'building',
   SPACES = 'spaces',
   PERMISSIONS = 'permissions',
   METHODS = 'methods',
@@ -56,11 +56,11 @@ export class Floor {
 
   /* RELATIONS */
 
-  @ManyToOne(() => Zone, zone => zone.floors, { nullable: false })
-  zone: Zone;
+  @ManyToOne(() => Building, building => building.floors, { nullable: false })
+  building: Building;
 
-  @RelationId((floor: Floor) => floor.zone)
-  zoneId: number;
+  @RelationId((floor: Floor) => floor.building)
+  buildingId: number;
 
   @OneToMany(() => Space, space => space.floor)
   spaces: Space[];

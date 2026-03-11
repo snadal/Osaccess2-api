@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { BuildingsModule } from 'src/modules/core/buildings/buildings.module';
 import { EmailTemplatesModule } from 'src/modules/core/email-templates/email-templates.module';
 import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
@@ -8,7 +9,6 @@ import { PermissionsModule } from 'src/modules/core/permissions/permissions.modu
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
-import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -33,7 +33,7 @@ import { UpdateMethodUseCase } from './use-cases/update-method/update-method.use
     EmailTemplatesModule,
     UsersModule,
     FloorsModule,
-    ZonesModule,
+    BuildingsModule,
     SpacesModule,
     SubSpacesModule,
     LockSlotsModule,

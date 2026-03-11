@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
+import { BuildingsModule } from './buildings/buildings.module';
 import { CardReadersModule } from './card-readers/card-readers.module';
 import { EmailTemplatesModule } from './email-templates/email-templates.module';
 import { ExtensionSettingsModule } from './extension-settings/extension-settings.module';
@@ -24,7 +25,6 @@ import { SpacesModule } from './spaces/spaces.module';
 import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
 import { TenantModule } from './tenant/tenant.module';
 import { UsersModule } from './users/users.module';
-import { ZonesModule } from './zones/zones.module';
 
 @Module({
   imports: [
@@ -34,7 +34,7 @@ import { ZonesModule } from './zones/zones.module';
     ProfilesModule,
     ExtensionSettingsModule,
     FloorsModule,
-    ZonesModule,
+    BuildingsModule,
     CardReadersModule,
     EmailTemplatesModule,
     GatewaysModule,
@@ -79,7 +79,7 @@ import { ZonesModule } from './zones/zones.module';
     SubSpacesModule,
     TenantModule,
     UsersModule,
-    ZonesModule,
+    BuildingsModule,
   ],
 })
 export class CoreModule {}

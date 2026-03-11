@@ -4,13 +4,13 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { BUILDING_ENTITY_INCLUDE_ENUM } from 'src/modules/core/buildings/entities/building.entity';
+import { ListBuildingsUseCase } from 'src/modules/core/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/modules/core/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/floors/use-cases/list-floors/list-floors.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
-import { ZONE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/zones/entities/zone.entity';
-import { ListZonesUseCase } from 'src/modules/core/zones/use-cases/list-zones/list-zones.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
@@ -27,7 +27,7 @@ import { ListLockSlotsDto } from './list-lock-slots.dto';
 export class ListLockSlotsUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
-    private readonly listZonesUseCase: ListZonesUseCase,
+    private readonly listBuildingsUseCase: ListBuildingsUseCase,
     private readonly listFloorsUseCase: ListFloorsUseCase,
     private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly logger: ConsoleLoggerService,
@@ -41,7 +41,7 @@ export class ListLockSlotsUseCase {
     const {
       ids,
       lockIds,
-      zoneIds,
+      buildingIds,
       floorIds,
       spaceIds,
       subSpaceIds,
@@ -59,18 +59,18 @@ export class ListLockSlotsUseCase {
 
     let allFloorIds: number[] = [];
 
-    // Get floor IDs from zone IDs
-    if (zoneIds?.length > 0) {
-      const zoneList = await this.listZonesUseCase.execute({
-        ids: zoneIds,
-        includeRelations: [ZONE_ENTITY_INCLUDE_ENUM.FLOORS],
-        limit: 1000, // Get all floors from zones
+    // Get floor IDs from building IDs
+    if (buildingIds?.length > 0) {
+      const buildingList = await this.listBuildingsUseCase.execute({
+        ids: buildingIds,
+        includeRelations: [BUILDING_ENTITY_INCLUDE_ENUM.FLOORS],
+        limit: 1000, // Get all floors from buildings
       });
 
-      const floorIdsFromZones = zoneList.data.flatMap(
-        zone => zone?.floors?.map(floor => floor.id) || [],
+      const floorIdsFromBuildings = buildingList.data.flatMap(
+        building => building?.floors?.map(floor => floor.id) || [],
       );
-      allFloorIds = [...allFloorIds, ...floorIdsFromZones];
+      allFloorIds = [...allFloorIds, ...floorIdsFromBuildings];
     }
 
     // Merge provided floor IDs
@@ -150,7 +150,7 @@ export class ListLockSlotsUseCase {
         allSubSpaceIds,
       });
     } else if (
-      zoneIds?.length > 0 ||
+      buildingIds?.length > 0 ||
       floorIds?.length > 0 ||
       spaceIds?.length > 0 ||
       subSpaceIds?.length > 0

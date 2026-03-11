@@ -7,6 +7,8 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
+import { ListBuildingsUseCase } from 'src/modules/core/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/floors/use-cases/list-floors/list-floors.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
@@ -15,8 +17,6 @@ import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity'
 import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
-import { ListZonesUseCase } from 'src/modules/core/zones/use-cases/list-zones/list-zones.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -37,7 +37,7 @@ export class UpdateProfileUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getProfileUseCase: GetProfileUseCase,
-    private readonly listZonesUseCase: ListZonesUseCase,
+    private readonly listBuildingsUseCase: ListBuildingsUseCase,
     private readonly listFloorsUseCase: ListFloorsUseCase,
     private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
@@ -51,7 +51,7 @@ export class UpdateProfileUseCase {
 
     const {
       id,
-      zoneIds,
+      buildingIds,
       floorIds,
       spaceIds,
       subSpaceIds,
@@ -73,7 +73,7 @@ export class UpdateProfileUseCase {
         id,
         includeRelations: [
           PROFILE_ENTITY_INCLUDE_ENUM.USERS,
-          PROFILE_ENTITY_INCLUDE_ENUM.ZONES,
+          PROFILE_ENTITY_INCLUDE_ENUM.BUILDINGS,
           PROFILE_ENTITY_INCLUDE_ENUM.FLOORS,
           PROFILE_ENTITY_INCLUDE_ENUM.SPACES,
           PROFILE_ENTITY_INCLUDE_ENUM.SUB_SPACES,
@@ -89,7 +89,7 @@ export class UpdateProfileUseCase {
 
     if (
       Object.keys(restUpdateData).length === 0 &&
-      !zoneIds &&
+      !buildingIds &&
       !floorIds &&
       !spaceIds &&
       !subSpaceIds &&
@@ -146,32 +146,32 @@ export class UpdateProfileUseCase {
     // Preserve existing relations if not provided
 
     // Initialize with existing relations (preserve if not updating)
-    let zones: Zone[] | undefined = existingProfile.zones;
+    let buildings: Building[] | undefined = existingProfile.buildings;
     let floors: Floor[] | undefined = existingProfile.floors;
     let spaces: Space[] | undefined = existingProfile.spaces;
     let subSpaces: SubSpace[] | undefined = existingProfile.subSpaces;
     let users: User[] | undefined = existingProfile.users;
 
-    // If zoneIds is provided, replace zones
-    if (zoneIds !== undefined) {
-      if (zoneIds.length > 0) {
-        const zonesQuery = await this.listZonesUseCase.execute({
-          ids: zoneIds,
+    // If buildingIds is provided, replace buildings
+    if (buildingIds !== undefined) {
+      if (buildingIds.length > 0) {
+        const buildingsQuery = await this.listBuildingsUseCase.execute({
+          ids: buildingIds,
         });
-        zones = zonesQuery.data;
+        buildings = buildingsQuery.data;
 
-        // Validate that all requested zone IDs were found
-        if (zones.length !== zoneIds.length) {
-          const foundZoneIds = zones.map(z => z.id);
-          const missingZoneIds = zoneIds.filter(
-            zoneId => !foundZoneIds.includes(zoneId),
+        // Validate that all requested building IDs were found
+        if (buildings.length !== buildingIds.length) {
+          const foundBuildingIds = buildings.map(b => b.id);
+          const missingBuildingIds = buildingIds.filter(
+            buildingId => !foundBuildingIds.includes(buildingId),
           );
           throw new NotFoundException(
-            `Zones with IDs [${missingZoneIds.join(', ')}] not found.`,
+            `Buildings with IDs [${missingBuildingIds.join(', ')}] not found.`,
           );
         }
       } else {
-        zones = [];
+        buildings = [];
       }
     }
 
@@ -268,10 +268,10 @@ export class UpdateProfileUseCase {
     }
 
     // UPDATE PROFILE
-    // Check if we need to update relations (zones, floors, spaces, subSpaces, users)
+    // Check if we need to update relations (buildings, floors, spaces, subSpaces, users)
     // TypeORM requires save() for relations, but we can use update() for simple fields
     const hasRelationUpdates =
-      zoneIds !== undefined ||
+      buildingIds !== undefined ||
       floorIds !== undefined ||
       spaceIds !== undefined ||
       subSpaceIds !== undefined ||
@@ -295,8 +295,8 @@ export class UpdateProfileUseCase {
       // Only include relations in the model if they are being explicitly updated
       // This ensures TypeORM only updates the relations we want to change
       // If a relation is not included, TypeORM will preserve the existing relations
-      if (zoneIds !== undefined) {
-        updatedProfileModel.zones = zones || [];
+      if (buildingIds !== undefined) {
+        updatedProfileModel.buildings = buildings || [];
       }
       if (floorIds !== undefined) {
         updatedProfileModel.floors = floors || [];
@@ -332,7 +332,7 @@ export class UpdateProfileUseCase {
         id,
         includeRelations: [
           PROFILE_ENTITY_INCLUDE_ENUM.USERS,
-          PROFILE_ENTITY_INCLUDE_ENUM.ZONES,
+          PROFILE_ENTITY_INCLUDE_ENUM.BUILDINGS,
           PROFILE_ENTITY_INCLUDE_ENUM.FLOORS,
           PROFILE_ENTITY_INCLUDE_ENUM.SPACES,
           PROFILE_ENTITY_INCLUDE_ENUM.SUB_SPACES,

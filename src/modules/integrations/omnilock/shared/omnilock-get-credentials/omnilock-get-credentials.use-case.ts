@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
@@ -34,8 +28,10 @@ export class OmnilockGetCredentialsUseCase {
     // Retrieve tenant information
     const tenant = this.request.tenant;
 
-    if (!tenant) {
-      throw new NotFoundException('Tenant not found.');
+    if (!omnilockServiceUrl && !omnilockId && !tenant) {
+      throw new BadRequestException(
+        'Omnilock service URL or ID is required. Please provide it in the request or configure it in the tenant.',
+      );
     }
 
     const effectiveOmnilockId = omnilockId || tenant?.omnilockId;

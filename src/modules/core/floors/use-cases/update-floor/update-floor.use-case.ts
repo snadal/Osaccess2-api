@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { GetZoneUseCase } from 'src/modules/core/zones/use-cases/get-zone/get-zone.use-case';
+import { GetBuildingUseCase } from 'src/modules/core/buildings/use-cases/get-building/get-building.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -25,7 +25,7 @@ export class UpdateFloorUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getFloorUseCase: GetFloorUseCase,
-    private readonly getZoneUseCase: GetZoneUseCase,
+    private readonly getBuildingUseCase: GetBuildingUseCase,
   ) {}
 
   async execute(
@@ -66,15 +66,17 @@ export class UpdateFloorUseCase {
       });
     }
 
-    // ZONE VALIDATION
+    // BUILDING VALIDATION
 
-    if (updateFloorDto.zoneId) {
+    if (updateFloorDto.buildingId) {
       try {
-        await this.getZoneUseCase.execute({ id: updateFloorDto.zoneId });
+        await this.getBuildingUseCase.execute({
+          id: updateFloorDto.buildingId,
+        });
       } catch (error) {
         this.logger.warn('PUT /floors', error.message);
         throw new BadRequestException(
-          `The provided zone must exist and be of the correct type.`,
+          `The provided building must exist and be of the correct type.`,
         );
       }
     }

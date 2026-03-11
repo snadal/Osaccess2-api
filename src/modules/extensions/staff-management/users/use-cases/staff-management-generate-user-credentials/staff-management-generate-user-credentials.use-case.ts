@@ -12,7 +12,6 @@ import {
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
-import { ListPermissionUseCase } from 'src/modules/core/permissions/use-cases/list-permission/list-permission.use-case';
 import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
 import {
   User,
@@ -29,7 +28,6 @@ export class StaffManagementGenerateUserCredentialsUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly listPermissionUseCase: ListPermissionUseCase,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
     private readonly updatePermissionUseCase: UpdatePermissionUseCase,
     private readonly createMethodUseCase: CreateMethodUseCase,
@@ -123,9 +121,10 @@ export class StaffManagementGenerateUserCredentialsUseCase {
         await this.createPermissionUseCase.execute({
           createdById: user.id,
           ownerId: user.id,
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
           validFrom: new Date(),
           validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-          zoneIds: profile.zoneIds || [],
+          buildingIds: profile.buildingIds || [],
           floorIds: profile.floorIds || [],
           spaceIds: profile.spaceIds || [],
           subSpaceIds: profile.subSpaceIds || [],
@@ -142,7 +141,8 @@ export class StaffManagementGenerateUserCredentialsUseCase {
         const updatePermissionResponse =
           await this.updatePermissionUseCase.execute({
             id: user.ownedPermissions[0].id,
-            zoneIds: profile.zoneIds || [],
+            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+            buildingIds: profile.buildingIds || [],
             floorIds: profile.floorIds || [],
             spaceIds: profile.spaceIds || [],
             subSpaceIds: profile.subSpaceIds || [],
@@ -159,9 +159,11 @@ export class StaffManagementGenerateUserCredentialsUseCase {
             await this.createPermissionUseCase.execute({
               createdById: user.id,
               ownerId: user.id,
+              extension:
+                EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
               validFrom: new Date(),
               validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-              zoneIds: profile.zoneIds || [],
+              buildingIds: profile.buildingIds || [],
               floorIds: profile.floorIds || [],
               spaceIds: profile.spaceIds || [],
               subSpaceIds: profile.subSpaceIds || [],
@@ -183,6 +185,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
       try {
         const ekeyResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
           type: METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY,
           email: user.email,
         });
@@ -203,6 +206,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
       try {
         const passcodeResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
           type: METHOD_ENTITY_TYPE_ENUM.PIN_CODE,
         });
         createdMethods.push(passcodeResponse.data);
@@ -223,6 +227,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
         const keycardDataOnCardResponse =
           await this.createMethodUseCase.execute({
             permissionId: user.ownedPermissions[0].id,
+            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
             type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
           });
         createdMethods.push(keycardDataOnCardResponse.data);
@@ -243,6 +248,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
         const keycardDataOnLockResponse =
           await this.createMethodUseCase.execute({
             permissionId: user.ownedPermissions[0].id,
+            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
             type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK,
             value: keycardUid.trim(),
           });
@@ -259,6 +265,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
       data: {
         permission: {
           id: user.ownedPermissions[0].id,
+          extension: user.ownedPermissions[0].extension,
           createdAt: user.ownedPermissions[0].createdAt,
           ownerId: user.ownedPermissions[0].ownerId,
           validFrom: user.ownedPermissions[0].validFrom,
@@ -266,6 +273,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
         },
         methods: createdMethods.map(method => ({
           id: method.id,
+          extension: method.extension,
           type: method.type,
           createdAt: method.createdAt,
         })),

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
@@ -23,7 +24,6 @@ import {
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { ValidationUtils } from 'src/shared/common/utils/validation.util';
@@ -32,13 +32,13 @@ import { Repository } from 'typeorm';
 
 /**
  * Un user con AccessGroup solo puede tener un permission activo. No requiere proporcionar entidades ni fechas.
- * Si el user no tiene AccessGroup, puede tener múltiples permissions activas. Y el dto debe proveer al menos una de las siguientes entidades: zoneIds, floorIds, spaceIds, subSpaceIds y dates.
+ * Si el user no tiene AccessGroup, puede tener múltiples permissions activas. Y el dto debe proveer al menos una de las siguientes entidades: buildingIds, floorIds, spaceIds, subSpaceIds y dates.
  */
 
 /*
   Permission creation flow (step-by-step):
   1) Validate input and load user/profile context.
-  2) Resolve related entities (zones, floors, spaces, subspaces, lock slots).
+  2) Resolve related entities (buildings, floors, spaces, subspaces, lock slots).
   3) Validate date range and access group rules.
   4) Create and persist the Permission entity.
   5) Link relations and return the permission response.
@@ -71,7 +71,7 @@ export class CreatePermissionUseCase {
       ownerId,
       validFrom,
       validTo,
-      zoneIds,
+      buildingIds,
       floorIds,
       spaceIds,
       subSpaceIds,
@@ -161,14 +161,14 @@ export class CreatePermissionUseCase {
     // If no profile, need to validate that at least one of the entities is provided
     if (!profile) {
       // Manejar los undefined y arrays vacíos
-      const hasZoneIds = zoneIds && zoneIds.length > 0;
+      const hasBuildingIds = buildingIds && buildingIds.length > 0;
       const hasFloorIds = floorIds && floorIds.length > 0;
       const hasSpaceIds = spaceIds && spaceIds.length > 0;
       const hasSubSpaceIds = subSpaceIds && subSpaceIds.length > 0;
 
-      if (!hasZoneIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
+      if (!hasBuildingIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
         throw new UnprocessableEntityException(
-          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
+          `At least one of the following fields must be provided: buildingIds, floorIds, spaceIds, subSpaceIds.`,
         );
       }
     }
@@ -187,14 +187,14 @@ export class CreatePermissionUseCase {
     // If no profile, need to validate that at least one of the entities is provided
     if (!profile) {
       // Manejar los undefined y arrays vacíos
-      const hasZoneIds = zoneIds && zoneIds.length > 0;
+      const hasBuildingIds = buildingIds && buildingIds.length > 0;
       const hasFloorIds = floorIds && floorIds.length > 0;
       const hasSpaceIds = spaceIds && spaceIds.length > 0;
       const hasSubSpaceIds = subSpaceIds && subSpaceIds.length > 0;
 
-      if (!hasZoneIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
+      if (!hasBuildingIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
         throw new UnprocessableEntityException(
-          `At least one of the following fields must be provided: zoneIds, floorIds, spaceIds, subSpaceIds.`,
+          `At least one of the following fields must be provided: buildingIds, floorIds, spaceIds, subSpaceIds.`,
         );
       }
     }
@@ -211,16 +211,18 @@ export class CreatePermissionUseCase {
     }
 
     // COMBINE IDs FROM DTO AND PROFILE
-    // Merge zoneIds, spaceIds, and subSpaceIds from DTO with those from profile
+    // Merge buildingIds, spaceIds, and subSpaceIds from DTO with those from profile
 
-    const combinedZoneIds = new Set<number>(zoneIds || []);
+    const combinedBuildingIds = new Set<number>(buildingIds || []);
     const combinedSpaceIds = new Set<number>(spaceIds || []);
     const combinedSubSpaceIds = new Set<number>(subSpaceIds || []);
 
     if (profile) {
-      // Add profile zones
-      if (profile.zones?.length > 0) {
-        profile.zones.forEach(zone => combinedZoneIds.add(zone.id));
+      // Add profile buildings
+      if (profile.buildings?.length > 0) {
+        profile.buildings.forEach(building =>
+          combinedBuildingIds.add(building.id),
+        );
       }
 
       // Add profile spaces
@@ -239,17 +241,17 @@ export class CreatePermissionUseCase {
     // GET ENTITIES USING COMBINED IDs
     // Throws an error if any of the entities are not found. NO Skip for this error.
 
-    const zones: Zone[] = [];
+    const buildings: Building[] = [];
     const floors: Floor[] = [];
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
 
-    // TODO: Uncomment when zone and floor list use cases are available
-    // if (combinedZoneIds.size > 0) {
-    //   const zonesQuery = await this.getZoneListUseCase.execute({
-    //     ids: Array.from(combinedZoneIds),
+    // TODO: Uncomment when building and floor list use cases are available
+    // if (combinedBuildingIds.size > 0) {
+    //   const buildingsQuery = await this.getBuildingListUseCase.execute({
+    //     ids: Array.from(combinedBuildingIds),
     //   });
-    //   zones = zonesQuery.data;
+    //   buildings = buildingsQuery.data;
     // }
     // if (floorIds?.length > 0) {
     //   const floorsQuery = await this.getFloorListUseCase.execute({
@@ -274,17 +276,20 @@ export class CreatePermissionUseCase {
 
     // Validate that at least one of the entities is provided.
     ValidationUtils.validateNonEmptyArray(
-      [...zones, ...floors, ...spaces, ...subSpaces],
+      [...buildings, ...floors, ...spaces, ...subSpaces],
       'Infrastructure entities provided',
     );
 
-    // GET LOCKSLOTS WITH LOCKS BY FLOORS, ZONES, SPACES AND SUB SPACES
+    // GET LOCKSLOTS WITH LOCKS BY FLOORS, BUILDINGS, SPACES AND SUB SPACES
     // TODO: Throws an error if any of the lockSlots do not have a lock. Skip this error if skipWarningAndCreate is true.
 
     let lockSlots: LockSlot[] = [];
 
     const lockSlotResponse = await this.listLockSlotsUseCase.execute({
-      zoneIds: combinedZoneIds.size > 0 ? Array.from(combinedZoneIds) : zoneIds,
+      buildingIds:
+        combinedBuildingIds.size > 0
+          ? Array.from(combinedBuildingIds)
+          : buildingIds,
       floorIds,
       spaceIds:
         combinedSpaceIds.size > 0 ? Array.from(combinedSpaceIds) : spaceIds,
@@ -352,7 +357,7 @@ export class CreatePermissionUseCase {
 
     createdPermissionModel.createdBy = createdBy;
     createdPermissionModel.owner = owner;
-    createdPermissionModel.zones = zones;
+    createdPermissionModel.buildings = buildings;
     createdPermissionModel.floors = floors;
     createdPermissionModel.spaces = spaces;
     createdPermissionModel.subSpaces = subSpaces;
@@ -365,7 +370,7 @@ export class CreatePermissionUseCase {
 
     this.logger.debug(
       'CreatePermissionUseCase',
-      `User ${createdById} has created a new permission with id ${savedPermission.id} for user ${owner.id} with zones [${zones.map(zone => zone.id).join(', ')}], floors [${floors.map(floor => floor.id).join(', ')}], spaces [${spaces.map(space => space.id).join(', ')}], sub spaces [${subSpaces.map(subSpace => subSpace.id).join(', ')}] for dates from ${validFrom} to ${validTo}`,
+      `User ${createdById} has created a new permission with id ${savedPermission.id} for user ${owner.id} with buildings [${buildings.map(b => b.id).join(', ')}], floors [${floors.map(floor => floor.id).join(', ')}], spaces [${spaces.map(space => space.id).join(', ')}], sub spaces [${subSpaces.map(subSpace => subSpace.id).join(', ')}] for dates from ${validFrom} to ${validTo}`,
     );
 
     // RESPONSE

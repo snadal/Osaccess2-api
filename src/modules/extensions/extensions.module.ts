@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from './auth/auth.module';
+import { DebugToolsModule } from './debug-tools/debug-tools.module';
 import { FacilitiesManagementModule } from './facilities-management/facilities-management.module';
 import { HealthModule } from './health/health.module';
 import { HotelManagementModule } from './hotel-management/hotel-management.module';
@@ -14,6 +15,7 @@ import { StaffManagementModule } from './staff-management/staff-management.modul
   imports: [
     HealthModule,
     AuthModule,
+    DebugToolsModule,
     HotelManagementModule,
     MonitoringModule,
     OmnilockExtensionModule,
@@ -27,6 +29,7 @@ import { StaffManagementModule } from './staff-management/staff-management.modul
   exports: [
     HealthModule,
     AuthModule,
+    DebugToolsModule,
     HotelManagementModule,
     MonitoringModule,
     OmnilockExtensionModule,

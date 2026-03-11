@@ -53,7 +53,7 @@ export class ListLockSlotRecordsUseCase {
       permissionIds,
       methodIds,
       keyIds,
-      zoneIds,
+      buildingIds,
       spacesIds,
       subSpacesIds,
       lockSlotIds,
@@ -89,16 +89,16 @@ export class ListLockSlotRecordsUseCase {
       });
     }
 
-    // FILTER BY LOCK SLOT (via zoneIds, spacesIds, subSpacesIds, lockSlotIds)
+    // FILTER BY LOCK SLOT (via buildingIds, spacesIds, subSpacesIds, lockSlotIds)
 
     if (
-      [lockSlotIds, zoneIds, spacesIds, subSpacesIds].some(
+      [lockSlotIds, buildingIds, spacesIds, subSpacesIds].some(
         arr => arr?.length > 0,
       )
     ) {
       const lockSlotList = await this.listLockSlotsUseCase.execute({
         ids: lockSlotIds,
-        zoneIds,
+        buildingIds,
         spaceIds: spacesIds,
         subSpaceIds: subSpacesIds,
       });
@@ -267,9 +267,9 @@ export class ListLockSlotRecordsUseCase {
         queryBuilder.leftJoin('space.floor', 'floor');
         queryBuilder.addSelect(['floor.id', 'floor.name']);
 
-        // zone: only id, name
-        queryBuilder.leftJoin('floor.zone', 'zone');
-        queryBuilder.addSelect(['zone.id', 'zone.name']);
+        // building: only id, name
+        queryBuilder.leftJoin('floor.building', 'building');
+        queryBuilder.addSelect(['building.id', 'building.name']);
       }
 
       // ONLY FOR GATEWAY_UNLOCK TYPE

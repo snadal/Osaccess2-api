@@ -123,7 +123,7 @@ async function main() {
       'auth.test.js',
       'users.test.js',
       'roles.test.js',
-      'zones.test.js',
+      'buildings.test.js',
       'floors.test.js',
       'spaces.test.js',
       'subspaces.test.js',

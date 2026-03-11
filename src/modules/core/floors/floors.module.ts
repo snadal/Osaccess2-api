@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { BuildingsModule } from 'src/modules/core/buildings/buildings.module';
 import { CreateFloorController } from 'src/modules/core/floors/use-cases/create-floor/create-floor.controller';
 import { CreateFloorUseCase } from 'src/modules/core/floors/use-cases/create-floor/create-floor.use-case';
 import { DeleteFloorController } from 'src/modules/core/floors/use-cases/delete-floor/delete-floor.controller';
@@ -10,7 +11,6 @@ import { ListFloorsUseCase } from 'src/modules/core/floors/use-cases/list-floors
 import { UpdateFloorController } from 'src/modules/core/floors/use-cases/update-floor/update-floor.controller';
 import { UpdateFloorUseCase } from 'src/modules/core/floors/use-cases/update-floor/update-floor.use-case';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
-import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -18,7 +18,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
   imports: [
     RepositoryModule,
     ConsoleLoggerModule,
-    forwardRef(() => ZonesModule),
+    forwardRef(() => BuildingsModule),
     forwardRef(() => SpacesModule),
   ],
   controllers: [

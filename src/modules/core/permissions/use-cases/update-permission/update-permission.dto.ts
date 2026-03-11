@@ -113,7 +113,7 @@ export class UpdatePermissionDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
-  zoneIds?: number[];
+  buildingIds?: number[];
 
   @ApiProperty({
     type: Number,

@@ -7,8 +7,8 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
-import { GetZoneUseCase } from 'src/modules/core/zones/use-cases/get-zone/get-zone.use-case';
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
+import { GetBuildingUseCase } from 'src/modules/core/buildings/use-cases/get-building/get-building.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -24,7 +24,7 @@ export class CreateFloorUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
-    private readonly getZoneUseCase: GetZoneUseCase,
+    private readonly getBuildingUseCase: GetBuildingUseCase,
   ) {}
 
   async execute(
@@ -32,12 +32,12 @@ export class CreateFloorUseCase {
   ): Promise<CommonSingleResponseDto<Floor>> {
     // INPUT DESTRUCTURING
 
-    const { zoneId, name, description } = createFloorDto;
+    const { buildingId, name, description } = createFloorDto;
 
     // INPUT VALIDATION
 
     ValidationUtils.validateRequiredFields({
-      zoneId,
+      buildingId,
       name,
     });
 
@@ -57,25 +57,27 @@ export class CreateFloorUseCase {
 
     // RELATIONS VALIDATION
 
-    let zone: Zone;
+    let building: Building;
     try {
-      const response = await this.getZoneUseCase.execute({ id: zoneId });
-      zone = response.data;
+      const response = await this.getBuildingUseCase.execute({
+        id: buildingId,
+      });
+      building = response.data;
     } catch (error) {
       this.logger.warn('POST /floors', error.message);
       throw new BadRequestException(
-        `The provided zone must exist and be of the correct type.`,
+        `The provided building must exist and be of the correct type.`,
       );
     }
 
-    // MAX FLOORS VALIDATION (50 MAXIMUM ACTIVE FLOORS PER ZONE)
+    // MAX FLOORS VALIDATION (50 MAXIMUM ACTIVE FLOORS PER BUILDING)
 
     const activeFloorsCount = await floorRepository.count({
-      where: { zone: { id: zoneId }, isActive: true },
+      where: { building: { id: buildingId }, isActive: true },
     });
     if (activeFloorsCount >= 50) {
       throw new ConflictException(
-        'Maximum number of active floors per zone (50) reached.',
+        'Maximum number of active floors per building (50) reached.',
       );
     }
 
@@ -84,7 +86,7 @@ export class CreateFloorUseCase {
     const createdFloorModel = floorRepository.create({
       name,
       description,
-      zone,
+      building,
     });
 
     // SAVE NEW MODEL TO DATABASE

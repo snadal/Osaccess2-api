@@ -1,4 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
+import { Building } from 'src/modules/core/buildings/entities/building.entity';
+import { ListBuildingsUseCase } from 'src/modules/core/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/floors/use-cases/list-floors/list-floors.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
@@ -7,8 +9,6 @@ import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity'
 import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
-import { Zone } from 'src/modules/core/zones/entities/zone.entity';
-import { ListZonesUseCase } from 'src/modules/core/zones/use-cases/list-zones/list-zones.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -23,7 +23,7 @@ export class CreateProfileUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
-    private readonly listZonesUseCase: ListZonesUseCase,
+    private readonly listBuildingsUseCase: ListBuildingsUseCase,
     private readonly listFloorsUseCase: ListFloorsUseCase,
     private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
@@ -35,8 +35,15 @@ export class CreateProfileUseCase {
   ): Promise<CommonSingleResponseDto<Profile>> {
     // INPUT DESTRUCTURING
 
-    const { name, zoneIds, floorIds, spaceIds, subSpaceIds, userIds, ...rest } =
-      createProfileDto;
+    const {
+      name,
+      buildingIds,
+      floorIds,
+      spaceIds,
+      subSpaceIds,
+      userIds,
+      ...rest
+    } = createProfileDto;
 
     // INPUT VALIDATION
 
@@ -61,18 +68,18 @@ export class CreateProfileUseCase {
     // GET ENTITIES BY IDs
     // Throws an error if any of the entities are not found.
 
-    const zones: Zone[] = [];
+    const buildings: Building[] = [];
     const floors: Floor[] = [];
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
     let users: User[] = [];
 
-    if (zoneIds?.length > 0) {
-      const zonesQuery = await this.listZonesUseCase.execute({
-        ids: zoneIds,
-        limit: 1000, // Get all zones
+    if (buildingIds?.length > 0) {
+      const buildingsQuery = await this.listBuildingsUseCase.execute({
+        ids: buildingIds,
+        limit: 1000, // Get all buildings
       });
-      zones.push(...zonesQuery.data);
+      buildings.push(...buildingsQuery.data);
     }
 
     if (floorIds?.length > 0) {
@@ -116,7 +123,7 @@ export class CreateProfileUseCase {
 
     // ASSIGN RELATIONS TO MODEL
 
-    createdProfileModel.zones = zones;
+    createdProfileModel.buildings = buildings;
     createdProfileModel.floors = floors;
     createdProfileModel.spaces = spaces;
     createdProfileModel.subSpaces = subSpaces;

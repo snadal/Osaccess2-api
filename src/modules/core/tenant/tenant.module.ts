@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
+import { BuildingsModule } from 'src/modules/core/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
-import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { IntegrationsModule } from 'src/modules/integrations/integrations.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -26,7 +26,7 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     ConsoleLoggerModule,
     UsersModule,
     SpacesModule,
-    ZonesModule,
+    BuildingsModule,
     FloorsModule,
     SubSpacesModule,
     LockSlotsModule,

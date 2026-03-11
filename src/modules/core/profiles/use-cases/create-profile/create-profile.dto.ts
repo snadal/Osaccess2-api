@@ -33,7 +33,7 @@ export class CreateProfileDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
-  zoneIds?: number[];
+  buildingIds?: number[];
 
   @ApiPropertyOptional({
     type: Number,

@@ -8,7 +8,7 @@ export class CreateFloorDto {
   })
   @Type(() => Number)
   @IsNumber()
-  zoneId: number;
+  buildingId: number;
 
   @ApiProperty({
     type: String,

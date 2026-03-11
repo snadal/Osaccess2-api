@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { BuildingsModule } from 'src/modules/core/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { MethodsModule } from 'src/modules/core/methods/methods.module';
@@ -10,7 +11,6 @@ import { ProfilesModule } from 'src/modules/core/profiles/profiles.module';
 import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/users/users.module';
-import { ZonesModule } from 'src/modules/core/zones/zones.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -26,7 +26,7 @@ import { ListPermissionUseCase } from './use-cases/list-permission/list-permissi
     RepositoryModule,
     ProfilesModule,
     UsersModule,
-    ZonesModule,
+    BuildingsModule,
     FloorsModule,
     SpacesModule,
     SubSpacesModule,

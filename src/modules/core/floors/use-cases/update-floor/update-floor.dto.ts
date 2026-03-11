@@ -40,5 +40,5 @@ export class UpdateFloorDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  zoneId?: number;
+  buildingId?: number;
 }

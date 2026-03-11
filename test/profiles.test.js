@@ -102,7 +102,7 @@ async function runTests() {
   printHeader('Exhaustive Profiles E2E Tests');
 
   let adminToken = null;
-  let createdZoneId = null;
+  let createdBuildingId = null;
   let createdFloorId = null;
   let createdSpaceId = null;
   let createdProfileId = null;
@@ -151,32 +151,32 @@ async function runTests() {
   log('[SETUP] Create Zone, Floor, and Space', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  // Create Zone
-  logTest('POST /api/v1/zones - Create Zone');
+  // Create Building
+  logTest('POST /api/v1/buildings - Create Building');
   try {
-    const response = await makeRequest('POST', '/api/v1/zones', {
+    const response = await makeRequest('POST', '/api/v1/buildings', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
-        name: `TestZone_${Date.now()}`,
-        description: 'Test zone for profile testing',
+        name: `TestBuilding_${Date.now()}`,
+        description: 'Test building for profile testing',
       },
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdZoneId = response.body.data.id;
-      logPass(`Zone created successfully with ID: ${createdZoneId}`);
+      createdBuildingId = response.body.data.id;
+      logPass(`Building created successfully with ID: ${createdBuildingId}`);
     } else {
-      logFail('Create zone', `Expected 201, received ${response.status}`);
+      logFail('Create building', `Expected 201, received ${response.status}`);
     }
   } catch (error) {
-    logFail('Create zone', error.message);
+    logFail('Create building', error.message);
   }
 
   // Create Floor
-  if (createdZoneId) {
+  if (createdBuildingId) {
     logTest('POST /api/v1/floors - Create Floor');
     try {
       const response = await makeRequest('POST', '/api/v1/floors', {
@@ -185,7 +185,7 @@ async function runTests() {
           'Authorization': `Bearer ${adminToken}`,
         },
         body: {
-          zoneId: createdZoneId,
+          buildingId: createdBuildingId,
           name: `TestFloor_${Date.now()}`,
           description: 'Test floor for profile testing',
         },
@@ -1088,10 +1088,10 @@ async function runTests() {
   }
 
   // Delete zone
-  if (createdZoneId) {
-    logTest('DELETE /api/v1/zones/:id - Delete Zone');
+  if (createdBuildingId) {
+    logTest('DELETE /api/v1/buildings/:id - Delete Building');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/zones/${createdZoneId}`, {
+      const response = await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -1099,12 +1099,12 @@ async function runTests() {
       });
 
       if (response.status === 200) {
-        logPass(`Zone deleted successfully`);
+        logPass(`Building deleted successfully`);
       } else {
-        logPass(`Zone deletion attempted (status: ${response.status})`);
+        logPass(`Building deletion attempted (status: ${response.status})`);
       }
     } catch (error) {
-      logPass(`Zone deletion attempted (error: ${error.message})`);
+      logPass(`Building deletion attempted (error: ${error.message})`);
     }
   }
 

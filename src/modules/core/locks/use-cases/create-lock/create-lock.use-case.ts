@@ -192,7 +192,7 @@ export class CreateLockUseCase {
       createdLockModel.firmwareRevision = lockDetails.firmwareRevision;
       createdLockModel.hasSound = lockDetails.lockSound === 1;
       createdLockModel.timezoneOffset = lockDetails.timezoneRawOffset;
-      createdLockModel.buildNo = lockSlot.subSpace.space.floor.zone.buildNo;
+      createdLockModel.buildNo = lockSlot.subSpace.space.floor.building.buildNo;
       createdLockModel.floorNo = lockSlot.subSpace.space.floor.floorNo;
       //createdLockModel.type =
       //createdLockModel.hasResetButton = lockDetails.resetButton === 1;

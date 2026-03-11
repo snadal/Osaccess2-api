@@ -92,7 +92,7 @@ export class GetLockSlotUseCase {
       queryBuilder.leftJoinAndSelect('lockSlot.subSpace', 'subSpace');
       queryBuilder.leftJoinAndSelect('subSpace.space', 'space');
       queryBuilder.leftJoinAndSelect('space.floor', 'floor');
-      queryBuilder.leftJoinAndSelect('floor.zone', 'zone');
+      queryBuilder.leftJoinAndSelect('floor.building', 'building');
     }
 
     // QUERY EXECUTION

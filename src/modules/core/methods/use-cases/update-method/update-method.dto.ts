@@ -93,7 +93,7 @@ export class UpdateMethodDto {
   @IsArray()
   @Type(() => Number)
   @IsNumber({}, { each: true })
-  zoneIds?: number[];
+  buildingIds?: number[];
 
   @ApiPropertyOptional({
     type: [Number],
