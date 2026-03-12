@@ -115,6 +115,26 @@ export class Tenant {
   @Column({ nullable: true })
   externalLogServiceUrl: string;
 
+  // TENANT FORM FIELDS
+
+
+  /*
+  
+  @Column({ nullable: true })
+  statementEmail: string;
+
+  @Column({ nullable: true })
+  statementPhone: string;
+*/
+  @Column({ nullable: true })
+  city: string;
+
+  @Column({ nullable: true })
+  address: string;
+
+  @Column({ nullable: true })
+  zipCode: string;
+
   // SETTINGS - OPTIONAL
   @Column({ nullable: true, default: TENANT_ENTITY_LANG_ENUM.ENGLISH })
   preferredLanguage: TENANT_ENTITY_LANG_ENUM;

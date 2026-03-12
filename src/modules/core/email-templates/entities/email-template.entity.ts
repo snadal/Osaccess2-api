@@ -12,14 +12,14 @@ import {
   Calling PUT /email-templates/{id}/{version} will update the email template in the database.
   GET /email-templates/origin or GET /email-templates/{id}/origin from OSAdmin.
 
-  En Front, el lenguaje se selecciona por dentro del template.
+  In Front, the language is selected within the template.
 */
 
 // EMAIL TEMPALTE ENTITY
 export enum EMAIL_TEMPLATE_EXTENSION_ENUM {
   SYSTEM = 'SYSTEM',
-  STAFF = 'STAFF',
-  HOTEL = 'GUEST',
+  STAFF = 'STAFF_MANAGEMENT',
+  HOTEL = 'HOTEL_MANAGEMENT',
 }
 
 export enum EMAIL_TEMPLATE_ACTION_ENUM {
@@ -67,8 +67,8 @@ export class EmailTemplate {
   @Column({ default: true })
   isActive: boolean;
 
-  @Column({ default: true })
-  tebody: string;
+  // @Column({ default: true })
+  // tebody: string;
 
   /* RELATIONS */
 
@@ -102,4 +102,7 @@ export class EmailTemplate {
 
   @Column({ nullable: true })
   body: string;
+
+  @Column({ nullable: true })
+  params: string;
 }

@@ -2,9 +2,9 @@ import { BadRequestException } from '@nestjs/common';
 import * as Handlebars from 'handlebars';
 import { type ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { htmlEmailTemplate } from './html-template';
-
-// Renders a template with variables, throwing BadRequestException on errors
+/**
+ * Renders a template with variables, throwing BadRequestException on errors
+ */
 export function renderTemplate(
   logger: ConsoleLoggerService,
   template: string,
@@ -23,7 +23,9 @@ export function renderTemplate(
     throw new BadRequestException(String(err));
   }
 }
-// Preprocesses the template to convert <<var>> placeholders to Handlebars syntax
+/**
+ * Preprocesses the template to convert <<var>> placeholders to Handlebars syntax
+ */
 export function preprocessToHandlebars(template: string): string {
   if (!template) {
     return template;
@@ -35,7 +37,9 @@ export function preprocessToHandlebars(template: string): string {
   out = out.replace(/<<([\w.]+)>>/g, '{{$1}}');
   return out;
 }
-// Renders a template without catching errors, allowing them to propagate as BadRequestException
+/**
+ * Renders a template without catching errors, allowing them to propagate as BadRequestException
+ */
 export function renderTemplateStandalone(
   logger: ConsoleLoggerService,
   template: string,
@@ -59,7 +63,7 @@ export function renderTemplateStandalone(
       `TEMPLATE LEFTOVERS: ${leftovers.join(', ')}`,
     );
     throw new BadRequestException(
-      `placeholders no soportados: ${leftovers.join(', ')}`,
+      `Unsupported placeholders: ${leftovers.join(', ')}`,
     );
   }
 
@@ -77,33 +81,8 @@ export function renderTemplateStandalone(
 }
 
 /**
- * Generates a full HTML email using the passcodes shell template.
+ * Utility function to send email via AWS SES with error handling
  */
-export function generateHtmlEmail(
-  logger: ConsoleLoggerService,
-  body: string,
-  variables: Record<string, any>,
-): string {
-  // Replace the content placeholder with the rendered body
-  const htmlWithContent = htmlEmailTemplate.replace(
-    '{{CONTENT_PLACEHOLDER}}',
-    body,
-  );
-
-  // Render variables defined in the shell template
-  try {
-    return renderTemplateStandalone(logger, htmlWithContent, variables);
-  } catch (err) {
-    logger.warn(
-      'PostEmailTemplateSendUseCase',
-      `Error rendering passcodes template: ${String(err)}`,
-    );
-    // Fall back to unrendered HTML if rendering fails
-    return htmlWithContent;
-  }
-}
-
-// Utility function to send email via AWS SES with error handling
 export async function sendEmail(
   postSESSendEmailUseCase: any,
   logger: ConsoleLoggerService,

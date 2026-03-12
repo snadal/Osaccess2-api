@@ -252,28 +252,45 @@ export class CreateKeyUseCase {
               );
             }
 
-            const pinCodeResponse = await this.createPinCodeUseCase.execute({
-              methodId: method.id,
-              lockSlotId,
-              pinCode,
-            });
-
-            this.logger.debug(
-              'CreateKeyUseCase',
-              `Pin code created successfully for key ${savedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
-            );
-
-            const keyboardPwdId =
-              pinCodeResponse.data?.keyboardPwdId ||
-              pinCodeResponse.data?.data?.keyboardPwdId;
-
-            updatedKeyModel.isRecorded = true;
-            updatedKeyModel.recordedAt = new Date();
-            updatedKeyModel.raw = pinCodeResponse.data;
-            updatedKeyModel.externalId = keyboardPwdId?.toString?.();
+            // Save the generated PIN code value BEFORE attempting to send to Omnilock
+            // This ensures the PIN code is available even if Omnilock creation fails
             updatedKeyModel.value = pinCode.toString();
-            updatedKeyModel.recordingTime =
-              new Date().getTime() - timeStartRecording.getTime();
+
+            try {
+              const pinCodeResponse = await this.createPinCodeUseCase.execute({
+                methodId: method.id,
+                lockSlotId,
+                pinCode,
+              });
+
+              this.logger.debug(
+                'CreateKeyUseCase',
+                `Pin code created successfully for key ${savedKey.id} with method ${method.id} and lock slot ${lockSlot.id}`,
+              );
+
+              const keyboardPwdId =
+                pinCodeResponse.data?.keyboardPwdId ||
+                pinCodeResponse.data?.data?.keyboardPwdId;
+
+              updatedKeyModel.isRecorded = true;
+              updatedKeyModel.recordedAt = new Date();
+              updatedKeyModel.raw = pinCodeResponse.data;
+              updatedKeyModel.externalId = keyboardPwdId?.toString?.();
+              updatedKeyModel.recordingTime =
+                new Date().getTime() - timeStartRecording.getTime();
+            } catch (omnilockError) {
+              // If Omnilock creation fails, keep the PIN code value but mark as not recorded
+              this.logger.warn(
+                'CreateKeyUseCase',
+                `PIN code generated (${pinCode}) but failed to create in Omnilock for key ${savedKey.id}: ${omnilockError.message}`,
+              );
+              updatedKeyModel.isRecorded = false;
+              updatedKeyModel.isFailed = true;
+              updatedKeyModel.failedAt = new Date();
+              updatedKeyModel.error = omnilockError?.message || 'Failed to create PIN code in Omnilock';
+              // Don't throw error - allow the key to be saved with the PIN code value
+              // so it can be used in email even if Omnilock creation failed
+            }
           } catch (error) {
             this.logger.error('CreateKeyUseCase', error.message, error.stack);
             throw new BadRequestException('Error creating pin code.');
