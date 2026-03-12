@@ -6,11 +6,12 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
+
 import {
   EMAIL_TEMPLATE_ACTION_ENUM,
   EMAIL_TEMPLATE_EXTENSION_ENUM,
 } from '../../entities/email-template.entity';
-import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 
 /**
  * DTO for email template selection middleware.

@@ -287,7 +287,9 @@ export class CreateKeyUseCase {
               updatedKeyModel.isRecorded = false;
               updatedKeyModel.isFailed = true;
               updatedKeyModel.failedAt = new Date();
-              updatedKeyModel.error = omnilockError?.message || 'Failed to create PIN code in Omnilock';
+              updatedKeyModel.error =
+                omnilockError?.message ||
+                'Failed to create PIN code in Omnilock';
               // Don't throw error - allow the key to be saved with the PIN code value
               // so it can be used in email even if Omnilock creation failed
             }

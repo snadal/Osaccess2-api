@@ -11,8 +11,8 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { PostEmailTemplateSendDto } from './post-email-template-send.dto';
 import { renderTemplate, sendEmail } from './utils/render-email-template.utils';
 import {
-  validateParamsAgainstSchema,
   TemplateParamsSchema,
+  validateParamsAgainstSchema,
 } from './utils/validate-params.utils';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -89,7 +89,7 @@ export class PostEmailTemplateSendUseCase {
     }
 
     // Ensure template body exists (HTML comes from DOSAdmin and is stored in DB)
-    if (!emailTemplate.body || !emailTemplate.body.trim()) {
+    if (!emailTemplate.body?.trim()) {
       throw new BadRequestException(
         'Email template body is empty. Template must have HTML content from database.',
       );

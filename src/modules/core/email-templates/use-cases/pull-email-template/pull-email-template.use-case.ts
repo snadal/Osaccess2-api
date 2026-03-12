@@ -130,7 +130,7 @@ export class PullEmailTemplateUseCase {
    * to a valid JSON schema for validation
    */
   private parseParamsToSchema(paramsString: string): Record<string, any> {
-    if (!paramsString || !paramsString.trim()) {
+    if (!paramsString?.trim()) {
       return {};
     }
 

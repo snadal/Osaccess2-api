@@ -117,7 +117,6 @@ export class Tenant {
 
   // TENANT FORM FIELDS
 
-
   /*
   
   @Column({ nullable: true })

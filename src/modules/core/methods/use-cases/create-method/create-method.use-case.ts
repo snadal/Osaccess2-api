@@ -8,13 +8,14 @@
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { PostEmailTemplateSendUseCase } from 'src/modules/core/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
-import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
-import { ListExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/list-extension-settings/list-extension-settings.use-case';
 import {
   EMAIL_TEMPLATE_ACTION_ENUM,
   EMAIL_TEMPLATE_EXTENSION_ENUM,
 } from 'src/modules/core/email-templates/entities/email-template.entity';
+import { PostEmailTemplateSendUseCase } from 'src/modules/core/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
+import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { ListExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/list-extension-settings/list-extension-settings.use-case';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
@@ -23,10 +24,7 @@ import {
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
-import {
-  User,
-  USER_ENTITY_EXTENSION_ENUM,
-} from 'src/modules/core/users/entities/user.entity';
+import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -63,7 +61,7 @@ export class CreateMethodUseCase {
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly listExtensionSettingsUseCase: ListExtensionSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
-  ) { }
+  ) {}
 
   async execute(
     createMethodDto: CreateMethodDto,
@@ -121,10 +119,12 @@ export class CreateMethodUseCase {
         this.logger.warn('CreateMethodUseCase', error.message);
       }
     }
-    if (!userCreator)
+    if (!userCreator) {
       throw new UnprocessableEntityException('User Creator not found.');
-    if (!permission)
+    }
+    if (!permission) {
       throw new UnprocessableEntityException('Permission not found.');
+    }
 
     // Validate dates
     if (
@@ -203,9 +203,11 @@ export class CreateMethodUseCase {
     const ownerExtension = permission.owner?.extension;
     if (ownerExtension) {
       const isStaff =
-        ownerExtension === USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT;
+        ownerExtension ===
+        EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT;
       const isHotel =
-        ownerExtension === USER_ENTITY_EXTENSION_ENUM.HOTEL_MANAGEMENT;
+        ownerExtension ===
+        EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT;
 
       // Determine recipient () based on method type and user
       const emailToSend =
@@ -236,9 +238,8 @@ export class CreateMethodUseCase {
           if (spaceDescription) {
             roomNumberParts.push(spaceDescription);
           }
-          const roomNumber = roomNumberParts.length > 0
-            ? roomNumberParts.join(' ')
-            : '';
+          const roomNumber =
+            roomNumberParts.length > 0 ? roomNumberParts.join(' ') : '';
 
           const locator = [tenant?.address, tenant?.city, tenant?.zipCode]
             .filter(Boolean)
@@ -289,10 +290,10 @@ export class CreateMethodUseCase {
             const formatReservationDate = (d?: Date | null): string =>
               d
                 ? new Date(d).toLocaleDateString(template.language, {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })
                 : '';
 
             // Build email parameters
@@ -306,14 +307,16 @@ export class CreateMethodUseCase {
               passwordAppValue = permission.code ?? '';
             } else if (type === METHOD_ENTITY_TYPE_ENUM.PIN_CODE) {
               // PIN_CODE: use the generated PIN code from key
-              passwordAppValue = keys && keys.length > 0 && keys[0]?.value
-                ? keys[0].value
-                : value ?? '';
+              passwordAppValue =
+                keys && keys.length > 0 && keys[0]?.value
+                  ? keys[0].value
+                  : (value ?? '');
             } else {
               // Other types (MOBILE_KEY Staff, KEYCARD, etc.): use key.value or DTO value
-              passwordAppValue = keys && keys.length > 0 && keys[0]?.value
-                ? keys[0].value
-                : value ?? '';
+              passwordAppValue =
+                keys && keys.length > 0 && keys[0]?.value
+                  ? keys[0].value
+                  : (value ?? '');
             }
 
             const emailParams = {
@@ -350,6 +353,7 @@ export class CreateMethodUseCase {
         }
       }
     }
+
     // TODO: Implement SMS sending
     if (phoneNumber) {
       this.logger.debug(

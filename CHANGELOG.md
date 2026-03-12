@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.35.0] 12/03/2025
+
+### Added
+
+- feature/135. Zones convertido a Building. Depuracion de extensions. Extension para Queues. Refactor de Data Store. Se expanden las extensiones para Hotel Management y Staff Management. Se crea Core/Jobs feature. Correciones en todas las pages de Hotel. Mejoras en session boostrap.
+- feature/131. Middleware Email Templates.
+
 ## [0.34.0] 18/02/2025
 
 ### Added

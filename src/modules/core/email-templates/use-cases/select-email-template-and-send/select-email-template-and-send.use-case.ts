@@ -4,22 +4,22 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
 
 import {
-  EmailTemplate,
   EMAIL_TEMPLATE_ACTION_ENUM,
   EMAIL_TEMPLATE_EXTENSION_ENUM,
+  EmailTemplate,
 } from '../../entities/email-template.entity';
-import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
-import { SelectEmailTemplateAndSendDto } from './select-email-template-and-send.dto';
 import {
-  validateParamsAgainstSchema,
   TemplateParamsSchema,
+  validateParamsAgainstSchema,
 } from '../post-email-template-send/utils/validate-params.utils';
+import { SelectEmailTemplateAndSendDto } from './select-email-template-and-send.dto';
 
 /**
  * Middleware de selección de plantillas de email.
@@ -182,7 +182,9 @@ export class SelectEmailTemplateAndSendUseCase {
             latest.version,
           );
 
-          if (cmp !== 0) return cmp > 0 ? current : latest;
+          if (cmp !== 0) {
+            return cmp > 0 ? current : latest;
+          }
 
           return current.id > latest.id ? current : latest;
         });
@@ -224,8 +226,12 @@ export class SelectEmailTemplateAndSendUseCase {
       const first = firstParts[i] ?? 0;
       const second = secondParts[i] ?? 0;
 
-      if (first > second) return 1;
-      if (first < second) return -1;
+      if (first > second) {
+        return 1;
+      }
+      if (first < second) {
+        return -1;
+      }
     }
 
     return 0;
@@ -236,7 +242,9 @@ export class SelectEmailTemplateAndSendUseCase {
    */
   private extractVersionParts(version?: string): number[] {
     const parts = version?.match(/\d+/g);
-    if (!parts || parts.length === 0) return [0];
+    if (!parts || parts.length === 0) {
+      return [0];
+    }
     return parts.map(p => Number(p));
   }
 }
