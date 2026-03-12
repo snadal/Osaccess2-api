@@ -159,7 +159,7 @@ export class RootInitializeTenantUseCase {
 
       if (!omnilockHotelInfo.data.hotelInfo) {
         this.logger.error(
-          origin,
+          this.constructor.name,
           `Failed to retrieve Omnilock hotel data. error=${omnilockHotelInfo.data.error}`,
         );
         throw new BadRequestException(
@@ -196,7 +196,7 @@ export class RootInitializeTenantUseCase {
     let seedResponse: any = null;
 
     try {
-      this.logger.info(origin, `Launching tenant seed process.`);
+      this.logger.info(this.constructor.name, `Launching tenant seed process.`);
       seedResponse = await this.launchTenantSeedUseCase.execute({
         rootUserName,
         rootUserEmail,
@@ -212,10 +212,12 @@ export class RootInitializeTenantUseCase {
         error instanceof Error ? error.stack : undefined,
       );
     }
+
+    const seedData = seedResponse?.data;
     if (
-      seedResponse.data.rootUserPassword &&
-      seedResponse.data.adminUserPassword &&
-      seedResponse.data.infrastructure
+      seedData?.rootUserPassword &&
+      seedData?.adminUserPassword &&
+      seedData?.infrastructure
     ) {
       tenant.isFullInitialized = true;
       await this.updateTenantUseCase.execute(tenant);
