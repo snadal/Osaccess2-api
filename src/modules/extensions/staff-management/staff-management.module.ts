@@ -5,7 +5,7 @@ import { StaffManagementMethodsModule } from './methods/staff-management-methods
 import { StaffManagementPermissionsModule } from './permissions/staff-management-permissions.module';
 import { StaffManagementProfilesModule } from './profiles/staff-management-profiles.module';
 import { StaffManagementRolesModule } from './roles/staff-management-roles.module';
-import { StaffManagementShedulersModule } from './shedulers/staff-management-shedulers.module';
+import { StaffManagementSchedulersModule } from './schedulers/staff-management-schedulers.module';
 import { StaffManagementUsersModule } from './users/staff-management-users.module';
 
 @Module({
@@ -13,7 +13,7 @@ import { StaffManagementUsersModule } from './users/staff-management-users.modul
     StaffManagementUsersModule,
     StaffManagementProfilesModule,
     StaffManagementRolesModule,
-    StaffManagementShedulersModule,
+    StaffManagementSchedulersModule,
     StaffManagementPermissionsModule,
     StaffManagementMethodsModule,
     StaffManagementKeysModule,
@@ -22,7 +22,7 @@ import { StaffManagementUsersModule } from './users/staff-management-users.modul
     StaffManagementUsersModule,
     StaffManagementProfilesModule,
     StaffManagementRolesModule,
-    StaffManagementShedulersModule,
+    StaffManagementSchedulersModule,
     StaffManagementPermissionsModule,
     StaffManagementMethodsModule,
     StaffManagementKeysModule,

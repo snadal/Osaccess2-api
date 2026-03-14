@@ -3,7 +3,7 @@ import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
-import { GetShedulerUseCase } from 'src/modules/core/shedulers/use-cases/get-sheduler/get-sheduler.use-case';
+import { GetSchedulerUseCase } from 'src/modules/core/schedulers/use-cases/get-scheduler/get-scheduler.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -23,7 +23,7 @@ export class UpdateUserUseCase {
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getProfileUseCase: GetProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
-    private readonly getShedulerUseCase: GetShedulerUseCase,
+    private readonly getSchedulerUseCase: GetSchedulerUseCase,
   ) {}
 
   async execute(
@@ -67,13 +67,13 @@ export class UpdateUserUseCase {
 
     // PROFILE VALIDATION
 
-    const { profileId, roleId, shedulerId, ...updateData } = updateUserDto;
+    const { profileId, roleId, schedulerId, ...updateData } = updateUserDto;
     let profile: any = null;
     let shouldRemoveProfile = false;
     let role: any = null;
     let shouldRemoveRole = false;
-    let sheduler: any = null;
-    let shouldRemoveSheduler = false;
+    let scheduler: any = null;
+    let shouldRemoveScheduler = false;
 
     // Check if profileId is explicitly provided (including null)
     if ('profileId' in updateUserDto) {
@@ -117,24 +117,24 @@ export class UpdateUserUseCase {
       }
     }
 
-    // SHEDULER VALIDATION
+    // SCHEDULER VALIDATION
 
-    // Check if shedulerId is explicitly provided (including null)
-    if ('shedulerId' in updateUserDto) {
-      if (shedulerId === null) {
-        // Explicitly remove sheduler
-        shouldRemoveSheduler = true;
-        sheduler = null;
-      } else if (shedulerId) {
+    // Check if schedulerId is explicitly provided (including null)
+    if ('schedulerId' in updateUserDto) {
+      if (schedulerId === null) {
+        // Explicitly remove scheduler
+        shouldRemoveScheduler = true;
+        scheduler = null;
+      } else if (schedulerId) {
         try {
-          const shedulerResponse = await this.getShedulerUseCase.execute({
-            id: shedulerId,
+          const schedulerResponse = await this.getSchedulerUseCase.execute({
+            id: schedulerId,
           });
-          sheduler = shedulerResponse.data;
+          scheduler = schedulerResponse.data;
         } catch (error) {
           this.logger.warn('PUT /users', error.message);
           throw new NotFoundException(
-            `Sheduler with id ${shedulerId} not found.`,
+            `Scheduler with id ${schedulerId} not found.`,
           );
         }
       }
@@ -193,21 +193,21 @@ export class UpdateUserUseCase {
         .set(role.id);
     }
 
-    // UPDATE SHEDULER RELATION
-    // Handle sheduler separately using relation query builder to properly update ManyToOne relation
-    if (shouldRemoveSheduler) {
-      // Explicitly remove sheduler
+    // UPDATE SCHEDULER RELATION
+    // Handle scheduler separately using relation query builder to properly update ManyToOne relation
+    if (shouldRemoveScheduler) {
+      // Explicitly remove scheduler
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'sheduler')
+        .relation(User, 'scheduler')
         .of(existingUser.id)
         .set(null);
-    } else if (sheduler) {
+    } else if (scheduler) {
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'sheduler')
+        .relation(User, 'scheduler')
         .of(existingUser.id)
-        .set(sheduler.id);
+        .set(scheduler.id);
     }
 
     // GET UPDATED USER (WITHOUT PASSWORD)

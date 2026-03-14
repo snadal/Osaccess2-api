@@ -1,7 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { ProfilesModule } from 'src/modules/core/profiles/profiles.module';
 import { RolesModule } from 'src/modules/core/roles/roles.module';
-import { ShedulersModule } from 'src/modules/core/shedulers/shedulers.module';
+import { SchedulersModule } from 'src/modules/core/schedulers/schedulers.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
@@ -24,7 +24,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     ConsoleLoggerModule,
     forwardRef(() => ProfilesModule),
     forwardRef(() => RolesModule),
-    forwardRef(() => ShedulersModule),
+    forwardRef(() => SchedulersModule),
   ],
   controllers: [
     CreateUserController,

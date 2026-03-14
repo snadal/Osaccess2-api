@@ -8,7 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
-import { GetShedulerUseCase } from 'src/modules/core/shedulers/use-cases/get-sheduler/get-sheduler.use-case';
+import { GetSchedulerUseCase } from 'src/modules/core/schedulers/use-cases/get-scheduler/get-scheduler.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -25,7 +25,7 @@ export class CreateUserUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getProfileUseCase: GetProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
-    private readonly getShedulerUseCase: GetShedulerUseCase,
+    private readonly getSchedulerUseCase: GetSchedulerUseCase,
   ) {}
 
   async execute(
@@ -33,7 +33,7 @@ export class CreateUserUseCase {
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
-    const { roleId, shedulerId, email, password, name, profileId, ...rest } =
+    const { roleId, schedulerId, email, password, name, profileId, ...rest } =
       createUserDto;
 
     // INPUT VALIDATION
@@ -106,20 +106,20 @@ export class CreateUserUseCase {
       }
     }
 
-    // SHEDULER VALIDATION
+    // SCHEDULER VALIDATION
 
-    let sheduler: any = null;
+    let scheduler: any = null;
 
-    if (shedulerId) {
+    if (schedulerId) {
       try {
-        const shedulerResponse = await this.getShedulerUseCase.execute({
-          id: shedulerId,
+        const schedulerResponse = await this.getSchedulerUseCase.execute({
+          id: schedulerId,
         });
-        sheduler = shedulerResponse.data;
+        scheduler = schedulerResponse.data;
       } catch (error) {
         this.logger.warn('POST /users', error.message);
         throw new NotFoundException(
-          `Sheduler with id ${shedulerId} not found.`,
+          `Scheduler with id ${schedulerId} not found.`,
         );
       }
     }
@@ -150,9 +150,9 @@ export class CreateUserUseCase {
       createdUserModel.role = role;
     }
 
-    // ASSIGN SHEDULER
-    if (sheduler) {
-      createdUserModel.sheduler = sheduler;
+    // ASSIGN SCHEDULER
+    if (scheduler) {
+      createdUserModel.scheduler = scheduler;
     }
 
     // SAVE NEW MODEL TO DATABASE

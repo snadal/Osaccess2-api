@@ -19,7 +19,7 @@ import { MethodsModule } from './methods/methods.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { RolesModule } from './roles/roles.module';
-import { ShedulersModule } from './shedulers/shedulers.module';
+import { SchedulersModule } from './schedulers/schedulers.module';
 import { SpaceTagsModule } from './space-tags/space-tags.module';
 import { SpacesModule } from './spaces/spaces.module';
 import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
@@ -29,7 +29,7 @@ import { UsersModule } from './users/users.module';
 @Module({
   imports: [
     RolesModule,
-    ShedulersModule,
+    SchedulersModule,
     RepositoryModule,
     ProfilesModule,
     ExtensionSettingsModule,

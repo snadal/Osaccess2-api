@@ -3,7 +3,7 @@ import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { Role } from 'src/modules/core/roles/entities/roles.entity';
-import { Sheduler } from 'src/modules/core/shedulers/entities/shedulers.entity';
+import { Scheduler } from 'src/modules/core/schedulers/entities/schedulers.entity';
 import {
   Column,
   CreateDateColumn,
@@ -27,8 +27,8 @@ export enum USER_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   ROLE = 'role',
   ROLE_ID = 'roleId',
-  SHEDULER = 'sheduler',
-  SHEDULER_ID = 'shedulerId',
+  SCHEDULER = 'scheduler',
+  SCHEDULER_ID = 'schedulerId',
   PROFILE_ID = 'profileId',
   EXTENSION = 'extension',
   NAME = 'name',
@@ -46,7 +46,7 @@ export enum USER_ENTITY_FIELDS_ENUM {
 export enum USER_ENTITY_INCLUDE_ENUM {
   PROFILE = 'profile',
   ROLE = 'role',
-  SHEDULER = 'sheduler',
+  SCHEDULER = 'scheduler',
   CREATED_PERMISSIONS = 'createdPermissions',
   OWNED_PERMISSIONS = 'ownedPermissions',
   CREATED_METHODS = 'createdMethods',
@@ -84,13 +84,14 @@ export class User {
   @RelationId((user: User) => user.role)
   roleId: number;
 
-  @ManyToOne(() => Sheduler, sheduler => sheduler.users, {
+  @ManyToOne(() => Scheduler, scheduler => scheduler.users, {
     nullable: true,
   })
-  sheduler: Sheduler;
+  @JoinColumn({ name: 'shedulerId' })
+  scheduler: Scheduler;
 
-  @RelationId((user: User) => user.sheduler)
-  shedulerId: number;
+  @RelationId((user: User) => user.scheduler)
+  schedulerId: number;
 
   @ManyToOne(() => Profile, profile => profile.users, {
     nullable: true,

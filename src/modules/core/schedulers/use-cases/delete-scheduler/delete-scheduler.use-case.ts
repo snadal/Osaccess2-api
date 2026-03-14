@@ -1,0 +1,60 @@
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
+
+import { Scheduler } from '../../entities/schedulers.entity';
+import { DeleteSchedulerDto } from './delete-scheduler.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class DeleteSchedulerUseCase {
+  constructor(
+    private readonly logger: ConsoleLoggerService,
+    private readonly repositoryService: RepositoryService,
+  ) {}
+
+  async execute(
+    deleteSchedulerDto: DeleteSchedulerDto,
+  ): Promise<CommonDeleteResponseDto> {
+    // INPUT DESTRUCTURING
+
+    const { id } = deleteSchedulerDto;
+
+    // INPUT VALIDATION
+
+    ValidationUtils.validateRequiredFields({ id });
+
+    // REPOSITORY
+
+    const schedulerRepository: Repository<Scheduler> =
+      await this.repositoryService.getRepository(Scheduler);
+
+    // FIND EXISTING MODEL (only active schedulers)
+
+    const existingScheduler = await schedulerRepository.findOne({
+      where: { id, isActive: true },
+    });
+
+    if (!existingScheduler) {
+      throw new NotFoundException(`Scheduler with id ${id} not found.`);
+    }
+
+    // SOFT DELETE MODEL (set isActive to false)
+
+    existingScheduler.isActive = false;
+    existingScheduler.isEnabled = false;
+    existingScheduler.deletedAt = new Date();
+    await RepositoryUtils.save({
+      repository: schedulerRepository,
+      entity: existingScheduler,
+      operation: 'deleting',
+      logger: this.logger,
+    });
+
+    // RESPONSE
+
+    return { data: { message: 'Scheduler deleted successfully' } };
+  }
+}
