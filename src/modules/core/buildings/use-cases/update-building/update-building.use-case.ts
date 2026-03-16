@@ -58,6 +58,23 @@ export class UpdateBuildingUseCase {
     const buildingRepository: Repository<Building> =
       await this.repositoryService.getRepository(Building);
 
+    // NAME CONFLICT VALIDATION (if name is being changed)
+    // Case-insensitive duplicate check, only among active buildings; exclude current building
+
+    if (updateBuildingDto.name) {
+      await RepositoryUtils.checkConflictByFieldName({
+        repository: buildingRepository,
+        value: updateBuildingDto.name,
+        fieldName: 'name',
+        caseInsensitive: true,
+        onlyActive: true,
+        activeFieldName: 'isActive',
+        excludeId: id,
+        idFieldName: 'id',
+        logger: this.logger,
+      });
+    }
+
     // UPDATE
 
     const updatedBuilding = await RepositoryUtils.save({

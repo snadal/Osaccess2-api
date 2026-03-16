@@ -110,6 +110,7 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create email template - Success
+  // NOTE: extension/action/language must use enum values defined in EMAIL_TEMPLATE_EXTENSION_ENUM, EMAIL_TEMPLATE_ACTION_ENUM, LANG_ENUM
   logTest('POST /api/v1/email-templates - Create Email Template (Success)');
   try {
     const timestamp = Date.now();
@@ -117,7 +118,7 @@ async function runTests() {
       headers: authHeaders,
       body: {
         reference: `ref-${timestamp}`,
-        extension: 'GUEST',
+        extension: 'SYSTEM',
         action: 'SEND_PIN_CODES',
         language: 'ES',
         name: `Test Template ${timestamp}`,
@@ -147,7 +148,7 @@ async function runTests() {
         headers: authHeaders,
         body: {
           reference: `ref-${timestamp}`,
-          extension: 'STAFF',
+          extension: 'STAFF_MANAGEMENT',
           action: 'SEND_MOBILE_KEYS',
           language: 'EN',
           name: `Test Template ${timestamp}`,

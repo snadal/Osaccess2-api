@@ -58,12 +58,18 @@ export class UpdateSpaceTagUseCase {
       await this.repositoryService.getRepository(SpaceTag);
 
     // NAME CONFLICT VALIDATION
+    // Case-insensitive duplicate check, only among active tags; exclude current tag
 
-    if (name && name !== existingSpaceTag.name) {
+    if (name) {
       await RepositoryUtils.checkConflictByFieldName({
         repository: spaceTagRepository,
         value: name,
         fieldName: 'name',
+        caseInsensitive: true,
+        onlyActive: true,
+        activeFieldName: 'isActive',
+        excludeId: id,
+        idFieldName: 'id',
         logger: this.logger,
       });
     }

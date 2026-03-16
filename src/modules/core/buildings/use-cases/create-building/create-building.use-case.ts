@@ -36,12 +36,15 @@ export class CreateBuildingUseCase {
     const buildingRepository: Repository<Building> =
       await this.repositoryService.getRepository(Building);
 
-    // CONFLICT VALIDATION
+    // CONFLICT VALIDATION (case-insensitive, only active buildings)
 
     await RepositoryUtils.checkConflictByFieldName({
       repository: buildingRepository,
       value: name,
       fieldName: 'name',
+      caseInsensitive: true,
+      onlyActive: true,
+      activeFieldName: 'isActive',
       logger: this.logger,
     });
 

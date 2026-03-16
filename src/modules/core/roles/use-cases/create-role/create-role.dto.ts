@@ -22,9 +22,8 @@ export class CreateRoleDto {
   @ApiPropertyOptional({
     enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
   })
-  @IsOptional()
   @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
-  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiPropertyOptional({
     type: Boolean,

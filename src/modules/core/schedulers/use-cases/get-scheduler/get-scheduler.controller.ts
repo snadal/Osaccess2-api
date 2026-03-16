@@ -1,4 +1,11 @@
-import { Controller, Get, Param, ParseIntPipe, Query, Version } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Query,
+  Version,
+} from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';

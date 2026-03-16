@@ -1,9 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
@@ -63,17 +58,18 @@ export class UpdateRoleUseCase {
       await this.repositoryService.getRepository(Role);
 
     // NAME CONFLICT VALIDATION (if name is being changed)
+    // Case-insensitive duplicate check among all roles; exclude current role
 
-    if (updateRoleDto.name && updateRoleDto.name !== existingRole.name) {
-      const existingRoleWithName = await roleRepository.findOne({
-        where: { name: updateRoleDto.name } as any,
+    if (updateRoleDto.name) {
+      await RepositoryUtils.checkConflictByFieldName({
+        repository: roleRepository,
+        value: updateRoleDto.name,
+        fieldName: 'name',
+        caseInsensitive: true,
+        excludeId: id,
+        idFieldName: 'id',
+        logger: this.logger,
       });
-
-      if (existingRoleWithName && existingRoleWithName.id !== id) {
-        throw new ConflictException(
-          `Role with name '${updateRoleDto.name}' already exists.`,
-        );
-      }
     }
 
     // UPDATE

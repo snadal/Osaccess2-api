@@ -17,7 +17,9 @@ import { UpdateSchedulerUseCase } from './update-scheduler.use-case';
 @SwaggerDecorator('Core - Schedulers')
 @Controller()
 export class UpdateSchedulerController {
-  constructor(private readonly updateSchedulerUseCase: UpdateSchedulerUseCase) {}
+  constructor(
+    private readonly updateSchedulerUseCase: UpdateSchedulerUseCase,
+  ) {}
 
   @Put('schedulers/:id')
   @Version('1')

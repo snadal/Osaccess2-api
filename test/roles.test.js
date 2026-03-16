@@ -85,6 +85,8 @@ const { createTestContext } = require('./common');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
+const DEFAULT_EXTENSION = 'STAFF_MANAGEMENT';
+
 async function runTests() {
   printHeader('Exhaustive Roles E2E Tests');
 
@@ -93,6 +95,8 @@ async function runTests() {
   let createdUserId = null;
   let testRoleName = `TestRole_${Date.now()}`;
   let secondRoleName = `SecondRole_${Date.now()}`;
+  let caseInsensitiveRoleNameUpper = `CaseRole_${Date.now()}`;
+  let caseInsensitiveRoleNameLower = caseInsensitiveRoleNameUpper.toLowerCase();
 
   // ==========================================
   // SETUP: LOGIN
@@ -169,6 +173,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: testRoleName,
       },
     });
@@ -436,6 +441,7 @@ async function runTests() {
             'Authorization': `Bearer ${adminToken}`,
           },
           body: {
+            extension: DEFAULT_EXTENSION,
             name: duplicateName,
           },
         });
@@ -448,6 +454,82 @@ async function runTests() {
       }
     } catch (error) {
       logFail('Create role with duplicate name', error.message);
+    }
+  }
+
+  // ==========================================
+  // SECTION 6.1: CASE-INSENSITIVE DUPLICATE NAME
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Case-Insensitive Duplicate Role Name', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  // Create role with upper-case name
+  let caseInsensitiveRoleId = null;
+  logTest('POST /api/v1/roles - Create Role (Base Name for Case-Insensitive Test)');
+  try {
+    const response = await makeRequest('POST', '/api/v1/roles', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: {
+        extension: DEFAULT_EXTENSION,
+        name: caseInsensitiveRoleNameUpper,
+      },
+    });
+
+    if (response.status === 201 && response.body.data && response.body.data.id) {
+      caseInsensitiveRoleId = response.body.data.id;
+      logPass(
+        `Base role for case-insensitive test created with ID: ${caseInsensitiveRoleId}`,
+      );
+    } else {
+      logFail(
+        'Create base role for case-insensitive test',
+        `Expected 201, received ${response.status}`,
+      );
+    }
+  } catch (error) {
+    logFail(
+      'Create base role for case-insensitive test',
+      error.message,
+    );
+  }
+
+  // Attempt to create role with same name but different casing
+  if (caseInsensitiveRoleId) {
+    logTest(
+      'POST /api/v1/roles - Create Role (Duplicate Name with Different Casing)',
+    );
+    try {
+      const response = await makeRequest('POST', '/api/v1/roles', {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+        body: {
+          extension: DEFAULT_EXTENSION,
+          name: caseInsensitiveRoleNameLower,
+        },
+      });
+
+      if (response.status === 409 || response.status === 400) {
+        logPass(
+          `Fails when creating role with same name but different casing (Status: ${response.status})`,
+        );
+      } else {
+        logFail(
+          'Create role with case-insensitive duplicate name',
+          `Expected 400 or 409, received ${response.status}`,
+        );
+      }
+    } catch (error) {
+      logFail(
+        'Create role with case-insensitive duplicate name',
+        error.message,
+      );
     }
   }
 
@@ -470,6 +552,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: secondRoleName,
       },
     });
@@ -537,6 +620,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: '',
       },
     });
@@ -559,6 +643,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         profileCreate: true,
       },
     });
@@ -758,6 +843,7 @@ async function runTests() {
     const response = await makeRequest('POST', '/api/v1/roles', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'Unauthorized Role',
       },
     });

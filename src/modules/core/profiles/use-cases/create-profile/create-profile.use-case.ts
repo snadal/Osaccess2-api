@@ -56,12 +56,14 @@ export class CreateProfileUseCase {
     const profileRepository: Repository<Profile> =
       await this.repositoryService.getRepository(Profile);
 
-    // CONFLICT VALIDATION
-
+    // CONFLICT VALIDATION (case-insensitive, only active profiles)
     await RepositoryUtils.checkConflictByFieldName({
       repository: profileRepository,
       value: name,
       fieldName: 'name',
+      caseInsensitive: true,
+      onlyActive: true,
+      activeFieldName: 'isActive',
       logger: this.logger,
     });
 

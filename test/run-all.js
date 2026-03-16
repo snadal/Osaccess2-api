@@ -94,6 +94,16 @@ function writeTestReport({ tests, results, totalFailedSuites, totalPassed, total
     });
     lines.push('');
 
+    // Failed-only summary section
+    const failedResults = results.filter((result) => result.summary.failed > 0 || result.code !== 0);
+    if (failedResults.length > 0) {
+        lines.push('Failed Suites Summary');
+        failedResults.forEach((result) => {
+            lines.push(`- ${result.summary.filename}: Failed ${result.summary.failed} of ${result.summary.total} (Exit ${result.code})`);
+        });
+        lines.push('');
+    }
+
     results.forEach((result) => {
         lines.push('═══════════════════════════════════════════════════════════');
         lines.push(`OUTPUT: ${result.summary.filename}`);
@@ -133,6 +143,10 @@ async function main() {
       'card-readers.test.js',
       'gateway-slots.test.js',
       'extension-settings.test.js',
+      'incidence-reports.test.js',
+      'space-tags.test.js',
+      'permissions.test.js',
+      'schedulers.test.js',
     ];
     const testResults = [];
     const rawResults = [];
@@ -169,6 +183,18 @@ async function main() {
         log(`  Total: ${result.total}`, 'blue');
         log('', 'reset');
     });
+
+    // Failed-only summary section (all modules in one place)
+    const failedSummaries = testResults.filter((result) => result.failed > 0);
+    if (failedSummaries.length > 0) {
+        log('═══════════════════════════════════════════════════════════', 'blue');
+        log('[SUMMARY] Failed Suites Summary', 'blue');
+        log('═══════════════════════════════════════════════════════════', 'blue');
+        failedSummaries.forEach((result) => {
+            log(`[FAIL] ${result.filename} -> Failed: ${result.failed} of ${result.total}`, 'red');
+        });
+        log('', 'reset');
+    }
 
     // Final summary
     log('\n═══════════════════════════════════════════════════════════', 'blue');

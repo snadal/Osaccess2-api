@@ -15,7 +15,9 @@ import { DeleteSchedulerUseCase } from './delete-scheduler.use-case';
 @SwaggerDecorator('Core - Schedulers')
 @Controller()
 export class DeleteSchedulerController {
-  constructor(private readonly deleteSchedulerUseCase: DeleteSchedulerUseCase) {}
+  constructor(
+    private readonly deleteSchedulerUseCase: DeleteSchedulerUseCase,
+  ) {}
 
   @Delete('schedulers/:id')
   @Version('1')

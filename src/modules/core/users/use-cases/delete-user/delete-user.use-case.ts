@@ -1,4 +1,10 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -34,14 +40,19 @@ export class DeleteUserUseCase {
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
-    // FIND EXISTING MODEL (only active users)
+    // FIND EXISTING MODEL (only active users, with role to check root)
 
     const existingUser = await userRepository.findOne({
       where: { id, isActive: true },
+      relations: ['role'],
     });
 
     if (!existingUser) {
       throw new NotFoundException(`User with id ${id} not found.`);
+    }
+
+    if (existingUser.role?.name?.toUpperCase() === 'ROOT') {
+      throw new ForbiddenException('The root user cannot be deleted.');
     }
 
     // SOFT DELETE MODEL

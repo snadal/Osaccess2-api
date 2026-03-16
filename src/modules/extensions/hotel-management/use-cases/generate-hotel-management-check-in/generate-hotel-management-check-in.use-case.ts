@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
@@ -24,6 +25,7 @@ import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { GenerateHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -38,6 +40,7 @@ export class GenerateHotelManagementCheckInUseCase {
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
     private readonly createMethodUseCase: CreateMethodUseCase,
+    private readonly listUsersUseCase: ListUsersUseCase,
   ) {}
 
   async execute(
@@ -134,7 +137,7 @@ export class GenerateHotelManagementCheckInUseCase {
         ).join('');
       })();
 
-    // CREATE GUEST USER
+    // CREATE OR REUSE GUEST USER (BY EMAIL + EXTENSION WHEN EMAIL PROVIDED)
 
     let guestUser: User = null;
 
@@ -143,7 +146,7 @@ export class GenerateHotelManagementCheckInUseCase {
       `Creating guest user for space code: ${spaceCode}`,
     );
 
-    const guestUserResponse = await this.createUserUseCase.execute({
+    const baseGuestPayload = {
       extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
       name:
         'Guest@' +
@@ -151,8 +154,49 @@ export class GenerateHotelManagementCheckInUseCase {
           tenant.infrastructureCodeDigitsForRoomSpaces,
           spaceCode,
         ),
-    });
-    guestUser = guestUserResponse.data;
+      // If email is provided, try to attach it so that the guest user
+      // can be associated to that email for future check-ins.
+      ...(email ? { email } : {}),
+    } as any;
+
+    try {
+      const guestUserResponse =
+        await this.createUserUseCase.execute(baseGuestPayload);
+      guestUser = guestUserResponse.data;
+    } catch (error) {
+      // If there's a conflict and we sent an email, try to reuse the existing user
+      if (error instanceof ConflictException && email) {
+        this.logger.debug(
+          'POST /hotel-management/check-in',
+          `Guest user with email ${email} already exists for HOTEL_MANAGEMENT extension, reusing existing user`,
+        );
+
+        // Reuse existing user via ListUsersUseCase (filter by extension)
+        const existingUsersResponse = await this.listUsersUseCase.execute({
+          extensions: [
+            EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+          ],
+          // We will filter by email in memory because ListUsersDto
+          // does not yet support direct email filtering.
+          limit: -1,
+        } as any);
+
+        const existing =
+          existingUsersResponse.data.find(
+            (u: User) =>
+              u.email && u.email.toLowerCase() === email.toLowerCase(),
+          ) ?? null;
+
+        if (!existing) {
+          // If for some reason we can't find it, propagate original error
+          throw error;
+        }
+
+        guestUser = existing;
+      } else {
+        throw error;
+      }
+    }
 
     this.logger.debug(
       'POST /hotel-management/check-in',

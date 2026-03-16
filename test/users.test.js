@@ -87,6 +87,8 @@ const { createTestContext } = require('./common');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
+const DEFAULT_EXTENSION = 'STAFF_MANAGEMENT';
+
 // Helper to get auth token
 async function login(email, password, tenantId = 'alex') {
   const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
@@ -155,6 +157,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'Test User',
         email: testUserEmail,
         password: testUserPassword,
@@ -186,6 +189,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         email: 'missing-name@example.com',
         password: 'Password123!',
       },
@@ -209,6 +213,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: '',
         email: `empty-name-${Date.now()}@example.com`,
         password: 'Password123!',
@@ -233,6 +238,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'Test User',
         email: `invalid-role-${Date.now()}@example.com`,
         password: 'Password123!',
@@ -274,6 +280,128 @@ async function runTests() {
     logFail('Create user with invalid extension', error.message);
   }
 
+  // Test 2.4: Create user - OSAccess account without password (should fail)
+  logTest('POST /api/v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
+  try {
+    const response = await makeRequest('POST', '/api/v1/users', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: {
+        extension: DEFAULT_EXTENSION,
+        name: 'OSAccess Without Password',
+        email: `osaccess-nopass-${Date.now()}@example.com`,
+        hasOSAccessAccount: true,
+      },
+    });
+
+    if (response.status === 400) {
+      logPass('Fails when hasOSAccessAccount is true and password is missing');
+    } else {
+      logFail(
+        'Create user (hasOSAccessAccount=true, missing password)',
+        `Expected 400, received ${response.status}`,
+      );
+    }
+  } catch (error) {
+    logFail(
+      'Create user (hasOSAccessAccount=true, missing password)',
+      error.message,
+    );
+  }
+
+  // Test 2.6: Create user - OSAccess account without email (should fail)
+  logTest('POST /api/v1/users - Create User (hasOSAccessAccount = true, Missing Email)');
+  try {
+    const response = await makeRequest('POST', '/api/v1/users', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: {
+        extension: DEFAULT_EXTENSION,
+        name: 'OSAccess Without Email',
+        password: 'Password123!',
+        hasOSAccessAccount: true,
+      },
+    });
+
+    if (response.status === 400) {
+      logPass('Fails when hasOSAccessAccount is true and email is missing');
+    } else {
+      logFail(
+        'Create user (hasOSAccessAccount=true, missing email)',
+        `Expected 400, received ${response.status}`,
+      );
+    }
+  } catch (error) {
+    logFail(
+      'Create user (hasOSAccessAccount=true, missing email)',
+      error.message,
+    );
+  }
+
+  // Test 2.4: Create user - Email only without OSAccess account (allowed)
+  logTest('POST /api/v1/users - Create User (Email Only, hasOSAccessAccount = false)');
+  try {
+    const response = await makeRequest('POST', '/api/v1/users', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: {
+        extension: DEFAULT_EXTENSION,
+        name: 'Email Only User',
+        email: `email-only-${Date.now()}@example.com`,
+        hasOSAccessAccount: false,
+      },
+    });
+
+    if (response.status === 201 && response.body.data && response.body.data.id) {
+      createdUserIds.push(response.body.data.id);
+      logPass('User created successfully with email only when hasOSAccessAccount is false');
+    } else {
+      logFail(
+        'Create user (email only, hasOSAccessAccount=false)',
+        `Expected 201, received ${response.status}`,
+      );
+    }
+  } catch (error) {
+    logFail('Create user (email only, hasOSAccessAccount=false)', error.message);
+  }
+
+  // Test 2.5: Create user - OSAccess account without password (should fail)
+  logTest('POST /api/v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
+  try {
+    const response = await makeRequest('POST', '/api/v1/users', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        'Authorization': `Bearer ${adminToken}`,
+      },
+      body: {
+        extension: DEFAULT_EXTENSION,
+        name: 'OSAccess Without Password',
+        email: `osaccess-nopass-${Date.now()}@example.com`,
+        hasOSAccessAccount: true,
+      },
+    });
+
+    if (response.status === 400) {
+      logPass('Fails when hasOSAccessAccount is true and password is missing');
+    } else {
+      logFail(
+        'Create user (hasOSAccessAccount=true, missing password)',
+        `Expected 400, received ${response.status}`,
+      );
+    }
+  } catch (error) {
+    logFail(
+      'Create user (hasOSAccessAccount=true, missing password)',
+      error.message,
+    );
+  }
+
   // Test 3: Create user - Invalid email format
   logTest('POST /api/v1/users - Create User (Invalid Email)');
   try {
@@ -283,6 +411,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'Test User',
         email: 'invalid-email',
         password: 'Password123!',
@@ -307,6 +436,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'Another User',
         email: testUserEmail, // Same email as created user
         password: 'Password123!',
@@ -491,8 +621,8 @@ async function runTests() {
     logFail('Create GUEST user', error.message);
   }
 
-  // Test 8.3: Create user - Email without password (should fail)
-  logTest('POST /api/v1/users - Create User (Email Without Password - Should Fail)');
+  // Test 8.3: Create user - Email without password (allowed when hasOSAccessAccount = false)
+  logTest('POST /api/v1/users - Create User (Email Without Password, hasOSAccessAccount = false)');
   try {
     const response = await makeRequest('POST', '/api/v1/users', {
       headers: {
@@ -500,19 +630,29 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'User With Email But No Password',
         email: `no-password-${Date.now()}@example.com`,
-        // Missing password - should fail when email is provided
+        hasOSAccessAccount: false,
       },
     });
 
-    if (response.status === 400) {
-      logPass('Fails when email is provided without password');
+    if (response.status === 201 && response.body.data && response.body.data.id) {
+      createdUserIds.push(response.body.data.id);
+      logPass(
+        'User created successfully with email but no password when hasOSAccessAccount is false',
+      );
     } else {
-      logFail('Create user with email but no password', `Expected 400, received ${response.status}`);
+      logFail(
+        'Create user with email but no password (hasOSAccessAccount=false)',
+        `Expected 201, received ${response.status}`,
+      );
     }
   } catch (error) {
-    logFail('Create user with email but no password', error.message);
+    logFail(
+      'Create user with email but no password (hasOSAccessAccount=false)',
+      error.message,
+    );
   }
 
   // Test 8.4: Create multiple users
@@ -526,6 +666,7 @@ async function runTests() {
           'Authorization': `Bearer ${adminToken}`,
         },
         body: {
+          extension: DEFAULT_EXTENSION,
           name: `Multi User ${i}`,
           email: `multiuser-${Date.now()}-${i}@example.com`,
           password: 'Password123!',
@@ -856,6 +997,7 @@ async function runTests() {
     const response = await makeRequest('POST', '/api/v1/users', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'Unauthorized User',
         email: `unauth-${Date.now()}@example.com`,
         password: 'Password123!',

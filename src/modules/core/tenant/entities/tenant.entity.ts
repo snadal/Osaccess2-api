@@ -73,7 +73,7 @@ export class Tenant {
   @Column({ nullable: true })
   name: string;
 
-  @Column({ unique: true, nullable: false })
+  @Column({ nullable: true })
   subdomain: string;
 
   @Column({ nullable: true, default: null })

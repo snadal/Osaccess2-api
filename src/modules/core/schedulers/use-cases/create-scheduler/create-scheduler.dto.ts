@@ -85,9 +85,8 @@ export class CreateSchedulerDto {
   @ApiPropertyOptional({
     enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
   })
-  @IsOptional()
   @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
-  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiProperty({
     type: String,

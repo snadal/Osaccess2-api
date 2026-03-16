@@ -33,12 +33,15 @@ export class CreateSpaceTagUseCase {
     const spaceTagRepository: Repository<SpaceTag> =
       await this.repositoryService.getRepository(SpaceTag);
 
-    // CONFLICT VALIDATION
+    // CONFLICT VALIDATION (case-insensitive, only active tags)
 
     await RepositoryUtils.checkConflictByFieldName({
       repository: spaceTagRepository,
       value: name,
       fieldName: 'name',
+      caseInsensitive: true,
+      onlyActive: true,
+      activeFieldName: 'isActive',
       logger: this.logger,
     });
 

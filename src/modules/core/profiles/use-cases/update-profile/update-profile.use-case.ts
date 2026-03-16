@@ -1,10 +1,4 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { Building } from 'src/modules/core/buildings/entities/building.entity';
@@ -106,38 +100,19 @@ export class UpdateProfileUseCase {
       await this.repositoryService.getRepository(Profile);
 
     // CONFLICT VALIDATION (if name is being updated)
-    // Check for duplicate name, but exclude the current profile from the check
-    if (restUpdateData.name && restUpdateData.name !== existingProfile.name) {
-      try {
-        const existingProfileWithSameName =
-          await RepositoryUtils.getEntityByFieldName({
-            repository: profileRepository,
-            id: restUpdateData.name,
-            fieldName: 'name',
-            logger: this.logger,
-          });
-
-        // If found and it's a different profile, there's a conflict
-        if (
-          existingProfileWithSameName &&
-          existingProfileWithSameName.id !== id
-        ) {
-          throw new ConflictException(
-            `Profile with name '${restUpdateData.name}' already exists.`,
-          );
-        }
-      } catch (error) {
-        // If NotFoundException, no conflict exists (which is good)
-        if (error instanceof NotFoundException) {
-          // No conflict, continue
-        } else if (error instanceof ConflictException) {
-          // Re-throw conflict exception
-          throw error;
-        } else {
-          // Re-throw other errors
-          throw error;
-        }
-      }
+    // Case-insensitive duplicate check, only among active profiles; exclude current profile
+    if (restUpdateData.name) {
+      await RepositoryUtils.checkConflictByFieldName({
+        repository: profileRepository,
+        value: restUpdateData.name,
+        fieldName: 'name',
+        caseInsensitive: true,
+        onlyActive: true,
+        activeFieldName: 'isActive',
+        excludeId: id,
+        idFieldName: 'id',
+        logger: this.logger,
+      });
     }
 
     // GET ENTITIES BY IDs (if provided)

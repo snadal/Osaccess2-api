@@ -35,9 +35,9 @@ export class IncidenceReport {
   @Column({ nullable: false, default: true })
   isActive: boolean;
 
-  @Column({ nullable: false, unique: true })
+  @Column({ nullable: true })
   traceId: string;
 
-  @Column({ type: 'text', nullable: false })
+  @Column({ nullable: true })
   message: string;
 }

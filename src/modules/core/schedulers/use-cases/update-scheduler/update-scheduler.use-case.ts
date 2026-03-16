@@ -1,9 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
@@ -63,20 +58,18 @@ export class UpdateSchedulerUseCase {
       await this.repositoryService.getRepository(Scheduler);
 
     // NAME CONFLICT VALIDATION (if name is being changed)
+    // Case-insensitive duplicate check among all schedulers; exclude current scheduler
 
-    if (
-      updateSchedulerDto.name &&
-      updateSchedulerDto.name !== existingScheduler.name
-    ) {
-      const existingSchedulerWithName = await schedulerRepository.findOne({
-        where: { name: updateSchedulerDto.name } as any,
+    if (updateSchedulerDto.name) {
+      await RepositoryUtils.checkConflictByFieldName({
+        repository: schedulerRepository,
+        value: updateSchedulerDto.name,
+        fieldName: 'name',
+        caseInsensitive: true,
+        excludeId: id,
+        idFieldName: 'id',
+        logger: this.logger,
       });
-
-      if (existingSchedulerWithName && existingSchedulerWithName.id !== id) {
-        throw new ConflictException(
-          `Scheduler with name '${updateSchedulerDto.name}' already exists.`,
-        );
-      }
     }
 
     // UPDATE

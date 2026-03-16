@@ -42,7 +42,7 @@ export class Role {
   @Column({ nullable: true })
   extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
-  @Column({ unique: true })
+  @Column({ nullable: true })
   name: string;
 
   /* PERMISSIONS */

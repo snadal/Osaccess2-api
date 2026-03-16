@@ -98,6 +98,8 @@ const { createTestContext } = require('./common');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
+const DEFAULT_EXTENSION = 'STAFF_MANAGEMENT';
+
 async function runTests() {
   printHeader('Exhaustive Profiles E2E Tests');
 
@@ -110,6 +112,9 @@ async function runTests() {
   let testProfileName = `TestProfile_${Date.now()}`;
   let secondProfileName = `SecondProfile_${Date.now()}`;
   let thirdProfileName = `ThirdProfile_${Date.now()}`;
+  let caseInsensitiveProfileNameUpper = `CaseProfile_${Date.now()}`;
+  let caseInsensitiveProfileNameLower =
+    caseInsensitiveProfileNameUpper.toLowerCase();
 
   // ==========================================
   // SETUP: LOGIN
@@ -266,6 +271,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: testProfileName,
       },
     });
@@ -586,6 +592,7 @@ async function runTests() {
             'Authorization': `Bearer ${adminToken}`,
           },
           body: {
+            extension: DEFAULT_EXTENSION,
             name: duplicateName,
           },
         });
@@ -620,6 +627,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: secondProfileName,
       },
     });
@@ -671,6 +679,84 @@ async function runTests() {
   }
 
   // ==========================================
+  // SECTION 8.1: CASE-INSENSITIVE DUPLICATE NAME
+  // ==========================================
+
+  log('\n═══════════════════════════════════════════════════════════', 'blue');
+  log('[SECTION] Case-Insensitive Duplicate Profile Name', 'blue');
+  log('═══════════════════════════════════════════════════════════', 'blue');
+
+  // Create profile with upper-case name
+  let caseInsensitiveProfileId = null;
+  logTest(
+    'POST /api/v1/profiles - Create Profile (Base Name for Case-Insensitive Test)',
+  );
+  try {
+    const response = await makeRequest('POST', '/api/v1/profiles', {
+      headers: {
+        'x-tenant-id': TENANT_ID,
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: {
+        extension: DEFAULT_EXTENSION,
+        name: caseInsensitiveProfileNameUpper,
+      },
+    });
+
+    if (response.status === 201 && response.body.data && response.body.data.id) {
+      caseInsensitiveProfileId = response.body.data.id;
+      logPass(
+        `Base profile for case-insensitive test created with ID: ${caseInsensitiveProfileId}`,
+      );
+    } else {
+      logFail(
+        'Create base profile for case-insensitive test',
+        `Expected 201, received ${response.status}`,
+      );
+    }
+  } catch (error) {
+    logFail(
+      'Create base profile for case-insensitive test',
+      error.message,
+    );
+  }
+
+  // Attempt to create profile with same name but different casing
+  if (caseInsensitiveProfileId) {
+    logTest(
+      'POST /api/v1/profiles - Create Profile (Duplicate Name with Different Casing)',
+    );
+    try {
+      const response = await makeRequest('POST', '/api/v1/profiles', {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: {
+          extension: DEFAULT_EXTENSION,
+          name: caseInsensitiveProfileNameLower,
+        },
+      });
+
+      if (response.status === 409 || response.status === 400) {
+        logPass(
+          `Fails when creating profile with same name but different casing (Status: ${response.status})`,
+        );
+      } else {
+        logFail(
+          'Create profile with case-insensitive duplicate name',
+          `Expected 400 or 409, received ${response.status}`,
+        );
+      }
+    } catch (error) {
+      logFail(
+        'Create profile with case-insensitive duplicate name',
+        error.message,
+      );
+    }
+  }
+
+  // ==========================================
   // SECTION 9: ADDITIONAL IMPORTANT TESTS
   // ==========================================
 
@@ -687,6 +773,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: '',
       },
     });
@@ -709,6 +796,7 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
+        extension: DEFAULT_EXTENSION,
         description: 'No name provided',
       },
     });
@@ -911,6 +999,7 @@ async function runTests() {
     const response = await makeRequest('POST', '/api/v1/profiles', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
+        extension: DEFAULT_EXTENSION,
         name: 'Unauthorized Profile',
       },
     });

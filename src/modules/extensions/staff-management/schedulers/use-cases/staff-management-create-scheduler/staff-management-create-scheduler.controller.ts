@@ -17,7 +17,9 @@ import { CommonSingleResponseDto } from 'src/shared/common/dto';
 @SwaggerDecorator('Extensions - Staff Management')
 @Controller()
 export class StaffManagementCreateSchedulerController {
-  constructor(private readonly createSchedulerUseCase: CreateSchedulerUseCase) {}
+  constructor(
+    private readonly createSchedulerUseCase: CreateSchedulerUseCase,
+  ) {}
 
   @Post('extensions/staff-management/schedulers')
   @Version('1')

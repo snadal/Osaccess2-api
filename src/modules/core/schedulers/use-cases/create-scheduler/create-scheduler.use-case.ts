@@ -40,12 +40,13 @@ export class CreateSchedulerUseCase {
     const schedulerRepository: Repository<Scheduler> =
       await this.repositoryService.getRepository(Scheduler);
 
-    // CONFLICT VALIDATION
+    // CONFLICT VALIDATION (case-insensitive, considering all schedulers)
 
     await RepositoryUtils.checkConflictByFieldName({
       repository: schedulerRepository,
       value: name,
       fieldName: 'name',
+      caseInsensitive: true,
       logger: this.logger,
     });
 

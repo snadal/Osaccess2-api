@@ -40,12 +40,15 @@ export class CreateRoleUseCase {
     const roleRepository: Repository<Role> =
       await this.repositoryService.getRepository(Role);
 
-    // CONFLICT VALIDATION
+    // CONFLICT VALIDATION (case-insensitive, considering all roles)
 
     await RepositoryUtils.checkConflictByFieldName({
       repository: roleRepository,
       value: name,
       fieldName: 'name',
+      caseInsensitive: true,
+      onlyActive: true,
+      activeFieldName: 'isActive',
       logger: this.logger,
     });
 

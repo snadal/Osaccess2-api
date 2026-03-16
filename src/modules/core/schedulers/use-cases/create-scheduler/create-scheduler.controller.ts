@@ -10,7 +10,9 @@ import { CreateSchedulerUseCase } from './create-scheduler.use-case';
 @SwaggerDecorator('Core - Schedulers')
 @Controller()
 export class CreateSchedulerController {
-  constructor(private readonly createSchedulerUseCase: CreateSchedulerUseCase) {}
+  constructor(
+    private readonly createSchedulerUseCase: CreateSchedulerUseCase,
+  ) {}
 
   @Post('schedulers')
   @Version('1')

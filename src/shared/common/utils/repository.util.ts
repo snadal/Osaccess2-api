@@ -25,6 +25,32 @@ export interface CheckConflictByFieldNameParams<T>
   value: number | string;
   /** The field name to search in */
   fieldName: string;
+  /**
+   * Whether to perform a case-insensitive comparison (uses LOWER(field) = LOWER(:value)).
+   * Default: false (case-sensitive)
+   */
+  caseInsensitive?: boolean;
+  /**
+   * When true, only considers entities where the "active" field is true.
+   * Useful for soft-deleted entities that should not participate in conflict checks.
+   * Default: false
+   */
+  onlyActive?: boolean;
+  /**
+   * Name of the boolean field that represents "active" status when onlyActive is true.
+   * Default: 'isActive'
+   */
+  activeFieldName?: string;
+  /**
+   * Optional ID to exclude from the conflict check.
+   * Commonly used when updating an entity so it doesn't conflict with itself.
+   */
+  excludeId?: number | string;
+  /**
+   * Field name for the ID when excludeId is provided.
+   * Default: 'id'
+   */
+  idFieldName?: string;
 }
 
 /**
@@ -228,11 +254,15 @@ export class RepositoryUtils {
   /**
    * Checks if an entity with the given field value already exists
    * Throws ConflictException if found, otherwise continues silently
-   * Reuses getEntityByFieldName for validation and field existence check
    * @param params Parameters object
    * @param params.repository The TypeORM repository
    * @param params.value The value to check for conflicts
    * @param params.fieldName The field name to search in (required)
+   * @param params.caseInsensitive Optional flag for case-insensitive comparison (LOWER(field) = LOWER(:value))
+   * @param params.onlyActive Optional flag to consider only active entities (activeFieldName = true)
+   * @param params.activeFieldName Optional name of the boolean "active" field (default: 'isActive')
+   * @param params.excludeId Optional ID to exclude from the conflict check (commonly the entity being updated)
+   * @param params.idFieldName Optional name of the ID field when excludeId is used (default: 'id')
    * @param params.logger Optional logger instance for error logging
    * @throws ConflictException if entity with the given field value already exists
    * @throws BadRequestException if fieldName doesn't exist in the entity
@@ -261,23 +291,83 @@ export class RepositoryUtils {
   static async checkConflictByFieldName<T>(
     params: CheckConflictByFieldNameParams<T>,
   ): Promise<void> {
-    const { repository, value, fieldName, logger } = params;
+    const {
+      repository,
+      value,
+      fieldName,
+      caseInsensitive = false,
+      onlyActive = false,
+      activeFieldName = 'isActive',
+      excludeId,
+      idFieldName = 'id',
+      logger,
+    } = params;
 
     const resolvedEntityName = this.getEntityName(repository);
 
     try {
-      // Reuse getEntityByFieldName which validates field existence and finds entity
-      await this.getEntityByFieldName({
-        repository,
-        id: value,
-        fieldName,
-        logger,
-      });
+      // When no advanced options are used, reuse getEntityByFieldName
+      if (!caseInsensitive && !onlyActive && excludeId === undefined) {
+        await this.getEntityByFieldName({
+          repository,
+          id: value,
+          fieldName,
+          logger,
+        });
 
-      // If we reach here, the entity was found, so there's a conflict
-      throw new ConflictException(
-        `${resolvedEntityName} with ${fieldName} '${value}' already exists.`,
-      );
+        // If we reach here, the entity was found, so there's a conflict
+        throw new ConflictException(
+          `${resolvedEntityName} with ${fieldName} '${value}' already exists.`,
+        );
+      }
+
+      // Advanced scenario: build a custom query with optional case-insensitive
+      // comparison, active filter, and exclusion by ID.
+
+      // Validate that the fieldName exists in the entity metadata
+      this.validateFieldExists(repository, fieldName);
+
+      if (onlyActive) {
+        this.validateFieldExists(repository, activeFieldName);
+      }
+
+      if (excludeId !== undefined) {
+        this.validateFieldExists(repository, idFieldName);
+      }
+
+      const alias = 'entity';
+      const queryBuilder = repository.createQueryBuilder(alias);
+
+      if (caseInsensitive) {
+        queryBuilder.where(`LOWER(${alias}.${fieldName}) = LOWER(:value)`, {
+          value,
+        });
+      } else {
+        queryBuilder.where(`${alias}.${fieldName} = :value`, { value });
+      }
+
+      if (onlyActive) {
+        queryBuilder.andWhere(`${alias}.${activeFieldName} = :isActive`, {
+          isActive: true,
+        });
+      }
+
+      if (excludeId !== undefined) {
+        queryBuilder.andWhere(`${alias}.${idFieldName} != :excludeId`, {
+          excludeId,
+        });
+      }
+
+      const existing = await queryBuilder.getOne();
+
+      if (existing) {
+        throw new ConflictException(
+          `${resolvedEntityName} with ${fieldName} '${value}' already exists.`,
+        );
+      }
+
+      // If nothing found, no conflict – return silently
+      return;
     } catch (error) {
       // If it's already a ConflictException, re-throw it
       if (error instanceof ConflictException) {
