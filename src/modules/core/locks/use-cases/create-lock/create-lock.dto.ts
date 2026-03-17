@@ -13,12 +13,14 @@ export class CreateLockDto {
   lockSlotId: number;
 
   // LockData from mobile SDK.
-  @ApiProperty({
-    description: 'LockData from mobile SDK.',
+  @ApiPropertyOptional({
+    description:
+      'LockData from mobile SDK. Required when manualExternalId is not provided.',
     type: String,
   })
+  @IsOptional()
   @IsString()
-  data: string;
+  data?: string;
 
   @ApiPropertyOptional({
     description: 'External ID of the Lock. Only develoment purposes.',

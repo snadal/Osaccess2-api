@@ -18,6 +18,8 @@ import { UpdateProfileUseCase } from 'src/modules/core/profiles/use-cases/update
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
+import { StaffManagementUpdateProfileDto } from './staff-management-update-profile.dto';
+
 @SwaggerDecorator('Extensions - Staff Management')
 @Controller()
 export class StaffManagementUpdateProfileController {
@@ -34,7 +36,7 @@ export class StaffManagementUpdateProfileController {
   @HttpCode(HttpStatus.OK)
   async updateStaffManagementProfileById(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateProfileDto,
+    @Body() dto: StaffManagementUpdateProfileDto,
   ): Promise<CommonSingleResponseDto<Profile>> {
     const current = await this.getProfileUseCase.execute({ id });
 
@@ -47,8 +49,8 @@ export class StaffManagementUpdateProfileController {
       );
     }
 
-    const dtoWithId = { ...(dto as any), id };
-    const { extension, ...rest } = dtoWithId;
+    const dtoWithId = { ...(dto as any), id } as UpdateProfileDto;
+    const { extension, ...rest } = dtoWithId as any;
 
     return this.updateProfileUseCase.execute(rest as UpdateProfileDto);
   }

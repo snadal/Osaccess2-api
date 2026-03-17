@@ -14,6 +14,8 @@ import { CreateProfileUseCase } from 'src/modules/core/profiles/use-cases/create
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
+import { StaffManagementCreateProfileDto } from './staff-management-create-profile.dto';
+
 @SwaggerDecorator('Extensions - Staff Management')
 @Controller()
 export class StaffManagementCreateProfileController {
@@ -26,11 +28,11 @@ export class StaffManagementCreateProfileController {
   })
   @HttpCode(HttpStatus.CREATED)
   async createStaffManagementProfile(
-    @Body() dto: CreateProfileDto,
+    @Body() dto: StaffManagementCreateProfileDto,
   ): Promise<CommonSingleResponseDto<Profile>> {
     return this.createProfileUseCase.execute({
       ...(dto as any),
       extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
-    });
+    } as CreateProfileDto);
   }
 }

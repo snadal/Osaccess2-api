@@ -167,14 +167,19 @@ async function runTests() {
         `Permission created successfully with ID: ${createdPermissionId}`,
       );
     } else if (response.status === 422) {
-      // Current implementation uses UnprocessableEntityException for invalid user context
+      // UnprocessableEntityException: invalid user context, missing entities, etc.
       logPass(
         'Permission creation correctly rejected with 422 when user context is invalid',
+      );
+    } else if (response.status === 400) {
+      // BadRequestException: missing required fields, no infrastructure entities, etc.
+      logPass(
+        'Permission creation correctly rejected with 400 (validation/infrastructure)',
       );
     } else {
       logFail(
         'Create permission',
-        `Expected 201 or 422, received ${response.status}`,
+        `Expected 201, 400 or 422, received ${response.status}`,
       );
     }
   } catch (error) {

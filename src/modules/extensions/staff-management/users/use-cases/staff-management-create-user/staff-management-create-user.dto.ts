@@ -1,11 +1,57 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsNumber, IsOptional } from 'class-validator';
-import { CreateUserDto } from 'src/modules/core/users/use-cases/create-user/create-user.dto';
+import {
+  IsBoolean,
+  IsEmail,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
-// DTO específico de la extensión para crear usuarios de staff.
-// Reutiliza todos los campos de CreateUserDto y añade metadata propia.
-export class StaffManagementCreateUserDto extends CreateUserDto {
+export class StaffManagementCreateUserDto {
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  roleId?: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  schedulerId?: number;
+
+  @ApiProperty({
+    type: String,
+  })
+  @IsString()
+  name: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  password?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  phoneNumber?: string;
+
   @ApiPropertyOptional({
     description:
       'Optional profileId to assign to the staff user (for infrastructure permissions).',
@@ -15,4 +61,25 @@ export class StaffManagementCreateUserDto extends CreateUserDto {
   @Type(() => Number)
   @IsNumber()
   profileId?: number;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @IsBoolean()
+  hasOSAccessAccount?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @IsBoolean()
+  hasUpkeyAccount?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @IsBoolean()
+  hasRentandpassAccount?: boolean;
 }

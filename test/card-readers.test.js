@@ -340,12 +340,13 @@ async function runTests() {
     try {
       const readerId = createdCardReaderIds[0];
       const timestamp = Date.now();
-      // Use unique MAC address to avoid conflicts
-      const uniqueMac = `AA:BB:CC:DD:EE:${(timestamp % 100).toString().padStart(2, '0')}`;
+      // Use generateUniqueMac() to avoid conflicts with existing card readers
+      const uniqueMac = generateUniqueMac();
+      const uniqueName = `MultiUpdate_${timestamp}_${Math.random().toString(36).slice(2, 8)}`;
       const response = await makeRequest('PUT', `/api/v1/card-readers/${readerId}`, {
         headers: authHeaders,
         body: {
-          name: `Multi Update ${timestamp}`,
+          name: uniqueName,
           type: 'UpdatedType',
           url: 'http://updated.example.com',
           mac: uniqueMac,

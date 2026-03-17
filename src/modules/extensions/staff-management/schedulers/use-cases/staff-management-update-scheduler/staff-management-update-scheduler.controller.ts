@@ -18,6 +18,8 @@ import { UpdateSchedulerUseCase } from 'src/modules/core/schedulers/use-cases/up
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
+import { StaffManagementUpdateSchedulerDto } from './staff-management-update-scheduler.dto';
+
 @SwaggerDecorator('Extensions - Staff Management')
 @Controller()
 export class StaffManagementUpdateSchedulerController {
@@ -34,7 +36,7 @@ export class StaffManagementUpdateSchedulerController {
   @HttpCode(HttpStatus.OK)
   async updateStaffManagementSchedulerById(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateSchedulerDto,
+    @Body() dto: StaffManagementUpdateSchedulerDto,
   ): Promise<CommonSingleResponseDto<Scheduler>> {
     const current = await this.getSchedulerUseCase.execute({ id });
 
@@ -48,6 +50,7 @@ export class StaffManagementUpdateSchedulerController {
     }
 
     const dtoWithId = { ...(dto as any), id } as UpdateSchedulerDto;
-    return this.updateSchedulerUseCase.execute(dtoWithId);
+    const { extension, ...rest } = dtoWithId as any;
+    return this.updateSchedulerUseCase.execute(rest as UpdateSchedulerDto);
   }
 }

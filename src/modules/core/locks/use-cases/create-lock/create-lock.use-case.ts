@@ -16,6 +16,7 @@ import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lo
 import { UpdateLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/update-lock-slot/update-lock-slot.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { DeleteLockUseCase } from 'src/modules/core/locks/use-cases/delete-lock/delete-lock.use-case';
+import { OmnilockGetKeyUseCase } from 'src/modules/integrations/omnilock/modules/keys/use-cases/omnilock-get-key/omnilock-get-key.use-case';
 import { OmnilockGetLockDetailUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
 import { OmnilockInitializeLockUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-initialize-lock/omnilock-initialize-lock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -45,6 +46,7 @@ export class CreateLockUseCase {
     private readonly deleteLockUseCase: DeleteLockUseCase,
     private readonly omnilockInitializeLockUseCase: OmnilockInitializeLockUseCase,
     private readonly omnilockGetLockDetailUseCase: OmnilockGetLockDetailUseCase,
+    private readonly omnilockGetKeyUseCase: OmnilockGetKeyUseCase,
   ) {}
 
   async execute(createLockDto: CreateLockDto): Promise<{ data: Lock }> {
@@ -198,6 +200,20 @@ export class CreateLockUseCase {
       //createdLockModel.hasResetButton = lockDetails.resetButton === 1;
       //createdLockModel.hasCardReader = lockDetails.cardReader === 1;
       //createdLockModel.hasKeyboard = lockDetails.keyboard === 1;
+    }
+
+    // GET KEY FOR LOCK DATA only when needed:
+    // - client didn't provide lockData
+    // - manualExternalId was provided (so we can fetch lockData for that lock)
+    if (!data && manualExternalId) {
+      try {
+        const key = await this.omnilockGetKeyUseCase.execute({
+          ID: externalId,
+        });
+        createdLockModel.data = key.data.lockData;
+      } catch (error) {
+        this.logger.warn('POST /locks', error.message);
+      }
     }
 
     // SAVE MODEL TO DATABASE

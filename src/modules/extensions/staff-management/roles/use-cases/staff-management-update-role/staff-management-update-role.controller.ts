@@ -18,6 +18,8 @@ import { UpdateRoleUseCase } from 'src/modules/core/roles/use-cases/update-role/
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
+import { StaffManagementUpdateRoleDto } from './staff-management-update-role.dto';
+
 @SwaggerDecorator('Extensions - Staff Management')
 @Controller()
 export class StaffManagementUpdateRoleController {
@@ -34,7 +36,7 @@ export class StaffManagementUpdateRoleController {
   @HttpCode(HttpStatus.OK)
   async updateStaffManagementRoleById(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateRoleDto,
+    @Body() dto: StaffManagementUpdateRoleDto,
   ): Promise<CommonSingleResponseDto<Role>> {
     const current = await this.getRoleUseCase.execute({ id });
 
@@ -48,6 +50,7 @@ export class StaffManagementUpdateRoleController {
     }
 
     const dtoWithId = { ...(dto as any), id } as UpdateRoleDto;
-    return this.updateRoleUseCase.execute(dtoWithId);
+    const { extension, ...rest } = dtoWithId as any;
+    return this.updateRoleUseCase.execute(rest as UpdateRoleDto);
   }
 }

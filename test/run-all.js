@@ -147,6 +147,16 @@ async function main() {
       'space-tags.test.js',
       'permissions.test.js',
       'schedulers.test.js',
+      'staff-management-users.test.js',
+      'staff-management-profiles.test.js',
+      'staff-management-roles.test.js',
+      'staff-management-permissions.test.js',
+      'staff-management-schedulers.test.js',
+      'staff-management-methods.test.js',
+      'staff-management-keys.test.js',
+      'hotel-management-users.test.js',
+      'hotel-management-permissions.test.js',
+      'hotel-management-methods.test.js',
     ];
     const testResults = [];
     const rawResults = [];

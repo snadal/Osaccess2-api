@@ -14,6 +14,8 @@ import { CreateSchedulerUseCase } from 'src/modules/core/schedulers/use-cases/cr
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
+import { StaffManagementCreateSchedulerDto } from './staff-management-create-scheduler.dto';
+
 @SwaggerDecorator('Extensions - Staff Management')
 @Controller()
 export class StaffManagementCreateSchedulerController {
@@ -28,11 +30,11 @@ export class StaffManagementCreateSchedulerController {
   })
   @HttpCode(HttpStatus.CREATED)
   async createStaffManagementScheduler(
-    @Body() dto: CreateSchedulerDto,
+    @Body() dto: StaffManagementCreateSchedulerDto,
   ): Promise<CommonSingleResponseDto<Scheduler>> {
     return this.createSchedulerUseCase.execute({
       ...(dto as any),
       extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
-    });
+    } as CreateSchedulerDto);
   }
 }
