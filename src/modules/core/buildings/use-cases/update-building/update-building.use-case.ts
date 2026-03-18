@@ -77,7 +77,7 @@ export class UpdateBuildingUseCase {
 
     // UPDATE
 
-    const updatedBuilding = await RepositoryUtils.update({
+    await RepositoryUtils.update({
       repository: buildingRepository,
       criteria: id,
       partialEntity: updateData,
