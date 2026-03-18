@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.36.0] 12/03/2025
+
+### Added
+
+- feature/138. Excluido Extension del Dto de Create y update de Hotel Managment y Staff Management. Añadidos tests. Se ha modificado Core create lock para que si se pasa manualExternalId no requiera data, lo obtiene de omnilock. Correcion de nombre Schedulers. Extension obligatorio en dto, mejora en conflict repository. Mas test.
+
 ## [0.35.0] 12/03/2025
 
 ### Added
