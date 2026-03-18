@@ -8,10 +8,14 @@ import {
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import { Building } from 'src/modules/core/buildings/entities/building.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
+import {
+  Permission,
+  PERMISSION_ENTITY_TYPE_ENUM,
+} from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionDto } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.dto';
 import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
@@ -31,8 +35,21 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 /**
- * Un user con AccessGroup solo puede tener un permission activo. No requiere proporcionar entidades ni fechas.
- * Si el user no tiene AccessGroup, puede tener múltiples permissions activas. Y el dto debe proveer al menos una de las siguientes entidades: buildingIds, floorIds, spaceIds, subSpaceIds y dates.
+ * Permission creation rules:
+ *
+ * INDIVIDUAL (default):
+ * - Can have any combination of entities (buildings, floors, spaces, subSpaces) or be empty.
+ * - Can have dates or be empty (for staff to edit later).
+ * - Profile is ignored even if owner has one.
+ *
+ * PROFILE_BASED:
+ * - Owner MUST have a profile.
+ * - Uses ALL entities from the profile (no overrides from DTO allowed).
+ * - Dates can come from DTO or remain empty.
+ *
+ * Staff (extension STAFF_MANAGEMENT):
+ * - Can only have ONE active permission.
+ * - Permission can be created empty and edited later.
  */
 
 /*
@@ -75,9 +92,9 @@ export class CreatePermissionUseCase {
       floorIds,
       spaceIds,
       subSpaceIds,
-      //skipWarningForInvalidLockSlots = false,
       skipWarningForConflictingPermissions = false,
       invalidateConflictingPermissions = false,
+      type = PERMISSION_ENTITY_TYPE_ENUM.INDIVIDUAL,
     } = createPermissionDto;
 
     // INPUT VALIDATION
@@ -124,20 +141,26 @@ export class CreatePermissionUseCase {
       );
     }
 
-    // If the Owner has extension STAFF_MANAGEMENT, validate that the Owner has an accessGroup.
-    // if (
-    //   owner.extension === EXTENSION_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT &&
-    //   !owner.accessGroup
-    // ) {
-    //   throw new UnprocessableEntityException(
-    //     `User owner provided is not valid. The user must have an accessGroup. `,
-    //   );
-    // }
+    // If the Owner has extension STAFF_MANAGEMENT, validate that they only have ONE active permission
+    if (
+      owner.extension ===
+      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+    ) {
+      const activePermissions = owner.ownedPermissions?.filter(
+        p => p.isActive !== false,
+      );
+      if (activePermissions && activePermissions.length > 0) {
+        throw new UnprocessableEntityException(
+          'Staff users can only have one active permission. Please update or delete the existing permission first.',
+        );
+      }
+    }
 
     // GET PROFILE WITH RELATIONS
     let profile: Profile = null;
+    const isProfileBased = type === PERMISSION_ENTITY_TYPE_ENUM.PROFILE_BASED;
 
-    if (owner.profileId) {
+    if (owner.profileId && isProfileBased) {
       try {
         const profileRes = await this.getProfileUseCase.execute({
           id: owner.profileId,
@@ -150,115 +173,78 @@ export class CreatePermissionUseCase {
       }
 
       if (!profile) {
-        // If profile doesn't exist, continue without profile-based permissions.
-        this.logger.warn(
-          'CreatePermissionUseCase',
-          'Profile not found. Continue.',
-        );
-      }
-    }
-
-    // If no profile, need to validate that at least one of the entities is provided
-    if (!profile) {
-      // Manejar los undefined y arrays vacíos
-      const hasBuildingIds = buildingIds && buildingIds.length > 0;
-      const hasFloorIds = floorIds && floorIds.length > 0;
-      const hasSpaceIds = spaceIds && spaceIds.length > 0;
-      const hasSubSpaceIds = subSpaceIds && subSpaceIds.length > 0;
-
-      if (!hasBuildingIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
         throw new UnprocessableEntityException(
-          `At least one of the following fields must be provided: buildingIds, floorIds, spaceIds, subSpaceIds.`,
+          'Cannot create PROFILE_BASED permission: Profile not found.',
         );
       }
     }
 
-    // If no profile, need dates validation
-    if (!profile) {
-      ValidationUtils.validateDateRange(validFrom, validTo);
+    // VALIDATION BASED ON TYPE
 
+    // PROFILE_BASED: Must have profile (validated above), use all entities from profile
+    if (isProfileBased && profile) {
+      this.logger.debug(
+        'CreatePermissionUseCase',
+        'PROFILE_BASED permission: using entities from profile.',
+      );
+    }
+
+    // INDIVIDUAL: Profile is ignored, permission can be empty or with entities
+
+    // VALIDATE DATE RANGE IF DATES ARE PROVIDED
+    // Only validate if both dates are provided
+    if (validFrom && validTo) {
       if (validFrom >= validTo) {
         throw new UnprocessableEntityException(
-          `The validFrom date must be before the validTo date.`,
+          'The validFrom date must be before the validTo date.',
         );
       }
     }
 
-    // If no profile, need to validate that at least one of the entities is provided
-    if (!profile) {
-      // Manejar los undefined y arrays vacíos
-      const hasBuildingIds = buildingIds && buildingIds.length > 0;
-      const hasFloorIds = floorIds && floorIds.length > 0;
-      const hasSpaceIds = spaceIds && spaceIds.length > 0;
-      const hasSubSpaceIds = subSpaceIds && subSpaceIds.length > 0;
+    // COMBINE IDs BASED ON TYPE
 
-      if (!hasBuildingIds && !hasFloorIds && !hasSpaceIds && !hasSubSpaceIds) {
-        throw new UnprocessableEntityException(
-          `At least one of the following fields must be provided: buildingIds, floorIds, spaceIds, subSpaceIds.`,
-        );
-      }
-    }
+    // PROFILE_BASED: Only use entities from profile (ignore DTO)
+    // INDIVIDUAL: Only use entities from DTO (ignore profile)
 
-    // If no profile, need dates validation
-    if (!profile) {
-      ValidationUtils.validateDateRange(validFrom, validTo);
+    let combinedBuildingIds: Set<number>;
+    let combinedSpaceIds: Set<number>;
+    let combinedSubSpaceIds: Set<number>;
 
-      if (validFrom >= validTo) {
-        throw new UnprocessableEntityException(
-          `The validFrom date must be before the validTo date.`,
-        );
-      }
-    }
+    if (isProfileBased && profile) {
+      // PROFILE_BASED: Use entities from profile only
+      combinedBuildingIds = new Set<number>();
+      combinedSpaceIds = new Set<number>();
+      combinedSubSpaceIds = new Set<number>();
 
-    // COMBINE IDs FROM DTO AND PROFILE
-    // Merge buildingIds, spaceIds, and subSpaceIds from DTO with those from profile
-
-    const combinedBuildingIds = new Set<number>(buildingIds || []);
-    const combinedSpaceIds = new Set<number>(spaceIds || []);
-    const combinedSubSpaceIds = new Set<number>(subSpaceIds || []);
-
-    if (profile) {
-      // Add profile buildings
       if (profile.buildings?.length > 0) {
         profile.buildings.forEach(building =>
           combinedBuildingIds.add(building.id),
         );
       }
-
-      // Add profile spaces
       if (profile.spaces?.length > 0) {
         profile.spaces.forEach(space => combinedSpaceIds.add(space.id));
       }
-
-      // Add profile subSpaces
       if (profile.subSpaces?.length > 0) {
         profile.subSpaces.forEach(subSpace =>
           combinedSubSpaceIds.add(subSpace.id),
         );
       }
+    } else {
+      // INDIVIDUAL: Use entities from DTO only
+      combinedBuildingIds = new Set<number>(buildingIds || []);
+      combinedSpaceIds = new Set<number>(spaceIds || []);
+      combinedSubSpaceIds = new Set<number>(subSpaceIds || []);
     }
 
     // GET ENTITIES USING COMBINED IDs
-    // Throws an error if any of the entities are not found. NO Skip for this error.
+    // Only fetch entities if there are IDs to fetch (PROFILE_BASED always has entities from profile, INDIVIDUAL may have empty)
 
     const buildings: Building[] = [];
     const floors: Floor[] = [];
+
+    // Only fetch spaces and subSpaces if there are IDs
     let spaces: Space[] = [];
     let subSpaces: SubSpace[] = [];
-
-    // TODO: Uncomment when building and floor list use cases are available
-    // if (combinedBuildingIds.size > 0) {
-    //   const buildingsQuery = await this.getBuildingListUseCase.execute({
-    //     ids: Array.from(combinedBuildingIds),
-    //   });
-    //   buildings = buildingsQuery.data;
-    // }
-    // if (floorIds?.length > 0) {
-    //   const floorsQuery = await this.getFloorListUseCase.execute({
-    //     ids: floorIds,
-    //   });
-    //   floors = floorsQuery.data;
-    // }
 
     if (combinedSpaceIds.size > 0) {
       const spacesQuery = await this.getSpaceListUseCase.execute({
@@ -274,42 +260,55 @@ export class CreatePermissionUseCase {
       subSpaces = subSpacesQuery.data;
     }
 
-    // Validate that at least one of the entities is provided.
-    ValidationUtils.validateNonEmptyArray(
-      [...buildings, ...floors, ...spaces, ...subSpaces],
-      'Infrastructure entities provided',
-    );
-
-    // GET LOCKSLOTS WITH LOCKS BY FLOORS, BUILDINGS, SPACES AND SUB SPACES
-    // TODO: Throws an error if any of the lockSlots do not have a lock. Skip this error if skipWarningAndCreate is true.
-
-    let lockSlots: LockSlot[] = [];
-
-    const lockSlotResponse = await this.listLockSlotsUseCase.execute({
-      buildingIds:
-        combinedBuildingIds.size > 0
-          ? Array.from(combinedBuildingIds)
-          : buildingIds,
-      floorIds,
-      spaceIds:
-        combinedSpaceIds.size > 0 ? Array.from(combinedSpaceIds) : spaceIds,
-      subSpaceIds:
-        combinedSubSpaceIds.size > 0
-          ? Array.from(combinedSubSpaceIds)
-          : subSpaceIds,
-    });
-    lockSlots = lockSlotResponse.data;
-    if (!lockSlots || lockSlots.length === 0) {
-      throw new UnprocessableEntityException(
-        `There is no one valid LockSlot to send a key. `,
+    // PROFILE_BASED: Validate that profile has entities
+    // INDIVIDUAL: Can be empty, so skip this validation
+    if (isProfileBased) {
+      ValidationUtils.validateNonEmptyArray(
+        [...buildings, ...floors, ...spaces, ...subSpaces],
+        'Profile entities',
       );
     }
 
-    const lockSlotsWithLock = lockSlots.filter(item => item.lock !== null);
-    if (lockSlotsWithLock.length === 0) {
-      throw new UnprocessableEntityException(
-        `There is no one valid LockSlot with a valid Lock to send a key. `,
-      );
+    // GET LOCKSLOTS WITH LOCKS BY FLOORS, BUILDINGS, SPACES AND SUB SPACES
+    // Only validate lockSlots if there are entities (PROFILE_BASED or INDIVIDUAL with entities)
+    // Skip for empty INDIVIDUAL permissions
+
+    let lockSlots: LockSlot[] = [];
+
+    const hasEntities =
+      combinedBuildingIds.size > 0 ||
+      (floorIds && floorIds.length > 0) ||
+      combinedSpaceIds.size > 0 ||
+      combinedSubSpaceIds.size > 0;
+
+    if (hasEntities) {
+      const lockSlotResponse = await this.listLockSlotsUseCase.execute({
+        buildingIds:
+          combinedBuildingIds.size > 0
+            ? Array.from(combinedBuildingIds)
+            : buildingIds,
+        floorIds,
+        spaceIds:
+          combinedSpaceIds.size > 0 ? Array.from(combinedSpaceIds) : spaceIds,
+        subSpaceIds:
+          combinedSubSpaceIds.size > 0
+            ? Array.from(combinedSubSpaceIds)
+            : subSpaceIds,
+      });
+      lockSlots = lockSlotResponse.data;
+
+      if (!lockSlots || lockSlots.length === 0) {
+        throw new UnprocessableEntityException(
+          `There is no valid LockSlot to send a key. `,
+        );
+      }
+
+      const lockSlotsWithLock = lockSlots.filter(item => item.lock !== null);
+      if (lockSlotsWithLock.length === 0) {
+        throw new UnprocessableEntityException(
+          `There is no valid LockSlot with a Lock to send a key. `,
+        );
+      }
     }
 
     // CONFLICT VALIDATION
@@ -361,6 +360,7 @@ export class CreatePermissionUseCase {
     createdPermissionModel.floors = floors;
     createdPermissionModel.spaces = spaces;
     createdPermissionModel.subSpaces = subSpaces;
+    createdPermissionModel.type = type;
 
     // SAVE NEW MODEL TO DATABASE
 
@@ -370,7 +370,7 @@ export class CreatePermissionUseCase {
 
     this.logger.debug(
       'CreatePermissionUseCase',
-      `User ${createdById} has created a new permission with id ${savedPermission.id} for user ${owner.id} with buildings [${buildings.map(b => b.id).join(', ')}], floors [${floors.map(floor => floor.id).join(', ')}], spaces [${spaces.map(space => space.id).join(', ')}], sub spaces [${subSpaces.map(subSpace => subSpace.id).join(', ')}] for dates from ${validFrom} to ${validTo}`,
+      `User ${createdById} has created a new ${type} permission with id ${savedPermission.id} for user ${owner.id} with buildings [${buildings.map(b => b.id).join(', ')}], floors [${floors.map(floor => floor.id).join(', ')}], spaces [${spaces.map(space => space.id).join(', ')}], sub spaces [${subSpaces.map(subSpace => subSpace.id).join(', ')}] for dates from ${validFrom} to ${validTo}`,
     );
 
     // RESPONSE

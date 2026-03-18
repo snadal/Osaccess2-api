@@ -84,18 +84,20 @@ export class UpdateLockUseCase {
 
     // UPDATE
 
-    const updatedLock = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: lockRepository,
-      entity: {
-        ...existingLock,
-        ...updateData,
-      } as Lock,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED LOCK
+    const updatedLockResponse = await this.getLockUseCase.execute({ id });
+    const updated = updatedLockResponse.data;
+
     // RESPONSE
 
-    return { data: updatedLock };
+    return { data: updated };
   }
 }

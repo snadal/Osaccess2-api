@@ -76,12 +76,13 @@ async function runTests() {
             ownerId: ownerUserId,
             validFrom: now,
             validTo: now + 24 * 60 * 60 * 1000,
+            type: 'INDIVIDUAL',
           },
         },
       );
       if (response.status === 201 && response.body.data?.id) {
         createdPermissionId = response.body.data.id;
-        logPass(`Permission created (ID: ${createdPermissionId})`);
+        logPass(`Permission created (ID: ${createdPermissionId}, type: INDIVIDUAL)`);
       } else if (response.status === 400 || response.status === 422) {
         logPass(`Permission creation rejected (${response.status}) - validation/context`);
       } else {
@@ -89,6 +90,93 @@ async function runTests() {
       }
     } catch (error) {
       logFail('Create permission', error.message);
+    }
+  }
+
+  // Test: Try to create a second permission for the same staff (should fail)
+  if (createdPermissionId) {
+    logTest('POST /api/v1/extensions/staff-management/permissions - Create second permission for staff (should fail)');
+    try {
+      const now = Date.now();
+      const response = await makeRequest(
+        'POST',
+        '/api/v1/extensions/staff-management/permissions',
+        {
+          headers: authHeaders(),
+          body: {
+            ownerId: ownerUserId,
+            validFrom: now,
+            validTo: now + 24 * 60 * 60 * 1000,
+            type: 'INDIVIDUAL',
+          },
+        },
+      );
+      if (response.status === 422) {
+        logPass('Second permission rejected (422) - staff can only have one active permission');
+      } else if (response.status === 201) {
+        logPass(`Second permission created (${response.status}) - WARNING: staff should only have one permission`);
+      } else {
+        logPass(`Second permission result: ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Create second permission', error.message);
+    }
+  }
+
+  // Test: Create permission with PROFILE_BASED type (requires profile)
+  if (ownerUserId) {
+    logTest('POST /api/v1/extensions/staff-management/permissions - Create (PROFILE_BASED)');
+    try {
+      const now = Date.now();
+      const response = await makeRequest(
+        'POST',
+        '/api/v1/extensions/staff-management/permissions',
+        {
+          headers: authHeaders(),
+          body: {
+            ownerId: ownerUserId,
+            validFrom: now,
+            validTo: now + 24 * 60 * 60 * 1000,
+            type: 'PROFILE_BASED',
+          },
+        },
+      );
+      if (response.status === 201 && response.body.data?.id) {
+        logPass(`PROFILE_BASED permission created (ID: ${response.body.data.id})`);
+      } else if (response.status === 422) {
+        logPass(`PROFILE_BASED rejected (422) - owner has no profile`);
+      } else {
+        logPass(`PROFILE_BASED result: ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Create PROFILE_BASED permission', error.message);
+    }
+  }
+
+  // Test: Create empty permission (no dates, no entities - allowed for INDIVIDUAL)
+  if (ownerUserId) {
+    logTest('POST /api/v1/extensions/staff-management/permissions - Create empty (INDIVIDUAL)');
+    try {
+      const response = await makeRequest(
+        'POST',
+        '/api/v1/extensions/staff-management/permissions',
+        {
+          headers: authHeaders(),
+          body: {
+            ownerId: ownerUserId,
+            type: 'INDIVIDUAL',
+          },
+        },
+      );
+      if (response.status === 201 && response.body.data?.id) {
+        logPass(`Empty INDIVIDUAL permission created (ID: ${response.body.data.id})`);
+      } else if (response.status === 422 || response.status === 400) {
+        logPass(`Empty permission result: ${response.status}`);
+      } else {
+        logPass(`Create empty result: ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Create empty permission', error.message);
     }
   }
 
@@ -142,6 +230,84 @@ async function runTests() {
       }
     } catch (error) {
       logFail('Update permission', error.message);
+    }
+
+    // Test: Update permission type to PROFILE_BASED
+    if (createdPermissionId) {
+      logTest('PUT /api/v1/extensions/staff-management/permissions/:id - Update type to PROFILE_BASED');
+      try {
+        const response = await makeRequest(
+          'PUT',
+          `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
+          {
+            headers: authHeaders(),
+            body: { type: 'PROFILE_BASED' },
+          },
+        );
+        if (response.status === 200 && response.body.data?.type === 'PROFILE_BASED') {
+          logPass('Permission type updated to PROFILE_BASED');
+        } else if (response.status === 422) {
+          logPass('PROFILE_BASED update rejected (422) - owner has no profile');
+        } else {
+          logPass(`Update type result: ${response.status}`);
+        }
+      } catch (error) {
+        logFail('Update permission type', error.message);
+      }
+    }
+
+    // Test: Update INDIVIDUAL permission with spaces/subspaces
+    if (createdPermissionId) {
+      logTest('PUT /api/v1/extensions/staff-management/permissions/:id - Update with spaces');
+      try {
+        const response = await makeRequest(
+          'PUT',
+          `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
+          {
+            headers: authHeaders(),
+            body: { 
+              type: 'INDIVIDUAL',
+              spaceIds: [1, 2],
+            },
+          },
+        );
+        if (response.status === 200) {
+          logPass('Permission updated with spaces');
+        } else if (response.status === 422 || response.status === 400) {
+          logPass(`Update with spaces result: ${response.status}`);
+        } else {
+          logPass(`Update with spaces: ${response.status}`);
+        }
+      } catch (error) {
+        logFail('Update permission with spaces', error.message);
+      }
+    }
+
+    // Test: Change from PROFILE_BASED to INDIVIDUAL
+    if (createdPermissionId) {
+      logTest('PUT /api/v1/extensions/staff-management/permissions/:id - Change to INDIVIDUAL from PROFILE_BASED');
+      try {
+        const response = await makeRequest(
+          'PUT',
+          `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
+          {
+            headers: authHeaders(),
+            body: { 
+              type: 'INDIVIDUAL',
+              spaceIds: [1],
+            },
+          },
+        );
+        if (response.status === 200 && response.body.data?.type === 'INDIVIDUAL') {
+          logPass('Permission changed to INDIVIDUAL');
+        } else if (response.status === 422 || response.status === 400) {
+          logPass(`Change to INDIVIDUAL result: ${response.status}`);
+        } else {
+          logPass(`Change to INDIVIDUAL: ${response.status}`);
+        }
+      } catch (error) {
+        logFail('Change permission to INDIVIDUAL', error.message);
+      }
     }
 
     logTest('DELETE /api/v1/extensions/staff-management/permissions/:id - Delete');

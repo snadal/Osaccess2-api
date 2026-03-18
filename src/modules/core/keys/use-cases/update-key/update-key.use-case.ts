@@ -153,41 +153,82 @@ export class UpdateKeyUseCase {
         ? new Date()
         : updateData.invalidatedAt
           ? new Date(updateData.invalidatedAt)
-          : existingKey.invalidatedAt;
+          : undefined;
     const isInvalidated =
       updateData.isInvalidated !== undefined
         ? updateData.isInvalidated
-        : invalidatedAt
+        : updateData.invalidatedAt
           ? true
-          : existingKey.isInvalidated;
+          : undefined;
 
-    const updatedKey = await RepositoryUtils.save({
+    // Build update data with transformed dates only if provided
+    const partialEntity: any = { ...updateData };
+
+    if (updateData.validFrom) {
+      partialEntity.validFrom = new Date(updateData.validFrom);
+    }
+    if (updateData.validTo) {
+      partialEntity.validTo = new Date(updateData.validTo);
+    }
+    if (updateData.recordedAt) {
+      partialEntity.recordedAt = new Date(updateData.recordedAt);
+    }
+    if (invalidatedAt !== undefined) {
+      partialEntity.invalidatedAt = invalidatedAt;
+    }
+    if (isInvalidated !== undefined) {
+      partialEntity.isInvalidated = isInvalidated;
+    }
+
+    await RepositoryUtils.update({
       repository: keyRepository,
-      entity: {
-        ...existingKey,
-        ...updateData,
-        methodId: methodId || existingKey.methodId,
-        lockSlotId: lockSlotId || existingKey.lockSlotId,
-        validFrom: updateData.validFrom
-          ? new Date(updateData.validFrom)
-          : existingKey.validFrom,
-        validTo: updateData.validTo
-          ? new Date(updateData.validTo)
-          : existingKey.validTo,
-        recordedAt: updateData.recordedAt
-          ? new Date(updateData.recordedAt)
-          : existingKey.recordedAt,
-        invalidatedAt,
-        isInvalidated,
-      } as Key,
+      criteria: id,
+      partialEntity,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // UPDATE RELATIONS (methodId, lockSlotId)
+    if (methodId !== undefined) {
+      if (methodId === null) {
+        await keyRepository
+          .createQueryBuilder()
+          .relation(Key, 'method')
+          .of(id)
+          .set(null);
+      } else if (methodId) {
+        await keyRepository
+          .createQueryBuilder()
+          .relation(Key, 'method')
+          .of(id)
+          .set(methodId);
+      }
+    }
+
+    if (lockSlotId !== undefined) {
+      if (lockSlotId === null) {
+        await keyRepository
+          .createQueryBuilder()
+          .relation(Key, 'lockSlot')
+          .of(id)
+          .set(null);
+      } else if (lockSlotId) {
+        await keyRepository
+          .createQueryBuilder()
+          .relation(Key, 'lockSlot')
+          .of(id)
+          .set(lockSlotId);
+      }
+    }
+
+    // GET UPDATED KEY
+    const updatedKeyResponse = await this.getKeyUseCase.execute({ id });
+    const updated = updatedKeyResponse.data;
+
     // RESPONSE
 
     return {
-      data: updatedKey,
+      data: updated,
     };
   }
 }

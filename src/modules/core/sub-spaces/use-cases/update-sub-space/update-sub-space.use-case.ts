@@ -84,8 +84,8 @@ export class UpdateSubSpaceUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    const { id: _, ...updateData } = updateSubSpaceDto;
-    if (Object.keys(updateData).length === 0) {
+    const { id: _, spaceId, ...updateData } = updateSubSpaceDto;
+    if (Object.keys(updateData).length === 0 && spaceId === undefined) {
       return {
         data: existingSubSpace,
       };
@@ -96,22 +96,44 @@ export class UpdateSubSpaceUseCase {
     const subSpaceRepository: Repository<SubSpace> =
       await this.repositoryService.getRepository(SubSpace);
 
-    // UPDATE
+    // UPDATE SIMPLE FIELDS
+    if (Object.keys(updateData).length > 0) {
+      await RepositoryUtils.update({
+        repository: subSpaceRepository,
+        criteria: id,
+        partialEntity: updateData,
+        operation: 'updating',
+        logger: this.logger,
+      });
+    }
 
-    const updatedSubSpace = await RepositoryUtils.save({
-      repository: subSpaceRepository,
-      entity: {
-        ...existingSubSpace,
-        ...updateSubSpaceDto,
-      } as SubSpace,
-      operation: 'updating',
-      logger: this.logger,
+    // UPDATE SPACE RELATION
+    if (spaceId !== undefined) {
+      if (spaceId === null) {
+        await subSpaceRepository
+          .createQueryBuilder()
+          .relation(SubSpace, 'space')
+          .of(id)
+          .set(null);
+      } else {
+        await subSpaceRepository
+          .createQueryBuilder()
+          .relation(SubSpace, 'space')
+          .of(id)
+          .set(spaceId);
+      }
+    }
+
+    // GET UPDATED SUB-SPACE
+    const updatedSubSpaceResponse = await this.getSubSpaceUseCase.execute({
+      id,
     });
+    const updated = updatedSubSpaceResponse.data;
 
     // RESPONSE
 
     return {
-      data: updatedSubSpace,
+      data: updated,
     };
   }
 }

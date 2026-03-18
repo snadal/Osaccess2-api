@@ -74,12 +74,10 @@ export class UpdateSchedulerUseCase {
 
     // UPDATE
 
-    const updatedScheduler = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: schedulerRepository,
-      entity: {
-        ...existingScheduler,
-        ...restUpdateData,
-      } as Scheduler,
+      criteria: id,
+      partialEntity: restUpdateData,
       operation: 'updating',
       logger: this.logger,
     });
@@ -90,7 +88,7 @@ export class UpdateSchedulerUseCase {
     if (userIds !== undefined) {
       // Get current users with this scheduler
       const currentUsersResponse = await this.getSchedulerUseCase.execute({
-        id: updatedScheduler.id,
+        id: id,
         includeUsers: true,
       });
       const currentUsers = (currentUsersResponse.data as any).users || [];
@@ -147,14 +145,20 @@ export class UpdateSchedulerUseCase {
         for (const user of usersToAddQuery.data) {
           await this.updateUserUseCase.execute({
             id: user.id,
-            schedulerId: updatedScheduler.id,
+            schedulerId: id,
           });
         }
       }
     }
 
+    // GET UPDATED SCHEDULER
+    const updatedSchedulerResponse = await this.getSchedulerUseCase.execute({
+      id,
+    });
+    const updated = updatedSchedulerResponse.data;
+
     // RESPONSE
 
-    return { data: updatedScheduler };
+    return { data: updated };
   }
 }

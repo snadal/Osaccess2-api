@@ -59,12 +59,5 @@ export class UpdateEmailTemplateDto {
   })
   @IsOptional()
   @IsString()
-  description?: string;
-
-  @ApiPropertyOptional({
-    type: String,
-  })
-  @IsOptional()
-  @IsString()
   body?: string;
 }

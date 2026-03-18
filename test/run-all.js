@@ -47,16 +47,111 @@ async function runTest(file) {
 }
 
 function parseTestSummary(output, filename) {
+    // Strip ANSI codes for parsing
+    const cleanOutput = output.replace(/\x1b\[[0-9;]*m/g, '');
+
     // Look for summary pattern: [PASS] Passed: X, [FAIL] Failed: Y, [TOTAL] Total: Z
-    const passMatch = output.match(/\[PASS\]\s+Passed:\s+(\d+)/);
-    const failMatch = output.match(/\[FAIL\]\s+Failed:\s+(\d+)/);
-    const totalMatch = output.match(/\[TOTAL\]\s+Total:\s+(\d+)/);
+    const passMatch = cleanOutput.match(/\[PASS\]\s+Passed:\s+(\d+)/);
+    const failMatch = cleanOutput.match(/\[FAIL\]\s+Failed:\s+(\d+)/);
+    const totalMatch = cleanOutput.match(/\[TOTAL\]\s+Total:\s+(\d+)/);
 
     const passed = passMatch ? parseInt(passMatch[1], 10) : 0;
     const failed = failMatch ? parseInt(failMatch[1], 10) : 0;
     const total = totalMatch ? parseInt(totalMatch[1], 10) : passed + failed;
 
-    return { passed, failed, total, filename };
+    // Parse failed test details - find all [FAIL] test lines with their error messages
+    const failedTests = [];
+
+    // Pattern: Find all [FAIL] lines that are actual test names (not summary lines)
+    // We need to avoid matching "Failed: X" or "Failed Tests:" summary lines
+    // Valid test names typically don't start with "Failed" or numbers
+    const failLinePattern = /\[FAIL\]\s+(?!Failed[Test:]*|[0-9]+)(.+)$/gm;
+    let match;
+
+    // Use Set to deduplicate
+    const seenTests = new Set();
+
+    while ((match = failLinePattern.exec(cleanOutput)) !== null) {
+        const fullLine = match[0];
+        const testName = match[1].trim();
+
+        // Skip if test name is too short or looks like a summary line
+        if (testName.length < 3 || testName.match(/^(Failed|Tests|Suite)/i)) {
+            continue;
+        }
+
+        // Skip duplicates
+        if (seenTests.has(testName)) {
+            continue;
+        }
+        seenTests.add(testName);
+
+        // Extract the Error line that follows the [FAIL] line
+        // Look for the Error line in the next few lines
+        const afterFailIndex = match.index + fullLine.length;
+        const nextLines = cleanOutput.substring(afterFailIndex, afterFailIndex + 500);
+        const errorMatch = nextLines.match(/\n\s+Error:\s+(.+?)$/m);
+        const errMatch = nextLines.match(/\n\s+\[ERR\]\s+(.+?)$/m);
+
+        const errorMsg = errorMatch ? errorMatch[1].trim() : 'unknown error';
+        const errInfo = errMatch ? errMatch[1].trim() : '';
+
+        // Extract expected/received from error message if possible
+        let expected = 'expected';
+        let received = 'unknown';
+        let detail = null;
+        let instance = null;
+        let errorStatus = null;
+        let title = null;
+
+        // Pattern: "Expected 200, received 404" or "Expected 200 with isFavorite=true, received 404"
+        const expectedReceivedMatch = errorMsg.match(/Expected\s+([^,]+),\s+received\s+(\d+)/i);
+        if (expectedReceivedMatch) {
+            expected = expectedReceivedMatch[1];
+            received = expectedReceivedMatch[2];
+        }
+        // Pattern: "Status: 404"
+        else if (errorMsg.match(/^Status:\s+(\d+)$/)) {
+            expected = 'expected';
+            received = errorMsg.match(/^Status:\s+(\d+)$/)[1];
+        }
+        // Pattern: "404 - Not Found" or similar
+        else if (errorMsg.match(/^(\d+)\s+-/)) {
+            expected = 'expected';
+            received = errorMsg.match(/^(\d+)\s+-/)[1];
+        }
+        // Pattern: "Could not create..."
+        else if (errorMsg.startsWith('Could not')) {
+            expected = 'success';
+            received = 'error';
+        }
+
+        // Parse [ERR] line for API error details
+        if (errInfo) {
+            const statusMatch = errInfo.match(/status=(\d+)/);
+            const detailMatch = errInfo.match(/detail=([^,]+)/);
+            const instanceMatch = errInfo.match(/instance=([^,]+)/);
+            const titleMatch = errInfo.match(/title=([^,]+)/);
+
+            if (statusMatch) errorStatus = statusMatch[1];
+            if (detailMatch) detail = detailMatch[1];
+            if (instanceMatch) instance = instanceMatch[1];
+            if (titleMatch) title = titleMatch[1];
+        }
+
+        failedTests.push({
+            name: testName,
+            expected: expected,
+            received: received,
+            fullError: errorMsg,
+            detail: detail,
+            instance: instance,
+            errorStatus: errorStatus,
+            title: title
+        });
+    }
+
+    return { passed, failed, total, filename, failedTests };
 }
 
 function getTimestamp() {
@@ -100,6 +195,38 @@ function writeTestReport({ tests, results, totalFailedSuites, totalPassed, total
         lines.push('Failed Suites Summary');
         failedResults.forEach((result) => {
             lines.push(`- ${result.summary.filename}: Failed ${result.summary.failed} of ${result.summary.total} (Exit ${result.code})`);
+        });
+        lines.push('');
+
+        // Detailed failed tests with module info
+        lines.push('Failed Tests Detail');
+        let globalTestIndex = 1;
+        failedResults.forEach((result) => {
+            // Only show the parsed failed tests list (no duplicate raw output)
+            if (result.summary.failedTests && result.summary.failedTests.length > 0) {
+                result.summary.failedTests.forEach((test) => {
+                    lines.push(`  ${globalTestIndex}. [${result.summary.filename}] ${test.name}`);
+                    lines.push(`     Expected: ${test.expected}`);
+                    lines.push(`     Received: ${test.received}`);
+                    if (test.fullError) {
+                        lines.push(`     Error: ${test.fullError}`);
+                    }
+                    // Show API error details (detail, status, instance)
+                    if (test.detail || test.instance || test.errorStatus || test.title) {
+                        const apiDetails = [];
+                        if (test.errorStatus) apiDetails.push(`Status: ${test.errorStatus}`);
+                        if (test.title) apiDetails.push(`Title: ${test.title}`);
+                        if (test.detail) apiDetails.push(`Detail: ${test.detail}`);
+                        if (test.instance) apiDetails.push(`Instance: ${test.instance}`);
+                        lines.push(`     API Error: ${apiDetails.join(' | ')}`);
+                    }
+                    globalTestIndex++;
+                });
+            } else if (result.summary.failed > 0) {
+                // If parsing failed but we know there are failures, show generic message
+                lines.push(`  ${globalTestIndex}. [${result.summary.filename}] ${result.summary.failed} test(s) failed`);
+                globalTestIndex++;
+            }
         });
         lines.push('');
     }
@@ -202,6 +329,13 @@ async function main() {
         log('═══════════════════════════════════════════════════════════', 'blue');
         failedSummaries.forEach((result) => {
             log(`[FAIL] ${result.filename} -> Failed: ${result.failed} of ${result.total}`, 'red');
+            // Show detailed errors
+            if (result.failedTests && result.failedTests.length > 0) {
+                result.failedTests.forEach((test, index) => {
+                    log(`  ${index + 1}. ${test.name}`, 'yellow');
+                    log(`     Expected ${test.expected}, received ${test.received}`, 'yellow');
+                });
+            }
         });
         log('', 'reset');
     }

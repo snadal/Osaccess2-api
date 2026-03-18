@@ -43,7 +43,8 @@ export class UpdateExtensionSettingsUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    if (Object.keys(updateExtensionSettingsDto).length === 0) {
+    const { id: _, ...updateData } = updateExtensionSettingsDto;
+    if (Object.keys(updateData).length === 0) {
       return {
         data: existingExtensionSettings,
       };
@@ -56,20 +57,23 @@ export class UpdateExtensionSettingsUseCase {
 
     // UPDATE
 
-    const updatedExtensionSettings = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: extensionSettingsRepository,
-      entity: {
-        ...existingExtensionSettings,
-        ...updateExtensionSettingsDto,
-      } as ExtensionSettings,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED EXTENSION SETTINGS
+    const updatedExtensionSettingsResponse =
+      await this.getExtensionSettingsUseCase.execute({ id });
+    const updated = updatedExtensionSettingsResponse.data;
+
     // RESPONSE
 
     return {
-      data: updatedExtensionSettings,
+      data: updated,
     };
   }
 }

@@ -604,7 +604,7 @@ async function runTests() {
       if (response.status === 200) {
         logPass('SubSpace type updated successfully');
       } else {
-        logFail('Update sub-space type', `Expected 200, received ${response.status}`);
+        logFail('Update sub-space type', response, '200');
       }
     } catch (error) {
       logFail('Update sub-space type', error.message);

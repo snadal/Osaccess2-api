@@ -46,17 +46,78 @@ function createTestContext() {
   }
 
   /**
-   * Logs a failing test
+   * Unified function for logging failed tests
    * @param {string} message - Failure message
-   * @param {string} error - Optional error details
+   * @param {string|Object} errorOrResponse - Error string, response object, or expected status
+   * @param {string|number} expectedStatus - Expected status code (optional, used when errorOrResponse is a response object)
+   *
+   * Usage:
+   * - logFail('Test name', 'Error message') - simple string error
+   * - logFail('Test name', response, '200') - response object with expected status
+   * - logFail('Test name', response) - response object, auto-detect expected based on operation
    */
-  function logFail(message, error) {
+  function logFail(message, errorOrResponse, expectedStatus = null) {
     log(`  [FAIL] ${message}`, 'red');
-    if (error) {
-      log(`     Error: ${error}`, 'red');
+
+    let errorMsg = null;
+    let fullError = null;
+    let apiStatus = null;
+
+    // Determine what was passed
+    if (typeof errorOrResponse === 'string') {
+      // Just a string error message
+      errorMsg = errorOrResponse;
+      fullError = { message: errorOrResponse };
+    } else if (errorOrResponse && errorOrResponse.status !== undefined) {
+      // It's a response object
+      const { status, body } = errorOrResponse;
+      apiStatus = status;
+      fullError = { status, ...body };
+
+      // Extract error message from body
+      if (body && body.detail) {
+        errorMsg = `${status} - ${body.detail}`;
+      } else if (body && body.message) {
+        errorMsg = `${status} - ${body.message}`;
+      } else if (body && body.error) {
+        errorMsg = `${status} - ${typeof body.error === 'string' ? body.error : JSON.stringify(body.error)}`;
+      } else if (expectedStatus) {
+        errorMsg = `Expected ${expectedStatus}, received ${status}`;
+      } else {
+        errorMsg = `Status: ${status}`;
+      }
     }
-    failed++;
-    failures.push({ test: message, error });
+
+    // Always print structured error info when we have API details
+    if (fullError && (fullError.status || fullError.detail)) {
+      const errorParts = [];
+      if (fullError.status) errorParts.push(`status=${fullError.status}`);
+      if (fullError.detail) errorParts.push(`detail=${fullError.detail}`);
+      if (fullError.instance) errorParts.push(`instance=${fullError.instance}`);
+      if (fullError.title) errorParts.push(`title=${fullError.title}`);
+      if (fullError.type) errorParts.push(`type=${fullError.type}`);
+
+      if (errorParts.length > 0) {
+        log(`     [ERR] ${errorParts.join(', ')}`, 'yellow');
+      }
+    }
+
+    if (errorMsg) {
+      log(`     Error: ${errorMsg}`, 'yellow');
+      failed++;
+      failures.push({ test: message, error: errorMsg, fullError });
+    } else {
+      failed++;
+      failures.push({ test: message, error: null, fullError });
+    }
+  }
+
+  /**
+   * @deprecated Use logFail with response object instead
+   * Kept for backward compatibility
+   */
+  function logFailWithResponse(message, response, expectedStatus) {
+    logFail(message, response, expectedStatus);
   }
 
   /**
@@ -150,6 +211,7 @@ function createTestContext() {
     logTest,
     logPass,
     logFail,
+    logFailWithResponse,
     makeRequest,
     printSummary,
     printHeader,

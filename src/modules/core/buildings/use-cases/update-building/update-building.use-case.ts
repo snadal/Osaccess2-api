@@ -77,20 +77,24 @@ export class UpdateBuildingUseCase {
 
     // UPDATE
 
-    const updatedBuilding = await RepositoryUtils.save({
+    const updatedBuilding = await RepositoryUtils.update({
       repository: buildingRepository,
-      entity: {
-        ...existingBuilding,
-        ...updateBuildingDto,
-      } as Building,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED BUILDING
+    const updatedBuildingResponse = await this.getBuildingUseCase.execute({
+      id,
+    });
+    const updated = updatedBuildingResponse.data;
+
     // RESPONSE
 
     return {
-      data: updatedBuilding,
+      data: updated,
     };
   }
 }

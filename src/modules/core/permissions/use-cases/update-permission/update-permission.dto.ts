@@ -10,6 +10,7 @@ import {
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+import { PERMISSION_ENTITY_TYPE_ENUM } from '../../entities/permission.entity';
 
 export class UpdatePermissionDto {
   @ApiProperty({
@@ -144,4 +145,12 @@ export class UpdatePermissionDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   subSpaceIds?: number[];
+
+  @ApiPropertyOptional({
+    description: 'Permission type: INDIVIDUAL or PROFILE_BASED',
+    enum: PERMISSION_ENTITY_TYPE_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(PERMISSION_ENTITY_TYPE_ENUM)
+  type?: PERMISSION_ENTITY_TYPE_ENUM;
 }

@@ -11,6 +11,7 @@ import {
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../extension-settings/entities/extension-settings.entity';
+import { PERMISSION_ENTITY_TYPE_ENUM } from '../../entities/permission.entity';
 
 export class CreatePermissionDto {
   @ApiPropertyOptional({
@@ -171,4 +172,12 @@ export class CreatePermissionDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   isReserved?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Permission type: INDIVIDUAL or PROFILE_BASED',
+    enum: PERMISSION_ENTITY_TYPE_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(PERMISSION_ENTITY_TYPE_ENUM)
+  type?: PERMISSION_ENTITY_TYPE_ENUM;
 }

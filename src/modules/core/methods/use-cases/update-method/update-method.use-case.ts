@@ -49,6 +49,14 @@ export class UpdateMethodUseCase {
       updateMethodDto.validTo,
     );
 
+    // CHECK THAT THERE IS DATA TO UPDATE
+    const { id: _, ...updateData } = updateMethodDto;
+    if (Object.keys(updateData).length === 0) {
+      return {
+        data: existingMethod,
+      };
+    }
+
     // REPOSITORY
 
     const methodRepository: Repository<Method> =
@@ -56,18 +64,20 @@ export class UpdateMethodUseCase {
 
     // UPDATE
 
-    const updatedMethod = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: methodRepository,
-      entity: {
-        ...existingMethod,
-        ...updateMethodDto,
-      } as Method,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED METHOD
+    const updatedMethodResponse = await this.getMethodUseCase.execute({ id });
+    const updated = updatedMethodResponse.data;
+
     // RESPONSE
 
-    return { data: updatedMethod };
+    return { data: updated };
   }
 }

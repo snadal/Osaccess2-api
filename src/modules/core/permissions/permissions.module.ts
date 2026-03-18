@@ -20,6 +20,8 @@ import { GetPermissionController } from './use-cases/get-permission/get-permissi
 import { GetPermissionUseCase } from './use-cases/get-permission/get-permission.use-case';
 import { ListPermissionController } from './use-cases/list-permission/list-permission.controller';
 import { ListPermissionUseCase } from './use-cases/list-permission/list-permission.use-case';
+import { ValidatePermissionController } from './use-cases/validate-permission/validate-permission.controller';
+import { ValidatePermissionUseCase } from './use-cases/validate-permission/validate-permission.use-case';
 
 @Module({
   imports: [
@@ -40,6 +42,7 @@ import { ListPermissionUseCase } from './use-cases/list-permission/list-permissi
     ListPermissionController,
     DeletePermissionController,
     UpdatePermissionController,
+    ValidatePermissionController,
   ],
   providers: [
     CreatePermissionUseCase,
@@ -47,6 +50,7 @@ import { ListPermissionUseCase } from './use-cases/list-permission/list-permissi
     ListPermissionUseCase,
     DeletePermissionUseCase,
     UpdatePermissionUseCase,
+    ValidatePermissionUseCase,
   ],
   exports: [
     CreatePermissionUseCase,
@@ -54,6 +58,7 @@ import { ListPermissionUseCase } from './use-cases/list-permission/list-permissi
     ListPermissionUseCase,
     DeletePermissionUseCase,
     UpdatePermissionUseCase,
+    ValidatePermissionUseCase,
   ],
 })
 export class PermissionsModule {}

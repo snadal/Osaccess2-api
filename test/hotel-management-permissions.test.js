@@ -131,13 +131,13 @@ async function runTests() {
         `/api/v1/extensions/hotel-management/permissions/${createdPermissionId}`,
         {
           headers: authHeaders(),
-          body: { invalidatePreviousPermissions: true },
+          body: { validTo: Date.now() + 48 * 60 * 60 * 1000 },
         },
       );
       if (response.status === 200) {
         logPass('Permission updated');
       } else {
-        logFail('Update permission', `Expected 200, received ${response.status}`);
+        logFail('Update permission', response, '200');
       }
     } catch (error) {
       logFail('Update permission', error.message);
@@ -205,7 +205,7 @@ async function runTests() {
       '/api/v1/extensions/hotel-management/permissions/999999',
       {
         headers: authHeaders(),
-        body: { invalidatePreviousPermissions: true },
+        body: { validTo: Date.now() + 86400000 },
       },
     );
     if (response.status === 404 || response.status === 400) {

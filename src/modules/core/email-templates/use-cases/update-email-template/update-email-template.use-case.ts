@@ -75,20 +75,23 @@ export class UpdateEmailTemplateUseCase {
 
     // UPDATE
 
-    const updatedEmailTemplate = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: emailTemplateRepository,
-      entity: {
-        ...existingEmailTemplate,
-        ...updateEmailTemplateDto,
-      } as EmailTemplate,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED EMAIL TEMPLATE
+    const updatedEmailTemplateResponse =
+      await this.getEmailTemplateUseCase.execute({ id });
+    const updated = updatedEmailTemplateResponse.data;
+
     // RESPONSE
 
     return {
-      data: updatedEmailTemplate,
+      data: updated,
     };
   }
 }

@@ -328,14 +328,13 @@ async function runTests() {
         headers: authHeaders,
         body: {
           subject: uniqueSubject,
-          description: 'Updated description',
         },
       });
 
       if (response.status === 200 && response.body.data && response.body.data.subject === uniqueSubject) {
         logPass('Email template updated successfully');
       } else {
-        logFail('Update email template', `Expected 200, received ${response.status}`);
+        logFail('Update email template', response, '200');
       }
     } catch (error) {
       logFail('Update email template', error.message);
@@ -352,14 +351,13 @@ async function runTests() {
         body: {
           subject: `Multi Update ${Date.now()}`,
           body: 'Updated body content',
-          description: 'Updated description',
         },
       });
 
       if (response.status === 200 && response.body.data) {
         logPass('Email template updated with multiple fields successfully');
       } else {
-        logFail('Update email template multiple fields', `Expected 200, received ${response.status}`);
+        logFail('Update email template multiple fields', response, '200');
       }
     } catch (error) {
       logFail('Update email template multiple fields', error.message);

@@ -589,7 +589,7 @@ async function runTests() {
       if (response.status === 200) {
         logPass('Space updated successfully');
       } else {
-        logFail('Update space', `Expected 200, received ${response.status}`);
+        logFailWithResponse('Update space', response, '200');
       }
     } catch (error) {
       logFail('Update space', error.message);
@@ -624,7 +624,7 @@ async function runTests() {
           // Cleanup second floor
           await makeRequest('DELETE', `/api/v1/floors/${newFloorId}`, { headers: authHeaders });
         } else {
-          logFail('Update space floor', `Expected 200, received ${response.status}`);
+          logFailWithResponse('Update space floor', response, '200');
         }
       } else {
         logFail('Create second floor for test', 'Could not create second floor');
@@ -649,7 +649,7 @@ async function runTests() {
       if (response.status === 200) {
         logPass('Space type updated successfully');
       } else {
-        logFail('Update space type', `Expected 200, received ${response.status}`);
+        logFail('Update space type', response, '200');
       }
     } catch (error) {
       logFail('Update space type', error.message);
@@ -672,7 +672,7 @@ async function runTests() {
       if (response.status === 200) {
         logPass('Space code updated successfully');
       } else {
-        logFail('Update space code', `Expected 200, received ${response.status}`);
+        logFail('Update space code', response, '200');
       }
     } catch (error) {
       logFail('Update space code', error.message);
@@ -694,7 +694,7 @@ async function runTests() {
       if (response.status === 200 && response.body.data && response.body.data.isFavorite === true) {
         logPass('Space isFavorite updated successfully');
       } else {
-        logFail('Update space isFavorite', `Expected 200 with isFavorite=true, received ${response.status}`);
+        logFailWithResponse('Update space isFavorite', response, '200');
       }
     } catch (error) {
       logFail('Update space isFavorite', error.message);
@@ -716,7 +716,7 @@ async function runTests() {
       if (response.status === 200 && response.body.data && response.body.data.canBeReserved === true) {
         logPass('Space canBeReserved updated successfully');
       } else {
-        logFail('Update space canBeReserved', `Expected 200 with canBeReserved=true, received ${response.status}`);
+        logFailWithResponse('Update space canBeReserved', response, '200');
       }
     } catch (error) {
       logFail('Update space canBeReserved', error.message);
@@ -738,7 +738,7 @@ async function runTests() {
       if (response.status === 200 && response.body.data && response.body.data.isPrivate === true) {
         logPass('Space isPrivate updated successfully');
       } else {
-        logFail('Update space isPrivate', `Expected 200 with isPrivate=true, received ${response.status}`);
+        logFailWithResponse('Update space isPrivate', response, '200');
       }
     } catch (error) {
       logFail('Update space isPrivate', error.message);
@@ -761,7 +761,7 @@ async function runTests() {
       if (response.status === 200 && response.body.data && response.body.data.externalId === externalId) {
         logPass('Space externalId updated successfully');
       } else {
-        logFail('Update space externalId', `Expected 200 with externalId=${externalId}, received ${response.status}`);
+        logFailWithResponse('Update space externalId', response, '200');
       }
     } catch (error) {
       logFail('Update space externalId', error.message);
@@ -791,7 +791,7 @@ async function runTests() {
           logFail('Update space multiple fields', 'Not all fields updated correctly');
         }
       } else {
-        logFail('Update space multiple fields', `Expected 200, received ${response.status}`);
+        logFailWithResponse('Update space multiple fields', response, '200');
       }
     } catch (error) {
       logFail('Update space multiple fields', error.message);
@@ -814,7 +814,7 @@ async function runTests() {
       if (response.status === 200) {
         logPass('Empty description allowed (nullable field)');
       } else {
-        logFail('Update space with empty description', `Expected 200, received ${response.status}`);
+        logFailWithResponse('Update space with empty description', response, '200');
       }
     } catch (error) {
       logFail('Update space with empty description', error.message);
@@ -835,7 +835,7 @@ async function runTests() {
       if (response.status === 400 || response.status === 404 || response.status === 422) {
         logPass('Fails when floorId is invalid');
       } else {
-        logFail('Update space with invalid floorId', `Expected 400/404/422, received ${response.status}`);
+        logFailWithResponse('Update space with invalid floorId', response, '400');
       }
     } catch (error) {
       logFail('Update space with invalid floorId', error.message);
@@ -944,7 +944,7 @@ async function runTests() {
     if (response.status === 401) {
       logPass('Returns 401 when updating space without authentication');
     } else {
-      logFail('Update space without token', `Expected 401, received ${response.status}`);
+        logFailWithResponse('Update space without token', response, '401');
     }
   } catch (error) {
     logFail('Update space without token', error.message);

@@ -81,19 +81,22 @@ export class UpdateGatewayUseCase {
       await this.repositoryService.getRepository(Gateway);
 
     // UPDATE
-    const updatedGateway = await RepositoryUtils.save({
+
+    await RepositoryUtils.update({
       repository: gatewayRepository,
-      entity: {
-        ...existingGateway,
-        ...updateGatewayDto,
-      } as Gateway,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED GATEWAY
+    const updatedGatewayResponse = await this.getGatewayUseCase.execute({ id });
+    const updated = updatedGatewayResponse.data;
+
     // RESPONSE
     return {
-      data: updatedGateway,
+      data: updated,
     };
   }
 }

@@ -46,7 +46,8 @@ export class UpdateSpaceTagUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    if (Object.keys(updateSpaceTagDto).length === 0) {
+    const { id: _, ...updateData } = updateSpaceTagDto;
+    if (Object.keys(updateData).length === 0) {
       return {
         data: existingSpaceTag,
       };
@@ -76,20 +77,24 @@ export class UpdateSpaceTagUseCase {
 
     // UPDATE
 
-    const updatedSpaceTag = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: spaceTagRepository,
-      entity: {
-        ...existingSpaceTag,
-        ...updateSpaceTagDto,
-      } as SpaceTag,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED SPACE TAG
+    const updatedSpaceTagResponse = await this.getSpaceTagUseCase.execute({
+      id,
+    });
+    const updated = updatedSpaceTagResponse.data;
+
     // RESPONSE
 
     return {
-      data: updatedSpaceTag,
+      data: updated,
     };
   }
 }

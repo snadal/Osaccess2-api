@@ -74,18 +74,21 @@ export class UpdateIncidenceReportUseCase {
     const incidenceReportRepository: Repository<IncidenceReport> =
       await this.repositoryService.getRepository(IncidenceReport);
 
-    const updatedIncidenceReport = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: incidenceReportRepository,
-      entity: {
-        ...existingIncidenceReport,
-        ...updateData,
-      } as IncidenceReport,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
 
+    // GET UPDATED INCIDENCE REPORT
+    const updatedIncidenceReportResponse =
+      await this.getIncidenceReportUseCase.execute({ id });
+    const updated = updatedIncidenceReportResponse.data;
+
     return {
-      data: updatedIncidenceReport,
+      data: updated,
     };
   }
 }

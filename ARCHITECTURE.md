@@ -13,6 +13,7 @@
 9. [Autenticación y Autorización](#autenticación-y-autorización)
 10. [Integraciones Externas](#integraciones-externas)
 11. [Configuración y Despliegue](#configuración-y-despliegue)
+12. [Sistema de Permisos (Permission)](#12-sistema-de-permisos-permission)
 
 ---
 
@@ -883,6 +884,112 @@ Una vez iniciado el servicio, la documentación Swagger está disponible en:
 - **Helmet**: Headers de seguridad HTTP
 - **Rate Limiting**: (Puede ser agregado)
 - **Input Validation**: Validación estricta de todos los inputs
+
+---
+
+## 12. Sistema de Permisos (Permission)
+
+### 12.1 Tipos de Permiso
+
+El sistema de permisos implementa dos tipos claramente diferenciados:
+
+```typescript
+export enum PERMISSION_TYPE_ENUM {
+  INDIVIDUAL = 'INDIVIDUAL',    // Permiso personalizado
+  PROFILE_BASED = 'PROFILE_BASED' // Permiso basado en perfil
+}
+```
+
+#### INDIVIDUAL
+
+- El permiso es completamente independiente del perfil del usuario.
+- Puede contener entidades (buildings, floors, spaces, subSpaces) propias.
+- Puede estar vacío (sin entidades ni fechas) para ser editado después.
+- Fechas (`validFrom`, `validTo`) son opcionales.
+
+#### PROFILE_BASED
+
+- El permiso hereda TODA la información del perfil del usuario.
+- **Obligatorio**: El usuario debe tener un perfil asignado.
+- No permite overrides desde el DTO - usa exclusivamente las entidades del perfil.
+- Las fechas pueden definirse en el DTO o heredarse del perfil.
+
+### 12.2 Reglas de Negocio
+
+| Escenario | Tipo Recomendado | Entidades Requeridas | Fechas Requeridas |
+|----------|------------------|---------------------|-------------------|
+| Usuario con perfil | PROFILE_BASED | No (del perfil) | Opcional |
+| Usuario sin perfil | INDIVIDUAL | Opcional | Opcional |
+| Staff | INDIVIDUAL (inicial) | Opcional | 1 año por defecto |
+
+### 12.3 Staff y Permisos
+
+Los usuarios staff tienen una regla especial:
+
+- **Un solo permiso activo** por staff.
+- Al crear un usuario staff, se crea automáticamente un permiso vacío (INDIVIDUAL) con duración de 1 año.
+- Si el staff tiene perfil, el permiso será de tipo PROFILE_BASED.
+
+```typescript
+// Validación en CreatePermissionUseCase
+if (owner.extension === EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT) {
+  const activePermissions = owner.ownedPermissions?.filter(p => p.isActive !== false);
+  if (activePermissions && activePermissions.length > 0) {
+    throw new UnprocessableEntityException(
+      'Staff users can only have one active permission.'
+    );
+  }
+}
+```
+
+### 12.4 Validación para Métodos
+
+Para crear un método de acceso (tarjeta, PIN, llave móvil), el permiso debe ser válido:
+
+```typescript
+validateForMethod(permission: Permission): ValidatePermissionResponse {
+  // 1. Debe tener fechas válidas
+  const hasValidDates = !!permission.validFrom && !!permission.validTo;
+
+  // 2. Debe tener al menos una entidad
+  const hasEntities =
+    (permission.buildings?.length > 0) ||
+    (permission.floors?.length > 0) ||
+    (permission.spaces?.length > 0) ||
+    (permission.subSpaces?.length > 0);
+
+  return { isValid: hasValidDates && hasEntities };
+}
+```
+
+### 12.5 Manejo de Fechas (UTC)
+
+**Todas las fechas en Permission y Method se manejan en UTC.**
+
+```typescript
+// Ejemplo de creación de permiso
+{
+  "validFrom": "2026-01-01T00:00:00.000Z",  // UTC
+  "validTo": "2027-01-01T00:00:00.000Z"     // UTC
+}
+```
+
+**Reasons:**
+- Los sistemas de cerraduras (Omnilock) operan en UTC.
+- Evita problemas de zonas horarias entre cliente y servidor.
+- Consistencia en logs y auditoría.
+
+### 12.6 Cambio de Tipo
+
+Un permiso puede cambiar de INDIVIDUAL a PROFILE_BASED (y viceversa):
+
+**INDIVIDUAL → PROFILE_BASED:**
+- El usuario debe tener un perfil asignado.
+- Las entidades del DTO son ignoradas - se usan las del perfil.
+
+**PROFILE_BASED → INDIVIDUAL:**
+- Se usan las entidades proporcionadas en el DTO.
+- El perfil del usuario ya no se considera.
 
 ---
 

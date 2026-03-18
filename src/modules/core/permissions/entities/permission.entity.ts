@@ -35,6 +35,12 @@ export enum PERMISSION_ENTITY_FIELDS_ENUM {
   INVALIDATE_CONFLICTING_RESERVATIONS = 'invalidateConflictingReservations',
   CREATED_BY_ID = 'createdById',
   OWNER_ID = 'ownerId',
+  TYPE = 'type',
+}
+
+export enum PERMISSION_ENTITY_TYPE_ENUM {
+  INDIVIDUAL = 'INDIVIDUAL',
+  PROFILE_BASED = 'PROFILE_BASED',
 }
 
 export enum PERMISSION_ENTITY_INCLUDE_ENUM {
@@ -119,6 +125,14 @@ export class Permission {
 
   @Column({ nullable: true })
   extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+
+  // Permission type: INDIVIDUAL or PROFILE_BASED
+  @Column({
+    type: 'enum',
+    enum: PERMISSION_ENTITY_TYPE_ENUM,
+    default: PERMISSION_ENTITY_TYPE_ENUM.INDIVIDUAL,
+  })
+  type: PERMISSION_ENTITY_TYPE_ENUM;
 
   // Guest reservation code like Tenant Code + Random Code: DBTA-8D4AC (Tenant Code: DBTA, Random Code: 8D4AC) 4 digits (36^4) long make 1.679.616 combinations.
   @Column({ nullable: true })

@@ -78,15 +78,17 @@ export class UpdateTenantUseCase {
 
     // UPDATE
 
-    const updatedTenant = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: tenantRepository,
-      entity: {
-        ...existingTenant,
-        ...updateData,
-      } as Tenant,
+      criteria: id,
+      partialEntity: updateData,
       operation: 'updating',
       logger: this.logger,
     });
+
+    // GET UPDATED TENANT
+    const updatedTenantResponse = await this.getTenantUseCase.execute({});
+    const updatedTenant = updatedTenantResponse.data;
 
     // REMOVE SENSITIVE DATA FROM RESPONSE
 

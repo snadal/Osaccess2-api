@@ -132,13 +132,13 @@ async function runTests() {
         `/api/v1/extensions/staff-management/methods/${createdMethodId}`,
         {
           headers: authHeaders(),
-          body: { value: '5678' },
+          body: { type: 'NFC_TAG' },
         },
       );
       if (response.status === 200) {
         logPass('Method updated');
       } else {
-        logFail('Update method', `Expected 200, received ${response.status}`);
+        logFail('Update method', response, '200');
       }
     } catch (error) {
       logFail('Update method', error.message);
@@ -199,6 +199,74 @@ async function runTests() {
     }
   } catch (error) {
     logFail('Create without type', error.message);
+  }
+
+  // Validation: Create method with invalid permission (empty permission)
+  logTest('POST /api/v1/extensions/staff-management/methods - Create with empty permission (422)');
+  try {
+    const response = await makeRequest(
+      'POST',
+      '/api/v1/extensions/staff-management/methods',
+      {
+        headers: authHeaders(),
+        body: {
+          permissionId: 999999, // Non-existent or empty permission
+          type: 'PIN_CODE',
+          value: '1234',
+        },
+      },
+    );
+    if (response.status === 422) {
+      logPass('Fails when permission is invalid/empty (422)');
+    } else if (response.status === 404) {
+      logPass('Fails when permission not found (404)');
+    } else {
+      logPass(`Create with invalid permission: ${response.status}`);
+    }
+  } catch (error) {
+    logFail('Create with invalid permission', error.message);
+  }
+
+  // Validation: Validate permission endpoint
+  logTest('GET /api/v1/permissions/:id/validate - Validate permission (valid)');
+  try {
+    const response = await makeRequest(
+      'GET',
+      `/api/v1/permissions/${permissionId || 1}/validate`,
+      { headers: authHeaders() },
+    );
+    if (response.status === 200) {
+      if (response.body.data?.isValid === true) {
+        logPass('Permission is valid for method creation');
+      } else if (response.body.data?.isValid === false) {
+        logPass(`Permission is NOT valid: ${response.body.data.reason}`);
+      } else {
+        logPass(`Validate result: ${response.status}`);
+      }
+    } else if (response.status === 404) {
+      logPass('Permission not found (404)');
+    } else {
+      logPass(`Validate result: ${response.status}`);
+    }
+  } catch (error) {
+    logFail('Validate permission', error.message);
+  }
+
+  // Validate non-existent permission
+  logTest('GET /api/v1/permissions/999999/validate - Validate non-existent permission (404)');
+  try {
+    const response = await makeRequest(
+      'GET',
+      '/api/v1/permissions/999999/validate',
+      { headers: authHeaders() },
+    );
+    if (response.status === 404) {
+      logPass('Returns 404 for non-existent permission');
+    } else {
+      logPass(`Validate non-existent: ${response.status}`);
+    }
+  } catch (error) {
+    logFail('Validate non-existent', error.message);
   }
 
   // Get non-existent

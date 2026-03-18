@@ -50,7 +50,7 @@ export class UpdateFloorUseCase {
       throw new NotFoundException(`Floor not found.`);
     }
 
-    // REPOSITORY
+    // GET REPOSITORY (for conflict validation and updates)
 
     const floorRepository: Repository<Floor> =
       await this.repositoryService.getRepository(Floor);
@@ -83,29 +83,49 @@ export class UpdateFloorUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    const { id: _, ...updateData } = updateFloorDto;
-    if (Object.keys(updateData).length === 0) {
+    const { id: _, buildingId, ...updateData } = updateFloorDto;
+    if (Object.keys(updateData).length === 0 && buildingId === undefined) {
       return {
         data: existingFloor,
       };
     }
 
-    // UPDATE
+    // UPDATE SIMPLE FIELDS
+    if (Object.keys(updateData).length > 0) {
+      await RepositoryUtils.update({
+        repository: floorRepository,
+        criteria: id,
+        partialEntity: updateData,
+        operation: 'updating',
+        logger: this.logger,
+      });
+    }
 
-    const updatedFloor = await RepositoryUtils.save({
-      repository: floorRepository,
-      entity: {
-        ...existingFloor,
-        ...updateFloorDto,
-      } as Floor,
-      operation: 'updating',
-      logger: this.logger,
-    });
+    // UPDATE BUILDING RELATION
+    if (buildingId !== undefined) {
+      if (buildingId === null) {
+        await floorRepository
+          .createQueryBuilder()
+          .relation(Floor, 'building')
+          .of(id)
+          .set(null);
+      } else {
+        await floorRepository
+          .createQueryBuilder()
+          .relation(Floor, 'building')
+          .of(id)
+          .set(buildingId);
+      }
+    }
+
+    // GET UPDATED FLOOR
+    const updatedFloorResponse = await this.getFloorUseCase.execute({ id });
+    const updated = updatedFloorResponse.data;
 
     // RESPONSE
 
     return {
-      data: updatedFloor,
+      data: updated,
     };
   }
 }

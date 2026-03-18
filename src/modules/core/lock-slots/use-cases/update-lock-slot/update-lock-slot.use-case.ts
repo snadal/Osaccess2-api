@@ -85,8 +85,8 @@ export class UpdateLockSlotUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    const { id: _, ...updateData } = updateLockSlotDto;
-    if (Object.keys(updateData).length === 0) {
+    const { id: _, subSpaceId, ...updateData } = updateLockSlotDto;
+    if (Object.keys(updateData).length === 0 && subSpaceId === undefined) {
       return {
         data: existingLockSlot,
       };
@@ -97,22 +97,44 @@ export class UpdateLockSlotUseCase {
     const lockSlotRepository: Repository<LockSlot> =
       await this.repositoryService.getRepository(LockSlot);
 
-    // UPDATE
+    // UPDATE SIMPLE FIELDS
+    if (Object.keys(updateData).length > 0) {
+      await RepositoryUtils.update({
+        repository: lockSlotRepository,
+        criteria: id,
+        partialEntity: updateData,
+        operation: 'updating',
+        logger: this.logger,
+      });
+    }
 
-    const updatedLockSlot = await RepositoryUtils.save({
-      repository: lockSlotRepository,
-      entity: {
-        ...existingLockSlot,
-        ...updateLockSlotDto,
-      } as LockSlot,
-      operation: 'updating',
-      logger: this.logger,
+    // UPDATE SUB-SPACE RELATION
+    if (subSpaceId !== undefined) {
+      if (subSpaceId === null) {
+        await lockSlotRepository
+          .createQueryBuilder()
+          .relation(LockSlot, 'subSpace')
+          .of(id)
+          .set(null);
+      } else {
+        await lockSlotRepository
+          .createQueryBuilder()
+          .relation(LockSlot, 'subSpace')
+          .of(id)
+          .set(subSpaceId);
+      }
+    }
+
+    // GET UPDATED LOCK SLOT
+    const updatedLockSlotResponse = await this.getLockSlotUseCase.execute({
+      id,
     });
+    const updated = updatedLockSlotResponse.data;
 
     // RESPONSE
 
     return {
-      data: updatedLockSlot,
+      data: updated,
     };
   }
 }

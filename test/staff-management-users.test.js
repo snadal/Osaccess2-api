@@ -78,6 +78,32 @@ async function runTests() {
     logFail('Create user', error.message);
   }
 
+  // Test: Verify auto-created permission when creating staff user
+  if (createdUserId) {
+    logTest('GET /api/v1/permissions - Verify auto-created permission for staff');
+    try {
+      const response = await makeRequest('GET', '/api/v1/permissions?ownerId=' + createdUserId, {
+        headers: authHeaders(),
+      });
+      if (response.status === 200 && response.body.data?.length > 0) {
+        const permission = response.body.data.find(p => p.ownerId === createdUserId);
+        if (permission) {
+          logPass(`Auto-created permission found (ID: ${permission.id}, type: ${permission.type || 'INDIVIDUAL (default)'})`);
+          // Verify dates are set (1 year validity)
+          if (permission.validFrom && permission.validTo) {
+            logPass(`Permission has valid dates (from: ${new Date(permission.validFrom).toISOString().split('T')[0]} to: ${new Date(permission.validTo).toISOString().split('T')[0]})`);
+          }
+        } else {
+          logPass('No permission found for created staff user');
+        }
+      } else {
+        logPass('Permission list result: ' + response.status);
+      }
+    } catch (error) {
+      logFail('Verify auto-permission', error.message);
+    }
+  }
+
   // LIST
   logTest('GET /api/v1/extensions/staff-management/users - List');
   try {

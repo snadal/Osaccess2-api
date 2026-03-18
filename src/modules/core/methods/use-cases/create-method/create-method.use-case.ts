@@ -1,4 +1,4 @@
-﻿import {
+import {
   BadRequestException,
   Inject,
   Injectable,
@@ -24,6 +24,7 @@ import {
   PERMISSION_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/permissions/entities/permission.entity';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
+import { ValidatePermissionUseCase } from 'src/modules/core/permissions/use-cases/validate-permission/validate-permission.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -56,6 +57,7 @@ export class CreateMethodUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
+    private readonly validatePermissionUseCase: ValidatePermissionUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly createKeyUseCase: CreateKeyUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
@@ -124,6 +126,16 @@ export class CreateMethodUseCase {
     }
     if (!permission) {
       throw new UnprocessableEntityException('Permission not found.');
+    }
+
+    // Validate permission is valid for method creation
+    // Permission must have valid dates and at least one entity (building, floor, space, or subSpace)
+    const permissionValidation =
+      this.validatePermissionUseCase.validateForMethod(permission);
+    if (!permissionValidation.isValid) {
+      throw new UnprocessableEntityException(
+        `Permission is not valid for method creation. ${permissionValidation.reason}`,
+      );
     }
 
     // Validate dates

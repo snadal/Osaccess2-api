@@ -74,12 +74,10 @@ export class UpdateRoleUseCase {
 
     // UPDATE
 
-    const updatedRole = await RepositoryUtils.save({
+    await RepositoryUtils.update({
       repository: roleRepository,
-      entity: {
-        ...existingRole,
-        ...restUpdateData,
-      } as Role,
+      criteria: id,
+      partialEntity: restUpdateData,
       operation: 'updating',
       logger: this.logger,
     });
@@ -90,7 +88,7 @@ export class UpdateRoleUseCase {
     if (userIds !== undefined) {
       // Get current users with this role
       const currentUsersResponse = await this.getRoleUseCase.execute({
-        id: updatedRole.id,
+        id: id,
         includeUsers: true,
       });
       const currentUsers = (currentUsersResponse.data as any).users || [];
@@ -147,14 +145,18 @@ export class UpdateRoleUseCase {
         for (const user of usersToAddQuery.data) {
           await this.updateUserUseCase.execute({
             id: user.id,
-            roleId: updatedRole.id,
+            roleId: id,
           });
         }
       }
     }
 
+    // GET UPDATED ROLE
+    const updatedRoleResponse = await this.getRoleUseCase.execute({ id });
+    const updated = updatedRoleResponse.data;
+
     // RESPONSE
 
-    return { data: updatedRole };
+    return { data: updated };
   }
 }

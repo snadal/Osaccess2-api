@@ -56,16 +56,36 @@ export class UpdateJobUseCase {
     const jobRepository: Repository<Job> =
       await this.repositoryService.getRepository(Job);
 
-    const updatedJob = await RepositoryUtils.save({
+    // UPDATE FIELDS
+    await RepositoryUtils.update({
       repository: jobRepository,
-      entity: {
-        ...existingJob,
-        ...rest,
-      } as Job,
+      criteria: id,
+      partialEntity: rest,
       operation: 'updating',
       logger: this.logger,
     });
 
-    return { data: updatedJob };
+    // UPDATE KEY RELATION (if provided)
+    if (keyId !== undefined) {
+      if (keyId === null) {
+        await jobRepository
+          .createQueryBuilder()
+          .relation(Job, 'key')
+          .of(id)
+          .set(null);
+      } else {
+        await jobRepository
+          .createQueryBuilder()
+          .relation(Job, 'key')
+          .of(id)
+          .set(keyId);
+      }
+    }
+
+    // GET UPDATED JOB
+    const updatedJobResponse = await this.getJobUseCase.execute({ id });
+    const updated = updatedJobResponse.data;
+
+    return { data: updated };
   }
 }
