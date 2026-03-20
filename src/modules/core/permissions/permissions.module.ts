@@ -27,7 +27,7 @@ import { ValidatePermissionUseCase } from './use-cases/validate-permission/valid
   imports: [
     RepositoryModule,
     ProfilesModule,
-    UsersModule,
+    forwardRef(() => UsersModule),
     BuildingsModule,
     FloorsModule,
     SpacesModule,

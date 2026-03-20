@@ -4,6 +4,8 @@ import { Request } from 'express';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
+import { PROFILE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/profiles/entities/profile.entity';
+import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -16,6 +18,7 @@ export class StaffManagementCreateUserUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
+    private readonly getProfileUseCase: GetProfileUseCase,
   ) {}
 
   async execute(
@@ -33,11 +36,37 @@ export class StaffManagementCreateUserUseCase {
 
     const createdUser = userResponse.data;
 
-    // Determine permission type based on whether user has a profile
-    const hasProfile = !!createdUser.profileId;
-    const permissionType = hasProfile
-      ? PERMISSION_ENTITY_TYPE_ENUM.PROFILE_BASED
-      : PERMISSION_ENTITY_TYPE_ENUM.INDIVIDUAL;
+    // Determine permission type based on whether user has a profile with entities
+    // PROFILE_BASED requires a profile with buildings/floors/spaces/subSpaces
+    // INDIVIDUAL allows empty entities (permission to be edited later)
+    let permissionType = PERMISSION_ENTITY_TYPE_ENUM.INDIVIDUAL;
+
+    if (createdUser.profileId) {
+      try {
+        const profileResponse = await this.getProfileUseCase.execute({
+          id: createdUser.profileId,
+          includeRelations: [
+            PROFILE_ENTITY_INCLUDE_ENUM.BUILDINGS,
+            PROFILE_ENTITY_INCLUDE_ENUM.FLOORS,
+            PROFILE_ENTITY_INCLUDE_ENUM.SPACES,
+            PROFILE_ENTITY_INCLUDE_ENUM.SUB_SPACES,
+          ],
+        });
+        const profile = profileResponse.data;
+        const hasEntities =
+          (profile.buildings && profile.buildings.length > 0) ||
+          (profile.floors && profile.floors.length > 0) ||
+          (profile.spaces && profile.spaces.length > 0) ||
+          (profile.subSpaces && profile.subSpaces.length > 0);
+
+        if (hasEntities) {
+          permissionType = PERMISSION_ENTITY_TYPE_ENUM.PROFILE_BASED;
+        }
+      } catch {
+        // Profile lookup failed, use INDIVIDUAL
+        permissionType = PERMISSION_ENTITY_TYPE_ENUM.INDIVIDUAL;
+      }
+    }
 
     // Calculate default dates (1 year validity)
     const validFrom = new Date();
