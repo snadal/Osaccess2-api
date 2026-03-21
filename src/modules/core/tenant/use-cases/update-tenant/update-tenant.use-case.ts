@@ -45,10 +45,10 @@ export class UpdateTenantUseCase {
 
     // GET EXISTING TENANT
 
-    let existingTenant: Tenant;
+    let _existingTenant: Tenant;
     try {
       const response = await this.getTenantUseCase.execute({});
-      existingTenant = response.data;
+      _existingTenant = response.data;
     } catch (error) {
       this.logger.warn('PUT /tenant', error.message);
       throw new NotFoundException(`Tenant with ID ${id} not found.`);

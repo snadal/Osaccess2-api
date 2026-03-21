@@ -67,7 +67,7 @@ export class DeleteUserUseCase {
       permission => permission.isActive !== false,
     );
 
-    for (const permission of userPermissions) {
+    for (const _permission of userPermissions) {
       //await this.deletePermissionUseCase.execute({ id: permission.id });
     }
 

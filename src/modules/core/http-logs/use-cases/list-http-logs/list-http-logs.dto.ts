@@ -75,11 +75,23 @@ export class ListHttpLogsDto extends CommonPaginationDto {
 
   @ApiPropertyOptional({
     type: Boolean,
+    description:
+      'Include sensitive fields (queryParams, requestBody) in the response.',
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   includeSensitiveFields?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'Include heavy fields (responseBody) in the response. Use with caution on large datasets.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeHeavyFields?: boolean;
 
   @ApiPropertyOptional({
     enum: HTTP_LOG_ENTITY_FIELDS_ENUM,

@@ -14,9 +14,17 @@ import { HttpLog } from '../../entities/http-log.entity';
 import { ListHttpLogsDto } from './list-http-logs.dto';
 
 /** List endpoint omits these by default to keep response size safe (avoid RangeError on JSON.stringify) */
-const HEAVY_FIELDS = ['queryParams', 'requestBody', 'responseBody'] as const;
+const HEAVY_FIELDS: readonly string[] = ['responseBody'];
 
-const LIST_SAFE_FIELDS = [
+/** Fields that are considered sensitive (privacy concern) */
+const SENSITIVE_FIELDS: readonly string[] = [
+  'queryParams',
+  'requestBody',
+  'ipAddress',
+  'userAgent',
+];
+
+const LIST_BASE_FIELDS: readonly string[] = [
   'id',
   'createdAt',
   'traceId',
@@ -26,10 +34,8 @@ const LIST_SAFE_FIELDS = [
   'url',
   'statusCode',
   'errorMessage',
-  'ipAddress',
-  'userAgent',
   'responseTime',
-] as const;
+];
 
 @Injectable({ scope: Scope.REQUEST })
 export class ListHttpLogsUseCase {
@@ -50,6 +56,7 @@ export class ListHttpLogsUseCase {
       statusCodeRanges,
       traceId,
       includeSensitiveFields,
+      includeHeavyFields,
       fields,
       includeRelations,
       page = 1,
@@ -146,8 +153,9 @@ export class ListHttpLogsUseCase {
     // All logs are always included unless explicitly filtered by other criteria
 
     // FIELD SELECTION
-    // Default: select only list-safe fields (exclude queryParams, requestBody, responseBody)
-    // to avoid RangeError: Invalid string length when serializing the response.
+    // Default: select base fields (no sensitive, no heavy)
+    // - includeSensitiveFields: adds queryParams, requestBody
+    // - includeHeavyFields: adds responseBody (requires explicit opt-in)
     if (fields?.length > 0) {
       const validFields = RepositoryUtils.validateEntityFields(
         httpLogRepository,
@@ -159,12 +167,14 @@ export class ListHttpLogsUseCase {
         queryBuilder.addSelect('httpLog.id');
       }
     } else {
-      const safeFields =
-        includeSensitiveFields === true
-          ? [...LIST_SAFE_FIELDS, ...HEAVY_FIELDS]
-          : [...LIST_SAFE_FIELDS];
-      const selectedFields = safeFields.map(f => `httpLog.${f}`);
-      queryBuilder.select(selectedFields);
+      let selectedFields = [...LIST_BASE_FIELDS];
+      if (includeSensitiveFields === true) {
+        selectedFields = [...selectedFields, ...SENSITIVE_FIELDS];
+      }
+      if (includeHeavyFields === true) {
+        selectedFields = [...selectedFields, ...HEAVY_FIELDS];
+      }
+      queryBuilder.select(selectedFields.map(f => `httpLog.${f}`));
     }
 
     // INCLUDE RELATIONS

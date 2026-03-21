@@ -1,4 +1,11 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Scope,
+  UnauthorizedException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
 import {
@@ -306,6 +313,16 @@ export class CreateKeyUseCase {
     } catch (error) {
       this.logger.error('CreateKeyUseCase', error.message, error.stack);
       updatedKeyModel.error = error;
+
+      // Re-throw the error so the method creation fails
+      if (
+        error instanceof BadRequestException ||
+        error instanceof UnprocessableEntityException ||
+        error instanceof UnauthorizedException
+      ) {
+        throw error;
+      }
+      throw new BadRequestException(error?.message || 'Error creating key');
     }
 
     // UPDATE KEY WITH THE RESULT

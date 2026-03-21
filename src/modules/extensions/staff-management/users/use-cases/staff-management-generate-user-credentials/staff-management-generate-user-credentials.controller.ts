@@ -36,8 +36,8 @@ export class StaffManagementGenerateUserCredentialsController {
       methods: Array<Partial<Method>>;
     }>
   > {
+    dto.userId = id;
     return await this.staffManagementGenerateUserCredentialsUseCase.execute(
-      id,
       dto,
     );
   }

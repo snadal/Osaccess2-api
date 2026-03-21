@@ -1,9 +1,20 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class StaffManagementGenerateUserCredentialsDto {
+  @ApiPropertyOptional({
+    type: Number,
+    description: 'User ID to generate credentials for',
+    example: 1,
+  })
+  @IsOptional()
+  @IsNumber()
+  userId?: number;
+
   @ApiPropertyOptional({
     type: Boolean,
     description: 'Create Keycard Data On Card method',
@@ -57,4 +68,29 @@ export class StaffManagementGenerateUserCredentialsDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   createPinCode?: boolean = false;
+}
+
+export interface MethodResultResponse {
+  success: boolean;
+  methodId?: number;
+  methodType?: string;
+  error?: string;
+}
+
+export interface StaffManagementGenerateUserCredentialsResponseDto {
+  permission: {
+    id: number;
+    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+    createdAt: Date;
+    ownerId: number;
+    validFrom: Date;
+    validTo: Date;
+  };
+  methods: Array<{
+    id: number;
+    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+    type: METHOD_ENTITY_TYPE_ENUM;
+    createdAt: Date;
+  }>;
+  methodResults: MethodResultResponse[];
 }

@@ -22,21 +22,41 @@ import { OmnilockGetKeyUseCase } from 'src/modules/integrations/omnilock/modules
 import { OmnilockSendKeyUseCase } from 'src/modules/integrations/omnilock/modules/keys/use-cases/omnilock-send-key/omnilock-send-key.use-case';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
 import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-create-user/omnilock-create-user.use-case';
+import { OmnilockDeleteUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-delete-user/omnilock-delete-user.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { Method } from '../../../../methods/entities/method.entity';
 import { CreateMobileKeyDto } from './create-mobile-key.dto';
 
 /*
-  Mobile Key creation flow (step-by-step):
-  1) Read tenant context and validate the Mobile Key extension flag.
-  2) Load the method to validate it exists.
-  3) Resolve the owner user and ensure Omnilock credentials exist.
-  4) Load the target lock slot and validate lock externalId.
-  5) Validate Omnilock service URL and retrieve master credentials.
-  6) Send the mobile key for the lock externalId (master token).
-  7) Sign in as the owner user and obtain access token.
-  8) Fetch key details to obtain lockData and return it.
+  MOBILE KEY CREATION FLOW
+  
+  RULES:
+  1. Always verify credentials BEFORE sending the key
+  2. If credentials are invalid, delete and recreate user in Omnilock
+  3. After creating user in Omnilock, ALWAYS save credentials to DB
+  4. If credentials fail verification, throw error - DO NOT send key
+  
+  FLOW:
+  A) User HAS stored credentials:
+     A1. Verify credentials with login
+     A2. If valid -> continue to send key
+     A3. If invalid -> RESET:
+         - Delete user from Omnilock
+         - Clear stored credentials (set null)
+         - Create new user in Omnilock
+         - SAVE NEW credentials to DB
+         - Verify new credentials
+         - Continue to send key
+  
+  B) User has NO stored credentials:
+     B1. Generate new username/password
+     B2. Register user in Omnilock
+     B3. If "user already exists" -> try login to verify
+     B4. If login fails -> RESET
+     B5. SAVE credentials to DB
+     B6. Verify credentials
+     B7. Continue to send key
 */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -46,6 +66,7 @@ export class CreateMobileKeyUseCase {
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly omnilockCreateUserUseCase: OmnilockCreateUserUseCase,
+    private readonly omnilockDeleteUserUseCase: OmnilockDeleteUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly omnilockSendKeyUseCase: OmnilockSendKeyUseCase,
@@ -56,11 +77,9 @@ export class CreateMobileKeyUseCase {
 
   async execute(createMobileKeyDto: CreateMobileKeyDto): Promise<any> {
     // INPUT DESTRUCTURING
-
     const { methodId, lockSlotId, userId } = createMobileKeyDto;
 
     // INPUT VALIDATION
-
     if (!methodId || !lockSlotId || !userId) {
       throw new BadRequestException(
         'methodId, lockSlotId and userId are required.',
@@ -68,28 +87,12 @@ export class CreateMobileKeyUseCase {
     }
 
     // TENANT VALIDATION FROM REQUEST
-
     const tenant = this.request.tenant;
-
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
     }
 
-    // EXTENSION SETTINGS VALIDATION FROM REQUEST
-
-    /* const extensionSettings = this.request.extensionSettings;
-
-    if (!extensionSettings) {
-      throw new BadRequestException('Extension settings not found');
-    }
-
-    if (!extensionSettings?.hasMobileKeyMethodExtension) {
-      throw new BadRequestException('Mobile key method extension is not enabled.');
-    }
-    */
-
     // METHOD VALIDATION
-
     let method: Method;
     try {
       const methodResponse = await this.getMethodUseCase.execute({
@@ -109,7 +112,6 @@ export class CreateMobileKeyUseCase {
     }
 
     // OWNER USER VALIDATION
-
     let ownerUser: User;
     try {
       const ownerUserResponse = await this.getUserUseCase.execute({
@@ -130,146 +132,218 @@ export class CreateMobileKeyUseCase {
     }
 
     // VALIDATE OWNER USER OMINLOCK CREDENTIALS
-
     let ownerOmnilockUsername: string;
     let ownerOmnilockPassword: string;
 
     if (ownerUser?.omnilockUsername && ownerUser?.omnilockPassword) {
+      // SCENARIO A: User has stored credentials - verify first
       ownerOmnilockUsername = ownerUser.omnilockUsername;
       ownerOmnilockPassword = ownerUser.omnilockPassword;
+
+      const credentialsValid = await this.verifyCredentialsWithLogin(
+        ownerOmnilockUsername,
+        ownerOmnilockPassword,
+      );
+
+      if (!credentialsValid) {
+        // Credentials invalid - RESET: delete, clear, recreate, save
+        this.logger.warn(
+          'CreateMobileKeyUseCase',
+          `Stored credentials for '${ownerOmnilockUsername}' are invalid. Resetting user in Omnilock.`,
+        );
+
+        try {
+          await this.omnilockDeleteUserUseCase.execute({
+            username: ownerOmnilockUsername,
+          });
+          this.logger.debug(
+            'CreateMobileKeyUseCase',
+            `Deleted Omnilock user '${ownerOmnilockUsername}'.`,
+          );
+        } catch {
+          this.logger.warn(
+            'CreateMobileKeyUseCase',
+            `Failed to delete Omnilock user '${ownerOmnilockUsername}'. Continuing anyway.`,
+          );
+        }
+
+        await this.clearOmnilockCredentialsFromUser(ownerUser.id);
+
+        // Create new user
+        ownerOmnilockUsername = `${tenant.subdomain}-user-${ownerUser.id}`;
+        ownerOmnilockPassword = this.generateOmnilockPassword();
+
+        try {
+          await this.omnilockCreateUserUseCase.execute({
+            username: ownerOmnilockUsername,
+            password: ownerOmnilockPassword,
+          });
+          this.logger.debug(
+            'CreateMobileKeyUseCase',
+            `Created new Omnilock user '${ownerOmnilockUsername}'.`,
+          );
+        } catch (createError) {
+          const errorMessage =
+            createError?.response?.message ||
+            createError?.message ||
+            createError?.error?.message ||
+            '';
+          const errorData =
+            createError?.response?.data || createError?.data || {};
+          const errcode = errorData?.errcode;
+
+          const isUserAlreadyExists =
+            errorMessage.toLowerCase().includes('user already exists') ||
+            errorMessage.toLowerCase().includes('already exists') ||
+            errorMessage.toLowerCase().includes('existing registered users') ||
+            errcode === 30003;
+
+          if (isUserAlreadyExists) {
+            const loginResult = await this.verifyCredentialsWithLogin(
+              ownerOmnilockUsername,
+              ownerOmnilockPassword,
+            );
+
+            if (!loginResult) {
+              throw new UnprocessableEntityException(
+                `Cannot reset Omnilock user '${ownerOmnilockUsername}': user exists with different credentials. Manual reset required.`,
+              );
+            }
+
+            // User exists and login works - continue to save credentials below
+          } else {
+            throw new UnprocessableEntityException(
+              `Failed to create Omnilock user. Error: ${errorMessage || 'Unknown error'}`,
+            );
+          }
+        }
+
+        // SAVE new credentials to DB
+        await this.saveOmnilockCredentialsToUser(
+          ownerUser.id,
+          ownerOmnilockUsername,
+          ownerOmnilockPassword,
+        );
+
+        // Verify again
+        const finalVerify = await this.verifyCredentialsWithLogin(
+          ownerOmnilockUsername,
+          ownerOmnilockPassword,
+        );
+        if (!finalVerify) {
+          throw new UnprocessableEntityException(
+            `Created Omnilock user but credentials don't work. Cannot proceed.`,
+          );
+        }
+      }
     } else {
-      // Create Omnilock user with tenant-prefixed username the first time (subdomain-user-id).
-      const generateOmnilockPassword = (): string =>
-        Math.floor(Math.random() * 900000 + 100000).toString();
-
+      // SCENARIO B: No stored credentials - create new user
       ownerOmnilockUsername = `${tenant.subdomain}-user-${ownerUser.id}`;
-      ownerOmnilockPassword = generateOmnilockPassword();
+      ownerOmnilockPassword = this.generateOmnilockPassword();
 
-      // Register the Omnilock user for the owner user.
       try {
         await this.omnilockCreateUserUseCase.execute({
           username: ownerOmnilockUsername,
           password: ownerOmnilockPassword,
         });
+        this.logger.debug(
+          'CreateMobileKeyUseCase',
+          `Created new Omnilock user '${ownerOmnilockUsername}'.`,
+        );
       } catch (error) {
-        // Check if the error is "user already exists"
         const errorMessage =
           error?.response?.message ||
           error?.message ||
           error?.error?.message ||
           '';
+        const errorData = error?.response?.data || error?.data || {};
+        const errcode = errorData?.errcode;
+
         const isUserAlreadyExists =
           errorMessage.toLowerCase().includes('user already exists') ||
-          errorMessage.toLowerCase().includes('already exists');
+          errorMessage.toLowerCase().includes('already exists') ||
+          errorMessage.toLowerCase().includes('existing registered users') ||
+          errcode === 30003;
 
         if (isUserAlreadyExists) {
-          // User already exists in Omnilock. Try to verify credentials by logging in.
-          this.logger.warn(
-            'CreateMobileKeyUseCase',
-            `Omnilock user '${ownerOmnilockUsername}' already exists. Attempting to verify credentials.`,
+          const loginResult = await this.verifyCredentialsWithLogin(
+            ownerOmnilockUsername,
+            ownerOmnilockPassword,
           );
 
-          try {
-            // Try to login with the generated credentials to verify they work
-            const signinResponse = await this.omnilockLoginUseCase.execute({
-              username: ownerOmnilockUsername,
-              password: ownerOmnilockPassword,
-            });
-
-            if (
-              signinResponse?.data?.access_token &&
-              signinResponse?.data?.errcode === undefined
-            ) {
-              // Login successful - credentials are valid, user exists
+          if (!loginResult) {
+            // User exists with different credentials - try delete and recreate
+            try {
+              await this.omnilockDeleteUserUseCase.execute({
+                username: ownerOmnilockUsername,
+              });
+              await this.omnilockCreateUserUseCase.execute({
+                username: ownerOmnilockUsername,
+                password: ownerOmnilockPassword,
+              });
               this.logger.debug(
                 'CreateMobileKeyUseCase',
-                `Successfully verified existing Omnilock user '${ownerOmnilockUsername}' credentials.`,
+                `Recreated Omnilock user '${ownerOmnilockUsername}' after delete.`,
               );
-              // Continue with the flow - treat as if user was created successfully
-            } else {
-              // Login failed - user exists but password doesn't match
-              this.logger.error(
-                'CreateMobileKeyUseCase',
-                `Omnilock user '${ownerOmnilockUsername}' exists but password verification failed. Response: ${JSON.stringify(signinResponse?.data || signinResponse)}`,
-              );
-              throw new UnprocessableEntityException(
-                `Omnilock user '${ownerOmnilockUsername}' already exists with a different password. Cannot proceed with mobile key creation.`,
-              );
-            }
-          } catch (loginError) {
-            // Login verification failed - user exists but credentials don't match
-            const loginErrorMessage =
-              loginError?.response?.message ||
-              loginError?.message ||
-              loginError?.error?.message ||
-              '';
-            const isInvalidAccount =
-              loginErrorMessage.toLowerCase().includes('invalid account') ||
-              loginErrorMessage
-                .toLowerCase()
-                .includes('username or password error') ||
-              loginError?.response?.status === 401;
 
-            if (isInvalidAccount) {
-              // User exists in Omnilock but with different credentials
-              // This is a data inconsistency - the user was created in Omnilock
-              // but we don't have the correct credentials stored
-              this.logger.error(
-                'CreateMobileKeyUseCase',
-                `Omnilock user '${ownerOmnilockUsername}' exists but the generated password doesn't match the existing account. This indicates a data inconsistency.`,
-                loginError,
+              // Save credentials after successful recreation
+              await this.saveOmnilockCredentialsToUser(
+                ownerUser.id,
+                ownerOmnilockUsername,
+                ownerOmnilockPassword,
               );
+
+              // Verify the recreated user works
+              const recreateVerify = await this.verifyCredentialsWithLogin(
+                ownerOmnilockUsername,
+                ownerOmnilockPassword,
+              );
+              if (!recreateVerify) {
+                throw new UnprocessableEntityException(
+                  `Recreated Omnilock user but credentials don't work. Cannot proceed.`,
+                );
+              }
+            } catch {
               throw new UnprocessableEntityException(
-                `Omnilock user '${ownerOmnilockUsername}' already exists in Omnilock but with different credentials. The user account needs to be reset in Omnilock or the correct credentials need to be restored. Please contact support or reset the Omnilock user account.`,
-              );
-            } else {
-              // Other login error
-              this.logger.error(
-                'CreateMobileKeyUseCase',
-                `Failed to verify credentials for existing Omnilock user '${ownerOmnilockUsername}'.`,
-                loginError,
-              );
-              throw new UnprocessableEntityException(
-                `Omnilock user '${ownerOmnilockUsername}' already exists but credentials verification failed. Error: ${loginErrorMessage || 'Unknown error'}`,
+                `Cannot recreate Omnilock user. Manual reset required.`,
               );
             }
+          } else {
+            // User exists and login works - save credentials
+            await this.saveOmnilockCredentialsToUser(
+              ownerUser.id,
+              ownerOmnilockUsername,
+              ownerOmnilockPassword,
+            );
           }
         } else {
-          // Different error - log and throw
-          this.logger.error(
-            'CreateMobileKeyUseCase',
-            'Error registering Omnilock user',
-            error,
-          );
           throw new UnprocessableEntityException(
             `Failed to register Omnilock user. Error: ${errorMessage || 'Unknown error'}`,
           );
         }
       }
 
-      // Save the Omnilock credentials in the owner user.
-      try {
-        await this.updateUserUseCase.execute({
-          id: ownerUser.id,
-          omnilockUsername: ownerOmnilockUsername,
-          omnilockPassword: ownerOmnilockPassword,
-        });
-      } catch (error) {
-        this.logger.error(
-          'CreateMobileKeyUseCase',
-          'Error updating user with Omnilock credentials',
-          error,
-        );
+      // SAVE credentials to DB
+      await this.saveOmnilockCredentialsToUser(
+        ownerUser.id,
+        ownerOmnilockUsername,
+        ownerOmnilockPassword,
+      );
+
+      // Verify credentials
+      const verifyResult = await this.verifyCredentialsWithLogin(
+        ownerOmnilockUsername,
+        ownerOmnilockPassword,
+      );
+      if (!verifyResult) {
         throw new UnprocessableEntityException(
-          'Failed to persist Omnilock credentials in user.',
+          `Created Omnilock user but credentials don't work. Cannot proceed.`,
         );
       }
     }
 
     // LOCK SLOT VALIDATION
-
     let lockSlot: LockSlot = null;
-
     try {
       const lockSlotResponse = await this.getLockSlotUseCase.execute({
         id: lockSlotId,
@@ -295,21 +369,16 @@ export class CreateMobileKeyUseCase {
     }
 
     // SEND THE MOBILE KEY FOR THE LOCK EXTERNAL ID
-
     const externalId = lockSlot.lock.externalId;
     let keySendResult: any = null;
 
     try {
       const keySendResponse = await this.omnilockSendKeyUseCase.execute({
-        // clientId and token are not needed because the omnilock-http-client.use-case will use the master credentials.
         ID: parseInt(externalId),
         user: ownerOmnilockUsername,
-        //keyName: keySendResult.keyName,// Key id. - tenant-key-id
         startDate: method.validFrom?.getTime?.() ?? null,
         endDate: method.validTo?.getTime?.() ?? null,
-        //details: method.keyResult,
         remote: true,
-        //reference: key.id.toString(),// Key id. - tenant-key-id
       });
       keySendResult = keySendResponse.data;
     } catch (error) {
@@ -330,10 +399,8 @@ export class CreateMobileKeyUseCase {
     );
 
     // SIGN IN AS THE OWNER USER TO FETCH THEIR ACCESS TOKEN
-
     let signin: any;
     try {
-      // Sign in as the owner user to fetch their access token.
       const signinResponse = await this.omnilockLoginUseCase.execute({
         username: ownerOmnilockUsername,
         password: ownerOmnilockPassword,
@@ -367,7 +434,6 @@ export class CreateMobileKeyUseCase {
       });
       keyDetailsResult = keyDetailsResponse?.data;
 
-      // Verify if keyId matches, if not, throw error and log
       if (keyDetailsResult?.keyId !== keySendResult?.keyId) {
         this.logger.error(
           'CreateMobileKeyUseCase',
@@ -391,5 +457,57 @@ export class CreateMobileKeyUseCase {
     return {
       data: keyDetailsResult,
     };
+  }
+
+  private async saveOmnilockCredentialsToUser(
+    userId: number,
+    username: string,
+    password: string,
+  ): Promise<void> {
+    await this.updateUserUseCase.execute({
+      id: userId,
+      omnilockUsername: username,
+      omnilockPassword: password,
+    });
+    this.logger.debug(
+      'CreateMobileKeyUseCase',
+      `Saved Omnilock credentials for user ${userId}.`,
+    );
+  }
+
+  private async clearOmnilockCredentialsFromUser(
+    userId: number,
+  ): Promise<void> {
+    await this.updateUserUseCase.execute({
+      id: userId,
+      omnilockUsername: null,
+      omnilockPassword: null,
+    });
+    this.logger.debug(
+      'CreateMobileKeyUseCase',
+      `Cleared Omnilock credentials for user ${userId}.`,
+    );
+  }
+
+  private async verifyCredentialsWithLogin(
+    username: string,
+    password: string,
+  ): Promise<boolean> {
+    try {
+      const response = await this.omnilockLoginUseCase.execute({
+        username,
+        password,
+      });
+
+      return !!(
+        response?.data?.access_token && response?.data?.errcode === undefined
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  private generateOmnilockPassword(): string {
+    return Math.floor(Math.random() * 900000 + 100000).toString();
   }
 }

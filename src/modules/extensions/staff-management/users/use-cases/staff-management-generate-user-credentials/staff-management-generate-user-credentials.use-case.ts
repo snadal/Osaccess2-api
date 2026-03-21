@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   Scope,
@@ -10,7 +11,6 @@ import {
   METHOD_ENTITY_TYPE_ENUM,
 } from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { UpdatePermissionUseCase } from 'src/modules/core/permissions/use-cases/update-permission/update-permission.use-case';
 import {
@@ -21,7 +21,17 @@ import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-us
 import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { StaffManagementGenerateUserCredentialsDto } from './staff-management-generate-user-credentials.dto';
+import {
+  StaffManagementGenerateUserCredentialsDto,
+  StaffManagementGenerateUserCredentialsResponseDto,
+} from './staff-management-generate-user-credentials.dto';
+
+interface MethodResult {
+  success: boolean;
+  methodId?: number;
+  methodType?: string;
+  error?: string;
+}
 
 @Injectable({ scope: Scope.REQUEST })
 export class StaffManagementGenerateUserCredentialsUseCase {
@@ -34,15 +44,10 @@ export class StaffManagementGenerateUserCredentialsUseCase {
   ) {}
 
   async execute(
-    staffUserId: number,
     dto: StaffManagementGenerateUserCredentialsDto,
-  ): Promise<{
-    data: {
-      permission: Partial<Permission>;
-      methods: Array<Partial<Method>>;
-    };
-  }> {
+  ): Promise<{ data: StaffManagementGenerateUserCredentialsResponseDto }> {
     const {
+      userId: staffUserId,
       createKeycardDataOnCard,
       createKeycardDataOnLock,
       createMobileKey,
@@ -176,24 +181,39 @@ export class StaffManagementGenerateUserCredentialsUseCase {
     }
 
     const createdMethods: Method[] = [];
+    const methodResults: MethodResult[] = [];
 
     if (createMobileKey) {
       this.logger.info(
         'StaffManagementGenerateUserCredentialsUseCase',
-        `Creating eKey method for permission ${user.ownedPermissions[0].id}`,
+        `Creating MOBILE_KEY method for permission ${user.ownedPermissions[0].id}`,
       );
       try {
-        const ekeyResponse = await this.createMethodUseCase.execute({
+        const mobileKeyResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
           extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
           type: METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY,
           email: user.email,
         });
-        createdMethods.push(ekeyResponse.data);
+        createdMethods.push(mobileKeyResponse.data);
+        methodResults.push({
+          success: true,
+          methodId: mobileKeyResponse.data.id,
+          methodType: METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY,
+        });
       } catch (error) {
-        this.logger.warn(
+        const errorMessage = error?.message || 'Unknown error';
+        this.logger.error(
           'StaffManagementGenerateUserCredentialsUseCase',
-          `Failed to create eKey method: ${error.message}`,
+          `Failed to create MOBILE_KEY method: ${errorMessage}`,
+        );
+        methodResults.push({
+          success: false,
+          methodType: METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY,
+          error: errorMessage,
+        });
+        throw new BadRequestException(
+          `Failed to create MOBILE_KEY method: ${errorMessage}. Stopping credential generation.`,
         );
       }
     }
@@ -201,40 +221,33 @@ export class StaffManagementGenerateUserCredentialsUseCase {
     if (createPinCode) {
       this.logger.info(
         'StaffManagementGenerateUserCredentialsUseCase',
-        `Creating Passcode method for permission ${user.ownedPermissions[0].id}`,
+        `Creating PIN_CODE method for permission ${user.ownedPermissions[0].id}`,
       );
       try {
-        const passcodeResponse = await this.createMethodUseCase.execute({
+        const pinCodeResponse = await this.createMethodUseCase.execute({
           permissionId: user.ownedPermissions[0].id,
           extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
           type: METHOD_ENTITY_TYPE_ENUM.PIN_CODE,
         });
-        createdMethods.push(passcodeResponse.data);
+        createdMethods.push(pinCodeResponse.data);
+        methodResults.push({
+          success: true,
+          methodId: pinCodeResponse.data.id,
+          methodType: METHOD_ENTITY_TYPE_ENUM.PIN_CODE,
+        });
       } catch (error) {
-        this.logger.warn(
+        const errorMessage = error?.message || 'Unknown error';
+        this.logger.error(
           'StaffManagementGenerateUserCredentialsUseCase',
-          `Failed to create Passcode method: ${error.message}`,
+          `Failed to create PIN_CODE method: ${errorMessage}`,
         );
-      }
-    }
-
-    if (createKeycardDataOnCard) {
-      this.logger.info(
-        'StaffManagementGenerateUserCredentialsUseCase',
-        `Creating Keycard Data On Card method for permission ${user.ownedPermissions[0].id}`,
-      );
-      try {
-        const keycardDataOnCardResponse =
-          await this.createMethodUseCase.execute({
-            permissionId: user.ownedPermissions[0].id,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
-            type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
-          });
-        createdMethods.push(keycardDataOnCardResponse.data);
-      } catch (error) {
-        this.logger.warn(
-          'StaffManagementGenerateUserCredentialsUseCase',
-          `Failed to create Keycard Data On Card method: ${error.message}`,
+        methodResults.push({
+          success: false,
+          methodType: METHOD_ENTITY_TYPE_ENUM.PIN_CODE,
+          error: errorMessage,
+        });
+        throw new BadRequestException(
+          `Failed to create PIN_CODE method: ${errorMessage}. Stopping credential generation.`,
         );
       }
     }
@@ -242,7 +255,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
     if (createKeycardDataOnLock && keycardUid?.trim()) {
       this.logger.info(
         'StaffManagementGenerateUserCredentialsUseCase',
-        `Creating Keycard Data On Lock method for permission ${user.ownedPermissions[0].id} with keycardUid`,
+        `Creating KEYCARD_DATA_ON_LOCK method for permission ${user.ownedPermissions[0].id} with keycardUid`,
       );
       try {
         const keycardDataOnLockResponse =
@@ -253,10 +266,59 @@ export class StaffManagementGenerateUserCredentialsUseCase {
             value: keycardUid.trim(),
           });
         createdMethods.push(keycardDataOnLockResponse.data);
+        methodResults.push({
+          success: true,
+          methodId: keycardDataOnLockResponse.data.id,
+          methodType: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK,
+        });
       } catch (error) {
-        this.logger.warn(
+        const errorMessage = error?.message || 'Unknown error';
+        this.logger.error(
           'StaffManagementGenerateUserCredentialsUseCase',
-          `Failed to create Keycard Data On Lock method: ${error.message}`,
+          `Failed to create KEYCARD_DATA_ON_LOCK method: ${errorMessage}`,
+        );
+        methodResults.push({
+          success: false,
+          methodType: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK,
+          error: errorMessage,
+        });
+        throw new BadRequestException(
+          `Failed to create KEYCARD_DATA_ON_LOCK method: ${errorMessage}. Stopping credential generation.`,
+        );
+      }
+    }
+
+    if (createKeycardDataOnCard) {
+      this.logger.info(
+        'StaffManagementGenerateUserCredentialsUseCase',
+        `Creating KEYCARD_DATA_ON_CARD method for permission ${user.ownedPermissions[0].id}`,
+      );
+      try {
+        const keycardDataOnCardResponse =
+          await this.createMethodUseCase.execute({
+            permissionId: user.ownedPermissions[0].id,
+            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+            type: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
+          });
+        createdMethods.push(keycardDataOnCardResponse.data);
+        methodResults.push({
+          success: true,
+          methodId: keycardDataOnCardResponse.data.id,
+          methodType: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
+        });
+      } catch (error) {
+        const errorMessage = error?.message || 'Unknown error';
+        this.logger.error(
+          'StaffManagementGenerateUserCredentialsUseCase',
+          `Failed to create KEYCARD_DATA_ON_CARD method: ${errorMessage}`,
+        );
+        methodResults.push({
+          success: false,
+          methodType: METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD,
+          error: errorMessage,
+        });
+        throw new BadRequestException(
+          `Failed to create KEYCARD_DATA_ON_CARD method: ${errorMessage}. Stopping credential generation.`,
         );
       }
     }
@@ -277,6 +339,7 @@ export class StaffManagementGenerateUserCredentialsUseCase {
           type: method.type,
           createdAt: method.createdAt,
         })),
+        methodResults,
       },
     };
   }

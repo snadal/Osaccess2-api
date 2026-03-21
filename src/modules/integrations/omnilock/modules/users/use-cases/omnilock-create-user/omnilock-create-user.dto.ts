@@ -41,3 +41,12 @@ export interface OmnilockCreateUserResponseDto
 }
 
 // Success response example:
+
+// Error response example:
+/*
+{
+  "errcode": 30003,
+  "errmsg": "existing registered users",
+  "description": "user already exists"
+}
+*/
