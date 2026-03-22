@@ -13,6 +13,7 @@ import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer
 
 export enum COMMON_PAGINATION_SORT_ENUM {
   ID = 'id',
+  NAME = 'name',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
 }

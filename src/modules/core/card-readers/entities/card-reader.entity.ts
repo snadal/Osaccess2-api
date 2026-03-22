@@ -14,6 +14,8 @@ export enum CARD_READER_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   TYPE = 'type',
   NAME = 'name',
+  ALIAS = 'alias',
+  LOCATION = 'location',
   DESCRIPTION = 'description',
   URL = 'url',
   MAC = 'mac',
@@ -51,6 +53,12 @@ export class CardReader {
 
   @Column({ nullable: true })
   name: string;
+
+  @Column({ nullable: true })
+  alias: string;
+
+  @Column({ nullable: true })
+  location: string;
 
   @Column({ nullable: true })
   description: string;

@@ -1,6 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { BuildingsModule } from 'src/modules/core/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
+import { GatewaysModule } from 'src/modules/core/gateways/gateways.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { CreateLockController } from 'src/modules/core/locks/use-cases/create-lock/create-lock.controller';
 import { CreateLockUseCase } from 'src/modules/core/locks/use-cases/create-lock/create-lock.use-case';
@@ -28,6 +29,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     forwardRef(() => FloorsModule),
     forwardRef(() => BuildingsModule),
     forwardRef(() => LockSlotsModule),
+    forwardRef(() => GatewaysModule),
     ConsoleLoggerModule,
     OmnilockModule,
   ],

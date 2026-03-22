@@ -18,6 +18,7 @@ export enum GATEWAY_ENTITY_FIELDS_ENUM {
   EXTERNAL_ID = 'externalId',
   NAME = 'name',
   ALIAS = 'alias',
+  LOCATION = 'location',
   MAC_ADDRESS = 'macAddress',
   VERSION = 'version',
 }
@@ -67,8 +68,20 @@ export class Gateway {
   alias: string;
 
   @Column({ nullable: true })
+  location: string;
+
+  @Column({ nullable: true })
   macAddress: string;
 
   @Column({ nullable: true })
   version: string;
+
+  // Whether the gateway is online. Not a column on the database.
+  isOnline?: boolean;
+
+  // Connectivity info with locks and RSSI. Not a column on the database.
+  connectivity?: Array<{
+    lockId: number;
+    rssi: number;
+  }>;
 }

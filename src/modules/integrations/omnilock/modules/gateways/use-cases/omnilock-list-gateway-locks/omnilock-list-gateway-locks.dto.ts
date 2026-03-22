@@ -57,12 +57,10 @@ export interface OmnilockListGatewayLocksResponseDto
   pageSize?: number;
   list?: Array<{
     lockId?: number;
-    lockName?: string;
+    lockAlias?: string;
+    rssi?: number;
     lockMac?: string;
-    isOnline?: boolean;
-    lockVersion?: number;
-    gatewayId?: number;
-    gatewayName?: string;
+    lockName?: string;
   }>;
 }
 
@@ -75,22 +73,18 @@ export interface OmnilockListGatewayLocksResponseDto
   "pageSize": 2,
   "list": [
       {
-          "lockId": 123456,
-          "lockName": "Front Door",
-          "lockMac": "A9:C1:43:1B:BB:0B",
-          "isOnline": true,
-          "lockVersion": 2,
-          "gatewayId": 780762,
-          "gatewayName": "Main"
+          "lockId": 8278629,
+          "lockAlias": "room 1 (id: 1) - Default (id: 1) - Entrance 1 (id: 1)",
+          "rssi": -59,
+          "lockMac": "5F:63:8A:2E:63:21",
+          "lockName": "OS_SLIMC_21632e"
       },
       {
-          "lockId": 123457,
-          "lockName": "Back Door",
-          "lockMac": "95:5F:AA:96:E0:D6",
-          "isOnline": false,
-          "lockVersion": 2,
-          "gatewayId": 780762,
-          "gatewayName": "Main"
+          "lockId": 8278890,
+          "lockAlias": "room 2 (id: 2) - Default (id: 1) - Entrance 2 (id: 2)",
+          "rssi": -72,
+          "lockMac": "C1:ED:E7:27:D1:70",
+          "lockName": "OS_SLIMC_70d127"
       }
   ]
 }

@@ -1,7 +1,12 @@
 import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
+import { ListGatewaysUseCase } from 'src/modules/core/gateways/use-cases/list-gateways/list-gateways.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
+import { OmnilockListGatewayLocksUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateway-locks/omnilock-list-gateway-locks.use-case';
+import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
+import { OmnilockListLocksUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-list-locks/omnilock-list-locks.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
@@ -19,6 +24,11 @@ export class ListLocksUseCase {
     @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockListLocksUseCase: OmnilockListLocksUseCase,
+    private readonly omnilockListGatewaysUseCase: OmnilockListGatewaysUseCase,
+    private readonly omnilockListGatewayLocksUseCase: OmnilockListGatewayLocksUseCase,
+    private readonly listGatewaysUseCase: ListGatewaysUseCase,
   ) {}
 
   async execute(listLocksDto: ListLocksDto): Promise<any> {
@@ -26,6 +36,7 @@ export class ListLocksUseCase {
 
     const {
       ids,
+      externalIds,
       types,
       fields,
       include,
@@ -50,6 +61,12 @@ export class ListLocksUseCase {
 
     if (ids?.length > 0) {
       queryBuilder.andWhere('Lock.id IN (:...ids)', { ids });
+    }
+
+    if (externalIds?.length > 0) {
+      queryBuilder.andWhere('Lock.externalId IN (:...externalIds)', {
+        externalIds,
+      });
     }
 
     if (types?.length > 0) {
@@ -131,6 +148,125 @@ export class ListLocksUseCase {
           `Some locks were not found. Missing IDs: ${missingIds.join(', ')}. Found: ${foundIds.length} out of ${ids.length} requested`,
         );
       }
+    }
+
+    // ENRICH WITH BATTERY INFO FROM OMNILOCK
+
+    try {
+      const omnilockCredentialsResponse =
+        await this.omnilockGetCredentialsUseCase.execute({
+          doLogin: true,
+        });
+
+      const { omnilockClientId, omnilockMasterAccessToken } =
+        omnilockCredentialsResponse.data;
+
+      const omnilockLocksResponse = await this.omnilockListLocksUseCase.execute(
+        {
+          clientId: omnilockClientId,
+          token: omnilockMasterAccessToken,
+          itemsPerPage: 1000,
+          firstPage: 1,
+        },
+      );
+
+      const omnilockElectricQuantityMap = new Map<string, number | undefined>();
+
+      for (const omnilockLock of omnilockLocksResponse.data.list || []) {
+        if (omnilockLock.lockId) {
+          omnilockElectricQuantityMap.set(
+            omnilockLock.lockId.toString(),
+            omnilockLock.electricQuantity,
+          );
+        }
+      }
+
+      for (const lock of locks) {
+        if (
+          lock.externalId &&
+          omnilockElectricQuantityMap.has(lock.externalId)
+        ) {
+          lock.battery = omnilockElectricQuantityMap.get(lock.externalId);
+        }
+      }
+
+      // ENRICH WITH CONNECTIVITY INFO FROM OMNILOCK
+
+      const omnilockGatewaysResponse =
+        await this.omnilockListGatewaysUseCase.execute({
+          clientId: omnilockClientId,
+          token: omnilockMasterAccessToken,
+          itemsPerPage: 1000,
+          firstPage: 1,
+        });
+
+      const omnilockGatewayIdToInternalGatewayIdMap = new Map<string, number>();
+
+      const omnilockGatewayIds = (omnilockGatewaysResponse.data.list || [])
+        .map(g => g.gatewayId)
+        .filter((id): id is number => id !== undefined);
+
+      const internalGatewaysResponse = await this.listGatewaysUseCase.execute({
+        externalIds: omnilockGatewayIds,
+        limit: 1000,
+      });
+
+      for (const internalGateway of internalGatewaysResponse.data) {
+        if (internalGateway.externalId) {
+          omnilockGatewayIdToInternalGatewayIdMap.set(
+            internalGateway.externalId.toString(),
+            internalGateway.id,
+          );
+        }
+      }
+
+      const lockConnectivityMap = new Map<
+        string,
+        Array<{ gatewayId: number; rssi: number }>
+      >();
+
+      for (const omnilockGateway of omnilockGatewaysResponse.data.list || []) {
+        if (omnilockGateway.gatewayId) {
+          const gatewayLocksResponse =
+            await this.omnilockListGatewayLocksUseCase.execute({
+              clientId: omnilockClientId,
+              token: omnilockMasterAccessToken,
+              gateway: omnilockGateway.gatewayId,
+              itemsPerPage: 1000,
+              firstPage: 1,
+            });
+
+          const internalGatewayId = omnilockGatewayIdToInternalGatewayIdMap.get(
+            omnilockGateway.gatewayId.toString(),
+          );
+
+          if (internalGatewayId) {
+            for (const gatewayLock of gatewayLocksResponse.data.list || []) {
+              if (gatewayLock.lockId && gatewayLock.rssi !== undefined) {
+                const lockIdStr = gatewayLock.lockId.toString();
+                if (!lockConnectivityMap.has(lockIdStr)) {
+                  lockConnectivityMap.set(lockIdStr, []);
+                }
+                lockConnectivityMap.get(lockIdStr).push({
+                  gatewayId: internalGatewayId,
+                  rssi: gatewayLock.rssi,
+                });
+              }
+            }
+          }
+        }
+      }
+
+      for (const lock of locks) {
+        if (lock.externalId && lockConnectivityMap.has(lock.externalId)) {
+          lock.connectivity = lockConnectivityMap.get(lock.externalId);
+        }
+      }
+    } catch (error) {
+      this.logger.warn(
+        'ListLocksUseCase',
+        `Failed to enrich locks with battery and connectivity info from Omnilock: ${JSON.stringify(error)}`,
+      );
     }
 
     // BUILD RESPONSE

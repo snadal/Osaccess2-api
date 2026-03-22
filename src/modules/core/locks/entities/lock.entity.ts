@@ -135,4 +135,13 @@ export class Lock {
 
   @Column({ nullable: true })
   timezoneOffset: number;
+
+  // Battery level in percentage (0-100). Not a column on the database.
+  battery?: number;
+
+  // Connectivity info with gateways and RSSI. Not a column on the database.
+  connectivity?: Array<{
+    gatewayId: number;
+    rssi: number;
+  }>;
 }

@@ -10,11 +10,17 @@ import { ListGatewaysController } from 'src/modules/core/gateways/use-cases/list
 import { ListGatewaysUseCase } from 'src/modules/core/gateways/use-cases/list-gateways/list-gateways.use-case';
 import { UpdateGatewayController } from 'src/modules/core/gateways/use-cases/update-gateway/update-gateway.controller';
 import { UpdateGatewayUseCase } from 'src/modules/core/gateways/use-cases/update-gateway/update-gateway.use-case';
+import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule, GatewaySlotsModule],
+  imports: [
+    RepositoryModule,
+    ConsoleLoggerModule,
+    GatewaySlotsModule,
+    OmnilockModule,
+  ],
   controllers: [
     CreateGatewayController,
     GetGatewayController,

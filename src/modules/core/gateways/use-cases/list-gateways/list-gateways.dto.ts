@@ -23,6 +23,15 @@ export class ListGatewaysDto extends CommonPaginationDto {
   ids?: number[];
 
   @ApiPropertyOptional({
+    type: Number,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  externalIds?: number[];
+
+  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()
