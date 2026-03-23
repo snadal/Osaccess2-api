@@ -152,7 +152,7 @@ export class ListLocksUseCase {
 
     // ENRICH WITH BATTERY INFO FROM OMNILOCK
 
-    try {
+    /* try {
       const omnilockCredentialsResponse =
         await this.omnilockGetCredentialsUseCase.execute({
           doLogin: true,
@@ -267,7 +267,7 @@ export class ListLocksUseCase {
         'ListLocksUseCase',
         `Failed to enrich locks with battery and connectivity info from Omnilock: ${JSON.stringify(error)}`,
       );
-    }
+    } */
 
     // BUILD RESPONSE
 
