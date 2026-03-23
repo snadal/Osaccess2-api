@@ -86,7 +86,7 @@ export class StaffManagementCreateUserUseCase {
       type: permissionType,
       validFrom,
       validTo,
-      // No entities needed - PROFILE_BASED uses profile, INDIVIDUAL creates empty
+      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
     });
 
     return { data: createdUser };

@@ -1,0 +1,3 @@
+- No se cambia el permiso de individual a perfil cuando se actualiza a perfil en el staff. debe de cambiar.
+- No se actualiza user cuando se cambia los miembros de un perfil o role desde el dialog de edit role o profile.
+- Los metodos generados de createdby sale como propios en en el front. Solo debe salir los owned.
