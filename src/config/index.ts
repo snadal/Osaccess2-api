@@ -17,10 +17,27 @@ export const {
   DB_SQL_LOGGING = 'false',
   JWT_SECRET = 'your_jwt_secret',
   JWT_EXPIRES_IN = '30d',
+  AUTH_COOKIE_NAME = 'osaccess_at',
+  AUTH_COOKIE_DOMAIN = '', // e.g. ".osaccess.cloud" in production; empty for local
+  AUTH_COOKIE_SECURE = '', // "true"/"false" override
+  AUTH_COOKIE_SAMESITE = 'lax', // lax|strict|none
+  AUTH_COOKIE_MAX_AGE_MS = '', // override; empty = default (30 days)
   AWS_SES_ACCESS_KEY_ID = '************',
   AWS_SES_SECRET_ACCESS_KEY = '********************************',
   AWS_SES_REGION = 'us-east-1',
 } = process.env;
+
+export const authCookieName = AUTH_COOKIE_NAME;
+export const authCookieDomain = AUTH_COOKIE_DOMAIN?.trim() || undefined;
+export const authCookieSameSite = (AUTH_COOKIE_SAMESITE?.toLowerCase() ||
+  'lax') as 'lax' | 'strict' | 'none';
+export const authCookieSecure =
+  AUTH_COOKIE_SECURE?.trim() === ''
+    ? NODE_ENV === 'production'
+    : AUTH_COOKIE_SECURE?.trim().toLowerCase() === 'true';
+export const authCookieMaxAgeMs = AUTH_COOKIE_MAX_AGE_MS?.trim()
+  ? Number(AUTH_COOKIE_MAX_AGE_MS)
+  : 30 * 24 * 60 * 60 * 1000;
 
 // OSADMIN_SERVICE_URL
 export const OSADMIN_SERVICE_URL =

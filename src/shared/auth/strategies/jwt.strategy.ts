@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { JWT_SECRET } from 'src/config';
+import { JWT_SECRET, authCookieName } from 'src/config';
 
 import { AuthPayloadDto } from '../../../modules/extensions/auth/dtos/auth-payload.dto';
 
@@ -14,6 +14,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         ExtractJwt.fromAuthHeaderAsBearerToken(),
         // Extract from query parameter (accessToken)
         ExtractJwt.fromUrlQueryParameter('accessToken'),
+        // Extract from HttpOnly cookie
+        (request: { cookies?: Record<string, string> } | undefined) =>
+          request?.cookies?.[authCookieName],
       ]),
       ignoreExpiration: false,
       secretOrKey: JWT_SECRET,
