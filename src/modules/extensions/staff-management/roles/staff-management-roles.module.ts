@@ -7,6 +7,7 @@ import { StaffManagementCreateRoleController } from './use-cases/staff-managemen
 import { StaffManagementDeleteRoleController } from './use-cases/staff-management-delete-role/staff-management-delete-role.controller';
 import { StaffManagementGetRoleController } from './use-cases/staff-management-get-role/staff-management-get-role.controller';
 import { StaffManagementListRolesController } from './use-cases/staff-management-list-roles/staff-management-list-roles.controller';
+import { StaffManagementListRolesUseCase } from './use-cases/staff-management-list-roles/staff-management-list-roles.use-case';
 import { StaffManagementUpdateRoleController } from './use-cases/staff-management-update-role/staff-management-update-role.controller';
 
 @Module({
@@ -18,5 +19,6 @@ import { StaffManagementUpdateRoleController } from './use-cases/staff-managemen
     StaffManagementUpdateRoleController,
     StaffManagementDeleteRoleController,
   ],
+  providers: [StaffManagementListRolesUseCase],
 })
 export class StaffManagementRolesModule {}

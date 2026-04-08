@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { JWT_SECRET, authCookieName } from 'src/config';
+import { authCookieName, JWT_SECRET } from 'src/config';
 
 import { AuthPayloadDto } from '../../../modules/extensions/auth/dtos/auth-payload.dto';
 

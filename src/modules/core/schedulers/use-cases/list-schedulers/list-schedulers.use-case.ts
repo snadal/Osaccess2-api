@@ -31,6 +31,7 @@ export class ListSchedulersUseCase {
       includeDeleted,
       fields,
       includeRelations,
+      search,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
@@ -60,6 +61,11 @@ export class ListSchedulersUseCase {
       queryBuilder.andWhere('scheduler.extension IN (:...extensions)', {
         extensions,
       });
+    }
+
+    if (search && search.trim()) {
+      const q = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere('LOWER(scheduler.name) LIKE :q', { q });
     }
 
     // INCLUDE DELETED RECORDS

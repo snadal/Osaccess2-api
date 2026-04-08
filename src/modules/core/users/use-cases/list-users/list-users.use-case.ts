@@ -35,6 +35,7 @@ export class ListUsersUseCase {
       includeSensitiveFields,
       fields,
       includeRelations,
+      search,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
@@ -65,6 +66,14 @@ export class ListUsersUseCase {
       queryBuilder.andWhere('user.extension IN (:...extensions)', {
         extensions,
       });
+    }
+
+    if (search && search.trim()) {
+      const q = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere(
+        '(LOWER(user.name) LIKE :q OR LOWER(user.email) LIKE :q OR LOWER(user.phoneNumber) LIKE :q)',
+        { q },
+      );
     }
 
     // INCLUDE DELETED RECORDS

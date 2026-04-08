@@ -5,6 +5,7 @@ import { StaffManagementCreateSchedulerController } from './use-cases/staff-mana
 import { StaffManagementDeleteSchedulerController } from './use-cases/staff-management-delete-scheduler/staff-management-delete-scheduler.controller';
 import { StaffManagementGetSchedulerController } from './use-cases/staff-management-get-scheduler/staff-management-get-scheduler.controller';
 import { StaffManagementListSchedulersController } from './use-cases/staff-management-list-schedulers/staff-management-list-schedulers.controller';
+import { StaffManagementListSchedulersUseCase } from './use-cases/staff-management-list-schedulers/staff-management-list-schedulers.use-case';
 import { StaffManagementUpdateSchedulerController } from './use-cases/staff-management-update-scheduler/staff-management-update-scheduler.controller';
 
 @Module({
@@ -16,5 +17,6 @@ import { StaffManagementUpdateSchedulerController } from './use-cases/staff-mana
     StaffManagementUpdateSchedulerController,
     StaffManagementDeleteSchedulerController,
   ],
+  providers: [StaffManagementListSchedulersUseCase],
 })
 export class StaffManagementSchedulersModule {}

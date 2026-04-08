@@ -33,6 +33,7 @@ export class ListProfilesUseCase {
       extensions,
       fields,
       include,
+      search,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
@@ -58,6 +59,11 @@ export class ListProfilesUseCase {
       queryBuilder.andWhere('profile.extension IN (:...extensions)', {
         extensions,
       });
+    }
+
+    if (search && search.trim()) {
+      const q = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere('LOWER(profile.name) LIKE :q', { q });
     }
 
     // INCLUDE DELETED RECORDS
