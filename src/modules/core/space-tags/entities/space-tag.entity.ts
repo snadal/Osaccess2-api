@@ -6,6 +6,7 @@ import {
   JoinTable,
   ManyToMany,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -17,6 +18,8 @@ export enum SPACE_TAG_ENTITY_FIELDS_ENUM {
   UPDATED_AT = 'updatedAt',
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
+  SPACES = 'spaces',
+  SPACE_IDS = 'spaceIds',
   NAME = 'name',
 }
 
@@ -52,6 +55,9 @@ export class SpaceTag {
     inverseJoinColumn: { name: 'space_id', referencedColumnName: 'id' },
   })
   spaces: Space[];
+
+  @RelationId((spaceTag: SpaceTag) => spaceTag.spaces)
+  spaceIds: number[];
 
   /* PROPERTIES */
 

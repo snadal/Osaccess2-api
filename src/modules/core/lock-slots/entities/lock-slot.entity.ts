@@ -23,6 +23,10 @@ export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   SUB_SPACE_ID = 'subSpaceId',
   LOCK_ID = 'lockId',
+  KEYS = 'keys',
+  KEY_IDS = 'keyIds',
+  LOCK_SLOT_RECORDS = 'lockSlotRecords',
+  LOCK_SLOT_RECORD_IDS = 'lockSlotRecordIds',
   NAME = 'name',
   AUTO_LOCK_TIME = 'autoLockTime',
   HAS_SOUND = 'hasSound',
@@ -79,8 +83,14 @@ export class LockSlot {
   @OneToMany(() => Key, key => key.lockSlot)
   keys: Key[];
 
+  @RelationId((lockSlot: LockSlot) => lockSlot.keys)
+  keyIds: number[];
+
   @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.lockSlot)
   lockSlotRecords: LockSlotRecord[];
+
+  @RelationId((lockSlot: LockSlot) => lockSlot.lockSlotRecords)
+  lockSlotRecordIds: number[];
 
   /* PROPERTIES */
 

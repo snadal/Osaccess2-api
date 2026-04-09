@@ -22,6 +22,14 @@ export enum FLOOR_ENTITY_FIELDS_ENUM {
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
   BUILDING_ID = 'buildingId',
+  SPACES = 'spaces',
+  SPACE_IDS = 'spaceIds',
+  PERMISSIONS = 'permissions',
+  PERMISSION_IDS = 'permissionIds',
+  METHODS = 'methods',
+  METHOD_IDS = 'methodIds',
+  PROFILES = 'profiles',
+  PROFILE_IDS = 'profileIds',
   NAME = 'name',
   DESCRIPTION = 'description',
   FLOOR_NO = 'floorNo',
@@ -65,14 +73,26 @@ export class Floor {
   @OneToMany(() => Space, space => space.floor)
   spaces: Space[];
 
+  @RelationId((floor: Floor) => floor.spaces)
+  spaceIds: number[];
+
   @ManyToMany(() => Permission, permission => permission.floors)
   permissions: Permission[];
+
+  @RelationId((floor: Floor) => floor.permissions)
+  permissionIds: number[];
 
   @ManyToMany(() => Method, method => method.floors)
   methods: Method[];
 
+  @RelationId((floor: Floor) => floor.methods)
+  methodIds: number[];
+
   @ManyToMany(() => Profile, profile => profile.floors)
   profiles: Profile[];
+
+  @RelationId((floor: Floor) => floor.profiles)
+  profileIds: number[];
 
   // Permisions, Methods.
 

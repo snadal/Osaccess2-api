@@ -33,6 +33,18 @@ export enum METHOD_ENTITY_FIELDS_ENUM {
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
   EXTENSION = 'extension',
+  PERMISSION_ID = 'permissionId',
+  CREATED_BY_ID = 'createdById',
+  BUILDINGS = 'buildings',
+  BUILDING_IDS = 'buildingIds',
+  FLOORS = 'floors',
+  FLOOR_IDS = 'floorIds',
+  SPACES = 'spaces',
+  SPACE_IDS = 'spaceIds',
+  SUB_SPACES = 'subSpaces',
+  SUB_SPACE_IDS = 'subSpaceIds',
+  KEYS = 'keys',
+  KEY_IDS = 'keyIds',
   TYPE = 'type',
   VALID_FROM = 'startAt',
   VALID_TO = 'endAt',
@@ -91,6 +103,9 @@ export class Method {
   })
   buildings: Building[];
 
+  @RelationId((method: Method) => method.buildings)
+  buildingIds: number[];
+
   @ManyToMany(() => Floor, floor => floor.methods)
   @JoinTable({
     name: 'join_method_floor',
@@ -98,6 +113,9 @@ export class Method {
     inverseJoinColumn: { name: 'floor_id', referencedColumnName: 'id' },
   })
   floors: Floor[];
+
+  @RelationId((method: Method) => method.floors)
+  floorIds: number[];
 
   @ManyToMany(() => Space, space => space.methods)
   @JoinTable({
@@ -107,6 +125,9 @@ export class Method {
   })
   spaces: Space[];
 
+  @RelationId((method: Method) => method.spaces)
+  spaceIds: number[];
+
   @ManyToMany(() => SubSpace, subSpace => subSpace.methods)
   @JoinTable({
     name: 'join_method_sub_space',
@@ -115,8 +136,14 @@ export class Method {
   })
   subSpaces: SubSpace[];
 
+  @RelationId((method: Method) => method.subSpaces)
+  subSpaceIds: number[];
+
   @OneToMany(() => Key, key => key.method)
   keys: Key[];
+
+  @RelationId((method: Method) => method.keys)
+  keyIds: number[];
 
   /* PROPERTIES */
 

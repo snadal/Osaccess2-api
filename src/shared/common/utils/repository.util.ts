@@ -989,8 +989,20 @@ export class RepositoryUtils {
       // Validate that all requested fields exist in the entity
       const validFields = this.validateEntityFields(repository, fields);
 
-      const selectedFields = validFields.map(field => `${alias}.${field}`);
-      queryBuilder.select(selectedFields);
+      // Only real columns can be selected. RelationId properties are virtual.
+      const entityColumns = this.getEntityColumns(repository);
+      const selectableFields = validFields.filter(field =>
+        entityColumns.includes(field),
+      );
+
+      const selectedFields = selectableFields.map(field => `${alias}.${field}`);
+
+      // If the request only asks for virtual fields (e.g. RelationId), select id at minimum.
+      if (selectedFields.length > 0) {
+        queryBuilder.select(selectedFields);
+      } else {
+        queryBuilder.select(`${alias}.id`);
+      }
 
       // Always include id field
       if (!selectedFields.includes(`${alias}.id`)) {
@@ -1167,6 +1179,17 @@ export class RepositoryUtils {
   }
 
   /**
+   * Gets all relation id property names from entity metadata (RelationId decorator)
+   * @param repository The TypeORM repository
+   * @returns Array of relation id property names
+   */
+  private static getEntityRelationIds<T>(repository: Repository<T>): string[] {
+    return repository.metadata.relationIds.map(
+      relationId => relationId.propertyName,
+    );
+  }
+
+  /**
    * Gets all relation names from entity metadata
    * @param repository The TypeORM repository
    * @returns Array of relation property names
@@ -1210,10 +1233,14 @@ export class RepositoryUtils {
   ): string[] {
     const resolvedEntityName = this.getEntityName(repository);
     const entityColumns = this.getEntityColumns(repository);
+    const entityRelationIds = this.getEntityRelationIds(repository);
+    const validEntityFields = Array.from(
+      new Set([...entityColumns, ...entityRelationIds]),
+    );
 
     // Validate that all requested fields exist in the entity
     const invalidFields = fieldNames.filter(
-      field => !entityColumns.includes(field),
+      field => !validEntityFields.includes(field),
     );
 
     if (invalidFields.length > 0) {
@@ -1223,7 +1250,7 @@ export class RepositoryUtils {
     }
 
     // Return only the valid fields
-    return fieldNames.filter(field => entityColumns.includes(field));
+    return fieldNames.filter(field => validEntityFields.includes(field));
   }
 }
 

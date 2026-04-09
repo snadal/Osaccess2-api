@@ -29,7 +29,16 @@ export enum USER_ENTITY_FIELDS_ENUM {
   ROLE_ID = 'roleId',
   SCHEDULER = 'scheduler',
   SCHEDULER_ID = 'schedulerId',
+  PROFILE = 'profile',
   PROFILE_ID = 'profileId',
+  CREATED_PERMISSIONS = 'createdPermissions',
+  CREATED_PERMISSION_IDS = 'createdPermissionIds',
+  OWNED_PERMISSIONS = 'ownedPermissions',
+  OWNED_PERMISSION_IDS = 'ownedPermissionIds',
+  CREATED_METHODS = 'createdMethods',
+  CREATED_METHOD_IDS = 'createdMethodIds',
+  LOCK_SLOT_RECORDS = 'lockSlotRecords',
+  LOCK_SLOT_RECORD_IDS = 'lockSlotRecordIds',
   EXTENSION = 'extension',
   NAME = 'name',
   EMAIL = 'email',
@@ -105,14 +114,26 @@ export class User {
   @OneToMany(() => Permission, permission => permission.createdBy)
   createdPermissions: Permission[];
 
+  @RelationId((user: User) => user.createdPermissions)
+  createdPermissionIds: number[];
+
   @OneToMany(() => Permission, permission => permission.owner)
   ownedPermissions: Permission[];
+
+  @RelationId((user: User) => user.ownedPermissions)
+  ownedPermissionIds: number[];
 
   @OneToMany(() => Method, method => method.createdBy)
   createdMethods: Method[];
 
+  @RelationId((user: User) => user.createdMethods)
+  createdMethodIds: number[];
+
   @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.user)
   lockSlotRecords: LockSlotRecord[];
+
+  @RelationId((user: User) => user.lockSlotRecords)
+  lockSlotRecordIds: number[];
 
   /* PROPERTIES */
 

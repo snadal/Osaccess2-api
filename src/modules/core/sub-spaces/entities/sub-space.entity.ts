@@ -27,6 +27,14 @@ export enum SUB_SPACE_ENTITY_FIELDS_ENUM {
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
   SPACE_ID = 'spaceId',
+  PERMISSIONS = 'permissions',
+  PERMISSION_IDS = 'permissionIds',
+  METHODS = 'methods',
+  METHOD_IDS = 'methodIds',
+  PROFILES = 'profiles',
+  PROFILE_IDS = 'profileIds',
+  LOCK_SLOTS = 'lockSlots',
+  LOCK_SLOT_IDS = 'lockSlotIds',
   TYPE = 'type',
   NAME = 'name',
   DESCRIPTION = 'description',
@@ -69,14 +77,26 @@ export class SubSpace {
   @ManyToMany(() => Permission, permission => permission.subSpaces)
   permissions: Permission[];
 
+  @RelationId((subSpace: SubSpace) => subSpace.permissions)
+  permissionIds: number[];
+
   @ManyToMany(() => Method, method => method.subSpaces)
   methods: Method[];
+
+  @RelationId((subSpace: SubSpace) => subSpace.methods)
+  methodIds: number[];
 
   @ManyToMany(() => Profile, profile => profile.subSpaces)
   profiles: Profile[];
 
+  @RelationId((subSpace: SubSpace) => subSpace.profiles)
+  profileIds: number[];
+
   @OneToMany(() => LockSlot, lockSlot => lockSlot.subSpace)
   lockSlots: LockSlot[];
+
+  @RelationId((subSpace: SubSpace) => subSpace.lockSlots)
+  lockSlotIds: number[];
 
   /* PROPERTIES */
 

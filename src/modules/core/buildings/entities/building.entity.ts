@@ -9,6 +9,7 @@ import {
   ManyToMany,
   OneToMany,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -18,6 +19,14 @@ export enum BUILDING_ENTITY_FIELDS_ENUM {
   UPDATED_AT = 'updatedAt',
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
+  FLOORS = 'floors',
+  FLOOR_IDS = 'floorIds',
+  PERMISSIONS = 'permissions',
+  PERMISSION_IDS = 'permissionIds',
+  METHODS = 'methods',
+  METHOD_IDS = 'methodIds',
+  PROFILES = 'profiles',
+  PROFILE_IDS = 'profileIds',
   NAME = 'name',
   DESCRIPTION = 'description',
   BUILD_NO = 'buildNo',
@@ -54,14 +63,26 @@ export class Building {
   @OneToMany(() => Floor, floor => floor.building)
   floors: Floor[];
 
+  @RelationId((building: Building) => building.floors)
+  floorIds: number[];
+
   @ManyToMany(() => Permission, permission => permission.buildings)
   permissions: Permission[];
+
+  @RelationId((building: Building) => building.permissions)
+  permissionIds: number[];
 
   @ManyToMany(() => Method, method => method.buildings)
   methods: Method[];
 
+  @RelationId((building: Building) => building.methods)
+  methodIds: number[];
+
   @ManyToMany(() => Profile, profile => profile.buildings)
   profiles: Profile[];
+
+  @RelationId((building: Building) => building.profiles)
+  profileIds: number[];
 
   // Permisions, Methods.
 

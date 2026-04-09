@@ -27,6 +27,10 @@ export enum KEY_ENTITY_FIELDS_ENUM {
   EXTENSION = 'extension',
   METHOD_ID = 'methodId',
   LOCK_SLOT_ID = 'lockSlotId',
+  LOCK_SLOT_RECORDS = 'lockSlotRecords',
+  LOCK_SLOT_RECORD_IDS = 'lockSlotRecordIds',
+  JOBS = 'jobs',
+  JOB_IDS = 'jobIds',
   TYPE = 'type',
   VALID_FROM = 'validFrom',
   VALID_TO = 'validTo',
@@ -88,8 +92,14 @@ export class Key {
   @OneToMany(() => LockSlotRecord, lockSlotRecord => lockSlotRecord.key)
   lockSlotRecords: LockSlotRecord[];
 
+  @RelationId((key: Key) => key.lockSlotRecords)
+  lockSlotRecordIds: number[];
+
   @OneToMany(() => Job, job => job.key)
   jobs: Job[];
+
+  @RelationId((key: Key) => key.jobs)
+  jobIds: number[];
 
   /* PROPERTIES */
 

@@ -33,8 +33,18 @@ export enum PERMISSION_ENTITY_FIELDS_ENUM {
   CHECK_IN_AT = 'checkInAt',
   CHECK_OUT_AT = 'checkOutAt',
   INVALIDATE_CONFLICTING_RESERVATIONS = 'invalidateConflictingReservations',
+  METHODS = 'methods',
+  METHOD_IDS = 'methodIds',
   CREATED_BY_ID = 'createdById',
   OWNER_ID = 'ownerId',
+  BUILDINGS = 'buildings',
+  BUILDING_IDS = 'buildingIds',
+  FLOORS = 'floors',
+  FLOOR_IDS = 'floorIds',
+  SPACES = 'spaces',
+  SPACE_IDS = 'spaceIds',
+  SUB_SPACES = 'subSpaces',
+  SUB_SPACE_IDS = 'subSpaceIds',
   TYPE = 'type',
 }
 
@@ -77,6 +87,9 @@ export class Permission {
   @OneToMany(() => Method, method => method.permission)
   methods: Method[];
 
+  @RelationId((permission: Permission) => permission.methods)
+  methodIds: number[];
+
   @ManyToOne(() => User, user => user.createdPermissions, { nullable: false })
   createdBy: User;
 
@@ -97,6 +110,9 @@ export class Permission {
   })
   buildings: Building[];
 
+  @RelationId((permission: Permission) => permission.buildings)
+  buildingIds: number[];
+
   @ManyToMany(() => Floor, floor => floor.permissions)
   @JoinTable({
     name: 'join_permission_floor',
@@ -104,6 +120,9 @@ export class Permission {
     inverseJoinColumn: { name: 'floor_id', referencedColumnName: 'id' },
   })
   floors: Floor[];
+
+  @RelationId((permission: Permission) => permission.floors)
+  floorIds: number[];
 
   @ManyToMany(() => Space, space => space.permissions)
   @JoinTable({
@@ -113,6 +132,9 @@ export class Permission {
   })
   spaces: Space[];
 
+  @RelationId((permission: Permission) => permission.spaces)
+  spaceIds: number[];
+
   @ManyToMany(() => SubSpace, subSpace => subSpace.permissions)
   @JoinTable({
     name: 'join_permission_sub_space',
@@ -120,6 +142,9 @@ export class Permission {
     inverseJoinColumn: { name: 'sub_space_id', referencedColumnName: 'id' },
   })
   subSpaces: SubSpace[];
+
+  @RelationId((permission: Permission) => permission.subSpaces)
+  subSpaceIds: number[];
 
   /* PROPERTIES */
 

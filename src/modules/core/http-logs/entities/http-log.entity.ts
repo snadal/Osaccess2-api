@@ -23,6 +23,7 @@ export enum HTTP_LOG_ENTITY_FIELDS_ENUM {
   USER = 'user',
   USER_ID_RELATION = 'userIdRelation',
   API_KEY_ID = 'apiKeyId',
+  DIRECTION = 'direction',
   METHOD = 'method',
   URL = 'url',
   STATUS_CODE = 'statusCode',

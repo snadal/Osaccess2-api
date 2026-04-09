@@ -5,6 +5,7 @@ import {
   Entity,
   OneToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -15,6 +16,7 @@ export enum GATEWAY_ENTITY_FIELDS_ENUM {
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
   GATEWAY_SLOT = 'gatewaySlot',
+  GATEWAY_SLOT_ID = 'gatewaySlotId',
   EXTERNAL_ID = 'externalId',
   NAME = 'name',
   ALIAS = 'alias',
@@ -52,6 +54,9 @@ export class Gateway {
     nullable: true,
   })
   gatewaySlot: GatewaySlot;
+
+  @RelationId((gateway: Gateway) => gateway.gatewaySlot)
+  gatewaySlotId: number;
 
   /* PROPERTIES */
 

@@ -21,6 +21,12 @@ export enum LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM {
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
   IS_ACTIVE = 'isActive',
+  LOCK_SLOT = 'lockSlot',
+  LOCK_SLOT_ID = 'lockSlotId',
+  KEY = 'key',
+  KEY_ID = 'keyId',
+  USER = 'user',
+  USER_ID = 'userId',
 }
 
 export enum LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM {

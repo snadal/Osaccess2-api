@@ -28,6 +28,16 @@ export enum SPACE_ENTITY_FIELDS_ENUM {
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
   FLOOR_ID = 'floorId',
+  SPACE_TAGS = 'spaceTags',
+  SPACE_TAG_IDS = 'spaceTagIds',
+  PERMISSIONS = 'permissions',
+  PERMISSION_IDS = 'permissionIds',
+  METHODS = 'methods',
+  METHOD_IDS = 'methodIds',
+  PROFILES = 'profiles',
+  PROFILE_IDS = 'profileIds',
+  SUB_SPACES = 'subSpaces',
+  SUB_SPACE_IDS = 'subSpaceIds',
   TYPE = 'type',
   CODE = 'code',
   DESCRIPTION = 'description',
@@ -75,17 +85,32 @@ export class Space {
   @ManyToMany(() => SpaceTag, spaceTag => spaceTag.spaces)
   spaceTags: SpaceTag[];
 
+  @RelationId((space: Space) => space.spaceTags)
+  spaceTagIds: number[];
+
   @ManyToMany(() => Permission, permission => permission.spaces)
   permissions: Permission[];
+
+  @RelationId((space: Space) => space.permissions)
+  permissionIds: number[];
 
   @ManyToMany(() => Method, method => method.spaces)
   methods: Method[];
 
+  @RelationId((space: Space) => space.methods)
+  methodIds: number[];
+
   @ManyToMany(() => Profile, profile => profile.spaces)
   profiles: Profile[];
 
+  @RelationId((space: Space) => space.profiles)
+  profileIds: number[];
+
   @OneToMany(() => SubSpace, subSpace => subSpace.space)
   subSpaces: SubSpace[];
+
+  @RelationId((space: Space) => space.subSpaces)
+  subSpaceIds: number[];
 
   /* PROPERTIES */
 
