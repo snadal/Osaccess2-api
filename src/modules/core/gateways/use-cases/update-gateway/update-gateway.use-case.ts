@@ -1,12 +1,9 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Gateway } from 'src/modules/core/gateways/entities/gateway.entity';
 import { GetGatewayUseCase } from 'src/modules/core/gateways/use-cases/get-gateway/get-gateway.use-case';
 import { UpdateGatewayDto } from 'src/modules/core/gateways/use-cases/update-gateway/update-gateway.dto';
@@ -19,7 +16,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class UpdateGatewayUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly getGatewayUseCase: GetGatewayUseCase,
     private readonly logger: ConsoleLoggerService,

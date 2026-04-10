@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -13,7 +11,6 @@ import { DeleteEmailTemplateDto } from './delete-email-template.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteEmailTemplateUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}

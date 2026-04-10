@@ -54,7 +54,7 @@ export class ApiKeyOrJwtGuard {
 
     if (isApiKey) {
       // STEP 2A: Endpoint allows API Key - check if there's API Key in request
-      const apiKey = request.headers['x-api-key'] || request.query.apiKey;
+      const apiKey = request.headers['x-api-key'];
 
       if (apiKey) {
         // STEP 2A.1: There's API Key - try API Key authentication

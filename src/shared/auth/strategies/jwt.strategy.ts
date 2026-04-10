@@ -14,9 +14,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         ExtractJwt.fromAuthHeaderAsBearerToken(),
         // Extract from query parameter (accessToken)
         ExtractJwt.fromUrlQueryParameter('accessToken'),
-        // Extract from HttpOnly cookie
+        // Extract from HttpOnly cookie (must return null, not undefined, for passport-jwt)
         (request: { cookies?: Record<string, string> } | undefined) =>
-          request?.cookies?.[authCookieName],
+          request?.cookies?.[authCookieName] ?? null,
       ]),
       ignoreExpiration: false,
       secretOrKey: JWT_SECRET,

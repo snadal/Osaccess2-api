@@ -1,7 +1,6 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import axios from 'axios';
-import { Request } from 'express';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { OmnilockGetCredentialsUseCase } from '../../../../shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import {
@@ -12,7 +11,7 @@ import {
 @Injectable({ scope: Scope.REQUEST })
 export class OmnilockGetClientHotelInfoUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
   ) {}
 
@@ -25,7 +24,7 @@ export class OmnilockGetClientHotelInfoUseCase {
     let { clientId, clientSecret } = omnilockGetClientHotelInfoDto;
 
     // Retrieve tenant information
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
 
     // Retrieve Omnilock service URL from tenant
     const effectiveOmnilockServiceUrl =

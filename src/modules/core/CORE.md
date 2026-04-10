@@ -170,6 +170,7 @@ export class User {
 export class CreateUserUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
+    private readonly requestContext: RequestContextService, // ← contexto HTTP centralizado
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -213,6 +214,39 @@ export class CreateUserUseCase {
   }
 }
 ```
+
+### Acceso al Contexto HTTP: RequestContextService
+
+Los use-cases que necesitan saber quién hace la petición o en qué tenant se ejecutan deben usar `RequestContextService`, **nunca** `@Inject(REQUEST)`.
+
+```typescript
+// ✅ CORRECTO: acceder al usuario autenticado desde el contexto centralizado
+@Injectable({ scope: Scope.REQUEST })
+export class CreateActivityUseCase {
+  constructor(
+    private readonly repositoryService: RepositoryService,
+    private readonly requestContext: RequestContextService,
+    private readonly logger: ConsoleLoggerService,
+  ) {}
+
+  async execute(dto: CreateActivityDto) {
+    const actorId = this.requestContext.currentUser?.id;
+    // ...
+  }
+}
+
+// ❌ INCORRECTO: inyectar el objeto Request crudo en un use-case de negocio
+@Injectable({ scope: Scope.REQUEST })
+export class CreateActivityUseCase {
+  constructor(
+    @Inject(REQUEST) private readonly request: Request, // ← nunca en business logic
+  ) {}
+}
+```
+
+`@Inject(REQUEST)` solo es legítimo en:
+- `RequestContextService` (infraestructura que origina el contexto)
+- `ValidationPipe` (infraestructura que escribe en `request.headers`)
 
 ### Module Structure
 
@@ -368,13 +402,15 @@ exports: [
 - [ ] Each feature has its own folder with `entities/` and `use-cases/`
 - [ ] Entities have clear sections: `PRIMARY COLUMNS`, `RELATIONS`, `PROPERTIES`
 - [ ] Use `isActive` for soft delete on all entities
-- [ ] Use `select: false` on sensitive fields (passwords, tokens)
+- [ ] Use `select: false` on sensitive fields (passwords, tokens, API keys)
 - [ ] All use cases use `Scope.REQUEST`
 - [ ] DTOs use proper Swagger decorators (`@ApiProperty` / `@ApiPropertyOptional`)
 - [ ] Sensitive data is removed before returning responses
 - [ ] Use `RepositoryUtils` for all database operations
 - [ ] Feature repositories are never injected directly in other features
 - [ ] Use other feature's use cases for cross-feature data access
+- [ ] Access HTTP context via `RequestContextService`, **never** via `@Inject(REQUEST)` in business logic
+- [ ] All `process.env` reads are in `src/config/index.ts`; rest of the code imports from there
 
 ---
 

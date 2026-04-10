@@ -1,11 +1,9 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -24,7 +22,6 @@ import { UpdateTenantDto } from './update-tenant.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class UpdateTenantUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
     private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly logger: ConsoleLoggerService,

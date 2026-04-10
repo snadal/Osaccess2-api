@@ -1,11 +1,9 @@
 import {
   ForbiddenException,
-  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
@@ -15,7 +13,6 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 @Injectable()
 export class PostValidateUserUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
   ) {}

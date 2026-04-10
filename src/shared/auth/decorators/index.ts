@@ -10,3 +10,7 @@
 export { ApiKey, IS_API_KEY_KEY } from './api-key.decorator';
 export { IS_PUBLIC_KEY, Public } from './public.decorator';
 export { Roles } from './roles.decorator';
+export {
+  SKIP_TENANT_VALIDATION_KEY,
+  SkipTenantValidation,
+} from './skip-tenant-validation.decorator';

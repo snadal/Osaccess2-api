@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import {
   Key,
   KEY_ENTITY_FIELDS_ENUM,
@@ -27,7 +25,6 @@ import { ListLockSlotRecordsDto } from './list-lock-slot-records.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class ListLockSlotRecordsUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly listKeysUseCase: ListKeysUseCase,

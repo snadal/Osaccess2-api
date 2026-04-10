@@ -1,14 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
@@ -23,16 +20,18 @@ import {
 } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { User } from 'src/modules/core/users/entities/user.entity';
+import { CreateUserDto } from 'src/modules/core/users/use-cases/create-user/create-user.dto';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { GenerateHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GenerateHotelManagementCheckInUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createUserUseCase: CreateUserUseCase,
@@ -125,7 +124,7 @@ export class GenerateHotelManagementCheckInUseCase {
 
     const spaceCode = spaces[0].code || subSpaces[0].space.code;
 
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
     // Código simple tipo vuelo: 6 caracteres alfanuméricos (ej. AB3X9K).
     const reservationCode =
       code ||
@@ -146,7 +145,9 @@ export class GenerateHotelManagementCheckInUseCase {
       `Creating guest user for space code: ${spaceCode}`,
     );
 
-    const baseGuestPayload = {
+    // Build the guest user payload. Assign email separately to avoid
+    // TypeScript's limited inference on conditional spreads.
+    const baseGuestPayload: CreateUserDto = {
       extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
       name:
         'Guest@' +
@@ -154,10 +155,11 @@ export class GenerateHotelManagementCheckInUseCase {
           tenant.infrastructureCodeDigitsForRoomSpaces,
           spaceCode,
         ),
-      // If email is provided, try to attach it so that the guest user
-      // can be associated to that email for future check-ins.
-      ...(email ? { email } : {}),
-    } as any;
+    };
+    // If email is provided, attach it so the guest can be re-used on future check-ins.
+    if (email) {
+      baseGuestPayload.email = email;
+    }
 
     try {
       const guestUserResponse =
@@ -171,15 +173,14 @@ export class GenerateHotelManagementCheckInUseCase {
           `Guest user with email ${email} already exists for HOTEL_MANAGEMENT extension, reusing existing user`,
         );
 
-        // Reuse existing user via ListUsersUseCase (filter by extension)
+        // Reuse existing user via ListUsersUseCase (filter by extension, then by email in memory).
+        // limit: -1 disables pagination and fetches all users for the extension.
         const existingUsersResponse = await this.listUsersUseCase.execute({
           extensions: [
             EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
           ],
-          // We will filter by email in memory because ListUsersDto
-          // does not yet support direct email filtering.
           limit: -1,
-        } as any);
+        });
 
         const existing =
           existingUsersResponse.data.find(
@@ -225,7 +226,7 @@ export class GenerateHotelManagementCheckInUseCase {
       code: reservationCode,
       isReserved: true,
       extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
-    } as any);
+    });
     guestPermission = guestPermissionResponse.data;
 
     // CREATE REQUESTED METHODS

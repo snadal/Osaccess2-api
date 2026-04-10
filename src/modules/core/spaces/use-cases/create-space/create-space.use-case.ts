@@ -1,12 +1,9 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
 import { GetFloorUseCase } from 'src/modules/core/floors/use-cases/get-floor/get-floor.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
@@ -29,7 +26,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateSpaceUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,

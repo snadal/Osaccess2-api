@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { OSAdminListOsaccessDefaultEmailTemplatesUseCase } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/use-cases/osadmin-list-osaccess-default-email-templates/osadmin-list-osaccess-default-email-templates.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -13,7 +11,6 @@ import { EmailTemplate } from '../../entities/email-template.entity';
 @Injectable({ scope: Scope.REQUEST })
 export class PullEmailTemplateUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly osadminListOsaccessDefaultEmailTemplatesUseCase: OSAdminListOsaccessDefaultEmailTemplatesUseCase,

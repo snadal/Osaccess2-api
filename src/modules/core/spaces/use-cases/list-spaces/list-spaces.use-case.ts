@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import {
   Space,
   SPACE_ENTITY_INCLUDE_ENUM,
@@ -19,7 +17,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class ListSpacesUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}

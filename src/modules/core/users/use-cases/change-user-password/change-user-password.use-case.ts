@@ -1,13 +1,10 @@
 import {
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnauthorizedException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
-import { Request } from 'express';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -21,7 +18,6 @@ import { ChangeUserPasswordDto } from './change-user-password.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class ChangeUserPasswordUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,

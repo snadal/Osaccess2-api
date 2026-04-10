@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
@@ -17,7 +15,6 @@ import { ListKeysDto } from './list-keys.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class ListKeysUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}

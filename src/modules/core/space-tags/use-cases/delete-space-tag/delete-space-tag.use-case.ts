@@ -1,6 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -13,7 +11,6 @@ import { DeleteSpaceTagDto } from './delete-space-tag.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteSpaceTagUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}

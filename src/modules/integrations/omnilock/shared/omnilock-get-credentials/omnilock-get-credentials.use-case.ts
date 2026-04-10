@@ -1,7 +1,6 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { OMNILOCK_KEYS } from '../../constants/omnilock-keys.constant';
@@ -13,7 +12,7 @@ import {
 @Injectable({ scope: Scope.REQUEST })
 export class OmnilockGetCredentialsUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -26,7 +25,7 @@ export class OmnilockGetCredentialsUseCase {
       getOmnilockCredentialsDto;
 
     // Retrieve tenant information
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
 
     if (!omnilockServiceUrl && !omnilockId && !tenant) {
       throw new BadRequestException(

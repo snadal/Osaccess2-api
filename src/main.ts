@@ -6,6 +6,7 @@ import { AppModule } from 'src/app.module';
 import {
   API_VERSION,
   corsOptions,
+  JWT_SECRET,
   NODE_ENV,
   PORT,
   swaggerConfig,
@@ -14,6 +15,24 @@ import {
 
 async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');
+
+  // Fail fast in production if JWT_SECRET is missing or still the insecure default
+  const isProduction = NODE_ENV === 'production';
+  const isInsecureSecret = !JWT_SECRET || JWT_SECRET === 'your_jwt_secret';
+  if (isProduction && isInsecureSecret) {
+    logger.error(
+      'JWT_SECRET environment variable is not set or is using the insecure default value. ' +
+        'Set a strong, unique secret before starting the service in production.',
+    );
+    process.exit(1);
+  }
+  if (!isProduction && isInsecureSecret) {
+    logger.warn(
+      'JWT_SECRET is using the insecure default value. ' +
+        'This is only permitted in development — never deploy this to production.',
+    );
+  }
+
   const app = await NestFactory.create(AppModule);
 
   // Enable CORS with the configured options.

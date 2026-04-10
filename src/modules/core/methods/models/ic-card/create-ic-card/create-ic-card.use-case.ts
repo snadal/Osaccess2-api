@@ -1,13 +1,10 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { CreateKeyUseCase } from 'src/modules/core/keys/use-cases/create-key/create-key.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
@@ -29,7 +26,6 @@ import { CreateIcCardDto } from './create-ic-card.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateIcCardUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getMethodUseCase: GetMethodUseCase,

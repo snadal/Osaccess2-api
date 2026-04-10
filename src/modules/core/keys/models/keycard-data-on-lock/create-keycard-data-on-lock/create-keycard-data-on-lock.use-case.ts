@@ -1,13 +1,10 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
@@ -21,6 +18,7 @@ import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { OmnilockCreateCardUseCase } from 'src/modules/integrations/omnilock/modules/cards/use-cases/omnilock-create-card/omnilock-create-card.use-case';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreateKeycardDataOnLockDto } from './create-keycard-data-on-lock.dto';
@@ -37,7 +35,7 @@ import { CreateKeycardDataOnLockDto } from './create-keycard-data-on-lock.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateKeycardDataOnLockUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
@@ -62,7 +60,7 @@ export class CreateKeycardDataOnLockUseCase {
 
     // TENANT VALIDATION FROM REQUEST
 
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
     }

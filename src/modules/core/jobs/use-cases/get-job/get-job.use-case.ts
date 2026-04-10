@@ -1,12 +1,9 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Job } from 'src/modules/core/jobs/entities/job.entity';
 import { GetJobDto } from 'src/modules/core/jobs/use-cases/get-job/get-job.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -18,7 +15,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class GetJobUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}

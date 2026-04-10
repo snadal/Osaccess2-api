@@ -1,6 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
@@ -17,7 +15,6 @@ import { ListProfilesDto } from './list-profiles.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class ListProfilesUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}

@@ -1,6 +1,4 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
@@ -9,13 +7,14 @@ import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profi
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { StaffManagementCreateUserDto } from './staff-management-create-user.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class StaffManagementCreateUserUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
     private readonly getProfileUseCase: GetProfileUseCase,
@@ -74,8 +73,7 @@ export class StaffManagementCreateUserUseCase {
     validTo.setFullYear(validTo.getFullYear() + 1);
 
     // Get the user ID from request (the user creating this staff)
-    const userFromRequest = (this.request as any).user;
-    const createdById = userFromRequest?.id || createdUser.id;
+    const createdById = this.requestContext.currentUser?.id ?? createdUser.id;
 
     // Create permission for the staff
     // If PROFILE_BASED: uses entities from profile (no entities needed in DTO)

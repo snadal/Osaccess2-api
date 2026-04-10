@@ -1,19 +1,17 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnauthorizedException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { OmnilockUnlockLockUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-unlock-lock/omnilock-unlock-lock.use-case';
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { GetLockSlotUseCase } from '../get-lock-slot/get-lock-slot.use-case';
@@ -32,7 +30,7 @@ import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-open
 @Injectable({ scope: Scope.REQUEST })
 export class ExecuteLockSlotRemoteOpeningUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
@@ -47,7 +45,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     const { id } = executeLockSlotRemoteOpeningDto;
 
     // Get tenant from request
-    const tenant = (this.request as any).tenant;
+    const tenant = this.requestContext.tenant;
 
     if (!tenant) {
       throw new BadRequestException('Tenant not found in request.');
@@ -84,7 +82,8 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
 
     // Resolve user: optional userId in DTO (e.g. guest flow uses permission owner), otherwise request.user
     const requestedUserId =
-      executeLockSlotRemoteOpeningDto.userId ?? (this.request as any).user?.id;
+      executeLockSlotRemoteOpeningDto.userId ??
+      this.requestContext.currentUser?.id;
 
     if (!requestedUserId) {
       throw new UnauthorizedException('User not found in request.');

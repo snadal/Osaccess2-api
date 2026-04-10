@@ -1,14 +1,11 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
@@ -23,6 +20,7 @@ import { OmnilockSendKeyUseCase } from 'src/modules/integrations/omnilock/module
 import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/signin/use-cases/omnilock-login/omnilock-login.use-case';
 import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-create-user/omnilock-create-user.use-case';
 import { OmnilockDeleteUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-delete-user/omnilock-delete-user.use-case';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { Method } from '../../../../methods/entities/method.entity';
@@ -62,7 +60,7 @@ import { CreateMobileKeyDto } from './create-mobile-key.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateMobileKeyUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly getMethodUseCase: GetMethodUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly omnilockCreateUserUseCase: OmnilockCreateUserUseCase,
@@ -87,7 +85,7 @@ export class CreateMobileKeyUseCase {
     }
 
     // TENANT VALIDATION FROM REQUEST
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
     }

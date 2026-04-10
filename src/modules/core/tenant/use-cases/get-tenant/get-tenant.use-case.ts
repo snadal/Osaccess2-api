@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -13,7 +11,6 @@ import { GetTenantDto } from './get-tenant.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class GetTenantUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -26,17 +23,6 @@ export class GetTenantUseCase {
     const { fields, includeSensitiveData } = getTenantDto;
 
     // INPUT VALIDATION
-
-    // ROLE VALIDATION
-
-    /* if (includeSensitiveData) {
-      const user = this.request.user;
-      if (user.role !== USER_ENTITY_ROLE_ENUM.ADMIN) {
-        throw new ForbiddenException(
-          'You are not authorized to access this resource.',
-        );
-      }
-    } */
 
     // REPOSITORY
 

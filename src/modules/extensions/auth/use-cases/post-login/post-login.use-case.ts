@@ -1,5 +1,4 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthPayloadDto } from 'src/modules/extensions/auth/dtos/auth-payload.dto';
 import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
@@ -10,7 +9,6 @@ export class PostLoginUseCase {
   constructor(
     private readonly jwtService: JwtService,
     private readonly postValidateUserUseCase: PostValidateUserUseCase,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
   async execute(postLoginDto: PostLoginDto): Promise<any> {

@@ -1,10 +1,9 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -25,7 +24,7 @@ import { DeleteKeyDto } from './delete-key.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteKeyUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getMethodUseCase: GetMethodUseCase,
@@ -42,10 +41,6 @@ export class DeleteKeyUseCase {
     // INPUT VALIDATION
 
     ValidationUtils.validateRequiredFields({ id });
-
-    // TIME
-
-    const timeStartInvalidation = new Date();
 
     // REPOSITORY
 
@@ -73,62 +68,29 @@ export class DeleteKeyUseCase {
       throw new BadRequestException('Method not found.');
     }
 
-    const requestUser = (this.request as any)?.user;
+    const requestUser = this.requestContext.currentUser;
     this.logger.debug(
       'DeleteKeyUseCase',
       `User ${requestUser?.id} has started to delete key ${existingKey.id} with method ${method.id} and lock slot ${existingKey.lockSlotId}`,
     );
 
-    // Initialize remote invalidation succeeded flag.
-    // If none of the remote invalidations succeed, the key will not be marked as invalidated.
-    let remoteInvalidationSucceeded = false;
+    // EXTERNAL INVALIDATION + LOCAL SOFT-DELETE
 
-    if (existingKey.isRecorded) {
-      try {
-        switch (method.type) {
-          case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
-            await this.deleteMobileKeyUseCase.execute({
-              id: existingKey.id,
-            });
-            remoteInvalidationSucceeded = true;
-            break;
-          case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
-            await this.deleteKeycardDataOnLockUseCase.execute({
-              id: existingKey.id,
-            });
-            remoteInvalidationSucceeded = true;
-            break;
-          case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
-            await this.deletePinCodeUseCase.execute({
-              id: existingKey.id,
-            });
-            remoteInvalidationSucceeded = true;
-            break;
-          default:
-            break;
-        }
-      } catch (error) {
-        this.logger.error('DeleteKeyUseCase', error.message, error.stack);
-        existingKey.error = error.message;
-      }
+    const { remoteSucceeded, error } = await this.invokeExternalInvalidation(
+      existingKey,
+      method.type,
+    );
 
-      if (remoteInvalidationSucceeded) {
-        existingKey.invalidationTime =
-          new Date().getTime() - timeStartInvalidation.getTime();
-      }
+    if (error) {
+      existingKey.error = error;
     }
-
-    // SOFT DELETE MODEL
 
     if (existingKey.isActive) {
       existingKey.isActive = false;
-
-      // Only mark as invalidated if the remote invalidation succeeded.
-      if (remoteInvalidationSucceeded) {
+      if (remoteSucceeded) {
         existingKey.isInvalidated = true;
         existingKey.invalidatedAt = existingKey.invalidatedAt || new Date();
       }
-
       existingKey.deletedAt = new Date();
       await RepositoryUtils.save({
         repository: keyRepository,
@@ -150,5 +112,49 @@ export class DeleteKeyUseCase {
         message: `Key ${existingKey.id} deleted successfully with method ${method.id} and lock slot ${existingKey.lockSlotId}`,
       },
     };
+  }
+
+  /**
+   * Calls the remote (external) invalidation for a key based on its method type.
+   * Does NOT write to the database — callers are responsible for local soft-delete.
+   *
+   * Used by cascade-delete flows (DeletePermissionUseCase) that need to separate
+   * external API calls from a single atomic DB transaction.
+   */
+  async invokeExternalInvalidation(
+    key: Key,
+    methodType: METHOD_ENTITY_TYPE_ENUM,
+  ): Promise<{ remoteSucceeded: boolean; error?: string }> {
+    if (!key.isRecorded) {
+      return { remoteSucceeded: false };
+    }
+
+    const timeStart = new Date();
+
+    try {
+      switch (methodType) {
+        case METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY:
+          await this.deleteMobileKeyUseCase.execute({ id: key.id });
+          break;
+        case METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_LOCK:
+          await this.deleteKeycardDataOnLockUseCase.execute({ id: key.id });
+          break;
+        case METHOD_ENTITY_TYPE_ENUM.PIN_CODE:
+          await this.deletePinCodeUseCase.execute({ id: key.id });
+          break;
+        default:
+          return { remoteSucceeded: false };
+      }
+
+      key.invalidationTime = new Date().getTime() - timeStart.getTime();
+      return { remoteSucceeded: true };
+    } catch (error) {
+      this.logger.error(
+        'DeleteKeyUseCase.invokeExternalInvalidation',
+        error.message,
+        error.stack,
+      );
+      return { remoteSucceeded: false, error: error.message };
+    }
   }
 }

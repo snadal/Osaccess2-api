@@ -1,6 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope } from '@nestjs/common';
 import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -15,7 +13,6 @@ import { CreateRoleDto } from './create-role.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateRoleUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly listUsersUseCase: ListUsersUseCase,

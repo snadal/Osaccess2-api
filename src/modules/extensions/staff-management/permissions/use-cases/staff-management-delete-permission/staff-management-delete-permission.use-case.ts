@@ -1,24 +1,22 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { DeletePermissionDto } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.dto';
 import { DeletePermissionUseCase } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.use-case';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { StaffManagementDeletePermissionDto } from './staff-management-delete-permission.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class StaffManagementDeletePermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly getPermissionUseCase: GetPermissionUseCase,
     private readonly deletePermissionUseCase: DeletePermissionUseCase,
   ) {}
@@ -26,7 +24,7 @@ export class StaffManagementDeletePermissionUseCase {
   async execute(
     dto: StaffManagementDeletePermissionDto,
   ): Promise<CommonDeleteResponseDto> {
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
     }

@@ -1,13 +1,10 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   Scope,
   UnauthorizedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
@@ -21,6 +18,7 @@ import {
 import { GetMethodUseCase } from 'src/modules/core/methods/use-cases/get-method/get-method.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -42,7 +40,7 @@ import { CreateKeyDto } from './create-key.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateKeyUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getMethodUseCase: GetMethodUseCase,
@@ -137,7 +135,7 @@ export class CreateKeyUseCase {
       logger: this.logger,
     });
 
-    const requestUser = (this.request as any)?.user;
+    const requestUser = this.requestContext.currentUser;
     this.logger.debug(
       'CreateKeyUseCase',
       `User ${requestUser?.id} has started to create a new key with id ${savedKey.id} for method ${method.id} and lock slot ${lockSlot.id}`,

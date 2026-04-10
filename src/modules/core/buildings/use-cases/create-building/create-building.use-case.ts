@@ -1,6 +1,4 @@
-import { ConflictException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { ConflictException, Injectable, Scope } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -13,9 +11,8 @@ import { CreateBuildingDto } from './create-building.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateBuildingUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
-    private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(

@@ -1,8 +1,6 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
-import { Request } from 'express';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { CreateLockSlotRecordUseCase } from 'src/modules/core/lock-slot-records/use-cases/create-lock-slot-record/create-lock-slot-record.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -16,7 +14,6 @@ import {
 @Injectable({ scope: Scope.REQUEST })
 export class OmnilockExtensionWebhookUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly createLockSlotRecordUseCase: CreateLockSlotRecordUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}

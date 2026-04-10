@@ -1,15 +1,13 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   Scope,
   UnauthorizedException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
-import { Request } from 'express';
 import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/http-logs/entities/http-log.entity';
 import { CreateHttpLogUseCase } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.use-case';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { OMNILOCK_ERROR_CODES } from '../../constants/omnilock-error-codes.constant';
@@ -23,7 +21,7 @@ import {
 @Injectable({ scope: Scope.REQUEST })
 export class OmnilockHttpClientUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly createHttpLogUseCase: CreateHttpLogUseCase,
@@ -40,7 +38,7 @@ export class OmnilockHttpClientUseCase {
     accessToken,
   }: OmnilockHttpClientDto): Promise<{ data: TResponse }> {
     // Get the current tenant from the HTTP request
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
     if (!tenant) {
       // If there is no tenant found, throw an error
       throw new Error('Tenant not found on request.');
@@ -237,7 +235,7 @@ export class OmnilockHttpClientUseCase {
   }): Promise<void> {
     try {
       const responseTime = Date.now() - params.startTime;
-      const user = (this.request as any)?.user;
+      const user = this.requestContext.currentUser;
       await this.createHttpLogUseCase.execute({
         direction: HTTP_LOG_DIRECTION_ENUM.OUTBOUND,
         method: params.method,
@@ -257,9 +255,12 @@ export class OmnilockHttpClientUseCase {
             ? JSON.stringify(params.responseBody)
             : undefined,
         errorMessage: params.errorMessage,
-        traceId: (this.request as any)?.traceId,
-        userId: user?.authType === 'apikey' ? undefined : user?.id,
-        apiKeyId: user?.authType === 'apikey' ? user?.apiKeyId : undefined,
+        traceId: this.requestContext.traceId,
+        userId: (user as any)?.authType === 'apikey' ? undefined : user?.id,
+        apiKeyId:
+          (user as any)?.authType === 'apikey'
+            ? (user as any)?.apiKeyId
+            : undefined,
       });
     } catch (e) {
       this.logger.warn(

@@ -1,6 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { BuildingsModule } from 'src/modules/core/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/floors/floors.module';
+import { KeysModule } from 'src/modules/core/keys/keys.module';
 import { LockSlotsModule } from 'src/modules/core/lock-slots/lock-slots.module';
 import { MethodsModule } from 'src/modules/core/methods/methods.module';
 import { DeletePermissionController } from 'src/modules/core/permissions/use-cases/delete-permission/delete-permission.controller';
@@ -34,6 +35,7 @@ import { ValidatePermissionUseCase } from './use-cases/validate-permission/valid
     SubSpacesModule,
     LockSlotsModule,
     forwardRef(() => MethodsModule),
+    forwardRef(() => KeysModule),
     ConsoleLoggerModule,
   ],
   controllers: [

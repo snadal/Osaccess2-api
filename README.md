@@ -20,7 +20,7 @@ OS Access 2 Service es un servicio backend propiedad de Omnitec Systems desarrol
 ```bash
 # Configuración básica
 API_VERSION=0.19.0
-NODE_ENV=development
+NODE_ENV=development        # 'production' activa reglas de seguridad estrictas
 PORT=56220
 
 # Servicios externos
@@ -30,6 +30,10 @@ OMNILOCK_SERVICE_URL=https://api.rentandpass.com
 OSQUEUE_SERVICE_URL=
 
 # Autenticación
+# ⚠️  REQUERIDO en producción: debe ser un secreto fuerte y único.
+#     El servicio NO arrancará en producción si este valor está vacío
+#     o sigue siendo 'your_jwt_secret'.
+#     En desarrollo se permite el valor por defecto pero se emite un warning.
 JWT_SECRET=your_jwt_secret
 JWT_EXPIRES_IN=30d
 
@@ -207,9 +211,10 @@ Usuario (User)
 ### Autenticación y Autorización
 
 - **JWT Tokens**: Autenticación segura con tokens
-- **API Keys**: Autenticación para servicios externos
+- **API Keys**: Autenticación para servicios externos mediante el header `x-api-key` (las API Keys se validan contra la base de datos del tenant, no con claves hardcoded)
 - **Roles y Permisos**: Sistema de roles (ROOT, ADMIN, STAFF, GUEST)
 - **Guards Globales**: Protección automática de endpoints
+- **`@SkipTenantValidation()`**: Decorator para rutas que no requieren tenant (ej: health checks)
 
 ### Integraciones Externas
 
@@ -342,7 +347,8 @@ CMD ["npm", "run", "start:prod"]
 ### Autenticación
 
 - JWT con expiración configurable
-- API Keys para servicios externos
+- JWT_SECRET validado al arranque: fallo inmediato (`process.exit`) en producción si falta o es el valor por defecto inseguro
+- API Keys validadas contra la base de datos del tenant (campo `user.apiKey`, `select: false`). Solo se aceptan desde el header `x-api-key`
 - Validación de credenciales con bcrypt
 
 ### Autorización

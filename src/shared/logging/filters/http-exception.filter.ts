@@ -394,15 +394,17 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       url: urlWithoutQuery,
       statusCode,
       responseTime: Date.now() - startTime,
-      userAgent: headers['user-agent'] || null,
+      userAgent: (headers['user-agent'] as string | undefined) || undefined,
       ipAddress: ip,
-      requestBody: body ? JSON.stringify(body) : null,
+      requestBody: body ? JSON.stringify(body) : undefined,
       responseBody:
         responseBody !== null && responseBody !== undefined
           ? JSON.stringify(responseBody)
-          : null,
+          : undefined,
       queryParams:
-        query && Object.keys(query).length > 0 ? JSON.stringify(query) : null,
+        query && Object.keys(query).length > 0
+          ? JSON.stringify(query)
+          : undefined,
       errorMessage: message,
       userId: this.extractUserId(user),
       apiKeyId: this.extractApiKeyId(user),
@@ -414,22 +416,22 @@ export class LoggingExceptionFilter implements ExceptionFilter {
    * Extracts user ID from authenticated user context
    * Handles both JWT and API Key authentication types
    */
-  private extractUserId(user: any): number | null {
+  private extractUserId(user: any): number | undefined {
     if (!user) {
-      return null;
+      return undefined;
     }
-    return user.authType === 'apikey' ? null : user.id || null;
+    return user.authType === 'apikey' ? undefined : user.id || undefined;
   }
 
   /**
    * Extracts API Key ID from authenticated user context
    * Only applicable for API Key authentication
    */
-  private extractApiKeyId(user: any): number | null {
+  private extractApiKeyId(user: any): number | undefined {
     if (!user) {
-      return null;
+      return undefined;
     }
-    return user.authType === 'apikey' ? user.apiKeyId || null : null;
+    return user.authType === 'apikey' ? user.apiKeyId || undefined : undefined;
   }
 
   /**

@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { ListGatewaysUseCase } from 'src/modules/core/gateways/use-cases/list-gateways/list-gateways.use-case';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { OmnilockListGatewayLocksUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateway-locks/omnilock-list-gateway-locks.use-case';
@@ -21,7 +19,6 @@ import { ListLocksDto } from './list-locks.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class ListLocksUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,

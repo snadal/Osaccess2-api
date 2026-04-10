@@ -1,25 +1,24 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
 import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { StaffManagementCreatePermissionDto } from './staff-management-create-permission.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class StaffManagementCreatePermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly createPermissionUseCase: CreatePermissionUseCase,
   ) {}
 
   async execute(
     dto: StaffManagementCreatePermissionDto,
   ): Promise<CommonSingleResponseDto<Permission>> {
-    const tenant = this.request.tenant;
-    const userFromRequest = (this.request as any).user;
+    const tenant = this.requestContext.tenant;
+    const userFromRequest = this.requestContext.currentUser;
 
     if (!tenant) {
       throw new BadRequestException('Tenant not found');

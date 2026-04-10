@@ -1,18 +1,17 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/clients/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class RenewTenantOmnilockHotelDataUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockGetClientHotelInfoUseCase: OmnilockGetClientHotelInfoUseCase,
@@ -22,7 +21,7 @@ export class RenewTenantOmnilockHotelDataUseCase {
   async execute(): Promise<CommonSingleResponseDto<Tenant>> {
     // GET TENANT FROM REQUEST (injected by middleware)
 
-    const tenant = (this.request as any).tenant as Tenant;
+    const tenant = this.requestContext.tenant;
 
     if (!tenant) {
       throw new BadRequestException(

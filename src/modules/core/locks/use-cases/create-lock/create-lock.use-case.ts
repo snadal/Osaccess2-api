@@ -1,13 +1,10 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
@@ -38,7 +35,6 @@ import { CreateLockDto } from './create-lock.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateLockUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,

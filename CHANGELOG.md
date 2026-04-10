@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [0.37.0] 10/04/2026
+
+### Added
+
+- feature/143b. `RequestContextService` (`Scope.REQUEST`) centraliza el acceso al contexto HTTP (`currentUser`, `tenant`, `tenantId`, `traceId`, `path`). Todos los use-cases de negocio usan `RequestContextService` en lugar de `@Inject(REQUEST)`.
+- feature/143b. `@SkipTenantValidation()` decorator (`SetMetadata`) para marcar rutas que no requieren tenant. `TenantValidationInterceptor` lo consume con `Reflector.getAllAndOverride()`.
+- feature/143b. Cache estático con TTL de 30 s en `UserValidationInterceptor`. Clave compuesta `tenantId:userId` para evitar fugas cross-tenant. Cache invalidado en `UnauthorizedException`.
+- feature/143b. Suite de tests unitarios: 74 tests en 10 suites (buildings, session-management, validate-permission, delete-key, list-buildings).
+- feature/143b. `relationId` añadido a todas las entidades.
+
+### Changed
+
+- feature/143b. `ApiKeyStrategy` reescrita: ya no usa un `Map` con claves en texto plano. Ahora consulta `User.apiKey` desde la base de datos del tenant usando `ContextIdFactory.getByRequest()` + `ModuleRef.resolve()` para resolver `RepositoryService` (request-scoped) desde el singleton de estrategia.
+- feature/143b. API Key aceptada exclusivamente desde el header `x-api-key`. Eliminado soporte de `?apiKey=` en query string.
+- feature/143b. `TenantValidationInterceptor`: errores de infraestructura retornan `ServiceUnavailableException` (503) en vez de `NotFoundException` (404). Elimina rutas hardcoded.
+- feature/143b. `HttpResponseInterceptor`: añadido `Scope.REQUEST` y `ConsoleLoggerService`. Reemplaza `console.error` por logger estructurado.
+- feature/143b. `process.env` centralizado: solo `src/config/index.ts` lee variables de entorno. El resto del código importa desde `src/config`.
+- feature/143b. `main.ts` bootstrap: `JWT_SECRET` inseguro bloquea el arranque en producción (`process.exit(1)`); en desarrollo emite `logger.warn` pero permite continuar.
+- feature/143b. Staff extension mejoras.
+- feature/143b. Auth cookie.
+
 ## [0.36.0] 18/03/2025
 
 ### Added

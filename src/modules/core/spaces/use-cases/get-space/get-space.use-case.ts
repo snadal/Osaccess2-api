@@ -1,12 +1,9 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { GetSpaceDto } from 'src/modules/core/spaces/use-cases/get-space/get-space.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -18,7 +15,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class GetSpaceUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}

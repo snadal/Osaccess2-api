@@ -1,12 +1,9 @@
 import {
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
@@ -30,6 +27,7 @@ import {
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ValidationUtils } from 'src/shared/common/utils/validation.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -64,7 +62,7 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class CreatePermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
@@ -79,7 +77,7 @@ export class CreatePermissionUseCase {
   ): Promise<CommonSingleResponseDto<Permission>> {
     // GET USER ID FROM REQUEST
 
-    const userFromRequest = (this.request as any).user;
+    const userFromRequest = this.requestContext.currentUser;
     const createdById = userFromRequest?.id;
 
     // INPUT DESTRUCTURING

@@ -1,13 +1,12 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -18,7 +17,7 @@ import { GetUserDto } from './get-user.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -131,9 +130,8 @@ export class GetUserUseCase {
     // UPDATE LAST ACTIVITY AT WHEN GET USER/ME
 
     if (
-      this.request &&
-      (this.request as any).user &&
-      user.id === (this.request as any).user.id
+      this.requestContext.currentUser &&
+      user.id === this.requestContext.currentUser.id
     ) {
       // Use update() instead of save() to avoid overwriting fields that weren't loaded
       // (like password when select: false or not in fields array)

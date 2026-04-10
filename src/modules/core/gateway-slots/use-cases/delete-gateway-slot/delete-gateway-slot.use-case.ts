@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { GatewaySlot } from 'src/modules/core/gateway-slots/entities/gateway-slot.entity';
 import { DeleteGatewaySlotDto } from 'src/modules/core/gateway-slots/use-cases/delete-gateway-slot/delete-gateway-slot.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -12,7 +10,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteGatewaySlotUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}

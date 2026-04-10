@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/gateways/entities/gateway.entity';
 import { ListGatewaysDto } from 'src/modules/core/gateways/use-cases/list-gateways/list-gateways.dto';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
@@ -20,7 +18,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class ListGatewaysUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,

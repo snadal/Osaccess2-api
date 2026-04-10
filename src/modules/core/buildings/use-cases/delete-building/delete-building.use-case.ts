@@ -5,8 +5,6 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { DeleteFloorUseCase } from 'src/modules/core/floors/use-cases/delete-floor/delete-floor.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
@@ -20,7 +18,6 @@ import { DeleteBuildingDto } from './delete-building.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteBuildingUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     @Inject(forwardRef(() => DeleteFloorUseCase))
     private readonly deleteFloorUseCase: DeleteFloorUseCase,

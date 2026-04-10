@@ -470,17 +470,22 @@ Módulo de acceso a datos:
 ```
 Request
   ↓
-Middleware (TraceIdMiddleware)
+Middleware (TraceIdMiddleware)           ← asigna traceId al request
   ↓
-Guards (JwtAuthGuard, RolesGuard)
+Guards (ApiKeyOrJwtGuard → JwtStrategy / ApiKeyStrategy)
+  ↓                                      ← JWT validado por Passport; API Key validada contra DB
+Interceptors
+  ├─ TenantValidationInterceptor         ← carga el tenant desde DB y lo asigna a request.tenant
+  │                                         (se salta si el handler tiene @SkipTenantValidation())
+  ├─ UserValidationInterceptor           ← enriquece request.user con datos completos desde DB
+  │                                         (cache TTL 30 s con clave tenantId:userId)
+  └─ HttpResponseInterceptor             ← añade traceId y metadata a la respuesta; registra HttpLog
   ↓
-Interceptors (Request/Response Logging)
-  ↓
-Pipes (ValidationPipe)
+Pipes (ValidationPipe)                  ← valida DTOs + normaliza x-tenant-id
   ↓
 Controller
   ↓
-Use Case
+Use Case  (Scope.REQUEST — inyecta RequestContextService)
   ↓
 Repository Service
   ↓
@@ -491,30 +496,48 @@ Response
 Exception Filter (si hay errores)
 ```
 
+### RequestContextService
+
+`RequestContextService` (`Scope.REQUEST`, `src/shared/auth/request-context/`) es el punto centralizado para acceder al contexto HTTP dentro de un use-case:
+
+```typescript
+@Injectable({ scope: Scope.REQUEST })
+export class RequestContextService {
+  get currentUser(): User | undefined  // usuario autenticado
+  get tenant(): Tenant | undefined     // tenant del request
+  get tenantId(): string               // id del tenant (del header x-tenant-id)
+  get traceId(): string                // traceId del request
+  get path(): string                   // ruta del request
+}
+```
+
+**Regla**: Los use-cases de negocio **nunca** usan `@Inject(REQUEST)`. Toda lectura del contexto HTTP se hace a través de `RequestContextService`. El `@Inject(REQUEST)` legítimo solo existe en:
+- `RequestContextService` (lo origina)
+- `ValidationPipe` (infraestructura que escribe en `request.headers`)
+
 ### Ejemplo de Flujo Completo
 
 **Petición: `POST /api/v1/users`**
 
 1. **Middleware**: Agrega `traceId` al request
 2. **Guards**: 
-   - `JwtAuthGuard` verifica el token JWT
+   - `ApiKeyOrJwtGuard` determina estrategia según headers disponibles
+   - `JwtStrategy` valida el token JWT; `ApiKeyStrategy` consulta `user.apiKey` en la DB del tenant
    - `RolesGuard` verifica que el usuario tenga rol `ADMIN`
 3. **Interceptors**: 
-   - Log del request
-   - Medición de tiempo de respuesta
+   - `TenantValidationInterceptor`: carga el tenant y lo asigna a `request.tenant`
+   - `UserValidationInterceptor`: enriquece `request.user` con datos completos (con cache)
+   - `HttpResponseInterceptor`: inicia medición de tiempo
 4. **Pipes**: 
    - `ValidationPipe` valida el DTO `CreateUserDto`
 5. **Controller**: 
    - `CreateUserController.execute()` recibe el DTO validado
 6. **Use Case**: 
-   - `CreateUserUseCase.execute()` ejecuta la lógica de negocio
+   - `CreateUserUseCase.execute()` accede al usuario actual vía `this.requestContext.currentUser`
 7. **Repository**: 
-   - `RepositoryService.create()` persiste en la base de datos
+   - `RepositoryService.getRepository(User)` obtiene el repositorio del tenant correcto
 8. **Response**: 
-   - Retorna el usuario creado
-9. **Interceptors**: 
-   - Log del response
-   - Registro de tiempo de respuesta
+   - `HttpResponseInterceptor`: agrega `traceId` y `meta` a la respuesta; persiste `HttpLog`
 
 ---
 
@@ -652,8 +675,19 @@ LockSlotRecord {
    - Usado en endpoint `/api/auth/login`
 
 3. **API Key Strategy** (`passport-custom`)
-   - Autenticación para servicios externos
-   - Validación mediante header `X-API-Key`
+   - Autenticación para servicios externos mediante header `x-api-key`
+   - Consulta `User.apiKey` (`select: false`) desde la DB del tenant en cada petición
+   - Usa `ContextIdFactory.getByRequest()` + `ModuleRef.resolve()` para obtener `RepositoryService` (request-scoped) desde el singleton de estrategia
+   - Nunca acepta API Key desde query string
+
+### Seguridad de Arranque
+
+Al iniciar la aplicación, `main.ts` valida `JWT_SECRET`:
+
+| Entorno | Condición | Comportamiento |
+|---------|-----------|----------------|
+| `production` | `JWT_SECRET` ausente o igual a `'your_jwt_secret'` | `logger.error` + `process.exit(1)` |
+| `development` | `JWT_SECRET` igual a `'your_jwt_secret'` | `logger.warn` — continúa |
 
 ### Roles y Permisos
 
@@ -664,15 +698,15 @@ LockSlotRecord {
 - `GUEST`: Huésped/cliente
 
 **Guards:**
-- `JwtAuthGuard`: Verifica token JWT válido
+- `ApiKeyOrJwtGuard`: Selecciona estrategia según headers disponibles
 - `RolesGuard`: Verifica que el usuario tenga el rol requerido
-- `ApiKeyGuard`: Verifica API key válida
 
 **Decoradores:**
 ```typescript
-@Public()              // Endpoint público (sin autenticación)
-@Roles('ADMIN')        // Requiere rol específico
-@ApiKey()              // Requiere API key
+@Public()                  // Endpoint público (sin autenticación)
+@Roles('ADMIN')            // Requiere rol específico
+@ApiKey()                  // Requiere API key
+@SkipTenantValidation()    // Omite TenantValidationInterceptor (ej: health checks)
 ```
 
 ### Flujo de Autenticación

@@ -1,12 +1,9 @@
 import {
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { ListBuildingsUseCase } from 'src/modules/core/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
@@ -37,7 +34,6 @@ import { UpdatePermissionDto } from './update-permission.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class UpdatePermissionUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getPermissionUseCase: GetPermissionUseCase,

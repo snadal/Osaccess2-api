@@ -1,12 +1,9 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { CardReader } from 'src/modules/core/card-readers/entities/card-reader.entity';
 import { GetCardReaderDto } from 'src/modules/core/card-readers/use-cases/get-card-reader/get-card-reader.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -18,7 +15,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class GetCardReaderUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}

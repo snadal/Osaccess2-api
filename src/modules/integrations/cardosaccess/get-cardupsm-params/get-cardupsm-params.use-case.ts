@@ -1,12 +1,9 @@
 import {
-  Inject,
   Injectable,
   NotFoundException,
   NotImplementedException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
 import {
@@ -16,6 +13,7 @@ import {
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 /**
@@ -30,7 +28,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 @Injectable({ scope: Scope.REQUEST })
 export class GetCardOsAccessCardUpsmParamsUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -167,7 +165,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
   }
 
   private getTenantFromRequest(): Tenant {
-    const tenant: Tenant = (this.request as any).tenant;
+    const tenant: Tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new NotFoundException('Tenant not found on request.');
     }

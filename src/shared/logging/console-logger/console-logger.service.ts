@@ -1,10 +1,9 @@
-import { Inject, Injectable, Logger, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Logger, Scope } from '@nestjs/common';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class ConsoleLoggerService {
-  constructor(@Inject(REQUEST) private readonly request: Request) {}
+  constructor(private readonly requestContext: RequestContextService) {}
 
   log(
     level: 'INFO' | 'WARN' | 'ERROR' | 'DEBUG',
@@ -14,10 +13,8 @@ export class ConsoleLoggerService {
   ): void {
     const logger = new Logger('DOSAccessService');
 
-    const tenantId =
-      this.request?.headers?.['x-tenant-id'] ||
-      this.request?.headers?.['X-Tenant-Id'];
-    const traceId = (this.request as any)?.traceId;
+    const tenantId = this.requestContext.tenantId;
+    const traceId = this.requestContext.traceId;
 
     const tenantPrefix = tenantId ? `[${tenantId}]` : '';
     const tracePrefix = traceId ? `[${traceId}]` : '';

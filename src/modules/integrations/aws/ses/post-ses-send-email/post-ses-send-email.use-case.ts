@@ -1,7 +1,5 @@
 import { SendRawEmailCommand, SESClient } from '@aws-sdk/client-ses';
-import { Inject, Injectable } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable } from '@nestjs/common';
 import {
   AWS_SES_ACCESS_KEY_ID,
   AWS_SES_REGION,
@@ -13,7 +11,7 @@ import { PostSESSendEmailDto } from 'src/modules/integrations/aws/ses/post-ses-s
 export class PostSESSendEmailUseCase {
   private sesClient: SESClient;
 
-  constructor(@Inject(REQUEST) private readonly request: Request) {
+  constructor() {
     this.sesClient = new SESClient({
       region: AWS_SES_REGION,
       credentials: {

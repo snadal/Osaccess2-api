@@ -1,6 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope } from '@nestjs/common';
 import { CreateBuildingUseCase } from 'src/modules/core/buildings/use-cases/create-building/create-building.use-case';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { CreateFloorUseCase } from 'src/modules/core/floors/use-cases/create-floor/create-floor.use-case';
@@ -27,7 +25,6 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class LaunchTenantSeedUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly createBuildingUseCase: CreateBuildingUseCase,

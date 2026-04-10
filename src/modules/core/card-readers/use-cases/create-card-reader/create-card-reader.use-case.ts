@@ -1,6 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope } from '@nestjs/common';
 import { CardReader } from 'src/modules/core/card-readers/entities/card-reader.entity';
 import { CreateCardReaderDto } from 'src/modules/core/card-readers/use-cases/create-card-reader/create-card-reader.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -12,7 +10,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateCardReaderUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}

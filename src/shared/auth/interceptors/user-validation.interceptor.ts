@@ -15,18 +15,33 @@ import { Repository } from 'typeorm';
 /**
  * User Validation Interceptor
  *
- * This interceptor runs after authentication guards and validates/retrieves
- * the full user data from the database using the ID from the authenticated token.
+ * Runs after authentication guards (token already validated by Passport).
+ * Fetches full user data from the tenant DB and updates request.user.
  *
- * FLOW:
- * 1. Executes after guards (token already validated)
- * 2. Checks if user is authenticated (request.user exists)
- * 3. If authenticated, queries database for full user data
- * 4. Updates request.user with complete user information
- * 5. Throws UnauthorizedException if user not found or inactive
+ * Only validates JWT users; API Key users are already validated in
+ * ApiKeyStrategy with a real DB lookup per request.
+ *
+ * CACHING
+ * -------
+ * Each tenant+user pair is cached for USER_CACHE_TTL_MS (30 s) to avoid
+ * one DB round-trip per request.  The cache is a static Map shared across
+ * all request-scoped instances of this class (i.e. per Node.js process).
+ * Cache key: `${tenantId}:${userId}` to prevent cross-tenant data leaks.
+ *
+ * The trade-off: a deactivated user can still be served up to 30 s after
+ * the change. Acceptable for most hotel-management workflows; lower the TTL
+ * if stricter revocation is needed.
  */
 @Injectable({ scope: Scope.REQUEST })
 export class UserValidationInterceptor implements NestInterceptor {
+  private static readonly USER_CACHE_TTL_MS = 30_000;
+
+  /** tenantId:userId → { user, expiresAt } */
+  private static readonly cache = new Map<
+    string,
+    { user: any; expiresAt: number }
+  >();
+
   constructor(private readonly repositoryService: RepositoryService) {}
 
   async intercept(
@@ -36,50 +51,73 @@ export class UserValidationInterceptor implements NestInterceptor {
     const request = context.switchToHttp().getRequest();
     const userPayload = request.user;
 
-    // Only validate if user is authenticated (skip public endpoints)
-    if (userPayload?.id && userPayload.authType === 'jwt') {
-      try {
-        // Get user repository
-        const userRepository: Repository<User> =
-          await this.repositoryService.getRepository(User);
-
-        // Build query to get user by ID
-        // We don't use applyActiveFilter here because we need to check isActive explicitly
-        const queryBuilder = userRepository.createQueryBuilder('user');
-
-        queryBuilder.where('user.id = :id', { id: userPayload.id });
-
-        // Execute query (without isActive filter - we'll check it explicitly)
-        const user = await RepositoryUtils.getEntityByQueryBuilder<User>({
-          queryBuilder,
-        });
-
-        if (!user) {
-          throw new UnauthorizedException('User not found');
-        }
-
-        // Validate that user is active
-        if (!user.isActive) {
-          throw new UnauthorizedException('User account is inactive');
-        }
-
-        // Update request.user with full user data from database
-        request.user = {
-          ...userPayload,
-          ...user,
-          authType: 'jwt',
-        };
-      } catch (error) {
-        if (error instanceof UnauthorizedException) {
-          throw error;
-        }
-        throw new UnauthorizedException(
-          `Invalid token or user not found: ${error.message}`,
-        );
-      }
+    // Only enrich JWT-authenticated requests
+    if (!userPayload?.id || userPayload.authType !== 'jwt') {
+      return next.handle();
     }
 
-    // Continue with the request
+    const tenantId: string =
+      request.headers?.['x-tenant-id'] ?? request.query?.tenantId ?? '';
+    const cacheKey = `${tenantId}:${userPayload.id}`;
+    const now = Date.now();
+
+    // ── Cache hit ──────────────────────────────────────────────────────────
+    const cached = UserValidationInterceptor.cache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      request.user = { ...userPayload, ...cached.user, authType: 'jwt' };
+      return next.handle();
+    }
+
+    // ── Cache miss: query DB ───────────────────────────────────────────────
+    try {
+      const userRepository: Repository<User> =
+        await this.repositoryService.getRepository(User);
+
+      const queryBuilder = userRepository.createQueryBuilder('user');
+      queryBuilder.where('user.id = :id', { id: userPayload.id });
+
+      const user = await RepositoryUtils.getEntityByQueryBuilder<User>({
+        queryBuilder,
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      if (!user.isActive) {
+        throw new UnauthorizedException('User account is inactive');
+      }
+
+      // Populate cache
+      UserValidationInterceptor.cache.set(cacheKey, {
+        user,
+        expiresAt: now + UserValidationInterceptor.USER_CACHE_TTL_MS,
+      });
+
+      // Prune entries that have already expired (keep cache bounded)
+      UserValidationInterceptor.pruneCache(now);
+
+      request.user = { ...userPayload, ...user, authType: 'jwt' };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        // Invalidate cache on auth failures so revoked users aren't re-served
+        UserValidationInterceptor.cache.delete(cacheKey);
+        throw error;
+      }
+      throw new UnauthorizedException(
+        `Invalid token or user not found: ${error.message}`,
+      );
+    }
+
     return next.handle();
+  }
+
+  /** Remove all entries whose TTL has elapsed. Called after each cache write. */
+  private static pruneCache(now: number): void {
+    for (const [key, entry] of UserValidationInterceptor.cache) {
+      if (entry.expiresAt <= now) {
+        UserValidationInterceptor.cache.delete(key);
+      }
+    }
   }
 }

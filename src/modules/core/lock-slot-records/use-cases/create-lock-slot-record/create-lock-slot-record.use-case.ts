@@ -1,6 +1,4 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { Injectable, Scope } from '@nestjs/common';
 import { LOCK_RECORDS_TYPE_ENUM } from 'src/lib/constants/lock-records-type-enum.constant';
 import { Key } from 'src/modules/core/keys/entities/key.entity';
 import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
@@ -24,7 +22,6 @@ import { CreateLockSlotRecordDto } from './create-lock-slot-record.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateLockSlotRecordUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getLockUseCase: GetLockUseCase,

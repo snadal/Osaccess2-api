@@ -1,22 +1,21 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Role } from 'src/modules/core/roles/entities/roles.entity';
 import { ListRolesDto } from 'src/modules/core/roles/use-cases/list-roles/list-roles.dto';
 import { ListRolesUseCase } from 'src/modules/core/roles/use-cases/list-roles/list-roles.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class StaffManagementListRolesUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly listRolesUseCase: ListRolesUseCase,
   ) {}
 
   async execute(dto: ListRolesDto): Promise<CommonListResponseDto<Role>> {
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
     }

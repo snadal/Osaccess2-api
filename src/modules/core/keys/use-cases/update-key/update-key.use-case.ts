@@ -1,13 +1,10 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -23,7 +20,6 @@ import { UpdateKeyDto } from './update-key.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class UpdateKeyUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getKeyUseCase: GetKeyUseCase,

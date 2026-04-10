@@ -1,13 +1,10 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import {
   EMAIL_TEMPLATE_ACTION_ENUM,
   EMAIL_TEMPLATE_EXTENSION_ENUM,
@@ -29,6 +26,7 @@ import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -52,7 +50,7 @@ import { CreateMethodDto } from './create-method.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateMethodUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
@@ -77,7 +75,7 @@ export class CreateMethodUseCase {
       invalidatePreviousMethods = false,
     } = createMethodDto;
 
-    const userCreatorId = (this.request as any).user?.id;
+    const userCreatorId = this.requestContext.currentUser?.id;
     if (!userCreatorId || !permissionId) {
       throw new BadRequestException(
         'User Creator Id and Permission Id are required.',
@@ -234,7 +232,7 @@ export class CreateMethodUseCase {
       if (emailToSend) {
         try {
           // Prepare tenant and reservation data
-          const tenant = (this.request as any).tenant;
+          const tenant = this.requestContext.tenant;
           const hotelName = tenant?.name ?? tenant?.subdomain ?? 'Hotel';
 
           // Extract room number: code + description from space

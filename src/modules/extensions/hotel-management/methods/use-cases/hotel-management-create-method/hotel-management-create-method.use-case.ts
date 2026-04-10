@@ -1,18 +1,17 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
 import { Method } from 'src/modules/core/methods/entities/method.entity';
 import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
 import { GetPermissionUseCase } from 'src/modules/core/permissions/use-cases/get-permission/get-permission.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { HotelManagementCreateMethodDto } from './hotel-management-create-method.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class HotelManagementCreateMethodUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly createMethodUseCase: CreateMethodUseCase,
     private readonly getPermissionUseCase: GetPermissionUseCase,
   ) {}
@@ -20,7 +19,7 @@ export class HotelManagementCreateMethodUseCase {
   async execute(
     dto: HotelManagementCreateMethodDto,
   ): Promise<CommonSingleResponseDto<Method>> {
-    const tenant = this.request.tenant;
+    const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
     }

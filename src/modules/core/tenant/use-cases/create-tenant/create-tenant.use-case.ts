@@ -1,11 +1,9 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -24,7 +22,6 @@ import { CreateTenantDto } from './create-tenant.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateTenantUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: any,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getTenantUseCase: GetTenantUseCase,

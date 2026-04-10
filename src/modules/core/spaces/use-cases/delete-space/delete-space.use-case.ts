@@ -5,8 +5,6 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { DeleteSpaceDto } from 'src/modules/core/spaces/use-cases/delete-space/delete-space.dto';
 import { DeleteSubSpaceUseCase } from 'src/modules/core/sub-spaces/use-cases/delete-sub-space/delete-sub-space.use-case';
@@ -19,7 +17,6 @@ import { Repository } from 'typeorm';
 @Injectable({ scope: Scope.REQUEST })
 export class DeleteSpaceUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly repositoryService: RepositoryService,
     @Inject(forwardRef(() => DeleteSubSpaceUseCase))
     private readonly deleteSubSpaceUseCase: DeleteSubSpaceUseCase,

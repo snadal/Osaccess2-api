@@ -1,12 +1,9 @@
 import {
   BadRequestException,
   ConflictException,
-  Inject,
   Injectable,
   Scope,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
 import { Building } from 'src/modules/core/buildings/entities/building.entity';
 import { GetBuildingUseCase } from 'src/modules/core/buildings/use-cases/get-building/get-building.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -21,7 +18,6 @@ import { CreateFloorDto } from './create-floor.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class CreateFloorUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly getBuildingUseCase: GetBuildingUseCase,
