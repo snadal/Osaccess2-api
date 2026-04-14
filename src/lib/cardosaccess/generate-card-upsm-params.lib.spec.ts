@@ -330,6 +330,54 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
       ),
     ).toThrow(/42/);
   });
+
+  it('throws when lock.buildNo does not match building.buildNo', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          lockSlots: [
+            makeLockSlot(1, { buildNo: 99 }, makeSubSpace(1, 2)), // lock says 99, building says 1
+          ],
+        }),
+      ),
+    ).toThrow(CardUpsmParamsError);
+  });
+
+  it('throws when lock.floorNo does not match floor.floorNo', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          lockSlots: [
+            makeLockSlot(1, { floorNo: 99 }, makeSubSpace(1, 2)), // lock says 99, floor says 2
+          ],
+        }),
+      ),
+    ).toThrow(CardUpsmParamsError);
+  });
+
+  it('does not throw when lock buildNo/floorNo are null (no confirmation data)', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          lockSlots: [
+            makeLockSlot(1, { buildNo: null, floorNo: null }, makeSubSpace(1, 2)),
+          ],
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it('does not throw when lock buildNo/floorNo match the hierarchy', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          lockSlots: [
+            makeLockSlot(1, { buildNo: 1, floorNo: 2 }, makeSubSpace(1, 2)),
+          ],
+        }),
+      ),
+    ).not.toThrow();
+  });
 });
 
 // ── upkey output values ───────────────────────────────────────────────────────
