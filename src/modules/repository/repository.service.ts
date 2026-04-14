@@ -29,23 +29,47 @@ export class RepositoryService {
   ) {
     // Read tenant ID from headers or query parameters (normalized)
     this.tenantId = this.requestContext.tenantId || '';
+  }
 
-    // Skip tenant validation for health check endpoint
-    if (this.requestContext.path === '/api/v1/extensions/health') {
-      this.tenantId = 'health-check';
+  /**
+   * Evicts the oldest (first-inserted) DataSource when the cache reaches its max size.
+   * Uses Map's insertion-order iteration to find the oldest entry.
+   */
+  private static evictIfFull(): void {
+    if (RepositoryService.dataSourceMap.size < DATASOURCE_CACHE_MAX_SIZE) {
+      return;
     }
+
+    const oldestAccessKey = RepositoryService.dataSourceMap.keys().next().value;
+    const oldestDs = RepositoryService.dataSourceMap.get(oldestAccessKey);
+
+    RepositoryService.dataSourceMap.delete(oldestAccessKey);
+
+    // Destroy the connection gracefully in the background
+    if (oldestDs?.isInitialized) {
+      oldestDs.destroy().catch(err => {
+        RepositoryService.logger.warn(
+          `Failed to destroy evicted DataSource for tenant '${oldestAccessKey}': ${err?.message}`,
+        );
+      });
+    }
+
+    RepositoryService.logger.log(
+      `DataSource cache full (max ${DATASOURCE_CACHE_MAX_SIZE}). Evicted oldest tenant: '${oldestAccessKey}'.`,
+    );
   }
 
   /**
    * Returns a tenant-specific DataSource.
-   * If the DataSource does not exist, it creates one using credentials
+   * If the DataSource does not exist, it creates one using accessCredentials
    * fetched from the external service.
    */
   async getDataSource(): Promise<DataSource> {
-    // Skip tenant validation and data source creation for health check endpoint
-    if (this.requestContext.path === '/api/v1/extensions/health') {
+    // Endpoints decorated with @SkipTenantValidation() do not have a tenant context.
+    // If a use case accidentally calls getRepository() from such an endpoint, fail explicitly.
+    if (this.requestContext.isSkipTenantValidation) {
       throw new ServiceUnavailableException(
-        'Data source access is not available for health check endpoint',
+        'Data source access is not available for endpoints that skip tenant validation.',
       );
     }
 
@@ -65,7 +89,7 @@ export class RepositoryService {
       return existingDataSource;
     }
 
-    // Fetch credentials and create a new DataSource.
+    // Fetch accessCredentials and create a new DataSource.
     let tenant: OSAdminGetTenantBySubdomainResponseDto['data'] | null = null;
 
     try {
@@ -123,34 +147,6 @@ export class RepositoryService {
   async getRepository<T>(entity: new () => T): Promise<Repository<T>> {
     const dataSource: DataSource = await this.getDataSource();
     return dataSource.getRepository(entity);
-  }
-
-  /**
-   * Evicts the oldest (first-inserted) DataSource when the cache reaches its max size.
-   * Uses Map's insertion-order iteration to find the oldest entry.
-   */
-  private static evictIfFull(): void {
-    if (RepositoryService.dataSourceMap.size < DATASOURCE_CACHE_MAX_SIZE) {
-      return;
-    }
-
-    const oldestKey = RepositoryService.dataSourceMap.keys().next().value;
-    const oldestDs = RepositoryService.dataSourceMap.get(oldestKey);
-
-    RepositoryService.dataSourceMap.delete(oldestKey);
-
-    // Destroy the connection gracefully in the background
-    if (oldestDs?.isInitialized) {
-      oldestDs.destroy().catch(err => {
-        RepositoryService.logger.warn(
-          `Failed to destroy evicted DataSource for tenant '${oldestKey}': ${err?.message}`,
-        );
-      });
-    }
-
-    RepositoryService.logger.log(
-      `DataSource cache full (max ${DATASOURCE_CACHE_MAX_SIZE}). Evicted oldest tenant: '${oldestKey}'.`,
-    );
   }
 
   private validateTenant(): void {

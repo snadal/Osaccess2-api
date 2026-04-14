@@ -45,6 +45,7 @@ export class TenantValidationInterceptor implements NestInterceptor {
       [context.getHandler(), context.getClass()],
     );
     if (skip) {
+      request.skipTenantValidation = true;
       return next.handle();
     }
 

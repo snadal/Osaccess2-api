@@ -21,7 +21,7 @@ import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-open
   Lock slot remote opening flow (step-by-step):
   1) Validate tenant context and input id.
   2) Load the lock slot with its lock and validate access.
-  3) Resolve the user and Omnilock credentials.
+  3) Resolve the user and Omnilock accessCredentials.
   4) Sign in to Omnilock and obtain access token.
   5) Call Omnilock unlock for the lock.
   6) Return the Omnilock response.
@@ -33,7 +33,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly getOmnilockCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly getOmnilockAccessCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockLoginUseCase: OmnilockLoginUseCase,
     private readonly omnilockUnlockLockUseCase: OmnilockUnlockLockUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
@@ -41,7 +41,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
 
   async execute(
     executeLockSlotRemoteOpeningDto: ExecuteLockSlotRemoteOpeningDto,
-  ): Promise<any> {
+  ): Promise<{ data: any }> {
     const { id } = executeLockSlotRemoteOpeningDto;
 
     // Get tenant from request
@@ -80,7 +80,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       );
     }
 
-    // Resolve user: optional userId in DTO (e.g. guest flow uses permission owner), otherwise request.user
+    // Resolve user: optional userId in DTO (e.g. guest flow uses accessPolicy owner), otherwise request.user
     const requestedUserId =
       executeLockSlotRemoteOpeningDto.userId ??
       this.requestContext.currentUser?.id;
@@ -110,28 +110,28 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
       `User ${userOwner.id} has started to execute remote opening of lock slot ${id}`,
     );
 
-    // Verify that user has Omnilock credentials
+    // Verify that user has Omnilock accessCredentials
     if (!userOwner.omnilockUsername || !userOwner.omnilockPassword) {
       throw new BadRequestException(
-        'User does not have Omnilock credentials configured. omnilockUsername and omnilockPassword are required.',
+        'User does not have Omnilock access-credentials configured. omnilockUsername and omnilockPassword are required.',
       );
     }
 
     const userOwnerUsername = userOwner.omnilockUsername;
     const userOwnerPassword = userOwner.omnilockPassword;
 
-    // Get Omnilock credentials from tenant
-    const { data: omnilockCredentials } =
-      await this.getOmnilockCredentialsUseCase.execute({
+    // Get Omnilock accessCredentials from tenant
+    const { data: omnilockAccessCredentials } =
+      await this.getOmnilockAccessCredentialsUseCase.execute({
         doLogin: false, // Get access_token
       });
 
     if (
-      !omnilockCredentials.omnilockClientId ||
-      !omnilockCredentials.omnilockClientSecret
+      !omnilockAccessCredentials.omnilockClientId ||
+      !omnilockAccessCredentials.omnilockClientSecret
     ) {
       throw new BadRequestException(
-        'Failed to retrieve Omnilock credentials from tenant.',
+        'Failed to retrieve Omnilock access-credentials from tenant.',
       );
     }
 
@@ -148,8 +148,8 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     try {
       signinResponse = await this.omnilockLoginUseCase.execute({
         omnilockServiceUrl: tenantOmnilockServiceUrl,
-        clientId: omnilockCredentials.omnilockClientId,
-        clientSecret: omnilockCredentials.omnilockClientSecret,
+        clientId: omnilockAccessCredentials.omnilockClientId,
+        clientSecret: omnilockAccessCredentials.omnilockClientSecret,
         username: userOwnerUsername,
         password: userOwnerPassword,
       });
@@ -180,7 +180,7 @@ export class ExecuteLockSlotRemoteOpeningUseCase {
     try {
       const unlockResponse = await this.omnilockUnlockLockUseCase.execute({
         ID: Number(lockId),
-        clientId: omnilockCredentials.omnilockClientId,
+        clientId: omnilockAccessCredentials.omnilockClientId,
         token: ownerAccessToken, // User token, not master token
       });
 

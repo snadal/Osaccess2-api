@@ -1,5 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { ProfilesModule } from 'src/modules/core/profiles/profiles.module';
+import { AccessProfilesModule } from 'src/modules/core/access-profiles/access-profiles.module';
 import { RolesModule } from 'src/modules/core/roles/roles.module';
 import { SchedulersModule } from 'src/modules/core/schedulers/schedulers.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -15,6 +15,7 @@ import { GetUserController } from './use-cases/get-user/get-user.controller';
 import { GetUserUseCase } from './use-cases/get-user/get-user.use-case';
 import { ListUsersController } from './use-cases/list-users/list-users.controller';
 import { ListUsersUseCase } from './use-cases/list-users/list-users.use-case';
+import { UpdateLastActivityUseCase } from './use-cases/update-last-activity/update-last-activity.use-case';
 import { UpdateUserController } from './use-cases/update-user/update-user.controller';
 import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case';
 
@@ -22,7 +23,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
   imports: [
     RepositoryModule,
     ConsoleLoggerModule,
-    forwardRef(() => ProfilesModule),
+    forwardRef(() => AccessProfilesModule),
     forwardRef(() => RolesModule),
     forwardRef(() => SchedulersModule),
   ],
@@ -41,6 +42,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     UpdateUserUseCase,
     DeleteUserUseCase,
     ChangeUserPasswordUseCase,
+    UpdateLastActivityUseCase,
   ],
   exports: [
     CreateUserUseCase,
@@ -49,6 +51,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     UpdateUserUseCase,
     DeleteUserUseCase,
     ChangeUserPasswordUseCase,
+    UpdateLastActivityUseCase,
   ],
 })
 export class UsersModule {}

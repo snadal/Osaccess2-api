@@ -107,7 +107,7 @@ export class UpdateLockDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasKeyboard?: boolean;
+  hasAccessKeyboard?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,

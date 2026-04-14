@@ -15,7 +15,7 @@ export class ConsoleLoggerInterceptor implements NestInterceptor {
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request = context.switchToHttp().getRequest();
-    const { method, url } = request;
+    const { accessCredential, url } = request;
     const now = Date.now();
 
     return next.handle().pipe(
@@ -27,7 +27,7 @@ export class ConsoleLoggerInterceptor implements NestInterceptor {
         this.logger.log(
           'INFO',
           'ConsoleLoggerInterceptor',
-          `${method} ${url} ${statusCode} - ${responseTime}ms`,
+          `${accessCredential} ${url} ${statusCode} - ${responseTime}ms`,
         );
       }),
     );

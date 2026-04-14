@@ -124,13 +124,13 @@ export class ListGatewaysUseCase {
     // ENRICH WITH ISONLINE AND CONNECTIVITY INFO FROM OMNILOCK
 
     try {
-      const omnilockCredentialsResponse =
+      const omnilockAccessCredentialsResponse =
         await this.omnilockGetCredentialsUseCase.execute({
           doLogin: true,
         });
 
       const { omnilockClientId, omnilockMasterAccessToken } =
-        omnilockCredentialsResponse.data;
+        omnilockAccessCredentialsResponse.data;
 
       const omnilockGatewaysResponse =
         await this.omnilockListGatewaysUseCase.execute({

@@ -1,36 +1,90 @@
 import { type CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { DocumentBuilder, type SwaggerDocumentOptions } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
+import { z } from 'zod';
 
 // Load environment variables from .env file
 dotenv.config();
 
-// Load environment variables
+// ---------------------------------------------------------------------------
+// Environment schema — validated at startup, fails fast on misconfiguration
+// ---------------------------------------------------------------------------
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(56220),
+  API_VERSION: z.string().default('0.36.0'),
+
+  // OSAdmin integration
+  OSADMIN_SERVICE_ENV: z.enum(['local', 'production']).default('local'),
+  OSADMIN_SERVICE_URL_PRODUCTION: z
+    .string()
+    .url()
+    .default('https://service.osadmin.cloud'),
+  OSADMIN_SERVICE_URL_LOCAL: z.string().url().default('http://localhost:56210'),
+
+  // Database
+  DB_SYNCRONIZE: z.enum(['true', 'false']).default('false'),
+  DB_SQL_LOGGING: z.enum(['true', 'false']).default('false'),
+
+  // Auth / JWT
+  JWT_SECRET: z.string().min(1).default('your_jwt_secret'),
+  JWT_EXPIRES_IN: z.string().default('30d'),
+
+  // Auth cookie
+  AUTH_COOKIE_NAME: z.string().default('osaccess_at'),
+  AUTH_COOKIE_DOMAIN: z.string().default(''),
+  AUTH_COOKIE_SECURE: z.string().default(''),
+  AUTH_COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
+  AUTH_COOKIE_MAX_AGE_MS: z.string().default(''),
+
+  // AWS SES
+  AWS_SES_ACCESS_KEY_ID: z.string().default('************'),
+  AWS_SES_SECRET_ACCESS_KEY: z
+    .string()
+    .default('********************************'),
+  AWS_SES_REGION: z.string().default('us-east-1'),
+});
+
+const _parsed = envSchema.safeParse(process.env);
+
+if (!_parsed.success) {
+  const issues = _parsed.error.issues
+    .map(i => `  - ${i.path.join('.')}: ${i.message}`)
+    .join('\n');
+  throw new Error(`Invalid environment configuration:\n${issues}`);
+}
+
+const env = _parsed.data;
+
+// ---------------------------------------------------------------------------
+// Named exports (typed, validated)
+// ---------------------------------------------------------------------------
+
 export const {
-  API_VERSION = '0.36.0',
-  NODE_ENV = 'development',
-  PORT = 56220,
-  OSADMIN_SERVICE_ENV = 'local', // 'local' or 'production' replace it with ENV.
-  OSADMIN_SERVICE_URL_PRODUCTION = 'https://service.osadmin.cloud',
-  OSADMIN_SERVICE_URL_LOCAL = 'http://localhost:56210',
-  DB_SYNCRONIZE = 'false',
-  DB_SQL_LOGGING = 'false',
-  JWT_SECRET = 'your_jwt_secret',
-  JWT_EXPIRES_IN = '30d',
-  AUTH_COOKIE_NAME = 'osaccess_at',
-  AUTH_COOKIE_DOMAIN = '', // e.g. ".osaccess.cloud" in production; empty for local
-  AUTH_COOKIE_SECURE = '', // "true"/"false" override
-  AUTH_COOKIE_SAMESITE = 'lax', // lax|strict|none
-  AUTH_COOKIE_MAX_AGE_MS = '', // override; empty = default (30 days)
-  AWS_SES_ACCESS_KEY_ID = '************',
-  AWS_SES_SECRET_ACCESS_KEY = '********************************',
-  AWS_SES_REGION = 'us-east-1',
-} = process.env;
+  NODE_ENV,
+  PORT,
+  API_VERSION,
+  OSADMIN_SERVICE_ENV,
+  OSADMIN_SERVICE_URL_PRODUCTION,
+  OSADMIN_SERVICE_URL_LOCAL,
+  DB_SYNCRONIZE,
+  DB_SQL_LOGGING,
+  JWT_SECRET,
+  JWT_EXPIRES_IN,
+  AUTH_COOKIE_NAME,
+  AUTH_COOKIE_DOMAIN,
+  AUTH_COOKIE_SECURE,
+  AUTH_COOKIE_SAMESITE,
+  AUTH_COOKIE_MAX_AGE_MS,
+  AWS_SES_ACCESS_KEY_ID,
+  AWS_SES_SECRET_ACCESS_KEY,
+  AWS_SES_REGION,
+} = env;
 
 export const authCookieName = AUTH_COOKIE_NAME;
 export const authCookieDomain = AUTH_COOKIE_DOMAIN?.trim() || undefined;
-export const authCookieSameSite = (AUTH_COOKIE_SAMESITE?.toLowerCase() ||
-  'lax') as 'lax' | 'strict' | 'none';
+export const authCookieSameSite = AUTH_COOKIE_SAMESITE;
 export const authCookieSecure =
   AUTH_COOKIE_SECURE?.trim() === ''
     ? NODE_ENV === 'production'
@@ -75,7 +129,6 @@ export const corsOptions: CorsOptions = {
 
     callback(null, false);
   },
-  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'x-tenant-id'],
   credentials: true,
 };

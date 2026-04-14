@@ -46,4 +46,13 @@ export class RequestContextService {
   get path(): string {
     return this.request.path;
   }
+
+  /**
+   * True when the route is decorated with @SkipTenantValidation().
+   * Set by TenantValidationInterceptor before the handler runs.
+   * Use this instead of checking request.path directly in infrastructure code.
+   */
+  get isSkipTenantValidation(): boolean {
+    return (this.request as any).skipTenantValidation === true;
+  }
 }

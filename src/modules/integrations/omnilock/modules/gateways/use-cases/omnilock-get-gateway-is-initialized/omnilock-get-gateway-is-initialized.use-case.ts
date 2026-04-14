@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 
 import { OmnilockHttpMethodEnum } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
 import { OmnilockHttpClientUseCase } from '../../../../shared/omnilock-http-client/omnilock-http-client.use-case';
@@ -7,7 +7,7 @@ import {
   OmnilockGetGatewayIsInitializedResponseDto,
 } from './omnilock-get-gateway-is-initialized.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class OmnilockGetGatewayIsInitializedUseCase {
   constructor(
     private readonly omnilockHttpClientUseCase: OmnilockHttpClientUseCase,

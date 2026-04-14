@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
+import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.lib';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';

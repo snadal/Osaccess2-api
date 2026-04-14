@@ -2,6 +2,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Scope,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
@@ -10,14 +11,14 @@ import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-us
 import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class PostValidateUserUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
-  async execute(postLoginDto: PostLoginDto): Promise<any> {
+  async execute(postLoginDto: PostLoginDto): Promise<Omit<User, 'password'>> {
     // Fetch user by email with the password field for validation.
     let user: User = null;
 
@@ -34,13 +35,15 @@ export class PostValidateUserUseCase {
       }
     }
     if (!user) {
-      throw new UnauthorizedException(`Invalid credentials. User not found.`);
+      throw new UnauthorizedException(
+        `Invalid access-credentials. User not found.`,
+      );
     }
 
     // Check if user has a password set.
     if (!user.password) {
       throw new UnauthorizedException(
-        `Invalid credentials. Password is not set for this user.`,
+        `Invalid access-credentials. Password is not set for this user.`,
       );
     }
 
@@ -51,7 +54,7 @@ export class PostValidateUserUseCase {
     );
     if (!isPasswordValid) {
       throw new UnauthorizedException(
-        `Invalid credentials. Password is incorrect.`,
+        `Invalid access-credentials. Password is incorrect.`,
       );
     }
 

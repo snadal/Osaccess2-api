@@ -6,6 +6,7 @@ import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/m
 import { OmnilockListLocksUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-list-locks/omnilock-list-locks.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
@@ -28,7 +29,9 @@ export class ListLocksUseCase {
     private readonly listGatewaysUseCase: ListGatewaysUseCase,
   ) {}
 
-  async execute(listLocksDto: ListLocksDto): Promise<any> {
+  async execute(
+    listLocksDto: ListLocksDto,
+  ): Promise<CommonListResponseDto<Lock>> {
     // INPUT DESTRUCTURING
 
     const {
@@ -150,13 +153,13 @@ export class ListLocksUseCase {
     // ENRICH WITH BATTERY INFO FROM OMNILOCK
 
     try {
-      const omnilockCredentialsResponse =
+      const omnilockAccessCredentialsResponse =
         await this.omnilockGetCredentialsUseCase.execute({
           doLogin: true,
         });
 
       const { omnilockClientId, omnilockMasterAccessToken } =
-        omnilockCredentialsResponse.data;
+        omnilockAccessCredentialsResponse.data;
 
       const omnilockLocksResponse = await this.omnilockListLocksUseCase.execute(
         {

@@ -157,7 +157,7 @@ export interface ApplyFieldSelectionParams<T extends ObjectLiteral> {
   queryBuilder: any;
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Array of field names to select */
   fields?: string[];
@@ -171,7 +171,7 @@ export interface ApplySensitiveFieldsParams<T extends ObjectLiteral> {
   queryBuilder: any;
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Array of sensitive field names to include */
   sensitiveFields: string[];
@@ -185,7 +185,7 @@ export interface ApplyRelationsParams<T extends ObjectLiteral> {
   queryBuilder: any;
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Array of relation names to include */
   relations: string[] | string;
@@ -197,7 +197,7 @@ export interface ApplyRelationsParams<T extends ObjectLiteral> {
 export interface ApplyActiveFilterParams {
   /** The TypeORM query builder */
   queryBuilder: any;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Whether to include deleted records (default: false) */
   includeDeleted?: boolean;
@@ -246,7 +246,7 @@ export interface ValidateEntitySensitiveFieldsParams<T extends ObjectLiteral>
  * RepositoryUtils Class
  *
  * Centralized repository utilities for common database operations
- * Provides methods for conflict checking, entity validation, and existence verification
+ * Provides accessCredentials for conflict checking, entity validation, and existence verification
  *
  * Features:
  * - Name conflict detection for entities
@@ -680,7 +680,7 @@ export class RepositoryUtils {
   /**
    * Updates an entity in the database with proper error handling
    * Provides consistent error logging and exception handling for update operations
-   * This method only updates the specified fields without affecting other fields
+   * This accessCredential only updates the specified fields without affecting other fields
    * Validates that all fields to update exist in the entity before performing the update
    * @param params Parameters object
    * @param params.repository The TypeORM repository
@@ -918,10 +918,10 @@ export class RepositoryUtils {
    * @example
    * const validSensitiveFields = RepositoryUtils.validateEntitySensitiveFields({
    *   repository: this.clusterRepository,
-   *   requestedSensitiveFields: ['databasePassword', 'apiKey'],
+   *   requestedSensitiveFields: ['databasePassword', 'apiAccessKey'],
    * });
-   * // Returns: ['databasePassword'] if 'apiKey' doesn't exist in Cluster entity
-   * // Throws: "The following sensitive fields are not valid for Cluster: apiKey"
+   * // Returns: ['databasePassword'] if 'apiAccessKey' doesn't exist in Cluster entity
+   * // Throws: "The following sensitive fields are not valid for Cluster: apiAccessKey"
    */
   static validateEntitySensitiveFields<T extends ObjectLiteral>(
     params: ValidateEntitySensitiveFieldsParams<T>,
@@ -1076,7 +1076,7 @@ export class RepositoryUtils {
    *   queryBuilder,
    *   repository: this.userRepository,
    *   alias: 'user',
-   *   relations: ['permissions', 'roles']
+   *   relations: ['accessPolicies', 'roles']
    * });
    */
   static applyRelations<T extends ObjectLiteral>(

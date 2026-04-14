@@ -39,7 +39,16 @@ export class LaunchTenantSeedUseCase {
     return Math.random().toString(36).substring(2, 10).toUpperCase();
   }
 
-  async execute(launchTenantSeedDto: LaunchTenantSeedDto): Promise<any> {
+  async execute(launchTenantSeedDto: LaunchTenantSeedDto): Promise<{
+    message: string;
+    data: {
+      rootUserPassword: string;
+      adminUserPassword: string;
+      rootUser: any;
+      adminUser: any;
+      infrastructure: any;
+    };
+  }> {
     try {
       // 1. Create Root Role.
 

@@ -6,8 +6,8 @@ import {
   Scope,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
-import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
+import { AccessProfile } from 'src/modules/core/access-profiles/entities/access-profile.entity';
+import { GetAccessProfileUseCase } from 'src/modules/core/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
 import { GetSchedulerUseCase } from 'src/modules/core/schedulers/use-cases/get-scheduler/get-scheduler.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -24,7 +24,7 @@ export class CreateUserUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
-    private readonly getProfileUseCase: GetProfileUseCase,
+    private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
     private readonly getSchedulerUseCase: GetSchedulerUseCase,
   ) {}
@@ -42,7 +42,7 @@ export class CreateUserUseCase {
       password,
       name,
       phoneNumber,
-      profileId,
+      accessProfileId,
       hasOSAccessAccount,
       ...rest
     } = createUserDto;
@@ -107,19 +107,22 @@ export class CreateUserUseCase {
       }
     }
 
-    // PROFILE VALIDATION
+    // ACCESS_PROFILE VALIDATION
 
-    let profile: Profile = null;
+    let accessProfile: AccessProfile = null;
 
-    if (profileId) {
+    if (accessProfileId) {
       try {
-        const profileResponse = await this.getProfileUseCase.execute({
-          id: profileId,
-        });
-        profile = profileResponse.data;
+        const accessProfileResponse =
+          await this.getAccessProfileUseCase.execute({
+            id: accessProfileId,
+          });
+        accessProfile = accessProfileResponse.data;
       } catch (error) {
         this.logger.warn('POST /users', error.message);
-        throw new NotFoundException(`Profile with id ${profileId} not found.`);
+        throw new NotFoundException(
+          `AccessProfile with id ${accessProfileId} not found.`,
+        );
       }
     }
 
@@ -175,7 +178,7 @@ export class CreateUserUseCase {
       userToRestore.phoneNumber = phoneNumber ?? null;
       userToRestore.hasOSAccessAccount = hasOSAccessAccount ?? false;
 
-      // Apply remaining flags/fields (e.g. hasUpkeyAccount, hasRentandpassAccount, etc.)
+      // Apply remaining flags/fields (e.g. hasUpaccessKeyAccount, hasRentandpassAccount, etc.)
       Object.assign(userToRestore, rest);
 
       // Only update password if provided; otherwise keep existing password.
@@ -186,7 +189,7 @@ export class CreateUserUseCase {
 
     // If we restored an inactive user, assign validated relations and persist.
     if (userToRestore) {
-      userToRestore.profile = profile ?? null;
+      userToRestore.accessProfile = accessProfile ?? null;
       userToRestore.role = role ?? null;
       userToRestore.scheduler = scheduler ?? null;
 
@@ -213,9 +216,9 @@ export class CreateUserUseCase {
       ...rest,
     });
 
-    // ASSIGN PROFILE
-    if (profile) {
-      createdUserModel.profile = profile;
+    // ASSIGN ACCESS_PROFILE
+    if (accessProfile) {
+      createdUserModel.accessProfile = accessProfile;
     }
 
     // ASSIGN ROLE

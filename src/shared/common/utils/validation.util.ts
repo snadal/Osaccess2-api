@@ -14,7 +14,7 @@ interface ValidationField {
 type ValidationValue = string | number | boolean | Date | null | undefined;
 
 /**
- * Type for object with string keys and any values
+ * Type for object with string accessKeys and any values
  */
 type ValidationObject = Record<string, ValidationValue>;
 
@@ -22,14 +22,14 @@ type ValidationObject = Record<string, ValidationValue>;
  * ValidationUtils Class
  *
  * Centralized validation utilities for request validation
- * Provides both automatic and manual validation methods
+ * Provides both automatic and manual validation accessCredentials
  *
  * Features:
  * - Automatic object validation with field detection
  * - Manual field validation with explicit configuration
  * - Support for different data types (string, number, boolean)
  * - Detailed error messages with field names
- * - Non-throwing methods for conditional validation
+ * - Non-throwing accessCredentials for conditional validation
  */
 export class ValidationUtils {
   /**

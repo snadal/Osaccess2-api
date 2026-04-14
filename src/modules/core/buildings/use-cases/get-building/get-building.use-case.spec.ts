@@ -5,7 +5,7 @@ import { GetBuildingUseCase } from './get-building.use-case';
 /**
  * Unit tests for GetBuildingUseCase.
  *
- * Strategy: mock RepositoryService + RepositoryUtils static methods so no real
+ * Strategy: mock RepositoryService + RepositoryUtils static accessCredentials so no real
  * DB or HTTP connections are made. The focus is on the business-logic branches:
  *  - Input validation (id or name required)
  *  - Not-found path

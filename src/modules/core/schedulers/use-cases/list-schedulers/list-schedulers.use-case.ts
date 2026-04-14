@@ -63,7 +63,7 @@ export class ListSchedulersUseCase {
       });
     }
 
-    if (search && search.trim()) {
+    if (search?.trim()) {
       const q = `%${search.trim().toLowerCase()}%`;
       queryBuilder.andWhere('LOWER(scheduler.name) LIKE :q', { q });
     }

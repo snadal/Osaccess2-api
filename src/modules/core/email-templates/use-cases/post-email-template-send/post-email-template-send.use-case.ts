@@ -56,11 +56,11 @@ export class PostEmailTemplateSendUseCase {
         );
         this.logger.debug(
           'PostEmailTemplateSendUseCase',
-          `Validating params against schema for template ${emailTemplate.id}. Schema keys: ${Object.keys(paramsSchema).join(', ')}`,
+          `Validating params against schema for template ${emailTemplate.id}. Schema access-keys: ${Object.keys(paramsSchema).join(', ')}`,
         );
         this.logger.debug(
           'PostEmailTemplateSendUseCase',
-          `Content params keys: ${Object.keys(content || {}).join(', ')}`,
+          `Content params access-keys: ${Object.keys(content || {}).join(', ')}`,
         );
         validateParamsAgainstSchema(content || {}, paramsSchema);
         this.logger.debug(

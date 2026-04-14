@@ -6,7 +6,7 @@ The `core` module is the **domain layer** of the OS Access 2 service. It is resp
 
 ## Purpose
 
-- **Entity Management**: Core defines all business entities (User, Tenant, Company, etc.)
+- **Entity Management**: Core defines all business entities (User, Tenant, AccessCredential, AccessPolicy, AccessProfile, AccessKey, AccessProvisioningTask, etc.)
 - **CRUD Operations**: Every feature in Core implements Create, Read, Update, Delete, and List operations through Use Cases
 - **Repository Access**: Core is the **only** module that directly accesses the `Repository` layer for database operations
 - **Feature Isolation**: Each feature in Core can only access its own repository. To interact with other features, it must use their exported Use Cases
@@ -109,6 +109,35 @@ src/modules/core/
 └── core.module.ts
 ```
 
+### Current Core Features
+
+| Feature                      | Entity                      | Description                                    |
+| ---------------------------- | --------------------------- | ---------------------------------------------- |
+| `access-credentials`         | `AccessCredential`          | Physical/digital credentials assigned to users |
+| `access-keys`                | `AccessKey`                 | Key instances (keycard, mobile, pin) per credential |
+| `access-policies`            | `AccessPolicy`              | Access rules defining who can go where         |
+| `access-profiles`            | `AccessProfile`             | Reusable policy templates for user groups      |
+| `access-provisioning-tasks`  | `AccessProvisioningTask`    | Async provisioning jobs for access operations  |
+| `buildings`                  | `Building`                  | Physical building definitions                  |
+| `card-readers`               | `CardReader`                | Card reader device registry                    |
+| `email-templates`            | `EmailTemplate`             | Tenant-scoped email templates                  |
+| `extension-settings`         | `ExtensionSettings`         | Per-tenant feature flag configuration          |
+| `floors`                     | `Floor`                     | Floor definitions within buildings             |
+| `gateway-slots`              | `GatewaySlot`               | Individual access point slots on a gateway     |
+| `gateways`                   | `Gateway`                   | Access gateway device registry                 |
+| `http-logs`                  | `HttpLog`                   | Audit log of HTTP requests                     |
+| `incidence-reports`          | `IncidenceReport`           | Access incident records                        |
+| `lock-slot-records`          | `LockSlotRecord`            | History of lock slot state changes             |
+| `lock-slots`                 | `LockSlot`                  | Logical slots assigned to a lock               |
+| `locks`                      | `Lock`                      | Physical lock device registry                  |
+| `roles`                      | `Role`                      | User role definitions                          |
+| `schedulers`                 | `Scheduler`                 | Time-based access schedule rules               |
+| `space-tags`                 | `SpaceTag`                  | Tagging system for spaces                      |
+| `spaces`                     | `Space`                     | Named areas within floors                      |
+| `sub-spaces`                 | `SubSpace`                  | Sub-areas within a space                       |
+| `tenant`                     | `Tenant`                    | Tenant (organization) definitions              |
+| `users`                      | `User`                      | User accounts                                  |
+
 ### Naming Conventions
 
 | Element         | Convention                    | Example                     |
@@ -145,8 +174,8 @@ export class User {
   isActive: boolean;
 
   /* RELATIONS */
-  @OneToMany(() => Permission, permission => permission.owner)
-  ownedPermissions: Permission[];
+  @OneToMany(() => AccessPolicy, accessPolicy => accessPolicy.owner)
+  ownedAccessPolicies: AccessPolicy[];
 
   /* PROPERTIES */
   @Column({ default: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT })

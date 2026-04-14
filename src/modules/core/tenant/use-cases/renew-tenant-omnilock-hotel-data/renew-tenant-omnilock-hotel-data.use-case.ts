@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
+import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.lib';
 import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
 import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/clients/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
@@ -44,9 +44,9 @@ export class RenewTenantOmnilockHotelDataUseCase {
       );
     }
 
-    // GET OMNILOCK CREDENTIALS
+    // GET OMNILOCK ACCESS_CREDENTIALS
 
-    const { data: omnilockCredentials } =
+    const { data: omnilockAccessCredentials } =
       await this.omnilockGetCredentialsUseCase.execute({
         omnilockServiceUrl,
         omnilockId,
@@ -54,7 +54,7 @@ export class RenewTenantOmnilockHotelDataUseCase {
 
     this.logger.info(
       `GET /tenant/renew-omnilock-hotel-data`,
-      `Retrieved Omnilock credentials for tenant ${tenant.id}`,
+      `Retrieved Omnilock access-credentials for tenant ${tenant.id}`,
     );
 
     // GET OMNILOCK HOTEL INFO
@@ -62,7 +62,7 @@ export class RenewTenantOmnilockHotelDataUseCase {
     const omnilockHotelInfo =
       await this.omnilockGetClientHotelInfoUseCase.execute({
         omnilockServiceUrl,
-        ...omnilockCredentials,
+        ...omnilockAccessCredentials,
       });
 
     if (!omnilockHotelInfo.data.hotelInfo) {

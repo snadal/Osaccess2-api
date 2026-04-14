@@ -20,7 +20,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
  * Combines the functionality of both HttpLoggingInterceptor and TraceIdInterceptor:
  * - Logs successful HTTP requests with complete request/response data
  * - Measures response time for performance monitoring
- * - Captures user context (JWT/API Key) for audit trails
+ * - Captures user context (JWT/API AccessKey) for audit trails
  * - Adds traceId and metadata to successful responses
  * - Provides trace correlation for distributed logging
  * - Complements exception filter for complete request coverage
@@ -159,23 +159,25 @@ export class HttpResponseInterceptor implements NestInterceptor {
 
   /**
    * Extracts user ID from authenticated user context
-   * Handles both JWT and API Key authentication types
+   * Handles both JWT and API AccessKey authentication types
    */
   private extractUserId(user: any): number | undefined {
     if (!user) {
       return undefined;
     }
-    return user.authType === 'apikey' ? undefined : user.id || undefined;
+    return user.authType === 'apiaccess-key' ? undefined : user.id || undefined;
   }
 
   /**
-   * Extracts API Key ID from authenticated user context
-   * Only applicable for API Key authentication
+   * Extracts API AccessKey ID from authenticated user context
+   * Only applicable for API AccessKey authentication
    */
   private extractApiKeyId(user: any): number | undefined {
     if (!user) {
       return undefined;
     }
-    return user.authType === 'apikey' ? user.apiKeyId || undefined : undefined;
+    return user.authType === 'apiaccess-key'
+      ? user.apiKeyId || undefined
+      : undefined;
   }
 }

@@ -29,36 +29,36 @@ export class CreateExtensionSettingsDto {
   @IsBoolean()
   hasOfficeManagementExtension?: boolean;
 
-  // EXTENSIONS - METHODS
+  // EXTENSIONS - ACCESS_CREDENTIALS
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasMifareClassicCardMethodExtension?: boolean;
+  hasMifareClassicCardAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasMifareDesfireCardMethodExtension?: boolean;
+  hasMifareDesfireCardAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasPasscodeMethodExtension?: boolean;
+  hasPasscodeAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasEkeyMethodExtension?: boolean;
+  hasEkeyAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasWalletMethodExtension?: boolean;
+  hasWalletAccessCredentialExtension?: boolean;
 
   // EXTENSIONS - NOTIFICATIONS
   @ApiPropertyOptional({ type: Boolean })
@@ -152,25 +152,25 @@ export class CreateExtensionSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  mifareClassicCardMethodShowFullCardUid?: boolean;
+  mifareClassicCardAccessCredentialShowFullCardUid?: boolean;
 
   // MIFARE DESFIRE CARD SETTINGS
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  mifareDesfireCardMethodShowFullCardUid?: boolean;
+  mifareDesfireCardAccessCredentialShowFullCardUid?: boolean;
 
-  // EKEY SETTINGS
+  // EACCESS_KEY SETTINGS
   @ApiPropertyOptional({ type: String })
   @IsOptional()
   @IsUrl()
-  ekeyMethodMovileAppIOSURL?: string;
+  ekeyAccessCredentialMovileAppIOSURL?: string;
 
   @ApiPropertyOptional({ type: String })
   @IsOptional()
   @IsUrl()
-  ekeyMethodMovileAppAndroidURL?: string;
+  ekeyAccessCredentialMovileAppAndroidURL?: string;
 
   // CARDOSACCESS SETTINGS
   @ApiPropertyOptional({ type: String })

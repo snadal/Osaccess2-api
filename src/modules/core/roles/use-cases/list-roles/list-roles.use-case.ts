@@ -63,7 +63,7 @@ export class ListRolesUseCase {
       });
     }
 
-    if (search && search.trim()) {
+    if (search?.trim()) {
       const q = `%${search.trim().toLowerCase()}%`;
       queryBuilder.andWhere('LOWER(role.name) LIKE :q', { q });
     }

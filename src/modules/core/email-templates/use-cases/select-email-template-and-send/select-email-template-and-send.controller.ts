@@ -14,7 +14,7 @@ import { SelectEmailTemplateAndSendUseCase } from './select-email-template-and-s
  *
  * Tipos de envío soportados:
  * - Passcodes (PIN codes): extension=STAFF/HOTEL, action=SEND_PIN_CODES
- * - Ekeys (Mobile Keys): extension=HOTEL, action=SEND_MOBILE_KEYS
+ * - EaccessKeys (Mobile AccessKeys): extension=HOTEL, action=SEND_MOBILE_ACCESS_KEYS
  * - Hotel (por audiencia): extension=HOTEL/STAFF según contexto
  */
 @SwaggerDecorator('Core - Email Templates - Select and Send')

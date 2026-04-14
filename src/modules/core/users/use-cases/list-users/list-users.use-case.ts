@@ -65,7 +65,7 @@ export class ListUsersUseCase {
       });
     }
 
-    if (search && search.trim()) {
+    if (search?.trim()) {
       const q = `%${search.trim().toLowerCase()}%`;
       queryBuilder.andWhere(
         '(LOWER(user.name) LIKE :q OR LOWER(user.email) LIKE :q OR LOWER(user.phoneNumber) LIKE :q)',

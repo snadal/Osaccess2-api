@@ -44,6 +44,15 @@ export class UserValidationInterceptor implements NestInterceptor {
 
   constructor(private readonly repositoryService: RepositoryService) {}
 
+  /** Remove all entries whose TTL has elapsed. Called after each cache write. */
+  private static pruneCache(now: number): void {
+    for (const [key, entry] of UserValidationInterceptor.cache) {
+      if (entry.expiresAt <= now) {
+        UserValidationInterceptor.cache.delete(key);
+      }
+    }
+  }
+
   async intercept(
     context: ExecutionContext,
     next: CallHandler,
@@ -110,14 +119,5 @@ export class UserValidationInterceptor implements NestInterceptor {
     }
 
     return next.handle();
-  }
-
-  /** Remove all entries whose TTL has elapsed. Called after each cache write. */
-  private static pruneCache(now: number): void {
-    for (const [key, entry] of UserValidationInterceptor.cache) {
-      if (entry.expiresAt <= now) {
-        UserValidationInterceptor.cache.delete(key);
-      }
-    }
   }
 }

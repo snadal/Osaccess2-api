@@ -24,7 +24,7 @@ export enum HTTP_LOG_ENTITY_FIELDS_ENUM {
   USER_ID_RELATION = 'userIdRelation',
   API_KEY_ID = 'apiKeyId',
   DIRECTION = 'direction',
-  METHOD = 'method',
+  ACCESS_CREDENTIAL = 'access-credential',
   URL = 'url',
   STATUS_CODE = 'statusCode',
   ERROR_MESSAGE = 'errorMessage',

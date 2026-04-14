@@ -90,7 +90,8 @@ export class OmnilockWebhookDto {
 
   @ApiProperty({
     type: Object,
-    description: 'Records object with numeric keys (can be array or object)',
+    description:
+      'Records object with numeric access-keys (can be array or object)',
     additionalProperties: { type: 'object' },
   })
   @Transform(({ value }) => {
@@ -130,7 +131,7 @@ Sample payload for Omnilock webhook:
       "lockAlias": "01020",
       "recordType": 7,
       "success": 1,
-      "keyboardPwd": "3401315971",
+      "accessKeyboardPwd": "3401315971",
       "username": "",
       "lockDate": 1763562274000
     }

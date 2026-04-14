@@ -24,7 +24,7 @@ export enum EMAIL_TEMPLATE_EXTENSION_ENUM {
 
 export enum EMAIL_TEMPLATE_ACTION_ENUM {
   SEND_PIN_CODES = 'SEND_PIN_CODES',
-  SEND_MOBILE_KEYS = 'SEND_MOBILE_KEYS',
+  SEND_MOBILE_ACCESS_KEYS = 'SEND_MOBILE_ACCESS_KEYS',
 }
 
 export enum EMAIL_TEMPLATE_ENTITY_FIELDS_ENUM {
@@ -86,7 +86,7 @@ export class EmailTemplate {
   extension: EMAIL_TEMPLATE_EXTENSION_ENUM; // Extension : Staff - Hotel Guess
 
   @Column({ nullable: true })
-  action: EMAIL_TEMPLATE_ACTION_ENUM; // Proposito: Ekey - Passcode
+  action: EMAIL_TEMPLATE_ACTION_ENUM; // Proposito: EaccessKey - Passcode
 
   @Column({ nullable: true })
   language: LANG_ENUM;

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 
 import { OmnilockHttpMethodEnum } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
 import { OmnilockHttpClientUseCase } from '../../../../shared/omnilock-http-client/omnilock-http-client.use-case';
@@ -7,7 +7,7 @@ import {
   OmnilockGetLockDetailResponseDto,
 } from './omnilock-get-lock-detail.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class OmnilockGetLockDetailUseCase {
   constructor(
     private readonly omnilockHttpClientUseCase: OmnilockHttpClientUseCase,

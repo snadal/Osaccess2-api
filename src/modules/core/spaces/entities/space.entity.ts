@@ -1,7 +1,7 @@
+import { AccessCredential } from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { AccessPolicy } from 'src/modules/core/access-policies/entities/access-policy.entity';
+import { AccessProfile } from 'src/modules/core/access-profiles/entities/access-profile.entity';
 import { Floor } from 'src/modules/core/floors/entities/floor.entity';
-import { Method } from 'src/modules/core/methods/entities/method.entity';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { SpaceTag } from 'src/modules/core/space-tags/entities/space-tag.entity';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
 import {
@@ -30,12 +30,12 @@ export enum SPACE_ENTITY_FIELDS_ENUM {
   FLOOR_ID = 'floorId',
   SPACE_TAGS = 'spaceTags',
   SPACE_TAG_IDS = 'spaceTagIds',
-  PERMISSIONS = 'permissions',
-  PERMISSION_IDS = 'permissionIds',
-  METHODS = 'methods',
-  METHOD_IDS = 'methodIds',
-  PROFILES = 'profiles',
-  PROFILE_IDS = 'profileIds',
+  ACCESS_POLICIES = 'access-policies',
+  ACCESS_POLICY_IDS = 'access-policyIds',
+  ACCESS_CREDENTIALS = 'access-credentials',
+  ACCESS_CREDENTIAL_IDS = 'access-credentialIds',
+  ACCESS_PROFILES = 'access-profiles',
+  ACCESS_PROFILE_IDS = 'access-profileIds',
   SUB_SPACES = 'subSpaces',
   SUB_SPACE_IDS = 'subSpaceIds',
   TYPE = 'type',
@@ -51,8 +51,8 @@ export enum SPACE_ENTITY_INCLUDE_ENUM {
   FLOOR = 'floor',
   SUB_SPACES = 'subSpaces',
   SPACE_TAGS = 'spaceTags',
-  PERMISSIONS = 'permissions',
-  METHODS = 'methods',
+  ACCESS_POLICIES = 'access-policies',
+  ACCESS_CREDENTIALS = 'access-credentials',
 }
 
 @Entity()
@@ -88,23 +88,26 @@ export class Space {
   @RelationId((space: Space) => space.spaceTags)
   spaceTagIds: number[];
 
-  @ManyToMany(() => Permission, permission => permission.spaces)
-  permissions: Permission[];
+  @ManyToMany(() => AccessPolicy, accessPolicy => accessPolicy.spaces)
+  accessPolicies: AccessPolicy[];
 
-  @RelationId((space: Space) => space.permissions)
-  permissionIds: number[];
+  @RelationId((space: Space) => space.accessPolicies)
+  accessPolicyIds: number[];
 
-  @ManyToMany(() => Method, method => method.spaces)
-  methods: Method[];
+  @ManyToMany(
+    () => AccessCredential,
+    accessCredential => accessCredential.spaces,
+  )
+  accessCredentials: AccessCredential[];
 
-  @RelationId((space: Space) => space.methods)
-  methodIds: number[];
+  @RelationId((space: Space) => space.accessCredentials)
+  accessCredentialIds: number[];
 
-  @ManyToMany(() => Profile, profile => profile.spaces)
-  profiles: Profile[];
+  @ManyToMany(() => AccessProfile, accessProfile => accessProfile.spaces)
+  accessProfiles: AccessProfile[];
 
-  @RelationId((space: Space) => space.profiles)
-  profileIds: number[];
+  @RelationId((space: Space) => space.accessProfiles)
+  accessProfileIds: number[];
 
   @OneToMany(() => SubSpace, subSpace => subSpace.space)
   subSpaces: SubSpace[];

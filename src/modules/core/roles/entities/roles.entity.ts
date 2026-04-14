@@ -45,7 +45,7 @@ export class Role {
   @Column({ nullable: true })
   name: string;
 
-  /* PERMISSIONS */
+  /* ACCESS_POLICIES */
 
   // STAFF MEMBERS
 
@@ -61,19 +61,19 @@ export class Role {
   @Column({ name: 'staffMemberList', type: 'boolean', default: false })
   staffMemberList: boolean;
 
-  // PROFILE
+  // ACCESS_PROFILE
 
-  @Column({ name: 'profileEdit', type: 'boolean', default: false })
-  profileEdit: boolean;
+  @Column({ name: 'access-profileEdit', type: 'boolean', default: false })
+  accessProfileEdit: boolean;
 
-  @Column({ name: 'profileCreate', type: 'boolean', default: false })
-  profileCreate: boolean;
+  @Column({ name: 'access-profileCreate', type: 'boolean', default: false })
+  accessProfileCreate: boolean;
 
-  @Column({ name: 'profileDelete', type: 'boolean', default: false })
-  profileDelete: boolean;
+  @Column({ name: 'access-profileDelete', type: 'boolean', default: false })
+  accessProfileDelete: boolean;
 
-  @Column({ name: 'profileList', type: 'boolean', default: false })
-  profileList: boolean;
+  @Column({ name: 'access-profileList', type: 'boolean', default: false })
+  accessProfileList: boolean;
 
   // HOTEL MANAGEMENT
 

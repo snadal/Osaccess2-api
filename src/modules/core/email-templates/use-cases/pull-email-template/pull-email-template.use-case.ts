@@ -16,7 +16,12 @@ export class PullEmailTemplateUseCase {
     private readonly osadminListOsaccessDefaultEmailTemplatesUseCase: OSAdminListOsaccessDefaultEmailTemplatesUseCase,
   ) {}
 
-  async execute(): Promise<any> {
+  async execute(): Promise<{
+    data: EmailTemplate[];
+    inserted: number;
+    skipped: number;
+    invalid: number;
+  }> {
     // Call function to get templates from OSADMIN
     let osaccessDefaultEmailTemplateResponse: any;
 

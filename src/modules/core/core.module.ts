@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
+import { AccessCredentialsModule } from './access-credentials/access-credentials.module';
+import { AccessKeysModule } from './access-keys/access-keys.module';
+import { AccessPoliciesModule } from './access-policies/access-policies.module';
+import { AccessProfilesModule } from './access-profiles/access-profiles.module';
+import { AccessProvisioningTasksModule } from './access-provisioning-tasks/access-provisioning-tasks.module';
 import { BuildingsModule } from './buildings/buildings.module';
 import { CardReadersModule } from './card-readers/card-readers.module';
 import { EmailTemplatesModule } from './email-templates/email-templates.module';
@@ -10,14 +15,9 @@ import { GatewaySlotsModule } from './gateway-slots/gateway-slots.module';
 import { GatewaysModule } from './gateways/gateways.module';
 import { HttpLogsModule } from './http-logs/http-logs.module';
 import { IncidenceReportsModule } from './incidence-reports/incidence-reports.module';
-import { JobsModule } from './jobs/jobs.module';
-import { KeysModule } from './keys/keys.module';
 import { LockSlotRecordsModule } from './lock-slot-records/lock-slot-records.module';
 import { LockSlotsModule } from './lock-slots/lock-slots.module';
 import { LocksModule } from './locks/locks.module';
-import { MethodsModule } from './methods/methods.module';
-import { PermissionsModule } from './permissions/permissions.module';
-import { ProfilesModule } from './profiles/profiles.module';
 import { RolesModule } from './roles/roles.module';
 import { SchedulersModule } from './schedulers/schedulers.module';
 import { SpaceTagsModule } from './space-tags/space-tags.module';
@@ -31,7 +31,7 @@ import { UsersModule } from './users/users.module';
     RolesModule,
     SchedulersModule,
     RepositoryModule,
-    ProfilesModule,
+    AccessProfilesModule,
     ExtensionSettingsModule,
     FloorsModule,
     BuildingsModule,
@@ -41,13 +41,13 @@ import { UsersModule } from './users/users.module';
     GatewaySlotsModule,
     HttpLogsModule,
     IncidenceReportsModule,
-    JobsModule,
-    KeysModule,
+    AccessProvisioningTasksModule,
+    AccessKeysModule,
     LocksModule,
     LockSlotsModule,
     LockSlotRecordsModule,
-    MethodsModule,
-    PermissionsModule,
+    AccessCredentialsModule,
+    AccessPoliciesModule,
     SpacesModule,
     SpaceTagsModule,
     SubSpacesModule,
@@ -57,7 +57,7 @@ import { UsersModule } from './users/users.module';
   controllers: [],
   providers: [],
   exports: [
-    ProfilesModule,
+    AccessProfilesModule,
     ExtensionSettingsModule,
     RepositoryModule,
     EmailTemplatesModule,
@@ -67,13 +67,13 @@ import { UsersModule } from './users/users.module';
     GatewaySlotsModule,
     HttpLogsModule,
     IncidenceReportsModule,
-    JobsModule,
-    KeysModule,
+    AccessProvisioningTasksModule,
+    AccessKeysModule,
     LocksModule,
     LockSlotsModule,
     LockSlotRecordsModule,
-    MethodsModule,
-    PermissionsModule,
+    AccessCredentialsModule,
+    AccessPoliciesModule,
     SpacesModule,
     SpaceTagsModule,
     SubSpacesModule,

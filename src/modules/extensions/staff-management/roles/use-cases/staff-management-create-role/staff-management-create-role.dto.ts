@@ -43,14 +43,14 @@ export class StaffManagementCreateRoleDto {
   @IsBoolean()
   staffMemberList?: boolean;
 
-  // PROFILE
+  // ACCESS_PROFILE
   @ApiPropertyOptional({
     type: Boolean,
     default: false,
   })
   @IsOptional()
   @IsBoolean()
-  profileEdit?: boolean;
+  accessProfileEdit?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -58,7 +58,7 @@ export class StaffManagementCreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  profileCreate?: boolean;
+  accessProfileCreate?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -66,7 +66,7 @@ export class StaffManagementCreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  profileList?: boolean;
+  accessProfileList?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -74,7 +74,7 @@ export class StaffManagementCreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  profileDelete?: boolean;
+  accessProfileDelete?: boolean;
 
   // HOTEL MANAGEMENT
   @ApiPropertyOptional({

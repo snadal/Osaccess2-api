@@ -108,7 +108,7 @@ export class ListLockSlotRecordsDto extends CommonPaginationDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
-  permissionIds?: number[];
+  accessPolicyIds?: number[];
 
   @ApiPropertyOptional({
     type: Number,
@@ -117,7 +117,7 @@ export class ListLockSlotRecordsDto extends CommonPaginationDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
-  methodIds?: number[];
+  accessCredentialIds?: number[];
 
   @ApiPropertyOptional({
     type: Number,

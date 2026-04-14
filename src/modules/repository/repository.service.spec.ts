@@ -91,11 +91,12 @@ describe('RepositoryService', () => {
     await expect(svc.getDataSource()).rejects.toThrow(BadRequestException);
   });
 
-  it('throws ServiceUnavailableException for health-check path', async () => {
-    const svc = new RepositoryService(
-      makeContext('demo', '/api/v1/extensions/health'),
-      mockOsadmin as any,
-    );
+  it('throws ServiceUnavailableException when isSkipTenantValidation is true', async () => {
+    const ctx = {
+      ...makeContext('demo'),
+      isSkipTenantValidation: true,
+    } as unknown as RequestContextService;
+    const svc = new RepositoryService(ctx, mockOsadmin as any);
     await expect(svc.getDataSource()).rejects.toThrow(
       ServiceUnavailableException,
     );
@@ -135,7 +136,7 @@ describe('RepositoryService', () => {
     }
 
     expect(map.size).toBe(MAX);
-    const oldestKey = map.keys().next().value; // 'tenant-0'
+    const oldestAccessKey = map.keys().next().value; // 'tenant-0'
 
     // Adding one more should evict 'tenant-0'
     const svc = new RepositoryService(
@@ -144,7 +145,7 @@ describe('RepositoryService', () => {
     );
     await svc.getDataSource();
 
-    expect(map.has(oldestKey)).toBe(false);
+    expect(map.has(oldestAccessKey)).toBe(false);
     expect(map.has('tenant-new')).toBe(true);
     expect(map.size).toBe(MAX); // still MAX after evict + add
   });

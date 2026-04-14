@@ -19,7 +19,7 @@ export class ApiKeyAuthGuard {
   constructor(private readonly apiKeyStrategy: ApiKeyStrategy) {}
 
   /**
-   * Main method that determines if the request can proceed
+   * Main accessCredential that determines if the request can proceed
    *
    * @param context - NestJS execution context
    * @returns Promise<boolean> - true if API Key is valid, false if not

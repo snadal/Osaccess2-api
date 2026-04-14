@@ -1,0 +1,72 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsEmail,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
+
+export class HotelManagementCreateAccessCredentialDto {
+  @ApiProperty({
+    type: Number,
+  })
+  @Type(() => Number)
+  @IsNumber()
+  accessPolicyId: number;
+
+  @ApiProperty({
+    enum: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
+  })
+  @IsEnum(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM)
+  type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  value?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  phoneNumber?: string;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  invalidatePreviousAccessCredentials?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipWarningForInvalidLockSlots?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipWarningForSameAccessKeyCardUID?: boolean;
+}

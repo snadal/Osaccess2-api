@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
-import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -17,7 +16,6 @@ import { GetUserDto } from './get-user.dto';
 @Injectable({ scope: Scope.REQUEST })
 export class GetUserUseCase {
   constructor(
-    private readonly requestContext: RequestContextService,
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -125,26 +123,6 @@ export class GetUserUseCase {
       throw new NotFoundException(
         `User with ${identifier} not found. Please provide a valid identifier.`,
       );
-    }
-
-    // UPDATE LAST ACTIVITY AT WHEN GET USER/ME
-
-    if (
-      this.requestContext.currentUser &&
-      user.id === this.requestContext.currentUser.id
-    ) {
-      // Use update() instead of save() to avoid overwriting fields that weren't loaded
-      // (like password when select: false or not in fields array)
-      await RepositoryUtils.update({
-        repository: userRepository,
-        criteria: user.id,
-        partialEntity: {
-          lastActivityAt: new Date(),
-        },
-        operation: 'updating',
-        logger: this.logger,
-      });
-      user.lastActivityAt = new Date();
     }
 
     // RESPONSE

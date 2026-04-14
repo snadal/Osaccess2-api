@@ -6,12 +6,12 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.util';
+import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.lib';
+import { AccessCredential } from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { CreateAccessCredentialUseCase } from 'src/modules/core/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
+import { AccessPolicy } from 'src/modules/core/access-policies/entities/access-policy.entity';
+import { CreateAccessPolicyUseCase } from 'src/modules/core/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { Method } from 'src/modules/core/methods/entities/method.entity';
-import { CreateMethodUseCase } from 'src/modules/core/methods/use-cases/create-method/create-method.use-case';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
 import {
@@ -37,8 +37,8 @@ export class GenerateHotelManagementCheckInUseCase {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
-    private readonly createPermissionUseCase: CreatePermissionUseCase,
-    private readonly createMethodUseCase: CreateMethodUseCase,
+    private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
+    private readonly createAccessCredentialUseCase: CreateAccessCredentialUseCase,
     private readonly listUsersUseCase: ListUsersUseCase,
   ) {}
 
@@ -57,9 +57,9 @@ export class GenerateHotelManagementCheckInUseCase {
       spaceIds,
       subSpaceIds,
       skipWarningForInvalidLockSlots = false,
-      skipWarningForConflictingPermissions = false,
-      invalidateConflictingPermissions = false,
-      methodTypes = [],
+      skipWarningForConflictingAccessPolicies = false,
+      invalidateConflictingAccessPolicies = false,
+      accessCredentialTypes = [],
     } = generateHotelManagementCheckInDto;
 
     // INPUT VALIDATION
@@ -204,53 +204,56 @@ export class GenerateHotelManagementCheckInUseCase {
       `New guest user: ${guestUser.id}`,
     );
 
-    // CREATE PERMISSION FOR GUEST USER
+    // CREATE ACCESS_POLICY FOR GUEST USER
 
-    let guestPermission: Permission = null;
+    let guestAccessPolicy: AccessPolicy = null;
 
     this.logger.debug(
       'POST /hotel-management/check-in',
-      `Creating permission for guest user ${guestUser.id} with creator ${userCreator.id}`,
+      `Creating access-policy for guest user ${guestUser.id} with creator ${userCreator.id}`,
     );
 
-    const guestPermissionResponse = await this.createPermissionUseCase.execute({
-      createdById: userCreator.id,
-      ownerId: guestUser.id,
-      validFrom,
-      validTo,
-      spaceIds,
-      subSpaceIds,
-      skipWarningForInvalidLockSlots,
-      skipWarningForConflictingPermissions,
-      invalidateConflictingPermissions,
-      code: reservationCode,
-      isReserved: true,
-      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
-    });
-    guestPermission = guestPermissionResponse.data;
+    const guestAccessPolicyResponse =
+      await this.createAccessPolicyUseCase.execute({
+        createdById: userCreator.id,
+        ownerId: guestUser.id,
+        validFrom,
+        validTo,
+        spaceIds,
+        subSpaceIds,
+        skipWarningForInvalidLockSlots,
+        skipWarningForConflictingAccessPolicies,
+        invalidateConflictingAccessPolicies,
+        code: reservationCode,
+        isReserved: true,
+        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+      });
+    guestAccessPolicy = guestAccessPolicyResponse.data;
 
-    // CREATE REQUESTED METHODS
+    // CREATE REQUESTED ACCESS_CREDENTIALS
 
-    const createdMethods: Method[] = [];
-    if (methodTypes.length > 0 && (email || phoneNumber)) {
-      for (const type of methodTypes) {
+    const createdAccessCredentials: AccessCredential[] = [];
+    if (accessCredentialTypes.length > 0 && (email || phoneNumber)) {
+      for (const type of accessCredentialTypes) {
         try {
-          const methodResponse = await this.createMethodUseCase.execute({
-            permissionId: guestPermission.id,
-            type,
-            email: email || undefined,
-            phoneNumber: phoneNumber || undefined,
-            invalidatePreviousMethods: false,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
-          });
-          if (methodResponse?.data) {
-            createdMethods.push(methodResponse.data);
+          const accessCredentialResponse =
+            await this.createAccessCredentialUseCase.execute({
+              accessPolicyId: guestAccessPolicy.id,
+              type,
+              email: email || undefined,
+              phoneNumber: phoneNumber || undefined,
+              invalidatePreviousAccessCredentials: false,
+              extension:
+                EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+            });
+          if (accessCredentialResponse?.data) {
+            createdAccessCredentials.push(accessCredentialResponse.data);
           }
         } catch (err) {
           if (!(err instanceof NotFoundException)) {
             this.logger.warn(
               'POST /hotel-management/check-in',
-              `Failed to create method ${type}: ${err?.message ?? err}`,
+              `Failed to create access-credential ${type}: ${err?.message ?? err}`,
             );
           }
         }
@@ -261,15 +264,15 @@ export class GenerateHotelManagementCheckInUseCase {
 
     this.logger.debug(
       'POST /hotel-management/check-in',
-      `New guest reserved permission created: ${guestPermission.id} for guest user ${guestUser.id} created by ${userCreator.id} ${userCreator.name} for spaces code ${spaces.map(space => space.code).join(', ')} and sub spaces codes ${subSpaces.map(subSpace => subSpace.space.code).join(', ')} with invalidate previous permissions: ${invalidateConflictingPermissions}`,
+      `New guest reserved access-policy created: ${guestAccessPolicy.id} for guest user ${guestUser.id} created by ${userCreator.id} ${userCreator.name} for spaces code ${spaces.map(space => space.code).join(', ')} and sub spaces codes ${subSpaces.map(subSpace => subSpace.space.code).join(', ')} with invalidate previous access-policies: ${invalidateConflictingAccessPolicies}`,
     );
 
     // RETURN DATA
 
     return {
       guestUser,
-      guestPermission,
-      methods: createdMethods,
+      guestAccessPolicy,
+      accessCredentials: createdAccessCredentials,
     };
   }
 }

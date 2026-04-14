@@ -1,7 +1,7 @@
+import { AccessCredential } from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { AccessPolicy } from 'src/modules/core/access-policies/entities/access-policy.entity';
+import { AccessProfile } from 'src/modules/core/access-profiles/entities/access-profile.entity';
 import { Building } from 'src/modules/core/buildings/entities/building.entity';
-import { Method } from 'src/modules/core/methods/entities/method.entity';
-import { Permission } from 'src/modules/core/permissions/entities/permission.entity';
-import { Profile } from 'src/modules/core/profiles/entities/profile.entity';
 import { Space } from 'src/modules/core/spaces/entities/space.entity';
 import {
   Column,
@@ -24,12 +24,12 @@ export enum FLOOR_ENTITY_FIELDS_ENUM {
   BUILDING_ID = 'buildingId',
   SPACES = 'spaces',
   SPACE_IDS = 'spaceIds',
-  PERMISSIONS = 'permissions',
-  PERMISSION_IDS = 'permissionIds',
-  METHODS = 'methods',
-  METHOD_IDS = 'methodIds',
-  PROFILES = 'profiles',
-  PROFILE_IDS = 'profileIds',
+  ACCESS_POLICIES = 'access-policies',
+  ACCESS_POLICY_IDS = 'access-policyIds',
+  ACCESS_CREDENTIALS = 'access-credentials',
+  ACCESS_CREDENTIAL_IDS = 'access-credentialIds',
+  ACCESS_PROFILES = 'access-profiles',
+  ACCESS_PROFILE_IDS = 'access-profileIds',
   NAME = 'name',
   DESCRIPTION = 'description',
   FLOOR_NO = 'floorNo',
@@ -38,9 +38,9 @@ export enum FLOOR_ENTITY_FIELDS_ENUM {
 export enum FLOOR_ENTITY_INCLUDE_ENUM {
   BUILDING = 'building',
   SPACES = 'spaces',
-  PERMISSIONS = 'permissions',
-  METHODS = 'methods',
-  PROFILES = 'profiles',
+  ACCESS_POLICIES = 'access-policies',
+  ACCESS_CREDENTIALS = 'access-credentials',
+  ACCESS_PROFILES = 'access-profiles',
 }
 
 @Entity()
@@ -76,30 +76,33 @@ export class Floor {
   @RelationId((floor: Floor) => floor.spaces)
   spaceIds: number[];
 
-  @ManyToMany(() => Permission, permission => permission.floors)
-  permissions: Permission[];
+  @ManyToMany(() => AccessPolicy, accessPolicy => accessPolicy.floors)
+  accessPolicies: AccessPolicy[];
 
-  @RelationId((floor: Floor) => floor.permissions)
-  permissionIds: number[];
+  @RelationId((floor: Floor) => floor.accessPolicies)
+  accessPolicyIds: number[];
 
-  @ManyToMany(() => Method, method => method.floors)
-  methods: Method[];
+  @ManyToMany(
+    () => AccessCredential,
+    accessCredential => accessCredential.floors,
+  )
+  accessCredentials: AccessCredential[];
 
-  @RelationId((floor: Floor) => floor.methods)
-  methodIds: number[];
+  @RelationId((floor: Floor) => floor.accessCredentials)
+  accessCredentialIds: number[];
 
-  @ManyToMany(() => Profile, profile => profile.floors)
-  profiles: Profile[];
+  @ManyToMany(() => AccessProfile, accessProfile => accessProfile.floors)
+  accessProfiles: AccessProfile[];
 
-  @RelationId((floor: Floor) => floor.profiles)
-  profileIds: number[];
+  @RelationId((floor: Floor) => floor.accessProfiles)
+  accessProfileIds: number[];
 
-  // Permisions, Methods.
+  // Permisions, AccessCredentials.
 
   /* PROPERTIES */
 
   @Column()
-  name: string; // Custom name for the block. For example, 'First floor'; "Pool area".  If is keyworkd the Frontend will translate it to the correct language.
+  name: string; // Custom name for the block. For example, 'First floor'; "Pool area".  If is accessKeyworkd the Frontend will translate it to the correct language.
 
   @Column({ nullable: true })
   description: string;

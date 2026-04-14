@@ -1,6 +1,6 @@
-import { Key } from 'src/modules/core/keys/entities/key.entity';
+import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { AccessKey } from 'src/modules/core/access-keys/entities/access-key.entity';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import {
   Column,
@@ -23,15 +23,15 @@ export enum LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   LOCK_SLOT = 'lockSlot',
   LOCK_SLOT_ID = 'lockSlotId',
-  KEY = 'key',
-  KEY_ID = 'keyId',
+  ACCESS_KEY = 'access-key',
+  ACCESS_KEY_ID = 'access-keyId',
   USER = 'user',
   USER_ID = 'userId',
 }
 
 export enum LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM {
   LOCK_SLOT = 'lockSlot',
-  KEY = 'key',
+  ACCESS_KEY = 'access-key',
   USER = 'user',
 }
 
@@ -61,10 +61,10 @@ export class LockSlotRecord {
   @RelationId((lockSlotRecord: LockSlotRecord) => lockSlotRecord.lockSlot)
   lockSlotId: number;
 
-  @ManyToOne(() => Key, key => key.lockSlotRecords, {
+  @ManyToOne(() => AccessKey, key => key.lockSlotRecords, {
     nullable: true,
   })
-  key: Key;
+  key: AccessKey;
 
   @RelationId((lockSlotRecord: LockSlotRecord) => lockSlotRecord.key)
   keyId: number;
@@ -97,11 +97,11 @@ export class LockSlotRecord {
   @Column({ default: false })
   isSuccess: boolean;
 
-  // Uid, Passcode or eKey.
+  // Uid, Passcode or eAccessKey.
   @Column({ nullable: true })
-  keyType: METHOD_ENTITY_TYPE_ENUM;
+  keyType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM;
 
-  // Uid, Passcode or eKey value.
+  // Uid, Passcode or eAccessKey value.
   @Column({ nullable: true })
   keyValue: string;
 

@@ -12,11 +12,11 @@ export class ExecuteLockSlotRemoteOpeningDto {
   @IsNumber()
   id?: number; // Lock slot ID from path params (assigned in controller)
 
-  /** When set (e.g. from hotel-management guest flow), use this user's Omnilock credentials instead of request.user */
+  /** When set (e.g. from hotel-management guest flow), use this user's Omnilock accessCredentials instead of request.user */
   @ApiPropertyOptional({
     type: Number,
     description:
-      'User ID whose Omnilock credentials to use (e.g. permission owner in guest remote opening)',
+      'User ID whose Omnilock access-credentials to use (e.g. access-policy owner in guest remote opening)',
   })
   @IsOptional()
   @Type(() => Number)

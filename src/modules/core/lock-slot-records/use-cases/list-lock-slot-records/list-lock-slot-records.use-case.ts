@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import {
-  Key,
-  KEY_ENTITY_FIELDS_ENUM,
-} from 'src/modules/core/keys/entities/key.entity';
-import { ListKeysUseCase } from 'src/modules/core/keys/use-cases/list-keys/list-keys.use-case';
+  ACCESS_KEY_ENTITY_FIELDS_ENUM,
+  AccessKey,
+} from 'src/modules/core/access-keys/entities/access-key.entity';
+import { ListAccessKeysUseCase } from 'src/modules/core/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
 import { LockSlot } from 'src/modules/core/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -27,7 +27,7 @@ export class ListLockSlotRecordsUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
-    private readonly listKeysUseCase: ListKeysUseCase,
+    private readonly listAccessKeysUseCase: ListAccessKeysUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
   ) {}
 
@@ -47,8 +47,8 @@ export class ListLockSlotRecordsUseCase {
       success,
       keyboardPwd,
       userIds,
-      permissionIds,
-      methodIds,
+      accessPolicyIds,
+      accessCredentialIds,
       keyIds,
       buildingIds,
       spacesIds,
@@ -113,29 +113,41 @@ export class ListLockSlotRecordsUseCase {
       }
     }
 
-    // FILTER BY KEY (via userIds, permissionIds, methodIds, keyIds)
+    // FILTER BY ACCESS_KEY (via userIds, accessPolicyIds, accessCredentialIds, accessKeyIds)
 
-    if ([userIds, permissionIds, methodIds].some(arr => arr?.length > 0)) {
-      const keyList = await this.listKeysUseCase.execute({
+    if (
+      [userIds, accessPolicyIds, accessCredentialIds].some(
+        arr => arr?.length > 0,
+      )
+    ) {
+      const keyList = await this.listAccessKeysUseCase.execute({
         ids: keyIds,
         userIds,
-        permissionIds,
-        methodIds,
-        fields: [KEY_ENTITY_FIELDS_ENUM.ID],
+        accessPolicyIds,
+        accessCredentialIds,
+        fields: [ACCESS_KEY_ENTITY_FIELDS_ENUM.ID],
       });
 
-      const consultedKeyIds = keyList?.data?.map((key: Key) => key.id);
-      if (consultedKeyIds?.length) {
-        queryBuilder.andWhere('lockSlotRecord.keyId IN (:...consultedKeyIds)', {
-          consultedKeyIds,
-        });
+      const consultedAccessKeyIds = keyList?.data?.map(
+        (key: AccessKey) => key.id,
+      );
+      if (consultedAccessKeyIds?.length) {
+        queryBuilder.andWhere(
+          'lockSlotRecord.access-keyId IN (:...consultedAccessKeyIds)',
+          {
+            consultedAccessKeyIds,
+          },
+        );
       }
     }
 
     if (keyIds?.length > 0) {
-      queryBuilder.andWhere('lockSlotRecord.keyId IN (:...keyIds)', {
-        keyIds,
-      });
+      queryBuilder.andWhere(
+        'lockSlotRecord.access-keyId IN (:...access-keyIds)',
+        {
+          keyIds,
+        },
+      );
     }
 
     if (success !== undefined) {
@@ -151,9 +163,12 @@ export class ListLockSlotRecordsUseCase {
     }
 
     if (keyboardPwd) {
-      queryBuilder.andWhere('lockSlotRecord.keyValue = :keyboardPwd', {
-        keyboardPwd,
-      });
+      queryBuilder.andWhere(
+        'lockSlotRecord.access-keyValue = :access-keyboardPwd',
+        {
+          keyboardPwd,
+        },
+      );
     }
 
     // DATE RANGE FILTERS
@@ -215,25 +230,35 @@ export class ListLockSlotRecordsUseCase {
     if (includeNestedChildren && includeRelations?.length > 0) {
       // Optimized relations with specific field selection
 
-      // If 'key' is included: only id + nested relations (method.id, permission.id, and permission.owner)
-      if (includeRelations.includes(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.KEY)) {
-        queryBuilder.leftJoin('lockSlotRecord.key', 'key');
-        queryBuilder.addSelect(['key.id']);
+      // If 'accessKey' is included: only id + nested relations (accessCredential.id, accessPolicy.id, and accessPolicy.owner)
+      if (
+        includeRelations.includes(
+          LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.ACCESS_KEY,
+        )
+      ) {
+        queryBuilder.leftJoin('lockSlotRecord.access-key', 'access-key');
+        queryBuilder.addSelect(['access-key.id']);
 
-        queryBuilder.leftJoin('key.method', 'method');
-        queryBuilder.addSelect(['method.id']);
+        queryBuilder.leftJoin(
+          'access-key.access-credential',
+          'access-credential',
+        );
+        queryBuilder.addSelect(['access-credential.id']);
 
-        // permission: only id
-        queryBuilder.leftJoin('method.permission', 'permission');
-        queryBuilder.addSelect(['permission.id']);
+        // accessPolicy: only id
+        queryBuilder.leftJoin(
+          'access-credential.access-policy',
+          'access-policy',
+        );
+        queryBuilder.addSelect(['access-policy.id']);
 
-        // owner (user from permission): only id, name, email, profileId
-        queryBuilder.leftJoin('permission.owner', 'owner');
+        // owner (user from accessPolicy): only id, name, email, accessProfileId
+        queryBuilder.leftJoin('access-policy.owner', 'owner');
         queryBuilder.addSelect([
           'owner.id',
           'owner.name',
           'owner.email',
-          'owner.profileId',
+          'owner.access-profileId',
         ]);
       }
 
@@ -270,7 +295,7 @@ export class ListLockSlotRecordsUseCase {
       }
 
       // ONLY FOR GATEWAY_UNLOCK TYPE
-      // If 'user' is included: only id, name, email, profileId
+      // If 'user' is included: only id, name, email, accessProfileId
       if (
         includeRelations.includes(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.USER)
       ) {
@@ -279,7 +304,7 @@ export class ListLockSlotRecordsUseCase {
           'user.id',
           'user.name',
           'user.email',
-          'user.profileId',
+          'user.access-profileId',
         ]);
       }
     } else {

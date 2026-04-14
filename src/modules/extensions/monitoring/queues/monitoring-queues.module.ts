@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { KeysModule } from 'src/modules/core/keys/keys.module';
+import { AccessKeysModule } from 'src/modules/core/access-keys/access-keys.module';
 
-import { MonitoringQueuesListKeysController } from './use-cases/monitoring-queues-list-keys/monitoring-queues-list-keys.controller';
-import { MonitoringQueuesListKeysUseCase } from './use-cases/monitoring-queues-list-keys/monitoring-queues-list-keys.use-case';
+import { MonitoringQueuesListAccessKeysController } from './use-cases/monitoring-queues-list-access-keys/monitoring-queues-list-access-keys.controller';
+import { MonitoringQueuesListAccessKeysUseCase } from './use-cases/monitoring-queues-list-access-keys/monitoring-queues-list-access-keys.use-case';
 
 @Module({
-  imports: [KeysModule],
-  controllers: [MonitoringQueuesListKeysController],
-  providers: [MonitoringQueuesListKeysUseCase],
-  exports: [MonitoringQueuesListKeysUseCase],
+  imports: [AccessKeysModule],
+  controllers: [MonitoringQueuesListAccessKeysController],
+  providers: [MonitoringQueuesListAccessKeysUseCase],
+  exports: [MonitoringQueuesListAccessKeysUseCase],
 })
 export class MonitoringQueuesModule {}

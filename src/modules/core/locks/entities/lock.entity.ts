@@ -36,7 +36,7 @@ export enum LOCK_ENTITY_FIELDS_ENUM {
   FIRMWARE_REVISION = 'firmwareRevision',
   HAS_CLOCKWISE_OPENING = 'hasClockwiseOpening',
   HAS_CARD_READER = 'hasCardReader',
-  HAS_KEYBOARD = 'hasKeyboard',
+  HAS_ACCESS_KEYBOARD = 'hasAccessKeyboard',
   HAS_SOUND = 'hasSound',
   TIMEZONE_OFFSET = 'timezoneOffset',
 }
@@ -128,7 +128,7 @@ export class Lock {
   hasCardReader: boolean;
 
   @Column({ default: false })
-  hasKeyboard: boolean;
+  hasAccessKeyboard: boolean;
 
   @Column({ default: false })
   hasSound: boolean;

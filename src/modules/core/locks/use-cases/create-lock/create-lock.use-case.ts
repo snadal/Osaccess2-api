@@ -195,10 +195,10 @@ export class CreateLockUseCase {
       //createdLockModel.type =
       //createdLockModel.hasResetButton = lockDetails.resetButton === 1;
       //createdLockModel.hasCardReader = lockDetails.cardReader === 1;
-      //createdLockModel.hasKeyboard = lockDetails.keyboard === 1;
+      //createdLockModel.hasAccessKeyboard = lockDetails.accessKeyboard === 1;
     }
 
-    // GET KEY FOR LOCK DATA only when needed:
+    // GET ACCESS_KEY FOR LOCK DATA only when needed:
     // - client didn't provide lockData
     // - manualExternalId was provided (so we can fetch lockData for that lock)
     if (!data && manualExternalId) {

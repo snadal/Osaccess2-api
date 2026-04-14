@@ -1,0 +1,194 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Scope,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import {
+  ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM,
+  AccessCredential,
+} from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { GetAccessCredentialUseCase } from 'src/modules/core/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/lock-slots/entities/lock-slot.entity';
+import { GetLockSlotUseCase } from 'src/modules/core/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+import { User } from 'src/modules/core/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+import { OmnilockCreatePasswordUseCase } from 'src/modules/integrations/omnilock/modules/passwords/use-cases/omnilock-create-password/omnilock-create-password.use-case';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+
+import { CreatePinCodeDto } from './create-pin-code.dto';
+
+/*
+  Pin Code creation flow (step-by-step):
+  1) Validate input and tenant context.
+  2) Load accessCredential (with accessPolicy) and resolve owner user.
+  3) Load the lock slot (with lock) and validate externalId.
+  4) Retrieve Omnilock accessCredentials with doLogin true.
+  5) Create password on Omnilock (password add) using accessCredential date range.
+  6) Return Omnilock response payload.
+*/
+@Injectable({ scope: Scope.REQUEST })
+export class CreatePinCodeUseCase {
+  constructor(
+    private readonly requestContext: RequestContextService,
+    private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
+    private readonly getUserUseCase: GetUserUseCase,
+    private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
+    private readonly omnilockCreatePasswordUseCase: OmnilockCreatePasswordUseCase,
+    private readonly logger: ConsoleLoggerService,
+  ) {}
+
+  async execute(createPinCodeDto: CreatePinCodeDto): Promise<{ data: any }> {
+    // INPUT DESTRUCTURING
+
+    const { accessCredentialId, lockSlotId, pinCode } = createPinCodeDto;
+
+    // INPUT VALIDATION
+
+    if (!accessCredentialId || !lockSlotId || !pinCode) {
+      throw new BadRequestException(
+        'access-credentialId, lockSlotId and pinCode are required.',
+      );
+    }
+
+    // TENANT VALIDATION FROM REQUEST
+
+    const tenant = this.requestContext.tenant;
+    if (!tenant) {
+      throw new BadRequestException('Tenant not found');
+    }
+
+    // ACCESS_CREDENTIAL VALIDATION
+
+    let accessCredential: AccessCredential;
+    try {
+      const accessCredentialResponse =
+        await this.getAccessCredentialUseCase.execute({
+          id: accessCredentialId,
+          includeRelations: [
+            ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.ACCESS_POLICY,
+          ],
+        });
+      accessCredential = accessCredentialResponse?.data;
+    } catch (error) {
+      this.logger.error(
+        'CreatePinCodeUseCase',
+        'Error getting access-credential',
+        error,
+      );
+    }
+
+    if (!accessCredential) {
+      throw new NotFoundException('AccessCredential not found.');
+    }
+
+    // OWNER USER VALIDATION (used for password name format)
+
+    const ownerId = accessCredential.accessPolicy?.ownerId;
+    if (!ownerId) {
+      throw new BadRequestException('AccessCredential ownerId is required.');
+    }
+
+    let ownerUser: User;
+    try {
+      const ownerUserResponse = await this.getUserUseCase.execute({
+        id: ownerId,
+      });
+      ownerUser = ownerUserResponse?.data;
+    } catch (error) {
+      this.logger.error(
+        'CreatePinCodeUseCase',
+        'Error getting owner user',
+        error,
+      );
+    }
+
+    if (!ownerUser) {
+      throw new NotFoundException('Owner user not found.');
+    }
+
+    // LOCK SLOT VALIDATION
+
+    let lockSlot: LockSlot = null;
+
+    try {
+      const lockSlotResponse = await this.getLockSlotUseCase.execute({
+        id: lockSlotId,
+        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+      });
+      lockSlot = lockSlotResponse.data;
+    } catch (error) {
+      this.logger.error(
+        'CreatePinCodeUseCase',
+        'Error getting lockSlot',
+        error,
+      );
+    }
+
+    if (!lockSlot || !lockSlot.isActive || !lockSlot.lockId || !lockSlot.lock) {
+      throw new UnprocessableEntityException('Lock slot not valid.');
+    }
+
+    if (!lockSlot.lock.externalId) {
+      throw new UnprocessableEntityException(
+        'Lock externalId not valid. A lock is required to create a pin code.',
+      );
+    }
+
+    // SEND PASSWORD ADD TO OMNILOCK
+
+    const externalId = lockSlot.lock.externalId;
+    const startDate = accessCredential.validFrom?.getTime?.();
+    const endDate = accessCredential.validTo?.getTime?.();
+
+    if (!startDate || !endDate) {
+      throw new BadRequestException(
+        'Start date and end date are required to create a access-keycard data on lock.',
+      );
+    }
+
+    this.logger.debug(
+      'CreatePinCodeUseCase',
+      `Creating pin code on Omnilock with lock ID: ${externalId}, PIN: ${pinCode}`,
+    );
+
+    try {
+      const passwordAddResponse =
+        await this.omnilockCreatePasswordUseCase.execute({
+          ID: parseInt(externalId, 10),
+          password: pinCode.toString(),
+          name: `${tenant.subdomain}-user-${ownerUser.id}`,
+          startDate: startDate ? startDate.toString() : undefined,
+          endDate: endDate ? endDate.toString() : undefined,
+          type: 2,
+          reference: `${tenant.subdomain}-user-${ownerUser.id}`,
+        });
+
+      this.logger.debug(
+        'CreatePinCodeUseCase',
+        `Omnilock pin code result: ${JSON.stringify(passwordAddResponse.data)}`,
+      );
+
+      return {
+        data: passwordAddResponse.data,
+      };
+    } catch (error) {
+      const errorMessage = error || 'Unknown error';
+      this.logger.error(
+        'CreatePinCodeUseCase',
+        'Error sending password add to Omnilock',
+        error,
+      );
+      throw new UnprocessableEntityException(
+        `Failed to create pin code. Error: ${errorMessage}`,
+      );
+    }
+  }
+}

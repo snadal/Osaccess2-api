@@ -1,24 +1,24 @@
 import { Module } from '@nestjs/common';
 
-import { HotelManagementKeysModule } from './keys/hotel-management-keys.module';
-import { HotelManagementMethodsModule } from './methods/hotel-management-methods.module';
-import { HotelManagementPermissionsModule } from './permissions/hotel-management-permissions.module';
+import { HotelManagementAccessCredentialsModule } from './access-credentials/hotel-management-access-credentials.module';
+import { HotelManagementAccessKeysModule } from './access-keys/hotel-management-access-keys.module';
+import { HotelManagementAccessPoliciesModule } from './access-policies/hotel-management-access-policies.module';
 import { HotelManagementCheckInModule } from './use-cases/hotel-management-check-in.module';
 import { HotelManagementUsersModule } from './users/hotel-management-users.module';
 
 @Module({
   imports: [
     HotelManagementUsersModule,
-    HotelManagementPermissionsModule,
-    HotelManagementMethodsModule,
-    HotelManagementKeysModule,
+    HotelManagementAccessPoliciesModule,
+    HotelManagementAccessCredentialsModule,
+    HotelManagementAccessKeysModule,
     HotelManagementCheckInModule,
   ],
   exports: [
     HotelManagementUsersModule,
-    HotelManagementPermissionsModule,
-    HotelManagementMethodsModule,
-    HotelManagementKeysModule,
+    HotelManagementAccessPoliciesModule,
+    HotelManagementAccessCredentialsModule,
+    HotelManagementAccessKeysModule,
     HotelManagementCheckInModule,
   ],
 })

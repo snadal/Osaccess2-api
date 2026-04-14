@@ -1,4 +1,4 @@
-import { Key } from 'src/modules/core/keys/entities/key.entity';
+import { AccessKey } from 'src/modules/core/access-keys/entities/access-key.entity';
 import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
 import { Lock } from 'src/modules/core/locks/entities/lock.entity';
 import { SubSpace } from 'src/modules/core/sub-spaces/entities/sub-space.entity';
@@ -23,8 +23,8 @@ export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   SUB_SPACE_ID = 'subSpaceId',
   LOCK_ID = 'lockId',
-  KEYS = 'keys',
-  KEY_IDS = 'keyIds',
+  ACCESS_KEYS = 'access-keys',
+  ACCESS_KEY_IDS = 'access-keyIds',
   LOCK_SLOT_RECORDS = 'lockSlotRecords',
   LOCK_SLOT_RECORD_IDS = 'lockSlotRecordIds',
   NAME = 'name',
@@ -38,7 +38,7 @@ export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
 export enum LOCK_SLOT_ENTITY_INCLUDE_ENUM {
   SUB_SPACE = 'subSpace',
   LOCK = 'lock',
-  KEYS = 'keys',
+  ACCESS_KEYS = 'access-keys',
   LOCK_SLOT_RECORDS = 'lockSlotRecords',
 }
 
@@ -80,8 +80,8 @@ export class LockSlot {
   @RelationId((lockSlot: LockSlot) => lockSlot.lock)
   lockId: number;
 
-  @OneToMany(() => Key, key => key.lockSlot)
-  keys: Key[];
+  @OneToMany(() => AccessKey, key => key.lockSlot)
+  keys: AccessKey[];
 
   @RelationId((lockSlot: LockSlot) => lockSlot.keys)
   keyIds: number[];

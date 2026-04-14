@@ -7,7 +7,7 @@ import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
 import { ListLockSlotRecordsDto } from './list-lock-slot-records.dto';
 import { ListLockSlotRecordsUseCase } from './list-lock-slot-records.use-case';
 
-// In the future add GET key/:key/lock-record
+// In the future add GET accessKey/:accessKey/lock-record
 // In the future add GET space/:space/lock-record
 
 @SwaggerDecorator('Core - LockSlotRecords')

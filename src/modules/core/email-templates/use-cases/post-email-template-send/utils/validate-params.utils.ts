@@ -130,10 +130,12 @@ function validateParamType(
       }
       // If properties are defined, validate each property
       if (schema.properties) {
-        for (const [propKey, propSchema] of Object.entries(schema.properties)) {
-          const propValue = (value as Record<string, any>)[propKey];
+        for (const [propAccessKey, propSchema] of Object.entries(
+          schema.properties,
+        )) {
+          const propValue = (value as Record<string, any>)[propAccessKey];
           const propError = validateParamType(
-            `${key}.${propKey}`,
+            `${key}.${propAccessKey}`,
             propValue,
             propSchema,
           );

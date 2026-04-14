@@ -54,13 +54,13 @@ export class HotelManagementCreateUserDto {
 
   @ApiPropertyOptional({
     description:
-      'Optional profileId to assign to the hotel user (for infrastructure permissions).',
+      'Optional access-profileId to assign to the hotel user (for infrastructure access-policies).',
     type: Number,
   })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  profileId?: number;
+  accessProfileId?: number;
 
   @ApiPropertyOptional({
     type: Boolean,

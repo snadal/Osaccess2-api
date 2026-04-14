@@ -12,13 +12,17 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { User } from '../../entities/user.entity';
+import { UpdateLastActivityUseCase } from '../update-last-activity/update-last-activity.use-case';
 import { GetUserDto } from './get-user.dto';
 import { GetUserUseCase } from './get-user.use-case';
 
 @SwaggerDecorator('Core - Users')
 @Controller()
 export class GetUserController {
-  constructor(private readonly getUserUseCase: GetUserUseCase) {}
+  constructor(
+    private readonly getUserUseCase: GetUserUseCase,
+    private readonly updateLastActivityUseCase: UpdateLastActivityUseCase,
+  ) {}
 
   @Get('users/me')
   @Version('1')
@@ -38,7 +42,10 @@ export class GetUserController {
     ) {
       getUserDto.includeRelations.push(USER_ENTITY_INCLUDE_ENUM.ROLE);
     }
-    return await this.getUserUseCase.execute(getUserDto);
+    const result = await this.getUserUseCase.execute(getUserDto);
+    // Fire-and-forget: record activity without blocking the response
+    void this.updateLastActivityUseCase.execute(req.user.id);
+    return result;
   }
 
   @Get('users/omnilock-username/:omnilockUsername')

@@ -51,7 +51,7 @@ export class UpdateTenantUseCase {
       throw new NotFoundException(`Tenant with ID ${id} not found.`);
     }
 
-    // VALIDATE OMNILOCK CREDENTIALS IF PROVIDED
+    // VALIDATE OMNILOCK ACCESS_CREDENTIALS IF PROVIDED
 
     const { omnilockId, omnilockUsername, omnilockPassword } = updateData;
     if (omnilockId !== undefined) {

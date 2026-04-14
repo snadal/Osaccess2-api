@@ -1,13 +1,13 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { LOCK_RECORDS_TYPE_ENUM } from 'src/lib/constants/lock-records-type-enum.constant';
-import { Key } from 'src/modules/core/keys/entities/key.entity';
-import { GetKeyUseCase } from 'src/modules/core/keys/use-cases/get-key/get-key.use-case';
+import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { AccessKey } from 'src/modules/core/access-keys/entities/access-key.entity';
+import { GetAccessKeyUseCase } from 'src/modules/core/access-keys/use-cases/get-access-key/get-access-key.use-case';
 import {
   Lock,
   LOCK_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/locks/entities/lock.entity';
 import { GetLockUseCase } from 'src/modules/core/locks/use-cases/get-lock/get-lock.use-case';
-import { METHOD_ENTITY_TYPE_ENUM } from 'src/modules/core/methods/entities/method.entity';
 import { User } from 'src/modules/core/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -25,7 +25,7 @@ export class CreateLockSlotRecordUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getLockUseCase: GetLockUseCase,
-    private readonly getKeyUseCase: GetKeyUseCase,
+    private readonly getAccessKeyUseCase: GetAccessKeyUseCase,
     private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
@@ -46,35 +46,37 @@ export class CreateLockSlotRecordUseCase {
 
     // INPUT VALIDATION
 
-    // Determine record type and key type based on record type
+    // Determine record type and accessKey type based on record type
     // Use LOCK_RECORDS_TYPE_ENUM to map recordType to type string
     const lockSlotRecordType =
       LOCK_RECORDS_TYPE_ENUM[
         recordType as keyof typeof LOCK_RECORDS_TYPE_ENUM
       ] || 'Unknown';
 
-    // Determine key type based on record type
+    // Determine accessKey type based on record type
     let lockSlotRecordkeyType = null;
 
     switch (recordType) {
       case 3:
       case 12:
       case 128:
-        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.MOBILE_KEY;
+        lockSlotRecordkeyType =
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY;
         break;
       case 4:
       case 104:
       case 112:
       case 138:
-        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.PIN_CODE;
+        lockSlotRecordkeyType = ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE;
         break;
       case 7:
       case 117:
       case 139:
-        lockSlotRecordkeyType = METHOD_ENTITY_TYPE_ENUM.KEYCARD_DATA_ON_CARD;
+        lockSlotRecordkeyType =
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD;
         break;
-      // Fingerprint and wristband are not in METHOD_ENTITY_TYPE_ENUM
-      // They will remain null and won't be linked to a key
+      // Fingerprint and wristband are not in ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM
+      // They will remain null and won't be linked to a accessKey
       default:
         break;
     }
@@ -98,19 +100,19 @@ export class CreateLockSlotRecordUseCase {
       // Lock not found, continue without it
     }
 
-    // GET KEY BY TYPE AND VALUE
+    // GET ACCESS_KEY BY TYPE AND VALUE
 
-    let key: Key | null = null;
+    let key: AccessKey | null = null;
 
     if (lockSlotRecordkeyType && keyboardPwd) {
       try {
-        const keyResponse = await this.getKeyUseCase.execute({
+        const keyResponse = await this.getAccessKeyUseCase.execute({
           type: lockSlotRecordkeyType,
           value: keyboardPwd,
         });
         key = keyResponse.data;
       } catch {
-        // Key not found, continue without it
+        // AccessKey not found, continue without it
       }
     }
 
@@ -158,7 +160,7 @@ export class CreateLockSlotRecordUseCase {
       type: lockSlotRecordType,
       isSuccess: success === 1,
       keyType: lockSlotRecordkeyType,
-      // If keyboardPwd is 0, set null.
+      // If accessKeyboardPwd is 0, set null.
       keyValue: keyboardPwd ? (keyboardPwd === '0' ? null : keyboardPwd) : null,
       // Omnilock username arrives prefixed (e.g., "omnioparj_danielbarreto"); keep the segment after the first underscore.
       username: processedUsername,

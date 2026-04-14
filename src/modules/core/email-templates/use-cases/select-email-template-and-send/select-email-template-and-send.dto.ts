@@ -39,7 +39,7 @@ export class SelectEmailTemplateAndSendDto {
   extension: EMAIL_TEMPLATE_EXTENSION_ENUM;
 
   @ApiProperty({
-    description: 'Email action type (SEND_PIN_CODES, SEND_MOBILE_KEYS)',
+    description: 'Email action type (SEND_PIN_CODES, SEND_MOBILE_ACCESS_KEYS)',
     enum: EMAIL_TEMPLATE_ACTION_ENUM,
     example: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
   })

@@ -30,7 +30,7 @@ const LIST_BASE_FIELDS: readonly string[] = [
   'traceId',
   'userId',
   'direction',
-  'method',
+  'access-credential',
   'url',
   'statusCode',
   'errorMessage',

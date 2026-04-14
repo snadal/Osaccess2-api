@@ -414,24 +414,26 @@ export class LoggingExceptionFilter implements ExceptionFilter {
 
   /**
    * Extracts user ID from authenticated user context
-   * Handles both JWT and API Key authentication types
+   * Handles both JWT and API AccessKey authentication types
    */
   private extractUserId(user: any): number | undefined {
     if (!user) {
       return undefined;
     }
-    return user.authType === 'apikey' ? undefined : user.id || undefined;
+    return user.authType === 'apiaccess-key' ? undefined : user.id || undefined;
   }
 
   /**
-   * Extracts API Key ID from authenticated user context
-   * Only applicable for API Key authentication
+   * Extracts API AccessKey ID from authenticated user context
+   * Only applicable for API AccessKey authentication
    */
   private extractApiKeyId(user: any): number | undefined {
     if (!user) {
       return undefined;
     }
-    return user.authType === 'apikey' ? user.apiKeyId || undefined : undefined;
+    return user.authType === 'apiaccess-key'
+      ? user.apiKeyId || undefined
+      : undefined;
   }
 
   /**

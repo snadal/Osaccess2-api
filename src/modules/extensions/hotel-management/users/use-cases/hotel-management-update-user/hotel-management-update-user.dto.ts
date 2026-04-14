@@ -61,7 +61,7 @@ export class HotelManagementUpdateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  profileId?: number;
+  accessProfileId?: number;
 
   @ApiPropertyOptional({
     type: Boolean,

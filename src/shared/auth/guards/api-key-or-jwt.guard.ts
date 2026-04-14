@@ -27,7 +27,7 @@ export class ApiKeyOrJwtGuard {
   ) {}
 
   /**
-   * Main method that decides which type of authentication to use
+   * Main accessCredential that decides which type of authentication to use
    *
    * @param context - NestJS execution context
    * @returns Promise<boolean> - true if authentication is successful, false if not

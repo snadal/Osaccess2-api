@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
-import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
+import { GetAccessProfileUseCase } from 'src/modules/core/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
 import { GetSchedulerUseCase } from 'src/modules/core/schedulers/use-cases/get-scheduler/get-scheduler.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -18,7 +18,7 @@ export class UpdateUserUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly getProfileUseCase: GetProfileUseCase,
+    private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
     private readonly getSchedulerUseCase: GetSchedulerUseCase,
   ) {}
@@ -62,32 +62,34 @@ export class UpdateUserUseCase {
     const userRepository: Repository<User> =
       await this.repositoryService.getRepository(User);
 
-    // PROFILE VALIDATION
+    // ACCESS_PROFILE VALIDATION
 
-    const { profileId, roleId, schedulerId, ...updateData } = updateUserDto;
-    let profile: any = null;
-    let shouldRemoveProfile = false;
+    const { accessProfileId, roleId, schedulerId, ...updateData } =
+      updateUserDto;
+    let accessProfile: any = null;
+    let shouldRemoveAccessProfile = false;
     let role: any = null;
     let shouldRemoveRole = false;
     let scheduler: any = null;
     let shouldRemoveScheduler = false;
 
-    // Check if profileId is explicitly provided (including null)
-    if ('profileId' in updateUserDto) {
-      if (profileId === null) {
-        // Explicitly remove profile
-        shouldRemoveProfile = true;
-        profile = null;
-      } else if (profileId) {
+    // Check if accessProfileId is explicitly provided (including null)
+    if ('access-profileId' in updateUserDto) {
+      if (accessProfileId === null) {
+        // Explicitly remove accessProfile
+        shouldRemoveAccessProfile = true;
+        accessProfile = null;
+      } else if (accessProfileId) {
         try {
-          const profileResponse = await this.getProfileUseCase.execute({
-            id: profileId,
-          });
-          profile = profileResponse.data;
+          const accessProfileResponse =
+            await this.getAccessProfileUseCase.execute({
+              id: accessProfileId,
+            });
+          accessProfile = accessProfileResponse.data;
         } catch (error) {
           this.logger.warn('PUT /users', error.message);
           throw new NotFoundException(
-            `Profile with id ${profileId} not found.`,
+            `AccessProfile with id ${accessProfileId} not found.`,
           );
         }
       }
@@ -156,21 +158,21 @@ export class UpdateUserUseCase {
       });
     }
 
-    // UPDATE PROFILE RELATION
-    // Handle profile separately using relation query builder to properly update ManyToOne relation
-    if (shouldRemoveProfile) {
-      // Explicitly remove profile
+    // UPDATE ACCESS_PROFILE RELATION
+    // Handle accessProfile separately using relation query builder to properly update ManyToOne relation
+    if (shouldRemoveAccessProfile) {
+      // Explicitly remove accessProfile
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'profile')
+        .relation(User, 'access-profile')
         .of(existingUser.id)
         .set(null);
-    } else if (profile) {
+    } else if (accessProfile) {
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'profile')
+        .relation(User, 'access-profile')
         .of(existingUser.id)
-        .set(profile.id);
+        .set(accessProfile.id);
     }
 
     // UPDATE ROLE RELATION

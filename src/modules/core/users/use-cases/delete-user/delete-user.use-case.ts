@@ -20,7 +20,7 @@ export class DeleteUserUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
-    //private readonly deletePermissionUseCase: DeletePermissionUseCase,
+    //private readonly deleteAccessPolicyUseCase: DeleteAccessPolicyUseCase,
   ) {}
 
   async execute(
@@ -45,7 +45,7 @@ export class DeleteUserUseCase {
 
     const existingUserResponse = await this.getUserUseCase.execute({
       id,
-      includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWNED_PERMISSIONS],
+      includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWNED_ACCESS_POLICIES],
     });
     existingUser = existingUserResponse.data;
 
@@ -57,14 +57,14 @@ export class DeleteUserUseCase {
       throw new ForbiddenException('The root user cannot be deleted.');
     }
 
-    // SOFT DELETE USER'S PERMISSIONS
+    // SOFT DELETE USER'S ACCESS_POLICIES
 
-    const userPermissions = existingUser.ownedPermissions?.filter(
-      permission => permission.isActive !== false,
+    const userAccessPolicies = existingUser.ownedAccessPolicies?.filter(
+      accessPolicy => accessPolicy.isActive !== false,
     );
 
-    for (const _permission of userPermissions) {
-      //await this.deletePermissionUseCase.execute({ id: permission.id });
+    for (const _accessPolicy of userAccessPolicies) {
+      //await this.deleteAccessPolicyUseCase.execute({ id: accessPolicy.id });
     }
 
     // SOFT DELETE MODEL
@@ -72,7 +72,7 @@ export class DeleteUserUseCase {
     existingUser.isActive = false;
     existingUser.deletedAt = new Date();
     existingUser.role = null;
-    existingUser.profile = null;
+    existingUser.accessProfile = null;
     await RepositoryUtils.save({
       repository: userRepository,
       entity: existingUser,

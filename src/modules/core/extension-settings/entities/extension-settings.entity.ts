@@ -12,12 +12,12 @@ export enum EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM {
   OFFICE_MANAGEMENT = 'OFFICE_MANAGEMENT',
 }
 
-export enum EXTENSION_SETTINGS_METHODS_LIST_ENUM {
-  MIFARE_CLASSIC_CARD_METHOD = 'MIFARE_CLASSIC_CARD_METHOD',
-  MIFARE_DESFIRE_CARD_METHOD = 'MIFARE_DESFIRE_CARD_METHOD',
-  PASSCODE_METHOD = 'PASSCODE_METHOD',
-  EKEY_METHOD = 'EKEY_METHOD',
-  WALLET_METHOD = 'WALLET_METHOD',
+export enum EXTENSION_SETTINGS_ACCESS_CREDENTIALS_LIST_ENUM {
+  MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL = 'MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL',
+  MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL = 'MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL',
+  PASSCODE_ACCESS_CREDENTIAL = 'PASSCODE_ACCESS_CREDENTIAL',
+  EACCESS_KEY_ACCESS_CREDENTIAL = 'EACCESS_KEY_ACCESS_CREDENTIAL',
+  WALLET_ACCESS_CREDENTIAL = 'WALLET_ACCESS_CREDENTIAL',
 }
 
 export enum EXTENSION_SETTINGS_NOTIFICATIONS_LIST_ENUM {
@@ -47,12 +47,12 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   HAS_STAFF_MANAGEMENT_EXTENSION = 'hasStaffManagementExtension',
   HAS_HOTEL_MANAGEMENT_EXTENSION = 'hasHotelManagementExtension',
   HAS_OFFICE_MANAGEMENT_EXTENSION = 'hasOfficeManagementExtension',
-  // METHODS EXTENSIONS
-  HAS_MIFARE_CLASSIC_CARD_METHOD_EXTENSION = 'hasMifareClassicCardMethodExtension',
-  HAS_MIFARE_DESFIRE_CARD_METHOD_EXTENSION = 'hasMifareDesfireCardMethodExtension',
-  HAS_PASSCODE_METHOD_EXTENSION = 'hasPasscodeMethodExtension',
-  HAS_EKEY_METHOD_EXTENSION = 'hasEkeyMethodExtension',
-  HAS_WALLET_METHOD_EXTENSION = 'hasWalletMethodExtension',
+  // ACCESS_CREDENTIALS EXTENSIONS
+  HAS_MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL_EXTENSION = 'hasMifareClassicCardAccessCredentialExtension',
+  HAS_MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL_EXTENSION = 'hasMifareDesfireCardAccessCredentialExtension',
+  HAS_PASSCODE_ACCESS_CREDENTIAL_EXTENSION = 'hasPasscodeAccessCredentialExtension',
+  HAS_EACCESS_KEY_ACCESS_CREDENTIAL_EXTENSION = 'hasEaccess-keyAccessCredentialExtension',
+  HAS_WALLET_ACCESS_CREDENTIAL_EXTENSION = 'hasWalletAccessCredentialExtension',
   // NOTIFICATIONS EXTENSIONS
   HAS_EMAIL_NOTIFICATION_EXTENSION = 'hasEmailNotificationExtension',
   HAS_WHATSAPP_NOTIFICATION_EXTENSION = 'hasWhatsappNotificationExtension',
@@ -73,12 +73,12 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   // STAFF SETTINGS
   STAFF_MANAGEMENT_MEMBER_DIGITS_FOR_PASSCODE = 'staffManagementMemberDigitsForPasscode',
   // MIFARE CLASSIC CARD SETTINGS
-  MIFARE_CLASSIC_CARD_METHOD_SHOW_FULL_CARD_UID = 'mifareClassicCardMethodShowFullCardUid',
+  MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL_SHOW_FULL_CARD_UID = 'mifareClassicCardAccessCredentialShowFullCardUid',
   // MIFARE DESFIRE CARD SETTINGS
-  MIFARE_DESFIRE_CARD_METHOD_SHOW_FULL_CARD_UID = 'mifareDesfireCardMethodShowFullCardUid',
-  // EKEY SETTINGS
-  EKEY_METHOD_MOVILE_APP_IOS_URL = 'ekeyMethodMovileAppIOSURL',
-  EKEY_METHOD_MOVILE_APP_ANDROID_URL = 'ekeyMethodMovileAppAndroidURL',
+  MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL_SHOW_FULL_CARD_UID = 'mifareDesfireCardAccessCredentialShowFullCardUid',
+  // EACCESS_KEY SETTINGS
+  EACCESS_KEY_ACCESS_CREDENTIAL_MOVILE_APP_IOS_URL = 'eaccess-keyAccessCredentialMovileAppIOSURL',
+  EACCESS_KEY_ACCESS_CREDENTIAL_MOVILE_APP_ANDROID_URL = 'eaccess-keyAccessCredentialMovileAppAndroidURL',
   // CARDOSACCESS SETTINGS
   CARDOSACCESS_V2_PLUGIN_URL = 'cardOSAccessV2PluginURL',
   CARDOSACCESS_V2_PLUGIN_IS_ACR = 'cardOSAccessV2PluginIsACR',
@@ -124,22 +124,22 @@ export class ExtensionSettings {
   @Column({ nullable: false, default: false })
   hasOfficeManagementExtension: boolean;
 
-  // METHODS EXTENSIONS
+  // ACCESS_CREDENTIALS EXTENSIONS
 
   @Column({ nullable: false, default: false })
-  hasMifareClassicCardMethodExtension: boolean;
+  hasMifareClassicCardAccessCredentialExtension: boolean;
 
   @Column({ nullable: false, default: false })
-  hasMifareDesfireCardMethodExtension: boolean;
+  hasMifareDesfireCardAccessCredentialExtension: boolean;
 
   @Column({ nullable: false, default: false })
-  hasPasscodeMethodExtension: boolean;
+  hasPasscodeAccessCredentialExtension: boolean;
 
   @Column({ nullable: false, default: false })
-  hasEkeyMethodExtension: boolean;
+  hasEkeyAccessCredentialExtension: boolean;
 
   @Column({ nullable: false, default: false })
-  hasWalletMethodExtension: boolean;
+  hasWalletAccessCredentialExtension: boolean;
 
   // NOTIFICATIONS EXTENSIONS
 
@@ -195,35 +195,35 @@ export class ExtensionSettings {
   @Column({ nullable: true, default: 6 })
   staffManagementMemberDigitsForPasscode: number;
 
-  // METHODS EXTENSION SETTINGS --------------------
+  // ACCESS_CREDENTIALS EXTENSION SETTINGS --------------------
 
   // MIFARE CLASSIC CARD SETTINGS
 
   @Column({ nullable: true, default: false })
-  mifareClassicCardMethodShowFullCardUid: boolean;
+  mifareClassicCardAccessCredentialShowFullCardUid: boolean;
 
   // MIFARE DESFIRE CARD SETTINGS
 
   @Column({ nullable: true, default: false })
-  mifareDesfireCardMethodShowFullCardUid: boolean;
+  mifareDesfireCardAccessCredentialShowFullCardUid: boolean;
 
   // PASSCODE SETTINGS
 
-  // EKEY SETTINGS
+  // EACCESS_KEY SETTINGS
 
   @Column({
     nullable: true,
     default:
-      'https://itunes.apple.com/us/app/upkey/id1455347026?l=es&ls=1&mt=8',
+      'https://itunes.apple.com/us/app/upaccess-key/id1455347026?l=es&ls=1&mt=8',
   })
-  ekeyMethodMovileAppIOSURL: string;
+  ekeyAccessCredentialMovileAppIOSURL: string;
 
   @Column({
     nullable: true,
     default:
-      'https://play.google.com/store/apps/details?id=com.omnitecsystems.upkey',
+      'https://play.google.com/store/apps/details?id=com.omnitecsystems.upaccess-key',
   })
-  ekeyMethodMovileAppAndroidURL: string;
+  ekeyAccessCredentialMovileAppAndroidURL: string;
 
   // NOTIFICATIONS EXTENSION SETTINGS --------------------
 
