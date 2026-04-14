@@ -34,17 +34,31 @@ import {
 const FUTURE_FROM = new Date(Date.now() + 1_000);
 const FUTURE_TO = new Date(Date.now() + 86_400_000); // +1 day
 
-function makeLockSlot(id = 1, lockOverrides: Partial<any> = {}): any {
+function makeSubSpace(buildNo = 1, floorNo = 2): any {
+  return {
+    space: {
+      floor: {
+        floorNo,
+        building: { buildNo },
+      },
+    },
+  };
+}
+
+function makeLockSlot(
+  id = 1,
+  lockOverrides: Partial<any> = {},
+  subSpaceOverrides: Partial<any> = {},
+): any {
   return {
     id,
     lock: {
       externalId: `ext-${id}`,
-      buildNo: 1,
-      floorNo: 2,
       macAddress: 'AA:BB:CC:DD:EE:FF',
       timezoneOffset: 3600,
       ...lockOverrides,
     },
+    subSpace: { ...makeSubSpace(), ...subSpaceOverrides },
   };
 }
 
@@ -253,7 +267,9 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
 
   it('throws when a lockSlot has no lock', () => {
     expect(() =>
-      generateCardUpsmParams(makeInput({ lockSlots: [{ id: 1, lock: null }] })),
+      generateCardUpsmParams(
+        makeInput({ lockSlots: [{ id: 1, lock: null, subSpace: makeSubSpace() }] }),
+      ),
     ).toThrow(CardUpsmParamsError);
   });
 
@@ -265,19 +281,25 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
     ).toThrow(CardUpsmParamsError);
   });
 
-  it('throws when buildNo is missing', () => {
+  it('throws when building.buildNo is missing', () => {
     expect(() =>
       generateCardUpsmParams(
-        makeInput({ lockSlots: [makeLockSlot(1, { buildNo: null })] }),
+        makeInput({
+          lockSlots: [
+            makeLockSlot(1, {}, { space: { floor: { floorNo: 2, building: { buildNo: null } } } }),
+          ],
+        }),
       ),
     ).toThrow(CardUpsmParamsError);
   });
 
-  it('throws when floorNo is NaN', () => {
+  it('throws when floor.floorNo is NaN', () => {
     expect(() =>
       generateCardUpsmParams(
         makeInput({
-          lockSlots: [makeLockSlot(1, { floorNo: 'not-a-number' })],
+          lockSlots: [
+            makeLockSlot(1, {}, { space: { floor: { floorNo: 'not-a-number', building: { buildNo: 1 } } } }),
+          ],
         }),
       ),
     ).toThrow(CardUpsmParamsError);
@@ -304,9 +326,43 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
   it('includes the failing lockSlot id in the error message', () => {
     expect(() =>
       generateCardUpsmParams(
-        makeInput({ lockSlots: [{ id: 42, lock: null }] }),
+        makeInput({ lockSlots: [{ id: 42, lock: null, subSpace: makeSubSpace() }] }),
       ),
     ).toThrow(/42/);
+  });
+});
+
+// ── upkey output values ───────────────────────────────────────────────────────
+
+describe('generateCardUpsmParams — upkey output values', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('uses building.buildNo and floor.floorNo (not lock values) in each upkey entry', () => {
+    const result = generateCardUpsmParams(
+      makeInput({
+        lockSlots: [makeLockSlot(1, {}, makeSubSpace(7, 13))],
+      }),
+    );
+    const entry = result.upkeyList[0].list[0];
+    expect(entry.buildNo).toBe(7);
+    expect(entry.floorNo).toBe(13);
+  });
+
+  it('encrypts cardEncoderSectors (not a hardcoded string) for upkeyList signature', () => {
+    const sectors = 'MY_CUSTOM_SECTORS';
+    generateCardUpsmParams(
+      makeInput({ tenant: makeTenant({ cardEncoderSectors: sectors }) }),
+    );
+    // The mock encrypt returns `enc(<input>)`, so the signature must be enc(MY_CUSTOM_SECTORS)
+    expect(OmnitecEncryptor.encrypt).toHaveBeenCalledWith(sectors);
+  });
+
+  it('upkeyList[0].signature matches encrypt(cardEncoderSectors)', () => {
+    const sectors = 'TENANT_SECTORS';
+    const result = generateCardUpsmParams(
+      makeInput({ tenant: makeTenant({ cardEncoderSectors: sectors }) }),
+    );
+    expect(result.upkeyList[0].signature).toBe(`enc(${sectors})`);
   });
 });
 

@@ -104,6 +104,7 @@ export class CreateAccessKeycardDataOnCardUseCase {
       const lockSlotResponse = await this.getLockSlotUseCase.execute({
         id: lockSlotId,
         includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+        includeNestedParents: true, // loads subSpace → space → floor → building for buildNo/floorNo
       });
       lockSlot = lockSlotResponse?.data;
     } catch (error) {

@@ -22,7 +22,7 @@ export class RemoteOpeningLockSlotController {
   @Post('lock-slots/:id/remote-opening')
   @Version('1')
   @ApiOperation({
-    summary: 'Abrir un LockSlot de forma remota usando eaccess-key',
+    summary: 'Abrir un LockSlot de forma remota usando ekey',
   })
   async remoteOpeningLockSlot(
     @Param('id', ParseIntPipe) id: number,

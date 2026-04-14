@@ -18,15 +18,33 @@ export class CardUpsmParamsError extends Error {
 
 export interface CardUpsmLockData {
   externalId: string;
-  buildNo: string | number;
-  floorNo: string | number;
   macAddress: string;
   timezoneOffset: number;
+  // buildNo / floorNo exist on the lock for confirmation only — do NOT use them
+  // for UPSM params; use the building/floor parents instead.
+}
+
+export interface CardUpsmBuilding {
+  buildNo: number;
+}
+
+export interface CardUpsmFloor {
+  floorNo: number;
+  building: CardUpsmBuilding;
+}
+
+export interface CardUpsmSpace {
+  floor: CardUpsmFloor;
+}
+
+export interface CardUpsmSubSpace {
+  space: CardUpsmSpace;
 }
 
 export interface CardUpsmLockSlot {
   id: number;
   lock: CardUpsmLockData | null;
+  subSpace: CardUpsmSubSpace;
 }
 
 export interface CardUpsmTenant {
@@ -205,19 +223,21 @@ function validateLockSlotsData(lockSlots: CardUpsmLockSlot[]): void {
     );
   }
 
-  const withInvalidBuildFloor = lockSlots.filter(
-    ls =>
-      ls.lock?.buildNo === null ||
-      ls.lock?.buildNo === undefined ||
-      ls.lock?.floorNo === null ||
-      ls.lock?.floorNo === undefined ||
-      isNaN(Number(ls.lock?.buildNo)) ||
-      isNaN(Number(ls.lock?.floorNo)),
+  // buildNo and floorNo must come from the Building/Floor parents, not from the lock.
+  const withoutBuilding = lockSlots.filter(
+    ls => {
+      const buildNo = ls.subSpace?.space?.floor?.building?.buildNo;
+      const floorNo = ls.subSpace?.space?.floor?.floorNo;
+      return (
+        buildNo === null || buildNo === undefined || isNaN(Number(buildNo)) ||
+        floorNo === null || floorNo === undefined || isNaN(Number(floorNo))
+      );
+    },
   );
-  if (withInvalidBuildFloor.length > 0) {
-    const ids = withInvalidBuildFloor.map(ls => ls.id).join(', ');
+  if (withoutBuilding.length > 0) {
+    const ids = withoutBuilding.map(ls => ls.id).join(', ');
     throw new CardUpsmParamsError(
-      `LockSlots [${ids}] have invalid buildNo or floorNo.`,
+      `LockSlots [${ids}] are missing valid buildNo (Building) or floorNo (Floor) from their spatial hierarchy.`,
     );
   }
 
@@ -314,55 +334,36 @@ function buildUpkeyList(
   allowLockOut: number,
   cardEncoderSectors: string,
 ): any[] {
-  const validLockSlots = lockSlots.filter(ls => ls.lock !== null);
-  if (validLockSlots.length === 0) {
-    throw new CardUpsmParamsError('No valid lockSlots found after validation.');
-  }
-
   const validToTimestamp = new Date(validTo).getTime();
   if (isNaN(validToTimestamp) || validToTimestamp <= 0) {
     throw new CardUpsmParamsError('Invalid validTo timestamp.');
   }
 
   try {
-    const defaultSignature = OmnitecEncryptor.encrypt('0111111111111111');
-    if (!defaultSignature || typeof defaultSignature !== 'string') {
-      throw new Error('Default signature encryption failed');
+    // The upkeySectors signature must match the actual cardEncoderSectors from the tenant.
+    const upkeySectorsSignature = OmnitecEncryptor.encrypt(cardEncoderSectors);
+    if (!upkeySectorsSignature || typeof upkeySectorsSignature !== 'string') {
+      throw new Error('upkeySectors signature encryption failed');
     }
 
     return [
       {
         upkeySectors: cardEncoderSectors,
-        signature: defaultSignature,
-        list: validLockSlots.map(lockSlot => {
+        signature: upkeySectorsSignature,
+        list: lockSlots.map(lockSlot => {
           const lock = lockSlot.lock;
-
-          if (
-            !lock.buildNo ||
-            !lock.floorNo ||
-            !lock.macAddress ||
-            lock.timezoneOffset === null ||
-            lock.timezoneOffset === undefined
-          ) {
-            throw new CardUpsmParamsError(
-              `LockSlot ${lockSlot.id} has missing required lock data.`,
-            );
-          }
+          // buildNo and floorNo come from the Building/Floor parents — validated upstream.
+          const buildNo = lockSlot.subSpace.space.floor.building.buildNo;
+          const floorNo = lockSlot.subSpace.space.floor.floorNo;
 
           const signatureData =
             hotelInfo +
-            lock.buildNo +
-            lock.floorNo +
+            buildNo +
+            floorNo +
             lock.macAddress +
             validToTimestamp +
             allowLockOut.toString() +
             lock.timezoneOffset;
-
-          if (!signatureData || signatureData.trim() === '') {
-            throw new CardUpsmParamsError(
-              `Empty signature data for LockSlot ${lockSlot.id}.`,
-            );
-          }
 
           let encryptedSignature: string;
           try {
@@ -378,8 +379,8 @@ function buildUpkeyList(
 
           return {
             hotelInfo,
-            buildNo: lock.buildNo,
-            floorNo: lock.floorNo,
+            buildNo,
+            floorNo,
             mac: lock.macAddress,
             endDate: validToTimestamp,
             allowLockOut,
