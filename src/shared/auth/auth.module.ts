@@ -1,7 +1,7 @@
 import { Global, Module, Scope } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { PassportModule } from '@nestjs/passport';
-import { TenantModule } from 'src/modules/core/tenant/tenant.module';
+import { TenantModule } from 'src/modules/core/organization/tenant/tenant.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 import {

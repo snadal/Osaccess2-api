@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AccessCredentialsModule } from 'src/modules/core/access-credentials/access-credentials.module';
-import { AccessKeysModule } from 'src/modules/core/access-keys/access-keys.module';
+import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
+import { AccessKeysModule } from 'src/modules/core/access/access-keys/access-keys.module';
 
 import { HotelManagementCreateAccessKeyController } from './use-cases/hotel-management-create-access-key/hotel-management-create-access-key.controller';
 import { HotelManagementCreateAccessKeyUseCase } from './use-cases/hotel-management-create-access-key/hotel-management-create-access-key.use-case';

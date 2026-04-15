@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HttpLogsModule as CoreHttpLogsModule } from 'src/modules/core/http-logs/http-logs.module';
+import { HttpLogsModule as CoreHttpLogsModule } from 'src/modules/core/observability/http-logs/http-logs.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { GetDebugToolsHttpLogsDailyStatsController } from './http-logs/use-cases/debug-tools-get-http-logs-daily-stats/debug-tools-get-http-logs-daily-stats.controller';

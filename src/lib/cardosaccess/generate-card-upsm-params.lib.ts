@@ -91,7 +91,13 @@ export function generateCardUpsmParams(
       '1' + hotelInfo + cardEncoderSectors + icKey,
       'response signature',
     ),
-    upkeyList: buildUpkeyList(lockSlots, hotelInfo, validTo, allowLockOut ? 1 : 0, cardEncoderSectors),
+    upkeyList: buildUpkeyList(
+      lockSlots,
+      hotelInfo,
+      validTo,
+      allowLockOut ? 1 : 0,
+      cardEncoderSectors,
+    ),
   };
 }
 
@@ -104,7 +110,9 @@ function validateDates(validFrom: Date, validTo: Date): void {
     throw new CardUpsmParamsError('validFrom and validTo are required.');
   }
   if (!(validFrom instanceof Date) || !(validTo instanceof Date)) {
-    throw new CardUpsmParamsError('validFrom and validTo must be valid Date objects.');
+    throw new CardUpsmParamsError(
+      'validFrom and validTo must be valid Date objects.',
+    );
   }
   if (isNaN(validFrom.getTime()) || isNaN(validTo.getTime())) {
     throw new CardUpsmParamsError('validFrom and validTo must be valid dates.');
@@ -122,7 +130,9 @@ function validateAllowLockOut(allowLockOut: boolean): void {
     throw new CardUpsmParamsError('allowLockOut is required.');
   }
   if (allowLockOut !== true && allowLockOut !== false) {
-    throw new CardUpsmParamsError('allowLockOut must be true or false, not 1 or 0.');
+    throw new CardUpsmParamsError(
+      'allowLockOut must be true or false, not 1 or 0.',
+    );
   }
 }
 
@@ -131,10 +141,14 @@ function validateTenant(tenant: CardUpsmTenant): void {
     throw new CardUpsmParamsError('Tenant not found.');
   }
   if (!tenant.omnilockHotelData) {
-    throw new CardUpsmParamsError('omnilockHotelData is not defined in tenant.');
+    throw new CardUpsmParamsError(
+      'omnilockHotelData is not defined in tenant.',
+    );
   }
   if (!tenant.cardEncoderSectors || tenant.cardEncoderSectors.trim() === '') {
-    throw new CardUpsmParamsError('cardEncoderSectors must be a non-empty string.');
+    throw new CardUpsmParamsError(
+      'cardEncoderSectors must be a non-empty string.',
+    );
   }
 }
 
@@ -144,14 +158,29 @@ function validateLockSlots(lockSlots: CardUpsmLockSlot[]): void {
   }
 
   const invalid = lockSlots.filter(ls => {
-    if (!ls.lock) return true;
-    if (!ls.lock.externalId) return true;
+    if (!ls.lock) {
+      return true;
+    }
+    if (!ls.lock.externalId) {
+      return true;
+    }
     const buildNo = ls.subSpace?.space?.floor?.building?.buildNo;
     const floorNo = ls.subSpace?.space?.floor?.floorNo;
-    if (buildNo == null || isNaN(Number(buildNo))) return true;
-    if (floorNo == null || isNaN(Number(floorNo))) return true;
-    if (!ls.lock.macAddress) return true;
-    if (ls.lock.timezoneOffset == null || isNaN(Number(ls.lock.timezoneOffset))) return true;
+    if (buildNo == null || isNaN(Number(buildNo))) {
+      return true;
+    }
+    if (floorNo == null || isNaN(Number(floorNo))) {
+      return true;
+    }
+    if (!ls.lock.macAddress) {
+      return true;
+    }
+    if (
+      ls.lock.timezoneOffset == null ||
+      isNaN(Number(ls.lock.timezoneOffset))
+    ) {
+      return true;
+    }
     return false;
   });
 
@@ -167,8 +196,10 @@ function validateLockSlots(lockSlots: CardUpsmLockSlot[]): void {
     const parentBuildNo = ls.subSpace?.space?.floor?.building?.buildNo;
     const parentFloorNo = ls.subSpace?.space?.floor?.floorNo;
     return (
-      (ls.lock?.buildNo != null && Number(ls.lock.buildNo) !== Number(parentBuildNo)) ||
-      (ls.lock?.floorNo != null && Number(ls.lock.floorNo) !== Number(parentFloorNo))
+      (ls.lock?.buildNo != null &&
+        Number(ls.lock.buildNo) !== Number(parentBuildNo)) ||
+      (ls.lock?.floorNo != null &&
+        Number(ls.lock.floorNo) !== Number(parentFloorNo))
     );
   });
 
@@ -193,13 +224,18 @@ function validateLockSlots(lockSlots: CardUpsmLockSlot[]): void {
 // Hotel info
 // ---------------------------------------------------------------------------
 
-function resolveHotelInfo(tenant: CardUpsmTenant): { hotelInfo: string; icKey: string } {
+function resolveHotelInfo(tenant: CardUpsmTenant): {
+  hotelInfo: string;
+  icKey: string;
+} {
   let hotelData: any;
   if (typeof tenant.omnilockHotelData === 'string') {
     try {
       hotelData = JSON.parse(tenant.omnilockHotelData);
     } catch {
-      throw new CardUpsmParamsError('omnilockHotelData is not a valid JSON string.');
+      throw new CardUpsmParamsError(
+        'omnilockHotelData is not a valid JSON string.',
+      );
     }
   } else {
     hotelData = tenant.omnilockHotelData;
@@ -207,7 +243,8 @@ function resolveHotelInfo(tenant: CardUpsmTenant): { hotelInfo: string; icKey: s
 
   ScienerTTLockHotel.newInstanceByHotelData(hotelData);
 
-  const hotelInfo = ScienerTTLockHotel.getHotelInfoFromHotelData(hotelData)?.trim();
+  const hotelInfo =
+    ScienerTTLockHotel.getHotelInfoFromHotelData(hotelData)?.trim();
   if (!hotelInfo) {
     throw new CardUpsmParamsError('Could not obtain valid hotel information.');
   }
@@ -255,7 +292,13 @@ function buildUpkeyList(
           allowLockOut,
           timezoneRawOffset: lock.timezoneOffset,
           signature: encrypt(
-            hotelInfo + buildNo + floorNo + lock.macAddress + endDate + allowLockOut + lock.timezoneOffset,
+            hotelInfo +
+              buildNo +
+              floorNo +
+              lock.macAddress +
+              endDate +
+              allowLockOut +
+              lock.timezoneOffset,
             `LockSlot ${id}`,
           ),
         };

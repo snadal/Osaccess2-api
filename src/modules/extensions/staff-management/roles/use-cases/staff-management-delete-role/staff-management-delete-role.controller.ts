@@ -9,9 +9,9 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { DeleteRoleUseCase } from 'src/modules/core/roles/use-cases/delete-role/delete-role.use-case';
-import { GetRoleUseCase } from 'src/modules/core/roles/use-cases/get-role/get-role.use-case';
+import { DeleteRoleUseCase } from 'src/modules/core/iam/roles/use-cases/delete-role/delete-role.use-case';
+import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 

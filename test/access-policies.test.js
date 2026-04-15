@@ -623,6 +623,21 @@ async function runTests() {
     logFail('Delete non-existent permission', error.message);
   }
 
+  // Test: Invalid fields value (400)
+  logTest('GET /api/v1/permissions?fields=invalid-field - Invalid fields value (400)');
+  try {
+    const r = await makeRequest('GET', '/api/v1/permissions?fields=invalid-field', {
+      headers: authHeaders,
+    });
+    if (r.status === 400) {
+      logPass('400 for invalid fields value');
+    } else {
+      logFail('Invalid fields value not rejected', `Expected 400, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Invalid fields value', e.message);
+  }
+
   // ==========================================
   // SECTION 5: AUTHENTICATION TESTS
   // ==========================================

@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ContextIdFactory, ModuleRef } from '@nestjs/core';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 
 /**

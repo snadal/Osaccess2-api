@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { RolesModule } from 'src/modules/core/roles/roles.module';
+import { RolesModule } from 'src/modules/core/iam/roles/roles.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { StaffManagementCreateRoleController } from './use-cases/staff-management-create-role/staff-management-create-role.controller';

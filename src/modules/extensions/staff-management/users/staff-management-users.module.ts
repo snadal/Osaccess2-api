@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AccessCredentialsModule } from 'src/modules/core/access-credentials/access-credentials.module';
-import { AccessPoliciesModule } from 'src/modules/core/access-policies/access-policies.module';
-import { AccessProfilesModule } from 'src/modules/core/access-profiles/access-profiles.module';
-import { UsersModule } from 'src/modules/core/users/users.module';
+import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
+import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
+import { AccessProfilesModule } from 'src/modules/core/access/access-profiles/access-profiles.module';
+import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { StaffManagementCreateUserController } from './use-cases/staff-management-create-user/staff-management-create-user.controller';

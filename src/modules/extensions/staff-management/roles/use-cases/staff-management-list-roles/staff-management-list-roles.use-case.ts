@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { Role } from 'src/modules/core/roles/entities/roles.entity';
-import { ListRolesDto } from 'src/modules/core/roles/use-cases/list-roles/list-roles.dto';
-import { ListRolesUseCase } from 'src/modules/core/roles/use-cases/list-roles/list-roles.use-case';
+import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
+import { ListRolesDto } from 'src/modules/core/iam/roles/use-cases/list-roles/list-roles.dto';
+import { ListRolesUseCase } from 'src/modules/core/iam/roles/use-cases/list-roles/list-roles.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';

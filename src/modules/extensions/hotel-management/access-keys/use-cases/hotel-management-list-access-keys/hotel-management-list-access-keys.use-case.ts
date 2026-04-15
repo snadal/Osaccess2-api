@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { AccessKey } from 'src/modules/core/access-keys/entities/access-key.entity';
-import { ListAccessKeysUseCase } from 'src/modules/core/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import { ListAccessKeysUseCase } from 'src/modules/core/access/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

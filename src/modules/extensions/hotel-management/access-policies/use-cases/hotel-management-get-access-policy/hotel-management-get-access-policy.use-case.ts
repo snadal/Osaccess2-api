@@ -3,9 +3,9 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { AccessPolicy } from 'src/modules/core/access-policies/entities/access-policy.entity';
-import { GetAccessPolicyUseCase } from 'src/modules/core/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { GetAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { HotelManagementGetAccessPolicyDto } from './hotel-management-get-access-policy.dto';

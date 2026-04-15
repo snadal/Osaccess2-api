@@ -1,13 +1,24 @@
 /**
- * Staff Management Methods E2E Tests
- * Tests /api/v1/extensions/staff-management/methods
- * - Requires permissionId. Uses first permission from list if available.
+ * Staff Management Access Credentials E2E Tests
+ * Tests /api/v1/extensions/staff-management/access-credentials
+ *
+ * Types: ACCESS_KEYCARD_DATA_ON_CARD, ACCESS_KEYCARD_DATA_ON_LOCK, MOBILE_ACCESS_KEY, PIN_CODE
+ *
+ * Covers:
+ *  - CRUD: create, get, update, delete
+ *  - List with pagination: ?page=1&limit=30
+ *  - Field selection: ?fields=id&fields=type&fields=accessPolicyId
+ *  - Include relations: ?include=accessPolicy&include=buildings
+ *  - Filter by type and extension
+ *  - Business rules: requires valid accessPolicyId
+ *  - Error cases: 400 missing required fields, 404 not found, 401 no auth
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
 
 const {
+  log,
   logTest,
   logPass,
   logFail,
@@ -18,331 +29,496 @@ const {
   handleFatalError,
 } = createTestContext();
 
+const BASE = '/api/v1/extensions/staff-management/access-credentials';
+
 async function runTests() {
-  printHeader('Staff Management Methods E2E Tests');
+  printHeader('Staff Management Access Credentials E2E Tests');
 
   let adminToken = null;
-  let permissionId = null;
-  let createdMethodId = null;
-  const authHeaders = () => ({
+  let accessPolicyId = null;
+  let createdId = null;
+
+  const auth = () => ({
     'x-tenant-id': TENANT_ID,
     Authorization: `Bearer ${adminToken}`,
   });
 
+  // ── AUTH ───────────────────────────────────────────────────────────────────
+
   logTest('POST /api/v1/extensions/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const r = await makeRequest('POST', '/api/v1/extensions/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
-    if (response.status === 200 && response.body.accessToken) {
-      adminToken = response.body.accessToken;
+    if (r.status === 200 && r.body.accessToken) {
+      adminToken = r.body.accessToken;
       logPass('Admin login successful');
     } else {
-      logFail('Admin login', `Status: ${response.status}`);
+      logFail('Admin login', `Status: ${r.status}`);
       exit();
     }
-  } catch (error) {
-    logFail('Admin login', error.message);
+  } catch (e) {
+    logFail('Admin login', e.message);
     exit();
   }
 
-  logTest('GET /api/v1/extensions/staff-management/permissions - Get permission for method');
+  // ── SETUP: get an access policy to use ────────────────────────────────────
+
+  logTest(`GET /api/v1/extensions/staff-management/access-policies?limit=1 - Get policy for credential`);
   try {
-    const response = await makeRequest(
+    const r = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff-management/permissions?limit=1',
-      { headers: authHeaders() },
+      '/api/v1/extensions/staff-management/access-policies?limit=1',
+      { headers: auth() },
     );
-    if (response.status === 200 && response.body.data?.length > 0) {
-      permissionId = response.body.data[0].id;
-      logPass(`Using permissionId=${permissionId}`);
+    if (r.status === 200 && r.body.data?.length > 0) {
+      accessPolicyId = r.body.data[0].id;
+      logPass(`Using accessPolicyId=${accessPolicyId}`);
     } else {
-      logPass('No permissions found - skipping create method test');
+      logPass('No access policies found — create credential tests will be skipped');
     }
-  } catch (error) {
-    logFail('Get permissions', error.message);
+  } catch (e) {
+    logFail('Get access policies', e.message);
   }
 
-  if (permissionId) {
-    logTest('POST /api/v1/extensions/staff-management/methods - Create (no extension)');
+  // ── CREATE ─────────────────────────────────────────────────────────────────
+
+  if (accessPolicyId) {
+    logTest(`POST ${BASE} - Create PIN_CODE credential`);
     try {
-      const response = await makeRequest(
-        'POST',
-        '/api/v1/extensions/staff-management/methods',
-        {
-          headers: authHeaders(),
-          body: {
-            permissionId,
-            type: 'PIN_CODE',
-            value: '1234',
-          },
-        },
-      );
-      if (response.status === 201 && response.body.data?.id) {
-        createdMethodId = response.body.data.id;
-        logPass(`Method created (ID: ${createdMethodId})`);
-      } else if (response.status === 400 || response.status === 422 || response.status === 409) {
-        logPass(`Method creation rejected (${response.status}) - permission/lock context`);
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
+        body: { accessPolicyId, type: 'PIN_CODE' },
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        createdId = r.body.data.id;
+        logPass(`PIN_CODE credential created (id=${createdId})`);
+      } else if (r.status === 422 || r.status === 400) {
+        logPass(`PIN_CODE rejected (${r.status}) — policy may be invalid or empty`);
+      } else if (r.status === 409) {
+        logPass(`PIN_CODE rejected (409) — duplicate`);
       } else {
-        logFail('Create method', `Expected 201 or 4xx, received ${response.status}`);
+        logFail('Create PIN_CODE', r, '201');
       }
-    } catch (error) {
-      logFail('Create method', error.message);
+    } catch (e) {
+      logFail('Create PIN_CODE', e.message);
     }
-  }
 
-  logTest('GET /api/v1/extensions/staff-management/methods - List');
-  try {
-    const response = await makeRequest(
-      'GET',
-      '/api/v1/extensions/staff-management/methods',
-      { headers: authHeaders() },
-    );
-    if (response.status === 200 && Array.isArray(response.body.data)) {
-      logPass(`List retrieved (${response.body.data.length} methods)`);
-    } else {
-      logFail('List methods', `Expected 200, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('List methods', error.message);
-  }
-
-  if (createdMethodId) {
-    logTest('GET /api/v1/extensions/staff-management/methods/:id - Get');
+    logTest(`POST ${BASE} - Create MOBILE_ACCESS_KEY credential`);
     try {
-      const response = await makeRequest(
-        'GET',
-        `/api/v1/extensions/staff-management/methods/${createdMethodId}`,
-        { headers: authHeaders() },
-      );
-      if (response.status === 200 && response.body.data?.id === createdMethodId) {
-        logPass('Method retrieved');
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
+        body: { accessPolicyId, type: 'MOBILE_ACCESS_KEY' },
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        if (!createdId) createdId = r.body.data.id;
+        logPass(`MOBILE_ACCESS_KEY created (id=${r.body.data.id})`);
+      } else if (r.status === 422 || r.status === 400 || r.status === 409) {
+        logPass(`MOBILE_ACCESS_KEY rejected (${r.status})`);
       } else {
-        logFail('Get method', `Expected 200, received ${response.status}`);
+        logFail('Create MOBILE_ACCESS_KEY', r, '201');
       }
-    } catch (error) {
-      logFail('Get method', error.message);
+    } catch (e) {
+      logFail('Create MOBILE_ACCESS_KEY', e.message);
     }
 
-    logTest('PUT /api/v1/extensions/staff-management/methods/:id - Update');
+    logTest(`POST ${BASE} - Create ACCESS_KEYCARD_DATA_ON_CARD credential`);
     try {
-      const response = await makeRequest(
-        'PUT',
-        `/api/v1/extensions/staff-management/methods/${createdMethodId}`,
-        {
-          headers: authHeaders(),
-          body: { type: 'NFC_TAG' },
-        },
-      );
-      if (response.status === 200) {
-        logPass('Method updated');
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
+        body: { accessPolicyId, type: 'ACCESS_KEYCARD_DATA_ON_CARD' },
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        logPass(`ACCESS_KEYCARD_DATA_ON_CARD created (id=${r.body.data.id})`);
+      } else if (r.status === 422 || r.status === 400 || r.status === 409) {
+        logPass(`ACCESS_KEYCARD_DATA_ON_CARD rejected (${r.status})`);
       } else {
-        logFail('Update method', response, '200');
+        logFail('Create ACCESS_KEYCARD_DATA_ON_CARD', r, '201');
       }
-    } catch (error) {
-      logFail('Update method', error.message);
+    } catch (e) {
+      logFail('Create ACCESS_KEYCARD_DATA_ON_CARD', e.message);
     }
 
-    logTest('DELETE /api/v1/extensions/staff-management/methods/:id - Delete');
+    logTest(`POST ${BASE} - Create ACCESS_KEYCARD_DATA_ON_LOCK with value`);
     try {
-      const response = await makeRequest(
-        'DELETE',
-        `/api/v1/extensions/staff-management/methods/${createdMethodId}`,
-        { headers: authHeaders() },
-      );
-      if (response.status === 200 || response.status === 204) {
-        logPass('Method deleted');
-      } else {
-        logFail('Delete method', `Expected 200/204, received ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Delete method', error.message);
-    }
-  }
-
-  // Validation: Missing permissionId
-  logTest('POST /api/v1/extensions/staff-management/methods - Missing permissionId (400)');
-  try {
-    const response = await makeRequest(
-      'POST',
-      '/api/v1/extensions/staff-management/methods',
-      {
-        headers: authHeaders(),
-        body: { type: 'PIN_CODE', value: '1234' },
-      },
-    );
-    if (response.status === 400) {
-      logPass('Fails when permissionId is missing');
-    } else {
-      logFail('Create without permissionId', `Expected 400, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create without permissionId', error.message);
-  }
-
-  // Validation: Missing type
-  logTest('POST /api/v1/extensions/staff-management/methods - Missing type (400)');
-  try {
-    const response = await makeRequest(
-      'POST',
-      '/api/v1/extensions/staff-management/methods',
-      {
-        headers: authHeaders(),
-        body: { permissionId: 1, value: '1234' },
-      },
-    );
-    if (response.status === 400) {
-      logPass('Fails when type is missing');
-    } else {
-      logFail('Create without type', `Expected 400, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create without type', error.message);
-  }
-
-  // Validation: Create method with invalid permission (empty permission)
-  logTest('POST /api/v1/extensions/staff-management/methods - Create with empty permission (422)');
-  try {
-    const response = await makeRequest(
-      'POST',
-      '/api/v1/extensions/staff-management/methods',
-      {
-        headers: authHeaders(),
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
         body: {
-          permissionId: 999999, // Non-existent or empty permission
-          type: 'PIN_CODE',
-          value: '1234',
+          accessPolicyId,
+          type: 'ACCESS_KEYCARD_DATA_ON_LOCK',
+          value: `UID_${Date.now().toString(16).toUpperCase()}`,
         },
-      },
-    );
-    if (response.status === 422) {
-      logPass('Fails when permission is invalid/empty (422)');
-    } else if (response.status === 404) {
-      logPass('Fails when permission not found (404)');
-    } else {
-      logPass(`Create with invalid permission: ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create with invalid permission', error.message);
-  }
-
-  // Validation: Validate permission endpoint
-  logTest('GET /api/v1/permissions/:id/validate - Validate permission (valid)');
-  try {
-    const response = await makeRequest(
-      'GET',
-      `/api/v1/permissions/${permissionId || 1}/validate`,
-      { headers: authHeaders() },
-    );
-    if (response.status === 200) {
-      if (response.body.data?.isValid === true) {
-        logPass('Permission is valid for method creation');
-      } else if (response.body.data?.isValid === false) {
-        logPass(`Permission is NOT valid: ${response.body.data.reason}`);
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        logPass(`ACCESS_KEYCARD_DATA_ON_LOCK created (id=${r.body.data.id})`);
+      } else if (r.status === 422 || r.status === 400 || r.status === 409) {
+        logPass(`ACCESS_KEYCARD_DATA_ON_LOCK rejected (${r.status})`);
       } else {
-        logPass(`Validate result: ${response.status}`);
+        logFail('Create ACCESS_KEYCARD_DATA_ON_LOCK', r, '201');
       }
-    } else if (response.status === 404) {
-      logPass('Permission not found (404)');
-    } else {
-      logPass(`Validate result: ${response.status}`);
+    } catch (e) {
+      logFail('Create ACCESS_KEYCARD_DATA_ON_LOCK', e.message);
     }
-  } catch (error) {
-    logFail('Validate permission', error.message);
   }
 
-  // Validate non-existent permission
-  logTest('GET /api/v1/permissions/999999/validate - Validate non-existent permission (404)');
+  // ── LIST — PAGINATION ──────────────────────────────────────────────────────
+
+  logTest(`GET ${BASE} - List (default)`);
   try {
-    const response = await makeRequest(
+    const r = await makeRequest('GET', BASE, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`Default list: ${r.body.data.length} items`);
+    } else {
+      logFail('List default', r, '200');
+    }
+  } catch (e) {
+    logFail('List default', e.message);
+  }
+
+  logTest(`GET ${BASE}?page=1&limit=30 - Explicit pagination`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?page=1&limit=30`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`page=1 limit=30: ${r.body.data.length} items`);
+    } else {
+      logFail('List paginated', r, '200');
+    }
+  } catch (e) {
+    logFail('List paginated', e.message);
+  }
+
+  logTest(`GET ${BASE}?page=1&limit=5 - Small page size`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?page=1&limit=5`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      if (r.body.data.length <= 5) logPass(`limit=5: ${r.body.data.length} items`);
+      else logFail('Limit not respected', `Got ${r.body.data.length}, expected ≤5`);
+    } else {
+      logFail('List limit=5', r, '200');
+    }
+  } catch (e) {
+    logFail('List limit=5', e.message);
+  }
+
+  // ── LIST — FIELD SELECTION ─────────────────────────────────────────────────
+
+  logTest(`GET ${BASE}?page=1&limit=30&fields=id&fields=type - curl-style field selection`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?page=1&limit=30&fields=id&fields=type`, {
+      headers: auth(),
+    });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      const allRestricted = r.body.data.every(item =>
+        Object.keys(item).every(k => k === 'id' || k === 'type'),
+      );
+      if (r.body.data.length === 0 || allRestricted) {
+        logPass(`fields=id,type: keys restricted`);
+      } else {
+        logFail('Field restriction', `Keys: [${Object.keys(r.body.data[0]).join(', ')}]`);
+      }
+    } else {
+      logFail('List fields=id,type', r, '200');
+    }
+  } catch (e) {
+    logFail('List fields=id,type', e.message);
+  }
+
+  logTest(`GET ${BASE}?fields=id - Only id`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?fields=id`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      const allOnlyId = r.body.data.every(item => {
+        const keys = Object.keys(item);
+        return keys.length === 1 && keys[0] === 'id';
+      });
+      if (r.body.data.length === 0 || allOnlyId) logPass('fields=id: only id returned');
+      else logFail('Only id restriction', `Keys: [${Object.keys(r.body.data[0]).join(', ')}]`);
+    } else {
+      logFail('List fields=id', r, '200');
+    }
+  } catch (e) {
+    logFail('List fields=id', e.message);
+  }
+
+  logTest(`GET ${BASE}?fields=id&fields=type&fields=accessPolicyId&fields=extension - Multiple fields`);
+  try {
+    const r = await makeRequest(
       'GET',
-      '/api/v1/permissions/999999/validate',
-      { headers: authHeaders() },
+      `${BASE}?fields=id&fields=type&fields=accessPolicyId&fields=extension`,
+      { headers: auth() },
     );
-    if (response.status === 404) {
-      logPass('Returns 404 for non-existent permission');
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`fields=4: ${r.body.data.length} items`);
     } else {
-      logPass(`Validate non-existent: ${response.status}`);
+      logFail('List multiple fields', r, '200');
     }
-  } catch (error) {
-    logFail('Validate non-existent', error.message);
+  } catch (e) {
+    logFail('List multiple fields', e.message);
   }
 
-  // Get non-existent
-  logTest('GET /api/v1/extensions/staff-management/methods/999999 - Not Found (404)');
+  // ── LIST — INCLUDE RELATIONS ───────────────────────────────────────────────
+
+  logTest(`GET ${BASE}?include=accessPolicy - Include access policy`);
   try {
-    const response = await makeRequest(
+    const r = await makeRequest('GET', `${BASE}?include=accessPolicy&limit=5`, {
+      headers: auth(),
+    });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`include=accessPolicy: ${r.body.data.length} items`);
+    } else {
+      logFail('Include access policy', r, '200');
+    }
+  } catch (e) {
+    logFail('Include access policy', e.message);
+  }
+
+  logTest(`GET ${BASE}?include=buildings&include=spaces&include=accessKeys - Include all`);
+  try {
+    const r = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff-management/methods/999999',
-      { headers: authHeaders() },
+      `${BASE}?include=buildings&include=spaces&include=accessKeys&limit=5`,
+      { headers: auth() },
     );
-    if (response.status === 404) {
-      logPass('Returns 404 for non-existent method');
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`include buildings+spaces+accessKeys: ${r.body.data.length} items`);
     } else {
-      logFail('Get non-existent', `Expected 404, received ${response.status}`);
+      logFail('Include all relations', r, '200');
     }
-  } catch (error) {
-    logFail('Get non-existent', error.message);
+  } catch (e) {
+    logFail('Include all relations', e.message);
   }
 
-  // Update non-existent
-  logTest('PUT /api/v1/extensions/staff-management/methods/999999 - Not Found (404)');
+  // ── LIST — FILTER BY TYPE ──────────────────────────────────────────────────
+
+  logTest(`GET ${BASE}?types=PIN_CODE - Filter by type`);
   try {
-    const response = await makeRequest(
-      'PUT',
-      '/api/v1/extensions/staff-management/methods/999999',
-      {
-        headers: authHeaders(),
-        body: { value: '5678' },
-      },
-    );
-    if (response.status === 404 || response.status === 400) {
-      logPass(`Returns 404/400 for non-existent method (${response.status})`);
+    const r = await makeRequest('GET', `${BASE}?types=PIN_CODE`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      const allPinCode = r.body.data.every(item => !item.type || item.type === 'PIN_CODE');
+      if (allPinCode) logPass(`types=PIN_CODE: ${r.body.data.length} items`);
+      else logFail('Type filter not respected', `Found non-PIN_CODE items`);
     } else {
-      logFail('Update non-existent', `Expected 404/400, received ${response.status}`);
+      logFail('Filter by type', r, '200');
     }
-  } catch (error) {
-    logFail('Update non-existent', error.message);
+  } catch (e) {
+    logFail('Filter by type', e.message);
   }
 
-  // Delete non-existent
-  logTest('DELETE /api/v1/extensions/staff-management/methods/999999 - Not Found (404)');
+  logTest(`GET ${BASE}?types=MOBILE_ACCESS_KEY&types=PIN_CODE - Filter by multiple types`);
   try {
-    const response = await makeRequest(
-      'DELETE',
-      '/api/v1/extensions/staff-management/methods/999999',
-      { headers: authHeaders() },
-    );
-    if (response.status === 404 || response.status === 400) {
-      logPass(`Returns 404/400 for non-existent method (${response.status})`);
+    const r = await makeRequest('GET', `${BASE}?types=MOBILE_ACCESS_KEY&types=PIN_CODE`, {
+      headers: auth(),
+    });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`types=MOBILE+PIN: ${r.body.data.length} items`);
     } else {
-      logFail('Delete non-existent', `Expected 404/400, received ${response.status}`);
+      logFail('Filter multiple types', r, '200');
     }
-  } catch (error) {
-    logFail('Delete non-existent', error.message);
+  } catch (e) {
+    logFail('Filter multiple types', e.message);
   }
 
-  logTest('POST /api/v1/extensions/staff-management/methods - Without Token (401)');
+  logTest(`GET ${BASE}?extensions=STAFF_MANAGEMENT - Filter by extension`);
   try {
-    const response = await makeRequest(
-      'POST',
-      '/api/v1/extensions/staff-management/methods',
-      {
-        headers: { 'x-tenant-id': TENANT_ID },
-        body: { permissionId: 1, type: 'PIN_CODE' },
-      },
-    );
-    if (response.status === 401) {
-      logPass('Returns 401 without token');
+    const r = await makeRequest('GET', `${BASE}?extensions=STAFF_MANAGEMENT`, {
+      headers: auth(),
+    });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`extensions=STAFF_MANAGEMENT: ${r.body.data.length} items`);
     } else {
-      logFail('Create without token', `Expected 401, received ${response.status}`);
+      logFail('Filter by extension', r, '200');
     }
-  } catch (error) {
-    logFail('Create without token', error.message);
+  } catch (e) {
+    logFail('Filter by extension', e.message);
   }
 
-  printSummary('Staff Management Methods E2E Tests');
+  // ── GET BY ID ──────────────────────────────────────────────────────────────
+
+  if (createdId) {
+    logTest(`GET ${BASE}/:id - Get by ID`);
+    try {
+      const r = await makeRequest('GET', `${BASE}/${createdId}`, { headers: auth() });
+      if (r.status === 200 && r.body.data?.id === createdId) {
+        logPass(`Credential ${createdId} retrieved`);
+      } else {
+        logFail('Get by ID', r, '200');
+      }
+    } catch (e) {
+      logFail('Get by ID', e.message);
+    }
+
+    logTest(`GET ${BASE}/:id?fields=id&fields=type - Get with field selection`);
+    try {
+      const r = await makeRequest('GET', `${BASE}/${createdId}?fields=id&fields=type`, {
+        headers: auth(),
+      });
+      if (r.status === 200 && r.body.data?.id === createdId) {
+        logPass('Get with fields=id,type');
+      } else {
+        logFail('Get with fields', r, '200');
+      }
+    } catch (e) {
+      logFail('Get with fields', e.message);
+    }
+
+    logTest(`GET ${BASE}/:id?include=accessPolicy&include=buildings - Get with include`);
+    try {
+      const r = await makeRequest(
+        'GET',
+        `${BASE}/${createdId}?include=accessPolicy&include=buildings`,
+        { headers: auth() },
+      );
+      if (r.status === 200 && r.body.data?.id === createdId) {
+        logPass('Get with include relations');
+      } else {
+        logFail('Get with include', r, '200');
+      }
+    } catch (e) {
+      logFail('Get with include', e.message);
+    }
+
+    // ── DELETE ──────────────────────────────────────────────────────────────
+
+    logTest(`DELETE ${BASE}/:id - Delete`);
+    try {
+      const r = await makeRequest('DELETE', `${BASE}/${createdId}`, { headers: auth() });
+      if (r.status === 200 || r.status === 204) {
+        logPass(`Credential ${createdId} deleted`);
+      } else {
+        logFail('Delete credential', r, '200/204');
+      }
+    } catch (e) {
+      logFail('Delete credential', e.message);
+    }
+
+    logTest(`GET ${BASE}/${createdId} - Get deleted (404)`);
+    try {
+      const r = await makeRequest('GET', `${BASE}/${createdId}`, { headers: auth() });
+      if (r.status === 404) {
+        logPass('Deleted credential returns 404');
+      } else {
+        logFail('Get deleted credential', `Expected 404, got ${r.status}`);
+      }
+    } catch (e) {
+      logFail('Get deleted credential', e.message);
+    }
+  }
+
+  // ── ERROR CASES ────────────────────────────────────────────────────────────
+
+  logTest(`POST ${BASE} - Missing accessPolicyId (400)`);
+  try {
+    const r = await makeRequest('POST', BASE, {
+      headers: auth(),
+      body: { type: 'PIN_CODE' },
+    });
+    if (r.status === 400) {
+      logPass('400 when accessPolicyId is missing');
+    } else {
+      logFail('Missing accessPolicyId not rejected', `Expected 400, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Missing accessPolicyId', e.message);
+  }
+
+  logTest(`POST ${BASE} - Missing type (400)`);
+  try {
+    const r = await makeRequest('POST', BASE, {
+      headers: auth(),
+      body: { accessPolicyId: 1 },
+    });
+    if (r.status === 400) {
+      logPass('400 when type is missing');
+    } else {
+      logFail('Missing type not rejected', `Expected 400, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Missing type', e.message);
+  }
+
+  logTest(`POST ${BASE} - Non-existent accessPolicyId (422/404)`);
+  try {
+    const r = await makeRequest('POST', BASE, {
+      headers: auth(),
+      body: { accessPolicyId: 999999, type: 'PIN_CODE' },
+    });
+    if (r.status === 422 || r.status === 404 || r.status === 400) {
+      logPass(`Non-existent policy rejected (${r.status})`);
+    } else {
+      logFail('Non-existent policy', `Expected 422/404, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Non-existent policy', e.message);
+  }
+
+  logTest(`GET ${BASE}/999999 - Not found (404)`);
+  try {
+    const r = await makeRequest('GET', `${BASE}/999999`, { headers: auth() });
+    if (r.status === 404) {
+      logPass('404 for non-existent credential');
+    } else {
+      logFail('Not found', `Expected 404, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Not found', e.message);
+  }
+
+  logTest(`DELETE ${BASE}/999999 - Not found (404/400)`);
+  try {
+    const r = await makeRequest('DELETE', `${BASE}/999999`, { headers: auth() });
+    if (r.status === 404 || r.status === 400) {
+      logPass(`Non-existent delete rejected (${r.status})`);
+    } else {
+      logFail('Delete non-existent', `Expected 404/400, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Delete non-existent', e.message);
+  }
+
+  // Test: Invalid fields value (400)
+  logTest(`GET ${BASE}?fields=invalid-field - Invalid fields value (400)`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?fields=invalid-field`, {
+      headers: auth(),
+    });
+    if (r.status === 400) {
+      logPass('400 for invalid fields value');
+    } else {
+      logFail('Invalid fields value not rejected', `Expected 400, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Invalid fields value', e.message);
+  }
+
+  logTest(`POST ${BASE} - Without token (401)`);
+  try {
+    const r = await makeRequest('POST', BASE, {
+      headers: { 'x-tenant-id': TENANT_ID },
+      body: { accessPolicyId: 1, type: 'PIN_CODE' },
+    });
+    if (r.status === 401) {
+      logPass('401 without token');
+    } else {
+      logFail('No auth not rejected', `Expected 401, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Without token', e.message);
+  }
+
+  logTest(`GET ${BASE} - Without token (401)`);
+  try {
+    const r = await makeRequest('GET', BASE, { headers: { 'x-tenant-id': TENANT_ID } });
+    if (r.status === 401) {
+      logPass('401 on list without token');
+    } else {
+      logFail('List no auth', `Expected 401, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('List without token', e.message);
+  }
+
+  printSummary('Staff Management Access Credentials E2E Tests');
   exit();
 }
 

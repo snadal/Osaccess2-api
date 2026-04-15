@@ -7,23 +7,23 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.lib';
-import { AccessCredential } from 'src/modules/core/access-credentials/entities/access-credential.entity';
-import { CreateAccessCredentialUseCase } from 'src/modules/core/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
-import { AccessPolicy } from 'src/modules/core/access-policies/entities/access-policy.entity';
-import { CreateAccessPolicyUseCase } from 'src/modules/core/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { Space } from 'src/modules/core/spaces/entities/space.entity';
-import { ListSpacesUseCase } from 'src/modules/core/spaces/use-cases/list-spaces/list-spaces.use-case';
+import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
+import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
+import { Space } from 'src/modules/core/facilities/spaces/entities/space.entity';
+import { ListSpacesUseCase } from 'src/modules/core/facilities/spaces/use-cases/list-spaces/list-spaces.use-case';
 import {
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
   SubSpace,
-} from 'src/modules/core/sub-spaces/entities/sub-space.entity';
-import { ListSubSpacesUseCase } from 'src/modules/core/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { CreateUserDto } from 'src/modules/core/users/use-cases/create-user/create-user.dto';
-import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
-import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { ListUsersUseCase } from 'src/modules/core/users/use-cases/list-users/list-users.use-case';
+} from 'src/modules/core/facilities/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/facilities/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { CreateUserDto } from 'src/modules/core/iam/users/use-cases/create-user/create-user.dto';
+import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
+import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
+import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { GenerateHotelManagementCheckInDto } from 'src/modules/extensions/hotel-management/use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';

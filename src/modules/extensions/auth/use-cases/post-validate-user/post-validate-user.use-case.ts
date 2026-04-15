@@ -6,8 +6,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 

@@ -9,7 +9,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access-credentials/entities/access-credential.entity';
+import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class StaffManagementUpdateAccessCredentialDto {

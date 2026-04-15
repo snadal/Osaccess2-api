@@ -31,4 +31,4 @@ import { TimeoutInterceptor } from './interceptors';
     TimeoutInterceptor, // Export for potential use in other modules
   ],
 })
-export class MonitoringModule {}
+export class ObservabilityModule {}

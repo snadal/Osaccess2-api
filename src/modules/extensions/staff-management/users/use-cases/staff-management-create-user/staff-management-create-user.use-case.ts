@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access-policies/entities/access-policy.entity';
-import { CreateAccessPolicyUseCase } from 'src/modules/core/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
-import { ACCESS_PROFILE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access-profiles/entities/access-profile.entity';
-import { GetAccessProfileUseCase } from 'src/modules/core/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
+import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
+import { ACCESS_PROFILE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
+import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

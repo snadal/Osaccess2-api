@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { HotelManagementCreateUserDto } from './hotel-management-create-user.dto';

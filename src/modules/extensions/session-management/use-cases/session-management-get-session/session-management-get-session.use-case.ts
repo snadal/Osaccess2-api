@@ -4,12 +4,12 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { ExtensionSettings } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { GetExtensionSettingsUseCase } from 'src/modules/core/extension-settings/use-cases/get-extension-settings/get-extension-settings.use-case';
-import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/get-tenant.use-case';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
+import { ExtensionSettings } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { GetExtensionSettingsUseCase } from 'src/modules/core/organization/extension-settings/use-cases/get-extension-settings/get-extension-settings.use-case';
+import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
+import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

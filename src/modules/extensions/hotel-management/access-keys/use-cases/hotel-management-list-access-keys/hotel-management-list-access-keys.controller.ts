@@ -1,6 +1,6 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { AccessKey } from 'src/modules/core/access-keys/entities/access-key.entity';
+import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AccessPoliciesModule } from 'src/modules/core/access-policies/access-policies.module';
+import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
 
 import { StaffManagementCreateAccessPolicyController } from './use-cases/staff-management-create-access-policy/staff-management-create-access-policy.controller';
 import { StaffManagementCreateAccessPolicyUseCase } from './use-cases/staff-management-create-access-policy/staff-management-create-access-policy.use-case';

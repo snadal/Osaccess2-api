@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AccessProfilesModule } from 'src/modules/core/access-profiles/access-profiles.module';
+import { AccessProfilesModule } from 'src/modules/core/access/access-profiles/access-profiles.module';
 
 import { StaffManagementCreateAccessProfileController } from './use-cases/staff-management-create-access-profile/staff-management-create-access-profile.controller';
 import { StaffManagementDeleteAccessProfileController } from './use-cases/staff-management-delete-access-profile/staff-management-delete-access-profile.controller';

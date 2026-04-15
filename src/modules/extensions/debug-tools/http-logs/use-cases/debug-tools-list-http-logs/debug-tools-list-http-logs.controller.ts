@@ -1,6 +1,6 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { HttpLog } from 'src/modules/core/http-logs/entities/http-log.entity';
+import { HttpLog } from 'src/modules/core/observability/http-logs/entities/http-log.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 

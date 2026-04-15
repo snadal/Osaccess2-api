@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
-import { LockSlotRecord } from 'src/modules/core/lock-slot-records/entities/lock-slot-record.entity';
-import { CreateLockSlotRecordUseCase } from 'src/modules/core/lock-slot-records/use-cases/create-lock-slot-record/create-lock-slot-record.use-case';
+import { LockSlotRecord } from 'src/modules/core/audit/lock-slot-records/entities/lock-slot-record.entity';
+import { CreateLockSlotRecordUseCase } from 'src/modules/core/audit/lock-slot-records/use-cases/create-lock-slot-record/create-lock-slot-record.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 

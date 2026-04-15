@@ -10,11 +10,11 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { AccessProfile } from 'src/modules/core/access-profiles/entities/access-profile.entity';
-import { GetAccessProfileUseCase } from 'src/modules/core/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
-import { UpdateAccessProfileDto } from 'src/modules/core/access-profiles/use-cases/update-access-profile/update-access-profile.dto';
-import { UpdateAccessProfileUseCase } from 'src/modules/core/access-profiles/use-cases/update-access-profile/update-access-profile.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
+import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
+import { UpdateAccessProfileDto } from 'src/modules/core/access/access-profiles/use-cases/update-access-profile/update-access-profile.dto';
+import { UpdateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/update-access-profile/update-access-profile.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 

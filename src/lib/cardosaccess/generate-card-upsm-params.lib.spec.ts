@@ -268,7 +268,9 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
   it('throws when a lockSlot has no lock', () => {
     expect(() =>
       generateCardUpsmParams(
-        makeInput({ lockSlots: [{ id: 1, lock: null, subSpace: makeSubSpace() }] }),
+        makeInput({
+          lockSlots: [{ id: 1, lock: null, subSpace: makeSubSpace() }],
+        }),
       ),
     ).toThrow(CardUpsmParamsError);
   });
@@ -286,7 +288,11 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
       generateCardUpsmParams(
         makeInput({
           lockSlots: [
-            makeLockSlot(1, {}, { space: { floor: { floorNo: 2, building: { buildNo: null } } } }),
+            makeLockSlot(
+              1,
+              {},
+              { space: { floor: { floorNo: 2, building: { buildNo: null } } } },
+            ),
           ],
         }),
       ),
@@ -298,7 +304,15 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
       generateCardUpsmParams(
         makeInput({
           lockSlots: [
-            makeLockSlot(1, {}, { space: { floor: { floorNo: 'not-a-number', building: { buildNo: 1 } } } }),
+            makeLockSlot(
+              1,
+              {},
+              {
+                space: {
+                  floor: { floorNo: 'not-a-number', building: { buildNo: 1 } },
+                },
+              },
+            ),
           ],
         }),
       ),
@@ -326,7 +340,9 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
   it('includes the failing lockSlot id in the error message', () => {
     expect(() =>
       generateCardUpsmParams(
-        makeInput({ lockSlots: [{ id: 42, lock: null, subSpace: makeSubSpace() }] }),
+        makeInput({
+          lockSlots: [{ id: 42, lock: null, subSpace: makeSubSpace() }],
+        }),
       ),
     ).toThrow(/42/);
   });
@@ -360,7 +376,11 @@ describe('generateCardUpsmParams — lockSlots validation', () => {
       generateCardUpsmParams(
         makeInput({
           lockSlots: [
-            makeLockSlot(1, { buildNo: null, floorNo: null }, makeSubSpace(1, 2)),
+            makeLockSlot(
+              1,
+              { buildNo: null, floorNo: null },
+              makeSubSpace(1, 2),
+            ),
           ],
         }),
       ),

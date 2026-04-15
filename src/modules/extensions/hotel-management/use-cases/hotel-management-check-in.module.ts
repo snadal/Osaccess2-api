@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { AccessCredentialsModule } from 'src/modules/core/access-credentials/access-credentials.module';
-import { AccessPoliciesModule } from 'src/modules/core/access-policies/access-policies.module';
-import { SpacesModule } from 'src/modules/core/spaces/spaces.module';
-import { SubSpacesModule } from 'src/modules/core/sub-spaces/sub-spaces.module';
-import { UsersModule } from 'src/modules/core/users/users.module';
+import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
+import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
+import { SpacesModule } from 'src/modules/core/facilities/spaces/spaces.module';
+import { SubSpacesModule } from 'src/modules/core/facilities/sub-spaces/sub-spaces.module';
+import { UsersModule } from 'src/modules/core/iam/users/users.module';
 
 import { GenerateHotelManagementCheckInController } from './generate-hotel-management-check-in/generate-hotel-management-check-in.controller';
 import { GenerateHotelManagementCheckInUseCase } from './generate-hotel-management-check-in/generate-hotel-management-check-in.use-case';

@@ -90,66 +90,123 @@ export class CreateUserUseCase {
 
 ## Directory Structure
 
+Core is organized into **8 domain groups**. `CoreModule` only imports the 8 group barrel modules — never the individual feature modules directly.
+
 ```
 src/modules/core/
-├── <feature>/
-│   ├── entities/
-│   │   └── <feature>.entity.ts
-│   ├── use-cases/
-│   │   ├── create-<feature>/
-│   │   │   ├── create-<feature>.use-case.ts
-│   │   │   ├── create-<feature>.dto.ts
-│   │   │   └── create-<feature>.controller.ts
-│   │   ├── get-<feature>/
-│   │   ├── list-<features>/
-│   │   ├── update-<feature>/
-│   │   ├── delete-<feature>/
-│   │   └── restore-<feature>/
-│   └── <features>.module.ts
-└── core.module.ts
+├── core.module.ts              # imports the 8 group modules only
+│
+├── iam/                        # Identity & Access Management
+│   ├── iam.module.ts
+│   ├── users/
+│   └── roles/
+│
+├── access/                     # Access control
+│   ├── access.module.ts
+│   ├── access-credentials/
+│   ├── access-keys/
+│   ├── access-policies/
+│   ├── access-profiles/
+│   ├── access-provisioning-tasks/
+│   └── access-schedulers/
+│
+├── facilities/                 # Physical infrastructure
+│   ├── facilities.module.ts
+│   ├── buildings/
+│   ├── floors/
+│   ├── spaces/
+│   ├── sub-spaces/
+│   ├── space-tags/
+│   ├── card-readers/
+│   ├── locks/
+│   ├── lock-slots/
+│   ├── gateways/
+│   └── gateway-slots/
+│
+├── audit/                      # Traceability
+│   ├── audit.module.ts
+│   └── lock-slot-records/
+│
+├── observability/              # Internal observability
+│   ├── observability.module.ts
+│   └── http-logs/
+│
+├── notifications/              # Communications
+│   ├── notifications.module.ts
+│   └── email-templates/
+│
+├── organization/               # Multi-tenancy
+│   ├── organization.module.ts
+│   ├── tenant/
+│   └── extension-settings/
+│
+└── support/                    # Incidents
+    ├── support.module.ts
+    └── incidence-reports/
+```
+
+Each feature module inside a group follows the standard structure:
+
+```
+<group>/<feature>/
+├── <feature>.module.ts
+├── entities/
+│   └── <feature>.entity.ts
+└── use-cases/
+    ├── create-<feature>/
+    │   ├── create-<feature>.use-case.ts
+    │   ├── create-<feature>.dto.ts
+    │   └── create-<feature>.controller.ts
+    ├── get-<feature>/
+    ├── list-<features>/
+    ├── update-<feature>/
+    └── delete-<feature>/
 ```
 
 ### Current Core Features
 
-| Feature                      | Entity                      | Description                                    |
-| ---------------------------- | --------------------------- | ---------------------------------------------- |
-| `access-credentials`         | `AccessCredential`          | Physical/digital credentials assigned to users |
-| `access-keys`                | `AccessKey`                 | Key instances (keycard, mobile, pin) per credential |
-| `access-policies`            | `AccessPolicy`              | Access rules defining who can go where         |
-| `access-profiles`            | `AccessProfile`             | Reusable policy templates for user groups      |
-| `access-provisioning-tasks`  | `AccessProvisioningTask`    | Async provisioning jobs for access operations  |
-| `buildings`                  | `Building`                  | Physical building definitions                  |
-| `card-readers`               | `CardReader`                | Card reader device registry                    |
-| `email-templates`            | `EmailTemplate`             | Tenant-scoped email templates                  |
-| `extension-settings`         | `ExtensionSettings`         | Per-tenant feature flag configuration          |
-| `floors`                     | `Floor`                     | Floor definitions within buildings             |
-| `gateway-slots`              | `GatewaySlot`               | Individual access point slots on a gateway     |
-| `gateways`                   | `Gateway`                   | Access gateway device registry                 |
-| `http-logs`                  | `HttpLog`                   | Audit log of HTTP requests                     |
-| `incidence-reports`          | `IncidenceReport`           | Access incident records                        |
-| `lock-slot-records`          | `LockSlotRecord`            | History of lock slot state changes             |
-| `lock-slots`                 | `LockSlot`                  | Logical slots assigned to a lock               |
-| `locks`                      | `Lock`                      | Physical lock device registry                  |
-| `roles`                      | `Role`                      | User role definitions                          |
-| `schedulers`                 | `Scheduler`                 | Time-based access schedule rules               |
-| `space-tags`                 | `SpaceTag`                  | Tagging system for spaces                      |
-| `spaces`                     | `Space`                     | Named areas within floors                      |
-| `sub-spaces`                 | `SubSpace`                  | Sub-areas within a space                       |
-| `tenant`                     | `Tenant`                    | Tenant (organization) definitions              |
-| `users`                      | `User`                      | User accounts                                  |
+| Group | Feature | Entity | Description |
+| ----- | ------- | ------ | ----------- |
+| **iam** | `users` | `User` | User accounts |
+| **iam** | `roles` | `Role` | User role definitions |
+| **access** | `access-credentials` | `AccessCredential` | Physical/digital credentials assigned to users |
+| **access** | `access-keys` | `AccessKey` | Key instances (keycard, mobile, pin) per credential |
+| **access** | `access-policies` | `AccessPolicy` | Access rules defining who can go where |
+| **access** | `access-profiles` | `AccessProfile` | Reusable policy templates for user groups |
+| **access** | `access-provisioning-tasks` | `AccessProvisioningTask` | Async provisioning jobs for access operations |
+| **access** | `access-schedulers` | `AccessScheduler` | Time-based access schedule rules |
+| **facilities** | `buildings` | `Building` | Physical building definitions |
+| **facilities** | `floors` | `Floor` | Floor definitions within buildings |
+| **facilities** | `spaces` | `Space` | Named areas within floors |
+| **facilities** | `sub-spaces` | `SubSpace` | Sub-areas within a space |
+| **facilities** | `space-tags` | `SpaceTag` | Tagging system for spaces |
+| **facilities** | `card-readers` | `CardReader` | Card reader device registry |
+| **facilities** | `locks` | `Lock` | Physical lock device registry |
+| **facilities** | `lock-slots` | `LockSlot` | Logical slots assigned to a lock |
+| **facilities** | `gateways` | `Gateway` | Access gateway device registry |
+| **facilities** | `gateway-slots` | `GatewaySlot` | Individual access point slots on a gateway |
+| **audit** | `lock-slot-records` | `LockSlotRecord` | History of lock slot state changes |
+| **observability** | `http-logs` | `HttpLog` | Audit log of HTTP requests |
+| **notifications** | `email-templates` | `EmailTemplate` | Tenant-scoped email templates |
+| **organization** | `tenant` | `Tenant` | Tenant (organization) definitions |
+| **organization** | `extension-settings` | `ExtensionSettings` | Per-tenant feature flag configuration |
+| **support** | `incidence-reports` | `IncidenceReport` | Access incident records |
 
 ### Naming Conventions
 
-| Element         | Convention                    | Example                     |
-| --------------- | ----------------------------- | --------------------------- |
-| Feature folder  | plural, kebab-case            | `users`, `tenants`          |
-| Entity file     | kebab-case                    | `user.entity.ts`            |
-| Entity class    | PascalCase                    | `User`                      |
-| Use Case folder | verb-noun, kebab-case         | `create-user`, `list-users` |
-| Use Case file   | kebab-case + `.use-case.ts`   | `create-user.use-case.ts`   |
-| DTO file        | kebab-case + `.dto.ts`        | `create-user.dto.ts`        |
-| Controller file | kebab-case + `.controller.ts` | `create-user.controller.ts` |
-| Module file     | kebab-case + `.module.ts`     | `users.module.ts`           |
+| Element         | Convention                                | Example                              |
+| --------------- | ----------------------------------------- | ------------------------------------ |
+| Group folder    | singular domain noun, kebab-case          | `iam`, `access`, `facilities`        |
+| Group module    | kebab-case + `.module.ts`                 | `iam.module.ts`                      |
+| Group class     | PascalCase + `Module`                     | `IamModule`                          |
+| Feature folder  | plural, kebab-case                        | `users`, `access-credentials`        |
+| Entity file     | kebab-case + `.entity.ts`                 | `user.entity.ts`                     |
+| Entity class    | PascalCase                                | `User`                               |
+| Use Case folder | verb-noun, kebab-case                     | `create-user`, `list-users`          |
+| Use Case file   | kebab-case + `.use-case.ts`               | `create-user.use-case.ts`            |
+| DTO file        | kebab-case + `.dto.ts`                    | `create-user.dto.ts`                 |
+| Controller file | kebab-case + `.controller.ts`             | `create-user.controller.ts`          |
+| Module file     | kebab-case + `.module.ts`                 | `users.module.ts`                    |
 
 ---
 

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AccessCredentialsModule } from 'src/modules/core/access-credentials/access-credentials.module';
-import { AccessPoliciesModule } from 'src/modules/core/access-policies/access-policies.module';
-import { UsersModule } from 'src/modules/core/users/users.module';
+import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
+import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
+import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { HotelManagementCreateUserController } from './use-cases/hotel-management-create-user/hotel-management-create-user.controller';

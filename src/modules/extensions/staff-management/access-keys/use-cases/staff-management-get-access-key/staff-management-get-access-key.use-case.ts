@@ -3,9 +3,9 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { AccessKey } from 'src/modules/core/access-keys/entities/access-key.entity';
-import { GetAccessKeyUseCase } from 'src/modules/core/access-keys/use-cases/get-access-key/get-access-key.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/get-access-key/get-access-key.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { StaffManagementGetAccessKeyDto } from './staff-management-get-access-key.dto';

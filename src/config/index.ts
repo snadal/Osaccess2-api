@@ -1,6 +1,7 @@
 import { type CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { DocumentBuilder, type SwaggerDocumentOptions } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
+import * as os from 'os';
 import { z } from 'zod';
 
 // Load environment variables from .env file
@@ -26,6 +27,12 @@ const envSchema = z.object({
   // Database
   DB_SYNCRONIZE: z.enum(['true', 'false']).default('false'),
   DB_SQL_LOGGING: z.enum(['true', 'false']).default('false'),
+
+  // Percentage of total system RAM to use as the memory health-check threshold (0–100).
+  // The same percentage is applied to both heap and RSS limits.
+  // Node's heap is also capped at this value via NODE_OPTIONS="--max-old-space-size=<MB>".
+  // Recommended: 75 (leaves headroom for the OS and other processes).
+  HEALTH_MEMORY_PERCENT: z.coerce.number().min(1).max(100).default(75),
 
   // Auth / JWT
   JWT_SECRET: z.string().min(1).default('your_jwt_secret'),
@@ -70,6 +77,7 @@ export const {
   OSADMIN_SERVICE_URL_LOCAL,
   DB_SYNCRONIZE,
   DB_SQL_LOGGING,
+  HEALTH_MEMORY_PERCENT,
   JWT_SECRET,
   JWT_EXPIRES_IN,
   AUTH_COOKIE_NAME,
@@ -81,6 +89,14 @@ export const {
   AWS_SES_SECRET_ACCESS_KEY,
   AWS_SES_REGION,
 } = env;
+
+// Memory limit in bytes for the health check threshold.
+// - development: fixed 512 MB ceiling (avoids inflated values on dev machines with lots of RAM)
+// - production:  75% of total system RAM so it adapts to any container size automatically
+export const HEALTH_MEMORY_LIMIT_BYTES =
+  env.NODE_ENV === 'production'
+    ? Math.floor((os.totalmem() * HEALTH_MEMORY_PERCENT) / 100)
+    : 512 * 1024 * 1024;
 
 export const authCookieName = AUTH_COOKIE_NAME;
 export const authCookieDomain = AUTH_COOKIE_DOMAIN?.trim() || undefined;

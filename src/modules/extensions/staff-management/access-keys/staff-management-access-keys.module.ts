@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AccessCredentialsModule } from 'src/modules/core/access-credentials/access-credentials.module';
-import { AccessKeysModule } from 'src/modules/core/access-keys/access-keys.module';
+import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
+import { AccessKeysModule } from 'src/modules/core/access/access-keys/access-keys.module';
 
 import { StaffManagementCreateAccessKeyController } from './use-cases/staff-management-create-access-key/staff-management-create-access-key.controller';
 import { StaffManagementCreateAccessKeyUseCase } from './use-cases/staff-management-create-access-key/staff-management-create-access-key.use-case';

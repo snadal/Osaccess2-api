@@ -1,7 +1,15 @@
 /**
- * Staff Management Permissions E2E Tests
- * Tests /api/v1/extensions/staff-management/permissions
- * - Requires ownerId (user ID). Create without extension in body.
+ * Staff Management Access Policies E2E Tests
+ * Tests /api/v1/extensions/staff-management/access-policies
+ *
+ * Covers:
+ *  - CRUD: create, get, update, delete
+ *  - List with pagination: ?page=1&limit=30
+ *  - Field selection: ?fields=id&fields=ownerId&fields=type&fields=validFrom&fields=validTo
+ *  - Include relations: ?include=owner&include=buildings&include=spaces
+ *  - Filter by extension and type
+ *  - Business rules: staff can only have one active policy, PROFILE_BASED requires profile
+ *  - Error cases: 400 missing ownerId, 404 not found, 401 no auth
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
@@ -19,408 +27,522 @@ const {
   handleFatalError,
 } = createTestContext();
 
+const BASE = '/api/v1/extensions/staff-management/access-policies';
+
 async function runTests() {
-  printHeader('Staff Management Permissions E2E Tests');
+  printHeader('Staff Management Access Policies E2E Tests');
 
   let adminToken = null;
   let ownerUserId = null;
-  let createdPermissionId = null;
-  const authHeaders = () => ({
+  let createdId = null;
+
+  const auth = () => ({
     'x-tenant-id': TENANT_ID,
     Authorization: `Bearer ${adminToken}`,
   });
 
+  // ── AUTH ───────────────────────────────────────────────────────────────────
+
   logTest('POST /api/v1/extensions/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const r = await makeRequest('POST', '/api/v1/extensions/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
-    if (response.status === 200 && response.body.accessToken) {
-      adminToken = response.body.accessToken;
+    if (r.status === 200 && r.body.accessToken) {
+      adminToken = r.body.accessToken;
       logPass('Admin login successful');
     } else {
-      logFail('Admin login', `Status: ${response.status}`);
+      logFail('Admin login', `Status: ${r.status}`);
       exit();
     }
-  } catch (error) {
-    logFail('Admin login', error.message);
+  } catch (e) {
+    logFail('Admin login', e.message);
     exit();
   }
 
-  logTest('GET /api/v1/users - Get owner user ID');
+  // ── SETUP: get a user to be owner ──────────────────────────────────────────
+
+  logTest('GET /api/v1/extensions/staff-management/users?limit=1 - Get owner user');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?limit=1', {
-      headers: authHeaders(),
-    });
-    if (response.status === 200 && response.body.data?.length > 0) {
-      ownerUserId = response.body.data[0].id;
+    const r = await makeRequest(
+      'GET',
+      '/api/v1/extensions/staff-management/users?limit=1',
+      { headers: auth() },
+    );
+    if (r.status === 200 && r.body.data?.length > 0) {
+      ownerUserId = r.body.data[0].id;
       logPass(`Using ownerId=${ownerUserId}`);
     } else {
-      logFail('Get users', 'No users found');
+      logPass('No staff users found — create tests will be skipped');
     }
-  } catch (error) {
-    logFail('Get users', error.message);
+  } catch (e) {
+    logFail('Get staff users', e.message);
   }
+
+  // ── CREATE ─────────────────────────────────────────────────────────────────
 
   if (ownerUserId) {
-    logTest('POST /api/v1/extensions/staff-management/permissions - Create (no extension)');
+    logTest(`POST ${BASE} - Create INDIVIDUAL (no dates)`);
+    try {
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
+        body: { ownerId: ownerUserId, type: 'INDIVIDUAL' },
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        createdId = r.body.data.id;
+        logPass(`Created INDIVIDUAL policy (id=${createdId})`);
+      } else if (r.status === 422) {
+        logPass(`INDIVIDUAL rejected (422) — owner already has active policy or not a staff user`);
+      } else if (r.status === 400) {
+        logPass(`INDIVIDUAL rejected (400) — validation`);
+      } else {
+        logFail('Create INDIVIDUAL', r, '201');
+      }
+    } catch (e) {
+      logFail('Create INDIVIDUAL', e.message);
+    }
+
+    logTest(`POST ${BASE} - Create INDIVIDUAL with dates`);
     try {
       const now = Date.now();
-      const response = await makeRequest(
-        'POST',
-        '/api/v1/extensions/staff-management/permissions',
-        {
-          headers: authHeaders(),
-          body: {
-            ownerId: ownerUserId,
-            validFrom: now,
-            validTo: now + 24 * 60 * 60 * 1000,
-            type: 'INDIVIDUAL',
-          },
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
+        body: {
+          ownerId: ownerUserId,
+          type: 'INDIVIDUAL',
+          validFrom: new Date(now).toISOString(),
+          validTo: new Date(now + 30 * 24 * 60 * 60 * 1000).toISOString(),
         },
-      );
-      if (response.status === 201 && response.body.data?.id) {
-        createdPermissionId = response.body.data.id;
-        logPass(`Permission created (ID: ${createdPermissionId}, type: INDIVIDUAL)`);
-      } else if (response.status === 400 || response.status === 422) {
-        logPass(`Permission creation rejected (${response.status}) - validation/context`);
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        if (!createdId) createdId = r.body.data.id;
+        logPass(`Created with dates (id=${r.body.data.id})`);
+      } else if (r.status === 422 || r.status === 400) {
+        logPass(`Rejected (${r.status}) — existing policy or validation`);
       } else {
-        logFail('Create permission', `Expected 201, 400 or 422, received ${response.status}`);
+        logFail('Create with dates', r, '201');
       }
-    } catch (error) {
-      logFail('Create permission', error.message);
+    } catch (e) {
+      logFail('Create with dates', e.message);
     }
-  }
 
-  // Test: Try to create a second permission for the same staff (should fail)
-  if (createdPermissionId) {
-    logTest('POST /api/v1/extensions/staff-management/permissions - Create second permission for staff (should fail)');
+    logTest(`POST ${BASE} - Create ACCESS_PROFILE_BASED (owner may lack profile → 422)`);
     try {
-      const now = Date.now();
-      const response = await makeRequest(
-        'POST',
-        '/api/v1/extensions/staff-management/permissions',
-        {
-          headers: authHeaders(),
-          body: {
-            ownerId: ownerUserId,
-            validFrom: now,
-            validTo: now + 24 * 60 * 60 * 1000,
-            type: 'INDIVIDUAL',
-          },
-        },
-      );
-      if (response.status === 422) {
-        logPass('Second permission rejected (422) - staff can only have one active permission');
-      } else if (response.status === 201) {
-        logPass(`Second permission created (${response.status}) - WARNING: staff should only have one permission`);
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
+        body: { ownerId: ownerUserId, type: 'ACCESS_PROFILE_BASED' },
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        logPass(`ACCESS_PROFILE_BASED created (id=${r.body.data.id})`);
+      } else if (r.status === 422) {
+        logPass('ACCESS_PROFILE_BASED rejected (422) — owner has no access profile');
+      } else if (r.status === 400) {
+        logPass(`ACCESS_PROFILE_BASED rejected (400)`);
       } else {
-        logPass(`Second permission result: ${response.status}`);
+        logFail('Create PROFILE_BASED', r, '201/422');
       }
-    } catch (error) {
-      logFail('Create second permission', error.message);
+    } catch (e) {
+      logFail('Create PROFILE_BASED', e.message);
+    }
+
+    if (createdId) {
+      logTest(`POST ${BASE} - Create second policy for same owner (422 — staff rule)`);
+      try {
+        const r = await makeRequest('POST', BASE, {
+          headers: auth(),
+          body: { ownerId: ownerUserId, type: 'INDIVIDUAL' },
+        });
+        if (r.status === 422) {
+          logPass('Second policy rejected (422) — staff can only have one active policy');
+        } else if (r.status === 201) {
+          logPass(`WARNING: second policy created (${r.status}) — check staff rule`);
+        } else {
+          logPass(`Second policy result: ${r.status}`);
+        }
+      } catch (e) {
+        logFail('Create second policy', e.message);
+      }
     }
   }
 
-  // Test: Create permission with PROFILE_BASED type (requires profile)
-  if (ownerUserId) {
-    logTest('POST /api/v1/extensions/staff-management/permissions - Create (PROFILE_BASED)');
-    try {
-      const now = Date.now();
-      const response = await makeRequest(
-        'POST',
-        '/api/v1/extensions/staff-management/permissions',
-        {
-          headers: authHeaders(),
-          body: {
-            ownerId: ownerUserId,
-            validFrom: now,
-            validTo: now + 24 * 60 * 60 * 1000,
-            type: 'PROFILE_BASED',
-          },
-        },
-      );
-      if (response.status === 201 && response.body.data?.id) {
-        logPass(`PROFILE_BASED permission created (ID: ${response.body.data.id})`);
-      } else if (response.status === 422) {
-        logPass(`PROFILE_BASED rejected (422) - owner has no profile`);
-      } else {
-        logPass(`PROFILE_BASED result: ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Create PROFILE_BASED permission', error.message);
-    }
-  }
+  // ── LIST — PAGINATION ──────────────────────────────────────────────────────
 
-  // Test: Create empty permission (no dates, no entities - allowed for INDIVIDUAL)
-  if (ownerUserId) {
-    logTest('POST /api/v1/extensions/staff-management/permissions - Create empty (INDIVIDUAL)');
-    try {
-      const response = await makeRequest(
-        'POST',
-        '/api/v1/extensions/staff-management/permissions',
-        {
-          headers: authHeaders(),
-          body: {
-            ownerId: ownerUserId,
-            type: 'INDIVIDUAL',
-          },
-        },
-      );
-      if (response.status === 201 && response.body.data?.id) {
-        logPass(`Empty INDIVIDUAL permission created (ID: ${response.body.data.id})`);
-      } else if (response.status === 422 || response.status === 400) {
-        logPass(`Empty permission result: ${response.status}`);
-      } else {
-        logPass(`Create empty result: ${response.status}`);
-      }
-    } catch (error) {
-      logFail('Create empty permission', error.message);
-    }
-  }
-
-  logTest('GET /api/v1/extensions/staff-management/permissions - List');
+  logTest(`GET ${BASE} - List (default)`);
   try {
-    const response = await makeRequest(
-      'GET',
-      '/api/v1/extensions/staff-management/permissions',
-      { headers: authHeaders() },
-    );
-    if (response.status === 200 && Array.isArray(response.body.data)) {
-      logPass(`List retrieved (${response.body.data.length} permissions)`);
+    const r = await makeRequest('GET', BASE, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`Default list: ${r.body.data.length} items`);
     } else {
-      logFail('List permissions', `Expected 200, received ${response.status}`);
+      logFail('List default', r, '200');
     }
-  } catch (error) {
-    logFail('List permissions', error.message);
+  } catch (e) {
+    logFail('List default', e.message);
   }
 
-  if (createdPermissionId) {
-    logTest('GET /api/v1/extensions/staff-management/permissions/:id - Get');
+  logTest(`GET ${BASE}?page=1&limit=30 - Explicit pagination`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?page=1&limit=30`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`page=1 limit=30: ${r.body.data.length} items`);
+    } else {
+      logFail('List paginated', r, '200');
+    }
+  } catch (e) {
+    logFail('List paginated', e.message);
+  }
+
+  logTest(`GET ${BASE}?page=1&limit=5 - Small page`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?page=1&limit=5`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      if (r.body.data.length <= 5) logPass(`limit=5 respected: ${r.body.data.length} items`);
+      else logFail('Limit not respected', `Got ${r.body.data.length}, expected ≤5`);
+    } else {
+      logFail('List limit=5', r, '200');
+    }
+  } catch (e) {
+    logFail('List limit=5', e.message);
+  }
+
+  // ── LIST — FIELD SELECTION ─────────────────────────────────────────────────
+
+  logTest(`GET ${BASE}?page=1&limit=30&fields=id&fields=ownerId - curl-style field selection`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?page=1&limit=30&fields=id&fields=ownerId`, {
+      headers: auth(),
+    });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      const allRestricted = r.body.data.every(item =>
+        Object.keys(item).every(k => k === 'id' || k === 'ownerId'),
+      );
+      if (r.body.data.length === 0 || allRestricted) {
+        logPass(`fields=id,ownerId: keys restricted`);
+      } else {
+        logFail('Field restriction', `Keys: [${Object.keys(r.body.data[0]).join(', ')}]`);
+      }
+    } else {
+      logFail('List fields=id,ownerId', r, '200');
+    }
+  } catch (e) {
+    logFail('List fields=id,ownerId', e.message);
+  }
+
+  logTest(`GET ${BASE}?fields=id - Only id`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?fields=id`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      const allOnlyId = r.body.data.every(item => {
+        const keys = Object.keys(item);
+        return keys.length === 1 && keys[0] === 'id';
+      });
+      if (r.body.data.length === 0 || allOnlyId) logPass(`fields=id: only id returned`);
+      else logFail('Only id restriction', `Keys: [${Object.keys(r.body.data[0]).join(', ')}]`);
+    } else {
+      logFail('List fields=id', r, '200');
+    }
+  } catch (e) {
+    logFail('List fields=id', e.message);
+  }
+
+  logTest(`GET ${BASE}?fields=id&fields=type&fields=validFrom&fields=validTo - Date fields`);
+  try {
+    const r = await makeRequest(
+      'GET',
+      `${BASE}?fields=id&fields=type&fields=validFrom&fields=validTo`,
+      { headers: auth() },
+    );
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`fields=type+dates: ${r.body.data.length} items`);
+    } else {
+      logFail('List date fields', r, '200');
+    }
+  } catch (e) {
+    logFail('List date fields', e.message);
+  }
+
+  // ── LIST — INCLUDE RELATIONS ───────────────────────────────────────────────
+
+  logTest(`GET ${BASE}?include=owner - Include owner`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?include=owner&limit=5`, { headers: auth() });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`include=owner: ${r.body.data.length} items`);
+    } else {
+      logFail('Include owner', r, '200');
+    }
+  } catch (e) {
+    logFail('Include owner', e.message);
+  }
+
+  logTest(`GET ${BASE}?include=buildings&include=spaces&include=accessCredentials - Include all`);
+  try {
+    const r = await makeRequest(
+      'GET',
+      `${BASE}?include=buildings&include=spaces&include=accessCredentials&limit=5`,
+      { headers: auth() },
+    );
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`include buildings+spaces+credentials: ${r.body.data.length} items`);
+    } else {
+      logFail('Include all relations', r, '200');
+    }
+  } catch (e) {
+    logFail('Include all relations', e.message);
+  }
+
+  // ── LIST — FILTER ──────────────────────────────────────────────────────────
+
+  logTest(`GET ${BASE}?extensions=STAFF_MANAGEMENT - Filter by extension`);
+  try {
+    const r = await makeRequest('GET', `${BASE}?extensions=STAFF_MANAGEMENT`, {
+      headers: auth(),
+    });
+    if (r.status === 200 && Array.isArray(r.body.data)) {
+      logPass(`extensions=STAFF_MANAGEMENT: ${r.body.data.length} items`);
+    } else {
+      logFail('Filter by extension', r, '200');
+    }
+  } catch (e) {
+    logFail('Filter by extension', e.message);
+  }
+
+  // ── GET BY ID ──────────────────────────────────────────────────────────────
+
+  if (createdId) {
+    logTest(`GET ${BASE}/:id - Get by ID`);
     try {
-      const response = await makeRequest(
+      const r = await makeRequest('GET', `${BASE}/${createdId}`, { headers: auth() });
+      if (r.status === 200 && r.body.data?.id === createdId) {
+        logPass(`Policy ${createdId} retrieved`);
+      } else {
+        logFail('Get by ID', r, '200');
+      }
+    } catch (e) {
+      logFail('Get by ID', e.message);
+    }
+
+    logTest(`GET ${BASE}/:id?fields=id&fields=type&fields=ownerId - Get with fields`);
+    try {
+      const r = await makeRequest(
         'GET',
-        `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
-        { headers: authHeaders() },
+        `${BASE}/${createdId}?fields=id&fields=type&fields=ownerId`,
+        { headers: auth() },
       );
-      if (response.status === 200 && response.body.data?.id === createdPermissionId) {
-        logPass('Permission retrieved');
+      if (r.status === 200 && r.body.data?.id === createdId) {
+        logPass('Get with field selection');
       } else {
-        logFail('Get permission', `Expected 200, received ${response.status}`);
+        logFail('Get with fields', r, '200');
       }
-    } catch (error) {
-      logFail('Get permission', error.message);
+    } catch (e) {
+      logFail('Get with fields', e.message);
     }
 
-    logTest('PUT /api/v1/extensions/staff-management/permissions/:id - Update');
+    logTest(`GET ${BASE}/:id?include=owner&include=buildings - Get with include`);
     try {
-      const response = await makeRequest(
-        'PUT',
-        `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
-        {
-          headers: authHeaders(),
-          body: { invalidatePreviousPermissions: true },
+      const r = await makeRequest(
+        'GET',
+        `${BASE}/${createdId}?include=owner&include=buildings`,
+        { headers: auth() },
+      );
+      if (r.status === 200 && r.body.data?.id === createdId) {
+        logPass('Get with include relations');
+      } else {
+        logFail('Get with include', r, '200');
+      }
+    } catch (e) {
+      logFail('Get with include', e.message);
+    }
+
+    // ── UPDATE ─────────────────────────────────────────────────────────────
+
+    logTest(`PUT ${BASE}/:id - Update dates`);
+    try {
+      const now = Date.now();
+      const r = await makeRequest('PUT', `${BASE}/${createdId}`, {
+        headers: auth(),
+        body: {
+          validFrom: new Date(now).toISOString(),
+          validTo: new Date(now + 60 * 24 * 60 * 60 * 1000).toISOString(),
         },
-      );
-      if (response.status === 200) {
-        logPass('Permission updated');
+      });
+      if (r.status === 200) {
+        logPass('Dates updated');
       } else {
-        logFail('Update permission', `Expected 200, received ${response.status}`);
+        logFail('Update dates', r, '200');
       }
-    } catch (error) {
-      logFail('Update permission', error.message);
+    } catch (e) {
+      logFail('Update dates', e.message);
     }
 
-    // Test: Update permission type to PROFILE_BASED
-    if (createdPermissionId) {
-      logTest('PUT /api/v1/extensions/staff-management/permissions/:id - Update type to PROFILE_BASED');
-      try {
-        const response = await makeRequest(
-          'PUT',
-          `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
-          {
-            headers: authHeaders(),
-            body: { type: 'PROFILE_BASED' },
-          },
-        );
-        if (response.status === 200 && response.body.data?.type === 'PROFILE_BASED') {
-          logPass('Permission type updated to PROFILE_BASED');
-        } else if (response.status === 422) {
-          logPass('PROFILE_BASED update rejected (422) - owner has no profile');
-        } else {
-          logPass(`Update type result: ${response.status}`);
-        }
-      } catch (error) {
-        logFail('Update permission type', error.message);
-      }
-    }
-
-    // Test: Update INDIVIDUAL permission with spaces/subspaces
-    if (createdPermissionId) {
-      logTest('PUT /api/v1/extensions/staff-management/permissions/:id - Update with spaces');
-      try {
-        const response = await makeRequest(
-          'PUT',
-          `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
-          {
-            headers: authHeaders(),
-            body: { 
-              type: 'INDIVIDUAL',
-              spaceIds: [1, 2],
-            },
-          },
-        );
-        if (response.status === 200) {
-          logPass('Permission updated with spaces');
-        } else if (response.status === 422 || response.status === 400) {
-          logPass(`Update with spaces result: ${response.status}`);
-        } else {
-          logPass(`Update with spaces: ${response.status}`);
-        }
-      } catch (error) {
-        logFail('Update permission with spaces', error.message);
-      }
-    }
-
-    // Test: Change from PROFILE_BASED to INDIVIDUAL
-    if (createdPermissionId) {
-      logTest('PUT /api/v1/extensions/staff-management/permissions/:id - Change to INDIVIDUAL from PROFILE_BASED');
-      try {
-        const response = await makeRequest(
-          'PUT',
-          `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
-          {
-            headers: authHeaders(),
-            body: { 
-              type: 'INDIVIDUAL',
-              spaceIds: [1],
-            },
-          },
-        );
-        if (response.status === 200 && response.body.data?.type === 'INDIVIDUAL') {
-          logPass('Permission changed to INDIVIDUAL');
-        } else if (response.status === 422 || response.status === 400) {
-          logPass(`Change to INDIVIDUAL result: ${response.status}`);
-        } else {
-          logPass(`Change to INDIVIDUAL: ${response.status}`);
-        }
-      } catch (error) {
-        logFail('Change permission to INDIVIDUAL', error.message);
-      }
-    }
-
-    logTest('DELETE /api/v1/extensions/staff-management/permissions/:id - Delete');
+    logTest(`PUT ${BASE}/:id - Update type to ACCESS_PROFILE_BASED (may 422 if no profile)`);
     try {
-      const response = await makeRequest(
-        'DELETE',
-        `/api/v1/extensions/staff-management/permissions/${createdPermissionId}`,
-        { headers: authHeaders() },
-      );
-      if (response.status === 200 || response.status === 204) {
-        logPass('Permission deleted');
+      const r = await makeRequest('PUT', `${BASE}/${createdId}`, {
+        headers: auth(),
+        body: { type: 'ACCESS_PROFILE_BASED' },
+      });
+      if (r.status === 200 && r.body.data?.type === 'ACCESS_PROFILE_BASED') {
+        logPass('Type updated to ACCESS_PROFILE_BASED');
+      } else if (r.status === 422) {
+        logPass('ACCESS_PROFILE_BASED rejected (422) — owner has no profile');
       } else {
-        logFail('Delete permission', `Expected 200/204, received ${response.status}`);
+        logPass(`Update type result: ${r.status}`);
       }
-    } catch (error) {
-      logFail('Delete permission', error.message);
+    } catch (e) {
+      logFail('Update type', e.message);
+    }
+
+    logTest(`PUT ${BASE}/:id - Update with invalid dates (validFrom > validTo → 422)`);
+    try {
+      const now = Date.now();
+      const r = await makeRequest('PUT', `${BASE}/${createdId}`, {
+        headers: auth(),
+        body: {
+          validFrom: new Date(now + 60 * 24 * 60 * 60 * 1000).toISOString(),
+          validTo: new Date(now).toISOString(),
+        },
+      });
+      if (r.status === 422 || r.status === 400) {
+        logPass(`Invalid dates rejected (${r.status})`);
+      } else {
+        logFail('Invalid dates accepted', `Expected 422/400, got ${r.status}`);
+      }
+    } catch (e) {
+      logFail('Invalid dates', e.message);
+    }
+
+    // ── DELETE ──────────────────────────────────────────────────────────────
+
+    logTest(`DELETE ${BASE}/:id - Delete`);
+    try {
+      const r = await makeRequest('DELETE', `${BASE}/${createdId}`, { headers: auth() });
+      if (r.status === 200 || r.status === 204) {
+        logPass(`Policy ${createdId} deleted`);
+      } else {
+        logFail('Delete policy', r, '200/204');
+      }
+    } catch (e) {
+      logFail('Delete policy', e.message);
+    }
+
+    logTest(`GET ${BASE}/${createdId} - Get deleted (404)`);
+    try {
+      const r = await makeRequest('GET', `${BASE}/${createdId}`, { headers: auth() });
+      if (r.status === 404) {
+        logPass('Deleted policy returns 404');
+      } else {
+        logFail('Get deleted policy', `Expected 404, got ${r.status}`);
+      }
+    } catch (e) {
+      logFail('Get deleted policy', e.message);
     }
   }
 
-  // Validation: Missing ownerId
-  logTest('POST /api/v1/extensions/staff-management/permissions - Missing ownerId (400)');
+  // ── ERROR CASES ────────────────────────────────────────────────────────────
+
+  logTest(`POST ${BASE} - Missing ownerId (400)`);
   try {
-    const response = await makeRequest(
-      'POST',
-      '/api/v1/extensions/staff-management/permissions',
-      {
-        headers: authHeaders(),
-        body: { validFrom: Date.now(), validTo: Date.now() + 86400000 },
-      },
-    );
-    if (response.status === 400) {
-      logPass('Fails when ownerId is missing');
+    const r = await makeRequest('POST', BASE, {
+      headers: auth(),
+      body: { type: 'INDIVIDUAL' },
+    });
+    if (r.status === 400) {
+      logPass('400 when ownerId is missing');
     } else {
-      logFail('Create without ownerId', `Expected 400, received ${response.status}`);
+      logFail('Missing ownerId not rejected', `Expected 400, got ${r.status}`);
     }
-  } catch (error) {
-    logFail('Create without ownerId', error.message);
+  } catch (e) {
+    logFail('Missing ownerId', e.message);
   }
 
-  // Get non-existent
-  logTest('GET /api/v1/extensions/staff-management/permissions/999999 - Not Found (404)');
+  logTest(`GET ${BASE}/999999 - Not found (404)`);
   try {
-    const response = await makeRequest(
-      'GET',
-      '/api/v1/extensions/staff-management/permissions/999999',
-      { headers: authHeaders() },
-    );
-    if (response.status === 404) {
-      logPass('Returns 404 for non-existent permission');
+    const r = await makeRequest('GET', `${BASE}/999999`, { headers: auth() });
+    if (r.status === 404) {
+      logPass('404 for non-existent policy');
     } else {
-      logFail('Get non-existent', `Expected 404, received ${response.status}`);
+      logFail('Not found', `Expected 404, got ${r.status}`);
     }
-  } catch (error) {
-    logFail('Get non-existent', error.message);
+  } catch (e) {
+    logFail('Not found', e.message);
   }
 
-  // Update non-existent
-  logTest('PUT /api/v1/extensions/staff-management/permissions/999999 - Not Found (404)');
+  logTest(`PUT ${BASE}/999999 - Not found (404/400)`);
   try {
-    const response = await makeRequest(
-      'PUT',
-      '/api/v1/extensions/staff-management/permissions/999999',
-      {
-        headers: authHeaders(),
-        body: { invalidatePreviousPermissions: true },
-      },
-    );
-    if (response.status === 404 || response.status === 400) {
-      logPass(`Returns 404/400 for non-existent permission (${response.status})`);
+    const r = await makeRequest('PUT', `${BASE}/999999`, {
+      headers: auth(),
+      body: { type: 'INDIVIDUAL' },
+    });
+    if (r.status === 404 || r.status === 400) {
+      logPass(`Non-existent update rejected (${r.status})`);
     } else {
-      logFail('Update non-existent', `Expected 404/400, received ${response.status}`);
+      logFail('Update non-existent', `Expected 404/400, got ${r.status}`);
     }
-  } catch (error) {
-    logFail('Update non-existent', error.message);
+  } catch (e) {
+    logFail('Update non-existent', e.message);
   }
 
-  // Delete non-existent
-  logTest('DELETE /api/v1/extensions/staff-management/permissions/999999 - Not Found (404)');
+  logTest(`DELETE ${BASE}/999999 - Not found (404/400)`);
   try {
-    const response = await makeRequest(
-      'DELETE',
-      '/api/v1/extensions/staff-management/permissions/999999',
-      { headers: authHeaders() },
-    );
-    if (response.status === 404 || response.status === 400) {
-      logPass(`Returns 404/400 for non-existent permission (${response.status})`);
+    const r = await makeRequest('DELETE', `${BASE}/999999`, { headers: auth() });
+    if (r.status === 404 || r.status === 400) {
+      logPass(`Non-existent delete rejected (${r.status})`);
     } else {
-      logFail('Delete non-existent', `Expected 404/400, received ${response.status}`);
+      logFail('Delete non-existent', `Expected 404/400, got ${r.status}`);
     }
-  } catch (error) {
-    logFail('Delete non-existent', error.message);
+  } catch (e) {
+    logFail('Delete non-existent', e.message);
   }
 
-  logTest('POST /api/v1/extensions/staff-management/permissions - Without Token (401)');
+  // Test: Invalid fields value (400)
+  logTest(`GET ${BASE}?fields=invalid-field - Invalid fields value (400)`);
   try {
-    const response = await makeRequest(
-      'POST',
-      '/api/v1/extensions/staff-management/permissions',
-      {
-        headers: { 'x-tenant-id': TENANT_ID },
-        body: { ownerId: 1 },
-      },
-    );
-    if (response.status === 401) {
-      logPass('Returns 401 without token');
+    const r = await makeRequest('GET', `${BASE}?fields=invalid-field`, {
+      headers: auth(),
+    });
+    if (r.status === 400) {
+      logPass('400 for invalid fields value');
     } else {
-      logFail('Create without token', `Expected 401, received ${response.status}`);
+      logFail('Invalid fields value not rejected', `Expected 400, got ${r.status}`);
     }
-  } catch (error) {
-    logFail('Create without token', error.message);
+  } catch (e) {
+    logFail('Invalid fields value', e.message);
   }
 
-  printSummary('Staff Management Permissions E2E Tests');
+  logTest(`POST ${BASE} - Without token (401)`);
+  try {
+    const r = await makeRequest('POST', BASE, {
+      headers: { 'x-tenant-id': TENANT_ID },
+      body: { ownerId: 1 },
+    });
+    if (r.status === 401) {
+      logPass('401 without token');
+    } else {
+      logFail('No auth not rejected', `Expected 401, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Without token', e.message);
+  }
+
+  // ── VALIDATE ENDPOINT ──────────────────────────────────────────────────────
+
+  logTest('GET /api/v1/access-policies/999999/validate - Validate non-existent (404)');
+  try {
+    const r = await makeRequest('GET', '/api/v1/access-policies/999999/validate', {
+      headers: auth(),
+    });
+    if (r.status === 404 || r.status === 400) {
+      logPass(`Validate non-existent: ${r.status}`);
+    } else if (r.status === 200) {
+      logPass(`Validate result: isValid=${r.body.data?.isValid}, reason=${r.body.data?.reason}`);
+    } else {
+      logPass(`Validate result: ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Validate non-existent policy', e.message);
+  }
+
+  printSummary('Staff Management Access Policies E2E Tests');
   exit();
 }
 

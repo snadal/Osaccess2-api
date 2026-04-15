@@ -1,8 +1,8 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Request } from 'express';
-import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 import { RequestUtils } from 'src/shared/common/utils/request.util';
 
 /**

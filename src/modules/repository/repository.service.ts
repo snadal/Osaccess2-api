@@ -8,6 +8,7 @@ import {
 import { DB_SQL_LOGGING, DB_SYNCRONIZE } from 'src/config';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 import { OSAdminGetTenantBySubdomainUseCase } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain..use-case';
 import { OSAdminGetTenantBySubdomainResponseDto } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain.dto';
@@ -65,9 +66,13 @@ export class RepositoryService {
    * fetched from the external service.
    */
   async getDataSource(): Promise<DataSource> {
-    // Endpoints decorated with @SkipTenantValidation() do not have a tenant context.
-    // If a use case accidentally calls getRepository() from such an endpoint, fail explicitly.
-    if (this.requestContext.isSkipTenantValidation) {
+    // Endpoints decorated with @SkipTenantValidation() skip the interceptor that
+    // pre-validates tenant existence, but they may still need DB access (e.g. the
+    // root/tenant/initialize bootstrap endpoint). Block only when there is truly no
+    // tenant identifier at all — those are anonymous contexts where DB access makes
+    // no sense. When a tenantId is present, proceed normally: credentials are fetched
+    // from OSAdmin by subdomain and a DataSource is created as usual.
+    if (this.requestContext.isSkipTenantValidation && !this.tenantId) {
       throw new ServiceUnavailableException(
         'Data source access is not available for endpoints that skip tenant validation.',
       );
@@ -125,6 +130,7 @@ export class RepositoryService {
       synchronize: DB_SYNCRONIZE === 'true',
       logging: DB_SQL_LOGGING === 'true',
       ssl: tenant.databaseSsl === true ? { rejectUnauthorized: false } : false,
+      namingStrategy: new SnakeNamingStrategy(),
     };
 
     RepositoryService.logger.log(

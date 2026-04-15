@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AccessPoliciesModule } from 'src/modules/core/access-policies/access-policies.module';
+import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
 
 import { HotelManagementCreateAccessPolicyController } from './use-cases/hotel-management-create-access-policy/hotel-management-create-access-policy.controller';
 import { HotelManagementCreateAccessPolicyUseCase } from './use-cases/hotel-management-create-access-policy/hotel-management-create-access-policy.use-case';

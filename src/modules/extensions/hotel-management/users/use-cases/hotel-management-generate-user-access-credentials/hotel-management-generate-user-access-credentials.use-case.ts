@@ -7,17 +7,17 @@ import {
 import {
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   AccessCredential,
-} from 'src/modules/core/access-credentials/entities/access-credential.entity';
-import { CreateAccessCredentialUseCase } from 'src/modules/core/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
-import { AccessPolicy } from 'src/modules/core/access-policies/entities/access-policy.entity';
-import { CreateAccessPolicyUseCase } from 'src/modules/core/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
-import { UpdateAccessPolicyUseCase } from 'src/modules/core/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+} from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
+import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
+import { UpdateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
 import {
   User,
   USER_ENTITY_INCLUDE_ENUM,
-} from 'src/modules/core/users/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
+} from 'src/modules/core/iam/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 

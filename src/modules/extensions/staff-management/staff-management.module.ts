@@ -4,8 +4,8 @@ import { StaffManagementAccessCredentialsModule } from './access-credentials/sta
 import { StaffManagementAccessKeysModule } from './access-keys/staff-management-access-keys.module';
 import { StaffManagementAccessPoliciesModule } from './access-policies/staff-management-access-policies.module';
 import { StaffManagementAccessProfilesModule } from './access-profiles/staff-management-access-profiles.module';
+import { StaffManagementAccessSchedulersModule } from './access-schedulers/staff-management-access-schedulers.module';
 import { StaffManagementRolesModule } from './roles/staff-management-roles.module';
-import { StaffManagementSchedulersModule } from './schedulers/staff-management-schedulers.module';
 import { StaffManagementUsersModule } from './users/staff-management-users.module';
 
 @Module({
@@ -13,7 +13,7 @@ import { StaffManagementUsersModule } from './users/staff-management-users.modul
     StaffManagementUsersModule,
     StaffManagementAccessProfilesModule,
     StaffManagementRolesModule,
-    StaffManagementSchedulersModule,
+    StaffManagementAccessSchedulersModule,
     StaffManagementAccessPoliciesModule,
     StaffManagementAccessCredentialsModule,
     StaffManagementAccessKeysModule,
@@ -22,7 +22,7 @@ import { StaffManagementUsersModule } from './users/staff-management-users.modul
     StaffManagementUsersModule,
     StaffManagementAccessProfilesModule,
     StaffManagementRolesModule,
-    StaffManagementSchedulersModule,
+    StaffManagementAccessSchedulersModule,
     StaffManagementAccessPoliciesModule,
     StaffManagementAccessCredentialsModule,
     StaffManagementAccessKeysModule,

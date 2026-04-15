@@ -1,6 +1,6 @@
 import { Global, Module, Scope } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
-import { HttpLogsModule } from 'src/modules/core/http-logs/http-logs.module';
+import { HttpLogsModule } from 'src/modules/core/observability/http-logs/http-logs.module';
 
 import { ConsoleLoggerModule } from './console-logger/console-logger.module';
 import { LoggingExceptionFilter } from './filters';

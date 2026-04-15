@@ -4,11 +4,11 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { GetUserUseCase } from 'src/modules/core/users/use-cases/get-user/get-user.use-case';
-import { UpdateUserDto } from 'src/modules/core/users/use-cases/update-user/update-user.dto';
-import { UpdateUserUseCase } from 'src/modules/core/users/use-cases/update-user/update-user.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
+import { UpdateUserDto } from 'src/modules/core/iam/users/use-cases/update-user/update-user.dto';
+import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { StaffManagementUpdateUserDto } from './staff-management-update-user.dto';

@@ -4,12 +4,12 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { GatewaySlot } from 'src/modules/core/gateway-slots/entities/gateway-slot.entity';
-import { CreateGatewaySlotUseCase } from 'src/modules/core/gateway-slots/use-cases/create-gateway-slot/create-gateway-slot.use-case';
-import { Gateway } from 'src/modules/core/gateways/entities/gateway.entity';
-import { CreateGatewayUseCase } from 'src/modules/core/gateways/use-cases/create-gateway/create-gateway.use-case';
-import { GetGatewayUseCase } from 'src/modules/core/gateways/use-cases/get-gateway/get-gateway.use-case';
-import { UpdateGatewayUseCase } from 'src/modules/core/gateways/use-cases/update-gateway/update-gateway.use-case';
+import { GatewaySlot } from 'src/modules/core/facilities/gateway-slots/entities/gateway-slot.entity';
+import { CreateGatewaySlotUseCase } from 'src/modules/core/facilities/gateway-slots/use-cases/create-gateway-slot/create-gateway-slot.use-case';
+import { Gateway } from 'src/modules/core/facilities/gateways/entities/gateway.entity';
+import { CreateGatewayUseCase } from 'src/modules/core/facilities/gateways/use-cases/create-gateway/create-gateway.use-case';
+import { GetGatewayUseCase } from 'src/modules/core/facilities/gateways/use-cases/get-gateway/get-gateway.use-case';
+import { UpdateGatewayUseCase } from 'src/modules/core/facilities/gateways/use-cases/update-gateway/update-gateway.use-case';
 import { OmnilockListGatewaysResponseDto } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.dto';
 import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';

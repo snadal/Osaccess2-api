@@ -2,8 +2,8 @@ import { Injectable, Scope } from '@nestjs/common';
 import {
   Building,
   BUILDING_ENTITY_INCLUDE_ENUM,
-} from 'src/modules/core/buildings/entities/building.entity';
-import { ListBuildingsUseCase } from 'src/modules/core/buildings/use-cases/list-buildings/list-buildings.use-case';
+} from 'src/modules/core/facilities/buildings/entities/building.entity';
+import { ListBuildingsUseCase } from 'src/modules/core/facilities/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
 @Injectable({ scope: Scope.REQUEST })

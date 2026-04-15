@@ -4,10 +4,10 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { DeleteAccessKeyDto } from 'src/modules/core/access-keys/use-cases/delete-access-key/delete-access-key.dto';
-import { DeleteAccessKeyUseCase } from 'src/modules/core/access-keys/use-cases/delete-access-key/delete-access-key.use-case';
-import { GetAccessKeyUseCase } from 'src/modules/core/access-keys/use-cases/get-access-key/get-access-key.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
+import { DeleteAccessKeyDto } from 'src/modules/core/access/access-keys/use-cases/delete-access-key/delete-access-key.dto';
+import { DeleteAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/delete-access-key/delete-access-key.use-case';
+import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/get-access-key/get-access-key.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

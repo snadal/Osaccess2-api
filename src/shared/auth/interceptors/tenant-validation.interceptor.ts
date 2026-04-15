@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
-import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/get-tenant.use-case';
+import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { SKIP_TENANT_VALIDATION_KEY } from 'src/shared/auth/decorators/skip-tenant-validation.decorator';
 import { RequestUtils } from 'src/shared/common/utils';
 

@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { Repository } from 'typeorm';

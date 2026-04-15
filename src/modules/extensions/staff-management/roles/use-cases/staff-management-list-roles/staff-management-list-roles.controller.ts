@@ -1,6 +1,6 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
-import { Role } from 'src/modules/core/roles/entities/roles.entity';
-import { ListRolesDto } from 'src/modules/core/roles/use-cases/list-roles/list-roles.dto';
+import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
+import { ListRolesDto } from 'src/modules/core/iam/roles/use-cases/list-roles/list-roles.dto';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 

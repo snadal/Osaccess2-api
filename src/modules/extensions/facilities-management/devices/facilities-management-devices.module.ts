@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { CardReadersModule } from 'src/modules/core/card-readers/card-readers.module';
-import { GatewaySlotsModule } from 'src/modules/core/gateway-slots/gateway-slots.module';
-import { GatewaysModule } from 'src/modules/core/gateways/gateways.module';
-import { LocksModule } from 'src/modules/core/locks/locks.module';
+import { CardReadersModule } from 'src/modules/core/facilities/card-readers/card-readers.module';
+import { GatewaySlotsModule } from 'src/modules/core/facilities/gateway-slots/gateway-slots.module';
+import { GatewaysModule } from 'src/modules/core/facilities/gateways/gateways.module';
+import { LocksModule } from 'src/modules/core/facilities/locks/locks.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 
 import { FacilitiesManagementListDevicesController } from './use-cases/facilities-management-list-devices/facilities-management-list-devices.controller';

@@ -60,6 +60,7 @@
 
 - **@aws-sdk/client-ses** - Servicio de email AWS SES
 - **@nestjs/axios** - Cliente HTTP para servicios externos
+- **@nestjs/terminus** - Health checks estructurados
 - **handlebars** - Plantillas de email
 
 ### Documentación
@@ -138,58 +139,92 @@ DOSAccessService/
 │   │   └── index.ts              # Variables de entorno y configuración
 │   │
 │   ├── modules/                   # Módulos de la aplicación
-│   │   ├── core/                  # Módulo principal de negocio
-│   │   │   ├── core.module.ts
-│   │   │   ├── access-groups/    # Grupos de acceso
-│   │   │   ├── card-readers/     # Lectores de tarjetas
-│   │   │   ├── floors/            # Pisos
-│   │   │   ├── gateways/          # Gateways de comunicación
-│   │   │   ├── gateway-slots/    # Ranuras de gateways
-│   │   │   ├── keys/              # Llaves de acceso
-│   │   │   ├── locks/             # Cerraduras
-│   │   │   ├── lock-slots/        # Ranuras de cerraduras
-│   │   │   ├── lock-slot-records/ # Registros de actividad
-│   │   │   ├── methods/           # Métodos de acceso
-│   │   │   ├── permissions/       # Permisos
-│   │   │   ├── spaces/            # Espacios
-│   │   │   ├── sub-spaces/        # Sub-espacios
-│   │   │   ├── tenant/            # Configuración multi-tenant
-│   │   │   ├── users/             # Usuarios
-│   │   │   ├── zones/             # Zonas
-│   │   │   ├── email-templates/   # Plantillas de email
-│   │   │   ├── extension-settings/# Configuración de extensiones
-│   │   │   └── http-logs/         # Logs HTTP
+│   │   ├── health/                # Health checks (infraestructura)
+│   │   │   ├── health.module.ts
+│   │   │   └── health.controller.ts
 │   │   │
-│   │   ├── extensions/            # Extensiones y funcionalidades adicionales
+│   │   ├── core/                  # Módulo de dominio (business logic)
+│   │   │   ├── core.module.ts
+│   │   │   ├── iam/               # Identity & Access Management
+│   │   │   │   ├── iam.module.ts
+│   │   │   │   ├── users/
+│   │   │   │   └── roles/
+│   │   │   ├── access/            # Control de acceso
+│   │   │   │   ├── access.module.ts
+│   │   │   │   ├── access-credentials/
+│   │   │   │   ├── access-keys/
+│   │   │   │   ├── access-policies/
+│   │   │   │   ├── access-profiles/
+│   │   │   │   ├── access-provisioning-tasks/
+│   │   │   │   └── access-schedulers/
+│   │   │   ├── facilities/        # Infraestructura física
+│   │   │   │   ├── facilities.module.ts
+│   │   │   │   ├── buildings/
+│   │   │   │   ├── floors/
+│   │   │   │   ├── spaces/
+│   │   │   │   ├── sub-spaces/
+│   │   │   │   ├── space-tags/
+│   │   │   │   ├── card-readers/
+│   │   │   │   ├── locks/
+│   │   │   │   ├── lock-slots/
+│   │   │   │   ├── gateways/
+│   │   │   │   └── gateway-slots/
+│   │   │   ├── audit/             # Trazabilidad
+│   │   │   │   ├── audit.module.ts
+│   │   │   │   └── lock-slot-records/
+│   │   │   ├── observability/     # Observabilidad interna
+│   │   │   │   ├── observability.module.ts
+│   │   │   │   └── http-logs/
+│   │   │   ├── notifications/     # Comunicaciones
+│   │   │   │   ├── notifications.module.ts
+│   │   │   │   └── email-templates/
+│   │   │   ├── organization/      # Multi-tenancy
+│   │   │   │   ├── organization.module.ts
+│   │   │   │   ├── tenant/
+│   │   │   │   └── extension-settings/
+│   │   │   └── support/           # Soporte e incidencias
+│   │   │       ├── support.module.ts
+│   │   │       └── incidence-reports/
+│   │   │
+│   │   ├── extensions/            # Extensiones de API (features)
 │   │   │   ├── extensions.module.ts
 │   │   │   ├── auth/              # Autenticación extendida
-│   │   │   ├── health/            # Health checks
+│   │   │   ├── debug-tools/       # Herramientas de debug
+│   │   │   ├── facilities-management/ # Gestión de infraestructura
 │   │   │   ├── hotel-management/  # Gestión hotelera
+│   │   │   ├── observability/     # Observabilidad de colas
 │   │   │   ├── omnilock/          # Extensión Omnilock
-│   │   │   ├── passcode-method/   # Método de código
-│   │   │   ├── root/              # Funcionalidades root
+│   │   │   ├── root/              # Funcionalidades administrativas
+│   │   │   ├── session-management/# Gestión de sesión
 │   │   │   └── staff-management/  # Gestión de personal
+│   │   │       ├── users/
+│   │   │       ├── roles/
+│   │   │       ├── access-credentials/
+│   │   │       ├── access-keys/
+│   │   │       ├── access-policies/
+│   │   │       ├── access-profiles/
+│   │   │       └── access-schedulers/
 │   │   │
 │   │   ├── integrations/         # Integraciones con servicios externos
 │   │   │   ├── integrations.module.ts
 │   │   │   ├── aws/               # Integración AWS (SES)
 │   │   │   ├── cardosaccess/      # Integración CardOSAccess
 │   │   │   └── omnilock/          # Integración Omnilock
-│   │   │       ├── card/          # Gestión de tarjetas
-│   │   │       ├── client/        # Cliente HTTP
-│   │   │       ├── gateway/       # Gestión de gateways
-│   │   │       ├── key/           # Gestión de llaves
-│   │   │       ├── lock/          # Gestión de cerraduras
-│   │   │       ├── manager/       # Gestión general
-│   │   │       ├── password/      # Gestión de contraseñas
-│   │   │       ├── signin/        # Autenticación
-│   │   │       └── user/          # Gestión de usuarios
+│   │   │       ├── card/
+│   │   │       ├── client/
+│   │   │       ├── gateway/
+│   │   │       ├── key/
+│   │   │       ├── lock/
+│   │   │       ├── manager/
+│   │   │       ├── password/
+│   │   │       ├── signin/
+│   │   │       └── user/
 │   │   │
 │   │   └── repository/            # Acceso a datos y repositorios
 │   │       ├── repository.module.ts
 │   │       ├── repository.service.ts
-│   │       ├── osadmin/           # Integración OSAdmin
-│   │       └── types/             # Tipos TypeScript
+│   │       ├── osadmin/
+│   │       └── types/
 │   │
 │   ├── shared/                    # Módulos compartidos (Global)
 │   │   ├── shared.module.ts
@@ -363,75 +398,58 @@ Módulo global que proporciona funcionalidades compartidas en toda la aplicació
   - Decoradores genéricos
   - Utilidades
 
-### 2. CoreModule
+### 2. HealthModule
 
-Módulo principal que contiene todas las entidades y funcionalidades del negocio:
+Módulo de infraestructura registrado directamente en `AppModule`. Usa `@nestjs/terminus`.
 
-#### Entidades Principales
+**Endpoint:** `GET /v1/health` — público, sin autenticación ni validación de tenant.  
+**Respuesta:** `200 OK` si todo está bien, `503 Service Unavailable` si algún check falla.
 
-**Jerarquía Física:**
-```
-Tenant
-└── Zone
-    └── Floor
-        └── Space
-            └── SubSpace
-                └── LockSlot
-                    └── Lock
-```
+**Checks:**
 
-**Jerarquía de Control de Acceso:**
-```
-User
-└── Permission
-    └── Method
-        └── Key
-```
+| Key | Implementación | Descripción |
+|-----|---------------|-------------|
+| `memory_heap` | `process.memoryUsage().heapUsed` | V8 heap vs. `HEALTH_MEMORY_LIMIT_BYTES` |
+| `memory_rss` | `process.memoryUsage().rss` | Memoria total del proceso vs. mismo límite |
+| `disk` | `DiskHealthIndicator` (terminus) | Uso de disco — alerta al 90% |
+| `process` | `process.uptime() / version / pid` | Info de runtime del proceso Node.js |
 
-**Entidades de Auditoría:**
-- `LockSlotRecord` - Registro de actividades de acceso
+**Límite de memoria (`HEALTH_MEMORY_LIMIT_BYTES`):**
+- `production`: `HEALTH_MEMORY_PERCENT`% de `os.totalmem()` (se adapta al contenedor)
+- `development`: 512 MB fijo (evita falsos positivos en máquinas de desarrollo con mucha RAM)
 
-**Entidades Auxiliares:**
-- `Gateway` / `GatewaySlot` - Gateways de comunicación
-- `CardReader` - Lectores de tarjetas
-- `EmailTemplate` - Plantillas de email
-- `ExtensionSettings` - Configuración de extensiones
-- `AccessGroup` - Grupos de acceso
-- `SpaceTag` - Etiquetas de espacios
+`HEALTH_MEMORY_PERCENT` es una variable de entorno validada al arranque (default: 75).
 
-#### Funcionalidades
+### 3. CoreModule
 
-Cada entidad tiene operaciones CRUD completas:
-- `Create` - Crear nueva entidad
-- `Get` - Obtener entidad por ID
-- `List` - Listar entidades con filtros
-- `Update` - Actualizar entidad
-- `Delete` - Eliminar entidad
+Módulo de dominio organizado en 8 grupos. `CoreModule` solo importa los 8 módulos de grupo — no los feature modules individuales:
 
-### 3. ExtensionsModule
+| Grupo | Módulo | Feature modules |
+|-------|--------|-----------------|
+| **iam** | `IamModule` | users, roles |
+| **access** | `AccessModule` | access-credentials, access-keys, access-policies, access-profiles, access-provisioning-tasks, access-schedulers |
+| **facilities** | `FacilitiesModule` | buildings, floors, spaces, sub-spaces, space-tags, card-readers, locks, lock-slots, gateways, gateway-slots |
+| **audit** | `AuditModule` | lock-slot-records |
+| **observability** | `ObservabilityModule` | http-logs |
+| **notifications** | `NotificationsModule` | email-templates |
+| **organization** | `OrganizationModule` | tenant, extension-settings |
+| **support** | `SupportModule` | incidence-reports |
 
-Módulo de extensiones y funcionalidades adicionales:
+Cada feature module sigue el patrón CRUD completo: `Create`, `Get`, `List`, `Update`, `Delete`.
 
-- **Auth Extension**: Autenticación extendida
-  - Login/Logout
-  - Validación de usuarios
-  
-- **Health Extension**: Health checks
-  - Verificación de estado del servicio
-  - Verificación de servicios externos
-  
-- **Hotel Management**: Funcionalidades específicas para hoteles
-  - Gestión de check-in/check-out
-  - Reservas
-  
-- **Passcode Method**: Gestión de códigos de acceso
-  - Generación de códigos
-  - Validación
-  
-- **Staff Management**: Gestión de personal
-  - Envío de credenciales
-  
-- **Root Extension**: Funcionalidades administrativas
+### 4. ExtensionsModule
+
+Extensiones de API que consumen `CoreModule`. Cada extensión es independiente:
+
+- **Auth**: Login y validación de usuario (JWT / API Key)
+- **StaffManagement**: CRUD de usuarios, roles, credentials, keys, policies, profiles, schedulers para personal
+- **HotelManagement**: CRUD de credentials, keys, policies y usuarios para huéspedes
+- **SessionManagement**: Obtención de sesión activa del usuario autenticado
+- **FacilitiesManagement**: Listado de dispositivos e infraestructura
+- **Observability**: Estadísticas de colas de acceso
+- **DebugTools**: Herramientas internas (logs HTTP, stats diarios)
+- **Omnilock**: Webhook de eventos Omnilock
+- **Root**: Inicialización de tenant
 
 ### 4. IntegrationsModule
 
