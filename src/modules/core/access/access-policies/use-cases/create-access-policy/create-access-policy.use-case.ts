@@ -294,6 +294,7 @@ export class CreateAccessPolicyUseCase {
           combinedSubSpaceIds.size > 0
             ? Array.from(combinedSubSpaceIds)
             : subSpaceIds,
+        limit: -1,
       });
       lockSlots = lockSlotResponse.data;
 

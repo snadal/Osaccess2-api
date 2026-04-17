@@ -103,8 +103,8 @@ export class GetSchedulerUseCase {
 
       const userQueryBuilder = userRepository.createQueryBuilder('user');
 
-      // Filter by schedulerId (DB column: shedulerId - preserved for compatibility)
-      userQueryBuilder.where('user.shedulerId = :schedulerId', {
+      // Filter by scheduler relation (not @RelationId virtual property)
+      userQueryBuilder.where('user.scheduler = :schedulerId', {
         schedulerId: scheduler.id,
       });
 

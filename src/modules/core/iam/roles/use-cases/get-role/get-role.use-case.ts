@@ -103,8 +103,8 @@ export class GetRoleUseCase {
 
       const userQueryBuilder = userRepository.createQueryBuilder('user');
 
-      // Filter by roleId
-      userQueryBuilder.where('user.roleId = :roleId', { roleId: role.id });
+      // Filter by role relation (not @RelationId virtual property)
+      userQueryBuilder.where('user.role = :roleId', { roleId: role.id });
 
       // Apply active filter if needed
       RepositoryUtils.applyActiveFilter({

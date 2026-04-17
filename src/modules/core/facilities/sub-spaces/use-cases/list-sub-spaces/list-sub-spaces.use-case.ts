@@ -53,7 +53,7 @@ export class ListSubSpacesUseCase {
     }
 
     if (spaceIds?.length > 0) {
-      queryBuilder.andWhere('subSpace.spaceId IN (:...spaceIds)', {
+      queryBuilder.andWhere('subSpace.space IN (:...spaceIds)', {
         spaceIds,
       });
     }

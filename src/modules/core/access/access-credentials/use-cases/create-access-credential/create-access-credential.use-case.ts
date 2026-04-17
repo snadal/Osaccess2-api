@@ -156,6 +156,7 @@ export class CreateAccessCredentialUseCase {
         spaceIds: accessPolicy.spaces.map(s => s.id),
         subSpaceIds: accessPolicy.subSpaces.map(s => s.id),
         checkLockRelation: false,
+        limit: -1,
       })
     ).data;
 

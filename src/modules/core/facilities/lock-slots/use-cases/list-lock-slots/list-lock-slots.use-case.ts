@@ -141,12 +141,12 @@ export class ListLockSlotsUseCase {
     }
 
     if (lockIds?.length > 0) {
-      queryBuilder.andWhere('lockSlot.lockId IN (:...lockIds)', { lockIds });
+      queryBuilder.andWhere('lockSlot.lock IN (:...lockIds)', { lockIds });
     }
 
     // Apply infrastructure filters if any were provided
     if (allSubSpaceIds.length > 0) {
-      queryBuilder.andWhere('lockSlot.subSpaceId IN (:...allSubSpaceIds)', {
+      queryBuilder.andWhere('lockSlot.subSpace IN (:...allSubSpaceIds)', {
         allSubSpaceIds,
       });
     } else if (

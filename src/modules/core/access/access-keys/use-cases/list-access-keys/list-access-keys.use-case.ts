@@ -84,7 +84,7 @@ export class ListAccessKeysUseCase {
     }
 
     if (lockSlotIds?.length > 0) {
-      queryBuilder.andWhere('accessKey.lockSlotId IN (:...lockSlotIds)', {
+      queryBuilder.andWhere('accessKey.lockSlot IN (:...lockSlotIds)', {
         lockSlotIds,
       });
     }
