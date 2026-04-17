@@ -2,12 +2,13 @@ import { Module } from '@nestjs/common';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 
 import { OSAdminIntegrationsModule } from '../integrations/osadmin/osadmin-integrations.module';
-// import { OSAdminRepositoryModule } from './osadmin/osadmin-repository.module';
+
+import { TenantDataSourceRegistry } from './tenant-datasource-registry.service';
 
 @Module({
-  imports: [OSAdminIntegrationsModule], // OSAdminRepositoryModule is commented out
+  imports: [OSAdminIntegrationsModule],
   controllers: [],
-  providers: [RepositoryService],
-  exports: [RepositoryService],
+  providers: [TenantDataSourceRegistry, RepositoryService],
+  exports: [RepositoryService, TenantDataSourceRegistry],
 })
 export class RepositoryModule {}

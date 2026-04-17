@@ -51,6 +51,9 @@ const envSchema = z.object({
     .string()
     .default('********************************'),
   AWS_SES_REGION: z.string().default('us-east-1'),
+
+  // Metrics (/metrics endpoint protection)
+  METRICS_API_KEY: z.string().default(''),
 });
 
 const _parsed = envSchema.safeParse(process.env);
@@ -88,6 +91,7 @@ export const {
   AWS_SES_ACCESS_KEY_ID,
   AWS_SES_SECRET_ACCESS_KEY,
   AWS_SES_REGION,
+  METRICS_API_KEY,
 } = env;
 
 // Memory limit in bytes for the health check threshold.

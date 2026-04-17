@@ -4,15 +4,11 @@ import {
 } from '@nestjs/common';
 
 /**
- * Unit tests for RepositoryService focusing on:
- *  1. DataSource cache hit / miss
- *  2. Eviction when cache reaches max size (100)
- *  3. Tenant validation errors
- *  4. Health-check path short-circuit
+ * Unit tests for RepositoryService. The registry-backed cache is tested
+ * separately in tenant-datasource-registry.service.spec.ts; here we only
+ * verify the request-scoped service delegates correctly and enforces
+ * tenant validation.
  */
-
-// We test the eviction logic and tenant validation without spinning up a real DB.
-// The DataSource is stubbed so no actual Postgres connection is made.
 
 function makeDataSource(isInit = true) {
   return {
@@ -22,8 +18,6 @@ function makeDataSource(isInit = true) {
     getRepository: jest.fn(),
   };
 }
-
-// ---- Minimal mocks for RepositoryService dependencies ----
 
 const mockOsadmin = {
   execute: jest.fn(),
@@ -38,24 +32,6 @@ const FAKE_TENANT_DB = {
   databaseSsl: false,
 };
 
-// Patch DataSource constructor to avoid real connections
-let mockDataSourceInstance: ReturnType<typeof makeDataSource>;
-jest.mock('typeorm', () => {
-  const actual = jest.requireActual('typeorm');
-  return {
-    ...actual,
-    DataSource: jest.fn().mockImplementation(() => {
-      mockDataSourceInstance = makeDataSource(false);
-      // initialize() marks it as initialized
-      mockDataSourceInstance.initialize.mockImplementation(async () => {
-        mockDataSourceInstance.isInitialized = true;
-      });
-      return mockDataSourceInstance;
-    }),
-  };
-});
-
-// Patch config to avoid env-var reads
 jest.mock('src/config', () => ({
   DB_SQL_LOGGING: 'false',
   DB_SYNCRONIZE: 'false',
@@ -64,6 +40,7 @@ jest.mock('src/config', () => ({
 import { type RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { RepositoryService } from './repository.service';
+import { TenantDataSourceRegistry } from './tenant-datasource-registry.service';
 
 function makeContext(tenantId: string, path = '/api/v1/users') {
   return {
@@ -75,10 +52,20 @@ function makeContext(tenantId: string, path = '/api/v1/users') {
   } as unknown as RequestContextService;
 }
 
+function makeRegistry() {
+  const acquire = jest.fn(
+    async (_tenantId: string, factory: () => Promise<unknown> | unknown) => {
+      await factory();
+      return makeDataSource(true);
+    },
+  );
+  return { acquire } as unknown as TenantDataSourceRegistry & {
+    acquire: jest.Mock;
+  };
+}
+
 describe('RepositoryService', () => {
-  // Clear the static DataSource cache between tests
   beforeEach(() => {
-    (RepositoryService as any).dataSourceMap = new Map();
     mockOsadmin.execute.mockResolvedValue({ data: FAKE_TENANT_DB });
   });
 
@@ -87,32 +74,39 @@ describe('RepositoryService', () => {
   });
 
   it('throws BadRequestException when tenantId is missing', async () => {
-    const svc = new RepositoryService(makeContext(''), mockOsadmin as any);
+    const svc = new RepositoryService(
+      makeContext(''),
+      mockOsadmin as any,
+      makeRegistry(),
+    );
     await expect(svc.getDataSource()).rejects.toThrow(BadRequestException);
   });
 
-  it('throws ServiceUnavailableException when isSkipTenantValidation is true', async () => {
+  it('throws ServiceUnavailableException when isSkipTenantValidation is true and no tenant', async () => {
     const ctx = {
-      ...makeContext('demo'),
+      ...makeContext(''),
       isSkipTenantValidation: true,
     } as unknown as RequestContextService;
-    const svc = new RepositoryService(ctx, mockOsadmin as any);
+    const svc = new RepositoryService(ctx, mockOsadmin as any, makeRegistry());
     await expect(svc.getDataSource()).rejects.toThrow(
       ServiceUnavailableException,
     );
   });
 
-  it('creates a new DataSource on first call and caches it', async () => {
+  it('delegates to the registry and fetches credentials via OSAdmin', async () => {
+    const registry = makeRegistry();
     const svc = new RepositoryService(
       makeContext('tenant-a'),
       mockOsadmin as any,
+      registry,
     );
+
     const ds = await svc.getDataSource();
+
     expect(ds).toBeDefined();
-    expect(ds.isInitialized).toBe(true);
-    // Second call must reuse the cached entry (osadmin called only once)
-    await svc.getDataSource();
-    expect(mockOsadmin.execute).toHaveBeenCalledTimes(1);
+    expect(registry.acquire).toHaveBeenCalledTimes(1);
+    expect(registry.acquire.mock.calls[0][0]).toBe('tenant-a');
+    expect(mockOsadmin.execute).toHaveBeenCalledWith({ subdomain: 'tenant-a' });
   });
 
   it('throws ServiceUnavailableException when OSAdmin returns no tenant', async () => {
@@ -120,48 +114,10 @@ describe('RepositoryService', () => {
     const svc = new RepositoryService(
       makeContext('unknown'),
       mockOsadmin as any,
+      makeRegistry(),
     );
     await expect(svc.getDataSource()).rejects.toThrow(
       ServiceUnavailableException,
     );
-  });
-
-  it('evicts the oldest DataSource when cache reaches 100 entries', async () => {
-    const MAX = 100;
-    const map: Map<string, any> = (RepositoryService as any).dataSourceMap;
-
-    // Pre-fill cache to MAX with fake (already-initialized) data sources
-    for (let i = 0; i < MAX; i++) {
-      map.set(`tenant-${i}`, makeDataSource(true));
-    }
-
-    expect(map.size).toBe(MAX);
-    const oldestAccessKey = map.keys().next().value; // 'tenant-0'
-
-    // Adding one more should evict 'tenant-0'
-    const svc = new RepositoryService(
-      makeContext('tenant-new'),
-      mockOsadmin as any,
-    );
-    await svc.getDataSource();
-
-    expect(map.has(oldestAccessKey)).toBe(false);
-    expect(map.has('tenant-new')).toBe(true);
-    expect(map.size).toBe(MAX); // still MAX after evict + add
-  });
-
-  it('reinitializes a cached DataSource if it lost its connection', async () => {
-    const staleDs = makeDataSource(false); // isInitialized = false
-    (RepositoryService as any).dataSourceMap.set('tenant-x', staleDs);
-
-    const svc = new RepositoryService(
-      makeContext('tenant-x'),
-      mockOsadmin as any,
-    );
-    await svc.getDataSource();
-
-    expect(staleDs.initialize).toHaveBeenCalledTimes(1);
-    // OSAdmin should NOT be called since the entry already existed
-    expect(mockOsadmin.execute).not.toHaveBeenCalled();
   });
 });

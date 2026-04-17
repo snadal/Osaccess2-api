@@ -13,88 +13,45 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import { OSAdminGetTenantBySubdomainUseCase } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain..use-case';
 import { OSAdminGetTenantBySubdomainResponseDto } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain.dto';
 
-/** Maximum number of cached DataSources. When exceeded the oldest entry is evicted. */
-const DATASOURCE_CACHE_MAX_SIZE = 100;
+import { TenantDataSourceRegistry } from './tenant-datasource-registry.service';
+
+const TENANT_POOL_MAX = 3;
+const TENANT_POOL_IDLE_TIMEOUT_MS = 30_000;
+const TENANT_POOL_CONNECTION_TIMEOUT_MS = 5_000;
 
 @Injectable({ scope: Scope.REQUEST })
 export class RepositoryService {
-  private static readonly logger = new Logger(RepositoryService.name);
-  /** Insertion-ordered map so we can evict the oldest entry when full. */
-  private static dataSourceMap: Map<string, DataSource> = new Map();
-
+  private readonly logger = new Logger(RepositoryService.name);
   private readonly tenantId: string;
 
   constructor(
     private readonly requestContext: RequestContextService,
     private readonly osadminGetTenantBySubdomainUseCase: OSAdminGetTenantBySubdomainUseCase,
+    private readonly registry: TenantDataSourceRegistry,
   ) {
-    // Read tenant ID from headers or query parameters (normalized)
     this.tenantId = this.requestContext.tenantId || '';
   }
 
-  /**
-   * Evicts the oldest (first-inserted) DataSource when the cache reaches its max size.
-   * Uses Map's insertion-order iteration to find the oldest entry.
-   */
-  private static evictIfFull(): void {
-    if (RepositoryService.dataSourceMap.size < DATASOURCE_CACHE_MAX_SIZE) {
-      return;
-    }
-
-    const oldestAccessKey = RepositoryService.dataSourceMap.keys().next().value;
-    const oldestDs = RepositoryService.dataSourceMap.get(oldestAccessKey);
-
-    RepositoryService.dataSourceMap.delete(oldestAccessKey);
-
-    // Destroy the connection gracefully in the background
-    if (oldestDs?.isInitialized) {
-      oldestDs.destroy().catch(err => {
-        RepositoryService.logger.warn(
-          `Failed to destroy evicted DataSource for tenant '${oldestAccessKey}': ${err?.message}`,
-        );
-      });
-    }
-
-    RepositoryService.logger.log(
-      `DataSource cache full (max ${DATASOURCE_CACHE_MAX_SIZE}). Evicted oldest tenant: '${oldestAccessKey}'.`,
-    );
-  }
-
-  /**
-   * Returns a tenant-specific DataSource.
-   * If the DataSource does not exist, it creates one using accessCredentials
-   * fetched from the external service.
-   */
   async getDataSource(): Promise<DataSource> {
-    // Endpoints decorated with @SkipTenantValidation() skip the interceptor that
-    // pre-validates tenant existence, but they may still need DB access (e.g. the
-    // root/tenant/initialize bootstrap endpoint). Block only when there is truly no
-    // tenant identifier at all — those are anonymous contexts where DB access makes
-    // no sense. When a tenantId is present, proceed normally: credentials are fetched
-    // from OSAdmin by subdomain and a DataSource is created as usual.
     if (this.requestContext.isSkipTenantValidation && !this.tenantId) {
       throw new ServiceUnavailableException(
         'Data source access is not available for endpoints that skip tenant validation.',
       );
     }
 
-    // Validate tenant before proceeding
     this.validateTenant();
 
-    // Check if a DataSource already exists for the tenant.
-    if (RepositoryService.dataSourceMap.has(this.tenantId)) {
-      const existingDataSource = RepositoryService.dataSourceMap.get(
-        this.tenantId,
-      );
+    return this.registry.acquire(this.tenantId, () =>
+      this.buildDataSourceOptions(),
+    );
+  }
 
-      // Ensure the DataSource is initialized.
-      if (!existingDataSource.isInitialized) {
-        await existingDataSource.initialize();
-      }
-      return existingDataSource;
-    }
+  async getRepository<T>(entity: new () => T): Promise<Repository<T>> {
+    const dataSource = await this.getDataSource();
+    return dataSource.getRepository(entity);
+  }
 
-    // Fetch accessCredentials and create a new DataSource.
+  private async buildDataSourceOptions(): Promise<DataSourceOptions> {
     let tenant: OSAdminGetTenantBySubdomainResponseDto['data'] | null = null;
 
     try {
@@ -103,7 +60,7 @@ export class RepositoryService {
       });
       tenant = response.data;
     } catch (error) {
-      RepositoryService.logger.error(
+      this.logger.error(
         `Failed to fetch tenant for Tenant '${this.tenantId}'`,
         error.statusCode,
       );
@@ -115,11 +72,11 @@ export class RepositoryService {
       );
     }
 
-    RepositoryService.logger.log(
+    this.logger.log(
       `Successfully fetched tenant for Tenant '${this.tenantId}'`,
     );
 
-    const dataSourceOptions: DataSourceOptions = {
+    return {
       type: 'postgres',
       host: tenant.databaseHost,
       port: Number(tenant.databasePort),
@@ -131,28 +88,12 @@ export class RepositoryService {
       logging: DB_SQL_LOGGING === 'true',
       ssl: tenant.databaseSsl === true ? { rejectUnauthorized: false } : false,
       namingStrategy: new SnakeNamingStrategy(),
+      extra: {
+        max: TENANT_POOL_MAX,
+        idleTimeoutMillis: TENANT_POOL_IDLE_TIMEOUT_MS,
+        connectionTimeoutMillis: TENANT_POOL_CONNECTION_TIMEOUT_MS,
+      },
     };
-
-    RepositoryService.logger.log(
-      `Creating new DataSource for tenant: ${this.tenantId}`,
-    );
-    const newDataSource = new DataSource(dataSourceOptions);
-    await newDataSource.initialize();
-
-    // Evict oldest entry when cache is full
-    RepositoryService.evictIfFull();
-
-    RepositoryService.dataSourceMap.set(this.tenantId, newDataSource);
-
-    return newDataSource;
-  }
-
-  /**
-   * Returns a repository for the specified entity using the tenant-specific DataSource.
-   */
-  async getRepository<T>(entity: new () => T): Promise<Repository<T>> {
-    const dataSource: DataSource = await this.getDataSource();
-    return dataSource.getRepository(entity);
   }
 
   private validateTenant(): void {
