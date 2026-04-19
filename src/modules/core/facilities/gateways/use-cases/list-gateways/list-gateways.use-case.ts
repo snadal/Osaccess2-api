@@ -123,7 +123,7 @@ export class ListGatewaysUseCase {
 
     // ENRICH WITH ISONLINE AND CONNECTIVITY INFO FROM OMNILOCK
 
-    try {
+    /* try {
       const omnilockAccessCredentialsResponse =
         await this.omnilockGetCredentialsUseCase.execute({
           doLogin: true,
@@ -230,7 +230,7 @@ export class ListGatewaysUseCase {
         'ListGatewaysUseCase',
         `Failed to enrich gateways with isOnline and connectivity info from Omnilock: ${JSON.stringify(error)}`,
       );
-    }
+    } */
 
     // BUILD RESPONSE
     return buildListResponse<Gateway>({
