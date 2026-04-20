@@ -23,6 +23,15 @@ export class ListSpacesDto extends CommonPaginationDto {
   ids?: number[];
 
   @ApiPropertyOptional({
+    type: Number,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  floorIds?: number[];
+
+  @ApiPropertyOptional({
     enum: SPACE_ENTITY_TYPE_ENUM,
     isArray: true,
   })

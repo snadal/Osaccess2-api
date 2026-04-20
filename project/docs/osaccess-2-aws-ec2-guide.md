@@ -122,7 +122,7 @@ npm install
 npm run build
 pm2 stop 0
 pm2 delete 0
-pm2 start dist/main.js --name osaccess-service-2
+pm2 start dist/src/main.js --name osaccess-service-2
 pm2 logs 0
 ```
 
@@ -131,6 +131,6 @@ pm2 logs 0
 ```
 pm2 stop 0
 pm2 delete 0
-pm2 start dist/main.js --name osaccess-service-2
+pm2 start dist/src/main.js --name osaccess-service-2
 pm2 logs 0
 ```

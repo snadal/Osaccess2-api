@@ -26,6 +26,7 @@ export class ListFloorsUseCase {
 
     const {
       ids,
+      buildingIds,
       name,
       includeDeleted,
       fields,
@@ -49,6 +50,12 @@ export class ListFloorsUseCase {
 
     if (ids?.length > 0) {
       queryBuilder.andWhere('floor.id IN (:...ids)', { ids });
+    }
+
+    if (buildingIds?.length > 0) {
+      queryBuilder.andWhere('floor.building IN (:...buildingIds)', {
+        buildingIds,
+      });
     }
 
     if (name) {

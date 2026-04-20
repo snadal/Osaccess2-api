@@ -27,6 +27,7 @@ export class ListSpacesUseCase {
     // INPUT DESTRUCTURING
     const {
       ids,
+      floorIds,
       types,
       includeDeleted,
       fields,
@@ -48,6 +49,10 @@ export class ListSpacesUseCase {
     // WHERE CONDITIONS
     if (ids?.length > 0) {
       queryBuilder.andWhere('space.id IN (:...ids)', { ids });
+    }
+
+    if (floorIds?.length > 0) {
+      queryBuilder.andWhere('space.floor IN (:...floorIds)', { floorIds });
     }
 
     if (types?.length > 0) {

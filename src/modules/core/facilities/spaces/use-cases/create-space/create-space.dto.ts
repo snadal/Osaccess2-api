@@ -37,6 +37,14 @@ export class CreateSpaceDto {
   })
   @IsOptional()
   @IsString()
+  name?: string;
+
+  @ApiProperty({
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
   description?: string;
 
   @ApiProperty({

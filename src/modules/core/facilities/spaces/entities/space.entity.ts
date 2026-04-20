@@ -40,6 +40,7 @@ export enum SPACE_ENTITY_FIELDS_ENUM {
   SUB_SPACE_IDS = 'subSpaceIds',
   TYPE = 'type',
   CODE = 'code',
+  NAME = 'name',
   DESCRIPTION = 'description',
   EXTERNAL_ID = 'externalId',
   IS_FAVORITE = 'isFavorite',
@@ -122,6 +123,9 @@ export class Space {
 
   @Column({ nullable: true })
   code: number;
+
+  @Column({ nullable: true })
+  name: string;
 
   @Column({ nullable: true })
   description: string;

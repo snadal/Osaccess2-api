@@ -25,6 +25,15 @@ export class ListFloorsDto extends CommonPaginationDto {
   ids?: number[];
 
   @ApiPropertyOptional({
+    type: Number,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  buildingIds?: number[];
+
+  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()
