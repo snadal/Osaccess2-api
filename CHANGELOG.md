@@ -1,9 +1,10 @@
 # CHANGELOG
 
-## [0.37.0] 10/04/2026
+## [0.37.0] 20/04/2026
 
 ### Added
 
+- feature/143b. Gran refactor.
 - feature/143b. `RequestContextService` (`Scope.REQUEST`) centraliza el acceso al contexto HTTP (`currentUser`, `tenant`, `tenantId`, `traceId`, `path`). Todos los use-cases de negocio usan `RequestContextService` en lugar de `@Inject(REQUEST)`.
 - feature/143b. `@SkipTenantValidation()` decorator (`SetMetadata`) para marcar rutas que no requieren tenant. `TenantValidationInterceptor` lo consume con `Reflector.getAllAndOverride()`.
 - feature/143b. Cache estático con TTL de 30 s en `UserValidationInterceptor`. Clave compuesta `tenantId:userId` para evitar fugas cross-tenant. Cache invalidado en `UnauthorizedException`.
