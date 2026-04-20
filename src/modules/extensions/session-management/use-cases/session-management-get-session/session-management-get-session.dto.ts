@@ -6,7 +6,7 @@ import { ClassTransformerUtils } from 'src/shared/common/utils';
 export class SessionManagementGetSessionDto {
   @ApiPropertyOptional({
     description:
-      'Include sensitive tenant data (omnilock credentials, hotel data, etc.)',
+      'Include sensitive tenant data (omnilock access-credentials, hotel data, etc.)',
     type: Boolean,
   })
   @IsOptional()

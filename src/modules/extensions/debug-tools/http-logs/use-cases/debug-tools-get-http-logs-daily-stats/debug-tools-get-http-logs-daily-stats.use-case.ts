@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { HTTP_LOG_ENTITY_FIELDS_ENUM } from 'src/modules/core/http-logs/entities/http-log.entity';
-import { ListHttpLogsUseCase } from 'src/modules/core/http-logs/use-cases/list-http-logs/list-http-logs.use-case';
+import { HTTP_LOG_ENTITY_FIELDS_ENUM } from 'src/modules/core/observability/http-logs/entities/http-log.entity';
+import { ListHttpLogsUseCase } from 'src/modules/core/observability/http-logs/use-cases/list-http-logs/list-http-logs.use-case';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,

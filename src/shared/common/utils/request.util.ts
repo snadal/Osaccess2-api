@@ -50,7 +50,7 @@ export class RequestUtils {
 
   /**
    * Normalizes x-tenant-id in the request (mutates the request object)
-   * This is a convenience method that calls getTenantId and ensures it's in headers
+   * This is a convenience accessCredential that calls getTenantId and ensures it's in headers
    *
    * @param request - Express request object
    * @returns The tenant ID if found, or undefined if not found

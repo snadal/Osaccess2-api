@@ -1,0 +1,48 @@
+import {
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  UnprocessableEntityException,
+  Version,
+} from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { DeleteAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/delete-access-profile/delete-access-profile.use-case';
+import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+
+@SwaggerDecorator('Extensions - Staff Management')
+@Controller()
+export class StaffManagementDeleteAccessProfileController {
+  constructor(
+    private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
+    private readonly deleteAccessProfileUseCase: DeleteAccessProfileUseCase,
+  ) {}
+
+  @Delete('extensions/staff-management/access-profiles/:id')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Delete staff management access-profile by id',
+  })
+  @HttpCode(HttpStatus.OK)
+  async deleteStaffManagementAccessProfileById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<CommonDeleteResponseDto> {
+    const current = await this.getAccessProfileUseCase.execute({ id });
+
+    if (
+      current.data.extension !==
+      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+    ) {
+      throw new UnprocessableEntityException(
+        'AccessProfile does not belong to Staff Management extension.',
+      );
+    }
+
+    return this.deleteAccessProfileUseCase.execute({ id });
+  }
+}

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HttpLogsModule } from 'src/modules/core/http-logs/http-logs.module';
+import { HttpLogsModule } from 'src/modules/core/observability/http-logs/http-logs.module';
 import { OmnilockSigninModule } from 'src/modules/integrations/omnilock/modules/signin/omnilock-signin.module';
 
 import { OmnilockGetCredentialsController } from './omnilock-get-credentials/omnilock-get-credentials.controller';

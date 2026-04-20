@@ -7,7 +7,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { User } from 'src/modules/core/users/entities/user.entity';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 

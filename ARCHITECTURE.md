@@ -60,6 +60,7 @@
 
 - **@aws-sdk/client-ses** - Servicio de email AWS SES
 - **@nestjs/axios** - Cliente HTTP para servicios externos
+- **@nestjs/terminus** - Health checks estructurados
 - **handlebars** - Plantillas de email
 
 ### Documentación
@@ -138,58 +139,92 @@ DOSAccessService/
 │   │   └── index.ts              # Variables de entorno y configuración
 │   │
 │   ├── modules/                   # Módulos de la aplicación
-│   │   ├── core/                  # Módulo principal de negocio
-│   │   │   ├── core.module.ts
-│   │   │   ├── access-groups/    # Grupos de acceso
-│   │   │   ├── card-readers/     # Lectores de tarjetas
-│   │   │   ├── floors/            # Pisos
-│   │   │   ├── gateways/          # Gateways de comunicación
-│   │   │   ├── gateway-slots/    # Ranuras de gateways
-│   │   │   ├── keys/              # Llaves de acceso
-│   │   │   ├── locks/             # Cerraduras
-│   │   │   ├── lock-slots/        # Ranuras de cerraduras
-│   │   │   ├── lock-slot-records/ # Registros de actividad
-│   │   │   ├── methods/           # Métodos de acceso
-│   │   │   ├── permissions/       # Permisos
-│   │   │   ├── spaces/            # Espacios
-│   │   │   ├── sub-spaces/        # Sub-espacios
-│   │   │   ├── tenant/            # Configuración multi-tenant
-│   │   │   ├── users/             # Usuarios
-│   │   │   ├── zones/             # Zonas
-│   │   │   ├── email-templates/   # Plantillas de email
-│   │   │   ├── extension-settings/# Configuración de extensiones
-│   │   │   └── http-logs/         # Logs HTTP
+│   │   ├── health/                # Health checks (infraestructura)
+│   │   │   ├── health.module.ts
+│   │   │   └── health.controller.ts
 │   │   │
-│   │   ├── extensions/            # Extensiones y funcionalidades adicionales
+│   │   ├── core/                  # Módulo de dominio (business logic)
+│   │   │   ├── core.module.ts
+│   │   │   ├── iam/               # Identity & Access Management
+│   │   │   │   ├── iam.module.ts
+│   │   │   │   ├── users/
+│   │   │   │   └── roles/
+│   │   │   ├── access/            # Control de acceso
+│   │   │   │   ├── access.module.ts
+│   │   │   │   ├── access-credentials/
+│   │   │   │   ├── access-keys/
+│   │   │   │   ├── access-policies/
+│   │   │   │   ├── access-profiles/
+│   │   │   │   ├── access-provisioning-tasks/
+│   │   │   │   └── access-schedulers/
+│   │   │   ├── facilities/        # Infraestructura física
+│   │   │   │   ├── facilities.module.ts
+│   │   │   │   ├── buildings/
+│   │   │   │   ├── floors/
+│   │   │   │   ├── spaces/
+│   │   │   │   ├── sub-spaces/
+│   │   │   │   ├── space-tags/
+│   │   │   │   ├── card-readers/
+│   │   │   │   ├── locks/
+│   │   │   │   ├── lock-slots/
+│   │   │   │   ├── gateways/
+│   │   │   │   └── gateway-slots/
+│   │   │   ├── audit/             # Trazabilidad
+│   │   │   │   ├── audit.module.ts
+│   │   │   │   └── lock-slot-records/
+│   │   │   ├── observability/     # Observabilidad interna
+│   │   │   │   ├── observability.module.ts
+│   │   │   │   └── http-logs/
+│   │   │   ├── notifications/     # Comunicaciones
+│   │   │   │   ├── notifications.module.ts
+│   │   │   │   └── email-templates/
+│   │   │   ├── organization/      # Multi-tenancy
+│   │   │   │   ├── organization.module.ts
+│   │   │   │   ├── tenant/
+│   │   │   │   └── extension-settings/
+│   │   │   └── support/           # Soporte e incidencias
+│   │   │       ├── support.module.ts
+│   │   │       └── incidence-reports/
+│   │   │
+│   │   ├── extensions/            # Extensiones de API (features)
 │   │   │   ├── extensions.module.ts
 │   │   │   ├── auth/              # Autenticación extendida
-│   │   │   ├── health/            # Health checks
+│   │   │   ├── debug-tools/       # Herramientas de debug
+│   │   │   ├── facilities-management/ # Gestión de infraestructura
 │   │   │   ├── hotel-management/  # Gestión hotelera
+│   │   │   ├── observability/     # Observabilidad de colas
 │   │   │   ├── omnilock/          # Extensión Omnilock
-│   │   │   ├── passcode-method/   # Método de código
-│   │   │   ├── root/              # Funcionalidades root
+│   │   │   ├── root/              # Funcionalidades administrativas
+│   │   │   ├── session-management/# Gestión de sesión
 │   │   │   └── staff-management/  # Gestión de personal
+│   │   │       ├── users/
+│   │   │       ├── roles/
+│   │   │       ├── access-credentials/
+│   │   │       ├── access-keys/
+│   │   │       ├── access-policies/
+│   │   │       ├── access-profiles/
+│   │   │       └── access-schedulers/
 │   │   │
 │   │   ├── integrations/         # Integraciones con servicios externos
 │   │   │   ├── integrations.module.ts
 │   │   │   ├── aws/               # Integración AWS (SES)
 │   │   │   ├── cardosaccess/      # Integración CardOSAccess
 │   │   │   └── omnilock/          # Integración Omnilock
-│   │   │       ├── card/          # Gestión de tarjetas
-│   │   │       ├── client/        # Cliente HTTP
-│   │   │       ├── gateway/       # Gestión de gateways
-│   │   │       ├── key/           # Gestión de llaves
-│   │   │       ├── lock/          # Gestión de cerraduras
-│   │   │       ├── manager/       # Gestión general
-│   │   │       ├── password/      # Gestión de contraseñas
-│   │   │       ├── signin/        # Autenticación
-│   │   │       └── user/          # Gestión de usuarios
+│   │   │       ├── card/
+│   │   │       ├── client/
+│   │   │       ├── gateway/
+│   │   │       ├── key/
+│   │   │       ├── lock/
+│   │   │       ├── manager/
+│   │   │       ├── password/
+│   │   │       ├── signin/
+│   │   │       └── user/
 │   │   │
 │   │   └── repository/            # Acceso a datos y repositorios
 │   │       ├── repository.module.ts
 │   │       ├── repository.service.ts
-│   │       ├── osadmin/           # Integración OSAdmin
-│   │       └── types/             # Tipos TypeScript
+│   │       ├── osadmin/
+│   │       └── types/
 │   │
 │   ├── shared/                    # Módulos compartidos (Global)
 │   │   ├── shared.module.ts
@@ -363,75 +398,58 @@ Módulo global que proporciona funcionalidades compartidas en toda la aplicació
   - Decoradores genéricos
   - Utilidades
 
-### 2. CoreModule
+### 2. HealthModule
 
-Módulo principal que contiene todas las entidades y funcionalidades del negocio:
+Módulo de infraestructura registrado directamente en `AppModule`. Usa `@nestjs/terminus`.
 
-#### Entidades Principales
+**Endpoint:** `GET /v1/health` — público, sin autenticación ni validación de tenant.  
+**Respuesta:** `200 OK` si todo está bien, `503 Service Unavailable` si algún check falla.
 
-**Jerarquía Física:**
-```
-Tenant
-└── Zone
-    └── Floor
-        └── Space
-            └── SubSpace
-                └── LockSlot
-                    └── Lock
-```
+**Checks:**
 
-**Jerarquía de Control de Acceso:**
-```
-User
-└── Permission
-    └── Method
-        └── Key
-```
+| Key | Implementación | Descripción |
+|-----|---------------|-------------|
+| `memory_heap` | `process.memoryUsage().heapUsed` | V8 heap vs. `HEALTH_MEMORY_LIMIT_BYTES` |
+| `memory_rss` | `process.memoryUsage().rss` | Memoria total del proceso vs. mismo límite |
+| `disk` | `DiskHealthIndicator` (terminus) | Uso de disco — alerta al 90% |
+| `process` | `process.uptime() / version / pid` | Info de runtime del proceso Node.js |
 
-**Entidades de Auditoría:**
-- `LockSlotRecord` - Registro de actividades de acceso
+**Límite de memoria (`HEALTH_MEMORY_LIMIT_BYTES`):**
+- `production`: `HEALTH_MEMORY_PERCENT`% de `os.totalmem()` (se adapta al contenedor)
+- `development`: 512 MB fijo (evita falsos positivos en máquinas de desarrollo con mucha RAM)
 
-**Entidades Auxiliares:**
-- `Gateway` / `GatewaySlot` - Gateways de comunicación
-- `CardReader` - Lectores de tarjetas
-- `EmailTemplate` - Plantillas de email
-- `ExtensionSettings` - Configuración de extensiones
-- `AccessGroup` - Grupos de acceso
-- `SpaceTag` - Etiquetas de espacios
+`HEALTH_MEMORY_PERCENT` es una variable de entorno validada al arranque (default: 75).
 
-#### Funcionalidades
+### 3. CoreModule
 
-Cada entidad tiene operaciones CRUD completas:
-- `Create` - Crear nueva entidad
-- `Get` - Obtener entidad por ID
-- `List` - Listar entidades con filtros
-- `Update` - Actualizar entidad
-- `Delete` - Eliminar entidad
+Módulo de dominio organizado en 8 grupos. `CoreModule` solo importa los 8 módulos de grupo — no los feature modules individuales:
 
-### 3. ExtensionsModule
+| Grupo | Módulo | Feature modules |
+|-------|--------|-----------------|
+| **iam** | `IamModule` | users, roles |
+| **access** | `AccessModule` | access-credentials, access-keys, access-policies, access-profiles, access-provisioning-tasks, access-schedulers |
+| **facilities** | `FacilitiesModule` | buildings, floors, spaces, sub-spaces, space-tags, card-readers, locks, lock-slots, gateways, gateway-slots |
+| **audit** | `AuditModule` | lock-slot-records |
+| **observability** | `ObservabilityModule` | http-logs |
+| **notifications** | `NotificationsModule` | email-templates |
+| **organization** | `OrganizationModule` | tenant, extension-settings |
+| **support** | `SupportModule` | incidence-reports |
 
-Módulo de extensiones y funcionalidades adicionales:
+Cada feature module sigue el patrón CRUD completo: `Create`, `Get`, `List`, `Update`, `Delete`.
 
-- **Auth Extension**: Autenticación extendida
-  - Login/Logout
-  - Validación de usuarios
-  
-- **Health Extension**: Health checks
-  - Verificación de estado del servicio
-  - Verificación de servicios externos
-  
-- **Hotel Management**: Funcionalidades específicas para hoteles
-  - Gestión de check-in/check-out
-  - Reservas
-  
-- **Passcode Method**: Gestión de códigos de acceso
-  - Generación de códigos
-  - Validación
-  
-- **Staff Management**: Gestión de personal
-  - Envío de credenciales
-  
-- **Root Extension**: Funcionalidades administrativas
+### 4. ExtensionsModule
+
+Extensiones de API que consumen `CoreModule`. Cada extensión es independiente:
+
+- **Auth**: Login y validación de usuario (JWT / API Key)
+- **StaffManagement**: CRUD de usuarios, roles, credentials, keys, policies, profiles, schedulers para personal
+- **HotelManagement**: CRUD de credentials, keys, policies y usuarios para huéspedes
+- **SessionManagement**: Obtención de sesión activa del usuario autenticado
+- **FacilitiesManagement**: Listado de dispositivos e infraestructura
+- **Observability**: Estadísticas de colas de acceso
+- **DebugTools**: Herramientas internas (logs HTTP, stats diarios)
+- **Omnilock**: Webhook de eventos Omnilock
+- **Root**: Inicialización de tenant
 
 ### 4. IntegrationsModule
 
@@ -470,17 +488,22 @@ Módulo de acceso a datos:
 ```
 Request
   ↓
-Middleware (TraceIdMiddleware)
+Middleware (TraceIdMiddleware)           ← asigna traceId al request
   ↓
-Guards (JwtAuthGuard, RolesGuard)
+Guards (ApiKeyOrJwtGuard → JwtStrategy / ApiKeyStrategy)
+  ↓                                      ← JWT validado por Passport; API Key validada contra DB
+Interceptors
+  ├─ TenantValidationInterceptor         ← carga el tenant desde DB y lo asigna a request.tenant
+  │                                         (se salta si el handler tiene @SkipTenantValidation())
+  ├─ UserValidationInterceptor           ← enriquece request.user con datos completos desde DB
+  │                                         (cache TTL 30 s con clave tenantId:userId)
+  └─ HttpResponseInterceptor             ← añade traceId y metadata a la respuesta; registra HttpLog
   ↓
-Interceptors (Request/Response Logging)
-  ↓
-Pipes (ValidationPipe)
+Pipes (ValidationPipe)                  ← valida DTOs + normaliza x-tenant-id
   ↓
 Controller
   ↓
-Use Case
+Use Case  (Scope.REQUEST — inyecta RequestContextService)
   ↓
 Repository Service
   ↓
@@ -491,30 +514,48 @@ Response
 Exception Filter (si hay errores)
 ```
 
+### RequestContextService
+
+`RequestContextService` (`Scope.REQUEST`, `src/shared/auth/request-context/`) es el punto centralizado para acceder al contexto HTTP dentro de un use-case:
+
+```typescript
+@Injectable({ scope: Scope.REQUEST })
+export class RequestContextService {
+  get currentUser(): User | undefined  // usuario autenticado
+  get tenant(): Tenant | undefined     // tenant del request
+  get tenantId(): string               // id del tenant (del header x-tenant-id)
+  get traceId(): string                // traceId del request
+  get path(): string                   // ruta del request
+}
+```
+
+**Regla**: Los use-cases de negocio **nunca** usan `@Inject(REQUEST)`. Toda lectura del contexto HTTP se hace a través de `RequestContextService`. El `@Inject(REQUEST)` legítimo solo existe en:
+- `RequestContextService` (lo origina)
+- `ValidationPipe` (infraestructura que escribe en `request.headers`)
+
 ### Ejemplo de Flujo Completo
 
 **Petición: `POST /api/v1/users`**
 
 1. **Middleware**: Agrega `traceId` al request
 2. **Guards**: 
-   - `JwtAuthGuard` verifica el token JWT
+   - `ApiKeyOrJwtGuard` determina estrategia según headers disponibles
+   - `JwtStrategy` valida el token JWT; `ApiKeyStrategy` consulta `user.apiKey` en la DB del tenant
    - `RolesGuard` verifica que el usuario tenga rol `ADMIN`
 3. **Interceptors**: 
-   - Log del request
-   - Medición de tiempo de respuesta
+   - `TenantValidationInterceptor`: carga el tenant y lo asigna a `request.tenant`
+   - `UserValidationInterceptor`: enriquece `request.user` con datos completos (con cache)
+   - `HttpResponseInterceptor`: inicia medición de tiempo
 4. **Pipes**: 
    - `ValidationPipe` valida el DTO `CreateUserDto`
 5. **Controller**: 
    - `CreateUserController.execute()` recibe el DTO validado
 6. **Use Case**: 
-   - `CreateUserUseCase.execute()` ejecuta la lógica de negocio
+   - `CreateUserUseCase.execute()` accede al usuario actual vía `this.requestContext.currentUser`
 7. **Repository**: 
-   - `RepositoryService.create()` persiste en la base de datos
+   - `RepositoryService.getRepository(User)` obtiene el repositorio del tenant correcto
 8. **Response**: 
-   - Retorna el usuario creado
-9. **Interceptors**: 
-   - Log del response
-   - Registro de tiempo de respuesta
+   - `HttpResponseInterceptor`: agrega `traceId` y `meta` a la respuesta; persiste `HttpLog`
 
 ---
 
@@ -652,8 +693,19 @@ LockSlotRecord {
    - Usado en endpoint `/api/auth/login`
 
 3. **API Key Strategy** (`passport-custom`)
-   - Autenticación para servicios externos
-   - Validación mediante header `X-API-Key`
+   - Autenticación para servicios externos mediante header `x-api-key`
+   - Consulta `User.apiKey` (`select: false`) desde la DB del tenant en cada petición
+   - Usa `ContextIdFactory.getByRequest()` + `ModuleRef.resolve()` para obtener `RepositoryService` (request-scoped) desde el singleton de estrategia
+   - Nunca acepta API Key desde query string
+
+### Seguridad de Arranque
+
+Al iniciar la aplicación, `main.ts` valida `JWT_SECRET`:
+
+| Entorno | Condición | Comportamiento |
+|---------|-----------|----------------|
+| `production` | `JWT_SECRET` ausente o igual a `'your_jwt_secret'` | `logger.error` + `process.exit(1)` |
+| `development` | `JWT_SECRET` igual a `'your_jwt_secret'` | `logger.warn` — continúa |
 
 ### Roles y Permisos
 
@@ -664,15 +716,15 @@ LockSlotRecord {
 - `GUEST`: Huésped/cliente
 
 **Guards:**
-- `JwtAuthGuard`: Verifica token JWT válido
+- `ApiKeyOrJwtGuard`: Selecciona estrategia según headers disponibles
 - `RolesGuard`: Verifica que el usuario tenga el rol requerido
-- `ApiKeyGuard`: Verifica API key válida
 
 **Decoradores:**
 ```typescript
-@Public()              // Endpoint público (sin autenticación)
-@Roles('ADMIN')        // Requiere rol específico
-@ApiKey()              // Requiere API key
+@Public()                  // Endpoint público (sin autenticación)
+@Roles('ADMIN')            // Requiere rol específico
+@ApiKey()                  // Requiere API key
+@SkipTenantValidation()    // Omite TenantValidationInterceptor (ej: health checks)
 ```
 
 ### Flujo de Autenticación

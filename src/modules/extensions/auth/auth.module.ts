@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { JWT_EXPIRES_IN, JWT_SECRET } from 'src/config';
-import { UsersModule } from 'src/modules/core/users/users.module';
+import { UsersModule } from 'src/modules/core/iam/users/users.module';
 
 import { ApiKeyAuthGuard } from '../../../shared/auth/guards/api-key-auth.guard';
 import { ApiKeyOrJwtGuard } from '../../../shared/auth/guards/api-key-or-jwt.guard';

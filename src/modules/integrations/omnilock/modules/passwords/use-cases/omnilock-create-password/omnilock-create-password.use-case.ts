@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 
 import { OmnilockHttpMethodEnum } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
 import { OmnilockHttpClientUseCase } from '../../../../shared/omnilock-http-client/omnilock-http-client.use-case';
@@ -7,7 +7,7 @@ import {
   OmnilockCreatePasswordResponseDto,
 } from './omnilock-create-password.dto';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class OmnilockCreatePasswordUseCase {
   constructor(
     private readonly omnilockHttpClientUseCase: OmnilockHttpClientUseCase,

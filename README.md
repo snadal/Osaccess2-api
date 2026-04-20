@@ -18,145 +18,107 @@ OS Access 2 Service es un servicio backend propiedad de Omnitec Systems desarrol
 ### Variables de Entorno
 
 ```bash
-# Configuración básica
-API_VERSION=0.19.0
-NODE_ENV=development
+# Básico
+NODE_ENV=development        # 'production' activa reglas de seguridad estrictas
 PORT=56220
+API_VERSION=0.37.0
 
-# Servicios externos
-OSADMIN_SERVICE_URL_PRODUCTION=https://service.osadmin.cloud/api
-OSADMIN_SERVICE_URL_LOCAL=http://localhost:56210/api
-OMNILOCK_SERVICE_URL=https://api.rentandpass.com
-OSQUEUE_SERVICE_URL=
+# OSAdmin
+OSADMIN_SERVICE_ENV=local   # 'local' | 'production'
+OSADMIN_SERVICE_URL_PRODUCTION=https://service.osadmin.cloud
+OSADMIN_SERVICE_URL_LOCAL=http://localhost:56210
+
+# Base de datos
+DB_SYNCRONIZE=false
+DB_SQL_LOGGING=false
+
+# Health checks
+# Porcentaje de RAM total del sistema usado como límite de memoria (heap y RSS).
+# En producción se aplica sobre os.totalmem(). En desarrollo se usa 512 MB fijo.
+HEALTH_MEMORY_PERCENT=75    # 1-100, default 75
 
 # Autenticación
+# ⚠️  REQUERIDO en producción: debe ser un secreto fuerte y único.
+#     El servicio NO arrancará en producción si este valor está vacío
+#     o sigue siendo 'your_jwt_secret'.
 JWT_SECRET=your_jwt_secret
 JWT_EXPIRES_IN=30d
 
-# Base de datos
-B_DATA_SOURCE_SYNCRONIZE=false
-B_DATA_SOURCE_LOGGING=false
-B_DATA_SOURCE_SSL=false
+# Auth cookie
+AUTH_COOKIE_NAME=osaccess_at
+AUTH_COOKIE_DOMAIN=
+AUTH_COOKIE_SECURE=
+AUTH_COOKIE_SAMESITE=lax    # 'lax' | 'strict' | 'none'
+AUTH_COOKIE_MAX_AGE_MS=
 
-# AWS
-AWS_ACCESS_KEY_ID=************
-AWS_SECRET_ACCESS_KEY=********************************
-AWS_REGION=us-east-1
+# AWS SES
+AWS_SES_ACCESS_KEY_ID=************
+AWS_SES_SECRET_ACCESS_KEY=********************************
+AWS_SES_REGION=us-east-1
 ```
 
 ## Arquitectura
 
 ### Estructura Modular
 
-El servicio está organizado en 4 módulos principales:
-
-#### 1. **Core Module** (`src/modules/core/`)
-
-Módulo principal que contiene todas las entidades y funcionalidades del negocio:
-
-**Entidades Principales:**
-
-### **Tenant** - Configuración Multi-tenant
-
-Tabla principal con la configuración del sistema para cada tenant (hotel/edificio).
-
-Los Tenant se crean y gestionan desde el software paralelo OS Admin 2 Service.
-
-### **Jerarquía de Espacios Físicos:**
-
 ```
-Zone → Floor → Space → SubSpace → LockSlot → Lock
+AppModule
+├── SharedModule       ← global: auth, logging, pipes, interceptors
+├── HealthModule       ← GET /health (terminus: memory + disk)
+├── CoreModule         ← domain logic
+│   ├── IamModule          users, roles
+│   ├── AccessModule       access-credentials, access-keys, access-policies,
+│   │                      access-profiles, access-provisioning-tasks, access-schedulers
+│   ├── FacilitiesModule   buildings, floors, spaces, sub-spaces, space-tags,
+│   │                      card-readers, locks, lock-slots, gateways, gateway-slots
+│   ├── AuditModule        lock-slot-records
+│   ├── ObservabilityModule http-logs
+│   ├── NotificationsModule email-templates
+│   ├── OrganizationModule  tenant, extension-settings
+│   └── SupportModule      incidence-reports
+├── ExtensionsModule   ← API features (consume CoreModule)
+│   ├── AuthModule
+│   ├── StaffManagementModule
+│   ├── HotelManagementModule
+│   ├── SessionManagementModule
+│   ├── FacilitiesManagementModule
+│   ├── ObservabilityModule
+│   ├── DebugToolsModule
+│   ├── OmnilockExtensionModule
+│   └── RootModule
+├── IntegrationsModule ← external services
+│   ├── aws/ses
+│   ├── omnilock
+│   └── cardosaccess
+└── RepositoryModule   ← multi-tenant DataSource per request (OSAdmin)
 ```
 
-- **Zone** - Zonas del edificio (ej: Ala Norte, Ala Sur)
-- **Floor** - Pisos dentro de cada zona
-- **Space** - Espacios físicos (habitaciones, áreas comunes)
-- **SubSpace** - Sub-espacios dentro de un espacio
-- **LockSlot** - Ranuras de cerraduras en cada sub-espacio
-- **Lock** - Cerraduras físicas conectadas a las ranuras
+Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para documentación técnica completa.
 
-### **Jerarquía de Control de Acceso:**
+#### **Core Module** (`src/modules/core/`)
 
-```
-User → Permission → Method → Key
-```
+Contiene toda la lógica de negocio organizada en 8 grupos de dominio. Cada grupo expone sus feature modules a través de un barrel module (`iam.module.ts`, `access.module.ts`, etc.). `CoreModule` solo importa los 8 barrel modules, nunca los feature modules individuales.
 
-- **User** - Usuarios del sistema (huéspedes, staff, administradores)
-- **Permission** - Permisos de acceso que tiene un usuario
-- **Method** - Métodos de acceso (tarjeta, código, llave digital, etc.)
-- **Key** - Llaves específicas generadas para cada método
+Ver [CORE.md](./src/modules/core/CORE.md) para la arquitectura detallada del módulo core.
 
-### **Entidad de Auditoría:**
+#### **Health Module** (`src/modules/health/`)
 
-- **LockSlotActivity** - Registro de todas las actividades de acceso
-  - Conecta **LockSlot** y **Key** para registrar quién accedió a qué y cuándo
+Health check de infraestructura registrado directamente en `AppModule`. Usa `@nestjs/terminus`:
 
-### **Entidades Auxiliares:**
+- `GET /v1/health` — memoria heap, memoria RSS, espacio en disco
+- Público y sin validación de tenant
 
-- **Gateway/GatewaySlot** - Gateways de comunicación para cerraduras
-- **Encoder** - Codificadores de tarjetas
-- **EmailTemplate** - Plantillas de correo para notificaciones
+#### **Extensions Module** (`src/modules/extensions/`)
 
-**Funcionalidades:**
+Features de API que consumen `CoreModule`. Cada extensión encapsula su propia lógica de presentación sin duplicar la lógica de negocio del core.
 
-- CRUD completo para todas las entidades
-- Gestión de permisos granulares
-- Sistema de logging y auditoría
-- Health checks
+#### **Integrations Module** (`src/modules/integrations/`)
 
-#### 2. **Extension Module** (`src/modules/extension/`)
+Clientes de servicios externos: Omnilock (cerraduras), AWS SES (email), CardOSAccess (tarjetas). Aislados — no dependen de Core ni de Extensions.
 
-Módulo de extensiones y funcionalidades adicionales:
+#### **Repository Module** (`src/modules/repository/`)
 
-**Auth Module:**
-
-- Autenticación JWT y API Key
-- Guards de autorización por roles
-- Estrategias de autenticación múltiples
-- Validación de usuarios
-
-**Hotel Management:**
-
-- Funcionalidades específicas para hoteles
-- Gestión de check-in/check-out
-- Integración con sistemas de reservas
-
-**Passcode Method:**
-
-- Gestión de códigos de acceso
-- Generación y validación de códigos
-
-#### 3. **Integration Module** (`src/modules/integration/`)
-
-Módulo de integraciones con servicios externos:
-
-**Omnilock Integration:**
-
-- Gestión de cerraduras Omnilock
-- Sincronización de llaves digitales
-- Control remoto de cerraduras
-- Gestión de passwords y tarjetas
-- Comunicación con gateways
-
-**AWS Integration:**
-
-- Envío de emails con SES
-- Notificaciones automáticas
-
-**CardOSAccess Integration:**
-
-- Integración con sistema de tarjetas
-- Gestión de parámetros de tarjetas
-
-#### 4. **Repository Module** (`src/modules/repository/`)
-
-Módulo de acceso a datos externos y persistencia:
-
-**OSAdmin Integration:**
-
-- Comunicación con servicio OSAdmin
-- Unica base de datos por cada tenant
-- Sincronización de datos
+`RepositoryService` crea un `DataSource` TypeORM por tenant en cada request, usando la configuración de base de datos obtenida desde OSAdmin.
 
 ## Funcionalidades Principales
 
@@ -207,9 +169,10 @@ Usuario (User)
 ### Autenticación y Autorización
 
 - **JWT Tokens**: Autenticación segura con tokens
-- **API Keys**: Autenticación para servicios externos
+- **API Keys**: Autenticación para servicios externos mediante el header `x-api-key` (las API Keys se validan contra la base de datos del tenant, no con claves hardcoded)
 - **Roles y Permisos**: Sistema de roles (ROOT, ADMIN, STAFF, GUEST)
 - **Guards Globales**: Protección automática de endpoints
+- **`@SkipTenantValidation()`**: Decorator para rutas que no requieren tenant (ej: health checks)
 
 ### Integraciones Externas
 
@@ -327,8 +290,16 @@ CMD ["npm", "run", "start:prod"]
 
 ### Health Checks
 
-- `GET /api/health` - Estado del servicio
-- Verificación de conectividad con servicios externos
+`GET /v1/health` — endpoint público, sin autenticación ni tenant. Devuelve `200 OK` o `503 Service Unavailable`.
+
+| Check | Descripción |
+|-------|-------------|
+| `memory_heap` | V8 heap usado vs. límite configurado (`HEALTH_MEMORY_PERCENT`) |
+| `memory_rss` | Memoria RSS total del proceso vs. mismo límite |
+| `disk` | Uso de disco — alerta si supera el 90% |
+| `process` | Uptime, versión de Node, PID |
+
+El límite de memoria se calcula en tiempo de arranque: en producción es `HEALTH_MEMORY_PERCENT`% de la RAM total del sistema; en desarrollo es fijo en 512 MB.
 
 ### Logging
 
@@ -342,7 +313,8 @@ CMD ["npm", "run", "start:prod"]
 ### Autenticación
 
 - JWT con expiración configurable
-- API Keys para servicios externos
+- JWT_SECRET validado al arranque: fallo inmediato (`process.exit`) en producción si falta o es el valor por defecto inseguro
+- API Keys validadas contra la base de datos del tenant (campo `user.apiKey`, `select: false`). Solo se aceptan desde el header `x-api-key`
 - Validación de credenciales con bcrypt
 
 ### Autorización

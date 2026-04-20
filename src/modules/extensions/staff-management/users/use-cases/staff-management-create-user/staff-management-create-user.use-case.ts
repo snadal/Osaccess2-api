@@ -1,24 +1,23 @@
-import { BadRequestException, Inject, Injectable, Scope } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
-import { Request } from 'express';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/extension-settings/entities/extension-settings.entity';
-import { PERMISSION_ENTITY_TYPE_ENUM } from 'src/modules/core/permissions/entities/permission.entity';
-import { CreatePermissionUseCase } from 'src/modules/core/permissions/use-cases/create-permission/create-permission.use-case';
-import { PROFILE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/profiles/entities/profile.entity';
-import { GetProfileUseCase } from 'src/modules/core/profiles/use-cases/get-profile/get-profile.use-case';
-import { User } from 'src/modules/core/users/entities/user.entity';
-import { CreateUserUseCase } from 'src/modules/core/users/use-cases/create-user/create-user.use-case';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
+import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
+import { ACCESS_PROFILE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
+import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { StaffManagementCreateUserDto } from './staff-management-create-user.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class StaffManagementCreateUserUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly createUserUseCase: CreateUserUseCase,
-    private readonly createPermissionUseCase: CreatePermissionUseCase,
-    private readonly getProfileUseCase: GetProfileUseCase,
+    private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
+    private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
   ) {}
 
   async execute(
@@ -36,35 +35,37 @@ export class StaffManagementCreateUserUseCase {
 
     const createdUser = userResponse.data;
 
-    // Determine permission type based on whether user has a profile with entities
-    // PROFILE_BASED requires a profile with buildings/floors/spaces/subSpaces
-    // INDIVIDUAL allows empty entities (permission to be edited later)
-    let permissionType = PERMISSION_ENTITY_TYPE_ENUM.INDIVIDUAL;
+    // Determine accessPolicy type based on whether user has a accessProfile with entities
+    // ACCESS_PROFILE_BASED requires a accessProfile with buildings/floors/spaces/subSpaces
+    // INDIVIDUAL allows empty entities (accessPolicy to be edited later)
+    let accessPolicyType = ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL;
 
-    if (createdUser.profileId) {
+    if (createdUser.accessProfileId) {
       try {
-        const profileResponse = await this.getProfileUseCase.execute({
-          id: createdUser.profileId,
-          includeRelations: [
-            PROFILE_ENTITY_INCLUDE_ENUM.BUILDINGS,
-            PROFILE_ENTITY_INCLUDE_ENUM.FLOORS,
-            PROFILE_ENTITY_INCLUDE_ENUM.SPACES,
-            PROFILE_ENTITY_INCLUDE_ENUM.SUB_SPACES,
-          ],
-        });
-        const profile = profileResponse.data;
+        const accessProfileResponse =
+          await this.getAccessProfileUseCase.execute({
+            id: createdUser.accessProfileId,
+            includeRelations: [
+              ACCESS_PROFILE_ENTITY_INCLUDE_ENUM.BUILDINGS,
+              ACCESS_PROFILE_ENTITY_INCLUDE_ENUM.FLOORS,
+              ACCESS_PROFILE_ENTITY_INCLUDE_ENUM.SPACES,
+              ACCESS_PROFILE_ENTITY_INCLUDE_ENUM.SUB_SPACES,
+            ],
+          });
+        const accessProfile = accessProfileResponse.data;
         const hasEntities =
-          (profile.buildings && profile.buildings.length > 0) ||
-          (profile.floors && profile.floors.length > 0) ||
-          (profile.spaces && profile.spaces.length > 0) ||
-          (profile.subSpaces && profile.subSpaces.length > 0);
+          (accessProfile.buildings && accessProfile.buildings.length > 0) ||
+          (accessProfile.floors && accessProfile.floors.length > 0) ||
+          (accessProfile.spaces && accessProfile.spaces.length > 0) ||
+          (accessProfile.subSpaces && accessProfile.subSpaces.length > 0);
 
         if (hasEntities) {
-          permissionType = PERMISSION_ENTITY_TYPE_ENUM.PROFILE_BASED;
+          accessPolicyType =
+            ACCESS_POLICY_ENTITY_TYPE_ENUM.ACCESS_PROFILE_BASED;
         }
       } catch {
-        // Profile lookup failed, use INDIVIDUAL
-        permissionType = PERMISSION_ENTITY_TYPE_ENUM.INDIVIDUAL;
+        // AccessProfile lookup failed, use INDIVIDUAL
+        accessPolicyType = ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL;
       }
     }
 
@@ -74,16 +75,15 @@ export class StaffManagementCreateUserUseCase {
     validTo.setFullYear(validTo.getFullYear() + 1);
 
     // Get the user ID from request (the user creating this staff)
-    const userFromRequest = (this.request as any).user;
-    const createdById = userFromRequest?.id || createdUser.id;
+    const createdById = this.requestContext.currentUser?.id ?? createdUser.id;
 
-    // Create permission for the staff
-    // If PROFILE_BASED: uses entities from profile (no entities needed in DTO)
-    // If INDIVIDUAL: creates empty permission to be edited later
-    await this.createPermissionUseCase.execute({
+    // Create accessPolicy for the staff
+    // If ACCESS_PROFILE_BASED: uses entities from accessProfile (no entities needed in DTO)
+    // If INDIVIDUAL: creates empty accessPolicy to be edited later
+    await this.createAccessPolicyUseCase.execute({
       ownerId: createdUser.id,
       createdById,
-      type: permissionType,
+      type: accessPolicyType,
       validFrom,
       validTo,
       extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,

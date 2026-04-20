@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import type { Repository, UpdateResult } from 'typeorm';
+import type { ObjectLiteral, Repository, UpdateResult } from 'typeorm';
 
 /**
  * Base options interface for repository operations
@@ -17,7 +17,7 @@ export interface BaseRepositoryOptions {
 /**
  * Parameters interface for checkConflictByFieldName operation
  */
-export interface CheckConflictByFieldNameParams<T>
+export interface CheckConflictByFieldNameParams<T extends ObjectLiteral>
   extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
@@ -56,7 +56,8 @@ export interface CheckConflictByFieldNameParams<T>
 /**
  * Parameters interface for getEntityByFieldName operation
  */
-export interface GetEntityByFieldNameParams<T> extends BaseRepositoryOptions {
+export interface GetEntityByFieldNameParams<T extends ObjectLiteral>
+  extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
   /** The ID to search for */
@@ -68,7 +69,8 @@ export interface GetEntityByFieldNameParams<T> extends BaseRepositoryOptions {
 /**
  * Parameters interface for getEntitiesByFieldName operation
  */
-export interface GetEntitiesByFieldNameParams<T> extends BaseRepositoryOptions {
+export interface GetEntitiesByFieldNameParams<T extends ObjectLiteral>
+  extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
   /** Array of values to search for */
@@ -80,7 +82,8 @@ export interface GetEntitiesByFieldNameParams<T> extends BaseRepositoryOptions {
 /**
  * Parameters interface for validateEntityExists operation
  */
-export interface ValidateEntityExistsParams<T> extends BaseRepositoryOptions {
+export interface ValidateEntityExistsParams<T extends ObjectLiteral>
+  extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
   /** The ID to search for */
@@ -92,7 +95,8 @@ export interface ValidateEntityExistsParams<T> extends BaseRepositoryOptions {
 /**
  * Parameters interface for validateEntitiesExist operation
  */
-export interface ValidateEntitiesExistParams<T> extends BaseRepositoryOptions {
+export interface ValidateEntitiesExistParams<T extends ObjectLiteral>
+  extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
   /** Array of IDs to search for */
@@ -104,7 +108,8 @@ export interface ValidateEntitiesExistParams<T> extends BaseRepositoryOptions {
 /**
  * Parameters interface for save operation
  */
-export interface SaveParams<T> extends BaseRepositoryOptions {
+export interface SaveParams<T extends ObjectLiteral>
+  extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
   /** The entity to save */
@@ -116,7 +121,8 @@ export interface SaveParams<T> extends BaseRepositoryOptions {
 /**
  * Parameters interface for update operation
  */
-export interface UpdateParams<T> extends BaseRepositoryOptions {
+export interface UpdateParams<T extends ObjectLiteral>
+  extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
   /** The ID or criteria to identify the entity to update */
@@ -146,12 +152,12 @@ export interface GetEntitiesByQueryBuilderParams extends BaseRepositoryOptions {
 /**
  * Parameters interface for applyFieldSelection operation
  */
-export interface ApplyFieldSelectionParams<T> {
+export interface ApplyFieldSelectionParams<T extends ObjectLiteral> {
   /** The TypeORM query builder */
   queryBuilder: any;
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Array of field names to select */
   fields?: string[];
@@ -160,12 +166,12 @@ export interface ApplyFieldSelectionParams<T> {
 /**
  * Parameters interface for applySensitiveFields operation
  */
-export interface ApplySensitiveFieldsParams<T> {
+export interface ApplySensitiveFieldsParams<T extends ObjectLiteral> {
   /** The TypeORM query builder */
   queryBuilder: any;
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Array of sensitive field names to include */
   sensitiveFields: string[];
@@ -174,12 +180,12 @@ export interface ApplySensitiveFieldsParams<T> {
 /**
  * Parameters interface for applyRelations operation
  */
-export interface ApplyRelationsParams<T> {
+export interface ApplyRelationsParams<T extends ObjectLiteral> {
   /** The TypeORM query builder */
   queryBuilder: any;
   /** The TypeORM repository */
   repository: Repository<T>;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Array of relation names to include */
   relations: string[] | string;
@@ -191,7 +197,7 @@ export interface ApplyRelationsParams<T> {
 export interface ApplyActiveFilterParams {
   /** The TypeORM query builder */
   queryBuilder: any;
-  /** The entity alias used in the query builder (e.g., 'user', 'permission') */
+  /** The entity alias used in the query builder (e.g., 'user', 'accessPolicy') */
   alias: string;
   /** Whether to include deleted records (default: false) */
   includeDeleted?: boolean;
@@ -212,7 +218,7 @@ export interface ApplyPaginationParams {
 /**
  * Parameters interface for applySorting operation
  */
-export interface ApplySortingParams<T> {
+export interface ApplySortingParams<T extends ObjectLiteral> {
   /** The TypeORM query builder */
   queryBuilder: any;
   /** The TypeORM repository */
@@ -228,7 +234,7 @@ export interface ApplySortingParams<T> {
 /**
  * Parameters interface for validateEntitySensitiveFields operation
  */
-export interface ValidateEntitySensitiveFieldsParams<T>
+export interface ValidateEntitySensitiveFieldsParams<T extends ObjectLiteral>
   extends BaseRepositoryOptions {
   /** The TypeORM repository */
   repository: Repository<T>;
@@ -240,7 +246,7 @@ export interface ValidateEntitySensitiveFieldsParams<T>
  * RepositoryUtils Class
  *
  * Centralized repository utilities for common database operations
- * Provides methods for conflict checking, entity validation, and existence verification
+ * Provides accessCredentials for conflict checking, entity validation, and existence verification
  *
  * Features:
  * - Name conflict detection for entities
@@ -288,7 +294,7 @@ export class RepositoryUtils {
    * });
    * // Throws: "Distributor with name 'Distributor ABC' already exists"
    */
-  static async checkConflictByFieldName<T>(
+  static async checkConflictByFieldName<T extends ObjectLiteral>(
     params: CheckConflictByFieldNameParams<T>,
   ): Promise<void> {
     const {
@@ -427,7 +433,7 @@ export class RepositoryUtils {
    * });
    * // Throws BadRequestException if 'externalId' field doesn't exist in User entity
    */
-  static async getEntityByFieldName<T>(
+  static async getEntityByFieldName<T extends ObjectLiteral>(
     params: GetEntityByFieldNameParams<T>,
   ): Promise<T> {
     const { repository, id, fieldName = 'id', logger } = params;
@@ -502,7 +508,7 @@ export class RepositoryUtils {
    * });
    * // Throws BadRequestException if 'externalId' field doesn't exist in User entity
    */
-  static async getEntitiesByFieldName<T>(
+  static async getEntitiesByFieldName<T extends ObjectLiteral>(
     params: GetEntitiesByFieldNameParams<T>,
   ): Promise<T[]> {
     const { repository, ids, fieldName = 'id', logger } = params;
@@ -574,7 +580,7 @@ export class RepositoryUtils {
    * });
    * // Throws NotFoundException if user doesn't exist
    */
-  static async validateEntityExists<T>(
+  static async validateEntityExists<T extends ObjectLiteral>(
     params: ValidateEntityExistsParams<T>,
   ): Promise<void> {
     const { repository, id, fieldName = 'id', logger } = params;
@@ -612,7 +618,7 @@ export class RepositoryUtils {
    * });
    * // Throws NotFoundException if any user doesn't exist
    */
-  static async validateEntitiesExist<T>(
+  static async validateEntitiesExist<T extends ObjectLiteral>(
     params: ValidateEntitiesExistParams<T>,
   ): Promise<void> {
     const { repository, ids, fieldName = 'id', logger } = params;
@@ -651,7 +657,9 @@ export class RepositoryUtils {
    *   logger: this.logger
    * });
    */
-  static async save<T>(params: SaveParams<T>): Promise<T> {
+  static async save<T extends ObjectLiteral>(
+    params: SaveParams<T>,
+  ): Promise<T> {
     const { repository, entity, operation, logger } = params;
 
     const resolvedEntityName = this.getEntityName(repository);
@@ -672,7 +680,7 @@ export class RepositoryUtils {
   /**
    * Updates an entity in the database with proper error handling
    * Provides consistent error logging and exception handling for update operations
-   * This method only updates the specified fields without affecting other fields
+   * This accessCredential only updates the specified fields without affecting other fields
    * Validates that all fields to update exist in the entity before performing the update
    * @param params Parameters object
    * @param params.repository The TypeORM repository
@@ -704,7 +712,9 @@ export class RepositoryUtils {
    *   logger: this.logger
    * });
    */
-  static async update<T>(params: UpdateParams<T>): Promise<UpdateResult> {
+  static async update<T extends ObjectLiteral>(
+    params: UpdateParams<T>,
+  ): Promise<UpdateResult> {
     const { repository, criteria, partialEntity, operation, logger } = params;
 
     const resolvedEntityName = this.getEntityName(repository);
@@ -749,7 +759,7 @@ export class RepositoryUtils {
    *   logger: this.logger
    * });
    */
-  static async getEntityByQueryBuilder<T>(
+  static async getEntityByQueryBuilder<T extends ObjectLiteral>(
     params: GetEntityByQueryBuilderParams,
   ): Promise<T | null> {
     const { queryBuilder, logger } = params;
@@ -783,7 +793,7 @@ export class RepositoryUtils {
    *   logger: this.logger
    * });
    */
-  static async getEntitiesByQueryBuilder<T>(
+  static async getEntitiesByQueryBuilder<T extends ObjectLiteral>(
     params: GetEntitiesByQueryBuilderParams,
   ): Promise<[T[], number]> {
     const { queryBuilder, logger } = params;
@@ -816,7 +826,7 @@ export class RepositoryUtils {
    * // Returns: ['createdBy'] if 'tenants' doesn't exist in Cluster entity
    * // Throws: "The following relations are not valid for Cluster: tenants"
    */
-  static validateEntityRelations<T>(
+  static validateEntityRelations<T extends ObjectLiteral>(
     repository: Repository<T>,
     requestedRelations: string[] | string,
   ): string[] {
@@ -871,7 +881,7 @@ export class RepositoryUtils {
    * // Returns: 'name' if it exists in Cluster entity
    * // Throws: "Invalid sort field for Cluster: invalidField"
    */
-  static validateEntitySortField<T>(
+  static validateEntitySortField<T extends ObjectLiteral>(
     repository: Repository<T>,
     sortField: string,
   ): string {
@@ -908,12 +918,12 @@ export class RepositoryUtils {
    * @example
    * const validSensitiveFields = RepositoryUtils.validateEntitySensitiveFields({
    *   repository: this.clusterRepository,
-   *   requestedSensitiveFields: ['databasePassword', 'apiKey'],
+   *   requestedSensitiveFields: ['databasePassword', 'apiAccessKey'],
    * });
-   * // Returns: ['databasePassword'] if 'apiKey' doesn't exist in Cluster entity
-   * // Throws: "The following sensitive fields are not valid for Cluster: apiKey"
+   * // Returns: ['databasePassword'] if 'apiAccessKey' doesn't exist in Cluster entity
+   * // Throws: "The following sensitive fields are not valid for Cluster: apiAccessKey"
    */
-  static validateEntitySensitiveFields<T>(
+  static validateEntitySensitiveFields<T extends ObjectLiteral>(
     params: ValidateEntitySensitiveFieldsParams<T>,
   ): string[] {
     const { repository, requestedSensitiveFields } = params;
@@ -949,7 +959,7 @@ export class RepositoryUtils {
    * // Returns: ['name', 'description'] if 'invalidField' doesn't exist in Cluster entity
    * // Throws: "The following fields are not valid for Cluster: invalidField"
    */
-  static validateEntityFields<T>(
+  static validateEntityFields<T extends ObjectLiteral>(
     repository: Repository<T>,
     requestedFields: string[],
   ): string[] {
@@ -982,15 +992,29 @@ export class RepositoryUtils {
    *   fields: ['name', 'email']
    * });
    */
-  static applyFieldSelection<T>(params: ApplyFieldSelectionParams<T>): void {
+  static applyFieldSelection<T extends ObjectLiteral>(
+    params: ApplyFieldSelectionParams<T>,
+  ): void {
     const { queryBuilder, repository, alias, fields } = params;
 
-    if (fields?.length > 0) {
+    if (fields && fields.length > 0) {
       // Validate that all requested fields exist in the entity
       const validFields = this.validateEntityFields(repository, fields);
 
-      const selectedFields = validFields.map(field => `${alias}.${field}`);
-      queryBuilder.select(selectedFields);
+      // Only real columns can be selected. RelationId properties are virtual.
+      const entityColumns = this.getEntityColumns(repository);
+      const selectableFields = validFields.filter(field =>
+        entityColumns.includes(field),
+      );
+
+      const selectedFields = selectableFields.map(field => `${alias}.${field}`);
+
+      // If the request only asks for virtual fields (e.g. RelationId), select id at minimum.
+      if (selectedFields.length > 0) {
+        queryBuilder.select(selectedFields);
+      } else {
+        queryBuilder.select(`${alias}.id`);
+      }
 
       // Always include id field
       if (!selectedFields.includes(`${alias}.id`)) {
@@ -1017,7 +1041,9 @@ export class RepositoryUtils {
    *   sensitiveFields: ['password']
    * });
    */
-  static applySensitiveFields<T>(params: ApplySensitiveFieldsParams<T>): void {
+  static applySensitiveFields<T extends ObjectLiteral>(
+    params: ApplySensitiveFieldsParams<T>,
+  ): void {
     const { queryBuilder, repository, alias, sensitiveFields } = params;
 
     if (!sensitiveFields || sensitiveFields.length === 0) {
@@ -1050,10 +1076,12 @@ export class RepositoryUtils {
    *   queryBuilder,
    *   repository: this.userRepository,
    *   alias: 'user',
-   *   relations: ['permissions', 'roles']
+   *   relations: ['accessPolicies', 'roles']
    * });
    */
-  static applyRelations<T>(params: ApplyRelationsParams<T>): void {
+  static applyRelations<T extends ObjectLiteral>(
+    params: ApplyRelationsParams<T>,
+  ): void {
     const { queryBuilder, repository, alias, relations } = params;
 
     if (!relations || relations.length === 0) {
@@ -1137,7 +1165,9 @@ export class RepositoryUtils {
    *   order: 'ASC'
    * });
    */
-  static applySorting<T>(params: ApplySortingParams<T>): void {
+  static applySorting<T extends ObjectLiteral>(
+    params: ApplySortingParams<T>,
+  ): void {
     const { queryBuilder, repository, alias, sort, order } = params;
 
     const validatedSortField = this.validateEntitySortField(repository, sort);
@@ -1150,7 +1180,7 @@ export class RepositoryUtils {
    * @param defaultName Default name to use if metadata is not available (default: 'Entity')
    * @returns The entity name from metadata or the default name
    */
-  private static getEntityName<T>(
+  private static getEntityName<T extends ObjectLiteral>(
     repository: Repository<T> | undefined,
     defaultName: string = 'Entity',
   ): string {
@@ -1162,8 +1192,23 @@ export class RepositoryUtils {
    * @param repository The TypeORM repository
    * @returns Array of column property names
    */
-  private static getEntityColumns<T>(repository: Repository<T>): string[] {
+  private static getEntityColumns<T extends ObjectLiteral>(
+    repository: Repository<T>,
+  ): string[] {
     return repository.metadata.columns.map(col => col.propertyName);
+  }
+
+  /**
+   * Gets all relation id property names from entity metadata (RelationId decorator)
+   * @param repository The TypeORM repository
+   * @returns Array of relation id property names
+   */
+  private static getEntityRelationIds<T extends ObjectLiteral>(
+    repository: Repository<T>,
+  ): string[] {
+    return repository.metadata.relationIds.map(
+      relationId => relationId.propertyName,
+    );
   }
 
   /**
@@ -1171,7 +1216,9 @@ export class RepositoryUtils {
    * @param repository The TypeORM repository
    * @returns Array of relation property names
    */
-  private static getEntityRelations<T>(repository: Repository<T>): string[] {
+  private static getEntityRelations<T extends ObjectLiteral>(
+    repository: Repository<T>,
+  ): string[] {
     return repository.metadata.relations.map(relation => relation.propertyName);
   }
 
@@ -1181,7 +1228,7 @@ export class RepositoryUtils {
    * @param fieldName The field name to validate
    * @throws BadRequestException if field doesn't exist in the entity
    */
-  private static validateFieldExists<T>(
+  private static validateFieldExists<T extends ObjectLiteral>(
     repository: Repository<T>,
     fieldName: string,
   ): void {
@@ -1203,17 +1250,21 @@ export class RepositoryUtils {
    * @returns Array of valid field names
    * @throws BadRequestException if any field doesn't exist in the entity
    */
-  private static validateFieldsExist<T>(
+  private static validateFieldsExist<T extends ObjectLiteral>(
     repository: Repository<T>,
     fieldNames: string[],
     errorMessagePrefix: string = 'fields',
   ): string[] {
     const resolvedEntityName = this.getEntityName(repository);
     const entityColumns = this.getEntityColumns(repository);
+    const entityRelationIds = this.getEntityRelationIds(repository);
+    const validEntityFields = Array.from(
+      new Set([...entityColumns, ...entityRelationIds]),
+    );
 
     // Validate that all requested fields exist in the entity
     const invalidFields = fieldNames.filter(
-      field => !entityColumns.includes(field),
+      field => !validEntityFields.includes(field),
     );
 
     if (invalidFields.length > 0) {
@@ -1223,7 +1274,7 @@ export class RepositoryUtils {
     }
 
     // Return only the valid fields
-    return fieldNames.filter(field => entityColumns.includes(field));
+    return fieldNames.filter(field => validEntityFields.includes(field));
   }
 }
 

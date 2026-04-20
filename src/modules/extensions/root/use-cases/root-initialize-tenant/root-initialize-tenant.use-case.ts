@@ -3,13 +3,14 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Scope,
 } from '@nestjs/common';
-import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.utils';
-import { Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { CreateTenantUseCase } from 'src/modules/core/tenant/use-cases/create-tenant/create-tenant.use-case';
-import { GetTenantUseCase } from 'src/modules/core/tenant/use-cases/get-tenant/get-tenant.use-case';
-import { LaunchTenantSeedUseCase } from 'src/modules/core/tenant/use-cases/launch-tenant-seed/launch-tenant-seed.use-case';
-import { UpdateTenantUseCase } from 'src/modules/core/tenant/use-cases/update-tenant/update-tenant.use-case';
+import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.lib';
+import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
+import { CreateTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/create-tenant/create-tenant.use-case';
+import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/get-tenant/get-tenant.use-case';
+import { LaunchTenantSeedUseCase } from 'src/modules/core/organization/tenant/use-cases/launch-tenant-seed/launch-tenant-seed.use-case';
+import { UpdateTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/clients/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -21,7 +22,7 @@ import { RootInitializeTenantDto } from './root-initialize-tenant.dto';
  * Called by OSAdmin Service.
  */
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class RootInitializeTenantUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
@@ -141,10 +142,10 @@ export class RootInitializeTenantUseCase {
     if (!tenant.omnilockHotelData) {
       this.logger.info(
         this.constructor.name,
-        `Tenant has no omnilockHotelData. Starting Omnilock credential and hotel sync.`,
+        `Tenant has no omnilockHotelData. Starting Omnilock access-credential and hotel sync.`,
       );
 
-      const { data: omnilockCredentials } =
+      const { data: omnilockAccessCredentials } =
         await this.omnilockGetCredentialsUseCase.execute({
           omnilockServiceUrl,
           omnilockId,
@@ -153,8 +154,8 @@ export class RootInitializeTenantUseCase {
       const omnilockHotelInfo =
         await this.omnilockGetClientHotelInfoUseCase.execute({
           omnilockServiceUrl,
-          clientId: omnilockCredentials.omnilockClientId,
-          clientSecret: omnilockCredentials.omnilockClientSecret,
+          clientId: omnilockAccessCredentials.omnilockClientId,
+          clientSecret: omnilockAccessCredentials.omnilockClientSecret,
         });
 
       if (!omnilockHotelInfo.data.hotelInfo) {

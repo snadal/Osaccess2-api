@@ -1,16 +1,14 @@
 import {
-  Inject,
   Injectable,
   NotFoundException,
   Scope,
   UnauthorizedException,
 } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
-import { Request } from 'express';
-import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/http-logs/entities/http-log.entity';
-import { CreateHttpLogUseCase } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.use-case';
+import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/observability/http-logs/entities/http-log.entity';
+import { CreateHttpLogUseCase } from 'src/modules/core/observability/http-logs/use-cases/create-http-log/create-http-log.use-case';
 import { OMNILOCK_KEYS } from 'src/modules/integrations/omnilock/constants/omnilock-keys.constant';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import {
@@ -21,7 +19,7 @@ import {
 @Injectable({ scope: Scope.REQUEST })
 export class OmnilockLoginUseCase {
   constructor(
-    @Inject(REQUEST) private readonly request: Request,
+    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly createHttpLogUseCase: CreateHttpLogUseCase,
   ) {}
@@ -44,7 +42,7 @@ export class OmnilockLoginUseCase {
     let effectiveOmnilockServiceUrl = omnilockServiceUrl;
     if (!effectiveOmnilockServiceUrl) {
       // Retrieve tenant information only when the URL is not provided.
-      const tenant = this.request.tenant;
+      const tenant = this.requestContext.tenant;
       if (!tenant) {
         throw new Error(
           'Tenant not found on request and omnilockServiceUrl is not provided.',
@@ -61,7 +59,7 @@ export class OmnilockLoginUseCase {
     let effectiveClientId = clientId;
     let effectiveClientSecret = clientSecret;
     if (!effectiveClientId || !effectiveClientSecret) {
-      const tenant = this.request.tenant;
+      const tenant = this.requestContext.tenant;
       // Retrieve Omnilock credentials from the predefined list
       const omnilockCredentials = OMNILOCK_KEYS.find(
         key => key.id === tenant?.omnilockId,
@@ -193,7 +191,7 @@ export class OmnilockLoginUseCase {
   }): Promise<void> {
     try {
       const responseTime = Date.now() - params.startTime;
-      const user = (this.request as any)?.user;
+      const user = this.requestContext.currentUser;
       await this.createHttpLogUseCase.execute({
         direction: HTTP_LOG_DIRECTION_ENUM.OUTBOUND,
         method: params.method,
@@ -209,9 +207,12 @@ export class OmnilockLoginUseCase {
             ? JSON.stringify(params.responseBody)
             : undefined,
         errorMessage: params.errorMessage,
-        traceId: (this.request as any)?.traceId,
-        userId: user?.authType === 'apikey' ? undefined : user?.id,
-        apiKeyId: user?.authType === 'apikey' ? user?.apiKeyId : undefined,
+        traceId: this.requestContext.traceId,
+        userId: (user as any)?.authType === 'apikey' ? undefined : user?.id,
+        apiKeyId:
+          (user as any)?.authType === 'apikey'
+            ? (user as any)?.apiKeyId
+            : undefined,
       });
     } catch (e) {
       this.logger.warn(

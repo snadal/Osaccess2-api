@@ -3,7 +3,7 @@ import { Global, Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
 import { LoggingModule } from './logging/logging.module';
-import { MonitoringModule } from './monitoring/monitoring.module';
+import { ObservabilityModule } from './monitoring/monitoring.module';
 import { PipesModule } from './pipes/pipes.module';
 
 /**
@@ -18,7 +18,7 @@ import { PipesModule } from './pipes/pipes.module';
  * - AuthModule: Authentication and authorization
  * - PipesModule: Request validation and transformation
  * - LoggingModule: Logging, tracing, and error handling
- * - MonitoringModule: Performance monitoring and timeouts
+ * - ObservabilityModule: Performance monitoring and timeouts
  * - CommonModule: Shared DTOs, decorators, and utilities
  *
  * Benefits:
@@ -35,7 +35,7 @@ import { PipesModule } from './pipes/pipes.module';
     AuthModule, // Authentication and authorization system
     PipesModule, // Request validation and transformation
     LoggingModule, // Logging, tracing, and error handling
-    MonitoringModule, // Performance monitoring and timeouts
+    ObservabilityModule, // Performance monitoring and timeouts
     CommonModule, // Shared DTOs, decorators, and utilities
   ],
   providers: [
@@ -46,7 +46,7 @@ import { PipesModule } from './pipes/pipes.module';
     AuthModule,
     PipesModule,
     LoggingModule,
-    MonitoringModule,
+    ObservabilityModule,
     CommonModule,
   ],
 })

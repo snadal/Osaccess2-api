@@ -1,0 +1,34 @@
+import {
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Version,
+} from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonDeleteResponseDto } from 'src/shared/common/dto';
+
+import { DeletePinCodeDto } from './delete-pin-code.dto';
+import { DeletePinCodeUseCase } from './delete-pin-code.use-case';
+
+@SwaggerDecorator('Core - AccessKeys - Pin Codes')
+@Controller()
+export class DeletePinCodeController {
+  constructor(private readonly deletePinCodeUseCase: DeletePinCodeUseCase) {}
+
+  @Delete('access-keys/pin-codes/:id')
+  @Version('1')
+  @ApiOperation({
+    summary: 'Delete pin code by id',
+  })
+  @HttpCode(HttpStatus.OK)
+  async deletePinCode(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<CommonDeleteResponseDto> {
+    const deletePinCodeDto: DeletePinCodeDto = { id };
+    return await this.deletePinCodeUseCase.execute(deletePinCodeDto);
+  }
+}

@@ -61,7 +61,7 @@ export class StaffManagementUpdateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  profileId?: number;
+  accessProfileId?: number;
 
   @ApiPropertyOptional({
     type: Boolean,

@@ -1,5 +1,5 @@
-import { type Tenant } from 'src/modules/core/tenant/entities/tenant.entity';
-import { type User as AppUser } from 'src/modules/core/users/entities/user.entity';
+import { type User as AppUser } from 'src/modules/core/iam/users/entities/user.entity';
+import { type Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 
 declare global {
   namespace Express {

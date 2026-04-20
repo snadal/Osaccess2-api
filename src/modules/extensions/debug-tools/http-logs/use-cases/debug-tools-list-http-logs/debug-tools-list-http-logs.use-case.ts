@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { HttpLog } from 'src/modules/core/http-logs/entities/http-log.entity';
-import { ListHttpLogsUseCase } from 'src/modules/core/http-logs/use-cases/list-http-logs/list-http-logs.use-case';
+import { HttpLog } from 'src/modules/core/observability/http-logs/entities/http-log.entity';
+import { ListHttpLogsUseCase } from 'src/modules/core/observability/http-logs/use-cases/list-http-logs/list-http-logs.use-case';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
 import { DebugToolsListHttpLogsDto } from './debug-tools-list-http-logs.dto';

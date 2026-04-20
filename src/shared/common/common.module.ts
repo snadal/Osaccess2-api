@@ -1,5 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 
+import { RequestContextService } from './request-context/request-context.service';
+
 /**
  * Common Module
  *
@@ -8,6 +10,7 @@ import { Global, Module } from '@nestjs/common';
  * - Common decorators for documentation and configuration
  * - Utility functions for common operations
  * - Shared types and interfaces
+ * - RequestContextService: centralizes access to user, tenant, traceId per request
  *
  * Features:
  * - Standardized response formats (list, single, delete, restore)
@@ -18,12 +21,7 @@ import { Global, Module } from '@nestjs/common';
  */
 @Global()
 @Module({
-  providers: [
-    // No providers needed - this module only exports common resources
-  ],
-  exports: [
-    // Export all common resources for use across the application
-    // DTOs, decorators, and utils are exported through their respective index files
-  ],
+  providers: [RequestContextService],
+  exports: [RequestContextService],
 })
 export class CommonModule {}

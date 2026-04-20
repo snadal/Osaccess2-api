@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
-import { MethodsModule } from 'src/modules/core/methods/methods.module';
-import { PermissionsModule } from 'src/modules/core/permissions/permissions.module';
-import { ProfilesModule } from 'src/modules/core/profiles/profiles.module';
-import { UsersModule } from 'src/modules/core/users/users.module';
+import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
+import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
+import { AccessProfilesModule } from 'src/modules/core/access/access-profiles/access-profiles.module';
+import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { StaffManagementCreateUserController } from './use-cases/staff-management-create-user/staff-management-create-user.controller';
 import { StaffManagementCreateUserUseCase } from './use-cases/staff-management-create-user/staff-management-create-user.use-case';
 import { StaffManagementDeleteUserController } from './use-cases/staff-management-delete-user/staff-management-delete-user.controller';
 import { StaffManagementDeleteUserUseCase } from './use-cases/staff-management-delete-user/staff-management-delete-user.use-case';
-import { StaffManagementGenerateUserCredentialsController } from './use-cases/staff-management-generate-user-credentials/staff-management-generate-user-credentials.controller';
-import { StaffManagementGenerateUserCredentialsUseCase } from './use-cases/staff-management-generate-user-credentials/staff-management-generate-user-credentials.use-case';
+import { StaffManagementGenerateUserAccessCredentialsController } from './use-cases/staff-management-generate-user-access-credentials/staff-management-generate-user-access-credentials.controller';
+import { StaffManagementGenerateUserAccessCredentialsUseCase } from './use-cases/staff-management-generate-user-access-credentials/staff-management-generate-user-access-credentials.use-case';
 import { StaffManagementGetUserController } from './use-cases/staff-management-get-user/staff-management-get-user.controller';
 import { StaffManagementGetUserUseCase } from './use-cases/staff-management-get-user/staff-management-get-user.use-case';
 import { StaffManagementListUsersController } from './use-cases/staff-management-list-users/staff-management-list-users.controller';
@@ -21,13 +21,13 @@ import { StaffManagementUpdateUserUseCase } from './use-cases/staff-management-u
 @Module({
   imports: [
     UsersModule,
-    PermissionsModule,
-    MethodsModule,
-    ProfilesModule,
+    AccessPoliciesModule,
+    AccessCredentialsModule,
+    AccessProfilesModule,
     ConsoleLoggerModule,
   ],
   controllers: [
-    StaffManagementGenerateUserCredentialsController,
+    StaffManagementGenerateUserAccessCredentialsController,
     StaffManagementGetUserController,
     StaffManagementListUsersController,
     StaffManagementCreateUserController,
@@ -35,7 +35,7 @@ import { StaffManagementUpdateUserUseCase } from './use-cases/staff-management-u
     StaffManagementDeleteUserController,
   ],
   providers: [
-    StaffManagementGenerateUserCredentialsUseCase,
+    StaffManagementGenerateUserAccessCredentialsUseCase,
     StaffManagementGetUserUseCase,
     StaffManagementListUsersUseCase,
     StaffManagementCreateUserUseCase,
@@ -43,7 +43,7 @@ import { StaffManagementUpdateUserUseCase } from './use-cases/staff-management-u
     StaffManagementDeleteUserUseCase,
   ],
   exports: [
-    StaffManagementGenerateUserCredentialsUseCase,
+    StaffManagementGenerateUserAccessCredentialsUseCase,
     StaffManagementGetUserUseCase,
     StaffManagementListUsersUseCase,
     StaffManagementCreateUserUseCase,

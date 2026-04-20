@@ -97,8 +97,8 @@ export class ValidationPipe implements PipeTransform<any> {
 
     const sanitized = { ...value };
 
-    // Remove API Key authentication parameters
-    delete sanitized.apiKey;
+    // Remove API AccessKey authentication parameters
+    delete sanitized.apiAccessKey;
 
     // Remove JWT authentication parameters
     delete sanitized.accessToken;

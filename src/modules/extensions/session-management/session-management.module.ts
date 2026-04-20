@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ExtensionSettingsModule } from 'src/modules/core/extension-settings/extension-settings.module';
-import { TenantModule } from 'src/modules/core/tenant/tenant.module';
-import { UsersModule } from 'src/modules/core/users/users.module';
+import { UsersModule } from 'src/modules/core/iam/users/users.module';
+import { ExtensionSettingsModule } from 'src/modules/core/organization/extension-settings/extension-settings.module';
+import { TenantModule } from 'src/modules/core/organization/tenant/tenant.module';
 
 import { SessionManagementGetSessionController } from './use-cases/session-management-get-session/session-management-get-session.controller';
 import { SessionManagementGetSessionUseCase } from './use-cases/session-management-get-session/session-management-get-session.use-case';

@@ -1,6 +1,6 @@
 import { Controller, Get, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { Building } from 'src/modules/core/buildings/entities/building.entity';
+import { Building } from 'src/modules/core/facilities/buildings/entities/building.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 

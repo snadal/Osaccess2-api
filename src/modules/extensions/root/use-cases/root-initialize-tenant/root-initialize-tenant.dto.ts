@@ -7,7 +7,7 @@ import {
   IsString,
 } from 'class-validator';
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
-import { TENANT_ENTITY_LANG_ENUM } from 'src/modules/core/tenant/entities/tenant.entity';
+import { TENANT_ENTITY_LANG_ENUM } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
 export class RootInitializeTenantDto {

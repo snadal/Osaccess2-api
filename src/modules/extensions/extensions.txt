@@ -2,7 +2,7 @@ EXTENSIONS:
 - Mifare Classic Card Method
 - Mifare Desfire Card Method
 - Passcode Method
-- Ekey Method
+- Eaccess-key Method
 - Wallet Method
 
 - USB Card Encoder

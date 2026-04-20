@@ -22,7 +22,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   }
 
   /**
-   * Main method that determines if the request can proceed
+   * Main accessCredential that determines if the request can proceed
    *
    * @param context - NestJS execution context
    * @returns boolean | Promise<boolean> - true if can proceed, false if not

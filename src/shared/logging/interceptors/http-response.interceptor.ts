@@ -3,14 +3,18 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
+  Scope,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { Request, Response } from 'express';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { API_VERSION } from 'src/config';
-import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/http-logs/entities/http-log.entity';
-import { CreateHttpLogDto } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.dto';
-import { CreateHttpLogUseCase } from 'src/modules/core/http-logs/use-cases/create-http-log/create-http-log.use-case';
+import { HTTP_LOG_DIRECTION_ENUM } from 'src/modules/core/observability/http-logs/entities/http-log.entity';
+import { CreateHttpLogDto } from 'src/modules/core/observability/http-logs/use-cases/create-http-log/create-http-log.dto';
+import { CreateHttpLogUseCase } from 'src/modules/core/observability/http-logs/use-cases/create-http-log/create-http-log.use-case';
+import { SKIP_TENANT_VALIDATION_KEY } from 'src/shared/auth/decorators/skip-tenant-validation.decorator';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 /**
  * Unified HTTP Response Interceptor
@@ -18,14 +22,18 @@ import { CreateHttpLogUseCase } from 'src/modules/core/http-logs/use-cases/creat
  * Combines the functionality of both HttpLoggingInterceptor and TraceIdInterceptor:
  * - Logs successful HTTP requests with complete request/response data
  * - Measures response time for performance monitoring
- * - Captures user context (JWT/API Key) for audit trails
+ * - Captures user context (JWT/API AccessKey) for audit trails
  * - Adds traceId and metadata to successful responses
  * - Provides trace correlation for distributed logging
  * - Complements exception filter for complete request coverage
  */
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class HttpResponseInterceptor implements NestInterceptor {
-  constructor(private readonly createHttpLogUseCase: CreateHttpLogUseCase) {}
+  constructor(
+    private readonly createHttpLogUseCase: CreateHttpLogUseCase,
+    private readonly logger: ConsoleLoggerService,
+    private readonly reflector: Reflector,
+  ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const ctx = context.switchToHttp();
@@ -33,15 +41,25 @@ export class HttpResponseInterceptor implements NestInterceptor {
     const response = ctx.getResponse<Response>();
     const startTime = Date.now();
 
+    // Skip DB logging for endpoints that have no tenant context
+    const skipTenantValidation = this.reflector.getAllAndOverride<boolean>(
+      SKIP_TENANT_VALIDATION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
     return next.handle().pipe(
       tap(data => {
-        // Execute logging asynchronously to avoid blocking the response
+        if (skipTenantValidation) {
+          return;
+        }
+
+        // Execute logging asynchronously — a logging failure must never break the response
         this.logSuccessfulRequest(request, response, data, startTime).catch(
           error => {
-            // Silent error handling to prevent logging failures from breaking responses
-            console.error(
-              'HttpResponseInterceptor logging error:',
-              error.message,
+            this.logger.error(
+              'HttpResponseInterceptor',
+              `Failed to persist HTTP log: ${error?.message ?? error}`,
+              error?.stack,
             );
           },
         );
@@ -96,11 +114,6 @@ export class HttpResponseInterceptor implements NestInterceptor {
     responseData: any,
     startTime: number,
   ): Promise<void> {
-    // Skip logging for health check endpoint (no tenant required)
-    if (request.path === '/api/v1/extensions/health') {
-      return;
-    }
-
     const { method, url, ip, headers, body, user, query } = request;
 
     const requestTraceId = (request as any).traceId;
@@ -108,7 +121,7 @@ export class HttpResponseInterceptor implements NestInterceptor {
     const statusCode = response.statusCode;
     const responseTime = Date.now() - startTime;
 
-    let responseBodyStr: string | null = null;
+    let responseBodyStr: string | undefined = undefined;
     if (responseData) {
       // Truncate list responses to avoid storing massive payloads
       if (
@@ -135,13 +148,15 @@ export class HttpResponseInterceptor implements NestInterceptor {
       url: urlWithoutQuery,
       statusCode,
       responseTime,
-      userAgent: headers['user-agent'] || null,
+      userAgent: headers['user-agent'] || undefined,
       ipAddress: ip,
-      requestBody: body ? JSON.stringify(body) : null,
+      requestBody: body ? JSON.stringify(body) : undefined,
       responseBody: responseBodyStr,
       queryParams:
-        query && Object.keys(query).length > 0 ? JSON.stringify(query) : null,
-      errorMessage: null, // Successful requests have no errors
+        query && Object.keys(query).length > 0
+          ? JSON.stringify(query)
+          : undefined,
+      errorMessage: undefined, // Successful requests have no errors
       userId: this.extractUserId(user),
       apiKeyId: this.extractApiKeyId(user),
       traceId: requestTraceId,
@@ -152,23 +167,25 @@ export class HttpResponseInterceptor implements NestInterceptor {
 
   /**
    * Extracts user ID from authenticated user context
-   * Handles both JWT and API Key authentication types
+   * Handles both JWT and API AccessKey authentication types
    */
-  private extractUserId(user: any): number | null {
+  private extractUserId(user: any): number | undefined {
     if (!user) {
-      return null;
+      return undefined;
     }
-    return user.authType === 'apikey' ? null : user.id || null;
+    return user.authType === 'apiaccess-key' ? undefined : user.id || undefined;
   }
 
   /**
-   * Extracts API Key ID from authenticated user context
-   * Only applicable for API Key authentication
+   * Extracts API AccessKey ID from authenticated user context
+   * Only applicable for API AccessKey authentication
    */
-  private extractApiKeyId(user: any): number | null {
+  private extractApiKeyId(user: any): number | undefined {
     if (!user) {
-      return null;
+      return undefined;
     }
-    return user.authType === 'apikey' ? user.apiKeyId || null : null;
+    return user.authType === 'apiaccess-key'
+      ? user.apiKeyId || undefined
+      : undefined;
   }
 }

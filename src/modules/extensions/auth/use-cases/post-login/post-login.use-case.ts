@@ -1,25 +1,23 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import { REQUEST } from '@nestjs/core';
+import { Injectable, Scope, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthPayloadDto } from 'src/modules/extensions/auth/dtos/auth-payload.dto';
 import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
 import { PostValidateUserUseCase } from 'src/modules/extensions/auth/use-cases/post-validate-user/post-validate-user.use-case';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class PostLoginUseCase {
   constructor(
     private readonly jwtService: JwtService,
     private readonly postValidateUserUseCase: PostValidateUserUseCase,
-    @Inject(REQUEST) private readonly request: any,
   ) {}
 
-  async execute(postLoginDto: PostLoginDto): Promise<any> {
-    // Validate the user credentials.
+  async execute(postLoginDto: PostLoginDto): Promise<{ accessToken: string }> {
+    // Validate the user accessCredentials.
     const user = await this.postValidateUserUseCase.execute(postLoginDto);
 
     // NO LLEGA HASTA AQUI
     if (!user) {
-      throw new UnauthorizedException(`Invalid credentials.`);
+      throw new UnauthorizedException(`Invalid access-credentials.`);
     }
 
     // Generate JWT token.
@@ -27,7 +25,7 @@ export class PostLoginUseCase {
       id: user.id,
       name: user.name,
       email: user.email,
-      role: user.role,
+      role: user.role?.name,
     };
 
     // Sign the payload and return the access token.

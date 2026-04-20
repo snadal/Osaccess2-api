@@ -493,6 +493,21 @@ async function runTests() {
     logFail('Update card reader without token', error.message);
   }
 
+  // Test: Invalid fields value (400)
+  logTest('GET /api/v1/card-readers?fields=invalid-field - Invalid fields value (400)');
+  try {
+    const r = await makeRequest('GET', '/api/v1/card-readers?fields=invalid-field', {
+      headers: authHeaders,
+    });
+    if (r.status === 400) {
+      logPass('400 for invalid fields value');
+    } else {
+      logFail('Invalid fields value not rejected', `Expected 400, got ${r.status}`);
+    }
+  } catch (e) {
+    logFail('Invalid fields value', e.message);
+  }
+
   // Test 18: Delete card reader without token
   logTest('DELETE /api/v1/card-readers/:id - Delete Card Reader without Token (401)');
   try {
