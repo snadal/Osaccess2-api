@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsDateString,
+  IsDate,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -30,19 +30,21 @@ export class UpdateAccessPolicyDto {
   extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   validFrom?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   validTo?: Date;
 
   @ApiProperty({
@@ -55,35 +57,39 @@ export class UpdateAccessPolicyDto {
   invalidatePreviousAccessPolicies?: boolean;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   checkInAt?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   checkOutAt?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   confirmedAt?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   deletedAt?: Date;
 
   @ApiProperty({

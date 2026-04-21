@@ -53,8 +53,8 @@ export class OmnilockExtensionWebhookUseCase {
         // Transformar el record del webhook al formato de CreateLockSlotRecordDto
         const createLockSlotRecordDto = {
           lockId: recordDto.lockId,
-          serverDate: recordDto.serverDate,
-          lockDate: recordDto.lockDate,
+          serverDate: new Date(recordDto.serverDate),
+          lockDate: new Date(recordDto.lockDate),
           recordType: recordDto.recordType,
           success: recordDto.success,
           keyboardPwd: recordDto.keyboardPwd,

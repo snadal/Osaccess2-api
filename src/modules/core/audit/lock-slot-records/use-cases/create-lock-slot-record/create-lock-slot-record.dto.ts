@@ -12,18 +12,18 @@ export class CreateLockSlotRecordDto {
   lockId: number; // externalId from Lock
 
   @ApiProperty({
-    type: Number,
+    type: Date,
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  serverDate: number;
+  serverDate: Date;
 
   @ApiProperty({
-    type: Number,
+    type: Date,
   })
   @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
   @IsDate()
-  lockDate: number;
+  lockDate: Date;
 
   @ApiProperty({
     type: Number,

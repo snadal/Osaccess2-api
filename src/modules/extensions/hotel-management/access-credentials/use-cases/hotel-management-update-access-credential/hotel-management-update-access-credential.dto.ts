@@ -3,7 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
-  IsDateString,
+  IsDate,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -38,20 +38,20 @@ export class HotelManagementUpdateAccessCredentialDto {
   type?: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM;
 
   @ApiPropertyOptional({
-    type: String,
-    format: 'date-time',
+    type: Date,
   })
   @IsOptional()
-  @IsDateString()
-  validFrom?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validFrom?: Date;
 
   @ApiPropertyOptional({
-    type: String,
-    format: 'date-time',
+    type: Date,
   })
   @IsOptional()
-  @IsDateString()
-  validTo?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validTo?: Date;
 
   @ApiPropertyOptional({
     type: Boolean,

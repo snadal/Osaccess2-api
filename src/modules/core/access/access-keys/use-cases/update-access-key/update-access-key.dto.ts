@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsDateString,
+  IsDate,
   IsEnum,
   IsNumber,
   IsObject,
@@ -78,38 +78,38 @@ export class UpdateAccessKeyDto {
   type?: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM;
 
   @ApiProperty({
-    type: String,
-    format: 'date-time',
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
-  validFrom?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validFrom?: Date;
 
   @ApiProperty({
-    type: String,
-    format: 'date-time',
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
-  validTo?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  validTo?: Date;
 
   @ApiPropertyOptional({
-    type: String,
-    format: 'date-time',
+    type: Date,
   })
   @IsOptional()
-  @IsDateString()
-  recordedAt?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  recordedAt?: Date;
 
   @ApiPropertyOptional({
-    type: String,
-    format: 'date-time',
+    type: Date,
   })
   @IsOptional()
-  @IsDateString()
-  invalidatedAt?: string;
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  invalidatedAt?: Date;
 
   @ApiProperty({
     type: String,

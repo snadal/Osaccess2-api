@@ -67,13 +67,13 @@ export class AccessCredential {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  @CreateDateColumn({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  @UpdateDateColumn({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
-  @Column({ nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   deletedAt: Date;
 
   @Column({ default: true })
@@ -180,12 +180,12 @@ export class AccessCredential {
   type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM;
 
   // AccessCredential expiration date from.
-  @Column()
-  validFrom: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  validFrom: Date | null;
 
   // AccessCredential expiration date to.
-  @Column()
-  validTo: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  validTo: Date | null;
 
   // If true, the previous accessCredential will be invalidated.
   @Column({ nullable: false, default: false })

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsNumber, IsOptional } from 'class-validator';
+import { IsBoolean, IsDate, IsNumber, IsOptional } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class StaffManagementUpdateAccessPolicyDto {
@@ -14,19 +14,21 @@ export class StaffManagementUpdateAccessPolicyDto {
   id?: number;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   validFrom?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   validTo?: Date;
 
   @ApiProperty({
@@ -39,35 +41,39 @@ export class StaffManagementUpdateAccessPolicyDto {
   invalidatePreviousAccessPolicies?: boolean;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   checkInAt?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   checkOutAt?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   confirmedAt?: Date;
 
   @ApiProperty({
-    type: String,
+    type: Date,
     required: false,
   })
   @IsOptional()
-  @IsDateString()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
   deletedAt?: Date;
 
   @ApiProperty({

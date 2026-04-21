@@ -63,13 +63,13 @@ export class AccessKey {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @CreateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  @CreateDateColumn({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  @UpdateDateColumn({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   updatedAt: Date;
 
-  @Column({ nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   deletedAt: Date;
 
   @Column({ default: true })
@@ -114,12 +114,12 @@ export class AccessKey {
   type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM;
 
   // AccessKey expiration date from.
-  @Column()
-  validFrom: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  validFrom: Date | null;
 
   // AccessKey expiration date to.
-  @Column()
-  validTo: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  validTo: Date | null;
 
   // External ID. Omnilock ID for Passcode, IC Card UID for Card, etc.
   @Column({ nullable: true })
@@ -142,7 +142,7 @@ export class AccessKey {
   isFailed: boolean;
 
   // When the accessKey recording failed.
-  @Column({ nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   failedAt: Date;
 
   // Raw response. If it fails, catch the last raw response.
@@ -154,7 +154,7 @@ export class AccessKey {
   isRecorded: boolean;
 
   // When the accessKey is successfully recorded.
-  @Column({ nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   recordedAt: Date;
 
   // Time to take to record the accessKey. In milliseconds.
@@ -166,7 +166,7 @@ export class AccessKey {
   isInvalidated: boolean;
 
   //  When the accessKey is invalidated after a successful operation.
-  @Column({ nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   invalidatedAt: Date;
 
   // Time to take to invalidate the accessKey. In milliseconds.
