@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/gateways/entities/gateway.entity';
 import { ListGatewaysDto } from 'src/modules/core/facilities/gateways/use-cases/list-gateways/list-gateways.dto';
-import { Lock } from 'src/modules/core/facilities/locks/entities/lock.entity';
 import { OmnilockListGatewayLocksUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateway-locks/omnilock-list-gateway-locks.use-case';
 import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';

@@ -120,7 +120,9 @@ function makeUseCase({
     execute: jest
       .fn()
       .mockImplementationOnce(async () => {
-        if (policyNotFound) throw new NotFoundException('not found');
+        if (policyNotFound) {
+          throw new NotFoundException('not found');
+        }
         return { data: existingPolicy };
       })
       .mockResolvedValue({ data: updatedPolicy }),
@@ -128,14 +130,18 @@ function makeUseCase({
 
   const getUserUseCase = {
     execute: jest.fn().mockImplementation(async () => {
-      if (ownerNotFound) throw new Error('not found');
+      if (ownerNotFound) {
+        throw new Error('not found');
+      }
       return { data: ownerUser };
     }),
   };
 
   const getAccessProfileUseCase = {
     execute: jest.fn().mockImplementation(async () => {
-      if (accessProfileNotFound) throw new Error('not found');
+      if (accessProfileNotFound) {
+        throw new Error('not found');
+      }
       return { data: accessProfile };
     }),
   };

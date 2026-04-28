@@ -265,14 +265,14 @@ async function main() {
       'spaces.test.js',
       'subspaces.test.js',
       'lockslots.test.js',
-      'profiles.test.js',
+      'access-profiles.test.js',
       'email-templates.test.js',
       'card-readers.test.js',
       'gateway-slots.test.js',
       'extension-settings.test.js',
       'incidence-reports.test.js',
       'space-tags.test.js',
-      'permissions.test.js',
+      'access-policies.test.js',
       'schedulers.test.js',
       'staff-management-users.test.js',
       'staff-management-access-profiles.test.js',
@@ -282,8 +282,8 @@ async function main() {
       'staff-management-access-credentials.test.js',
       'staff-management-keys.test.js',
       'hotel-management-users.test.js',
-      'hotel-management-permissions.test.js',
-      'hotel-management-methods.test.js',
+      'hotel-management-access-policies.test.js',
+      'hotel-management-access-credentials.test.js',
     ];
     const testResults = [];
     const rawResults = [];

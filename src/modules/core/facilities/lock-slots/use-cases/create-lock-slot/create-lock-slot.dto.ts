@@ -13,7 +13,11 @@ export class CreateLockSlotDto {
   @IsString()
   name?: string;
 
-  @ApiPropertyOptional({ type: Number, example: 5, description: 'Auto lock time in seconds' })
+  @ApiPropertyOptional({
+    type: Number,
+    example: 5,
+    description: 'Auto lock time in seconds',
+  })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()

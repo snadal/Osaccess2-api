@@ -84,6 +84,20 @@ function makeStubs({
   accessPolicyIsValid = true,
   keyCreateShouldThrow = false,
   emailShouldThrow = false,
+  requestTenant,
+}: {
+  user?: any;
+  accessPolicy?: any;
+  lockSlots?: any[];
+  savedCredential?: any;
+  keyResponse?: any;
+  templateResponse?: any;
+  getUserShouldThrow?: boolean;
+  getPolicyShouldThrow?: boolean;
+  accessPolicyIsValid?: boolean;
+  keyCreateShouldThrow?: boolean;
+  emailShouldThrow?: boolean;
+  requestTenant?: any;
 } = {}) {
   const getUserUseCase = {
     execute: getUserShouldThrow
@@ -134,13 +148,15 @@ function makeStubs({
 
   const requestContext = {
     currentUser: { id: 1 },
-    tenant: {
-      name: 'Hotel Test',
-      subdomain: 'hotel',
-      address: '123 St',
-      city: 'Madrid',
-      zipCode: '28001',
-    },
+    tenant:
+      requestTenant ??
+      ({
+        name: 'Hotel Test',
+        subdomain: 'hotel',
+        address: '123 St',
+        city: 'Madrid',
+        zipCode: '28001',
+      } as any),
   } as any;
 
   const useCase = new CreateAccessCredentialUseCase(
@@ -248,6 +264,37 @@ describe('CreateAccessCredentialUseCase — entity loading', () => {
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
     await expect(useCase.execute(BASE_DTO)).rejects.toThrow(
       UnprocessableEntityException,
+    );
+  });
+
+  it('throws BadRequestException when accessPolicy dates are inverted', async () => {
+    const { useCase } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        validFrom: new Date('2026-01-02'),
+        validTo: new Date('2026-01-01'),
+      }),
+    });
+
+    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(BadRequestException);
+  });
+
+  it('passes subSpaceIds to lock-slot query when policy has subSpaces', async () => {
+    const { useCase, listLockSlotsUseCase } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        spaces: [],
+        subSpaces: [{ id: 22 }],
+      }),
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute(BASE_DTO);
+
+    expect(listLockSlotsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spaceIds: [],
+        subSpaceIds: [22],
+      }),
     );
   });
 });
@@ -359,6 +406,267 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     ).resolves.toBeDefined();
 
     expect(mockLogger.error).toHaveBeenCalled();
+  });
+
+  it('falls back to owner email for Staff + MOBILE_ACCESS_KEY when dto email is missing', async () => {
+    const ownerEmail = 'owner-staff@test.com';
+    const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: ownerEmail,
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      email: null,
+    });
+
+    expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ to: ownerEmail }),
+    );
+  });
+
+  it('does not send email for Hotel + MOBILE_ACCESS_KEY when dto email is missing', async () => {
+    const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner-hotel@test.com',
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      email: null,
+    });
+
+    expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('uses generated PIN code (accessKey.value) in email content for PIN_CODE', async () => {
+    const generatedPin = '7777';
+    const {
+      useCase,
+      postEmailTemplateSendUseCase,
+      selectEmailTemplateAndSendUseCase,
+    } = makeStubs({
+      keyResponse: { data: { id: 50, value: generatedPin } },
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner-staff@test.com',
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      email: 'staff@test.com',
+    });
+
+    expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalled();
+    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'staff@test.com',
+        content: expect.objectContaining({
+          passwordApp: generatedPin,
+        }),
+      }),
+    );
+  });
+
+  it('routes Hotel + PIN_CODE to HOTEL/SEND_PIN_CODES template', async () => {
+    const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner-hotel@test.com',
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      email: 'guest@hotel.com',
+    });
+
+    expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        extension: 'HOTEL_MANAGEMENT',
+        action: 'SEND_PIN_CODES',
+      }),
+    );
+  });
+
+  it('logs error and continues when selected template has no language', async () => {
+    const { useCase } = makeStubs({
+      templateResponse: { template: { id: 1, language: null } } as any,
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await expect(
+      useCase.execute({
+        ...BASE_DTO,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        email: 'staff@test.com',
+      }),
+    ).resolves.toBeDefined();
+
+    expect(mockLogger.error).toHaveBeenCalled();
+  });
+
+  it('does not select template when owner extension is unknown (PIN with email)', async () => {
+    const {
+      useCase,
+      selectEmailTemplateAndSendUseCase,
+      postEmailTemplateSendUseCase,
+    } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner@other.test',
+          extension: 'OTHER_EXTENSION',
+        },
+      }),
+    } as any);
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      email: 'x@test.com',
+    });
+
+    expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
+    expect(postEmailTemplateSendUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('uses dto value fallback in passwordApp when key has no value', async () => {
+    const fallbackValue = 'FALLBACK-XYZ';
+    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+      keyResponse: { data: { id: 50, value: undefined } },
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner-staff@test.com',
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      email: 'owner-staff@test.com',
+      value: fallbackValue,
+    });
+
+    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          passwordApp: fallbackValue,
+        }),
+      }),
+    );
+  });
+
+  it('falls back hotelName to subdomain and empty roomNumber when space info missing', async () => {
+    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+      requestTenant: {
+        subdomain: 'tenant-subdomain',
+        address: '',
+        city: '',
+        zipCode: '',
+      },
+      accessPolicy: makeAccessPolicy({
+        spaces: [{ id: 5, code: undefined, description: '' }],
+        owner: {
+          id: 1,
+          email: 'owner-staff@test.com',
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        },
+      }),
+    } as any);
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      email: 'owner-staff@test.com',
+    });
+
+    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          hotelName: 'tenant-subdomain',
+          roomNumber: '',
+        }),
+      }),
+    );
+  });
+});
+
+describe('CreateAccessCredentialUseCase — optional flags/logging', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('logs debug when phoneNumber is provided', async () => {
+    const { useCase } = makeStubs();
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      phoneNumber: '+34123456789',
+    });
+
+    expect(mockLogger.debug).toHaveBeenCalledWith(
+      'CreateAccessCredentialUseCase',
+      expect.stringContaining('SMS sending not implemented'),
+    );
+  });
+
+  it('logs debug when invalidatePreviousAccessCredentials is true', async () => {
+    const { useCase } = makeStubs();
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      invalidatePreviousAccessCredentials: true,
+    });
+
+    expect(mockLogger.debug).toHaveBeenCalledWith(
+      'CreateAccessCredentialUseCase',
+      'Previous access-credentials invalidation not implemented',
+    );
+  });
+});
+
+describe('CreateAccessCredentialUseCase — template config helper', () => {
+  it('returns null when no template mapping matches', () => {
+    const { useCase } = makeStubs();
+    const result = (useCase as any).getEmailTemplateConfig(
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+      true,
+      false,
+    );
+
+    expect(result).toBeNull();
   });
 });
 

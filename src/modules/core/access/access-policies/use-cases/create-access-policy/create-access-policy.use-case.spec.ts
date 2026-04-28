@@ -1,7 +1,4 @@
-import {
-  BadRequestException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
+import { UnprocessableEntityException } from '@nestjs/common';
 import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 
@@ -37,7 +34,7 @@ jest.mock('src/shared/common/utils', () => ({
 // Note: create-access-policy.use-case imports RepositoryUtils from the barrel
 // AND ValidationUtils from the direct path — the barrel mock above covers RepositoryUtils.save
 
-import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
+import { RepositoryUtils } from 'src/shared/common/utils';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -119,17 +116,23 @@ function makeUseCase({
   const getUserUseCase = {
     execute: jest.fn().mockImplementation(async ({ id }: { id: number }) => {
       if (id === currentUser?.id) {
-        if (createdByNotFound) throw new Error('not found');
+        if (createdByNotFound) {
+          throw new Error('not found');
+        }
         return { data: createdByUser };
       }
-      if (ownerNotFound) throw new Error('not found');
+      if (ownerNotFound) {
+        throw new Error('not found');
+      }
       return { data: ownerUser };
     }),
   };
 
   const getAccessProfileUseCase = {
     execute: jest.fn().mockImplementation(async () => {
-      if (accessProfileNotFound) throw new Error('not found');
+      if (accessProfileNotFound) {
+        throw new Error('not found');
+      }
       return { data: accessProfile };
     }),
   };

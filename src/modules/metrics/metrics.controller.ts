@@ -2,8 +2,8 @@ import { Controller, Get, Res, UseGuards } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { Response } from 'express';
 
-import { MetricsApiKeyGuard } from './metrics-api-key.guard';
 import { MetricsService } from './metrics.service';
+import { MetricsApiKeyGuard } from './metrics-api-key.guard';
 
 @ApiExcludeController()
 @Controller('metrics')

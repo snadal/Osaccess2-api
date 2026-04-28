@@ -31,6 +31,10 @@ OSADMIN_SERVICE_URL_LOCAL=http://localhost:56210
 # Base de datos
 DB_SYNCRONIZE=false
 DB_SQL_LOGGING=false
+TENANT_MIGRATIONS_ENABLED=true
+TENANT_MIGRATIONS_TIMEOUT_MS=30000
+TENANT_MIGRATIONS_CACHE_TTL_MS=300000
+TENANT_MIGRATIONS_TABLE_NAME=typeorm_migrations
 
 # Health checks
 # Porcentaje de RAM total del sistema usado como límite de memoria (heap y RSS).
@@ -182,10 +186,16 @@ Usuario (User)
 
 ## API Endpoints
 
-### Autenticación
+La API usa versionado por URI (`/v1`) sin prefijo global adicional.
 
-- `POST /api/auth/login` - Inicio de sesión
-- `POST /api/auth/validate` - Validación de usuario
+### Flujos principales (rutas representativas)
+
+- `POST /v1/extensions/auth/login` - Inicio de sesión
+- `POST /v1/extensions/auth/logout` - Cierre de sesión
+- `GET /v1/extensions/session-management/session` - Sesión actual
+- `POST /v1/extensions/root/tenant/initialize` - Inicialización de tenant
+- `POST /v1/extensions/hotel-management/check-in` - Check-in de huésped
+- `POST /v1/extensions/omnilock/webhook` - Ingesta de eventos Omnilock
 
 ### Gestión de Entidades
 
@@ -224,7 +234,10 @@ Usuario (User)
 
 ### Documentación
 
-- **Swagger UI**: `http://localhost:56220/api/docs`
+- **Swagger UI**: `http://localhost:56220/docs`
+- **Fuente de verdad funcional/técnica**: revisar `ARCHITECTURE.md` y `src/modules/core/CORE.md`
+
+> Nota: por la amplitud del servicio, toma Swagger como referencia principal para rutas exactas por módulo.
 
 ## Configuración de Desarrollo
 

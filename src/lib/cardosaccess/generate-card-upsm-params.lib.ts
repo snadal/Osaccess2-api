@@ -166,17 +166,18 @@ function validateLockSlots(lockSlots: CardUpsmLockSlot[]): void {
     }
     const buildNo = ls.subSpace?.space?.floor?.building?.buildNo;
     const floorNo = ls.subSpace?.space?.floor?.floorNo;
-    if (buildNo == null || isNaN(Number(buildNo))) {
+    if (buildNo === null || buildNo === undefined || isNaN(Number(buildNo))) {
       return true;
     }
-    if (floorNo == null || isNaN(Number(floorNo))) {
+    if (floorNo === null || floorNo === undefined || isNaN(Number(floorNo))) {
       return true;
     }
     if (!ls.lock.macAddress) {
       return true;
     }
     if (
-      ls.lock.timezoneOffset == null ||
+      ls.lock.timezoneOffset === null ||
+      ls.lock.timezoneOffset === undefined ||
       isNaN(Number(ls.lock.timezoneOffset))
     ) {
       return true;
@@ -196,9 +197,11 @@ function validateLockSlots(lockSlots: CardUpsmLockSlot[]): void {
     const parentBuildNo = ls.subSpace?.space?.floor?.building?.buildNo;
     const parentFloorNo = ls.subSpace?.space?.floor?.floorNo;
     return (
-      (ls.lock?.buildNo != null &&
+      (ls.lock?.buildNo !== null &&
+        ls.lock?.buildNo !== undefined &&
         Number(ls.lock.buildNo) !== Number(parentBuildNo)) ||
-      (ls.lock?.floorNo != null &&
+      (ls.lock?.floorNo !== null &&
+        ls.lock?.floorNo !== undefined &&
         Number(ls.lock.floorNo) !== Number(parentFloorNo))
     );
   });

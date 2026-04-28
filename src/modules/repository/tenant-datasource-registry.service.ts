@@ -24,6 +24,10 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
     this.syncGauges();
   }
 
+  get size(): number {
+    return this.cache.size;
+  }
+
   async acquire(
     tenantId: string,
     optionsFactory: () => Promise<DataSourceOptions> | DataSourceOptions,
@@ -41,7 +45,7 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
     }
 
     const pending = this.inflight.get(tenantId);
-    if (pending) {
+    if (pending !== undefined) {
       this.metrics.tenantDsAcquires.inc({ result: 'hit' });
       return pending;
     }
@@ -72,48 +76,6 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
     return promise;
   }
 
-  get size(): number {
-    return this.cache.size;
-  }
-
-  private syncGauges(): void {
-    this.metrics.tenantDsCacheSize.set(this.cache.size);
-    this.metrics.tenantDsInflight.set(this.inflight.size);
-  }
-
-  private evictIfFull(): void {
-    if (this.cache.size < DEFAULT_MAX_SIZE) return;
-    const oldestKey = this.cache.keys().next().value as string | undefined;
-    if (oldestKey) this.evict(oldestKey, 'lru');
-  }
-
-  private sweepIdle(): void {
-    const now = Date.now();
-    for (const [tenantId, entry] of this.cache) {
-      if (now - entry.lastUsedAt > DEFAULT_IDLE_TTL_MS) {
-        this.evict(tenantId, 'ttl');
-      }
-    }
-  }
-
-  private evict(tenantId: string, reason: 'lru' | 'ttl' | 'shutdown'): void {
-    const entry = this.cache.get(tenantId);
-    if (!entry) return;
-    this.cache.delete(tenantId);
-    this.metrics.tenantDsEvictions.inc({ reason });
-    if (entry.ds.isInitialized) {
-      entry.ds
-        .destroy()
-        .catch(err =>
-          this.logger.warn(
-            `Failed to destroy DataSource for tenant '${tenantId}' (${reason}): ${err?.message}`,
-          ),
-        );
-    }
-    this.logger.log(`Evicted DataSource for tenant '${tenantId}' (${reason}).`);
-    this.syncGauges();
-  }
-
   async onModuleDestroy(): Promise<void> {
     clearInterval(this.sweeper);
     const entries = [...this.cache.entries()];
@@ -134,6 +96,50 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
           : Promise.resolve(),
       ),
     );
+    this.syncGauges();
+  }
+
+  private syncGauges(): void {
+    this.metrics.tenantDsCacheSize.set(this.cache.size);
+    this.metrics.tenantDsInflight.set(this.inflight.size);
+  }
+
+  private evictIfFull(): void {
+    if (this.cache.size < DEFAULT_MAX_SIZE) {
+      return;
+    }
+    const oldestKey = this.cache.keys().next().value as string | undefined;
+    if (oldestKey) {
+      this.evict(oldestKey, 'lru');
+    }
+  }
+
+  private sweepIdle(): void {
+    const now = Date.now();
+    for (const [tenantId, entry] of this.cache) {
+      if (now - entry.lastUsedAt > DEFAULT_IDLE_TTL_MS) {
+        this.evict(tenantId, 'ttl');
+      }
+    }
+  }
+
+  private evict(tenantId: string, reason: 'lru' | 'ttl' | 'shutdown'): void {
+    const entry = this.cache.get(tenantId);
+    if (!entry) {
+      return;
+    }
+    this.cache.delete(tenantId);
+    this.metrics.tenantDsEvictions.inc({ reason });
+    if (entry.ds.isInitialized) {
+      entry.ds
+        .destroy()
+        .catch(err =>
+          this.logger.warn(
+            `Failed to destroy DataSource for tenant '${tenantId}' (${reason}): ${err?.message}`,
+          ),
+        );
+    }
+    this.logger.log(`Evicted DataSource for tenant '${tenantId}' (${reason}).`);
     this.syncGauges();
   }
 }

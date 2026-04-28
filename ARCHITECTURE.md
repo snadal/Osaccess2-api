@@ -535,7 +535,7 @@ export class RequestContextService {
 
 ### Ejemplo de Flujo Completo
 
-**Petición: `POST /api/v1/users`**
+**Petición: `POST /v1/users`**
 
 1. **Middleware**: Agrega `traceId` al request
 2. **Guards**: 
@@ -903,7 +903,7 @@ CMD ["npm", "run", "start:prod"]
 ### Documentación API
 
 Una vez iniciado el servicio, la documentación Swagger está disponible en:
-- **URL**: `http://localhost:56220/api/docs`
+- **URL**: `http://localhost:56220/docs`
 - Incluye todos los endpoints con ejemplos
 - Permite probar endpoints directamente desde la interfaz
 
@@ -1042,6 +1042,97 @@ Un permiso puede cambiar de INDIVIDUAL a PROFILE_BASED (y viceversa):
 **PROFILE_BASED → INDIVIDUAL:**
 - Se usan las entidades proporcionadas en el DTO.
 - El perfil del usuario ya no se considera.
+
+---
+
+## 13. Estado Arquitectónico Actual (2026-04-28)
+
+Esta sección resume el estado real del servicio para onboarding técnico rápido.
+
+### 13.1 Pipeline real de request (end-to-end)
+
+```text
+HTTP Request
+  -> TraceIdMiddleware
+  -> ApiKeyOrJwtGuard
+  -> RolesGuard
+  -> TenantValidationInterceptor
+  -> UserValidationInterceptor
+  -> ValidationPipe
+  -> Controller
+  -> UseCase (request-scoped)
+  -> RepositoryService (tenant-aware)
+  -> TypeORM Repository / Integraciones externas
+  -> HttpResponseInterceptor
+  -> HTTP Response
+```
+
+Notas:
+- `@Public()` evita autenticación.
+- `@SkipTenantValidation()` evita validación de tenant (ejemplo: health checks).
+- `UserValidationInterceptor` usa cache por `tenantId:userId` (TTL corto) para reducir carga.
+
+### 13.2 Flujos de negocio principales
+
+1. **Autenticación y sesión**
+   - Login/logout con JWT y cookie HttpOnly.
+   - Session management compone `tenant + user + extensionSettings`.
+
+2. **Inicialización de tenant**
+   - Alta/actualización de tenant.
+   - Resolución de credenciales de Omnilock.
+   - Seed inicial (usuarios y estructura base).
+
+3. **Provisionamiento de credenciales de acceso**
+   - Crea `AccessCredential`.
+   - Crea `AccessKey` por lock-slot y tipo (card/mobile/pin).
+   - Dispara notificación por plantilla/email.
+
+4. **Staff Management**
+   - CRUD de usuarios staff y artefactos de acceso.
+   - Generación de credenciales basada en profile/policies.
+
+5. **Hotel Management**
+   - Check-in E2E (guest + policy + credenciales).
+   - Reuso de guest por email cuando aplica.
+
+6. **Facilities Management**
+   - Pull/sync de gateways Omnilock hacia Core.
+
+7. **Webhook Omnilock**
+   - Ingesta de eventos por lote.
+   - Persistencia de registros de auditoría con tolerancia a errores parciales.
+
+### 13.3 Integraciones externas clave
+
+- **OSAdmin**: resolución de tenant por subdominio y datos de conexión.
+- **Omnilock**: cerraduras, llaves, tarjetas, gateways y credenciales remotas.
+- **AWS SES**: envío de correos transaccionales.
+- **CardOSAccess**: cálculo de parámetros UPSM para tarjetas.
+
+### 13.4 Riesgos y deuda técnica observables
+
+- Dependencia alta de Omnilock en caminos críticos de credenciales.
+- Comportamiento de errores no homogéneo entre extensiones.
+- TODOs funcionales en algunos flujos de provisioning (ej. invalidaciones/notificaciones adicionales).
+- Ventana de cache de usuario (TTL) que puede retrasar revocaciones.
+- Superficie API grande (muchos controllers), con riesgo de duplicidad entre módulos.
+
+### 13.5 Archivos de referencia recomendados
+
+- `src/main.ts`
+- `src/app.module.ts`
+- `src/shared/auth/auth.module.ts`
+- `src/shared/auth/guards/api-key-or-jwt.guard.ts`
+- `src/shared/auth/interceptors/tenant-validation.interceptor.ts`
+- `src/shared/auth/interceptors/user-validation.interceptor.ts`
+- `src/modules/repository/repository.service.ts`
+- `src/modules/repository/tenant-datasource-registry.service.ts`
+- `src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case.ts`
+- `src/modules/extensions/root/use-cases/root-initialize-tenant/root-initialize-tenant.use-case.ts`
+- `src/modules/extensions/hotel-management/use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.use-case.ts`
+- `src/modules/extensions/staff-management/users/use-cases/staff-management-generate-user-access-credentials/staff-management-generate-user-access-credentials.use-case.ts`
+- `src/modules/extensions/omnilock/use-cases/webhook/omnilock-extension-webhook.use-case.ts`
 
 ---
 

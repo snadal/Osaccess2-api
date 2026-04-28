@@ -189,6 +189,8 @@ module.exports = {
       files: ['**/*.spec.ts', '**/*.test.ts'],
       rules: {
         '@typescript-eslint/no-floating-promises': 'off', // allow fire-and-forget en tests
+        '@typescript-eslint/explicit-function-return-type': 'off', // reduce ruido en helpers de tests
+        '@typescript-eslint/no-unused-vars': 'off', // permite fixtures/harness parciales
         'no-console': 'off',                              // permitir logs en pruebas
       },
     },

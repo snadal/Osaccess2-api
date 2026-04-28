@@ -28,14 +28,24 @@ export class UpdateLockSlotDto {
   @IsNumber()
   lockId?: number;
 
-  @ApiProperty({ type: Number, required: false, description: 'Contador de inicializaciones', example: 0 })
+  @ApiProperty({
+    type: Number,
+    required: false,
+    description: 'Contador de inicializaciones',
+    example: 0,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @Type(() => Number)
   @IsNumber()
   initializationCounter?: number;
 
-  @ApiProperty({ type: Number, required: false, description: 'Auto lock time in seconds', example: 5 })
+  @ApiProperty({
+    type: Number,
+    required: false,
+    description: 'Auto lock time in seconds',
+    example: 5,
+  })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @Type(() => Number)

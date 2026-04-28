@@ -35,12 +35,14 @@ const FAKE_TENANT_DB = {
 jest.mock('src/config', () => ({
   DB_SQL_LOGGING: 'false',
   DB_SYNCRONIZE: 'false',
+  TENANT_MIGRATIONS_TABLE_NAME: 'typeorm_migrations',
 }));
 
 import { type RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { RepositoryService } from './repository.service';
-import { TenantDataSourceRegistry } from './tenant-datasource-registry.service';
+import { type TenantDataSourceRegistry } from './tenant-datasource-registry.service';
+import { type TenantMigrationService } from './tenant-migration.service';
 
 function makeContext(tenantId: string, path = '/api/v1/users') {
   return {
@@ -65,8 +67,15 @@ function makeRegistry() {
 }
 
 describe('RepositoryService', () => {
+  const migrationService = {
+    ensureTenantSchemaUpToDate: jest.fn().mockResolvedValue(undefined),
+  } as unknown as TenantMigrationService;
+
   beforeEach(() => {
     mockOsadmin.execute.mockResolvedValue({ data: FAKE_TENANT_DB });
+    (migrationService.ensureTenantSchemaUpToDate as jest.Mock).mockResolvedValue(
+      undefined,
+    );
   });
 
   afterEach(() => {
@@ -78,6 +87,7 @@ describe('RepositoryService', () => {
       makeContext(''),
       mockOsadmin as any,
       makeRegistry(),
+      migrationService,
     );
     await expect(svc.getDataSource()).rejects.toThrow(BadRequestException);
   });
@@ -87,8 +97,13 @@ describe('RepositoryService', () => {
       ...makeContext(''),
       isSkipTenantValidation: true,
     } as unknown as RequestContextService;
-    const svc = new RepositoryService(ctx, mockOsadmin as any, makeRegistry());
-    await expect(svc.getDataSource()).rejects.toThrow(
+    const svcWithMigration = new RepositoryService(
+      ctx,
+      mockOsadmin as any,
+      makeRegistry(),
+      migrationService,
+    );
+    await expect(svcWithMigration.getDataSource()).rejects.toThrow(
       ServiceUnavailableException,
     );
   });
@@ -99,6 +114,7 @@ describe('RepositoryService', () => {
       makeContext('tenant-a'),
       mockOsadmin as any,
       registry,
+      migrationService,
     );
 
     const ds = await svc.getDataSource();
@@ -107,6 +123,7 @@ describe('RepositoryService', () => {
     expect(registry.acquire).toHaveBeenCalledTimes(1);
     expect(registry.acquire.mock.calls[0][0]).toBe('tenant-a');
     expect(mockOsadmin.execute).toHaveBeenCalledWith({ subdomain: 'tenant-a' });
+    expect(migrationService.ensureTenantSchemaUpToDate).toHaveBeenCalledTimes(1);
   });
 
   it('throws ServiceUnavailableException when OSAdmin returns no tenant', async () => {
@@ -115,6 +132,7 @@ describe('RepositoryService', () => {
       makeContext('unknown'),
       mockOsadmin as any,
       makeRegistry(),
+      migrationService,
     );
     await expect(svc.getDataSource()).rejects.toThrow(
       ServiceUnavailableException,

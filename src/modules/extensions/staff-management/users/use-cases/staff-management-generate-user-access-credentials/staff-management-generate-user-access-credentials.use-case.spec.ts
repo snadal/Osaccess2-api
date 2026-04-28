@@ -102,7 +102,9 @@ function makeUseCase({
 } = {}) {
   const getUserUseCase = {
     execute: jest.fn().mockImplementation(async () => {
-      if (userNotFound) throw new NotFoundException('User not found');
+      if (userNotFound) {
+        throw new NotFoundException('User not found');
+      }
       return { data: staffUser };
     }),
   };
@@ -122,7 +124,9 @@ function makeUseCase({
         async ({ type }: { type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM }) => {
           if (createAccessCredentialResults.has(type)) {
             const result = createAccessCredentialResults.get(type);
-            if (result instanceof Error) throw result;
+            if (result instanceof Error) {
+              throw result;
+            }
             return { data: result };
           }
           return { data: makeCredential(type) };
@@ -268,6 +272,19 @@ describe('StaffManagementGenerateUserAccessCredentialsUseCase — access policy 
     await useCase.execute(BASE_DTO);
     expect(createAccessPolicyUseCase.execute).toHaveBeenCalled();
   });
+
+  it('rethrows error when updateAccessPolicy fails with non-NotFoundException', async () => {
+    const existingPolicy = makePolicy({ id: 20 });
+    const user = makeStaffUser({ ownedAccessPolicies: [existingPolicy] });
+    const { useCase, updateAccessPolicyUseCase } = makeUseCase({
+      staffUser: user,
+    });
+    updateAccessPolicyUseCase.execute.mockRejectedValueOnce(
+      new BadRequestException('invalid policy payload'),
+    );
+
+    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(BadRequestException);
+  });
 });
 
 // ── credential creation ───────────────────────────────────────────────────────
@@ -342,6 +359,34 @@ describe('StaffManagementGenerateUserAccessCredentialsUseCase — credential cre
     await expect(
       useCase.execute({ userId: 1, createPinCode: true }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('stops execution when first selected credential type fails', async () => {
+    const results = new Map([
+      [
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        new Error('provider timeout'),
+      ],
+    ]);
+    const { useCase, createAccessCredentialUseCase } = makeUseCase({
+      createAccessCredentialResults: results,
+    });
+
+    await expect(
+      useCase.execute({
+        userId: 1,
+        createMobileAccessKey: true,
+        createPinCode: true,
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledTimes(1);
+    expect(createAccessCredentialUseCase.execute).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      }),
+    );
   });
 });
 

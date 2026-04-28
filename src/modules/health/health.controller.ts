@@ -34,7 +34,9 @@ export class HealthController {
   @Version('1')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Health check' })
-  async check(@Res({ passthrough: true }) res: Response) {
+  async check(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ status: 'ok' | 'error'; checks: Record<string, any> }> {
     const diskPath = process.platform === 'win32' ? 'C:\\' : '/';
 
     let result: Record<string, any>;
@@ -90,7 +92,7 @@ export class HealthController {
     } catch (error) {
       isHealthy = false;
       result =
-        error != null &&
+        error !== null &&
         typeof error === 'object' &&
         'causes' in error &&
         typeof error.causes === 'object'

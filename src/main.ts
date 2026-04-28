@@ -41,22 +41,20 @@ async function bootstrap(): Promise<void> {
   // Cookie parsing for HttpOnly auth cookies.
   app.use(cookieParser());
 
-  // Set global API prefix and versioning BEFORE Swagger configuration
-  // This ensures Swagger includes the correct paths with api/v1/ prefix
-  app.setGlobalPrefix('api'); // All routes will be prefixed with /api
+  // Enable URI versioning. Routes will be exposed under /v1/*
   app.enableVersioning({
-    type: VersioningType.URI, // Version in URL path (e.g., /api/v1/tenants)
+    type: VersioningType.URI, // Version in URL path (e.g., /v1/tenants)
     defaultVersion: '1', // Default version when none specified
   });
 
   // Configure Swagger API documentation
-  // Must be done AFTER setting global prefix and versioning
+  // Must be done AFTER versioning is configured
   const document = SwaggerModule.createDocument(
     app,
     swaggerConfig,
     swaggerDocumentOptions,
   );
-  SwaggerModule.setup('api/docs', app, document, {
+  SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true, // Persist authorization across page refreshes
     },

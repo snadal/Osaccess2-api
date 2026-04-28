@@ -15,5 +15,5 @@ export const SKIP_TENANT_VALIDATION_KEY = 'skipTenantValidation';
  * @Get('health')
  * health() { ... }
  */
-export const SkipTenantValidation = () =>
+export const SkipTenantValidation = (): MethodDecorator & ClassDecorator =>
   SetMetadata(SKIP_TENANT_VALIDATION_KEY, true);
