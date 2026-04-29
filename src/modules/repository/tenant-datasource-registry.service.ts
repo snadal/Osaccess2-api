@@ -1,5 +1,4 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import { MetricsService } from 'src/modules/metrics/metrics.service';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
 interface CacheEntry {
@@ -18,10 +17,9 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
   private readonly inflight = new Map<string, Promise<DataSource>>();
   private readonly sweeper: NodeJS.Timeout;
 
-  constructor(private readonly metrics: MetricsService) {
+  constructor() {
     this.sweeper = setInterval(() => this.sweepIdle(), SWEEP_INTERVAL_MS);
     this.sweeper.unref?.();
-    this.syncGauges();
   }
 
   get size(): number {
@@ -40,17 +38,14 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
       if (!existing.ds.isInitialized) {
         await existing.ds.initialize();
       }
-      this.metrics.tenantDsAcquires.inc({ result: 'hit' });
       return existing.ds;
     }
 
     const pending = this.inflight.get(tenantId);
     if (pending !== undefined) {
-      this.metrics.tenantDsAcquires.inc({ result: 'hit' });
       return pending;
     }
 
-    const endTimer = this.metrics.tenantDsInitDurationSeconds.startTimer();
     const promise = (async () => {
       try {
         const options = await optionsFactory();
@@ -58,21 +53,16 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
         await ds.initialize();
         this.evictIfFull();
         this.cache.set(tenantId, { ds, lastUsedAt: Date.now() });
-        this.metrics.tenantDsAcquires.inc({ result: 'miss' });
         this.logger.log(`Initialized DataSource for tenant '${tenantId}'.`);
         return ds;
       } catch (err) {
-        this.metrics.tenantDsInitErrors.inc();
         throw err;
       } finally {
         this.inflight.delete(tenantId);
-        endTimer();
-        this.syncGauges();
       }
     })();
 
     this.inflight.set(tenantId, promise);
-    this.syncGauges();
     return promise;
   }
 
@@ -80,9 +70,6 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
     clearInterval(this.sweeper);
     const entries = [...this.cache.entries()];
     this.cache.clear();
-    for (let i = 0; i < entries.length; i++) {
-      this.metrics.tenantDsEvictions.inc({ reason: 'shutdown' });
-    }
     await Promise.allSettled(
       entries.map(([tenantId, entry]) =>
         entry.ds.isInitialized
@@ -96,12 +83,6 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
           : Promise.resolve(),
       ),
     );
-    this.syncGauges();
-  }
-
-  private syncGauges(): void {
-    this.metrics.tenantDsCacheSize.set(this.cache.size);
-    this.metrics.tenantDsInflight.set(this.inflight.size);
   }
 
   private evictIfFull(): void {
@@ -129,7 +110,6 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
       return;
     }
     this.cache.delete(tenantId);
-    this.metrics.tenantDsEvictions.inc({ reason });
     if (entry.ds.isInitialized) {
       entry.ds
         .destroy()
@@ -140,6 +120,5 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
         );
     }
     this.logger.log(`Evicted DataSource for tenant '${tenantId}' (${reason}).`);
-    this.syncGauges();
   }
 }

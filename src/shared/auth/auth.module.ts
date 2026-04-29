@@ -14,6 +14,7 @@ import {
   TenantValidationInterceptor,
   UserValidationInterceptor,
 } from './interceptors';
+import { TokenRevocationService } from './services/token-revocation.service';
 import { ApiKeyStrategy, JwtStrategy } from './strategies';
 
 /**
@@ -44,6 +45,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     // Authentication Strategies
     ApiKeyStrategy, // API Key validation strategy
     JwtStrategy, // JWT token validation strategy
+    TokenRevocationService, // In-memory JWT revocation list
 
     // Authentication Guards
     ApiKeyAuthGuard, // API Key authentication guard
@@ -87,6 +89,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     // Export strategies for potential use in other modules
     ApiKeyStrategy,
     JwtStrategy,
+    TokenRevocationService,
   ],
 })
 export class AuthModule {}

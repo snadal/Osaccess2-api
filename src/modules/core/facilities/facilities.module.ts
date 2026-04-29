@@ -7,6 +7,7 @@ import { GatewaySlotsModule } from './gateway-slots/gateway-slots.module';
 import { GatewaysModule } from './gateways/gateways.module';
 import { LockSlotsModule } from './lock-slots/lock-slots.module';
 import { LocksModule } from './locks/locks.module';
+import { SpaceGroupsModule } from './space-groups/space-groups.module';
 import { SpaceTagsModule } from './space-tags/space-tags.module';
 import { SpacesModule } from './spaces/spaces.module';
 import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
@@ -21,6 +22,7 @@ import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
     LocksModule,
     LockSlotsModule,
     SpacesModule,
+    SpaceGroupsModule,
     SpaceTagsModule,
     SubSpacesModule,
   ],
@@ -33,6 +35,7 @@ import { SubSpacesModule } from './sub-spaces/sub-spaces.module';
     LocksModule,
     LockSlotsModule,
     SpacesModule,
+    SpaceGroupsModule,
     SpaceTagsModule,
     SubSpacesModule,
   ],

@@ -28,12 +28,12 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     forwardRef(() => AccessSchedulersModule),
   ],
   controllers: [
-    CreateUserController,
-    GetUserController,
-    ListUsersController,
-    UpdateUserController,
-    DeleteUserController,
-    ChangeUserPasswordController,
+    // CreateUserController,
+    // GetUserController,
+    // ListUsersController,
+    // UpdateUserController,
+    // DeleteUserController,
+    // ChangeUserPasswordController,
   ],
   providers: [
     CreateUserUseCase,

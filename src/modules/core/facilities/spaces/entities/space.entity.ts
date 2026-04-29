@@ -2,12 +2,14 @@ import { AccessCredential } from 'src/modules/core/access/access-credentials/ent
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { Floor } from 'src/modules/core/facilities/floors/entities/floor.entity';
+import { SpaceGroup } from 'src/modules/core/facilities/space-groups/entities/space-group.entity';
 import { SpaceTag } from 'src/modules/core/facilities/space-tags/entities/space-tag.entity';
 import { SubSpace } from 'src/modules/core/facilities/sub-spaces/entities/sub-space.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
   ManyToMany,
   ManyToOne,
   OneToMany,
@@ -30,6 +32,8 @@ export enum SPACE_ENTITY_FIELDS_ENUM {
   FLOOR_ID = 'floorId',
   SPACE_TAGS = 'spaceTags',
   SPACE_TAG_IDS = 'spaceTagIds',
+  SPACE_GROUPS = 'spaceGroups',
+  SPACE_GROUP_IDS = 'spaceGroupIds',
   ACCESS_POLICIES = 'accessPolicies',
   ACCESS_POLICY_IDS = 'accessPolicyIds',
   ACCESS_CREDENTIALS = 'accessCredentials',
@@ -52,6 +56,7 @@ export enum SPACE_ENTITY_INCLUDE_ENUM {
   FLOOR = 'floor',
   SUB_SPACES = 'subSpaces',
   SPACE_TAGS = 'spaceTags',
+  SPACE_GROUPS = 'spaceGroups',
   ACCESS_POLICIES = 'accessPolicies',
   ACCESS_CREDENTIALS = 'accessCredentials',
 }
@@ -88,6 +93,17 @@ export class Space {
 
   @RelationId((space: Space) => space.spaceTags)
   spaceTagIds: number[];
+
+  @ManyToMany(() => SpaceGroup, spaceGroup => spaceGroup.spaces)
+  @JoinTable({
+    name: 'join_space_group_space',
+    joinColumn: { name: 'space_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'space_group_id', referencedColumnName: 'id' },
+  })
+  spaceGroups: SpaceGroup[];
+
+  @RelationId((space: Space) => space.spaceGroups)
+  spaceGroupIds: number[];
 
   @ManyToMany(() => AccessPolicy, accessPolicy => accessPolicy.spaces)
   accessPolicies: AccessPolicy[];

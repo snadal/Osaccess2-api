@@ -12,9 +12,9 @@ import { ListHttpLogsUseCase } from './use-cases/list-http-logs/list-http-logs.u
 @Module({
   imports: [RepositoryModule, ConsoleLoggerModule],
   controllers: [
-    CreateHttpLogController,
-    GetHttpLogController,
-    ListHttpLogsController,
+    // CreateHttpLogController,
+    // GetHttpLogController,
+    // ListHttpLogsController,
   ],
   providers: [CreateHttpLogUseCase, GetHttpLogUseCase, ListHttpLogsUseCase],
   exports: [CreateHttpLogUseCase, GetHttpLogUseCase, ListHttpLogsUseCase],

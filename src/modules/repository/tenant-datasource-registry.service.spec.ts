@@ -56,7 +56,7 @@ describe('TenantDataSourceRegistry', () => {
   let registry: TenantDataSourceRegistry;
 
   beforeEach(() => {
-    registry = new TenantDataSourceRegistry(makeMetricsMock());
+    registry = new TenantDataSourceRegistry();
   });
 
   afterEach(async () => {

@@ -141,7 +141,7 @@ describe('ListUsersUseCase — filters', () => {
     const useCase = makeUseCase(repoService);
     await useCase.execute({ roles: [5, 6] as any });
     expect(qb.andWhere).toHaveBeenCalledWith(
-      expect.stringContaining('roleId IN'),
+      expect.stringContaining('role IN'),
       expect.objectContaining({ roleIds: [5, 6] }),
     );
   });

@@ -32,7 +32,7 @@ export class OSAdminGetTenantBySubdomainUseCase {
 
       // URL
 
-      const url = `${OSADMIN_SERVICE_URL}/api/v1/tenants/subdomain/${subdomain}?includeSensitiveFields=true`;
+      const url = `${OSADMIN_SERVICE_URL}/v1/tenants/subdomain/${subdomain}?includeSensitiveFields=true`;
 
       // EXECUTE REQUEST
 

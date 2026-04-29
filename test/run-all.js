@@ -272,6 +272,7 @@ async function main() {
       'extension-settings.test.js',
       'incidence-reports.test.js',
       'space-tags.test.js',
+      'space-groups.test.js',
       'access-policies.test.js',
       'schedulers.test.js',
       'staff-management-users.test.js',

@@ -219,8 +219,8 @@ describe('UpdateAccessKeyUseCase — date range validation', () => {
     await expect(
       useCase.execute({
         id: 1,
-        validFrom: '2024-06-01',
-        validTo: '2024-01-01',
+        validFrom: new Date('2024-06-01'),
+        validTo: new Date('2024-01-01'),
       }),
     ).rejects.toThrow(BadRequestException);
   });
@@ -231,8 +231,8 @@ describe('UpdateAccessKeyUseCase — date range validation', () => {
     await expect(
       useCase.execute({
         id: 1,
-        validFrom: '2024-01-01',
-        validTo: '2024-01-01',
+        validFrom: new Date('2024-01-01'),
+        validTo: new Date('2024-01-01'),
       }),
     ).rejects.toThrow(BadRequestException);
   });
@@ -245,8 +245,8 @@ describe('UpdateAccessKeyUseCase — date range validation', () => {
     await expect(
       useCase.execute({
         id: 1,
-        validFrom: '2024-01-01',
-        validTo: '2024-12-31',
+        validFrom: new Date('2024-01-01'),
+        validTo: new Date('2024-12-31'),
       }),
     ).resolves.toBeDefined();
   });

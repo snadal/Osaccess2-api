@@ -1,4 +1,5 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { ConflictException, Injectable, Scope } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { CreateBuildingUseCase } from 'src/modules/core/facilities/buildings/use-cases/create-building/create-building.use-case';
 import { CreateFloorUseCase } from 'src/modules/core/facilities/floors/use-cases/create-floor/create-floor.use-case';
 import { CreateLockSlotUseCase } from 'src/modules/core/facilities/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
@@ -7,8 +8,13 @@ import { CreateSpaceUseCase } from 'src/modules/core/facilities/spaces/use-cases
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/sub-spaces/entities/sub-space.entity';
 import { CreateSubSpaceUseCase } from 'src/modules/core/facilities/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
+import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { RepositoryService } from 'src/modules/repository/repository.service';
+import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
 
 import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 
@@ -26,7 +32,9 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 export class LaunchTenantSeedUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
+    private readonly repositoryService: RepositoryService,
     private readonly createUserUseCase: CreateUserUseCase,
+    private readonly getUserUseCase: GetUserUseCase,
     private readonly createBuildingUseCase: CreateBuildingUseCase,
     private readonly createFloorUseCase: CreateFloorUseCase,
     private readonly postSpaceUseCase: CreateSpaceUseCase,
@@ -42,47 +50,110 @@ export class LaunchTenantSeedUseCase {
   async execute(launchTenantSeedDto: LaunchTenantSeedDto): Promise<{
     message: string;
     data: {
-      rootUserPassword: string;
-      adminUserPassword: string;
+      rootUserPassword: string | null;
+      adminUserPassword: string | null;
       rootUser: any;
       adminUser: any;
       infrastructure: any;
     };
   }> {
     try {
+      const userRepository: Repository<User> =
+        await this.repositoryService.getRepository(User);
+
       // 1. Create Root Role.
 
       // 2. Create Admin Role.
 
       // 1. Create Root User.
 
-      const rootUserPassword = this.generateRandomPassword();
+      let rootUserPassword: string | null = this.generateRandomPassword();
+      let rootUser: any;
 
-      const rootUser = await this.createUserUseCase.execute({
-        //roleId: rootRole.id,
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
-        name: launchTenantSeedDto.rootUserName,
-        email: launchTenantSeedDto.rootUserEmail,
-        password: rootUserPassword,
-        hasOSAccessAccount: true,
-        hasUpkeyAccount: true,
-        hasRentandpassAccount: true,
-      });
+      try {
+        rootUser = await this.createUserUseCase.execute({
+          //roleId: rootRole.id,
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          name: launchTenantSeedDto.rootUserName,
+          email: launchTenantSeedDto.rootUserEmail,
+          password: rootUserPassword,
+          hasOSAccessAccount: true,
+          hasUpkeyAccount: true,
+          hasRentandpassAccount: true,
+        });
+      } catch (error) {
+        if (error instanceof ConflictException) {
+          this.logger.warn(
+            this.constructor.name,
+            `Root user already exists (${launchTenantSeedDto.rootUserEmail}). Reusing existing user and continuing seed.`,
+          );
+          const existingRootUser = await this.getUserUseCase.execute({
+            email: launchTenantSeedDto.rootUserEmail,
+            includeSensitiveFields: true,
+          });
+          const rootUserId = existingRootUser.data.id;
+          const hashedRootPassword = await bcrypt.hash(rootUserPassword, 10);
+          await RepositoryUtils.update({
+            repository: userRepository,
+            criteria: rootUserId,
+            partialEntity: { password: hashedRootPassword },
+            operation: 'updating',
+            logger: this.logger,
+          });
+          this.logger.info(
+            this.constructor.name,
+            `Root user password regenerated for existing user id=${rootUserId}.`,
+          );
+          rootUser = existingRootUser;
+        } else {
+          throw error;
+        }
+      }
 
       // 2. Create Admin User.
 
-      const adminUserPassword = this.generateRandomPassword();
+      let adminUserPassword: string | null = this.generateRandomPassword();
+      let adminUser: any;
 
-      const adminUser = await this.createUserUseCase.execute({
-        //roleId: adminRole.id,
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
-        name: launchTenantSeedDto.adminUserName,
-        email: launchTenantSeedDto.adminUserEmail,
-        password: adminUserPassword,
-        hasOSAccessAccount: true,
-        hasUpkeyAccount: true,
-        hasRentandpassAccount: true,
-      });
+      try {
+        adminUser = await this.createUserUseCase.execute({
+          //roleId: adminRole.id,
+          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          name: launchTenantSeedDto.adminUserName,
+          email: launchTenantSeedDto.adminUserEmail,
+          password: adminUserPassword,
+          hasOSAccessAccount: true,
+          hasUpkeyAccount: true,
+          hasRentandpassAccount: true,
+        });
+      } catch (error) {
+        if (error instanceof ConflictException) {
+          this.logger.warn(
+            this.constructor.name,
+            `Admin user already exists (${launchTenantSeedDto.adminUserEmail}). Reusing existing user and continuing seed.`,
+          );
+          const existingAdminUser = await this.getUserUseCase.execute({
+            email: launchTenantSeedDto.adminUserEmail,
+            includeSensitiveFields: true,
+          });
+          const adminUserId = existingAdminUser.data.id;
+          const hashedAdminPassword = await bcrypt.hash(adminUserPassword, 10);
+          await RepositoryUtils.update({
+            repository: userRepository,
+            criteria: adminUserId,
+            partialEntity: { password: hashedAdminPassword },
+            operation: 'updating',
+            logger: this.logger,
+          });
+          this.logger.info(
+            this.constructor.name,
+            `Admin user password regenerated for existing user id=${adminUserId}.`,
+          );
+          adminUser = existingAdminUser;
+        } else {
+          throw error;
+        }
+      }
 
       // INFRASTRUCTURE
 

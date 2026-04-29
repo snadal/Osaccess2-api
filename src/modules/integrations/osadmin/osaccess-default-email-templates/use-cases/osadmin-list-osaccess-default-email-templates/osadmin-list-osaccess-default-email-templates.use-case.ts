@@ -13,7 +13,7 @@ export class OSAdminListOsaccessDefaultEmailTemplatesUseCase {
     try {
       // INPUT DESTRUCTURE
       // URL
-      const url = `${OSADMIN_SERVICE_URL}/api/v1/osaccess-default-email-templates`;
+      const url = `${OSADMIN_SERVICE_URL}/v1/osaccess-default-email-templates`;
 
       // EXECUTE REQUEST
       const response = await axios.get(url);

@@ -134,6 +134,8 @@ export const corsOptions: CorsOptions = {
     const allowedOrigins = [
       'https://d8xu27di2wrb6.cloudfront.net',
       'http://osaccess-web-2.s3-website.eu-south-2.amazonaws.com',
+      'http://localhost:56221',
+      'http://127.0.0.1:56221',
       'http://localhost:5173',
     ];
 

@@ -137,8 +137,8 @@ describe('UpdateAccessCredentialUseCase — date validation', () => {
   it('calls validateDateRange with validFrom and validTo', async () => {
     const getUseCase = makeGetUseCase();
     const useCase = makeUseCase(getUseCase);
-    const validFrom = '2024-01-01';
-    const validTo = '2024-12-31';
+    const validFrom = new Date('2024-01-01');
+    const validTo = new Date('2024-12-31');
     await useCase.execute({ id: 1, validFrom, validTo });
     expect(ValidationUtils.validateDateRange).toHaveBeenCalledWith(
       validFrom,

@@ -14,17 +14,17 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-import { CreateIcCardController } from './models/ic-card/create-ic-card/create-ic-card.controller';
+// import { CreateIcCardController } from './models/ic-card/create-ic-card/create-ic-card.controller';
 import { CreateIcCardUseCase } from './models/ic-card/create-ic-card/create-ic-card.use-case';
-import { CreateAccessCredentialController } from './use-cases/create-access-credential/create-access-credential.controller';
+// import { CreateAccessCredentialController } from './use-cases/create-access-credential/create-access-credential.controller';
 import { CreateAccessCredentialUseCase } from './use-cases/create-access-credential/create-access-credential.use-case';
-import { DeleteAccessCredentialController } from './use-cases/delete-access-credential/delete-access-credential.controller';
+// import { DeleteAccessCredentialController } from './use-cases/delete-access-credential/delete-access-credential.controller';
 import { DeleteAccessCredentialUseCase } from './use-cases/delete-access-credential/delete-access-credential.use-case';
-import { GetAccessCredentialController } from './use-cases/get-access-credential/get-access-credential.controller';
+// import { GetAccessCredentialController } from './use-cases/get-access-credential/get-access-credential.controller';
 import { GetAccessCredentialUseCase } from './use-cases/get-access-credential/get-access-credential.use-case';
-import { ListAccessCredentialsController } from './use-cases/list-access-credentials/list-access-credentials.controller';
+// import { ListAccessCredentialsController } from './use-cases/list-access-credentials/list-access-credentials.controller';
 import { ListAccessCredentialsUseCase } from './use-cases/list-access-credentials/list-access-credentials.use-case';
-import { UpdateAccessCredentialController } from './use-cases/update-access-credential/update-access-credential.controller';
+// import { UpdateAccessCredentialController } from './use-cases/update-access-credential/update-access-credential.controller';
 import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credential/update-access-credential.use-case';
 
 @Module({
@@ -44,14 +44,15 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
     ExtensionSettingsModule,
     OmnilockModule,
   ],
-  controllers: [
-    CreateAccessCredentialController,
-    GetAccessCredentialController,
-    ListAccessCredentialsController,
-    UpdateAccessCredentialController,
-    DeleteAccessCredentialController,
-    CreateIcCardController,
-  ],
+  // controllers: [
+  //   CreateAccessCredentialController,
+  //   GetAccessCredentialController,
+  //   ListAccessCredentialsController,
+  //   UpdateAccessCredentialController,
+  //   DeleteAccessCredentialController,
+  //   CreateIcCardController,
+  // ],
+  controllers: [],
   providers: [
     CreateAccessCredentialUseCase,
     GetAccessCredentialUseCase,
