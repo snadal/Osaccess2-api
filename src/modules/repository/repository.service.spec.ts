@@ -73,9 +73,9 @@ describe('RepositoryService', () => {
 
   beforeEach(() => {
     mockOsadmin.execute.mockResolvedValue({ data: FAKE_TENANT_DB });
-    (migrationService.ensureTenantSchemaUpToDate as jest.Mock).mockResolvedValue(
-      undefined,
-    );
+    (
+      migrationService.ensureTenantSchemaUpToDate as jest.Mock
+    ).mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -123,7 +123,9 @@ describe('RepositoryService', () => {
     expect(registry.acquire).toHaveBeenCalledTimes(1);
     expect(registry.acquire.mock.calls[0][0]).toBe('tenant-a');
     expect(mockOsadmin.execute).toHaveBeenCalledWith({ subdomain: 'tenant-a' });
-    expect(migrationService.ensureTenantSchemaUpToDate).toHaveBeenCalledTimes(1);
+    expect(migrationService.ensureTenantSchemaUpToDate).toHaveBeenCalledTimes(
+      1,
+    );
   });
 
   it('throws ServiceUnavailableException when OSAdmin returns no tenant', async () => {

@@ -79,9 +79,9 @@ describe('AddSpacesToSpaceGroupUseCase', () => {
       mockLogger,
     );
 
-    await expect(useCase.execute({ id: 1, spaceIds: [10] } as any)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      useCase.execute({ id: 1, spaceIds: [10] } as any),
+    ).rejects.toThrow(NotFoundException);
   });
 
   it('throws BadRequestException when some spaces do not exist', async () => {

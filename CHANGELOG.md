@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.38.0] 29/04/2026
+
+### Added
+
+- feature/144. Cambio a snake_case db naming strategy. /api/ removed.
+
 ## [0.37.0] 20/04/2026
 
 ### Added

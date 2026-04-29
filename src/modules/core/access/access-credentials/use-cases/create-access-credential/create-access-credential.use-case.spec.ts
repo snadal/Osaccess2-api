@@ -275,7 +275,9 @@ describe('CreateAccessCredentialUseCase — entity loading', () => {
       }),
     });
 
-    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(BadRequestException);
+    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 
   it('passes subSpaceIds to lock-slot query when policy has subSpaces', async () => {

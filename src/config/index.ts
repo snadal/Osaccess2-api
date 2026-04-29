@@ -14,7 +14,7 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(56220),
-  API_VERSION: z.string().default('0.37.0'),
+  API_VERSION: z.string().default('0.38.0'),
 
   // OSAdmin integration
   OSADMIN_SERVICE_ENV: z.enum(['local', 'production']).default('local'),
@@ -28,8 +28,16 @@ const envSchema = z.object({
   DB_SYNCRONIZE: z.enum(['true', 'false']).default('false'),
   DB_SQL_LOGGING: z.enum(['true', 'false']).default('false'),
   TENANT_MIGRATIONS_ENABLED: z.enum(['true', 'false']).default('true'),
-  TENANT_MIGRATIONS_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
-  TENANT_MIGRATIONS_CACHE_TTL_MS: z.coerce.number().int().positive().default(300000),
+  TENANT_MIGRATIONS_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(30000),
+  TENANT_MIGRATIONS_CACHE_TTL_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(300000),
   TENANT_MIGRATIONS_TABLE_NAME: z.string().min(1).default('typeorm_migrations'),
 
   // Percentage of total system RAM to use as the memory health-check threshold (0–100).

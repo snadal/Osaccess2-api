@@ -40,9 +40,9 @@ describe('StaffManagementCreateAccessCredentialUseCase', () => {
 
   it('throws when tenant is missing in request context', async () => {
     const { useCase } = makeUseCase({ tenant: null });
-    await expect(useCase.execute({ accessPolicyId: 10 } as any)).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      useCase.execute({ accessPolicyId: 10 } as any),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('throws when accessPolicyId is missing', async () => {
@@ -57,9 +57,9 @@ describe('StaffManagementCreateAccessCredentialUseCase', () => {
       policyExtension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
     });
 
-    await expect(useCase.execute({ accessPolicyId: 10 } as any)).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      useCase.execute({ accessPolicyId: 10 } as any),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('creates credential forcing staff-management extension', async () => {
@@ -82,4 +82,3 @@ describe('StaffManagementCreateAccessCredentialUseCase', () => {
     );
   });
 });
-

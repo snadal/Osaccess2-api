@@ -33,9 +33,7 @@ export class TokenRevocationService {
       const tokenParts = token.split('.');
       if (tokenParts.length < 2) return Date.now() + 24 * 60 * 60 * 1000;
 
-      const payloadBase64 = tokenParts[1]
-        .replace(/-/g, '+')
-        .replace(/_/g, '/');
+      const payloadBase64 = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
       const payloadJson = Buffer.from(payloadBase64, 'base64').toString('utf8');
       const payload = JSON.parse(payloadJson) as { exp?: number };
 

@@ -283,7 +283,9 @@ describe('StaffManagementGenerateUserAccessCredentialsUseCase — access policy 
       new BadRequestException('invalid policy payload'),
     );
 
-    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(BadRequestException);
+    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 });
 

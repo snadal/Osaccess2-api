@@ -55,7 +55,9 @@ describe('CreateSpaceGroupUseCase', () => {
       mockLogger,
     );
 
-    await expect(useCase.execute({} as any)).rejects.toThrow('name is required');
+    await expect(useCase.execute({} as any)).rejects.toThrow(
+      'name is required',
+    );
   });
 
   it('throws ConflictException when name already exists', async () => {

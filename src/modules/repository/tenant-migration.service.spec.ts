@@ -47,4 +47,3 @@ describe('TenantMigrationService', () => {
     expect(ds.runMigrations).toHaveBeenCalledTimes(1);
   });
 });
-

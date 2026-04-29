@@ -177,4 +177,3 @@ describe('GenerateHotelManagementCheckInUseCase', () => {
     expect(result.accessCredentials).toHaveLength(0);
   });
 });
-

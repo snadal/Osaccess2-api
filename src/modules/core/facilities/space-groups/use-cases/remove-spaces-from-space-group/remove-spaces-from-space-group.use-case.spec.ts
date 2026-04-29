@@ -64,9 +64,9 @@ describe('RemoveSpacesFromSpaceGroupUseCase', () => {
       mockLogger,
     );
 
-    await expect(useCase.execute({ id: 1, spaceIds: [10] } as any)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      useCase.execute({ id: 1, spaceIds: [10] } as any),
+    ).rejects.toThrow(NotFoundException);
   });
 
   it('removes spaces relation and returns updated group', async () => {
@@ -83,6 +83,8 @@ describe('RemoveSpacesFromSpaceGroupUseCase', () => {
     const result = await useCase.execute({ id: 1, spaceIds: [10, 11] } as any);
 
     expect(result).toEqual({ data: updated });
-    expect(spaceGroupRepo.__relationBuilder.remove).toHaveBeenCalledWith([10, 11]);
+    expect(spaceGroupRepo.__relationBuilder.remove).toHaveBeenCalledWith([
+      10, 11,
+    ]);
   });
 });
