@@ -10,9 +10,8 @@ import { CreateUserUseCase } from './use-cases/create-user/create-user.use-case'
 import { DeleteUserUseCase } from './use-cases/delete-user/delete-user.use-case';
 import { GetUserUseCase } from './use-cases/get-user/get-user.use-case';
 import { ListUsersUseCase } from './use-cases/list-users/list-users.use-case';
-import { UpdateUserLastActivityUseCase } from './use-cases/update-user-last-activity/update-user-last-activity.use-case';
 import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case';
-import { GetUserController } from './use-cases/get-user/get-user.controller';
+import { UpdateUserLastActivityUseCase } from './use-cases/update-user-last-activity/update-user-last-activity.use-case';
 
 @Module({
   imports: [
@@ -24,7 +23,7 @@ import { GetUserController } from './use-cases/get-user/get-user.controller';
   ],
   controllers: [
     // CreateUserController,
-    GetUserController,
+    // GetUserController,
     // ListUsersController,
     // UpdateUserController,
     // DeleteUserController,
