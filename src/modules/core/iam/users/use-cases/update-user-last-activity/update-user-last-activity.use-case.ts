@@ -6,7 +6,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { User } from '../../entities/user.entity';
 
 @Injectable({ scope: Scope.REQUEST })
-export class UpdateLastActivityUseCase {
+export class UpdateUserLastActivityUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,

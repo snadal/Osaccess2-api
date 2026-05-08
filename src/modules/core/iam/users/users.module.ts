@@ -10,8 +10,9 @@ import { CreateUserUseCase } from './use-cases/create-user/create-user.use-case'
 import { DeleteUserUseCase } from './use-cases/delete-user/delete-user.use-case';
 import { GetUserUseCase } from './use-cases/get-user/get-user.use-case';
 import { ListUsersUseCase } from './use-cases/list-users/list-users.use-case';
-import { UpdateLastActivityUseCase } from './use-cases/update-last-activity/update-last-activity.use-case';
+import { UpdateUserLastActivityUseCase } from './use-cases/update-user-last-activity/update-user-last-activity.use-case';
 import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case';
+import { GetUserController } from './use-cases/get-user/get-user.controller';
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
   ],
   controllers: [
     // CreateUserController,
-    // GetUserController,
+    GetUserController,
     // ListUsersController,
     // UpdateUserController,
     // DeleteUserController,
@@ -36,7 +37,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     UpdateUserUseCase,
     DeleteUserUseCase,
     ChangeUserPasswordUseCase,
-    UpdateLastActivityUseCase,
+    UpdateUserLastActivityUseCase,
   ],
   exports: [
     CreateUserUseCase,
@@ -45,7 +46,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     UpdateUserUseCase,
     DeleteUserUseCase,
     ChangeUserPasswordUseCase,
-    UpdateLastActivityUseCase,
+    UpdateUserLastActivityUseCase,
   ],
 })
 export class UsersModule {}
