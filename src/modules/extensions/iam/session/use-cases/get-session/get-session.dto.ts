@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsBoolean, IsOptional } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
-export class SessionManagementGetSessionDto {
+export class GetSessionDto {
   @ApiPropertyOptional({
     description:
       'Include sensitive tenant data (omnilock access-credentials, hotel data, etc.)',

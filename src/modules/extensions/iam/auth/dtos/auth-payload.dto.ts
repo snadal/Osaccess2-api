@@ -3,4 +3,5 @@ export class AuthPayloadDto {
   name: string;
   email: string;
   role: string;
+  jti?: string;
 }

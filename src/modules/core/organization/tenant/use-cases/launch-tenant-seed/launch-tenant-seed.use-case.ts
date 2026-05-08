@@ -7,9 +7,9 @@ import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/spaces/entit
 import { CreateSpaceUseCase } from 'src/modules/core/facilities/spaces/use-cases/create-space/create-space.use-case';
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/sub-spaces/entities/sub-space.entity';
 import { CreateSubSpaceUseCase } from 'src/modules/core/facilities/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -67,7 +67,7 @@ export class LaunchTenantSeedUseCase {
 
       // 1. Create Root User.
 
-      let rootUserPassword: string | null = this.generateRandomPassword();
+      const rootUserPassword: string | null = this.generateRandomPassword();
       let rootUser: any;
 
       try {
@@ -112,7 +112,7 @@ export class LaunchTenantSeedUseCase {
 
       // 2. Create Admin User.
 
-      let adminUserPassword: string | null = this.generateRandomPassword();
+      const adminUserPassword: string | null = this.generateRandomPassword();
       let adminUser: any;
 
       try {

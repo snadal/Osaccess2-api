@@ -1,18 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { SessionManagementGetSessionUseCase } from './session-management-get-session.use-case';
-
-/**
- * Unit tests for SessionManagementGetSessionUseCase.
- *
- * Verifies:
- *  1. No authenticated user → BadRequestException
- *  2. Happy path: returns tenant + user + extensionSettings
- *  3. NotFoundException from getExtensionSettings → null (graceful degradation)
- *  4. Non-NotFoundException from getExtensionSettings → re-thrown
- */
-
-// ---- stubs ----
+import { GetSessionUseCase } from './get-session.use-case';
 
 const TENANT = { id: 'demo', name: 'Demo Hotel' };
 const USER = { id: 42, name: 'Alice' };
@@ -54,7 +42,7 @@ function makeUseCase(options: {
   userId?: number;
   extSettingsOutcome?: 'success' | 'notFound' | 'error';
 }) {
-  return new SessionManagementGetSessionUseCase(
+  return new GetSessionUseCase(
     makeRequestContext(options.userId),
     makeGetTenantUseCase() as any,
     makeGetUserUseCase() as any,
@@ -64,9 +52,7 @@ function makeUseCase(options: {
   );
 }
 
-// ---- tests ----
-
-describe('SessionManagementGetSessionUseCase', () => {
+describe('GetSessionUseCase', () => {
   it('throws BadRequestException when no authenticated user in requestContext', async () => {
     const useCase = makeUseCase({ userId: undefined });
     await expect(useCase.execute({} as any)).rejects.toThrow(
@@ -105,7 +91,7 @@ describe('SessionManagementGetSessionUseCase', () => {
     const getUserUseCase = makeGetUserUseCase();
     const getExtensionSettingsUseCase = makeGetExtensionSettingsUseCase();
 
-    const useCase = new SessionManagementGetSessionUseCase(
+    const useCase = new GetSessionUseCase(
       makeRequestContext(99),
       getTenantUseCase as any,
       getUserUseCase as any,

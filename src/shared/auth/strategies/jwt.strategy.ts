@@ -1,11 +1,11 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
+import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { authCookieName, JWT_SECRET } from 'src/config';
 import { TokenRevocationService } from 'src/shared/auth/services/token-revocation.service';
-import { Request } from 'express';
 
-import { AuthPayloadDto } from '../../../modules/extensions/auth/dtos/auth-payload.dto';
+import { AuthPayloadDto } from '../../../modules/extensions/iam/auth/dtos/auth-payload.dto';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -51,13 +51,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       typeof req?.query?.accessToken === 'string'
         ? req.query.accessToken
         : null;
-    if (queryAccessToken) return queryAccessToken;
+    if (queryAccessToken) {
+      return queryAccessToken;
+    }
 
     const cookieToken =
       req?.cookies && typeof req.cookies[authCookieName] === 'string'
         ? req.cookies[authCookieName]
         : null;
-    if (cookieToken) return cookieToken;
+    if (cookieToken) {
+      return cookieToken;
+    }
 
     return null;
   }

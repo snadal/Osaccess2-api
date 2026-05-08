@@ -13,16 +13,16 @@ import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
-import { SessionManagementGetSessionDto } from './session-management-get-session.dto';
+import { GetSessionDto } from './get-session.dto';
 
-export interface SessionManagementSessionData {
+export interface SessionData {
   tenant: Tenant;
   user: User;
   extensionSettings: ExtensionSettings | null;
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class SessionManagementGetSessionUseCase {
+export class GetSessionUseCase {
   constructor(
     private readonly requestContext: RequestContextService,
     private readonly getTenantUseCase: GetTenantUseCase,
@@ -31,22 +31,20 @@ export class SessionManagementGetSessionUseCase {
   ) {}
 
   async execute(
-    dto: SessionManagementGetSessionDto,
-  ): Promise<CommonSingleResponseDto<SessionManagementSessionData>> {
+    dto: GetSessionDto,
+  ): Promise<CommonSingleResponseDto<SessionData>> {
     const requestUser = this.requestContext.currentUser;
 
     if (!requestUser?.id) {
       throw new BadRequestException('Authenticated user not found in request.');
     }
 
-    // TENANT (singleton: one or none)
     const tenantResponse = await this.getTenantUseCase.execute({
       includeDeleted: false,
       includeSensitiveData: dto?.includeTenantSensitiveData ?? false,
     } as any);
     const tenant = tenantResponse.data;
 
-    // EXTENSION SETTINGS (singleton: one or none)
     let extensionSettings: ExtensionSettings | null = null;
     try {
       const extensionSettingsResponse =
@@ -61,7 +59,6 @@ export class SessionManagementGetSessionUseCase {
       extensionSettings = null;
     }
 
-    // USER (ME)
     const userResponse = await this.getUserUseCase.execute({
       id: requestUser.id,
       includeDeleted: false,

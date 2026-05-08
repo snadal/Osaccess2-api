@@ -1,8 +1,10 @@
 import { Injectable, Scope, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AuthPayloadDto } from 'src/modules/extensions/auth/dtos/auth-payload.dto';
-import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
-import { PostValidateUserUseCase } from 'src/modules/extensions/auth/use-cases/post-validate-user/post-validate-user.use-case';
+import { randomUUID } from 'crypto';
+
+import { AuthPayloadDto } from '../../dtos/auth-payload.dto';
+import { PostValidateUserUseCase } from '../post-validate-user/post-validate-user.use-case';
+import { PostLoginDto } from './post-login.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class PostLoginUseCase {
@@ -29,7 +31,9 @@ export class PostLoginUseCase {
     };
 
     // Sign the payload and return the access token.
-    const accessToken = this.jwtService.sign(payload);
+    const accessToken = this.jwtService.sign(payload, {
+      jwtid: randomUUID(),
+    });
 
     // Return the access token.
     return { accessToken };

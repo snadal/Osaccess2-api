@@ -8,7 +8,7 @@ import {
 import * as bcrypt from 'bcrypt';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { PostLoginDto } from 'src/modules/extensions/auth/use-cases/post-login/post-login.dto';
+import { PostLoginDto } from 'src/modules/extensions/iam/auth/use-cases/post-login/post-login.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
