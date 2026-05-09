@@ -16,7 +16,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../organization/settings/entities/settings.entity';
 
 export enum ACCESS_KEY_ENTITY_FIELDS_ENUM {
   ID = 'id',

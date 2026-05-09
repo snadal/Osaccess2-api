@@ -4,7 +4,7 @@ import { Floor } from 'src/modules/core/facilities/infrastructure/floors/entitie
 import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import {
   Column,
   CreateDateColumn,

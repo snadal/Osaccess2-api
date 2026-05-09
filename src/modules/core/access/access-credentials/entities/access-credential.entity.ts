@@ -18,7 +18,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../organization/settings/entities/settings.entity';
 
 export enum ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM {
   ACCESS_KEYCARD_DATA_ON_CARD = 'ACCESS_KEYCARD_DATA_ON_CARD',

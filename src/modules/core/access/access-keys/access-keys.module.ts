@@ -3,7 +3,7 @@ import { AccessCredentialsModule } from 'src/modules/core/access/access-credenti
 import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
 import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock-slots/lock-slots.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
-import { ExtensionSettingsModule } from 'src/modules/core/organization/extension-settings/extension-settings.module';
+import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -44,7 +44,7 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
     OmnilockModule,
     AWSModule,
     ConsoleLoggerModule,
-    ExtensionSettingsModule,
+    SettingsModule,
     AccessPoliciesModule,
     UsersModule,
   ],

@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsNumber } from 'class-validator';
 
-export class DeleteExtensionSettingsDto {
+export class DeleteSettingsDto {
   @ApiProperty({
     type: Number,
   })

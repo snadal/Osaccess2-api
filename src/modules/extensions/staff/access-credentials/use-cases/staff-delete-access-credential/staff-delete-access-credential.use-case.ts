@@ -7,7 +7,7 @@ import {
 import { DeleteAccessCredentialDto } from 'src/modules/core/access/access-credentials/use-cases/delete-access-credential/delete-access-credential.dto';
 import { DeleteAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/delete-access-credential/delete-access-credential.use-case';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

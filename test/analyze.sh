@@ -23,7 +23,7 @@ files=(
   "hotel-users.test.js"
   "hotel-access-policies.test.js"
   "hotel-access-credentials.test.js"
-  "extension-settings.test.js"
+  "settings.test.js"
   "staff-access-profiles.test.js"
   "staff-access-policies.test.js"
   "staff-access-credentials.test.js"

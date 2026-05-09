@@ -5,7 +5,7 @@ import { ACCESS_PROFILE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access/acce
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

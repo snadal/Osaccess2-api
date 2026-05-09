@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 
-import { ExtensionSettingsModule } from './extension-settings/extension-settings.module';
+import { SettingsModule } from './settings/settings.module';
 import { TenantModule } from './tenant/tenant.module';
 
 @Module({
-  imports: [ExtensionSettingsModule, TenantModule],
-  exports: [ExtensionSettingsModule, TenantModule],
+  imports: [SettingsModule, TenantModule],
+  exports: [SettingsModule, TenantModule],
 })
 export class OrganizationModule {}

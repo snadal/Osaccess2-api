@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/get-access-key/get-access-key.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { HotelGetAccessKeyDto } from './hotel-get-access-key.dto';

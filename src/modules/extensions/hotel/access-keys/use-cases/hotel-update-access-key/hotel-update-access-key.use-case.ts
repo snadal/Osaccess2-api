@@ -8,7 +8,7 @@ import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-k
 import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/get-access-key/get-access-key.use-case';
 import { UpdateAccessKeyDto } from 'src/modules/core/access/access-keys/use-cases/update-access-key/update-access-key.dto';
 import { UpdateAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/update-access-key/update-access-key.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

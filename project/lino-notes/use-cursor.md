@@ -8,7 +8,7 @@
 
 ## Resumen del flujo
 
-1. Validar extensión de Ekey: verificar que el tenant tenga `hasEkeyMethodExtension` activado en `ExtensionSettings`.
+1. Validar extensión de Ekey: verificar que el tenant tenga `hasEkeyMethodExtension` activado en `Settings`.
 2. Obtener usuario: obtener el usuario que recibirá la ekey (desde `permissionId` o `userCreatorId`).
 3. Verificar/crear usuario en Omnilock:
    - Si el usuario no tiene `omnilockUsername` y `omnilockPassword`, crear un usuario en Omnilock con `PostOmnilockUserRegisterUseCase`.

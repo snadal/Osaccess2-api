@@ -8,7 +8,7 @@ import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/
 import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { EmailTemplatesModule } from 'src/modules/core/notifications/email-templates/email-templates.module';
-import { ExtensionSettingsModule } from 'src/modules/core/organization/extension-settings/extension-settings.module';
+import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -41,7 +41,7 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
     forwardRef(() => AccessKeysModule),
     CardOSAccessModule,
     ConsoleLoggerModule,
-    ExtensionSettingsModule,
+    SettingsModule,
     OmnilockModule,
   ],
   // controllers: [

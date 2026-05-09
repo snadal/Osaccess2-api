@@ -5,50 +5,50 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { ExtensionSettings } from '../../entities/extension-settings.entity';
-import { CreateExtensionSettingsDto } from './create-extension-settings.dto';
+import { Settings } from '../../entities/settings.entity';
+import { CreateSettingsDto } from './create-settings.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class CreateExtensionSettingsUseCase {
+export class CreateSettingsUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
-    createExtensionSettingsDto: CreateExtensionSettingsDto,
-  ): Promise<CommonSingleResponseDto<ExtensionSettings>> {
+    createSettingsDto: CreateSettingsDto,
+  ): Promise<CommonSingleResponseDto<Settings>> {
     // INPUT DESTRUCTURING
 
-    const { ...rest } = createExtensionSettingsDto;
+    const { ...rest } = createSettingsDto;
 
     // INPUT VALIDATION
 
     // REPOSITORY
 
-    const extensionSettingsRepository: Repository<ExtensionSettings> =
-      await this.repositoryService.getRepository(ExtensionSettings);
+    const settingsRepository: Repository<Settings> =
+      await this.repositoryService.getRepository(Settings);
 
     // CONFLICT VALIDATION
 
     // CREATE MODEL
 
-    const createdExtensionSettingsModel = extensionSettingsRepository.create({
+    const createdSettingsModel = settingsRepository.create({
       ...rest,
       isActive: true,
     });
 
     // SAVE NEW MODEL TO DATABASE
 
-    const savedExtensionSettings = await RepositoryUtils.save({
-      repository: extensionSettingsRepository,
-      entity: createdExtensionSettingsModel,
+    const savedSettings = await RepositoryUtils.save({
+      repository: settingsRepository,
+      entity: createdSettingsModel,
       operation: 'creating',
       logger: this.logger,
     });
 
     // RESPONSE
 
-    return { data: savedExtensionSettings };
+    return { data: savedSettings };
   }
 }

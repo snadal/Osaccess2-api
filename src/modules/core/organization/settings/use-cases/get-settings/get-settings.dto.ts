@@ -3,7 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class GetExtensionSettingsDto {
+export class GetSettingsDto {
   @ApiPropertyOptional({
     type: Number,
   })

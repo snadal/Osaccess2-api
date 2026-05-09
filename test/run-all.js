@@ -268,7 +268,7 @@ async function main() {
       'access-profiles.test.js',
       'email-templates.test.js',
       'card-readers.test.js',
-      'extension-settings.test.js',
+      'settings.test.js',
       'incidence-reports.test.js',
       'space-tags.test.js',
       'space-groups.test.js',

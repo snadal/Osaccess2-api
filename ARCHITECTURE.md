@@ -174,7 +174,7 @@ DOSAccessService/
 │   │   │   ├── organization/      # Multi-tenancy
 │   │   │   │   ├── organization.module.ts
 │   │   │   │   ├── tenant/
-│   │   │   │   └── extension-settings/
+│   │   │   │   └── settings/
 │   │   │   └── support/           # Soporte e incidencias
 │   │   │       ├── support.module.ts
 │   │   │       └── incidence-reports/
@@ -425,7 +425,7 @@ Módulo de dominio organizado en 8 grupos. `CoreModule` solo importa los 8 módu
 | **audit** | `AuditModule` | lock-slot-records |
 | **observability** | `ObservabilityModule` | http-logs |
 | **notifications** | `NotificationsModule` | email-templates |
-| **organization** | `OrganizationModule` | tenant, extension-settings |
+| **organization** | `OrganizationModule` | tenant, settings |
 | **support** | `SupportModule` | incidence-reports |
 
 Cada feature module sigue el patrón CRUD completo: `Create`, `Get`, `List`, `Update`, `Delete`.
@@ -1069,7 +1069,7 @@ Notas:
 
 1. **Autenticación y sesión**
    - Login/logout con JWT y cookie HttpOnly.
-   - Session management compone `tenant + user + extensionSettings`.
+   - Session management compone `tenant + user + settings`.
 
 2. **Inicialización de tenant**
    - Alta/actualización de tenant.

@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { ExtensionSettings } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
-import { GetExtensionSettingsUseCase } from 'src/modules/core/organization/extension-settings/use-cases/get-extension-settings/get-extension-settings.use-case';
+import { Settings } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
@@ -18,7 +18,7 @@ import { SessionManagementGetSessionDto } from './session-management-get-session
 export interface SessionManagementSessionData {
   tenant: Tenant;
   user: User;
-  extensionSettings: ExtensionSettings | null;
+  settings: Settings | null;
 }
 
 @Injectable({ scope: Scope.REQUEST })
@@ -27,7 +27,7 @@ export class SessionManagementGetSessionUseCase {
     private readonly requestContext: RequestContextService,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly getExtensionSettingsUseCase: GetExtensionSettingsUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
   ) {}
 
   async execute(
@@ -47,18 +47,18 @@ export class SessionManagementGetSessionUseCase {
     const tenant = tenantResponse.data;
 
     // EXTENSION SETTINGS (singleton: one or none)
-    let extensionSettings: ExtensionSettings | null = null;
+    let settings: Settings | null = null;
     try {
-      const extensionSettingsResponse =
-        await this.getExtensionSettingsUseCase.execute({
+      const settingsResponse =
+        await this.getSettingsUseCase.execute({
           includeDeleted: false,
         } as any);
-      extensionSettings = extensionSettingsResponse.data;
+      settings = settingsResponse.data;
     } catch (err) {
       if (!(err instanceof NotFoundException)) {
         throw err;
       }
-      extensionSettings = null;
+      settings = null;
     }
 
     // USER (ME)
@@ -72,7 +72,7 @@ export class SessionManagementGetSessionUseCase {
     return {
       data: {
         tenant,
-        extensionSettings,
+        settings,
         user,
       },
     };

@@ -88,8 +88,8 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
 
 export enum EXTENSION_SETTINGS_ENTITY_INCLUDE_ENUM {}
 
-@Entity()
-export class ExtensionSettings {
+@Entity({ name: 'extension_settings' })
+export class Settings {
   /* PRIMARY COLUMNS */
 
   @PrimaryGeneratedColumn()

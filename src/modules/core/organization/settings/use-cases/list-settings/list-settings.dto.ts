@@ -4,7 +4,7 @@ import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class ListExtensionSettingsDto extends CommonPaginationDto {
+export class ListSettingsDto extends CommonPaginationDto {
   @ApiPropertyOptional({
     type: Number,
     isArray: true,

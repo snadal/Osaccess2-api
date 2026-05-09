@@ -18,43 +18,43 @@
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/extension-settings - Create Extension Settings (Success - Minimal)
- * - POST /api/v1/extension-settings - Create Extension Settings (Success - With Extensions)
- * - POST /api/v1/extension-settings - Create Extension Settings (Success - All Fields)
- * - POST /api/v1/extension-settings - Create Multiple Extension Settings
- * - POST /api/v1/extension-settings - Create Extension Settings (Empty Body - Allowed)
+ * - POST /api/v1/settings - Create Extension Settings (Success - Minimal)
+ * - POST /api/v1/settings - Create Extension Settings (Success - With Extensions)
+ * - POST /api/v1/settings - Create Extension Settings (Success - All Fields)
+ * - POST /api/v1/settings - Create Multiple Extension Settings
+ * - POST /api/v1/settings - Create Extension Settings (Empty Body - Allowed)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/extension-settings - List Extension Settings (Success)
- * - GET /api/v1/extension-settings - List Extension Settings with Pagination
- * - GET /api/v1/extension-settings - List Extension Settings Filtered by IDs
- * - GET /api/v1/extension-settings/:id - Get Extension Settings by ID (Success)
- * - GET /api/v1/extension-settings/:id - Get Extension Settings by ID (Not Found) (404)
+ * - GET /api/v1/settings - List Extension Settings (Success)
+ * - GET /api/v1/settings - List Extension Settings with Pagination
+ * - GET /api/v1/settings - List Extension Settings Filtered by IDs
+ * - GET /api/v1/settings/:id - Get Extension Settings by ID (Success)
+ * - GET /api/v1/settings/:id - Get Extension Settings by ID (Not Found) (404)
  * 
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/extension-settings/:id - Update Extension Settings (Success)
- * - PUT /api/v1/extension-settings/:id - Update Extension Settings (Toggle Extensions)
- * - PUT /api/v1/extension-settings/:id - Update Extension Settings (Hotel Settings)
- * - PUT /api/v1/extension-settings/:id - Update Extension Settings (Multiple Fields)
- * - PUT /api/v1/extension-settings/:id - Update Extension Settings (Not Found) (404)
+ * - PUT /api/v1/settings/:id - Update Extension Settings (Success)
+ * - PUT /api/v1/settings/:id - Update Extension Settings (Toggle Extensions)
+ * - PUT /api/v1/settings/:id - Update Extension Settings (Hotel Settings)
+ * - PUT /api/v1/settings/:id - Update Extension Settings (Multiple Fields)
+ * - PUT /api/v1/settings/:id - Update Extension Settings (Not Found) (404)
  * 
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/extension-settings/:id - Delete Extension Settings (Success)
- * - DELETE /api/v1/extension-settings/:id - Delete Extension Settings (Not Found) (404)
+ * - DELETE /api/v1/settings/:id - Delete Extension Settings (Success)
+ * - DELETE /api/v1/settings/:id - Delete Extension Settings (Not Found) (404)
  * 
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/extension-settings - Create Extension Settings without Token (401)
- * - GET /api/v1/extension-settings/:id - Get Extension Settings without Token (401)
- * - PUT /api/v1/extension-settings/:id - Update Extension Settings without Token (401)
- * - DELETE /api/v1/extension-settings/:id - Delete Extension Settings without Token (401)
+ * - POST /api/v1/settings - Create Extension Settings without Token (401)
+ * - GET /api/v1/settings/:id - Get Extension Settings without Token (401)
+ * - PUT /api/v1/settings/:id - Update Extension Settings without Token (401)
+ * - DELETE /api/v1/settings/:id - Delete Extension Settings without Token (401)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/extension-settings/:id - Delete All Created Extension Settings
+ * - DELETE /api/v1/settings/:id - Delete All Created Extension Settings
  * 
  * ============================================================================
  */
@@ -68,7 +68,7 @@ async function runTests() {
   printHeader('Extension Settings E2E Tests');
 
   let adminToken = null;
-  const createdExtensionSettingsIds = [];
+  const createdSettingsIds = [];
 
   // ==========================================
   // SETUP: LOGIN
@@ -117,15 +117,15 @@ async function runTests() {
 
   // Test 1: Create extension settings - Success (Minimal)
   // NOTE: Extension settings endpoints require ADMIN role
-  logTest('POST /api/v1/extension-settings - Create Extension Settings (Success - Minimal)');
+  logTest('POST /api/v1/settings - Create Extension Settings (Success - Minimal)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extension-settings', {
+    const response = await makeRequest('POST', '/api/v1/settings', {
       headers: authHeaders,
       body: {},
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdExtensionSettingsIds.push(response.body.data.id);
+      createdSettingsIds.push(response.body.data.id);
       logPass(`Extension settings created successfully with ID: ${response.body.data.id}`);
     } else if (response.status === 403) {
       logPass('Create extension settings requires ADMIN role (403 Forbidden - expected)');
@@ -137,9 +137,9 @@ async function runTests() {
   }
 
   // Test 2: Create extension settings - With extensions
-  logTest('POST /api/v1/extension-settings - Create Extension Settings (Success - With Extensions)');
+  logTest('POST /api/v1/settings - Create Extension Settings (Success - With Extensions)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extension-settings', {
+    const response = await makeRequest('POST', '/api/v1/settings', {
       headers: authHeaders,
       body: {
         hasStaffManagementExtension: true,
@@ -150,7 +150,7 @@ async function runTests() {
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdExtensionSettingsIds.push(response.body.data.id);
+      createdSettingsIds.push(response.body.data.id);
       logPass(`Extension settings with extensions created successfully with ID: ${response.body.data.id}`);
     } else if (response.status === 403) {
       logPass('Create extension settings with extensions requires ADMIN role (403 Forbidden - expected)');
@@ -162,9 +162,9 @@ async function runTests() {
   }
 
   // Test 3: Create extension settings - All fields
-  logTest('POST /api/v1/extension-settings - Create Extension Settings (Success - All Fields)');
+  logTest('POST /api/v1/settings - Create Extension Settings (Success - All Fields)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extension-settings', {
+    const response = await makeRequest('POST', '/api/v1/settings', {
       headers: authHeaders,
       body: {
         hasStaffManagementExtension: true,
@@ -200,7 +200,7 @@ async function runTests() {
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdExtensionSettingsIds.push(response.body.data.id);
+      createdSettingsIds.push(response.body.data.id);
       logPass(`Extension settings with all fields created successfully with ID: ${response.body.data.id}`);
     } else if (response.status === 403) {
       logPass('Create extension settings with all fields requires ADMIN role (403 Forbidden - expected)');
@@ -212,18 +212,18 @@ async function runTests() {
   }
 
   // Test 4: Create multiple extension settings
-  logTest('POST /api/v1/extension-settings - Create Multiple Extension Settings');
+  logTest('POST /api/v1/settings - Create Multiple Extension Settings');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
-      const response = await makeRequest('POST', '/api/v1/extension-settings', {
+      const response = await makeRequest('POST', '/api/v1/settings', {
         headers: authHeaders,
         body: {
           hasPasscodeMethodExtension: i % 2 === 0,
         },
       });
       if (response.status === 201 && response.body.data && response.body.data.id) {
-        createdExtensionSettingsIds.push(response.body.data.id);
+        createdSettingsIds.push(response.body.data.id);
         created++;
       } else if (response.status === 403) {
         // ADMIN role required - skip creation
@@ -242,16 +242,16 @@ async function runTests() {
   }
 
   // Test 5: Create extension settings - Empty body (should be allowed since all fields are optional)
-  logTest('POST /api/v1/extension-settings - Create Extension Settings (Empty Body)');
+  logTest('POST /api/v1/settings - Create Extension Settings (Empty Body)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extension-settings', {
+    const response = await makeRequest('POST', '/api/v1/settings', {
       headers: authHeaders,
       body: {},
     });
 
     // Empty body should be allowed since all fields are optional
     if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdExtensionSettingsIds.push(response.body.data.id);
+      createdSettingsIds.push(response.body.data.id);
       logPass('Extension settings created with empty body (all fields optional)');
     } else if (response.status === 403) {
       logPass('Create extension settings with empty body requires ADMIN role (403 Forbidden - expected)');
@@ -271,9 +271,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 6: List extension settings - Success
-  logTest('GET /api/v1/extension-settings - List Extension Settings (Success)');
+  logTest('GET /api/v1/settings - List Extension Settings (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/extension-settings', {
+    const response = await makeRequest('GET', '/api/v1/settings', {
       headers: authHeaders,
     });
 
@@ -287,9 +287,9 @@ async function runTests() {
   }
 
   // Test 7: List extension settings with pagination
-  logTest('GET /api/v1/extension-settings - List Extension Settings with Pagination');
+  logTest('GET /api/v1/settings - List Extension Settings with Pagination');
   try {
-    const response = await makeRequest('GET', '/api/v1/extension-settings?page=1&limit=5', {
+    const response = await makeRequest('GET', '/api/v1/settings?page=1&limit=5', {
       headers: authHeaders,
     });
 
@@ -303,11 +303,11 @@ async function runTests() {
   }
 
   // Test 8: List extension settings filtered by IDs
-  if (createdExtensionSettingsIds.length >= 2) {
-    logTest('GET /api/v1/extension-settings - List Extension Settings Filtered by IDs');
+  if (createdSettingsIds.length >= 2) {
+    logTest('GET /api/v1/settings - List Extension Settings Filtered by IDs');
     try {
-      const ids = createdExtensionSettingsIds.slice(0, 2).join(',');
-      const response = await makeRequest('GET', `/api/v1/extension-settings?ids=${ids}`, {
+      const ids = createdSettingsIds.slice(0, 2).join(',');
+      const response = await makeRequest('GET', `/api/v1/settings?ids=${ids}`, {
         headers: authHeaders,
       });
 
@@ -322,11 +322,11 @@ async function runTests() {
   }
 
   // Test 9: Get extension settings by ID - Success
-  if (createdExtensionSettingsIds.length > 0) {
-    logTest('GET /api/v1/extension-settings/:id - Get Extension Settings by ID (Success)');
+  if (createdSettingsIds.length > 0) {
+    logTest('GET /api/v1/settings/:id - Get Extension Settings by ID (Success)');
     try {
-      const settingsId = createdExtensionSettingsIds[0];
-      const response = await makeRequest('GET', `/api/v1/extension-settings/${settingsId}`, {
+      const settingsId = createdSettingsIds[0];
+      const response = await makeRequest('GET', `/api/v1/settings/${settingsId}`, {
         headers: authHeaders,
       });
 
@@ -341,9 +341,9 @@ async function runTests() {
   }
 
   // Test 10: Get extension settings by ID - Not found
-  logTest('GET /api/v1/extension-settings/:id - Get Extension Settings by ID (Not Found)');
+  logTest('GET /api/v1/settings/:id - Get Extension Settings by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/extension-settings/999999', {
+    const response = await makeRequest('GET', '/api/v1/settings/999999', {
       headers: authHeaders,
     });
 
@@ -365,11 +365,11 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 11: Update extension settings - Success
-  if (createdExtensionSettingsIds.length > 0) {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Success)');
+  if (createdSettingsIds.length > 0) {
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Success)');
     try {
-      const settingsId = createdExtensionSettingsIds[0];
-      const response = await makeRequest('PUT', `/api/v1/extension-settings/${settingsId}`, {
+      const settingsId = createdSettingsIds[0];
+      const response = await makeRequest('PUT', `/api/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
           hasPasscodeMethodExtension: true,
@@ -387,16 +387,16 @@ async function runTests() {
       logFail('Update extension settings', error.message);
     }
   } else {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Success)');
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Success)');
     logPass('Skipped - No extension settings created (requires ADMIN role)');
   }
 
   // Test 12: Update extension settings - Toggle extensions
-  if (createdExtensionSettingsIds.length > 0) {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Toggle Extensions)');
+  if (createdSettingsIds.length > 0) {
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Toggle Extensions)');
     try {
-      const settingsId = createdExtensionSettingsIds[0];
-      const response = await makeRequest('PUT', `/api/v1/extension-settings/${settingsId}`, {
+      const settingsId = createdSettingsIds[0];
+      const response = await makeRequest('PUT', `/api/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
           hasStaffManagementExtension: true,
@@ -417,16 +417,16 @@ async function runTests() {
       logFail('Update extension settings extensions', error.message);
     }
   } else {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Toggle Extensions)');
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Toggle Extensions)');
     logPass('Skipped - No extension settings created (requires ADMIN role)');
   }
 
   // Test 13: Update extension settings - Hotel settings
-  if (createdExtensionSettingsIds.length > 0) {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Hotel Settings)');
+  if (createdSettingsIds.length > 0) {
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Hotel Settings)');
     try {
-      const settingsId = createdExtensionSettingsIds[0];
-      const response = await makeRequest('PUT', `/api/v1/extension-settings/${settingsId}`, {
+      const settingsId = createdSettingsIds[0];
+      const response = await makeRequest('PUT', `/api/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
           hotelManagementCheckInDefaultReservationDays: 14,
@@ -448,16 +448,16 @@ async function runTests() {
       logFail('Update extension settings hotel settings', error.message);
     }
   } else {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Hotel Settings)');
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Hotel Settings)');
     logPass('Skipped - No extension settings created (requires ADMIN role)');
   }
 
   // Test 14: Update extension settings - Multiple fields
-  if (createdExtensionSettingsIds.length > 0) {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Multiple Fields)');
+  if (createdSettingsIds.length > 0) {
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Multiple Fields)');
     try {
-      const settingsId = createdExtensionSettingsIds[0];
-      const response = await makeRequest('PUT', `/api/v1/extension-settings/${settingsId}`, {
+      const settingsId = createdSettingsIds[0];
+      const response = await makeRequest('PUT', `/api/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
           hasPasscodeMethodExtension: true,
@@ -479,14 +479,14 @@ async function runTests() {
       logFail('Update extension settings multiple fields', error.message);
     }
   } else {
-    logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Multiple Fields)');
+    logTest('PUT /api/v1/settings/:id - Update Extension Settings (Multiple Fields)');
     logPass('Skipped - No extension settings created (requires ADMIN role)');
   }
 
   // Test 15: Update extension settings - Not found
-  logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings (Not Found)');
+  logTest('PUT /api/v1/settings/:id - Update Extension Settings (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/extension-settings/999999', {
+    const response = await makeRequest('PUT', '/api/v1/settings/999999', {
       headers: authHeaders,
       body: {
         hasPasscodeMethodExtension: true,
@@ -513,9 +513,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 16: Delete extension settings - Not found
-  logTest('DELETE /api/v1/extension-settings/:id - Delete Extension Settings (Not Found)');
+  logTest('DELETE /api/v1/settings/:id - Delete Extension Settings (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/extension-settings/999999', {
+    const response = await makeRequest('DELETE', '/api/v1/settings/999999', {
       headers: authHeaders,
     });
 
@@ -539,9 +539,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 17: Create extension settings without token
-  logTest('POST /api/v1/extension-settings - Create Extension Settings without Token (401)');
+  logTest('POST /api/v1/settings - Create Extension Settings without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extension-settings', {
+    const response = await makeRequest('POST', '/api/v1/settings', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         hasPasscodeMethodExtension: true,
@@ -558,9 +558,9 @@ async function runTests() {
   }
 
   // Test 18: Get extension settings without token
-  logTest('GET /api/v1/extension-settings/:id - Get Extension Settings without Token (401)');
+  logTest('GET /api/v1/settings/:id - Get Extension Settings without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/extension-settings/1', {
+    const response = await makeRequest('GET', '/api/v1/settings/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -574,9 +574,9 @@ async function runTests() {
   }
 
   // Test 19: Update extension settings without token
-  logTest('PUT /api/v1/extension-settings/:id - Update Extension Settings without Token (401)');
+  logTest('PUT /api/v1/settings/:id - Update Extension Settings without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/extension-settings/1', {
+    const response = await makeRequest('PUT', '/api/v1/settings/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         hasPasscodeMethodExtension: true,
@@ -593,9 +593,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/extension-settings?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /api/v1/settings?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/extension-settings?fields=invalid-field', {
+    const r = await makeRequest('GET', '/api/v1/settings?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -608,9 +608,9 @@ async function runTests() {
   }
 
   // Test 20: Delete extension settings without token
-  logTest('DELETE /api/v1/extension-settings/:id - Delete Extension Settings without Token (401)');
+  logTest('DELETE /api/v1/settings/:id - Delete Extension Settings without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/extension-settings/1', {
+    const response = await makeRequest('DELETE', '/api/v1/settings/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -631,10 +631,10 @@ async function runTests() {
   log('[CLEANUP] Delete Created Extension Settings', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  for (const settingsId of createdExtensionSettingsIds) {
-    logTest(`DELETE /api/v1/extension-settings/:id - Delete Extension Settings ID: ${settingsId}`);
+  for (const settingsId of createdSettingsIds) {
+    logTest(`DELETE /api/v1/settings/:id - Delete Extension Settings ID: ${settingsId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/extension-settings/${settingsId}`, {
+      const response = await makeRequest('DELETE', `/api/v1/settings/${settingsId}`, {
         headers: authHeaders,
       });
 

@@ -7,9 +7,9 @@ import { SessionManagementGetSessionUseCase } from './session-management-get-ses
  *
  * Verifies:
  *  1. No authenticated user → BadRequestException
- *  2. Happy path: returns tenant + user + extensionSettings
- *  3. NotFoundException from getExtensionSettings → null (graceful degradation)
- *  4. Non-NotFoundException from getExtensionSettings → re-thrown
+ *  2. Happy path: returns tenant + user + settings
+ *  3. NotFoundException from getSettings → null (graceful degradation)
+ *  4. Non-NotFoundException from getSettings → re-thrown
  */
 
 // ---- stubs ----
@@ -32,7 +32,7 @@ function makeGetUserUseCase() {
   return { execute: jest.fn().mockResolvedValue({ data: USER }) };
 }
 
-function makeGetExtensionSettingsUseCase(
+function makeGetSettingsUseCase(
   outcome: 'success' | 'notFound' | 'error' = 'success',
 ) {
   const mock = { execute: jest.fn() };
@@ -58,7 +58,7 @@ function makeUseCase(options: {
     makeRequestContext(options.userId),
     makeGetTenantUseCase() as any,
     makeGetUserUseCase() as any,
-    makeGetExtensionSettingsUseCase(
+    makeGetSettingsUseCase(
       options.extSettingsOutcome ?? 'success',
     ) as any,
   );
@@ -77,25 +77,25 @@ describe('SessionManagementGetSessionUseCase', () => {
     );
   });
 
-  it('returns tenant, user, and extensionSettings on happy path', async () => {
+  it('returns tenant, user, and settings on happy path', async () => {
     const useCase = makeUseCase({ userId: 42 });
     const result = await useCase.execute({} as any);
 
     expect(result.data.tenant).toBe(TENANT);
     expect(result.data.user).toBe(USER);
-    expect(result.data.extensionSettings).toBe(EXT_SETTINGS);
+    expect(result.data.settings).toBe(EXT_SETTINGS);
   });
 
-  it('returns null extensionSettings when NotFoundException is thrown', async () => {
+  it('returns null settings when NotFoundException is thrown', async () => {
     const useCase = makeUseCase({ userId: 42, extSettingsOutcome: 'notFound' });
     const result = await useCase.execute({} as any);
 
-    expect(result.data.extensionSettings).toBeNull();
+    expect(result.data.settings).toBeNull();
     expect(result.data.tenant).toBe(TENANT);
     expect(result.data.user).toBe(USER);
   });
 
-  it('re-throws non-NotFoundException errors from getExtensionSettings', async () => {
+  it('re-throws non-NotFoundException errors from getSettings', async () => {
     const useCase = makeUseCase({ userId: 42, extSettingsOutcome: 'error' });
     await expect(useCase.execute({} as any)).rejects.toThrow('DB down');
   });
@@ -103,13 +103,13 @@ describe('SessionManagementGetSessionUseCase', () => {
   it('fetches user with the authenticated user id from requestContext', async () => {
     const getTenantUseCase = makeGetTenantUseCase();
     const getUserUseCase = makeGetUserUseCase();
-    const getExtensionSettingsUseCase = makeGetExtensionSettingsUseCase();
+    const getSettingsUseCase = makeGetSettingsUseCase();
 
     const useCase = new SessionManagementGetSessionUseCase(
       makeRequestContext(99),
       getTenantUseCase as any,
       getUserUseCase as any,
-      getExtensionSettingsUseCase as any,
+      getSettingsUseCase as any,
     );
 
     await useCase.execute({ includeUserSensitiveFields: true } as any);

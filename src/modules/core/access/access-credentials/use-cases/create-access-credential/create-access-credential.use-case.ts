@@ -22,8 +22,8 @@ import {
 } from 'src/modules/core/notifications/email-templates/entities/email-template.entity';
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
-import { ListExtensionSettingsUseCase } from 'src/modules/core/organization/extension-settings/use-cases/list-extension-settings/list-extension-settings.use-case';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { ListSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/list-settings/list-settings.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -62,7 +62,7 @@ export class CreateAccessCredentialUseCase {
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly createAccessKeyUseCase: CreateAccessKeyUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
-    private readonly listExtensionSettingsUseCase: ListExtensionSettingsUseCase,
+    private readonly listSettingsUseCase: ListSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
   ) {}
 
@@ -268,7 +268,7 @@ export class CreateAccessCredentialUseCase {
           let appUrlAndroid = '';
           try {
             const extSettings = (
-              await this.listExtensionSettingsUseCase.execute({ limit: 1 })
+              await this.listSettingsUseCase.execute({ limit: 1 })
             ).data?.[0];
             appUrlIos = extSettings?.ekeyAccessCredentialMovileAppIOSURL ?? '';
             appUrlAndroid =

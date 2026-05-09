@@ -11,7 +11,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
 import { GetRoleDto } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.dto';
 import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 

@@ -5,45 +5,45 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { ExtensionSettings } from '../../entities/extension-settings.entity';
-import { GetExtensionSettingsDto } from './get-extension-settings.dto';
+import { Settings } from '../../entities/settings.entity';
+import { GetSettingsDto } from './get-settings.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetExtensionSettingsUseCase {
+export class GetSettingsUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
-    getExtensionSettingsDto: GetExtensionSettingsDto,
-  ): Promise<CommonSingleResponseDto<ExtensionSettings>> {
+    getSettingsDto: GetSettingsDto,
+  ): Promise<CommonSingleResponseDto<Settings>> {
     // INPUT DESTRUCTURING
 
     const { id, includeDeleted, fields, includeRelations } =
-      getExtensionSettingsDto;
+      getSettingsDto;
 
     // REPOSITORY
 
-    const extensionSettingsRepository: Repository<ExtensionSettings> =
-      await this.repositoryService.getRepository(ExtensionSettings);
+    const settingsRepository: Repository<Settings> =
+      await this.repositoryService.getRepository(Settings);
 
     // BUILD QUERY
 
     const queryBuilder =
-      extensionSettingsRepository.createQueryBuilder('extensionSettings');
+      settingsRepository.createQueryBuilder('settings');
 
     // WHERE CONDITIONS
 
     if (id) {
-      queryBuilder.where('extensionSettings.id = :id', { id });
+      queryBuilder.where('settings.id = :id', { id });
     }
 
     // INCLUDE DELETED RECORDS
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
-      alias: 'extensionSettings',
+      alias: 'settings',
       includeDeleted,
     });
 
@@ -51,8 +51,8 @@ export class GetExtensionSettingsUseCase {
 
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
-      repository: extensionSettingsRepository,
-      alias: 'extensionSettings',
+      repository: settingsRepository,
+      alias: 'settings',
       fields,
     });
 
@@ -60,29 +60,29 @@ export class GetExtensionSettingsUseCase {
 
     RepositoryUtils.applyRelations({
       queryBuilder,
-      repository: extensionSettingsRepository,
-      alias: 'extensionSettings',
+      repository: settingsRepository,
+      alias: 'settings',
       relations: includeRelations,
     });
 
     // QUERY EXECUTION
 
-    const extensionSettings =
-      await RepositoryUtils.getEntityByQueryBuilder<ExtensionSettings>({
+    const settings =
+      await RepositoryUtils.getEntityByQueryBuilder<Settings>({
         queryBuilder,
         logger: this.logger,
       });
 
-    if (!extensionSettings) {
+    if (!settings) {
       const identifier =
         id !== undefined && id !== null ? `ID ${id}` : 'singleton record';
       throw new NotFoundException(
-        `Extension settings with ${identifier} not found. Please provide a valid identifier or ensure a default record exists.`,
+        `Settings with ${identifier} not found. Please provide a valid identifier or ensure a default record exists.`,
       );
     }
 
     // RESPONSE
 
-    return { data: extensionSettings };
+    return { data: settings };
   }
 }

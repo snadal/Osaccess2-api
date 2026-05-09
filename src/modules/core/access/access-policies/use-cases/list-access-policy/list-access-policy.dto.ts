@@ -5,7 +5,7 @@ import {
   ACCESS_POLICY_ENTITY_FIELDS_ENUM,
   ACCESS_POLICY_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 

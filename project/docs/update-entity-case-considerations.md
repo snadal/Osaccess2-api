@@ -221,7 +221,7 @@ async execute(updateDto: UpdateDto): Promise<Response> {
 - `src/modules/core/gateways/use-cases/update-gateway/update-gateway.use-case.ts`
 - `src/modules/core/gateway-slots/use-cases/update-gateway-slot/update-gateway-slot.use-case.ts`
 - `src/modules/core/email-templates/use-cases/update-email-template/update-email-template.use-case.ts`
-- `src/modules/core/extension-settings/use-cases/update-extension-settings/update-extension-settings.use-case.ts`
+- `src/modules/core/settings/use-cases/update-settings/update-settings.use-case.ts`
 - `src/modules/core/card-readers/use-cases/update-card-reader/update-card-reader.use-case.ts`
 - `src/modules/core/incidence-reports/use-cases/update-incidence-report/update-incidence-report.use-case.ts`
 - `src/modules/core/jobs/use-cases/update-job/update-job.use-case.ts`

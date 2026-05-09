@@ -14,7 +14,7 @@ import { Scheduler } from 'src/modules/core/access/access-schedulers/entities/sc
 import { GetSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-scheduler/get-scheduler.use-case';
 import { UpdateSchedulerDto } from 'src/modules/core/access/access-schedulers/use-cases/update-scheduler/update-scheduler.dto';
 import { UpdateSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/update-scheduler/update-scheduler.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 

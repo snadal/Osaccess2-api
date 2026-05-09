@@ -77,7 +77,7 @@ AppModule
 │   ├── AuditModule        lock-slot-records
 │   ├── ObservabilityModule http-logs
 │   ├── NotificationsModule email-templates
-│   ├── OrganizationModule  tenant, extension-settings
+│   ├── OrganizationModule  tenant, settings
 │   └── SupportModule      incidence-reports
 ├── ExtensionsModule   ← API features (consume CoreModule)
 │   ├── AuthModule

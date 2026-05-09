@@ -7,7 +7,7 @@ import {
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../../organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../../organization/settings/entities/settings.entity';
 
 export class GetAccessCredentialDto {
   @ApiPropertyOptional({

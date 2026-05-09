@@ -7,7 +7,7 @@ import {
 import { DeleteAccessPolicyDto } from 'src/modules/core/access/access-policies/use-cases/delete-access-policy/delete-access-policy.dto';
 import { DeleteAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/delete-access-policy/delete-access-policy.use-case';
 import { GetAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 

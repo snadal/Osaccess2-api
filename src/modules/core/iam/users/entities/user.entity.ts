@@ -4,7 +4,7 @@ import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/
 import { Scheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
 import { LockSlotRecord } from 'src/modules/core/audit/lock-slot-records/entities/lock-slot-record.entity';
 import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import {
   Column,
   CreateDateColumn,

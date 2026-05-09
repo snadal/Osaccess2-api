@@ -3,7 +3,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
+import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { CreateAccessCredentialUseCase } from './create-access-credential.use-case';
 
@@ -131,7 +131,7 @@ function makeStubs({
       ? jest.fn().mockRejectedValue(new Error('email failed'))
       : jest.fn().mockResolvedValue({}),
   };
-  const listExtensionSettingsUseCase = {
+  const listSettingsUseCase = {
     execute: jest.fn().mockResolvedValue({ data: [] }),
   };
   const selectEmailTemplateAndSendUseCase = {
@@ -169,7 +169,7 @@ function makeStubs({
     listLockSlotsUseCase as any,
     createAccessKeyUseCase as any,
     postEmailTemplateSendUseCase as any,
-    listExtensionSettingsUseCase as any,
+    listSettingsUseCase as any,
     selectEmailTemplateAndSendUseCase as any,
   );
 
@@ -181,7 +181,7 @@ function makeStubs({
     listLockSlotsUseCase,
     createAccessKeyUseCase,
     postEmailTemplateSendUseCase,
-    listExtensionSettingsUseCase,
+    listSettingsUseCase,
     selectEmailTemplateAndSendUseCase,
   };
 }
@@ -208,7 +208,7 @@ describe('CreateAccessCredentialUseCase — required fields', () => {
       stubs.listLockSlotsUseCase as any,
       stubs.createAccessKeyUseCase as any,
       stubs.postEmailTemplateSendUseCase as any,
-      stubs.listExtensionSettingsUseCase as any,
+      stubs.listSettingsUseCase as any,
       stubs.selectEmailTemplateAndSendUseCase as any,
     );
     await expect(ucNoUser.execute(BASE_DTO)).rejects.toThrow(

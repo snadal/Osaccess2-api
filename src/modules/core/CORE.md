@@ -143,7 +143,7 @@ src/modules/core/
 ├── organization/               # Multi-tenancy
 │   ├── organization.module.ts
 │   ├── tenant/
-│   └── extension-settings/
+│   └── settings/
 │
 └── support/                    # Incidents
     ├── support.module.ts
@@ -196,7 +196,7 @@ Facilities subdomain semantics (physical site vs logical access, devices vs infr
 | **observability** | `http-logs` | `HttpLog` | Audit log of HTTP requests |
 | **notifications** | `email-templates` | `EmailTemplate` | Tenant-scoped email templates |
 | **organization** | `tenant` | `Tenant` | Tenant (organization) definitions |
-| **organization** | `extension-settings` | `ExtensionSettings` | Per-tenant feature flag configuration |
+| **organization** | `settings` | `Settings` | Per-tenant feature flag configuration |
 | **support** | `incidence-reports` | `IncidenceReport` | Access incident records |
 
 ### Naming Conventions

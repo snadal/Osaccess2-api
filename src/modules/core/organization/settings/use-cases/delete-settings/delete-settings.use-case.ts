@@ -5,22 +5,22 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { ExtensionSettings } from '../../entities/extension-settings.entity';
-import { DeleteExtensionSettingsDto } from './delete-extension-settings.dto';
+import { Settings } from '../../entities/settings.entity';
+import { DeleteSettingsDto } from './delete-settings.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class DeleteExtensionSettingsUseCase {
+export class DeleteSettingsUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
-    deleteExtensionSettingsDto: DeleteExtensionSettingsDto,
+    deleteSettingsDto: DeleteSettingsDto,
   ): Promise<CommonDeleteResponseDto> {
     // INPUT DESTRUCTURING
 
-    const { id } = deleteExtensionSettingsDto;
+    const { id } = deleteSettingsDto;
 
     // INPUT VALIDATION
 
@@ -28,36 +28,36 @@ export class DeleteExtensionSettingsUseCase {
 
     // REPOSITORY
 
-    const extensionSettingsRepository: Repository<ExtensionSettings> =
-      await this.repositoryService.getRepository(ExtensionSettings);
+    const settingsRepository: Repository<Settings> =
+      await this.repositoryService.getRepository(Settings);
 
     // FIND EXISTING MODEL (only active extension settings)
 
-    const existingExtensionSettings = await extensionSettingsRepository.findOne(
+    const existingSettings = await settingsRepository.findOne(
       {
         where: { id, isActive: true },
       },
     );
 
-    if (!existingExtensionSettings) {
+    if (!existingSettings) {
       throw new NotFoundException(
-        `Extension settings with id ${id} not found.`,
+        `Settings with id ${id} not found.`,
       );
     }
 
     // SOFT DELETE MODEL
 
-    existingExtensionSettings.isActive = false;
-    existingExtensionSettings.deletedAt = new Date();
+    existingSettings.isActive = false;
+    existingSettings.deletedAt = new Date();
     await RepositoryUtils.save({
-      repository: extensionSettingsRepository,
-      entity: existingExtensionSettings,
+      repository: settingsRepository,
+      entity: existingSettings,
       operation: 'deleting',
       logger: this.logger,
     });
 
     // RESPONSE
 
-    return { data: { message: 'Extension settings deleted successfully' } };
+    return { data: { message: 'Settings deleted successfully' } };
   }
 }

@@ -9,19 +9,19 @@ import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { ExtensionSettings } from '../../entities/extension-settings.entity';
-import { ListExtensionSettingsDto } from './list-extension-settings.dto';
+import { Settings } from '../../entities/settings.entity';
+import { ListSettingsDto } from './list-settings.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class ListExtensionSettingsUseCase {
+export class ListSettingsUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
-    listExtensionSettingsDto: ListExtensionSettingsDto,
-  ): Promise<CommonListResponseDto<ExtensionSettings>> {
+    listSettingsDto: ListSettingsDto,
+  ): Promise<CommonListResponseDto<Settings>> {
     // INPUT DESTRUCTURING
 
     const {
@@ -33,29 +33,29 @@ export class ListExtensionSettingsUseCase {
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
-    } = listExtensionSettingsDto;
+    } = listSettingsDto;
 
     // REPOSITORY
 
-    const extensionSettingsRepository: Repository<ExtensionSettings> =
-      await this.repositoryService.getRepository(ExtensionSettings);
+    const settingsRepository: Repository<Settings> =
+      await this.repositoryService.getRepository(Settings);
 
     // BUILD QUERY
 
     const queryBuilder =
-      extensionSettingsRepository.createQueryBuilder('extensionSettings');
+      settingsRepository.createQueryBuilder('settings');
 
     // WHERE CONDITIONS
 
     if (ids?.length > 0) {
-      queryBuilder.andWhere('extensionSettings.id IN (:...ids)', { ids });
+      queryBuilder.andWhere('settings.id IN (:...ids)', { ids });
     }
 
     // INCLUDE DELETED RECORDS
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
-      alias: 'extensionSettings',
+      alias: 'settings',
       includeDeleted,
     });
 
@@ -63,8 +63,8 @@ export class ListExtensionSettingsUseCase {
 
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
-      repository: extensionSettingsRepository,
-      alias: 'extensionSettings',
+      repository: settingsRepository,
+      alias: 'settings',
       fields,
     });
 
@@ -72,8 +72,8 @@ export class ListExtensionSettingsUseCase {
 
     RepositoryUtils.applyRelations({
       queryBuilder,
-      repository: extensionSettingsRepository,
-      alias: 'extensionSettings',
+      repository: settingsRepository,
+      alias: 'settings',
       relations: includeRelations,
     });
 
@@ -81,8 +81,8 @@ export class ListExtensionSettingsUseCase {
 
     RepositoryUtils.applySorting({
       queryBuilder,
-      repository: extensionSettingsRepository,
-      alias: 'extensionSettings',
+      repository: settingsRepository,
+      alias: 'settings',
       sort,
       order,
     });
@@ -97,16 +97,16 @@ export class ListExtensionSettingsUseCase {
 
     // QUERY EXECUTION
 
-    const [extensionSettingsList, total] =
-      await RepositoryUtils.getEntitiesByQueryBuilder<ExtensionSettings>({
+    const [settingsList, total] =
+      await RepositoryUtils.getEntitiesByQueryBuilder<Settings>({
         queryBuilder,
         logger: this.logger,
       });
 
     // BUILD RESPONSE
 
-    return buildListResponse<ExtensionSettings>({
-      data: extensionSettingsList,
+    return buildListResponse<Settings>({
+      data: settingsList,
       total,
       page,
       limit,

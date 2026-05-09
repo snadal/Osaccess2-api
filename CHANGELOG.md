@@ -9,6 +9,7 @@
 
 ### Changed
 
+- Organization **extension-settings** consolidated as **settings**: module path `core/organization/settings/`, Nest `SettingsModule`, TypeORM entity class `Settings` mapped to existing table `extension_settings`; HTTP base path `/v1/extension-settings` → `/v1/settings`; session response field `extensionSettings` → `settings`. E2E suite file `test/settings.test.js`.
 - Absolute imports: `src/modules/core/facilities/devices/...` and `src/modules/core/facilities/infrastructure/...`. Relative imports in `access-profile.entity.ts` (`../../../facilities/infrastructure/...`).
 - Gateway creation: `POST` / `CreateGatewayDto` requires only `macAddress`; `gatewaySlotId` removed.
 - Gateway listing and lookup: dropped `includeRelations` tied to the former `gatewaySlot` resource.
@@ -173,7 +174,7 @@
 
 - feature/88. Implementar OmnilockServiceURL en ves de ENV para DOSAccessService y setup en DOSAdminService.
 - feature/85. Refactorizar metodos PUT y DELETE del Core de DOSAccessService.
-- feature/78b. Desarrollar PUT de Tenant y CRUD de Encoder y ExtensionSettings en DOSAccessService.
+- feature/78b. Desarrollar PUT de Tenant y CRUD de Encoder y Settings en DOSAccessService.
 - feature/42. Envio de correo con plantilla al generar Passcodes en DOSAccessService.
 
 ## [0.21.0] 09/10/2025
@@ -192,7 +193,7 @@
 
 ### Added
 
-- feature/78. Desarrollar PUT de Tenant y CRUD de Encoder y ExtensionSettings en DOSAccessService.
+- feature/78. Desarrollar PUT de Tenant y CRUD de Encoder y Settings en DOSAccessService.
 
 ## [0.18.0] 22/09/2025
 
@@ -204,7 +205,7 @@
 
 ### Added
 
-- feature/79. Crear entidades Encoder y ExtensionSettings en DOSAccessService.
+- feature/79. Crear entidades Encoder y Settings en DOSAccessService.
 
 ## [0.16.0] 10/09/2025
 
