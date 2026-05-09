@@ -76,12 +76,14 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 **/postgres-data/
 **/volumes/
 
-# Env y secretos
+# Env y secretos (mantener .env fuera del repo; versionar solo la plantilla)
 .env
 .env.*
-!.env.example
 **/.env
 **/.env.*
+# `**/.env.*` coincide también con `.env.example`; volver a incluir la plantilla después
+!.env.example
+!**/.env.example
 
 # Node
 node_modules/

@@ -247,7 +247,7 @@ La API usa versionado por URI (`/v1`) sin prefijo global adicional.
 npm install
 
 # Configurar variables de entorno
-cp env.sample .env
+cp .env.example .env
 
 # Ejecutar en desarrollo
 npm run start:dev

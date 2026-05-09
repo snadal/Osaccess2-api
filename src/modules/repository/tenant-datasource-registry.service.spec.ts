@@ -39,19 +39,6 @@ const FAKE_OPTIONS = () =>
     database: 'd',
   }) as any;
 
-function makeMetricsMock() {
-  const counter = () => ({ inc: jest.fn() });
-  const gauge = () => ({ set: jest.fn(), inc: jest.fn(), dec: jest.fn() });
-  return {
-    tenantDsAcquires: counter(),
-    tenantDsEvictions: counter(),
-    tenantDsInitErrors: counter(),
-    tenantDsCacheSize: gauge(),
-    tenantDsInflight: gauge(),
-    tenantDsInitDurationSeconds: { startTimer: jest.fn(() => jest.fn()) },
-  } as any;
-}
-
 describe('TenantDataSourceRegistry', () => {
   let registry: TenantDataSourceRegistry;
 

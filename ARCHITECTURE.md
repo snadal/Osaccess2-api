@@ -870,7 +870,7 @@ npm run format           # Formatea código con Prettier
 **Desarrollo Local:**
 ```bash
 npm install
-cp env.sample .env
+cp .env.example .env
 # Configurar variables de entorno
 npm run start:dev
 ```

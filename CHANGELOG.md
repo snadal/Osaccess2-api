@@ -9,7 +9,7 @@
 
 ### Changed
 
-- Organization **extension-settings** consolidated as **settings**: module path `core/organization/settings/`, Nest `SettingsModule`, TypeORM entity class `Settings` mapped to existing table `extension_settings`; HTTP base path `/v1/extension-settings` → `/v1/settings`; session response field `extensionSettings` → `settings`. E2E suite file `test/settings.test.js`.
+- Organization **extension-settings** consolidated as **settings**: module path `core/organization/settings/`, Nest `SettingsModule`, TypeORM entity class `Settings` mapped to tenant table **`settings`** (migration `rename-extension-settings-to-settings` upgrades legacy **`extension_settings`**); tenant migrations wired explicitly via `src/migrations/tenant-migrations.ts` (globs omitted — unreliable under `nest`/`dist`). HTTP `/v1/settings`; session field `settings`. E2E `test/settings.test.js`.
 - Absolute imports: `src/modules/core/facilities/devices/...` and `src/modules/core/facilities/infrastructure/...`. Relative imports in `access-profile.entity.ts` (`../../../facilities/infrastructure/...`).
 - Gateway creation: `POST` / `CreateGatewayDto` requires only `macAddress`; `gatewaySlotId` removed.
 - Gateway listing and lookup: dropped `includeRelations` tied to the former `gatewaySlot` resource.
