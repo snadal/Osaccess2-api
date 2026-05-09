@@ -1,8 +1,7 @@
 import { Module } from '@nestjs/common';
-import { CardReadersModule } from 'src/modules/core/facilities/card-readers/card-readers.module';
-import { GatewaySlotsModule } from 'src/modules/core/facilities/gateway-slots/gateway-slots.module';
-import { GatewaysModule } from 'src/modules/core/facilities/gateways/gateways.module';
-import { LocksModule } from 'src/modules/core/facilities/locks/locks.module';
+import { CardReadersModule } from 'src/modules/core/devices/card-readers/card-readers.module';
+import { GatewaysModule } from 'src/modules/core/devices/gateways/gateways.module';
+import { LocksModule } from 'src/modules/core/devices/locks/locks.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 
 import { FacilitiesManagementListDevicesController } from './use-cases/facilities-management-list-devices/facilities-management-list-devices.controller';
@@ -11,13 +10,7 @@ import { FacilitiesManagementPullGatewaysController } from './use-cases/faciliti
 import { FacilitiesManagementPullGatewaysUseCase } from './use-cases/facilities-management-pull-gateways/facilities-management-pull-gateways.use-case';
 
 @Module({
-  imports: [
-    CardReadersModule,
-    GatewaysModule,
-    LocksModule,
-    GatewaySlotsModule,
-    OmnilockModule,
-  ],
+  imports: [CardReadersModule, GatewaysModule, LocksModule, OmnilockModule],
   controllers: [
     FacilitiesManagementListDevicesController,
     FacilitiesManagementPullGatewaysController,

@@ -4,7 +4,7 @@ import {
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { AccessProvisioningTask } from 'src/modules/core/access/access-provisioning-tasks/entities/access-provisioning-task.entity';
 import { LockSlotRecord } from 'src/modules/core/audit/lock-slot-records/entities/lock-slot-record.entity';
-import { LockSlot } from 'src/modules/core/facilities/lock-slots/entities/lock-slot.entity';
+import { LockSlot } from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
 import {
   Column,
   CreateDateColumn,

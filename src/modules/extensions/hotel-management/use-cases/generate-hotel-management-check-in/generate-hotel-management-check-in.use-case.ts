@@ -11,13 +11,13 @@ import { AccessCredential } from 'src/modules/core/access/access-credentials/ent
 import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
-import { Space } from 'src/modules/core/facilities/spaces/entities/space.entity';
-import { ListSpacesUseCase } from 'src/modules/core/facilities/spaces/use-cases/list-spaces/list-spaces.use-case';
+import { Space } from 'src/modules/core/infrastructure/spaces/entities/space.entity';
+import { ListSpacesUseCase } from 'src/modules/core/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
 import {
   SUB_SPACE_ENTITY_INCLUDE_ENUM,
   SubSpace,
-} from 'src/modules/core/facilities/sub-spaces/entities/sub-space.entity';
-import { ListSubSpacesUseCase } from 'src/modules/core/facilities/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
+} from 'src/modules/core/infrastructure/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserDto } from 'src/modules/core/iam/users/use-cases/create-user/create-user.dto';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';

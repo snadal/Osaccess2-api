@@ -11,10 +11,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { Building } from '../../../facilities/buildings/entities/building.entity';
-import { Floor } from '../../../facilities/floors/entities/floor.entity';
-import { Space } from '../../../facilities/spaces/entities/space.entity';
-import { SubSpace } from '../../../facilities/sub-spaces/entities/sub-space.entity';
+import { Building } from '../../../infrastructure/buildings/entities/building.entity';
+import { Floor } from '../../../infrastructure/floors/entities/floor.entity';
+import { Space } from '../../../infrastructure/spaces/entities/space.entity';
+import { SubSpace } from '../../../infrastructure/sub-spaces/entities/sub-space.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../organization/extension-settings/entities/extension-settings.entity';
 
 export enum ACCESS_PROFILE_ENTITY_FIELDS_ENUM {

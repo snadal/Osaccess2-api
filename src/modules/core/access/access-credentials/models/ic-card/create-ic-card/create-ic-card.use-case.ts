@@ -12,8 +12,8 @@ import {
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
 import { CreateAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/create-access-key/create-access-key.use-case';
-import { LockSlot } from 'src/modules/core/facilities/lock-slots/entities/lock-slot.entity';
-import { ListLockSlotsUseCase } from 'src/modules/core/facilities/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { LockSlot } from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';

@@ -1,7 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
 import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
-import { LockSlotsModule } from 'src/modules/core/facilities/lock-slots/lock-slots.module';
+import { LockSlotsModule } from 'src/modules/core/infrastructure/lock-slots/lock-slots.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { ExtensionSettingsModule } from 'src/modules/core/organization/extension-settings/extension-settings.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';

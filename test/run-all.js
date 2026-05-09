@@ -268,7 +268,6 @@ async function main() {
       'access-profiles.test.js',
       'email-templates.test.js',
       'card-readers.test.js',
-      'gateway-slots.test.js',
       'extension-settings.test.js',
       'incidence-reports.test.js',
       'space-tags.test.js',

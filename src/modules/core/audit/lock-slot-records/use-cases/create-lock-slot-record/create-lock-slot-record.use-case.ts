@@ -6,8 +6,8 @@ import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cas
 import {
   Lock,
   LOCK_ENTITY_INCLUDE_ENUM,
-} from 'src/modules/core/facilities/locks/entities/lock.entity';
-import { GetLockUseCase } from 'src/modules/core/facilities/locks/use-cases/get-lock/get-lock.use-case';
+} from 'src/modules/core/devices/locks/entities/lock.entity';
+import { GetLockUseCase } from 'src/modules/core/devices/locks/use-cases/get-lock/get-lock.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';

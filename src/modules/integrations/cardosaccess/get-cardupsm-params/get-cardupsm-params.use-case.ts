@@ -10,8 +10,8 @@ import {
   generateCardUpsmParams,
   GenerateCardUpsmParamsOutput,
 } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
-import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/lock-slots/entities/lock-slot.entity';
-import { ListLockSlotsUseCase } from 'src/modules/core/facilities/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';

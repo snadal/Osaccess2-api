@@ -1,11 +1,11 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { AccessKeysModule } from 'src/modules/core/access/access-keys/access-keys.module';
 import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
-import { BuildingsModule } from 'src/modules/core/facilities/buildings/buildings.module';
-import { FloorsModule } from 'src/modules/core/facilities/floors/floors.module';
-import { LockSlotsModule } from 'src/modules/core/facilities/lock-slots/lock-slots.module';
-import { SpacesModule } from 'src/modules/core/facilities/spaces/spaces.module';
-import { SubSpacesModule } from 'src/modules/core/facilities/sub-spaces/sub-spaces.module';
+import { BuildingsModule } from 'src/modules/core/infrastructure/buildings/buildings.module';
+import { FloorsModule } from 'src/modules/core/infrastructure/floors/floors.module';
+import { LockSlotsModule } from 'src/modules/core/infrastructure/lock-slots/lock-slots.module';
+import { SpacesModule } from 'src/modules/core/infrastructure/spaces/spaces.module';
+import { SubSpacesModule } from 'src/modules/core/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { EmailTemplatesModule } from 'src/modules/core/notifications/email-templates/email-templates.module';
 import { ExtensionSettingsModule } from 'src/modules/core/organization/extension-settings/extension-settings.module';

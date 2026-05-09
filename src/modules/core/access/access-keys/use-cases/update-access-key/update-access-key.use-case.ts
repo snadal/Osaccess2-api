@@ -6,7 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { LockSlot } from 'src/modules/core/facilities/lock-slots/entities/lock-slot.entity';
+import { LockSlot } from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';

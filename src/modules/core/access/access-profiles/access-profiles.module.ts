@@ -1,8 +1,8 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { BuildingsModule } from 'src/modules/core/facilities/buildings/buildings.module';
-import { FloorsModule } from 'src/modules/core/facilities/floors/floors.module';
-import { SpacesModule } from 'src/modules/core/facilities/spaces/spaces.module';
-import { SubSpacesModule } from 'src/modules/core/facilities/sub-spaces/sub-spaces.module';
+import { BuildingsModule } from 'src/modules/core/infrastructure/buildings/buildings.module';
+import { FloorsModule } from 'src/modules/core/infrastructure/floors/floors.module';
+import { SpacesModule } from 'src/modules/core/infrastructure/spaces/spaces.module';
+import { SubSpacesModule } from 'src/modules/core/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';

@@ -23,7 +23,6 @@ files=(
   "hotel-management-users.test.js"
   "hotel-management-access-policies.test.js"
   "hotel-management-access-credentials.test.js"
-  "gateway-slots.test.js"
   "extension-settings.test.js"
   "staff-management-access-profiles.test.js"
   "staff-management-access-policies.test.js"
