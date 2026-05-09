@@ -110,18 +110,23 @@ src/modules/core/
 │   ├── access-provisioning-tasks/
 │   └── access-schedulers/
 │
-├── facilities/                 # Physical infrastructure
-│   ├── facilities.module.ts
-│   ├── buildings/
-│   ├── floors/
-│   ├── spaces/
-│   ├── sub-spaces/
-│   ├── space-tags/
-│   ├── card-readers/
-│   ├── locks/
-│   ├── lock-slots/
-│   ├── gateways/
-│   └── gateway-slots/
+├── facilities/                 # Physical site: building layout + installed equipment
+│   ├── facilities.module.ts    # Aggregates DevicesModule + InfrastructureModule
+│   ├── FACILITIES.md           # Domain glossary (physical vs logical access)
+│   ├── devices/                # Equipment (gateways, locks, card-readers)
+│   │   ├── devices.module.ts
+│   │   ├── gateways/
+│   │   ├── locks/
+│   │   └── card-readers/
+│   └── infrastructure/         # Building & space hierarchy (NOT platform infra)
+│       ├── infrastructure.module.ts
+│       ├── buildings/
+│       ├── floors/
+│       ├── spaces/
+│       ├── sub-spaces/
+│       ├── space-tags/
+│       ├── space-groups/
+│       └── lock-slots/
 │
 ├── audit/                      # Traceability
 │   ├── audit.module.ts
@@ -163,6 +168,8 @@ Each feature module inside a group follows the standard structure:
     └── delete-<feature>/
 ```
 
+Facilities subdomain semantics (physical site vs logical access, devices vs infrastructure): see [`facilities/FACILITIES.md`](./facilities/FACILITIES.md).
+
 ### Current Core Features
 
 | Group | Feature | Entity | Description |
@@ -175,16 +182,16 @@ Each feature module inside a group follows the standard structure:
 | **access** | `access-profiles` | `AccessProfile` | Reusable policy templates for user groups |
 | **access** | `access-provisioning-tasks` | `AccessProvisioningTask` | Async provisioning jobs for access operations |
 | **access** | `access-schedulers` | `AccessScheduler` | Time-based access schedule rules |
-| **facilities** | `buildings` | `Building` | Physical building definitions |
-| **facilities** | `floors` | `Floor` | Floor definitions within buildings |
-| **facilities** | `spaces` | `Space` | Named areas within floors |
-| **facilities** | `sub-spaces` | `SubSpace` | Sub-areas within a space |
-| **facilities** | `space-tags` | `SpaceTag` | Tagging system for spaces |
-| **facilities** | `card-readers` | `CardReader` | Card reader device registry |
-| **facilities** | `locks` | `Lock` | Physical lock device registry |
-| **facilities** | `lock-slots` | `LockSlot` | Logical slots assigned to a lock |
-| **facilities** | `gateways` | `Gateway` | Access gateway device registry |
-| **facilities** | `gateway-slots` | `GatewaySlot` | Individual access point slots on a gateway |
+| **facilities** | `infrastructure/buildings` | `Building` | Physical building definitions |
+| **facilities** | `infrastructure/floors` | `Floor` | Floors within buildings |
+| **facilities** | `infrastructure/spaces` | `Space` | Named areas within floors |
+| **facilities** | `infrastructure/sub-spaces` | `SubSpace` | Sub-areas within a space |
+| **facilities** | `infrastructure/space-tags` | `SpaceTag` | Tagging system for spaces |
+| **facilities** | `infrastructure/space-groups` | `SpaceGroup` | Grouping of spaces |
+| **facilities** | `infrastructure/lock-slots` | `LockSlot` | Physical openings / mount points for locks |
+| **facilities** | `devices/card-readers` | `CardReader` | Card reader equipment registry |
+| **facilities** | `devices/locks` | `Lock` | Lock equipment registry |
+| **facilities** | `devices/gateways` | `Gateway` | Gateway equipment registry |
 | **audit** | `lock-slot-records` | `LockSlotRecord` | History of lock slot state changes |
 | **observability** | `http-logs` | `HttpLog` | Audit log of HTTP requests |
 | **notifications** | `email-templates` | `EmailTemplate` | Tenant-scoped email templates |

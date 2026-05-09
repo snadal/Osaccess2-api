@@ -14,8 +14,8 @@ EXTENSIONS:
 
 - Custom Email Templates
 
-- Hotel Managment
-- Staff Managment
+- Hotel
+- Staff
 - Office Managment
 
 - Mews Integration

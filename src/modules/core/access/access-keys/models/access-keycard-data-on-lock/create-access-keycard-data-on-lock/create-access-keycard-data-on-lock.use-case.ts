@@ -13,8 +13,8 @@ import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-crede
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
-} from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
-import { GetLockSlotUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { OmnilockCreateCardUseCase } from 'src/modules/integrations/omnilock/modules/cards/use-cases/omnilock-create-card/omnilock-create-card.use-case';

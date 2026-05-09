@@ -6,11 +6,11 @@ import { DeleteAccessPolicyUseCase } from 'src/modules/core/access/access-polici
 // import { UpdateAccessPolicyController } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.controller';
 import { UpdateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
 import { AccessProfilesModule } from 'src/modules/core/access/access-profiles/access-profiles.module';
-import { BuildingsModule } from 'src/modules/core/infrastructure/buildings/buildings.module';
-import { FloorsModule } from 'src/modules/core/infrastructure/floors/floors.module';
-import { LockSlotsModule } from 'src/modules/core/infrastructure/lock-slots/lock-slots.module';
-import { SpacesModule } from 'src/modules/core/infrastructure/spaces/spaces.module';
-import { SubSpacesModule } from 'src/modules/core/infrastructure/sub-spaces/sub-spaces.module';
+import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
+import { FloorsModule } from 'src/modules/core/facilities/infrastructure/floors/floors.module';
+import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock-slots/lock-slots.module';
+import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/spaces.module';
+import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';

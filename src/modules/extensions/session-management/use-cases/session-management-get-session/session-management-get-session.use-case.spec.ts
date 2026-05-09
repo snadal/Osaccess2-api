@@ -16,7 +16,7 @@ import { SessionManagementGetSessionUseCase } from './session-management-get-ses
 
 const TENANT = { id: 'demo', name: 'Demo Hotel' };
 const USER = { id: 42, name: 'Alice' };
-const EXT_SETTINGS = { id: 1, extension: 'hotel-management' };
+const EXT_SETTINGS = { id: 1, extension: 'HOTEL_MANAGEMENT' };
 
 function makeRequestContext(userId?: number) {
   return {

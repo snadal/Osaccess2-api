@@ -157,18 +157,11 @@ DOSAccessService/
 │   │   │   │   ├── access-profiles/
 │   │   │   │   ├── access-provisioning-tasks/
 │   │   │   │   └── access-schedulers/
-│   │   │   ├── facilities/        # Infraestructura física
+│   │   │   ├── facilities/        # Physical site (layout + installed equipment)
 │   │   │   │   ├── facilities.module.ts
-│   │   │   │   ├── buildings/
-│   │   │   │   ├── floors/
-│   │   │   │   ├── spaces/
-│   │   │   │   ├── sub-spaces/
-│   │   │   │   ├── space-tags/
-│   │   │   │   ├── card-readers/
-│   │   │   │   ├── locks/
-│   │   │   │   ├── lock-slots/
-│   │   │   │   ├── gateways/
-│   │   │   │   └── gateway-slots/
+│   │   │   │   ├── FACILITIES.md    # Glossary: devices vs infrastructure
+│   │   │   │   ├── devices/         # Gateways, locks, card readers
+│   │   │   │   └── infrastructure/ # Building/spaces hierarchy (not platform infra)
 │   │   │   ├── audit/             # Trazabilidad
 │   │   │   │   ├── audit.module.ts
 │   │   │   │   └── lock-slot-records/
@@ -190,13 +183,13 @@ DOSAccessService/
 │   │   │   ├── extensions.module.ts
 │   │   │   ├── auth/              # Autenticación extendida
 │   │   │   ├── debug-tools/       # Herramientas de debug
-│   │   │   ├── facilities-management/ # Gestión de infraestructura
-│   │   │   ├── hotel-management/  # Gestión hotelera
+│   │   │   ├── facilities/          # Extension: list devices / infrastructure (core: pull gateways)
+│   │   │   ├── hotel/  # Extensión hotelera (`/extensions/hotel/*`)
 │   │   │   ├── observability/     # Observabilidad de colas
 │   │   │   ├── omnilock/          # Extensión Omnilock
 │   │   │   ├── root/              # Funcionalidades administrativas
 │   │   │   ├── session-management/# Gestión de sesión
-│   │   │   └── staff-management/  # Gestión de personal
+│   │   │   └── staff/  # Extensión de personal (rutas bajo `/extensions/staff/`)
 │   │   │       ├── users/
 │   │   │       ├── roles/
 │   │   │       ├── access-credentials/
@@ -428,7 +421,7 @@ Módulo de dominio organizado en 8 grupos. `CoreModule` solo importa los 8 módu
 |-------|--------|-----------------|
 | **iam** | `IamModule` | users, roles |
 | **access** | `AccessModule` | access-credentials, access-keys, access-policies, access-profiles, access-provisioning-tasks, access-schedulers |
-| **facilities** | `FacilitiesModule` | buildings, floors, spaces, sub-spaces, space-tags, card-readers, locks, lock-slots, gateways, gateway-slots |
+| **facilities** | `FacilitiesModule` | Submodules `devices` (gateways, locks, card-readers) and `infrastructure` (buildings, floors, spaces, sub-spaces, space-tags, space-groups, lock-slots). Details: `src/modules/core/facilities/FACILITIES.md`. |
 | **audit** | `AuditModule` | lock-slot-records |
 | **observability** | `ObservabilityModule` | http-logs |
 | **notifications** | `NotificationsModule` | email-templates |
@@ -442,10 +435,10 @@ Cada feature module sigue el patrón CRUD completo: `Create`, `Get`, `List`, `Up
 Extensiones de API que consumen `CoreModule`. Cada extensión es independiente:
 
 - **Auth**: Login y validación de usuario (JWT / API Key)
-- **StaffManagement**: CRUD de usuarios, roles, credentials, keys, policies, profiles, schedulers para personal
-- **HotelManagement**: CRUD de credentials, keys, policies y usuarios para huéspedes
+- **StaffExtension** (`StaffExtensionModule`): CRUD de usuarios, roles, credentials, keys, policies, profiles y schedulers para personal (`/extensions/staff/*`)
+- **HotelExtension** (`HotelExtensionModule`): CRUD de credentials, keys, policies y usuarios para huéspedes (`/extensions/hotel/*`; check-in `POST .../hotel/check-in`)
 - **SessionManagement**: Obtención de sesión activa del usuario autenticado
-- **FacilitiesManagement**: Listado de dispositivos e infraestructura
+- **FacilitiesExtension** (`FacilitiesExtensionModule`): aggregated device/infrastructure listings under `/extensions/facilities/`; Omnilock gateway sync is **`POST /gateways/pull-omnilock`** on core.
 - **Observability**: Estadísticas de colas de acceso
 - **DebugTools**: Herramientas internas (logs HTTP, stats diarios)
 - **Omnilock**: Webhook de eventos Omnilock
@@ -1088,16 +1081,16 @@ Notas:
    - Crea `AccessKey` por lock-slot y tipo (card/mobile/pin).
    - Dispara notificación por plantilla/email.
 
-4. **Staff Management**
+4. **Staff extension**
    - CRUD de usuarios staff y artefactos de acceso.
    - Generación de credenciales basada en profile/policies.
 
-5. **Hotel Management**
+5. **Hotel extension**
    - Check-in E2E (guest + policy + credenciales).
    - Reuso de guest por email cuando aplica.
 
-6. **Facilities Management**
-   - Pull/sync de gateways Omnilock hacia Core.
+6. **Facilities extension**
+   - Pull/sync de gateways Omnilock hacia Core (`POST /v1/gateways/pull-omnilock`).
 
 7. **Webhook Omnilock**
    - Ingesta de eventos por lote.
@@ -1130,8 +1123,8 @@ Notas:
 - `src/modules/repository/tenant-datasource-registry.service.ts`
 - `src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case.ts`
 - `src/modules/extensions/root/use-cases/root-initialize-tenant/root-initialize-tenant.use-case.ts`
-- `src/modules/extensions/hotel-management/use-cases/generate-hotel-management-check-in/generate-hotel-management-check-in.use-case.ts`
-- `src/modules/extensions/staff-management/users/use-cases/staff-management-generate-user-access-credentials/staff-management-generate-user-access-credentials.use-case.ts`
+- `src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.use-case.ts`
+- `src/modules/extensions/staff/users/use-cases/staff-generate-user-access-credentials/staff-generate-user-access-credentials.use-case.ts`
 - `src/modules/extensions/omnilock/use-cases/webhook/omnilock-extension-webhook.use-case.ts`
 
 ---

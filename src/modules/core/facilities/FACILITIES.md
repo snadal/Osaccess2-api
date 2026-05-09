@@ -1,0 +1,82 @@
+# Facilities domain (Core)
+
+Purpose and boundaries of the **`facilities`** aggregate inside `CoreModule`. Complements the overview in [`CORE.md`](../CORE.md) and the repository tree in [`ARCHITECTURE.md`](../../../../ARCHITECTURE.md).
+
+---
+
+## What this domain owns
+
+**Facilities** covers everything **tied to the physical deployment**: building geometry (where things are) and **equipment** installed at those points (locks, readers, gateways).
+
+**Logical / virtual** access-control concerns —credentials, keys, policies, profiles, schedulers, provisioning tasks— live under **`access`** (and **`iam`** for identity). Those modules **reference** facilities entities (e.g. policies pointing at buildings, floors, spaces, or lock slots) but are not part of the “physical site” domain.
+
+---
+
+## Team glossary
+
+| Term | Meaning in this codebase |
+| ---- | ------------------------ |
+| **`FacilitiesModule`** | Nest façade that imports and re-exports both physical subgroup modules (`DevicesModule` + `InfrastructureModule`). Other core code typically depends on `FacilitiesModule` when it needs both sides, or on the specific submodule. |
+| **`facilities/devices`** | **Installed equipment**: gateways, locks, card readers. It models the **device**, not primarily “where the door sits” in the building hierarchy. |
+| **`facilities/infrastructure`** | **Physical layout of the building and spaces**: buildings, floors, spaces, sub-spaces, space groups and tags, and **openings / lock slots** as physical anchor points where a lock may mount. Here, *infrastructure* does **not** mean platform/runtime infrastructure (Redis, queues, Kubernetes, etc.). |
+
+Onboarding readers: this table prevents the usual ambiguity of the word “infrastructure” in other repositories.
+
+---
+
+## Directory layout
+
+```
+src/modules/core/facilities/
+├── FACILITIES.md           # This document
+├── facilities.module.ts    # Imports DevicesModule, InfrastructureModule
+├── devices/
+│   ├── devices.module.ts
+│   ├── gateways/
+│   ├── locks/
+│   └── card-readers/
+└── infrastructure/
+    ├── infrastructure.module.ts
+    ├── buildings/
+    ├── floors/
+    ├── spaces/
+    ├── sub-spaces/
+    ├── space-tags/
+    ├── space-groups/
+    └── lock-slots/
+```
+
+---
+
+## Typical dependencies between submodules
+
+- **`infrastructure`** models hierarchies and mount points (**`LockSlot`** linked to **`SubSpace`**, etc.).
+- **`devices`** models **`Lock`**, **`Gateway`**, **`CardReader`**, linked to slots, spaces, or other entities per use-case rules.
+
+Nest dependencies may cross **`devices`** and **`infrastructure`** (e.g. lock-slots and locks); cyclic graphs should stay resolved with **`forwardRef`** where that pattern already applies.
+
+---
+
+## Related extensions
+
+- The **facilities extension** (`src/modules/extensions/facilities/`, `FacilitiesExtensionModule`) aggregates Nest classes **`DevicesModule`** and **`InfrastructureModule`** that expose **`GET /extensions/facilities/devices`** and **`GET /extensions/facilities/infrastructure`** (aggregated listings). Omnilock gateway pull is **`POST /gateways/pull-omnilock`** on core gateways (`PullGatewaysUseCase`).
+
+---
+
+## Code imports
+
+Absolute paths commonly use the `src/` alias:
+
+- `src/modules/core/facilities/devices/...`
+- `src/modules/core/facilities/infrastructure/...`
+
+Other core groups may use relative imports into `facilities/` depending on file depth.
+
+---
+
+## Recent noteworthy changes
+
+- Omnilock gateway import: **`POST /gateways/pull-omnilock`** (`PullGatewaysUseCase`) lives under core gateways, not under the facilities extension.
+
+- **`gateway-slots`** was removed from core; gateways are created and updated without an intermediate slot entity.
+- Released versions: [`CHANGELOG.md`](../../../../CHANGELOG.md).

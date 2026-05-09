@@ -29,7 +29,7 @@ import { Repository } from 'typeorm';
  * Cache key: `${tenantId}:${userId}` to prevent cross-tenant data leaks.
  *
  * The trade-off: a deactivated user can still be served up to 30 s after
- * the change. Acceptable for most hotel-management workflows; lower the TTL
+ * the change. Acceptable for most hotel extension workflows; lower the TTL
  * if stricter revocation is needed.
  */
 @Injectable({ scope: Scope.REQUEST })

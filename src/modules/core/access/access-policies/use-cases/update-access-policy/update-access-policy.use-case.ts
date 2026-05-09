@@ -5,14 +5,14 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
-import { Building } from 'src/modules/core/infrastructure/buildings/entities/building.entity';
-import { ListBuildingsUseCase } from 'src/modules/core/infrastructure/buildings/use-cases/list-buildings/list-buildings.use-case';
-import { Floor } from 'src/modules/core/infrastructure/floors/entities/floor.entity';
-import { ListFloorsUseCase } from 'src/modules/core/infrastructure/floors/use-cases/list-floors/list-floors.use-case';
-import { Space } from 'src/modules/core/infrastructure/spaces/entities/space.entity';
-import { ListSpacesUseCase } from 'src/modules/core/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
-import { SubSpace } from 'src/modules/core/infrastructure/sub-spaces/entities/sub-space.entity';
-import { ListSubSpacesUseCase } from 'src/modules/core/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
+import { Building } from 'src/modules/core/facilities/infrastructure/buildings/entities/building.entity';
+import { ListBuildingsUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/list-buildings/list-buildings.use-case';
+import { Floor } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
+import { ListFloorsUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/list-floors/list-floors.use-case';
+import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
+import { ListSpacesUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
+import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import {
   User,
   USER_ENTITY_INCLUDE_ENUM,

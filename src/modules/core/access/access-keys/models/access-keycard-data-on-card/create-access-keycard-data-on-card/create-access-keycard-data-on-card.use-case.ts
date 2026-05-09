@@ -18,8 +18,8 @@ import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-crede
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
-} from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
-import { GetLockSlotUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 

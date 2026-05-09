@@ -4,8 +4,8 @@ import {
   AccessKey,
 } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { ListAccessKeysUseCase } from 'src/modules/core/access/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
-import { LockSlot } from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
-import { ListLockSlotsUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import {
   COMMON_PAGINATION_ORDER_ENUM,

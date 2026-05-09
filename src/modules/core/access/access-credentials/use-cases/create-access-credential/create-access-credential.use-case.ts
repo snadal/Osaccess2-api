@@ -13,7 +13,7 @@ import {
 } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { GetAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
 import { ValidateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/validate-access-policy/validate-access-policy.use-case';
-import { ListLockSlotsUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import {

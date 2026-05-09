@@ -1,9 +1,9 @@
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
-import { Building } from 'src/modules/core/infrastructure/buildings/entities/building.entity';
-import { Floor } from 'src/modules/core/infrastructure/floors/entities/floor.entity';
-import { Space } from 'src/modules/core/infrastructure/spaces/entities/space.entity';
-import { SubSpace } from 'src/modules/core/infrastructure/sub-spaces/entities/sub-space.entity';
+import { Building } from 'src/modules/core/facilities/infrastructure/buildings/entities/building.entity';
+import { Floor } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
+import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
+import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import {
   Column,

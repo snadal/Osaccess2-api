@@ -1,0 +1,22 @@
+import { Controller, Post, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
+import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
+
+import { PullGatewaysData, PullGatewaysUseCase } from './pull-gateways.use-case';
+
+@SwaggerDecorator('Core - Gateways')
+@Controller()
+export class PullGatewaysController {
+  constructor(private readonly pullGatewaysUseCase: PullGatewaysUseCase) {}
+
+  @Post('gateways/pull-omnilock')
+  @Version('1')
+  @ApiOperation({
+    summary:
+      'Pull gateways from Omnilock and persist missing gateways in core storage',
+  })
+  async pullGateways(): Promise<CommonSingleResponseDto<PullGatewaysData>> {
+    return await this.pullGatewaysUseCase.execute();
+  }
+}

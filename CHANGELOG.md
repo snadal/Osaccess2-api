@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [0.39.0] 09/05/2026
+
+### Added
+
+- `DevicesModule` and `InfrastructureModule` as submodules under **facilities** (`core/facilities/devices`, `core/facilities/infrastructure`): equipment (gateways, locks, card readers) separated from building/space topology (buildings, floors, spaces, lock-slots, etc.). `FacilitiesModule` imports and re-exports both.
+- Domain documentation: `src/modules/core/facilities/FACILITIES.md` (English glossary).
+
+### Changed
+
+- Absolute imports: `src/modules/core/facilities/devices/...` and `src/modules/core/facilities/infrastructure/...`. Relative imports in `access-profile.entity.ts` (`../../../facilities/infrastructure/...`).
+- Gateway creation: `POST` / `CreateGatewayDto` requires only `macAddress`; `gatewaySlotId` removed.
+- Gateway listing and lookup: dropped `includeRelations` tied to the former `gatewaySlot` resource.
+- Core gateways: `PullGatewaysUseCase` + `POST /v1/gateways/pull-omnilock` (Omnilock pull; replaces prior extension route). Extension `extensions/facilities` submodules renamed to `DevicesModule` and `InfrastructureModule` (no `Facilities*` prefix on those Nest classes).
+- **Staff extension** (formerly `staff-management`): Nest module folder `extensions/staff/`, aggregate module `StaffExtensionModule`, controllers under `extensions/staff/...`; DTO/controller/use-case class names use the `Staff*` prefix (`StaffUsersModule`, `StaffCreateUserUseCase`, etc.). Persisted tenant flag and entity extension enum **unchanged** (`hasStaffManagementExtension`, `STAFF_MANAGEMENT`).
+- **Hotel extension** (formerly `hotel-management`): folder `extensions/hotel/`, `HotelExtensionModule`, routes `extensions/hotel/...` and `generate-hotel-check-in`; types `Hotel*`, `GenerateHotelCheckIn*`. Persisted flags/settings **unchanged** (`hasHotelManagementExtension`, `hotelManagementCheckIn*`, etc.); entity extension value **unchanged** (`HOTEL_MANAGEMENT`).
+
+### Removed
+
+- **gateway-slots** module (`GatewaySlot` entity, CRUD, controllers, module export). Removed `Gateway` ⇄ `GatewaySlot` relation (`gatewaySlot`, `gatewaySlotId`, related enum fields).
+- HTTP test suite `test/gateway-slots.test.js` and references in `test/run-all.js` and `test/analyze.sh`.
+
 ## [0.38.0] 29/04/2026
 
 ### Added

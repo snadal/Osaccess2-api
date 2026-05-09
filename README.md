@@ -73,8 +73,7 @@ AppModule
 │   ├── IamModule          users, roles
 │   ├── AccessModule       access-credentials, access-keys, access-policies,
 │   │                      access-profiles, access-provisioning-tasks, access-schedulers
-│   ├── FacilitiesModule   buildings, floors, spaces, sub-spaces, space-tags,
-│   │                      card-readers, locks, lock-slots, gateways, gateway-slots
+│   ├── FacilitiesModule   devices + infrastructure (`src/modules/core/facilities/`)
 │   ├── AuditModule        lock-slot-records
 │   ├── ObservabilityModule http-logs
 │   ├── NotificationsModule email-templates
@@ -82,10 +81,10 @@ AppModule
 │   └── SupportModule      incidence-reports
 ├── ExtensionsModule   ← API features (consume CoreModule)
 │   ├── AuthModule
-│   ├── StaffManagementModule
-│   ├── HotelManagementModule
+│   ├── StaffExtensionModule
+│   ├── HotelExtensionModule
 │   ├── SessionManagementModule
-│   ├── FacilitiesManagementModule
+│   ├── FacilitiesExtensionModule (routes: /extensions/facilities)
 │   ├── ObservabilityModule
 │   ├── DebugToolsModule
 │   ├── OmnilockExtensionModule
@@ -194,7 +193,7 @@ La API usa versionado por URI (`/v1`) sin prefijo global adicional.
 - `POST /v1/extensions/auth/logout` - Cierre de sesión
 - `GET /v1/extensions/session-management/session` - Sesión actual
 - `POST /v1/extensions/root/tenant/initialize` - Inicialización de tenant
-- `POST /v1/extensions/hotel-management/check-in` - Check-in de huésped
+- `POST /v1/extensions/hotel/check-in` - Check-in de huésped
 - `POST /v1/extensions/omnilock/webhook` - Ingesta de eventos Omnilock
 
 ### Gestión de Entidades

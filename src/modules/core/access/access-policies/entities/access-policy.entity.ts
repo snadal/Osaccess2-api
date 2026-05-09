@@ -1,8 +1,8 @@
 import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { Building } from 'src/modules/core/infrastructure/buildings/entities/building.entity';
-import { Floor } from 'src/modules/core/infrastructure/floors/entities/floor.entity';
-import { Space } from 'src/modules/core/infrastructure/spaces/entities/space.entity';
-import { SubSpace } from 'src/modules/core/infrastructure/sub-spaces/entities/sub-space.entity';
+import { Building } from 'src/modules/core/facilities/infrastructure/buildings/entities/building.entity';
+import { Floor } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
+import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
+import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import {

@@ -8,8 +8,8 @@ import {
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
-} from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
-import { GetLockSlotUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { OmnilockDeleteCardUseCase } from 'src/modules/integrations/omnilock/modules/cards/use-cases/omnilock-delete-card/omnilock-delete-card.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';

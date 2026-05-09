@@ -11,14 +11,14 @@ import {
 import { CreateAccessPolicyDto } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.dto';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
-import { Building } from 'src/modules/core/infrastructure/buildings/entities/building.entity';
-import { Floor } from 'src/modules/core/infrastructure/floors/entities/floor.entity';
-import { LockSlot } from 'src/modules/core/infrastructure/lock-slots/entities/lock-slot.entity';
-import { ListLockSlotsUseCase } from 'src/modules/core/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
-import { Space } from 'src/modules/core/infrastructure/spaces/entities/space.entity';
-import { ListSpacesUseCase } from 'src/modules/core/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
-import { SubSpace } from 'src/modules/core/infrastructure/sub-spaces/entities/sub-space.entity';
-import { ListSubSpacesUseCase } from 'src/modules/core/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
+import { Building } from 'src/modules/core/facilities/infrastructure/buildings/entities/building.entity';
+import { Floor } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
+import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
+import { ListSpacesUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
+import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import {
   User,
   USER_ENTITY_INCLUDE_ENUM,
