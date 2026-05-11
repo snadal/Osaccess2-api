@@ -55,8 +55,6 @@ export class TenantDataSourceRegistry implements OnModuleDestroy {
         this.cache.set(tenantId, { ds, lastUsedAt: Date.now() });
         this.logger.log(`Initialized DataSource for tenant '${tenantId}'.`);
         return ds;
-      } catch (err) {
-        throw err;
       } finally {
         this.inflight.delete(tenantId);
       }

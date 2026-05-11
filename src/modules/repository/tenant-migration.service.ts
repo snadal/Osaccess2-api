@@ -31,7 +31,7 @@ export class TenantMigrationService {
     }
 
     const pending = this.inflight.get(tenantId);
-    if (pending) {
+    if (pending !== undefined) {
       return pending;
     }
 

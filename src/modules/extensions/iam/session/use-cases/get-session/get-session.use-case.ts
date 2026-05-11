@@ -12,7 +12,9 @@ import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.ent
 import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
+import { UpdateUserLastActivityUseCase } from '../../../../../core/iam/users/use-cases/update-user-last-activity/update-user-last-activity.use-case';
 import { GetSessionDto } from './get-session.dto';
 
 export interface SessionData {
@@ -24,6 +26,8 @@ export interface SessionData {
 @Injectable({ scope: Scope.REQUEST })
 export class GetSessionUseCase {
   constructor(
+    private readonly logger: ConsoleLoggerService,
+    private readonly updateUserLastActivityUseCase: UpdateUserLastActivityUseCase,
     private readonly requestContext: RequestContextService,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly getUserUseCase: GetUserUseCase,
@@ -37,6 +41,16 @@ export class GetSessionUseCase {
 
     if (!requestUser?.id) {
       throw new BadRequestException('Authenticated user not found in request.');
+    }
+
+    try {
+      await this.updateUserLastActivityUseCase.execute(requestUser.id);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        'GetSessionUseCase',
+        `Failed to update user last activity: ${message}`,
+      );
     }
 
     const tenantResponse = await this.getTenantUseCase.execute({

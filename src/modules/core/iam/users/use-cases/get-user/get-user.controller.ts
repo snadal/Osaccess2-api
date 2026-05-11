@@ -12,17 +12,13 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { User } from '../../entities/user.entity';
-import { UpdateUserLastActivityUseCase } from '../update-user-last-activity/update-user-last-activity.use-case';
 import { GetUserDto } from './get-user.dto';
 import { GetUserUseCase } from './get-user.use-case';
 
 @SwaggerDecorator('Core - Users')
 @Controller()
 export class GetUserController {
-  constructor(
-    private readonly getUserUseCase: GetUserUseCase,
-    private readonly updateUserLastActivityUseCase: UpdateUserLastActivityUseCase,
-  ) {}
+  constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
   @Get('users/me')
   @Version('1')
@@ -42,10 +38,8 @@ export class GetUserController {
     ) {
       getUserDto.includeRelations.push(USER_ENTITY_INCLUDE_ENUM.ROLE);
     }
-    const result = await this.getUserUseCase.execute(getUserDto);
-    // Fire-and-forget: record activity without blocking the response
-    void this.updateUserLastActivityUseCase.execute(req.user.id);
-    return result;
+    // Last activity is updated only from extensions IAM session (GetSessionUseCase).
+    return await this.getUserUseCase.execute(getUserDto);
   }
 
   @Get('users/omnilock-username/:omnilockUsername')

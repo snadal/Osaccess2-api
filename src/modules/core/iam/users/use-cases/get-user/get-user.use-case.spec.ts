@@ -30,6 +30,8 @@ jest.mock('src/shared/common/utils', () => ({
 
 import { RepositoryUtils } from 'src/shared/common/utils';
 
+import { USER_ENTITY_INCLUDE_ENUM } from '../../entities/user.entity';
+
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 const mockLogger = {
@@ -225,6 +227,40 @@ describe('GetUserUseCase — successful retrieval', () => {
     const useCase = makeUseCase();
     await useCase.execute({ id: 1 });
     expect(RepositoryUtils.applyRelations).toHaveBeenCalled();
+  });
+
+  it('adds ROLE relation automatically when querying by id', async () => {
+    (RepositoryUtils.getEntityByQueryBuilder as jest.Mock).mockResolvedValue(
+      makeUser(),
+    );
+    const useCase = makeUseCase();
+
+    await useCase.execute({ id: 1 });
+
+    expect(RepositoryUtils.applyRelations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        relations: expect.arrayContaining([USER_ENTITY_INCLUDE_ENUM.ROLE]),
+      }),
+    );
+  });
+
+  it('does not duplicate ROLE relation when already present', async () => {
+    (RepositoryUtils.getEntityByQueryBuilder as jest.Mock).mockResolvedValue(
+      makeUser(),
+    );
+    const useCase = makeUseCase();
+
+    await useCase.execute({
+      id: 1,
+      includeRelations: [USER_ENTITY_INCLUDE_ENUM.ROLE],
+    });
+
+    const applyRelationsCall = (
+      RepositoryUtils.applyRelations as jest.Mock
+    ).mock.calls.at(-1)?.[0];
+    expect(applyRelationsCall.relations).toEqual([
+      USER_ENTITY_INCLUDE_ENUM.ROLE,
+    ]);
   });
 });
 
