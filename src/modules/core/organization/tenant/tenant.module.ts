@@ -4,6 +4,7 @@ import { FloorsModule } from 'src/modules/core/facilities/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/facilities/lock-slots/lock-slots.module';
 import { SpacesModule } from 'src/modules/core/facilities/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/facilities/sub-spaces/sub-spaces.module';
+import { RolesModule } from 'src/modules/core/iam/roles/roles.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { IntegrationsModule } from 'src/modules/integrations/integrations.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -25,6 +26,7 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     RepositoryModule,
     ConsoleLoggerModule,
     UsersModule,
+    RolesModule,
     SpacesModule,
     BuildingsModule,
     FloorsModule,

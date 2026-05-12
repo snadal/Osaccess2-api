@@ -5,6 +5,7 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
 
 import { CreateRoleController } from './use-cases/create-role/create-role.controller';
 import { CreateRoleUseCase } from './use-cases/create-role/create-role.use-case';
+import { CreateDefaultRolesUseCase } from './use-cases/default-role/default-role.use-case';
 import { DeleteRoleController } from './use-cases/delete-role/delete-role.controller';
 import { DeleteRoleUseCase } from './use-cases/delete-role/delete-role.use-case';
 import { GetRoleController } from './use-cases/get-role/get-role.controller';
@@ -28,6 +29,7 @@ import { UpdateRoleUseCase } from './use-cases/update-role/update-role.use-case'
     DeleteRoleController,
   ],
   providers: [
+    CreateDefaultRolesUseCase,
     CreateRoleUseCase,
     GetRoleUseCase,
     ListRolesUseCase,
@@ -35,6 +37,7 @@ import { UpdateRoleUseCase } from './use-cases/update-role/update-role.use-case'
     DeleteRoleUseCase,
   ],
   exports: [
+    CreateDefaultRolesUseCase,
     CreateRoleUseCase,
     GetRoleUseCase,
     ListRolesUseCase,

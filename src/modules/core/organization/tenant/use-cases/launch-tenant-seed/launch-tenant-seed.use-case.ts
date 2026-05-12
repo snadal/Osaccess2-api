@@ -7,9 +7,11 @@ import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/spaces/entit
 import { CreateSpaceUseCase } from 'src/modules/core/facilities/spaces/use-cases/create-space/create-space.use-case';
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/sub-spaces/entities/sub-space.entity';
 import { CreateSubSpaceUseCase } from 'src/modules/core/facilities/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
+import { CreateDefaultRolesUseCase } from 'src/modules/core/iam/roles/use-cases/default-role/default-role.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
+import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -19,13 +21,12 @@ import { Repository } from 'typeorm';
 import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 
 /**
- * This use case is used to create a tenant seed.
- * 1. Create Root User.
- * 2. Create Admin User.
- * 3. Create Example Building.
- * 4. Create Example Floor.
- * 5. Create Example Space Type Room.
- * 6. Create Example Space Type CommonArea.
+ * Tenant seed:
+ * 1. Create Root user (sin rol).
+ * 2. Roles por defecto via `CreateDefaultRolesUseCase` (Root, Admin, Operator, Guest).
+ * 3. Asignar rol Root al usuario root.
+ * 4. Crear usuario Admin con rol Admin.
+ * 5-9. Infraestructura de ejemplo (building, floor, spaces, lock slots).
  */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -33,7 +34,9 @@ export class LaunchTenantSeedUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly createDefaultRolesUseCase: CreateDefaultRolesUseCase,
     private readonly createUserUseCase: CreateUserUseCase,
+    private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createBuildingUseCase: CreateBuildingUseCase,
     private readonly createFloorUseCase: CreateFloorUseCase,
@@ -61,18 +64,13 @@ export class LaunchTenantSeedUseCase {
       const userRepository: Repository<User> =
         await this.repositoryService.getRepository(User);
 
-      // 1. Create Root Role.
-
-      // 2. Create Admin Role.
-
-      // 1. Create Root User.
+      // 1. Root user (sin rol hasta crear roles por defecto).
 
       const rootUserPassword: string | null = this.generateRandomPassword();
       let rootUser: any;
 
       try {
         rootUser = await this.createUserUseCase.execute({
-          //roleId: rootRole.id,
           extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
           name: launchTenantSeedDto.rootUserName,
           email: launchTenantSeedDto.rootUserEmail,
@@ -110,14 +108,32 @@ export class LaunchTenantSeedUseCase {
         }
       }
 
-      // 2. Create Admin User.
+      this.logger.info(
+        this.constructor.name,
+        'Creating default roles for tenant seed.',
+      );
+
+      const { rootRoleId, adminRoleId } =
+        await this.createDefaultRolesUseCase.execute();
+
+      this.logger.info(
+        this.constructor.name,
+        `Default roles ready. rootRoleId=${rootRoleId}, adminRoleId=${adminRoleId}.`,
+      );
+
+      await this.updateUserUseCase.execute({
+        id: rootUser.data.id,
+        roleId: rootRoleId,
+      });
+
+      // 2. Admin user (rol Admin).
 
       const adminUserPassword: string | null = this.generateRandomPassword();
       let adminUser: any;
 
       try {
         adminUser = await this.createUserUseCase.execute({
-          //roleId: adminRole.id,
+          roleId: adminRoleId,
           extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
           name: launchTenantSeedDto.adminUserName,
           email: launchTenantSeedDto.adminUserEmail,
@@ -150,6 +166,10 @@ export class LaunchTenantSeedUseCase {
             `Admin user password regenerated for existing user id=${adminUserId}.`,
           );
           adminUser = existingAdminUser;
+          await this.updateUserUseCase.execute({
+            id: adminUserId,
+            roleId: adminRoleId,
+          });
         } else {
           throw error;
         }

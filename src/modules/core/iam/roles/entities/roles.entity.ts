@@ -1,3 +1,9 @@
+import {
+  ADMIN_PERMISSIONS,
+  GUEST_PERMISSIONS,
+  OPERATOR_PERMISSIONS,
+  ROOT_PERMISSIONS,
+} from 'src/lib/constants/roles.constants';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/extension-settings/entities/extension-settings.entity';
 import {
@@ -10,6 +16,40 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import type { CreateRoleDto } from '../use-cases/create-role/create-role.dto';
+
+export const ROLE_NAMES = {
+  ROOT: 'Root',
+  ADMIN: 'Admin',
+  OPERATOR: 'Operator',
+  GUEST: 'Guest',
+} as const;
+
+const DEFAULT_ROLE_EXTENSION =
+  EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT;
+
+export const DEFAULT_ROLES_DEFINITIONS: CreateRoleDto[] = [
+  {
+    name: ROLE_NAMES.ROOT,
+    extension: DEFAULT_ROLE_EXTENSION,
+    ...ROOT_PERMISSIONS,
+  },
+  {
+    name: ROLE_NAMES.ADMIN,
+    extension: DEFAULT_ROLE_EXTENSION,
+    ...ADMIN_PERMISSIONS,
+  },
+  {
+    name: ROLE_NAMES.OPERATOR,
+    extension: DEFAULT_ROLE_EXTENSION,
+    ...OPERATOR_PERMISSIONS,
+  },
+  {
+    name: ROLE_NAMES.GUEST,
+    extension: DEFAULT_ROLE_EXTENSION,
+    ...GUEST_PERMISSIONS,
+  },
+];
 @Entity()
 export class Role {
   /* PRIMARY COLUMNS */
