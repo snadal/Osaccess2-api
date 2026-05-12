@@ -10,9 +10,7 @@ import { CreateSettingsUseCase } from './create-settings.use-case';
 @SwaggerDecorator('Core - Settings')
 @Controller()
 export class CreateSettingsController {
-  constructor(
-    private readonly createSettingsUseCase: CreateSettingsUseCase,
-  ) {}
+  constructor(private readonly createSettingsUseCase: CreateSettingsUseCase) {}
 
   @Post('settings')
   @Version('1')
@@ -22,8 +20,6 @@ export class CreateSettingsController {
   async createSettings(
     @Body() createSettingsDto: CreateSettingsDto,
   ): Promise<CommonSingleResponseDto<Settings>> {
-    return await this.createSettingsUseCase.execute(
-      createSettingsDto,
-    );
+    return await this.createSettingsUseCase.execute(createSettingsDto);
   }
 }

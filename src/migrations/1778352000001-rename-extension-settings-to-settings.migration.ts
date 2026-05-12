@@ -10,9 +10,8 @@ export class RenameExtensionSettingsToSettings1778352000001
   name = 'RenameExtensionSettingsToSettings1778352000001';
 
   async up(queryRunner: QueryRunner): Promise<void> {
-    const extensionSettingsExists = await queryRunner.hasTable(
-      'extension_settings',
-    );
+    const extensionSettingsExists =
+      await queryRunner.hasTable('extension_settings');
     const settingsExists = await queryRunner.hasTable('settings');
 
     if (extensionSettingsExists && !settingsExists) {
@@ -21,9 +20,8 @@ export class RenameExtensionSettingsToSettings1778352000001
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
-    const extensionSettingsExists = await queryRunner.hasTable(
-      'extension_settings',
-    );
+    const extensionSettingsExists =
+      await queryRunner.hasTable('extension_settings');
     const settingsExists = await queryRunner.hasTable('settings');
 
     if (settingsExists && !extensionSettingsExists) {

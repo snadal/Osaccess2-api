@@ -9,9 +9,7 @@ import { StaffListRolesUseCase } from './staff-list-roles.use-case';
 @SwaggerDecorator('Extensions - Staff')
 @Controller()
 export class StaffListRolesController {
-  constructor(
-    private readonly staffListRolesUseCase: StaffListRolesUseCase,
-  ) {}
+  constructor(private readonly staffListRolesUseCase: StaffListRolesUseCase) {}
 
   @Get('extensions/staff/roles')
   @Version('1')

@@ -29,10 +29,7 @@ function makeUseCase(
   requestContext: any = makeRequestContext(),
   listUsersUseCase = makeListUsersUseCase(),
 ) {
-  return new StaffListUsersUseCase(
-    requestContext,
-    listUsersUseCase as any,
-  );
+  return new StaffListUsersUseCase(requestContext, listUsersUseCase as any);
 }
 
 // ── tenant validation ─────────────────────────────────────────────────────────

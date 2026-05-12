@@ -17,9 +17,7 @@ import { HotelGetUserUseCase } from './hotel-get-user.use-case';
 @SwaggerDecorator('Extensions - Hotel')
 @Controller()
 export class HotelGetUserController {
-  constructor(
-    private readonly hotelGetUserUseCase: HotelGetUserUseCase,
-  ) {}
+  constructor(private readonly hotelGetUserUseCase: HotelGetUserUseCase) {}
 
   @Get('extensions/hotel/users/:id')
   @Version('1')

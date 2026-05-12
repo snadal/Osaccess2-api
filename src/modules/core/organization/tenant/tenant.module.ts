@@ -9,6 +9,7 @@ import { IntegrationsModule } from 'src/modules/integrations/integrations.module
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { RolesModule } from '../../iam/roles/roles.module';
 // import { CreateTenantController } from './use-cases/create-tenant/create-tenant.controller';
 import { CreateTenantUseCase } from './use-cases/create-tenant/create-tenant.use-case';
 // import { GetTenantController } from './use-cases/get-tenant/get-tenant.controller';
@@ -25,6 +26,7 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     RepositoryModule,
     ConsoleLoggerModule,
     UsersModule,
+    RolesModule,
     SpacesModule,
     BuildingsModule,
     FloorsModule,

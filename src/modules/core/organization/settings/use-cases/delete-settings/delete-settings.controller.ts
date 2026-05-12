@@ -17,9 +17,7 @@ import { DeleteSettingsUseCase } from './delete-settings.use-case';
 @SwaggerDecorator('Core - Settings')
 @Controller()
 export class DeleteSettingsController {
-  constructor(
-    private readonly deleteSettingsUseCase: DeleteSettingsUseCase,
-  ) {}
+  constructor(private readonly deleteSettingsUseCase: DeleteSettingsUseCase) {}
 
   @Delete('settings/:id')
   @Version('1')
@@ -31,8 +29,6 @@ export class DeleteSettingsController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CommonDeleteResponseDto> {
     const deleteSettingsDto: DeleteSettingsDto = { id };
-    return await this.deleteSettingsUseCase.execute(
-      deleteSettingsDto,
-    );
+    return await this.deleteSettingsUseCase.execute(deleteSettingsDto);
   }
 }

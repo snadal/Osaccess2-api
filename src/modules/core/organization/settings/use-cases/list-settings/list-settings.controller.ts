@@ -10,9 +10,7 @@ import { ListSettingsUseCase } from './list-settings.use-case';
 @SwaggerDecorator('Core - Settings')
 @Controller()
 export class ListSettingsController {
-  constructor(
-    private readonly listSettingsUseCase: ListSettingsUseCase,
-  ) {}
+  constructor(private readonly listSettingsUseCase: ListSettingsUseCase) {}
 
   @Get('settings')
   @Version('1')
@@ -22,8 +20,6 @@ export class ListSettingsController {
   async listSettings(
     @Query() listSettingsDto: ListSettingsDto,
   ): Promise<CommonListResponseDto<Settings>> {
-    return await this.listSettingsUseCase.execute(
-      listSettingsDto,
-    );
+    return await this.listSettingsUseCase.execute(listSettingsDto);
   }
 }

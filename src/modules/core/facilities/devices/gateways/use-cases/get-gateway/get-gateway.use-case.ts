@@ -23,14 +23,8 @@ export class GetGatewayUseCase {
     getGatewayDto: GetGatewayDto,
   ): Promise<CommonSingleResponseDto<Gateway>> {
     // INPUT DESTRUCTURING
-    const {
-      id,
-      macAddress,
-      externalId,
-      name,
-      includeDeleted,
-      fields,
-    } = getGatewayDto;
+    const { id, macAddress, externalId, name, includeDeleted, fields } =
+      getGatewayDto;
 
     // INPUT VALIDATION
     // At least one of id, macAddress, externalId or name must be provided

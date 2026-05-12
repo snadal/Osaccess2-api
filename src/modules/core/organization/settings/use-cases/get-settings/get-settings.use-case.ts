@@ -20,8 +20,7 @@ export class GetSettingsUseCase {
   ): Promise<CommonSingleResponseDto<Settings>> {
     // INPUT DESTRUCTURING
 
-    const { id, includeDeleted, fields, includeRelations } =
-      getSettingsDto;
+    const { id, includeDeleted, fields, includeRelations } = getSettingsDto;
 
     // REPOSITORY
 
@@ -30,8 +29,7 @@ export class GetSettingsUseCase {
 
     // BUILD QUERY
 
-    const queryBuilder =
-      settingsRepository.createQueryBuilder('settings');
+    const queryBuilder = settingsRepository.createQueryBuilder('settings');
 
     // WHERE CONDITIONS
 
@@ -67,11 +65,10 @@ export class GetSettingsUseCase {
 
     // QUERY EXECUTION
 
-    const settings =
-      await RepositoryUtils.getEntityByQueryBuilder<Settings>({
-        queryBuilder,
-        logger: this.logger,
-      });
+    const settings = await RepositoryUtils.getEntityByQueryBuilder<Settings>({
+      queryBuilder,
+      logger: this.logger,
+    });
 
     if (!settings) {
       const identifier =

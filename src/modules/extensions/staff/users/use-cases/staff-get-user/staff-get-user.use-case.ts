@@ -14,9 +14,7 @@ import { StaffGetUserDto } from './staff-get-user.dto';
 export class StaffGetUserUseCase {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
-  async execute(
-    dto: StaffGetUserDto,
-  ): Promise<CommonSingleResponseDto<User>> {
+  async execute(dto: StaffGetUserDto): Promise<CommonSingleResponseDto<User>> {
     const response = await this.getUserUseCase.execute(dto);
     const user = response.data;
 

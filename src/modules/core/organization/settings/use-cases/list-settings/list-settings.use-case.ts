@@ -42,8 +42,7 @@ export class ListSettingsUseCase {
 
     // BUILD QUERY
 
-    const queryBuilder =
-      settingsRepository.createQueryBuilder('settings');
+    const queryBuilder = settingsRepository.createQueryBuilder('settings');
 
     // WHERE CONDITIONS
 

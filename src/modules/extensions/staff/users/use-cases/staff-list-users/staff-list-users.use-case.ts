@@ -18,9 +18,7 @@ export class StaffListUsersUseCase {
     private readonly listUsersUseCase: ListUsersUseCase,
   ) {}
 
-  async execute(
-    dto: StaffListUsersDto,
-  ): Promise<CommonListResponseDto<User>> {
+  async execute(dto: StaffListUsersDto): Promise<CommonListResponseDto<User>> {
     const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new BadRequestException('Tenant not found');

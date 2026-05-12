@@ -10,9 +10,7 @@ import { HotelListUsersUseCase } from './hotel-list-users.use-case';
 @SwaggerDecorator('Extensions - Hotel')
 @Controller()
 export class HotelListUsersController {
-  constructor(
-    private readonly hotelListUsersUseCase: HotelListUsersUseCase,
-  ) {}
+  constructor(private readonly hotelListUsersUseCase: HotelListUsersUseCase) {}
 
   @Version('1')
   @Get('extensions/hotel/users')

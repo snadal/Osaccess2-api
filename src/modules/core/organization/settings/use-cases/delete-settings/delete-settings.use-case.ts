@@ -33,16 +33,12 @@ export class DeleteSettingsUseCase {
 
     // FIND EXISTING MODEL (only active extension settings)
 
-    const existingSettings = await settingsRepository.findOne(
-      {
-        where: { id, isActive: true },
-      },
-    );
+    const existingSettings = await settingsRepository.findOne({
+      where: { id, isActive: true },
+    });
 
     if (!existingSettings) {
-      throw new NotFoundException(
-        `Settings with id ${id} not found.`,
-      );
+      throw new NotFoundException(`Settings with id ${id} not found.`);
     }
 
     // SOFT DELETE MODEL

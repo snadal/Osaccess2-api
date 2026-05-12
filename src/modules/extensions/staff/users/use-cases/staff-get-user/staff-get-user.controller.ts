@@ -17,9 +17,7 @@ import { StaffGetUserUseCase } from './staff-get-user.use-case';
 @SwaggerDecorator('Extensions - Staff')
 @Controller()
 export class StaffGetUserController {
-  constructor(
-    private readonly staffGetUserUseCase: StaffGetUserUseCase,
-  ) {}
+  constructor(private readonly staffGetUserUseCase: StaffGetUserUseCase) {}
 
   @Get('extensions/staff/users/:id')
   @Version('1')

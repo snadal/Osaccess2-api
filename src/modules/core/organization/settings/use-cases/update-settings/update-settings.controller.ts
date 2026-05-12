@@ -19,9 +19,7 @@ import { UpdateSettingsUseCase } from './update-settings.use-case';
 @SwaggerDecorator('Core - Settings')
 @Controller()
 export class UpdateSettingsController {
-  constructor(
-    private readonly updateSettingsUseCase: UpdateSettingsUseCase,
-  ) {}
+  constructor(private readonly updateSettingsUseCase: UpdateSettingsUseCase) {}
 
   @Put('settings/:id')
   @Version('1')
@@ -34,8 +32,6 @@ export class UpdateSettingsController {
     @Body() updateSettingsDto: UpdateSettingsDto,
   ): Promise<CommonSingleResponseDto<Settings>> {
     updateSettingsDto.id = id;
-    return await this.updateSettingsUseCase.execute(
-      updateSettingsDto,
-    );
+    return await this.updateSettingsUseCase.execute(updateSettingsDto);
   }
 }

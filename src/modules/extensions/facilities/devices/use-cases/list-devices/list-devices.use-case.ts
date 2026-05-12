@@ -22,9 +22,7 @@ export class FacilitiesListDevicesUseCase {
     private readonly listCardReadersUseCase: ListCardReadersUseCase,
   ) {}
 
-  async execute(): Promise<
-    CommonSingleResponseDto<FacilitiesListDevicesData>
-  > {
+  async execute(): Promise<CommonSingleResponseDto<FacilitiesListDevicesData>> {
     const [locks, gateways, cardReaders] = await Promise.all([
       this.listLocksUseCase.execute({ page: 1, limit: -1 } as any),
       this.listGatewaysUseCase.execute({

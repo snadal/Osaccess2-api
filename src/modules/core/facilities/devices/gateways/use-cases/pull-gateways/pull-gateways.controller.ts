@@ -3,7 +3,10 @@ import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 
-import { PullGatewaysData, PullGatewaysUseCase } from './pull-gateways.use-case';
+import {
+  PullGatewaysData,
+  PullGatewaysUseCase,
+} from './pull-gateways.use-case';
 
 @SwaggerDecorator('Core - Gateways')
 @Controller()

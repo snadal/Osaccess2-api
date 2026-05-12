@@ -86,7 +86,9 @@ export class CheckHealthUseCase {
     }
 
     const details: Record<string, unknown> =
-      (result as { details?: Record<string, unknown> })?.details ?? result ?? {};
+      (result as { details?: Record<string, unknown> })?.details ??
+      result ??
+      {};
 
     return {
       isHealthy,

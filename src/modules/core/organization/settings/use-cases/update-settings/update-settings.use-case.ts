@@ -66,8 +66,9 @@ export class UpdateSettingsUseCase {
     });
 
     // GET UPDATED EXTENSION SETTINGS
-    const updatedSettingsResponse =
-      await this.getSettingsUseCase.execute({ id });
+    const updatedSettingsResponse = await this.getSettingsUseCase.execute({
+      id,
+    });
     const updated = updatedSettingsResponse.data;
 
     // RESPONSE

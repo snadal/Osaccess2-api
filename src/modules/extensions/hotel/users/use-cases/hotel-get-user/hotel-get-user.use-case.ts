@@ -14,9 +14,7 @@ import { HotelGetUserDto } from './hotel-get-user.dto';
 export class HotelGetUserUseCase {
   constructor(private readonly getUserUseCase: GetUserUseCase) {}
 
-  async execute(
-    dto: HotelGetUserDto,
-  ): Promise<CommonSingleResponseDto<User>> {
+  async execute(dto: HotelGetUserDto): Promise<CommonSingleResponseDto<User>> {
     const response = await this.getUserUseCase.execute(dto);
     const user = response.data;
 

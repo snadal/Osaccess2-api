@@ -57,5 +57,4 @@ export class ListGatewaysDto extends CommonPaginationDto {
   @IsOptional()
   @IsEnum(COMMON_PAGINATION_SORT_ENUM)
   sort?: COMMON_PAGINATION_SORT_ENUM;
-
 }

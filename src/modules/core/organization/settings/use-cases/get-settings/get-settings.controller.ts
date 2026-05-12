@@ -17,9 +17,7 @@ import { GetSettingsUseCase } from './get-settings.use-case';
 @SwaggerDecorator('Core - Settings')
 @Controller()
 export class GetSettingsController {
-  constructor(
-    private readonly getSettingsUseCase: GetSettingsUseCase,
-  ) {}
+  constructor(private readonly getSettingsUseCase: GetSettingsUseCase) {}
 
   @Get('settings/:id')
   @Version('1')
@@ -31,8 +29,6 @@ export class GetSettingsController {
     @Query() getSettingsDto: GetSettingsDto,
   ): Promise<CommonSingleResponseDto<Settings>> {
     getSettingsDto.id = Number(id);
-    return await this.getSettingsUseCase.execute(
-      getSettingsDto,
-    );
+    return await this.getSettingsUseCase.execute(getSettingsDto);
   }
 }

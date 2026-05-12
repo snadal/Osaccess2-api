@@ -30,9 +30,7 @@ export class HealthController {
   ): Promise<{ status: 'ok' | 'error'; checks: Record<string, unknown> }> {
     const { isHealthy, checks } = await this.checkHealthUseCase.execute();
 
-    res.status(
-      isHealthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE,
-    );
+    res.status(isHealthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE);
 
     return {
       status: isHealthy ? 'ok' : 'error',

@@ -38,8 +38,6 @@ export class StaffGenerateUserAccessCredentialsController {
     }>
   > {
     dto.userId = id;
-    return await this.staffGenerateUserAccessCredentialsUseCase.execute(
-      dto,
-    );
+    return await this.staffGenerateUserAccessCredentialsUseCase.execute(dto);
   }
 }

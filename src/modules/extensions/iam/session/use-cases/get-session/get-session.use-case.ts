@@ -12,18 +12,22 @@ import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.ent
 import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { SessionManagementGetSessionDto } from './session-management-get-session.dto';
+import { UpdateUserLastActivityUseCase } from '../../../../../core/iam/users/use-cases/update-user-last-activity/update-user-last-activity.use-case';
+import { GetSessionDto } from './get-session.dto';
 
-export interface SessionManagementSessionData {
+export interface SessionData {
   tenant: Tenant;
   user: User;
   settings: Settings | null;
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class SessionManagementGetSessionUseCase {
+export class GetSessionUseCase {
   constructor(
+    private readonly logger: ConsoleLoggerService,
+    private readonly updateUserLastActivityUseCase: UpdateUserLastActivityUseCase,
     private readonly requestContext: RequestContextService,
     private readonly getTenantUseCase: GetTenantUseCase,
     private readonly getUserUseCase: GetUserUseCase,
@@ -31,15 +35,24 @@ export class SessionManagementGetSessionUseCase {
   ) {}
 
   async execute(
-    dto: SessionManagementGetSessionDto,
-  ): Promise<CommonSingleResponseDto<SessionManagementSessionData>> {
+    dto: GetSessionDto,
+  ): Promise<CommonSingleResponseDto<SessionData>> {
     const requestUser = this.requestContext.currentUser;
 
     if (!requestUser?.id) {
       throw new BadRequestException('Authenticated user not found in request.');
     }
 
-    // TENANT (singleton: one or none)
+    try {
+      await this.updateUserLastActivityUseCase.execute(requestUser.id);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        'GetSessionUseCase',
+        `Failed to update user last activity: ${message}`,
+      );
+    }
+
     const tenantResponse = await this.getTenantUseCase.execute({
       includeDeleted: false,
       includeSensitiveData: dto?.includeTenantSensitiveData ?? false,
@@ -49,10 +62,9 @@ export class SessionManagementGetSessionUseCase {
     // EXTENSION SETTINGS (singleton: one or none)
     let settings: Settings | null = null;
     try {
-      const settingsResponse =
-        await this.getSettingsUseCase.execute({
-          includeDeleted: false,
-        } as any);
+      const settingsResponse = await this.getSettingsUseCase.execute({
+        includeDeleted: false,
+      } as any);
       settings = settingsResponse.data;
     } catch (err) {
       if (!(err instanceof NotFoundException)) {
@@ -61,7 +73,6 @@ export class SessionManagementGetSessionUseCase {
       settings = null;
     }
 
-    // USER (ME)
     const userResponse = await this.getUserUseCase.execute({
       id: requestUser.id,
       includeDeleted: false,

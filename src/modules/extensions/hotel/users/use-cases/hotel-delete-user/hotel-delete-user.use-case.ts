@@ -20,9 +20,7 @@ export class HotelDeleteUserUseCase {
     private readonly deleteUserUseCase: DeleteUserUseCase,
   ) {}
 
-  async execute(
-    dto: HotelDeleteUserDto,
-  ): Promise<CommonDeleteResponseDto> {
+  async execute(dto: HotelDeleteUserDto): Promise<CommonDeleteResponseDto> {
     const { id } = dto;
     if (!id) {
       throw new BadRequestException('User id is required');

@@ -1,0 +1,63 @@
+export const ROOT_PERMISSIONS = {
+  staffMemberEdit: true,
+  staffMemberCreate: true,
+  staffMemberDelete: true,
+  staffMemberList: true,
+  accessProfileEdit: true,
+  accessProfileCreate: true,
+  accessProfileDelete: true,
+  accessProfileList: true,
+  hotelManagementEdit: true,
+  hotelManagementCreate: true,
+  hotelManagementDelete: true,
+  hotelManagementList: true,
+  openingList: true,
+};
+
+export const ADMIN_PERMISSIONS = {
+  staffMemberEdit: true,
+  staffMemberCreate: true,
+  staffMemberDelete: false,
+  staffMemberList: true,
+  accessProfileEdit: true,
+  accessProfileCreate: true,
+  accessProfileDelete: false,
+  accessProfileList: true,
+  hotelManagementEdit: true,
+  hotelManagementCreate: true,
+  hotelManagementDelete: false,
+  hotelManagementList: true,
+  openingList: true,
+};
+
+export const OPERATOR_PERMISSIONS = {
+  staffMemberEdit: false,
+  staffMemberCreate: false,
+  staffMemberDelete: false,
+  staffMemberList: true,
+  accessProfileEdit: false,
+  accessProfileCreate: false,
+  accessProfileDelete: false,
+  accessProfileList: true,
+  hotelManagementEdit: false,
+  hotelManagementCreate: false,
+  hotelManagementDelete: false,
+  hotelManagementList: true,
+  openingList: true,
+};
+
+export const GUEST_PERMISSIONS = {
+  staffMemberEdit: false,
+  staffMemberCreate: false,
+  staffMemberDelete: false,
+  staffMemberList: true,
+  accessProfileEdit: false,
+  accessProfileCreate: false,
+  accessProfileDelete: false,
+  accessProfileList: true,
+  hotelManagementEdit: false,
+  hotelManagementCreate: false,
+  hotelManagementDelete: false,
+  hotelManagementList: true,
+  openingList: true,
+};
