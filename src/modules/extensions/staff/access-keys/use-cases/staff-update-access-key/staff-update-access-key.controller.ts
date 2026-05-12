@@ -33,7 +33,6 @@ export class StaffUpdateAccessKeyController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: StaffUpdateAccessKeyDto,
   ): Promise<CommonSingleResponseDto<AccessKey>> {
-    dto.id = id;
-    return await this.staffUpdateAccessKeyUseCase.execute(dto);
+    return await this.staffUpdateAccessKeyUseCase.execute({ ...dto, id });
   }
 }

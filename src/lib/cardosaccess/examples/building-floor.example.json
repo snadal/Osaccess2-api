@@ -1,0 +1,36 @@
+{
+    "useACR": "1",
+    "cHotel": null,
+    "hotelInfo": "LTEyMSwtMTIxLC0xM",
+    "upkeySectors": "0111111111111111",
+    "icKey": "VeUrUZOZBmfPOBgpOyfrfffc",
+    "signature": "O315yF1h7h3CqBKY7O",
+    "upkeyList": [
+        {
+            "upkeySectors": "0111111111111111",
+            "signature": "OrVNVvOEVBf8BHUEVgBKOHg1VgggVUOU",
+            "list": [
+                {
+                    "hotelInfo": "LTEwNSwtMTA1LC0xMDEsLTE",
+                    "buildNo": 1,
+                    "floorNo": 1,
+                    "mac": 0,
+                    "endDate": 1779439378698,
+                    "allowLockOut": 0,
+                    "timezoneRawOffset": 7200000,
+                    "signature": "1MyP19eM1aNgnmKAH2Nn81"
+                },
+                {
+                    "hotelInfo": "LTEwNSwtMTA1LC0xMDEsLTE",
+                    "buildNo": 1,
+                    "floorNo": 3,
+                    "mac": 0,
+                    "endDate": 1779439378698,
+                    "allowLockOut": 0,
+                    "timezoneRawOffset": 7200000,
+                    "signature": "1MyP19eM1aNgnmKAH2Nn81"
+                }
+            ]
+        }
+    ]
+}

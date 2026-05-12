@@ -9,6 +9,7 @@ import {
 } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+/** Request body for {@code PUT .../extensions/staff/roles/:id}. Resource id is only in the URL path, not in JSON. */
 export class StaffUpdateRoleDto {
   @ApiPropertyOptional({
     type: String,
@@ -126,3 +127,6 @@ export class StaffUpdateRoleDto {
   @IsNumber({}, { each: true })
   userIds?: number[];
 }
+
+/** Validated body plus route {@code id} (controller merges before core update). */
+export type StaffUpdateRoleCommand = StaffUpdateRoleDto & { id: number };

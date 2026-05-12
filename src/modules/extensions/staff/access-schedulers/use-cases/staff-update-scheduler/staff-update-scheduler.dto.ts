@@ -17,6 +17,7 @@ import {
 } from 'src/modules/core/access/access-schedulers/use-cases/create-scheduler/create-scheduler.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+/** Request body for {@code PUT .../extensions/staff/schedulers/:id}. Resource id is only in the URL path, not in JSON. */
 export class StaffUpdateSchedulerDto {
   @ApiPropertyOptional({
     type: String,
@@ -63,3 +64,8 @@ export class StaffUpdateSchedulerDto {
   @IsNumber({}, { each: true })
   userIds?: number[];
 }
+
+/** Validated body plus route {@code id} (controller merges before core update). */
+export type StaffUpdateSchedulerCommand = StaffUpdateSchedulerDto & {
+  id: number;
+};

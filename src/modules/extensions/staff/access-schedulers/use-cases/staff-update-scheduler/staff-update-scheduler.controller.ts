@@ -49,8 +49,8 @@ export class StaffUpdateSchedulerController {
       );
     }
 
-    const dtoWithId = { ...(dto as any), id } as UpdateSchedulerDto;
-    const { extension, ...rest } = dtoWithId as any;
+    const merged: UpdateSchedulerDto = { ...dto, id };
+    const { extension: _extension, ...rest } = merged;
     return this.updateSchedulerUseCase.execute(rest as UpdateSchedulerDto);
   }
 }

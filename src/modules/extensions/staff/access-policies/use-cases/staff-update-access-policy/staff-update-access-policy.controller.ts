@@ -34,7 +34,7 @@ export class StaffUpdateAccessPolicyController {
     @Body() dto: StaffUpdateAccessPolicyDto,
   ): Promise<CommonSingleResponseDto<AccessPolicy>> {
     return this.staffUpdateAccessPolicyUseCase.execute({
-      ...(dto as any),
+      ...dto,
       id,
     });
   }

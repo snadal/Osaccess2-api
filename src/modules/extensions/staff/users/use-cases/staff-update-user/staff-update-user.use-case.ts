@@ -13,6 +13,9 @@ import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { StaffUpdateUserDto } from './staff-update-user.dto';
 
+/** Validated request body plus route `id` (`id` is not accepted in JSON). */
+export type StaffUpdateUserCommand = StaffUpdateUserDto & { id: number };
+
 @Injectable({ scope: Scope.REQUEST })
 export class StaffUpdateUserUseCase {
   constructor(
@@ -21,7 +24,7 @@ export class StaffUpdateUserUseCase {
   ) {}
 
   async execute(
-    dto: StaffUpdateUserDto,
+    dto: StaffUpdateUserCommand,
   ): Promise<CommonSingleResponseDto<User>> {
     const { id } = dto;
     if (!id) {
@@ -40,7 +43,7 @@ export class StaffUpdateUserUseCase {
       );
     }
 
-    const { extension, ...rest } = dto as any;
+    const { extension: _extension, ...rest } = dto as UpdateUserDto;
 
     return this.updateUserUseCase.execute(rest as UpdateUserDto);
   }

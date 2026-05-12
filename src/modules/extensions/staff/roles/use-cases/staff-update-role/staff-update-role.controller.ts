@@ -49,8 +49,8 @@ export class StaffUpdateRoleController {
       );
     }
 
-    const dtoWithId = { ...(dto as any), id } as UpdateRoleDto;
-    const { extension, ...rest } = dtoWithId as any;
+    const merged: UpdateRoleDto = { ...dto, id };
+    const { extension: _extension, ...rest } = merged;
     return this.updateRoleUseCase.execute(rest as UpdateRoleDto);
   }
 }

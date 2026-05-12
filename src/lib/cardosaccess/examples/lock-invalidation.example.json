@@ -1,0 +1,34 @@
+{
+    "useACR": "1",
+    "cHotel": null,
+    "hotelInfo": "LTU3LC01NywtN",
+    "upkeySectors": "0111111111111111",
+    "icKey": "V7OrOpVafmBPUBfaUPgrgBfc",
+    "signature": "Vd15IF1f763acBUte6cv",
+    "upkeyList": [
+        {
+            "upkeySectors": "0111111111111111",
+            "signature": "VrVqVtOoUfgHfHOoOBgKU8g8OgfBUVOU",
+            "list": [
+                {
+                    "hotelInfo": "LTU3LC01NywtN",
+                    "buildNo": 4,
+                    "floorNo": 3,
+                    "mac": "84:BE:76:B2:6F:B5",
+                    "endDate": 1779439864200,
+                    "allowLockOut": 0,
+                    "timezoneRawOffset": 7200000,
+                    "signature": "HLIIyxOC1tcgfIOE1"
+                }
+            ],
+            "blackList": [
+                {
+                    "hotelInfo": "LTU3LC01NywtN",
+                    "endDate": 1779439864200,
+                    "uid": "8D18DFF0",
+                    "signature": "HMyPy9UD1ucfgyUEHZm"
+                }
+            ]
+        }
+    ]
+}

@@ -33,7 +33,6 @@ export class StaffUpdateUserController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: StaffUpdateUserDto,
   ): Promise<CommonSingleResponseDto<User>> {
-    dto.id = id;
-    return await this.staffUpdateUserUseCase.execute(dto);
+    return await this.staffUpdateUserUseCase.execute({ ...dto, id });
   }
 }

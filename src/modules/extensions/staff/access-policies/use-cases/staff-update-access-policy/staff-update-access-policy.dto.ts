@@ -3,16 +3,8 @@ import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsDate, IsNumber, IsOptional } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+/** Request body for {@code PUT .../extensions/staff/access-policies/:id}. Resource id is only in the URL path, not in JSON. */
 export class StaffUpdateAccessPolicyDto {
-  @ApiProperty({
-    type: Number,
-    required: false,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  id?: number;
-
   @ApiProperty({
     type: Date,
     required: false,

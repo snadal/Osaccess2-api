@@ -37,18 +37,37 @@ export interface CardUpsmLockSlot {
   };
 }
 
+export interface CardUpsmBuilding {
+  id: number;
+  name: string;
+  buildNo: number;
+  floorIds: number[];
+}
+
+export interface CardUpsmFloor {
+  id: number;
+  name: string;
+  floorNo: number;
+  buildingId: number;
+}
+
 export interface CardUpsmTenant {
   omnilockHotelData: string | object;
   cardEncoderSectors: string;
 }
 
 export interface GenerateCardUpsmParamsInput {
-  lockSlots: CardUpsmLockSlot[];
+  buildings?: CardUpsmBuilding[];
+  floors?: CardUpsmFloor[];
+  lockSlots?: CardUpsmLockSlot[];
   tenant: CardUpsmTenant;
   validFrom: Date;
   validTo: Date;
   allowLockOut: boolean;
 }
+
+// Nota: Validar que si existe building y/o floors, no puede haber lockSlots. (Por Zona/Piso o por Cerradura)
+// Validar que si no hay building, floors o lockSlots, error, debe haber alguno de los tres.
 
 export interface GenerateCardUpsmParamsOutput {
   useACR: string;

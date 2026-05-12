@@ -3,6 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsNumber, IsOptional, IsString, MinLength } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+/** Request body for {@code PUT .../extensions/staff/access-profiles/:id}. Resource id is only in the URL path, not in JSON. */
 export class StaffUpdateAccessProfileDto {
   @ApiPropertyOptional({
     type: String,
@@ -64,3 +65,8 @@ export class StaffUpdateAccessProfileDto {
   @IsNumber({}, { each: true })
   userIds?: number[];
 }
+
+/** Validated body plus route {@code id} (controller merges before core update). */
+export type StaffUpdateAccessProfileCommand = StaffUpdateAccessProfileDto & {
+  id: number;
+};

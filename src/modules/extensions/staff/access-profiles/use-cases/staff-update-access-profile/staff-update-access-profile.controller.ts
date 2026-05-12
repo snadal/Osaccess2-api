@@ -49,9 +49,8 @@ export class StaffUpdateAccessProfileController {
       );
     }
 
-    const dtoWithId = { ...(dto as any), id } as UpdateAccessProfileDto;
-    const { extension, ...rest } = dtoWithId as any;
-
+    const merged: UpdateAccessProfileDto = { ...dto, id };
+    const { extension: _extension, ...rest } = merged;
     return this.updateAccessProfileUseCase.execute(
       rest as UpdateAccessProfileDto,
     );

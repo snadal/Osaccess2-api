@@ -14,6 +14,11 @@ import { RequestContextService } from 'src/shared/common/request-context/request
 
 import { StaffUpdateAccessKeyDto } from './staff-update-access-key.dto';
 
+/** Validated request body plus route `id` (`id` is not accepted in JSON). */
+export type StaffUpdateAccessKeyCommand = StaffUpdateAccessKeyDto & {
+  id: number;
+};
+
 @Injectable({ scope: Scope.REQUEST })
 export class StaffUpdateAccessKeyUseCase {
   constructor(
@@ -23,7 +28,7 @@ export class StaffUpdateAccessKeyUseCase {
   ) {}
 
   async execute(
-    dto: StaffUpdateAccessKeyDto,
+    dto: StaffUpdateAccessKeyCommand,
   ): Promise<CommonSingleResponseDto<AccessKey>> {
     const tenant = this.requestContext.tenant;
     if (!tenant) {
@@ -46,7 +51,7 @@ export class StaffUpdateAccessKeyUseCase {
       );
     }
 
-    const { extension, ...rest } = dto as any;
+    const { extension: _extension, ...rest } = dto as UpdateAccessKeyDto;
 
     return this.updateAccessKeyUseCase.execute(rest as UpdateAccessKeyDto);
   }

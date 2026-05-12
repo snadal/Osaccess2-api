@@ -9,15 +9,8 @@ import {
 } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
+/** Request body for {@code PUT .../extensions/staff/users/:id}. Resource id is only in the URL path, not in JSON. */
 export class StaffUpdateUserDto {
-  @ApiPropertyOptional({
-    type: Number,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  id: number;
-
   @ApiPropertyOptional({
     type: String,
   })

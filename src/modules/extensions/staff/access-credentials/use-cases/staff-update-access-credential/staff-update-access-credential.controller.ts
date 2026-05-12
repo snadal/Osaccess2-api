@@ -30,7 +30,9 @@ export class StaffUpdateAccessCredentialController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: StaffUpdateAccessCredentialDto,
   ): Promise<CommonSingleResponseDto<AccessCredential>> {
-    dto.id = id;
-    return await this.staffUpdateAccessCredentialUseCase.execute(dto);
+    return await this.staffUpdateAccessCredentialUseCase.execute({
+      ...dto,
+      id,
+    });
   }
 }
