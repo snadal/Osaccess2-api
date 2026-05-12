@@ -155,7 +155,7 @@ export class CreateUserUseCase {
       } catch (error) {
         this.logger.warn('POST /users', error.message);
         throw new NotFoundException(
-          `Scheduler with id ${schedulerId} not found.`,
+          `Access scheduler with id ${schedulerId} not found.`,
         );
       }
     }

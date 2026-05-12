@@ -133,7 +133,7 @@ export class UpdateUserUseCase {
         } catch (error) {
           this.logger.warn('PUT /users', error.message);
           throw new NotFoundException(
-            `Scheduler with id ${schedulerId} not found.`,
+            `Access scheduler with id ${schedulerId} not found.`,
           );
         }
       }

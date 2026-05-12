@@ -215,7 +215,7 @@ async execute(updateDto: UpdateDto): Promise<Response> {
 - `src/modules/core/sub-spaces/use-cases/update-sub-space/update-sub-space.use-case.ts`
 - `src/modules/core/lock-slots/use-cases/update-lock-slot/update-lock-slot.use-case.ts`
 - `src/modules/core/roles/use-cases/update-role/update-role.use-case.ts`
-- `src/modules/core/schedulers/use-cases/update-scheduler/update-scheduler.use-case.ts`
+- `src/modules/core/access/access-schedulers/use-cases/update-scheduler/update-scheduler.use-case.ts`
 - `src/modules/core/methods/use-cases/update-method/update-method.use-case.ts`
 - `src/modules/core/locks/use-cases/update-lock/update-lock.use-case.ts`
 - `src/modules/core/gateways/use-cases/update-gateway/update-gateway.use-case.ts`

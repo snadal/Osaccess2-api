@@ -1,7 +1,7 @@
 import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
-import { AccessScheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
+import { AccessScheduler } from 'src/modules/core/access/access-schedulers/entities/access-scheduler.entity';
 import { LockSlotRecord } from 'src/modules/core/audit/lock-slot-records/entities/lock-slot-record.entity';
 import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
