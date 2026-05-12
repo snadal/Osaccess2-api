@@ -7,7 +7,7 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { Scheduler } from '../../entities/schedulers.entity';
+import { AccessScheduler } from '../../entities/schedulers.entity';
 import { CreateSchedulerDto } from './create-scheduler.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -21,7 +21,7 @@ export class CreateSchedulerUseCase {
 
   async execute(
     createSchedulerDto: CreateSchedulerDto,
-  ): Promise<CommonSingleResponseDto<Scheduler>> {
+  ): Promise<CommonSingleResponseDto<AccessScheduler>> {
     // INPUT DESTRUCTURING
 
     const { name, userIds, ...rest } = createSchedulerDto;
@@ -34,8 +34,8 @@ export class CreateSchedulerUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<Scheduler> =
-      await this.repositoryService.getRepository(Scheduler);
+    const schedulerRepository: Repository<AccessScheduler> =
+      await this.repositoryService.getRepository(AccessScheduler);
 
     // CONFLICT VALIDATION (case-insensitive, considering all schedulers)
 

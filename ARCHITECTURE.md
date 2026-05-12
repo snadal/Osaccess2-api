@@ -977,7 +977,7 @@ Los usuarios staff tienen una regla especial:
 
 ```typescript
 // Validación en CreatePermissionUseCase
-if (owner.extension === EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT) {
+if (owner.extension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
   const activePermissions = owner.ownedPermissions?.filter(p => p.isActive !== false);
   if (activePermissions && activePermissions.length > 0) {
     throw new UnprocessableEntityException(

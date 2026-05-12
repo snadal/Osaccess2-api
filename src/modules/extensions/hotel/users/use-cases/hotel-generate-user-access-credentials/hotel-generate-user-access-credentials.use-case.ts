@@ -17,7 +17,7 @@ import {
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -90,7 +90,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
 
     if (
       user.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
     ) {
       throw new UnprocessableEntityException(
         'User does not belong to Hotel extension.',
@@ -117,7 +117,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
           floorIds: hasAccessProfile ? accessProfile.floorIds || [] : [],
           spaceIds: hasAccessProfile ? accessProfile.spaceIds || [] : [],
           subSpaceIds: hasAccessProfile ? accessProfile.subSpaceIds || [] : [],
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
         } as any);
 
       user.ownedAccessPolicies = [createAccessPolicyResponse.data];
@@ -131,7 +131,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
         const updateAccessPolicyResponse =
           await this.updateAccessPolicyUseCase.execute({
             id: user.ownedAccessPolicies[0].id,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             buildingIds: hasAccessProfile
               ? accessProfile.buildingIds || []
               : [],
@@ -164,7 +164,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
                 ? accessProfile.subSpaceIds || []
                 : [],
               extension:
-                EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+                SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             } as any);
           user.ownedAccessPolicies = [createAccessPolicyResponse.data];
         } else {
@@ -180,7 +180,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
         const ekeyResponse = await this.createAccessCredentialUseCase.execute({
           accessPolicyId: user.ownedAccessPolicies[0].id,
           type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
           email: user.email,
         });
         createdAccessCredentials.push(ekeyResponse.data);
@@ -198,7 +198,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
           });
         createdAccessCredentials.push(passcodeResponse.data);
       } catch (error) {
@@ -215,7 +215,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
           });
         createdAccessCredentials.push(keycardDataOnCardResponse.data);
       } catch (error) {
@@ -232,7 +232,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             value: keycardUid.trim(),
           });
         createdAccessCredentials.push(keycardDataOnLockResponse.data);

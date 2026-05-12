@@ -1,7 +1,7 @@
 /**
  * Staff Management Users E2E Tests
  * Tests /api/v1/extensions/staff/users
- * - Create/List/Get/Update/Delete without sending extension (backend sets STAFF_MANAGEMENT)
+ * - Create/List/Get/Update/Delete without sending extension (backend sets STAFF)
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
@@ -48,7 +48,7 @@ async function runTests() {
     exit();
   }
 
-  // CREATE - without extension (backend sets STAFF_MANAGEMENT)
+  // CREATE - without extension (backend sets STAFF)
   logTest('POST /api/v1/extensions/staff/users - Create (no extension in body)');
   try {
     const response = await makeRequest(
@@ -66,8 +66,8 @@ async function runTests() {
     );
     if (response.status === 201 && response.body.data?.id) {
       createdUserId = response.body.data.id;
-      if (response.body.data.extension === 'STAFF_MANAGEMENT') {
-        logPass(`User created with extension=STAFF_MANAGEMENT (ID: ${createdUserId})`);
+      if (response.body.data.extension === 'STAFF') {
+        logPass(`User created with extension=STAFF (ID: ${createdUserId})`);
       } else {
         logPass(`User created (ID: ${createdUserId})`);
       }

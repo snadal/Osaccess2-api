@@ -2,7 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class StaffGenerateUserAccessCredentialsDto {
@@ -80,7 +80,7 @@ export interface AccessCredentialResultResponse {
 export interface StaffGenerateUserAccessCredentialsResponseDto {
   accessPolicy: {
     id: number;
-    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+    extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
     createdAt: Date;
     ownerId: number;
     validFrom: Date;
@@ -88,7 +88,7 @@ export interface StaffGenerateUserAccessCredentialsResponseDto {
   };
   accessCredentials: Array<{
     id: number;
-    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+    extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
     type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM;
     createdAt: Date;
   }>;

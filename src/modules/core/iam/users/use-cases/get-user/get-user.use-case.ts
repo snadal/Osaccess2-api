@@ -4,10 +4,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import {
-  User,
-  USER_ENTITY_INCLUDE_ENUM,
-} from 'src/modules/core/iam/users/entities/user.entity';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -37,22 +34,6 @@ export class GetUserUseCase {
       fields,
       includeRelations,
     } = getUserDto;
-
-    const userMeIncludeRelations = (() => {
-      if (!id) {
-        return includeRelations;
-      }
-
-      if (!includeRelations) {
-        return [USER_ENTITY_INCLUDE_ENUM.ROLE];
-      }
-
-      if (!includeRelations.includes(USER_ENTITY_INCLUDE_ENUM.ROLE)) {
-        return [...includeRelations, USER_ENTITY_INCLUDE_ENUM.ROLE];
-      }
-
-      return includeRelations;
-    })();
 
     // INPUT VALIDATION
 
@@ -123,7 +104,7 @@ export class GetUserUseCase {
       queryBuilder,
       repository: userRepository,
       alias: 'user',
-      relations: userMeIncludeRelations,
+      relations: includeRelations,
     });
 
     // QUERY EXECUTION

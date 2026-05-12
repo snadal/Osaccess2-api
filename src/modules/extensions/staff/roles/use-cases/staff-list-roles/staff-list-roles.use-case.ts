@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
 import { ListRolesDto } from 'src/modules/core/iam/roles/use-cases/list-roles/list-roles.dto';
 import { ListRolesUseCase } from 'src/modules/core/iam/roles/use-cases/list-roles/list-roles.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -38,7 +38,7 @@ export class StaffListRolesUseCase {
           ? dto.fields
           : (['id', 'name'] as any),
       order: dto.order ?? COMMON_PAGINATION_ORDER_ENUM.DESC,
-      extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT],
+      extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF],
     });
   }
 }

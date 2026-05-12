@@ -10,7 +10,7 @@ import { StaffDeleteUserUseCase } from './staff-delete-user.use-case';
  *
  * Business rules:
  *  1. Requires id (BadRequestException)
- *  2. Throws UnprocessableEntityException if user.extension !== STAFF_MANAGEMENT
+ *  2. Throws UnprocessableEntityException if user.extension !== STAFF
  *  3. Delegates to DeleteUserUseCase
  */
 
@@ -20,7 +20,7 @@ function makeUser(overrides: Partial<any> = {}): any {
   return {
     id: 1,
     name: 'Staff User',
-    extension: 'STAFF_MANAGEMENT',
+    extension: 'STAFF',
     ...overrides,
   };
 }
@@ -80,7 +80,7 @@ describe('StaffDeleteUserUseCase — extension validation', () => {
     );
   });
 
-  it('delegates to deleteUserUseCase when user is STAFF_MANAGEMENT', async () => {
+  it('delegates to deleteUserUseCase when user is STAFF', async () => {
     const deleteUserUseCase = makeDeleteUserUseCase();
     const useCase = makeUseCase(makeGetUserUseCase(), deleteUserUseCase);
     await useCase.execute({ id: 1 });

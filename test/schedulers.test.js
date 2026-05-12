@@ -51,7 +51,7 @@ const {
   handleFatalError,
 } = createTestContext();
 
-const DEFAULT_EXTENSION = 'STAFF_MANAGEMENT';
+const DEFAULT_EXTENSION = 'STAFF';
 
 async function runTests() {
   printHeader('Schedulers E2E Tests');

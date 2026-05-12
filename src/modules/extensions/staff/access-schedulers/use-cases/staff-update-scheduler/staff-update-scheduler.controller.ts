@@ -10,11 +10,11 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { Scheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
+import { AccessScheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
 import { GetSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-scheduler/get-scheduler.use-case';
 import { UpdateSchedulerDto } from 'src/modules/core/access/access-schedulers/use-cases/update-scheduler/update-scheduler.dto';
 import { UpdateSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/update-scheduler/update-scheduler.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -37,12 +37,12 @@ export class StaffUpdateSchedulerController {
   async updateStaffSchedulerById(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: StaffUpdateSchedulerDto,
-  ): Promise<CommonSingleResponseDto<Scheduler>> {
+  ): Promise<CommonSingleResponseDto<AccessScheduler>> {
     const current = await this.getSchedulerUseCase.execute({ id });
 
     if (
       current.data.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new UnprocessableEntityException(
         'Scheduler does not belong to Staff extension.',

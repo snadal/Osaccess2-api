@@ -5,7 +5,7 @@ import {
 } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { ListAccessProfilesDto } from 'src/modules/core/access/access-profiles/use-cases/list-access-profiles/list-access-profiles.dto';
 import { ListAccessProfilesUseCase } from 'src/modules/core/access/access-profiles/use-cases/list-access-profiles/list-access-profiles.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -46,7 +46,7 @@ export class StaffListAccessProfilesUseCase {
               ACCESS_PROFILE_ENTITY_FIELDS_ENUM.NAME,
             ],
       order: dto.order ?? COMMON_PAGINATION_ORDER_ENUM.DESC,
-      extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT],
+      extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF],
     });
   }
 }

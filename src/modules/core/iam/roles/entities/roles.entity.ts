@@ -5,7 +5,7 @@ import {
   ROOT_PERMISSIONS,
 } from 'src/lib/constants/roles.constants';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import {
   Column,
   CreateDateColumn,
@@ -26,7 +26,7 @@ export const ROLE_NAMES = {
 } as const;
 
 const DEFAULT_ROLE_EXTENSION =
-  EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT;
+  SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF;
 
 export const DEFAULT_ROLES_DEFINITIONS: CreateRoleDto[] = [
   {
@@ -80,7 +80,7 @@ export class Role {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   @Column({ nullable: true })
   name: string;

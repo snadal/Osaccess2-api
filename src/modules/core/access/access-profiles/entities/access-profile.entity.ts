@@ -15,7 +15,7 @@ import { Building } from '../../../facilities/infrastructure/buildings/entities/
 import { Floor } from '../../../facilities/infrastructure/floors/entities/floor.entity';
 import { Space } from '../../../facilities/infrastructure/spaces/entities/space.entity';
 import { SubSpace } from '../../../facilities/infrastructure/sub-spaces/entities/sub-space.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from '../../../organization/settings/entities/settings.entity';
 
 export enum ACCESS_PROFILE_ENTITY_FIELDS_ENUM {
   ID = 'id',
@@ -134,7 +134,7 @@ export class AccessProfile {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   @Column({ nullable: false })
   name: string;

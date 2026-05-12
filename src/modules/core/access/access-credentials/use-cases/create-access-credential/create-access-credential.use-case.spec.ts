@@ -3,7 +3,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { CreateAccessCredentialUseCase } from './create-access-credential.use-case';
 
@@ -60,7 +60,7 @@ function makeAccessPolicy(overrides: Partial<any> = {}) {
     owner: {
       id: 1,
       email: 'owner@test.com',
-      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+      extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
     },
     accessCredentials: [],
     code: 'HOTEL-CODE',
@@ -342,7 +342,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: 'owner@test.com',
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
         },
       }),
     });
@@ -365,7 +365,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: 'owner@test.com',
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
         },
       }),
     });
@@ -417,7 +417,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: ownerEmail,
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
         },
       }),
     });
@@ -440,7 +440,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: 'owner-hotel@test.com',
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
         },
       }),
     });
@@ -467,7 +467,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: 'owner-staff@test.com',
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
         },
       }),
     });
@@ -496,7 +496,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: 'owner-hotel@test.com',
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
         },
       }),
     });
@@ -510,7 +510,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        extension: 'HOTEL_MANAGEMENT',
+        extension: 'HOTEL',
         action: 'SEND_PIN_CODES',
       }),
     );
@@ -567,7 +567,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: 'owner-staff@test.com',
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
         },
       }),
     });
@@ -602,7 +602,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
         owner: {
           id: 1,
           email: 'owner-staff@test.com',
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
         },
       }),
     } as any);

@@ -1,10 +1,10 @@
 import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
-import { Scheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
+import { AccessScheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
 import { LockSlotRecord } from 'src/modules/core/audit/lock-slot-records/entities/lock-slot-record.entity';
 import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import {
   Column,
   CreateDateColumn,
@@ -91,10 +91,10 @@ export class User {
   @RelationId((user: User) => user.role)
   roleId: number;
 
-  @ManyToOne(() => Scheduler, scheduler => scheduler.users, {
+  @ManyToOne(() => AccessScheduler, scheduler => scheduler.users, {
     nullable: true,
   })
-  scheduler: Scheduler;
+  scheduler: AccessScheduler;
 
   @RelationId((user: User) => user.scheduler)
   schedulerId: number;
@@ -137,7 +137,7 @@ export class User {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   // The name is auto-generated for guests.
   @Column({ nullable: true })

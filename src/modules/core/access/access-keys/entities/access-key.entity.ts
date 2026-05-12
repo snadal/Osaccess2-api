@@ -16,7 +16,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from '../../../organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from '../../../organization/settings/entities/settings.entity';
 
 export enum ACCESS_KEY_ENTITY_FIELDS_ENUM {
   ID = 'id',
@@ -107,7 +107,7 @@ export class AccessKey {
   /* PROPERTIES */
 
   @Column({ nullable: true })
-  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   // Type of accessKey. E_ACCESS_KEY, ACCESS_KEYCARD_DATA_ON_CARD, ACCESS_KEYCARD_DATA_ON_LOCK, PIN_CODE.
   @Column()

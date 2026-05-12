@@ -3,7 +3,7 @@ import {
   ConflictException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { GenerateHotelCheckInUseCase } from './generate-hotel-check-in.use-case';
 
@@ -130,7 +130,7 @@ describe('GenerateHotelCheckInUseCase', () => {
     expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         ownerId: 2,
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
       }),
     );
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledTimes(1);
@@ -143,7 +143,7 @@ describe('GenerateHotelCheckInUseCase', () => {
     const existingGuest = {
       id: 99,
       email: 'guest@test.com',
-      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+      extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
     };
     const {
       useCase,
@@ -160,7 +160,7 @@ describe('GenerateHotelCheckInUseCase', () => {
 
     expect(listUsersUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT],
+        extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL],
       }),
     );
     expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(

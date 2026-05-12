@@ -87,7 +87,7 @@ const { createTestContext } = require('./common');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
-const DEFAULT_EXTENSION = 'STAFF_MANAGEMENT';
+const DEFAULT_EXTENSION = 'STAFF';
 
 // Helper to get auth token
 async function login(email, password, tenantId = 'alex') {
@@ -565,7 +565,7 @@ async function runTests() {
         email: fullUserEmail,
         password: 'Password123!',
         phoneNumber: '+1234567890',
-        extension: 'HOTEL_MANAGEMENT',
+        extension: 'HOTEL',
         hasOSAccessAccount: true,
         hasUpkeyAccount: false,
         hasRentandpassAccount: true,
@@ -599,7 +599,7 @@ async function runTests() {
       },
       body: {
         name: `Guest User ${Date.now()}`, // Unique name to avoid conflicts
-        extension: 'HOTEL_MANAGEMENT', // GUEST users typically have extension
+        extension: 'HOTEL', // GUEST users typically have extension
         // No email or password - allowed for GUEST users
       },
     });
@@ -609,7 +609,7 @@ async function runTests() {
       if (user.id) {
         createdUserIds.push(user.id);
       }
-      if (user.name && user.extension === 'HOTEL_MANAGEMENT' && !user.email) {
+      if (user.name && user.extension === 'HOTEL' && !user.email) {
         logPass('GUEST user created successfully without email/password');
       } else {
         logFail('Create GUEST user', 'User created but fields not set correctly');
@@ -708,7 +708,7 @@ async function runTests() {
   // Test 8.6: List users - Filtered by extensions
   logTest('GET /api/v1/users - List Users (Filtered by Extensions)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?extensions=HOTEL_MANAGEMENT', {
+    const response = await makeRequest('GET', '/api/v1/users?extensions=HOTEL', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -866,7 +866,7 @@ async function runTests() {
           'Authorization': `Bearer ${adminToken}`,
         },
         body: {
-          extension: 'HOTEL_MANAGEMENT',
+          extension: 'HOTEL',
         },
       });
 
@@ -920,7 +920,7 @@ async function runTests() {
         body: {
           name: 'Updated Multiple Fields',
           email: newEmail,
-          extension: 'HOTEL_MANAGEMENT',
+          extension: 'HOTEL',
           hasOSAccessAccount: true, // Maintain login capability
         },
       });

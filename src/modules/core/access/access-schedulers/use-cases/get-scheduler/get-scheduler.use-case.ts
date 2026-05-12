@@ -11,7 +11,7 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { Scheduler } from '../../entities/schedulers.entity';
+import { AccessScheduler } from '../../entities/schedulers.entity';
 import { GetSchedulerDto } from './get-scheduler.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -23,7 +23,7 @@ export class GetSchedulerUseCase {
 
   async execute(
     getSchedulerDto: GetSchedulerDto,
-  ): Promise<CommonSingleResponseDto<Scheduler & { users?: User[] }>> {
+  ): Promise<CommonSingleResponseDto<AccessScheduler & { users?: User[] }>> {
     // INPUT DESTRUCTURING
 
     const { id, name, includeDeleted, fields, includeRelations, includeUsers } =
@@ -39,8 +39,8 @@ export class GetSchedulerUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<Scheduler> =
-      await this.repositoryService.getRepository(Scheduler);
+    const schedulerRepository: Repository<AccessScheduler> =
+      await this.repositoryService.getRepository(AccessScheduler);
 
     // BUILD QUERY
 
@@ -82,7 +82,7 @@ export class GetSchedulerUseCase {
 
     // QUERY EXECUTION
 
-    const scheduler = await RepositoryUtils.getEntityByQueryBuilder<Scheduler>({
+    const scheduler = await RepositoryUtils.getEntityByQueryBuilder<AccessScheduler>({
       queryBuilder,
       logger: this.logger,
     });

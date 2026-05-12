@@ -7,7 +7,7 @@ import {
 import { DeleteAccessKeyDto } from 'src/modules/core/access/access-keys/use-cases/delete-access-key/delete-access-key.dto';
 import { DeleteAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/delete-access-key/delete-access-key.use-case';
 import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/get-access-key/get-access-key.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
@@ -38,7 +38,8 @@ export class StaffDeleteAccessKeyUseCase {
     const key = keyResponse.data;
 
     if (
-      key.extension !== EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+      key.extension !==
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new UnprocessableEntityException(
         'AccessKey does not belong to Staff extension.',

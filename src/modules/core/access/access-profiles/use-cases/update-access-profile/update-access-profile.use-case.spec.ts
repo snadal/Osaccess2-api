@@ -50,7 +50,7 @@ function makeProfile(overrides: Partial<any> = {}): any {
     name: 'Original',
     description: null,
     isActive: true,
-    extension: 'STAFF_MANAGEMENT',
+    extension: 'STAFF',
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
     buildings: [],

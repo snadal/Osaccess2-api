@@ -8,7 +8,7 @@ import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/a
 import { GetAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
 import { UpdateAccessPolicyDto } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.dto';
 import { UpdateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
@@ -47,7 +47,7 @@ export class StaffUpdateAccessPolicyUseCase {
 
     if (
       accessPolicy.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new UnprocessableEntityException(
         'AccessPolicy does not belong to Staff extension.',

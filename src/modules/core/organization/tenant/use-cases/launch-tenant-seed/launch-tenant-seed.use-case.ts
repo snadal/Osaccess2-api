@@ -12,7 +12,7 @@ import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -71,7 +71,7 @@ export class LaunchTenantSeedUseCase {
 
       try {
         rootUser = await this.createUserUseCase.execute({
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
           name: launchTenantSeedDto.rootUserName,
           email: launchTenantSeedDto.rootUserEmail,
           password: rootUserPassword,
@@ -134,7 +134,7 @@ export class LaunchTenantSeedUseCase {
       try {
         adminUser = await this.createUserUseCase.execute({
           roleId: adminRoleId,
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
           name: launchTenantSeedDto.adminUserName,
           email: launchTenantSeedDto.adminUserEmail,
           password: adminUserPassword,

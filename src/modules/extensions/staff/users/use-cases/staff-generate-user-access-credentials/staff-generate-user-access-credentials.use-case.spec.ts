@@ -4,7 +4,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { StaffGenerateUserAccessCredentialsUseCase } from './staff-generate-user-access-credentials.use-case';
 
@@ -16,7 +16,7 @@ import { StaffGenerateUserAccessCredentialsUseCase } from './staff-generate-user
  *  2. At least one credential type must be selected (UnprocessableEntityException)
  *  3. keycardUid is required when createAccessKeycardDataOnLock=true (UnprocessableEntityException)
  *  4. NotFoundException when staff user not found
- *  5. UnprocessableEntityException when user is not STAFF_MANAGEMENT
+ *  5. UnprocessableEntityException when user is not STAFF
  *  6. UnprocessableEntityException when user has no access profile
  *  7. Creates new access policy when user has no ownedAccessPolicies
  *  8. Updates existing access policy when user has ownedAccessPolicies
@@ -50,7 +50,7 @@ function makeAccessProfile(overrides: Partial<any> = {}): any {
 function makePolicy(overrides: Partial<any> = {}): any {
   return {
     id: 20,
-    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+    extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
     createdAt: new Date('2025-01-01'),
     ownerId: 1,
     validFrom: new Date('2025-01-01'),
@@ -66,7 +66,7 @@ function makeCredential(
   return {
     id,
     type,
-    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+    extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
     createdAt: new Date('2025-01-01'),
   };
 }
@@ -76,7 +76,7 @@ function makeStaffUser(overrides: Partial<any> = {}): any {
     id: 1,
     name: 'Staff Alice',
     email: 'alice@staff.com',
-    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+    extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
     accessProfileId: 5,
     accessProfile: makeAccessProfile(),
     ownedAccessPolicies: [],
@@ -207,8 +207,8 @@ describe('StaffGenerateUserAccessCredentialsUseCase — user validation', () => 
     await expect(useCase.execute(BASE_DTO)).rejects.toThrow(NotFoundException);
   });
 
-  it('throws UnprocessableEntityException when user is not STAFF_MANAGEMENT', async () => {
-    const nonStaff = makeStaffUser({ extension: 'HOTEL_MANAGEMENT' });
+  it('throws UnprocessableEntityException when user is not STAFF', async () => {
+    const nonStaff = makeStaffUser({ extension: 'HOTEL' });
     const { useCase } = makeUseCase({ staffUser: nonStaff });
     await expect(useCase.execute(BASE_DTO)).rejects.toThrow(
       UnprocessableEntityException,
@@ -243,7 +243,7 @@ describe('StaffGenerateUserAccessCredentialsUseCase — access policy creation',
       expect.objectContaining({
         ownerId: user.id,
         createdById: user.id,
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
     );
   });
@@ -300,7 +300,7 @@ describe('StaffGenerateUserAccessCredentialsUseCase — credential creation', ()
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
     );
   });

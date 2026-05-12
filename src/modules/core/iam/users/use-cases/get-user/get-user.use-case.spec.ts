@@ -229,7 +229,7 @@ describe('GetUserUseCase — successful retrieval', () => {
     expect(RepositoryUtils.applyRelations).toHaveBeenCalled();
   });
 
-  it('adds ROLE relation automatically when querying by id', async () => {
+  it('does not hydrate relations when includeRelations is omitted', async () => {
     (RepositoryUtils.getEntityByQueryBuilder as jest.Mock).mockResolvedValue(
       makeUser(),
     );
@@ -239,7 +239,7 @@ describe('GetUserUseCase — successful retrieval', () => {
 
     expect(RepositoryUtils.applyRelations).toHaveBeenCalledWith(
       expect.objectContaining({
-        relations: expect.arrayContaining([USER_ENTITY_INCLUDE_ENUM.ROLE]),
+        relations: undefined,
       }),
     );
   });

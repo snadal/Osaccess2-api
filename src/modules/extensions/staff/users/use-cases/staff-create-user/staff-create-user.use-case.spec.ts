@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { StaffCreateUserUseCase } from './staff-create-user.use-case';
 
@@ -9,7 +9,7 @@ import { StaffCreateUserUseCase } from './staff-create-user.use-case';
  *
  * Business rules:
  *  1. Requires name (BadRequestException)
- *  2. Forces STAFF_MANAGEMENT extension
+ *  2. Forces STAFF extension
  *  3. Access policy type: INDIVIDUAL if no accessProfile, or accessProfile has no entities
  *  4. Access policy type: ACCESS_PROFILE_BASED if accessProfile has entities
  *  5. Creates access policy with 1-year validity
@@ -23,7 +23,7 @@ function makeUser(overrides: Partial<any> = {}): any {
   return {
     id: 1,
     name: 'Staff User',
-    extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+    extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
     accessProfileId: null,
     ...overrides,
   };
@@ -96,13 +96,13 @@ describe('StaffCreateUserUseCase — name validation', () => {
 describe('StaffCreateUserUseCase — extension enforcement', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('forces STAFF_MANAGEMENT extension when creating user', async () => {
+  it('forces STAFF extension when creating user', async () => {
     const createUserUseCase = makeCreateUserUseCase();
     const useCase = makeUseCase(undefined, createUserUseCase);
     await useCase.execute({ name: 'Staff User' });
     expect(createUserUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
     );
   });
@@ -273,7 +273,7 @@ describe('StaffCreateUserUseCase — createdById', () => {
 describe('StaffCreateUserUseCase — access policy extension', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('creates access policy with STAFF_MANAGEMENT extension', async () => {
+  it('creates access policy with STAFF extension', async () => {
     const createAccessPolicyUseCase = makeCreateAccessPolicyUseCase();
     const useCase = makeUseCase(
       undefined,
@@ -283,7 +283,7 @@ describe('StaffCreateUserUseCase — access policy extension', () => {
     await useCase.execute({ name: 'Staff User' });
     expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
     );
   });

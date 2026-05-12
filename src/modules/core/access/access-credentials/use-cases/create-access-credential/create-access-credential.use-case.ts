@@ -22,7 +22,7 @@ import {
 } from 'src/modules/core/notifications/email-templates/entities/email-template.entity';
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ListSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/list-settings/list-settings.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -220,10 +220,10 @@ export class CreateAccessCredentialUseCase {
     if (ownerExtension) {
       const isStaff =
         ownerExtension ===
-        EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT;
+        SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF;
       const isHotel =
         ownerExtension ===
-        EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT;
+        SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL;
 
       // Determine recipient () based on accessCredential type and user
       const emailToSend =

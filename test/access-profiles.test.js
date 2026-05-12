@@ -98,7 +98,7 @@ const { createTestContext } = require('./common');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
-const DEFAULT_EXTENSION = 'STAFF_MANAGEMENT';
+const DEFAULT_EXTENSION = 'STAFF';
 
 async function runTests() {
   printHeader('Exhaustive Profiles E2E Tests');

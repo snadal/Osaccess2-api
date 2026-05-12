@@ -8,7 +8,7 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { Scheduler } from '../../entities/schedulers.entity';
+import { AccessScheduler } from '../../entities/schedulers.entity';
 import { GetSchedulerUseCase } from '../get-scheduler/get-scheduler.use-case';
 import { UpdateSchedulerDto } from './update-scheduler.dto';
 
@@ -24,7 +24,7 @@ export class UpdateSchedulerUseCase {
 
   async execute(
     updateSchedulerDto: UpdateSchedulerDto,
-  ): Promise<CommonSingleResponseDto<Scheduler>> {
+  ): Promise<CommonSingleResponseDto<AccessScheduler>> {
     // INPUT DESTRUCTURING
 
     const { id, userIds, ...restUpdateData } = updateSchedulerDto;
@@ -35,7 +35,7 @@ export class UpdateSchedulerUseCase {
 
     // GET EXISTING SCHEDULER
 
-    let existingScheduler: Scheduler;
+    let existingScheduler: AccessScheduler;
     try {
       const response = await this.getSchedulerUseCase.execute({ id });
       existingScheduler = response.data;
@@ -54,8 +54,8 @@ export class UpdateSchedulerUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<Scheduler> =
-      await this.repositoryService.getRepository(Scheduler);
+    const schedulerRepository: Repository<AccessScheduler> =
+      await this.repositoryService.getRepository(AccessScheduler);
 
     // NAME CONFLICT VALIDATION (if name is being changed)
     // Case-insensitive duplicate check among all schedulers; exclude current scheduler

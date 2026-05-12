@@ -7,12 +7,12 @@ import { StaffListUsersUseCase } from './staff-list-users.use-case';
  *
  * Business rules:
  *  1. Requires tenant (BadRequestException)
- *  2. Enforces STAFF_MANAGEMENT extension filter
+ *  2. Enforces STAFF extension filter
  *  3. Default limit=30 when not provided or invalid (<= 0, -1)
  *  4. Default page=1 when not provided or invalid (<= 0)
  *  5. Default fields: ID, NAME, EMAIL, PHONE_NUMBER, IS_ACTIVE, UPDATED_AT, LAST_ACTIVITY_AT
  *  6. Default order=DESC
- *  7. Strips caller-provided extensions (always forces STAFF_MANAGEMENT)
+ *  7. Strips caller-provided extensions (always forces STAFF)
  */
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -58,13 +58,13 @@ describe('StaffListUsersUseCase — tenant validation', () => {
 describe('StaffListUsersUseCase — extension enforcement', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('always passes STAFF_MANAGEMENT as extension', async () => {
+  it('always passes STAFF as extension', async () => {
     const listUsersUseCase = makeListUsersUseCase();
     const useCase = makeUseCase(makeRequestContext(), listUsersUseCase);
     await useCase.execute({});
     expect(listUsersUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        extensions: expect.arrayContaining(['STAFF_MANAGEMENT']),
+        extensions: expect.arrayContaining(['STAFF']),
       }),
     );
   });
@@ -74,8 +74,8 @@ describe('StaffListUsersUseCase — extension enforcement', () => {
     const useCase = makeUseCase(makeRequestContext(), listUsersUseCase);
     await useCase.execute({ extensions: ['HOTEL'] as any });
     const callArgs = listUsersUseCase.execute.mock.calls[0][0];
-    // Only STAFF_MANAGEMENT should be in extensions
-    expect(callArgs.extensions).toEqual(['STAFF_MANAGEMENT']);
+    // Only STAFF should be in extensions
+    expect(callArgs.extensions).toEqual(['STAFF']);
   });
 });
 

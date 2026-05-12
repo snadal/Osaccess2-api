@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
@@ -24,7 +24,7 @@ export class HotelListUsersUseCase {
 
     return this.listUsersUseCase.execute({
       ...rest,
-      extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT],
+      extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL],
     });
   }
 }

@@ -3,7 +3,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
-import { Scheduler } from '../../entities/schedulers.entity';
+import { AccessScheduler } from '../../entities/schedulers.entity';
 import { ListSchedulersDto } from './list-schedulers.dto';
 import { ListSchedulersUseCase } from './list-schedulers.use-case';
 
@@ -17,7 +17,7 @@ export class ListSchedulersController {
   @ApiOperation({ summary: 'List schedulers' })
   async listSchedulers(
     @Query() listSchedulersDto: ListSchedulersDto,
-  ): Promise<CommonListResponseDto<Scheduler>> {
+  ): Promise<CommonListResponseDto<AccessScheduler>> {
     return this.listSchedulersUseCase.execute(listSchedulersDto);
   }
 }

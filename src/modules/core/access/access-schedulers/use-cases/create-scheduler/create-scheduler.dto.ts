@@ -14,8 +14,8 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { SCHEDULER_RESTRICTION_TYPE_ENUM } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { ACCESS_SCHEDULER_RESTRICTION_TYPE_ENUM } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 const TIME_RANGE_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -41,11 +41,11 @@ export class CreateSchedulerTimeRangeDto {
 
 export class CreateSchedulerRestrictionDto {
   @ApiProperty({
-    enum: SCHEDULER_RESTRICTION_TYPE_ENUM,
-    default: SCHEDULER_RESTRICTION_TYPE_ENUM.NONE,
+    enum: ACCESS_SCHEDULER_RESTRICTION_TYPE_ENUM,
+    default: ACCESS_SCHEDULER_RESTRICTION_TYPE_ENUM.NONE,
   })
-  @IsEnum(SCHEDULER_RESTRICTION_TYPE_ENUM)
-  type: SCHEDULER_RESTRICTION_TYPE_ENUM;
+  @IsEnum(ACCESS_SCHEDULER_RESTRICTION_TYPE_ENUM)
+  type: ACCESS_SCHEDULER_RESTRICTION_TYPE_ENUM;
 
   @ApiPropertyOptional({
     type: String,
@@ -82,10 +82,10 @@ export class CreateSchedulerRestrictionDto {
 
 export class CreateSchedulerDto {
   @ApiPropertyOptional({
-    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
+    enum: SETTINGS_ENTITY_EXTENSION_LIST_ENUM,
   })
-  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
-  extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  @IsEnum(SETTINGS_ENTITY_EXTENSION_LIST_ENUM)
+  extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   @ApiProperty({
     type: String,

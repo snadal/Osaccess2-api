@@ -319,13 +319,13 @@ async function runTests() {
     logFail('Filter multiple types', e.message);
   }
 
-  logTest(`GET ${BASE}?extensions=STAFF_MANAGEMENT - Filter by extension`);
+  logTest(`GET ${BASE}?extensions=STAFF - Filter by extension`);
   try {
-    const r = await makeRequest('GET', `${BASE}?extensions=STAFF_MANAGEMENT`, {
+    const r = await makeRequest('GET', `${BASE}?extensions=STAFF`, {
       headers: auth(),
     });
     if (r.status === 200 && Array.isArray(r.body.data)) {
-      logPass(`extensions=STAFF_MANAGEMENT: ${r.body.data.length} items`);
+      logPass(`extensions=STAFF: ${r.body.data.length} items`);
     } else {
       logFail('Filter by extension', r, '200');
     }

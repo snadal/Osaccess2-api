@@ -10,7 +10,7 @@ import { StaffUpdateUserUseCase } from './staff-update-user.use-case';
  *
  * Business rules:
  *  1. Requires id (BadRequestException)
- *  2. Validates user belongs to STAFF_MANAGEMENT extension
+ *  2. Validates user belongs to STAFF extension
  *  3. Strips extension field from DTO before delegating to UpdateUserUseCase
  *  4. Delegates to UpdateUserUseCase with the rest of the DTO
  */
@@ -21,7 +21,7 @@ function makeUser(overrides: Partial<any> = {}): any {
   return {
     id: 1,
     name: 'Staff User',
-    extension: 'STAFF_MANAGEMENT',
+    extension: 'STAFF',
     ...overrides,
   };
 }
@@ -69,7 +69,7 @@ describe('StaffUpdateUserUseCase — id validation', () => {
 describe('StaffUpdateUserUseCase — extension validation', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('throws UnprocessableEntityException when user is not STAFF_MANAGEMENT', async () => {
+  it('throws UnprocessableEntityException when user is not STAFF', async () => {
     const user = makeUser({ extension: 'HOTEL' });
     const useCase = makeUseCase(makeGetUserUseCase(user));
     await expect(useCase.execute({ id: 1 })).rejects.toThrow(
@@ -89,7 +89,7 @@ describe('StaffUpdateUserUseCase — delegation', () => {
     await useCase.execute({
       id: 1,
       name: 'New Name',
-      extension: 'STAFF_MANAGEMENT',
+      extension: 'STAFF',
     } as any);
     expect(updateUserUseCase.execute).toHaveBeenCalledWith(
       expect.not.objectContaining({ extension: expect.anything() }),
@@ -102,7 +102,7 @@ describe('StaffUpdateUserUseCase — delegation', () => {
     await useCase.execute({
       id: 1,
       name: 'New Name',
-      extension: 'STAFF_MANAGEMENT',
+      extension: 'STAFF',
     } as any);
     expect(updateUserUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({ id: 1, name: 'New Name' }),

@@ -11,7 +11,7 @@ import {
 import { ApiOperation } from '@nestjs/swagger';
 import { DeleteSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/delete-scheduler/delete-scheduler.use-case';
 import { GetSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-scheduler/get-scheduler.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -36,7 +36,7 @@ export class StaffDeleteSchedulerController {
 
     if (
       current.data.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new UnprocessableEntityException(
         'Scheduler does not belong to Staff extension.',

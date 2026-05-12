@@ -148,7 +148,7 @@ async function runTests() {
         headers: authHeaders,
         body: {
           reference: `ref-${timestamp}`,
-          extension: 'STAFF_MANAGEMENT',
+          extension: 'STAFF',
           action: 'SEND_MOBILE_KEYS',
           language: 'EN',
           name: `Test Template ${timestamp}`,

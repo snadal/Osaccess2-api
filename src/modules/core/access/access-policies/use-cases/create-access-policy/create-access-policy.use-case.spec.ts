@@ -1,6 +1,6 @@
 import { UnprocessableEntityException } from '@nestjs/common';
 import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { CreateAccessPolicyUseCase } from './create-access-policy.use-case';
 
@@ -234,7 +234,7 @@ describe('CreateAccessPolicyUseCase — staff one-policy rule', () => {
   it('throws UnprocessableEntityException when staff owner already has an active policy', async () => {
     const staffOwner = makeUser({
       id: 1,
-      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+      extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       ownedAccessPolicies: [{ id: 5, isActive: true }],
     });
     const { useCase } = makeUseCase({ ownerUser: staffOwner });
@@ -246,7 +246,7 @@ describe('CreateAccessPolicyUseCase — staff one-policy rule', () => {
   it('does NOT throw when staff owner has no active policies', async () => {
     const staffOwner = makeUser({
       id: 1,
-      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+      extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       ownedAccessPolicies: [],
     });
     const { useCase } = makeUseCase({ ownerUser: staffOwner });

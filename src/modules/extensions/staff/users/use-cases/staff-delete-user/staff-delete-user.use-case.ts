@@ -8,7 +8,7 @@ import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { DeleteUserDto } from 'src/modules/core/iam/users/use-cases/delete-user/delete-user.dto';
 import { DeleteUserUseCase } from 'src/modules/core/iam/users/use-cases/delete-user/delete-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
 import { StaffDeleteUserDto } from './staff-delete-user.dto';
@@ -31,7 +31,7 @@ export class StaffDeleteUserUseCase {
 
     if (
       user.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new UnprocessableEntityException(
         'User does not belong to Staff extension.',

@@ -8,7 +8,7 @@ import { AccessCredential } from 'src/modules/core/access/access-credentials/ent
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
 import { UpdateAccessCredentialDto } from 'src/modules/core/access/access-credentials/use-cases/update-access-credential/update-access-credential.dto';
 import { UpdateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/update-access-credential/update-access-credential.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
@@ -41,7 +41,7 @@ export class HotelUpdateAccessCredentialUseCase {
 
     if (
       accessCredential.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
     ) {
       throw new UnprocessableEntityException(
         'AccessCredential does not belong to Hotel extension.',

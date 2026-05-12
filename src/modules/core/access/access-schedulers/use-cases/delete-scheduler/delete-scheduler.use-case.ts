@@ -5,7 +5,7 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { Scheduler } from '../../entities/schedulers.entity';
+import { AccessScheduler } from '../../entities/schedulers.entity';
 import { DeleteSchedulerDto } from './delete-scheduler.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -28,8 +28,8 @@ export class DeleteSchedulerUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<Scheduler> =
-      await this.repositoryService.getRepository(Scheduler);
+    const schedulerRepository: Repository<AccessScheduler> =
+      await this.repositoryService.getRepository(AccessScheduler);
 
     // FIND EXISTING MODEL (only active schedulers)
 
@@ -41,7 +41,7 @@ export class DeleteSchedulerUseCase {
       includeDeleted: false,
     });
     const existingScheduler =
-      await RepositoryUtils.getEntityByQueryBuilder<Scheduler>({
+      await RepositoryUtils.getEntityByQueryBuilder<AccessScheduler>({
         queryBuilder: qb,
         logger: this.logger,
       });

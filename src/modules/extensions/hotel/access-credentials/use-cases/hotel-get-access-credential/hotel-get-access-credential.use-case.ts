@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { HotelGetAccessCredentialDto } from './hotel-get-access-credential.dto';
@@ -24,7 +24,7 @@ export class HotelGetAccessCredentialUseCase {
 
     if (
       accessCredential.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
     ) {
       throw new UnprocessableEntityException(
         'AccessCredential does not belong to Hotel extension.',

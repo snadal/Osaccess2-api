@@ -24,7 +24,7 @@ import {
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -46,7 +46,7 @@ import { Repository } from 'typeorm';
  * - Uses ALL entities from the accessProfile (no overrides from DTO allowed).
  * - Dates can come from DTO or remain empty.
  *
- * Staff (extension STAFF_MANAGEMENT):
+ * Staff (extension STAFF):
  * - Can only have ONE active accessPolicy.
  * - AccessPolicy can be created empty and edited later.
  */
@@ -140,10 +140,10 @@ export class CreateAccessPolicyUseCase {
       );
     }
 
-    // If the Owner has extension STAFF_MANAGEMENT, validate that they only have ONE active accessPolicy
+    // If the Owner has extension STAFF, validate that they only have ONE active accessPolicy
     if (
       owner.extension ===
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       const activeAccessPolicies = owner.ownedAccessPolicies?.filter(
         p => p.isActive !== false,

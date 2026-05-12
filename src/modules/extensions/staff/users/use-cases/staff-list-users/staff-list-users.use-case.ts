@@ -4,7 +4,7 @@ import {
   USER_ENTITY_FIELDS_ENUM,
 } from 'src/modules/core/iam/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -57,7 +57,7 @@ export class StaffListUsersUseCase {
       order: rest.order ?? COMMON_PAGINATION_ORDER_ENUM.DESC,
       // Do not include relations by default on list.
       includeRelations: rest.includeRelations,
-      extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT],
+      extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF],
     });
   }
 }

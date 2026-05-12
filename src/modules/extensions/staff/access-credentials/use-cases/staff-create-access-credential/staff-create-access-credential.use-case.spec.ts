@@ -1,11 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { StaffCreateAccessCredentialUseCase } from './staff-create-access-credential.use-case';
 
 function makeUseCase({
   tenant = { id: 1 },
-  policyExtension = EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+  policyExtension = SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
 } = {}) {
   const requestContext = { tenant } as any;
   const createAccessCredentialUseCase = {
@@ -54,7 +54,7 @@ describe('StaffCreateAccessCredentialUseCase', () => {
 
   it('throws when policy is not staff', async () => {
     const { useCase } = makeUseCase({
-      policyExtension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+      policyExtension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
     });
 
     await expect(
@@ -68,7 +68,7 @@ describe('StaffCreateAccessCredentialUseCase', () => {
     const dto = {
       accessPolicyId: 10,
       type: 'MOBILE_ACCESS_KEY',
-      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+      extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
     } as any;
 
     await useCase.execute(dto);
@@ -77,7 +77,7 @@ describe('StaffCreateAccessCredentialUseCase', () => {
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         accessPolicyId: 10,
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
     );
   });

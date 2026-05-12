@@ -7,7 +7,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class GetRoleDto {
@@ -27,11 +27,11 @@ export class GetRoleDto {
   name?: string;
 
   @ApiPropertyOptional({
-    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
+    enum: SETTINGS_ENTITY_EXTENSION_LIST_ENUM,
   })
   @IsOptional()
-  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM)
-  extension?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM;
+  @IsEnum(SETTINGS_ENTITY_EXTENSION_LIST_ENUM)
+  extension?: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   @ApiPropertyOptional({
     type: Boolean,

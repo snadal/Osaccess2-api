@@ -10,7 +10,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
-import { Scheduler } from '../../entities/schedulers.entity';
+import { AccessScheduler } from '../../entities/schedulers.entity';
 import { UpdateSchedulerDto } from './update-scheduler.dto';
 import { UpdateSchedulerUseCase } from './update-scheduler.use-case';
 
@@ -29,7 +29,7 @@ export class UpdateSchedulerController {
   async updateSchedulerById(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateSchedulerDto: UpdateSchedulerDto,
-  ): Promise<CommonSingleResponseDto<Scheduler>> {
+  ): Promise<CommonSingleResponseDto<AccessScheduler>> {
     updateSchedulerDto.id = id;
     return await this.updateSchedulerUseCase.execute(updateSchedulerDto);
   }

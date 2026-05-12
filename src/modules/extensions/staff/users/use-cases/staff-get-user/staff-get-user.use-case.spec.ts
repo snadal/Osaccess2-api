@@ -1,5 +1,7 @@
 import { UnprocessableEntityException } from '@nestjs/common';
 
+import { USER_ENTITY_INCLUDE_ENUM } from 'src/modules/core/iam/users/entities/user.entity';
+
 import { StaffGetUserUseCase } from './staff-get-user.use-case';
 
 /**
@@ -7,7 +9,7 @@ import { StaffGetUserUseCase } from './staff-get-user.use-case';
  *
  * Business rules:
  *  1. Delegates to GetUserUseCase
- *  2. Throws UnprocessableEntityException if user.extension !== STAFF_MANAGEMENT
+ *  2. Throws UnprocessableEntityException if user.extension !== STAFF
  *  3. Returns response when extension matches
  */
 
@@ -17,7 +19,7 @@ function makeUser(overrides: Partial<any> = {}): any {
   return {
     id: 1,
     name: 'Staff User',
-    extension: 'STAFF_MANAGEMENT',
+    extension: 'STAFF',
     ...overrides,
   };
 }
@@ -43,8 +45,8 @@ describe('StaffGetUserUseCase — extension validation', () => {
     );
   });
 
-  it('returns response when user extension is STAFF_MANAGEMENT', async () => {
-    const user = makeUser({ extension: 'STAFF_MANAGEMENT' });
+  it('returns response when user extension is STAFF', async () => {
+    const user = makeUser({ extension: 'STAFF' });
     const useCase = makeUseCase(makeGetUserUseCase(user));
     const result = await useCase.execute({ id: 1 });
     expect(result).toEqual({ data: user });
@@ -54,6 +56,26 @@ describe('StaffGetUserUseCase — extension validation', () => {
     const getUserUseCase = makeGetUserUseCase();
     const useCase = makeUseCase(getUserUseCase);
     await useCase.execute({ id: 1 });
-    expect(getUserUseCase.execute).toHaveBeenCalledWith({ id: 1 });
+    expect(getUserUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, includeRelations: undefined }),
+    );
+  });
+
+  it('strips role from includeRelations before delegating', async () => {
+    const getUserUseCase = makeGetUserUseCase();
+    const useCase = makeUseCase(getUserUseCase);
+    await useCase.execute({
+      id: 1,
+      includeRelations: [
+        USER_ENTITY_INCLUDE_ENUM.ROLE,
+        USER_ENTITY_INCLUDE_ENUM.ACCESS_PROFILE,
+      ],
+    });
+    expect(getUserUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 1,
+        includeRelations: [USER_ENTITY_INCLUDE_ENUM.ACCESS_PROFILE],
+      }),
+    );
   });
 });

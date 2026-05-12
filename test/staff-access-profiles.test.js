@@ -7,7 +7,7 @@
  *  - List with pagination: ?page=1&limit=30
  *  - Field selection: ?fields=id&fields=name  (replicates production curl pattern)
  *  - Include relations: ?include=buildings&include=spaces
- *  - Filter by extension: ?extensions=STAFF_MANAGEMENT
+ *  - Filter by extension: ?extensions=STAFF
  *  - Response shape validation (fields param trims response keys)
  *  - Error cases: 400 missing name, 404 not found, 401 no auth, 422 wrong extension
  */
@@ -249,13 +249,13 @@ async function runTests() {
 
   // ── LIST — FILTER BY EXTENSION ─────────────────────────────────────────────
 
-  logTest(`GET ${BASE}?extensions=STAFF_MANAGEMENT - Filter by extension`);
+  logTest(`GET ${BASE}?extensions=STAFF - Filter by extension`);
   try {
-    const r = await makeRequest('GET', `${BASE}?extensions=STAFF_MANAGEMENT`, {
+    const r = await makeRequest('GET', `${BASE}?extensions=STAFF`, {
       headers: auth(),
     });
     if (r.status === 200 && Array.isArray(r.body.data)) {
-      logPass(`extensions=STAFF_MANAGEMENT: ${r.body.data.length} items`);
+      logPass(`extensions=STAFF: ${r.body.data.length} items`);
     } else {
       logFail('Filter by extension', r, '200');
     }

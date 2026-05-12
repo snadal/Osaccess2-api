@@ -23,7 +23,7 @@ import { CreateUserDto } from 'src/modules/core/iam/users/use-cases/create-user/
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { GenerateHotelCheckInDto } from 'src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -148,7 +148,7 @@ export class GenerateHotelCheckInUseCase {
     // Build the guest user payload. Assign email separately to avoid
     // TypeScript's limited inference on conditional spreads.
     const baseGuestPayload: CreateUserDto = {
-      extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+      extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
       name:
         'Guest@' +
         formatCodeWithZeros(
@@ -170,14 +170,14 @@ export class GenerateHotelCheckInUseCase {
       if (error instanceof ConflictException && email) {
         this.logger.debug(
           'POST /hotel/check-in',
-          `Guest user with email ${email} already exists for HOTEL_MANAGEMENT extension, reusing existing user`,
+          `Guest user with email ${email} already exists for HOTEL extension, reusing existing user`,
         );
 
         // Reuse existing user via ListUsersUseCase (filter by extension, then by email in memory).
         // limit: -1 disables pagination and fetches all users for the extension.
         const existingUsersResponse = await this.listUsersUseCase.execute({
           extensions: [
-            EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+            SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
           ],
           limit: -1,
         });
@@ -226,7 +226,7 @@ export class GenerateHotelCheckInUseCase {
         invalidateConflictingAccessPolicies,
         code: reservationCode,
         isReserved: true,
-        extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
       });
     guestAccessPolicy = guestAccessPolicyResponse.data;
 
@@ -244,7 +244,7 @@ export class GenerateHotelCheckInUseCase {
               phoneNumber: phoneNumber || undefined,
               invalidatePreviousAccessCredentials: false,
               extension:
-                EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT,
+                SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             });
           if (accessCredentialResponse?.data) {
             createdAccessCredentials.push(accessCredentialResponse.data);

@@ -17,7 +17,7 @@ import {
   USER_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -96,7 +96,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
 
     if (
       user.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new UnprocessableEntityException(
         'User does not belong to Staff extension.',
@@ -126,7 +126,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         await this.createAccessPolicyUseCase.execute({
           createdById: user.id,
           ownerId: user.id,
-          extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
           validFrom: new Date(),
           validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
           buildingIds: accessProfile.buildingIds || [],
@@ -146,7 +146,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         const updateAccessPolicyResponse =
           await this.updateAccessPolicyUseCase.execute({
             id: user.ownedAccessPolicies[0].id,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             buildingIds: accessProfile.buildingIds || [],
             floorIds: accessProfile.floorIds || [],
             spaceIds: accessProfile.spaceIds || [],
@@ -165,7 +165,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
               createdById: user.id,
               ownerId: user.id,
               extension:
-                EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+                SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
               validFrom: new Date(),
               validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
               buildingIds: accessProfile.buildingIds || [],
@@ -192,7 +192,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         const mobileAccessKeyResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
             email: user.email,
           });
@@ -230,7 +230,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         const pinCodeResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
           });
         createdAccessCredentials.push(pinCodeResponse.data);
@@ -265,7 +265,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         const keycardDataOnLockResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
             value: keycardUid.trim(),
           });
@@ -303,7 +303,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         const keycardDataOnCardResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
-            extension: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
           });
         createdAccessCredentials.push(keycardDataOnCardResponse.data);

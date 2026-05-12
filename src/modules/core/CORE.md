@@ -242,8 +242,8 @@ export class User {
   ownedAccessPolicies: AccessPolicy[];
 
   /* PROPERTIES */
-  @Column({ default: USER_ENTITY_EXTENSION_ENUM.STAFF_MANAGEMENT })
-  extension: USER_ENTITY_EXTENSION_ENUM;
+  @Column({ default: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF })
+  extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   @Column({ default: USER_ENTITY_ROLE_ENUM.GUEST })
   role: USER_ENTITY_ROLE_ENUM;

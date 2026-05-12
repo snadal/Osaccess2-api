@@ -9,7 +9,7 @@ import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { Scheduler } from '../../entities/schedulers.entity';
+import { AccessScheduler } from '../../entities/schedulers.entity';
 import { ListSchedulersDto } from './list-schedulers.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -21,7 +21,7 @@ export class ListSchedulersUseCase {
 
   async execute(
     listSchedulersDto: ListSchedulersDto,
-  ): Promise<CommonListResponseDto<Scheduler>> {
+  ): Promise<CommonListResponseDto<AccessScheduler>> {
     // INPUT DESTRUCTURING
 
     const {
@@ -40,8 +40,8 @@ export class ListSchedulersUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<Scheduler> =
-      await this.repositoryService.getRepository(Scheduler);
+    const schedulerRepository: Repository<AccessScheduler> =
+      await this.repositoryService.getRepository(AccessScheduler);
 
     // BUILD QUERY
 
@@ -115,14 +115,14 @@ export class ListSchedulersUseCase {
     // QUERY EXECUTION
 
     const [schedulers, total] =
-      await RepositoryUtils.getEntitiesByQueryBuilder<Scheduler>({
+      await RepositoryUtils.getEntitiesByQueryBuilder<AccessScheduler>({
         queryBuilder,
         logger: this.logger,
       });
 
     // BUILD RESPONSE
 
-    return buildListResponse<Scheduler>({
+    return buildListResponse<AccessScheduler>({
       data: schedulers,
       total,
       page,

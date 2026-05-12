@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 
 import { HotelGetUserDto } from './hotel-get-user.dto';
@@ -20,7 +20,7 @@ export class HotelGetUserUseCase {
 
     if (
       user.extension !==
-      EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.HOTEL_MANAGEMENT
+      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
     ) {
       throw new UnprocessableEntityException(
         'User does not belong to Hotel extension.',

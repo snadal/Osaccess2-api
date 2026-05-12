@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
-import { Scheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
+import { AccessScheduler } from 'src/modules/core/access/access-schedulers/entities/schedulers.entity';
 import { ListSchedulersDto } from 'src/modules/core/access/access-schedulers/use-cases/list-schedulers/list-schedulers.dto';
 import { ListSchedulersUseCase } from 'src/modules/core/access/access-schedulers/use-cases/list-schedulers/list-schedulers.use-case';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -16,7 +16,7 @@ export class StaffListSchedulersUseCase {
 
   async execute(
     dto: ListSchedulersDto,
-  ): Promise<CommonListResponseDto<Scheduler>> {
+  ): Promise<CommonListResponseDto<AccessScheduler>> {
     const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new BadRequestException('Tenant not found');
@@ -40,7 +40,7 @@ export class StaffListSchedulersUseCase {
           ? dto.fields
           : (['id', 'name', 'isEnabled', 'deletedAt'] as any),
       order: dto.order ?? COMMON_PAGINATION_ORDER_ENUM.DESC,
-      extensions: [EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM.STAFF_MANAGEMENT],
+      extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF],
     });
   }
 }

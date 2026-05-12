@@ -63,8 +63,8 @@ async function runTests() {
     );
     if (response.status === 201 && response.body.data?.id) {
       createdUserId = response.body.data.id;
-      if (response.body.data.extension === 'HOTEL_MANAGEMENT') {
-        logPass(`User created with extension=HOTEL_MANAGEMENT (ID: ${createdUserId})`);
+      if (response.body.data.extension === 'HOTEL') {
+        logPass(`User created with extension=HOTEL (ID: ${createdUserId})`);
       } else {
         logPass(`User created (ID: ${createdUserId})`);
       }

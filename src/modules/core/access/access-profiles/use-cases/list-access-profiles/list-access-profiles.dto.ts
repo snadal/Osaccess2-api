@@ -5,7 +5,7 @@ import {
   ACCESS_PROFILE_ENTITY_FIELDS_ENUM,
   ACCESS_PROFILE_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
-import { EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
@@ -28,13 +28,13 @@ export class ListAccessProfilesDto extends CommonPaginationDto {
   includeDeleted?: boolean;
 
   @ApiPropertyOptional({
-    enum: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM,
+    enum: SETTINGS_ENTITY_EXTENSION_LIST_ENUM,
     isArray: true,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
-  @IsEnum(EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM, { each: true })
-  extensions?: EXTENSION_SETTINGS_MANAGEMENT_LIST_ENUM[];
+  @IsEnum(SETTINGS_ENTITY_EXTENSION_LIST_ENUM, { each: true })
+  extensions?: SETTINGS_ENTITY_EXTENSION_LIST_ENUM[];
 
   @ApiPropertyOptional({
     enum: ACCESS_PROFILE_ENTITY_FIELDS_ENUM,
