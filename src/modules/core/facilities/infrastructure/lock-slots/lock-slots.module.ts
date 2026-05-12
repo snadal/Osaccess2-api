@@ -1,7 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { LocksModule } from 'src/modules/core/facilities/devices/locks/locks.module';
 import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/facilities/infrastructure/floors/floors.module';
-import { LocksModule } from 'src/modules/core/facilities/devices/locks/locks.module';
 import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';

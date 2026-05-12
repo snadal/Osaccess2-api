@@ -47,4 +47,4 @@ import { PostValidateUserUseCase } from './use-cases/post-validate-user/post-val
   ],
   exports: [JwtAuthGuard, ApiKeyAuthGuard, ApiKeyOrJwtGuard, RolesGuard],
 })
-export class AuthModule {}
+export class AuthExtensionModule {}

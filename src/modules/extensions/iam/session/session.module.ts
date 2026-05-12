@@ -21,4 +21,4 @@ import { GetSessionUseCase } from './use-cases/get-session/get-session.use-case'
   providers: [UpdateUserLastActivityUseCase, GetSessionUseCase],
   exports: [UpdateUserLastActivityUseCase, GetSessionUseCase],
 })
-export class SessionModule {}
+export class SessionExtensionModule {}

@@ -6,4 +6,4 @@ import { ObservabilityQueuesModule } from './queues/observability-queues.module'
   imports: [ObservabilityQueuesModule],
   exports: [ObservabilityQueuesModule],
 })
-export class ObservabilityModule {}
+export class ObservabilityExtensionModule {}

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 
-import { AuthModule } from './auth/auth.module';
-import { SessionModule } from './session/session.module';
+import { AuthExtensionModule } from './auth/auth.module';
+import { SessionExtensionModule } from './session/session.module';
 
 @Module({
-  imports: [AuthModule, SessionModule],
-  exports: [AuthModule, SessionModule],
+  imports: [AuthExtensionModule, SessionExtensionModule],
+  exports: [AuthExtensionModule, SessionExtensionModule],
 })
-export class IamModule {}
+export class IamExtensionModule {}

@@ -9,4 +9,4 @@ import { RootInitializeTenantUseCase } from 'src/modules/extensions/root/use-cas
   providers: [RootInitializeTenantUseCase],
   exports: [RootInitializeTenantUseCase],
 })
-export class RootModule {}
+export class RootExtensionModule {}

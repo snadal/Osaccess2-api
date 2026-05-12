@@ -1,8 +1,3 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
-
-<<<<<<< HEAD:src/modules/extensions/session-management/use-cases/session-management-get-session/session-management-get-session.use-case.spec.ts
-import { SessionManagementGetSessionUseCase } from './session-management-get-session.use-case';
-
 /**
  * Unit tests for SessionManagementGetSessionUseCase.
  *
@@ -13,186 +8,217 @@ import { SessionManagementGetSessionUseCase } from './session-management-get-ses
  *  4. Non-NotFoundException from getSettings → re-thrown
  */
 
-// ---- stubs ----
-=======
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+
 import { GetSessionUseCase } from './get-session.use-case';
->>>>>>> origin/feature/jr-41:src/modules/extensions/iam/session/use-cases/get-session/get-session.use-case.spec.ts
 
-const TENANT = { id: 'demo', name: 'Demo Hotel' };
-const USER = { id: 42, name: 'Alice' };
-const EXT_SETTINGS = { id: 1, extension: 'HOTEL_MANAGEMENT' };
+// ── helpers ──────────────────────────────────────────────────────────────────
 
-function makeRequestContext(userId?: number) {
+const mockLogger = {
+  debug: jest.fn(),
+  warn: jest.fn(),
+  error: jest.fn(),
+  info: jest.fn(),
+  log: jest.fn(),
+} as any;
+
+function makeRequestContext(currentUser: any = { id: 1 }) {
+  return { currentUser } as any;
+}
+
+function makeUpdateUserLastActivityUseCase(impl?: jest.Mock) {
   return {
-    currentUser: userId !== undefined ? { id: userId } : undefined,
+    execute: impl ?? jest.fn().mockResolvedValue(undefined),
   } as any;
 }
 
-function makeGetTenantUseCase() {
-  return { execute: jest.fn().mockResolvedValue({ data: TENANT }) };
+function makeGetTenantUseCase(tenant: any = { id: 10, name: 'Acme' }) {
+  return {
+    execute: jest.fn().mockResolvedValue({ data: tenant }),
+  } as any;
 }
 
-function makeGetUserUseCase() {
-  return { execute: jest.fn().mockResolvedValue({ data: USER }) };
+function makeGetUserUseCase(user: any = { id: 1, email: 'u@test.com' }) {
+  return {
+    execute: jest.fn().mockResolvedValue({ data: user }),
+  } as any;
 }
 
-<<<<<<< HEAD:src/modules/extensions/session-management/use-cases/session-management-get-session/session-management-get-session.use-case.spec.ts
 function makeGetSettingsUseCase(
-=======
-function makeLogger() {
-  return {
-    warn: jest.fn(),
-    error: jest.fn(),
-  };
-}
-
-function makeUpdateUserLastActivity() {
-  return { execute: jest.fn().mockResolvedValue(undefined) };
-}
-
-function makeGetExtensionSettingsUseCase(
->>>>>>> origin/feature/jr-41:src/modules/extensions/iam/session/use-cases/get-session/get-session.use-case.spec.ts
-  outcome: 'success' | 'notFound' | 'error' = 'success',
+  settings: any = { id: 100, allowCheckIn: true },
 ) {
-  const mock = { execute: jest.fn() };
-  switch (outcome) {
-    case 'success':
-      mock.execute.mockResolvedValue({ data: EXT_SETTINGS });
-      break;
-    case 'notFound':
-      mock.execute.mockRejectedValue(new NotFoundException('No settings'));
-      break;
-    case 'error':
-      mock.execute.mockRejectedValue(new Error('DB down'));
-      break;
-  }
-  return mock;
-}
-
-function makeUseCase(options: {
-  userId?: number;
-  extSettingsOutcome?: 'success' | 'notFound' | 'error';
-  updateUserLastActivity?: { execute: jest.Mock };
-}) {
-<<<<<<< HEAD:src/modules/extensions/session-management/use-cases/session-management-get-session/session-management-get-session.use-case.spec.ts
-  return new SessionManagementGetSessionUseCase(
-    makeRequestContext(options.userId),
-    makeGetTenantUseCase() as any,
-    makeGetUserUseCase() as any,
-    makeGetSettingsUseCase(
-      options.extSettingsOutcome ?? 'success',
-    ) as any,
-  );
-=======
-  const updateUserLastActivity =
-    options.updateUserLastActivity ?? makeUpdateUserLastActivity();
-
   return {
-    useCase: new GetSessionUseCase(
-      makeLogger() as any,
-      updateUserLastActivity as any,
-      makeRequestContext(options.userId),
-      makeGetTenantUseCase() as any,
-      makeGetUserUseCase() as any,
-      makeGetExtensionSettingsUseCase(
-        options.extSettingsOutcome ?? 'success',
-      ) as any,
-    ),
-    updateUserLastActivity,
-  };
->>>>>>> origin/feature/jr-41:src/modules/extensions/iam/session/use-cases/get-session/get-session.use-case.spec.ts
+    execute: jest.fn().mockResolvedValue({ data: settings }),
+  } as any;
 }
 
-describe('GetSessionUseCase', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+function makeUseCase(overrides: Partial<any> = {}) {
+  const deps = {
+    logger: mockLogger,
+    updateUserLastActivity: makeUpdateUserLastActivityUseCase(),
+    requestContext: makeRequestContext(),
+    getTenant: makeGetTenantUseCase(),
+    getUser: makeGetUserUseCase(),
+    getSettings: makeGetSettingsUseCase(),
+    ...overrides,
+  };
 
-  it('throws BadRequestException when no authenticated user in requestContext', async () => {
-    const { useCase } = makeUseCase({ userId: undefined });
+  const useCase = new GetSessionUseCase(
+    deps.logger,
+    deps.updateUserLastActivity,
+    deps.requestContext,
+    deps.getTenant,
+    deps.getUser,
+    deps.getSettings,
+  );
+
+  return { useCase, deps };
+}
+
+// ── authentication ───────────────────────────────────────────────────────────
+
+describe('GetSessionUseCase — authentication', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('throws BadRequestException when there is no authenticated user', async () => {
+    const { useCase } = makeUseCase({
+      requestContext: { currentUser: undefined } as any,
+    });
     await expect(useCase.execute({} as any)).rejects.toThrow(
       BadRequestException,
     );
+  });
+
+  it('throws BadRequestException when the authenticated user has no id', async () => {
+    const { useCase } = makeUseCase({
+      requestContext: makeRequestContext({}),
+    });
     await expect(useCase.execute({} as any)).rejects.toThrow(
-      'Authenticated user not found in request.',
+      BadRequestException,
     );
   });
+});
 
-<<<<<<< HEAD:src/modules/extensions/session-management/use-cases/session-management-get-session/session-management-get-session.use-case.spec.ts
-  it('returns tenant, user, and settings on happy path', async () => {
-    const useCase = makeUseCase({ userId: 42 });
-=======
-  it('returns tenant, user, and extensionSettings on happy path', async () => {
-    const { useCase } = makeUseCase({ userId: 42 });
->>>>>>> origin/feature/jr-41:src/modules/extensions/iam/session/use-cases/get-session/get-session.use-case.spec.ts
+// ── happy path ───────────────────────────────────────────────────────────────
+
+describe('GetSessionUseCase — happy path', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('returns { data: { tenant, settings, user } }', async () => {
+    const tenant = { id: 10, name: 'Acme' };
+    const user = { id: 1, email: 'u@test.com' };
+    const settings = { id: 100, allowCheckIn: true };
+
+    const { useCase } = makeUseCase({
+      getTenant: makeGetTenantUseCase(tenant),
+      getUser: makeGetUserUseCase(user),
+      getSettings: makeGetSettingsUseCase(settings),
+    });
+
     const result = await useCase.execute({} as any);
 
-    expect(result.data.tenant).toBe(TENANT);
-    expect(result.data.user).toBe(USER);
-    expect(result.data.settings).toBe(EXT_SETTINGS);
+    expect(result).toEqual({ data: { tenant, user, settings } });
   });
 
-<<<<<<< HEAD:src/modules/extensions/session-management/use-cases/session-management-get-session/session-management-get-session.use-case.spec.ts
-  it('returns null settings when NotFoundException is thrown', async () => {
-    const useCase = makeUseCase({ userId: 42, extSettingsOutcome: 'notFound' });
-=======
-  it('returns null extensionSettings when NotFoundException is thrown', async () => {
+  it('updates user last activity with the current user id', async () => {
+    const update = makeUpdateUserLastActivityUseCase();
     const { useCase } = makeUseCase({
-      userId: 42,
-      extSettingsOutcome: 'notFound',
-    });
->>>>>>> origin/feature/jr-41:src/modules/extensions/iam/session/use-cases/get-session/get-session.use-case.spec.ts
-    const result = await useCase.execute({} as any);
-
-    expect(result.data.settings).toBeNull();
-    expect(result.data.tenant).toBe(TENANT);
-    expect(result.data.user).toBe(USER);
-  });
-
-<<<<<<< HEAD:src/modules/extensions/session-management/use-cases/session-management-get-session/session-management-get-session.use-case.spec.ts
-  it('re-throws non-NotFoundException errors from getSettings', async () => {
-    const useCase = makeUseCase({ userId: 42, extSettingsOutcome: 'error' });
-=======
-  it('re-throws non-NotFoundException errors from getExtensionSettings', async () => {
-    const { useCase } = makeUseCase({
-      userId: 42,
-      extSettingsOutcome: 'error',
-    });
->>>>>>> origin/feature/jr-41:src/modules/extensions/iam/session/use-cases/get-session/get-session.use-case.spec.ts
-    await expect(useCase.execute({} as any)).rejects.toThrow('DB down');
-  });
-
-  it('fetches user with the authenticated user id from requestContext', async () => {
-    const logger = makeLogger();
-    const getTenantUseCase = makeGetTenantUseCase();
-    const getUserUseCase = makeGetUserUseCase();
-    const getSettingsUseCase = makeGetSettingsUseCase();
-
-    const useCase = new GetSessionUseCase(
-      logger as any,
-      makeUpdateUserLastActivity() as any,
-      makeRequestContext(99),
-      getTenantUseCase as any,
-      getUserUseCase as any,
-      getSettingsUseCase as any,
-    );
-
-    await useCase.execute({ includeUserSensitiveFields: true } as any);
-
-    expect(getUserUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 99, includeSensitiveFields: true }),
-    );
-  });
-
-  it('delegates last activity update to UpdateUserLastActivityUseCase', async () => {
-    const updateUserLastActivity = makeUpdateUserLastActivity();
-    const { useCase } = makeUseCase({
-      userId: 42,
-      updateUserLastActivity,
+      requestContext: makeRequestContext({ id: 42 }),
+      updateUserLastActivity: update,
     });
 
     await useCase.execute({} as any);
 
-    expect(updateUserLastActivity.execute).toHaveBeenCalledWith(42);
+    expect(update.execute).toHaveBeenCalledWith(42);
+  });
+
+  it('does not fail when updateUserLastActivity throws (graceful degradation)', async () => {
+    const update = makeUpdateUserLastActivityUseCase(
+      jest.fn().mockRejectedValue(new Error('db down')),
+    );
+    const { useCase } = makeUseCase({ updateUserLastActivity: update });
+
+    await expect(useCase.execute({} as any)).resolves.toBeDefined();
+    expect(mockLogger.warn).toHaveBeenCalled();
+  });
+
+  it('forwards includeTenantSensitiveData to getTenantUseCase', async () => {
+    const getTenant = makeGetTenantUseCase();
+    const { useCase } = makeUseCase({ getTenant });
+
+    await useCase.execute({ includeTenantSensitiveData: true } as any);
+
+    expect(getTenant.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ includeSensitiveData: true }),
+    );
+  });
+
+  it('defaults includeSensitiveData to false when dto omits it', async () => {
+    const getTenant = makeGetTenantUseCase();
+    const { useCase } = makeUseCase({ getTenant });
+
+    await useCase.execute({} as any);
+
+    expect(getTenant.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ includeSensitiveData: false }),
+    );
+  });
+
+  it('forwards includeUserSensitiveFields to getUserUseCase', async () => {
+    const getUser = makeGetUserUseCase();
+    const { useCase } = makeUseCase({
+      requestContext: makeRequestContext({ id: 7 }),
+      getUser,
+    });
+
+    await useCase.execute({ includeUserSensitiveFields: true } as any);
+
+    expect(getUser.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 7, includeSensitiveFields: true }),
+    );
+  });
+
+  it('defaults includeSensitiveFields to false when dto omits it', async () => {
+    const getUser = makeGetUserUseCase();
+    const { useCase } = makeUseCase({ getUser });
+
+    await useCase.execute({} as any);
+
+    expect(getUser.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ includeSensitiveFields: false }),
+    );
+  });
+});
+
+// ── settings: graceful degradation ───────────────────────────────────────────
+
+describe('GetSessionUseCase — settings', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('returns settings=null when getSettingsUseCase throws NotFoundException', async () => {
+    const getSettings = {
+      execute: jest
+        .fn()
+        .mockRejectedValue(new NotFoundException('no settings')),
+    } as any;
+
+    const { useCase } = makeUseCase({ getSettings });
+
+    const result = await useCase.execute({} as any);
+
+    expect(result.data.settings).toBeNull();
+  });
+
+  it('re-throws non-NotFoundException errors from getSettingsUseCase', async () => {
+    const boom = new Error('unexpected failure');
+    const getSettings = {
+      execute: jest.fn().mockRejectedValue(boom),
+    } as any;
+
+    const { useCase } = makeUseCase({ getSettings });
+
+    await expect(useCase.execute({} as any)).rejects.toThrow(
+      'unexpected failure',
+    );
   });
 });
