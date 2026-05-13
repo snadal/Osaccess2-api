@@ -25,8 +25,8 @@ export enum USER_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   ROLE = 'role',
   ROLE_ID = 'roleId',
-  SCHEDULER = 'scheduler',
-  SCHEDULER_ID = 'schedulerId',
+  ACCESS_SCHEDULER = 'accessScheduler',
+  ACCESS_SCHEDULER_ID = 'accessSchedulerId',
   ACCESS_PROFILE = 'accessProfile',
   ACCESS_PROFILE_ID = 'accessProfileId',
   CREATED_ACCESS_POLICIES = 'createdAccessPolicies',
@@ -42,7 +42,7 @@ export enum USER_ENTITY_FIELDS_ENUM {
   EMAIL = 'email',
   //PASSWORD = 'password', // select: false
   PHONE_NUMBER = 'phoneNumber',
-  //API_ACCESS_KEY = 'apiAccessKey', // select: false
+  //API_KEY = 'apiKey', // select: false
   //OMNILOCK_USERNAME = 'omnilockUsername', // select: false
   //OMNILOCK_PASSWORD = 'omnilockPassword', // select: false
   HAS_OSACCESS_ACCOUNT = 'hasOSAccessAccount',
@@ -53,7 +53,7 @@ export enum USER_ENTITY_FIELDS_ENUM {
 export enum USER_ENTITY_INCLUDE_ENUM {
   ACCESS_PROFILE = 'accessProfile',
   ROLE = 'role',
-  SCHEDULER = 'scheduler',
+  ACCESS_SCHEDULER = 'accessScheduler',
   CREATED_ACCESS_POLICIES = 'createdAccessPolicies',
   OWNED_ACCESS_POLICIES = 'ownedAccessPolicies',
   CREATED_ACCESS_CREDENTIALS = 'createdAccessCredentials',
@@ -78,7 +78,7 @@ export class User {
   @Column({ type: 'timestamptz', nullable: true })
   lastActivityAt: Date;
 
-  @Column({ nullable: false, default: true })
+  @Column({ type: 'boolean', nullable: false, default: true })
   isActive: boolean;
 
   /* RELATIONS */
@@ -91,13 +91,13 @@ export class User {
   @RelationId((user: User) => user.role)
   roleId: number;
 
-  @ManyToOne(() => AccessScheduler, scheduler => scheduler.users, {
+  @ManyToOne(() => AccessScheduler, accessScheduler => accessScheduler.users, {
     nullable: true,
   })
-  scheduler: AccessScheduler;
+  accessScheduler: AccessScheduler;
 
-  @RelationId((user: User) => user.scheduler)
-  schedulerId: number;
+  @RelationId((user: User) => user.accessScheduler)
+  accessSchedulerId: number;
 
   @ManyToOne(() => AccessProfile, accessProfile => accessProfile.users, {
     nullable: true,
@@ -136,45 +136,45 @@ export class User {
 
   /* PROPERTIES */
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 32, nullable: true })
   extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
   // The name is auto-generated for guests.
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   name: string;
 
   // Email is not required for guests using card accessCredentials.
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   email: string;
 
   // Select false to hide the data field.
-  @Column({ nullable: true, select: false })
+  @Column({ type: 'varchar', length: 255, nullable: true, select: false })
   password: string;
 
   // Phone number is not required for guests using card accessCredentials.
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 64, nullable: true })
   phoneNumber: string;
 
-  // API AccessKey
-  @Column({ nullable: true, select: false })
-  apiAccessKey: string;
+  // API key (x-api-key); not related to access credentials.
+  @Column({ type: 'varchar', length: 2048, nullable: true, select: false })
+  apiKey: string;
 
   // Omnilock AccessCredentials
-  @Column({ nullable: true, select: false })
+  @Column({ type: 'varchar', length: 128, nullable: true, select: false })
   omnilockUsername: string; // The username is the same userId like: user-2 (user with id 2)
 
-  @Column({ nullable: true, select: false })
+  @Column({ type: 'varchar', length: 255, nullable: true, select: false })
   omnilockPassword: string;
 
   // Has OSAccess account.
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasOSAccessAccount: boolean;
 
   // Has UpaccessKey account.
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasUpkeyAccount: boolean;
 
   // Has Rentandpass account.
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasRentandpassAccount: boolean;
 }

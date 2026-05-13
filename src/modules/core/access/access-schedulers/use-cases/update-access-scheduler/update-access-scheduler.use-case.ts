@@ -9,36 +9,36 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { GetSchedulerUseCase } from '../get-scheduler/get-scheduler.use-case';
-import { UpdateSchedulerDto } from './update-scheduler.dto';
+import { GetAccessSchedulerUseCase } from '../get-access-scheduler/get-access-scheduler.use-case';
+import { UpdateAccessSchedulerDto } from './update-access-scheduler.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class UpdateSchedulerUseCase {
+export class UpdateAccessSchedulerUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
-    private readonly getSchedulerUseCase: GetSchedulerUseCase,
+    private readonly getAccessSchedulerUseCase: GetAccessSchedulerUseCase,
     private readonly listUsersUseCase: ListUsersUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
   ) {}
 
   async execute(
-    updateSchedulerDto: UpdateSchedulerDto,
+    updateAccessSchedulerDto: UpdateAccessSchedulerDto,
   ): Promise<CommonSingleResponseDto<AccessScheduler>> {
     // INPUT DESTRUCTURING
 
-    const { id, userIds, ...restUpdateData } = updateSchedulerDto;
+    const { id, userIds, ...restUpdateData } = updateAccessSchedulerDto;
 
     // INPUT VALIDATION
 
     ValidationUtils.validateRequiredFields({ id });
 
-    // GET EXISTING SCHEDULER
+    // GET EXISTING ACCESS SCHEDULER
 
-    let existingScheduler: AccessScheduler;
+    let existingAccessScheduler: AccessScheduler;
     try {
-      const response = await this.getSchedulerUseCase.execute({ id });
-      existingScheduler = response.data;
+      const response = await this.getAccessSchedulerUseCase.execute({ id });
+      existingAccessScheduler = response.data;
     } catch (error) {
       this.logger.warn('PUT /access-schedulers', error.message);
       throw new NotFoundException(`Access scheduler not found.`);
@@ -48,22 +48,22 @@ export class UpdateSchedulerUseCase {
 
     if (Object.keys(restUpdateData).length === 0 && userIds === undefined) {
       return {
-        data: existingScheduler,
+        data: existingAccessScheduler,
       };
     }
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<AccessScheduler> =
+    const accessSchedulerRepository: Repository<AccessScheduler> =
       await this.repositoryService.getRepository(AccessScheduler);
 
     // NAME CONFLICT VALIDATION (if name is being changed)
-    // Case-insensitive duplicate check among all schedulers; exclude current scheduler
+    // Case-insensitive duplicate check among all access schedulers; exclude current row
 
-    if (updateSchedulerDto.name) {
+    if (updateAccessSchedulerDto.name) {
       await RepositoryUtils.checkConflictByFieldName({
-        repository: schedulerRepository,
-        value: updateSchedulerDto.name,
+        repository: accessSchedulerRepository,
+        value: updateAccessSchedulerDto.name,
         fieldName: 'name',
         caseInsensitive: true,
         excludeId: id,
@@ -75,7 +75,7 @@ export class UpdateSchedulerUseCase {
     // UPDATE
 
     await RepositoryUtils.update({
-      repository: schedulerRepository,
+      repository: accessSchedulerRepository,
       criteria: id,
       partialEntity: restUpdateData,
       operation: 'updating',
@@ -83,14 +83,15 @@ export class UpdateSchedulerUseCase {
     });
 
     // HANDLE USERS ASSIGNMENT
-    // Update each user's scheduler field to match the scheduler name (as enum value)
-    // If userIds is provided, compare with current users and only update what changed
+    // Update each user's accessScheduler relation when userIds is provided
     if (userIds !== undefined) {
-      // Get current users with this scheduler
-      const currentUsersResponse = await this.getSchedulerUseCase.execute({
-        id: id,
-        includeUsers: true,
-      });
+      // Get current users with this access scheduler
+      const currentUsersResponse = await this.getAccessSchedulerUseCase.execute(
+        {
+          id: id,
+          includeUsers: true,
+        },
+      );
       const currentUsers = (currentUsersResponse.data as any).users || [];
       const currentUserIds = currentUsers.map((user: User) => user.id);
       const newUserIds = userIds || [];
@@ -109,7 +110,7 @@ export class UpdateSchedulerUseCase {
         userId => !currentUserIdsSet.has(userId),
       );
 
-      // Remove scheduler from users that are no longer in the scheduler
+      // Remove access scheduler from users that are no longer assigned
       if (usersToRemove.length > 0) {
         const usersToRemoveQuery = await this.listUsersUseCase.execute({
           ids: usersToRemove,
@@ -119,12 +120,12 @@ export class UpdateSchedulerUseCase {
         for (const user of usersToRemoveQuery.data) {
           await this.updateUserUseCase.execute({
             id: user.id,
-            schedulerId: null,
+            accessSchedulerId: null,
           });
         }
       }
 
-      // Add scheduler to new users
+      // Assign access scheduler to new users
       if (usersToAdd.length > 0) {
         const usersToAddQuery = await this.listUsersUseCase.execute({
           ids: usersToAdd,
@@ -145,17 +146,18 @@ export class UpdateSchedulerUseCase {
         for (const user of usersToAddQuery.data) {
           await this.updateUserUseCase.execute({
             id: user.id,
-            schedulerId: id,
+            accessSchedulerId: id,
           });
         }
       }
     }
 
-    // GET UPDATED SCHEDULER
-    const updatedSchedulerResponse = await this.getSchedulerUseCase.execute({
-      id,
-    });
-    const updated = updatedSchedulerResponse.data;
+    // GET UPDATED ACCESS SCHEDULER
+    const updatedAccessSchedulerResponse =
+      await this.getAccessSchedulerUseCase.execute({
+        id,
+      });
+    const updated = updatedAccessSchedulerResponse.data;
 
     // RESPONSE
 

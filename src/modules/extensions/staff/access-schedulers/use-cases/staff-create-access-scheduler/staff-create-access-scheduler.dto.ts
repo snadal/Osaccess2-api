@@ -11,12 +11,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 import {
-  CreateSchedulerRestrictionDto,
-  CreateSchedulerTimeRangeDto,
-} from 'src/modules/core/access/access-schedulers/use-cases/create-scheduler/create-scheduler.dto';
+  CreateAccessSchedulerRestrictionDto,
+  CreateAccessSchedulerTimeRangeDto,
+} from 'src/modules/core/access/access-schedulers/use-cases/create-access-scheduler/create-access-scheduler.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class StaffCreateSchedulerDto {
+export class StaffCreateAccessSchedulerDto {
   @ApiProperty({
     type: String,
     description: 'Access scheduler name',
@@ -33,22 +33,22 @@ export class StaffCreateSchedulerDto {
   isEnabled?: boolean;
 
   @ApiProperty({
-    type: CreateSchedulerTimeRangeDto,
+    type: CreateAccessSchedulerTimeRangeDto,
     isArray: true,
   })
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
   @ValidateNested({ each: true })
-  @Type(() => CreateSchedulerTimeRangeDto)
-  timeRanges: CreateSchedulerTimeRangeDto[];
+  @Type(() => CreateAccessSchedulerTimeRangeDto)
+  timeRanges: CreateAccessSchedulerTimeRangeDto[];
 
   @ApiProperty({
-    type: CreateSchedulerRestrictionDto,
+    type: CreateAccessSchedulerRestrictionDto,
   })
   @ValidateNested()
-  @Type(() => CreateSchedulerRestrictionDto)
-  restriction: CreateSchedulerRestrictionDto;
+  @Type(() => CreateAccessSchedulerRestrictionDto)
+  restriction: CreateAccessSchedulerRestrictionDto;
 
   @ApiPropertyOptional({
     type: Number,

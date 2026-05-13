@@ -23,7 +23,7 @@ export class HotelCreateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  schedulerId?: number;
+  accessSchedulerId?: number;
 
   @ApiProperty({
     type: String,

@@ -141,10 +141,7 @@ export class CreateAccessPolicyUseCase {
     }
 
     // If the Owner has extension STAFF, validate that they only have ONE active accessPolicy
-    if (
-      owner.extension ===
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (owner.extension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       const activeAccessPolicies = owner.ownedAccessPolicies?.filter(
         p => p.isActive !== false,
       );

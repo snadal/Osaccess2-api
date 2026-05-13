@@ -11,67 +11,67 @@
  * 
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
- * - POST /api/v1/zones - Create Zone (for floor dependencies)
- * - POST /api/v1/floors - Create Floor (for space dependencies)
+ * - POST /v1/extensions/iam/auth/login - Admin Login
+ * - POST /v1/zones - Create Zone (for floor dependencies)
+ * - POST /v1/floors - Create Floor (for space dependencies)
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/spaces - Create Space ROOM (Success)
- * - POST /api/v1/spaces - Create Space COMMON_AREA (Success)
- * - POST /api/v1/spaces - Create Multiple Spaces
- * - POST /api/v1/spaces - Create Space (Missing Fields) (400)
- * - POST /api/v1/spaces - Create Space (Invalid Type) (400)
- * - POST /api/v1/spaces - Create Space (Invalid floorId) (404/400)
- * - POST /api/v1/spaces - Create Space with All Boolean Fields
- * - POST /api/v1/spaces - Create Space (Very Long externalId)
+ * - POST /v1/spaces - Create Space ROOM (Success)
+ * - POST /v1/spaces - Create Space COMMON_AREA (Success)
+ * - POST /v1/spaces - Create Multiple Spaces
+ * - POST /v1/spaces - Create Space (Missing Fields) (400)
+ * - POST /v1/spaces - Create Space (Invalid Type) (400)
+ * - POST /v1/spaces - Create Space (Invalid floorId) (404/400)
+ * - POST /v1/spaces - Create Space with All Boolean Fields
+ * - POST /v1/spaces - Create Space (Very Long externalId)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/spaces - List Spaces (Success)
- * - GET /api/v1/spaces - List Spaces Filtered by Type (ROOM)
- * - GET /api/v1/spaces - List Spaces Filtered by Type (COMMON_AREA)
- * - GET /api/v1/spaces - List Spaces Filtered by Multiple Types
- * - GET /api/v1/spaces - List Spaces with Relations (SubSpaces)
- * - GET /api/v1/spaces - List Spaces with Nested Children
- * - GET /api/v1/spaces - List Spaces (Multiple Types Filter)
- * - GET /api/v1/spaces - List Spaces (With Sort)
- * - GET /api/v1/spaces - List Spaces (Combined Filters)
- * - GET /api/v1/spaces/:id - Get Space by ID (Success)
- * - GET /api/v1/spaces/:id - Get Space by ID (Not Found) (404)
+ * - GET /v1/spaces - List Spaces (Success)
+ * - GET /v1/spaces - List Spaces Filtered by Type (ROOM)
+ * - GET /v1/spaces - List Spaces Filtered by Type (COMMON_AREA)
+ * - GET /v1/spaces - List Spaces Filtered by Multiple Types
+ * - GET /v1/spaces - List Spaces with Relations (SubSpaces)
+ * - GET /v1/spaces - List Spaces with Nested Children
+ * - GET /v1/spaces - List Spaces (Multiple Types Filter)
+ * - GET /v1/spaces - List Spaces (With Sort)
+ * - GET /v1/spaces - List Spaces (Combined Filters)
+ * - GET /v1/spaces/:id - Get Space by ID (Success)
+ * - GET /v1/spaces/:id - Get Space by ID (Not Found) (404)
  * 
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/spaces/:id - Update Space (Success)
- * - PUT /api/v1/spaces/:id - Update Space (Change floorId)
- * - PUT /api/v1/spaces/:id - Update Space (Change type)
- * - PUT /api/v1/spaces/:id - Update Space (Change code)
- * - PUT /api/v1/spaces/:id - Update Space (Set isFavorite)
- * - PUT /api/v1/spaces/:id - Update Space (Set canBeReserved)
- * - PUT /api/v1/spaces/:id - Update Space (Set isPrivate)
- * - PUT /api/v1/spaces/:id - Update Space (Set externalId)
- * - PUT /api/v1/spaces/:id - Update Space (Multiple Fields)
- * - PUT /api/v1/spaces/:id - Update Space (Empty Description) (allowed)
- * - PUT /api/v1/spaces/:id - Update Space (Invalid floorId) (404/400)
- * - PUT /api/v1/spaces/:id - Update Space (Not Found) (400/404)
+ * - PUT /v1/spaces/:id - Update Space (Success)
+ * - PUT /v1/spaces/:id - Update Space (Change floorId)
+ * - PUT /v1/spaces/:id - Update Space (Change type)
+ * - PUT /v1/spaces/:id - Update Space (Change code)
+ * - PUT /v1/spaces/:id - Update Space (Set isFavorite)
+ * - PUT /v1/spaces/:id - Update Space (Set canBeReserved)
+ * - PUT /v1/spaces/:id - Update Space (Set isPrivate)
+ * - PUT /v1/spaces/:id - Update Space (Set externalId)
+ * - PUT /v1/spaces/:id - Update Space (Multiple Fields)
+ * - PUT /v1/spaces/:id - Update Space (Empty Description) (allowed)
+ * - PUT /v1/spaces/:id - Update Space (Invalid floorId) (404/400)
+ * - PUT /v1/spaces/:id - Update Space (Not Found) (400/404)
  * 
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/spaces/:id - Delete Space (Success)
- * - DELETE /api/v1/spaces/:id - Delete Space (Not Found) (404)
+ * - DELETE /v1/spaces/:id - Delete Space (Success)
+ * - DELETE /v1/spaces/:id - Delete Space (Not Found) (404)
  * 
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/spaces - Create Space without Token (401)
- * - GET /api/v1/spaces/:id - Get Space without Token (401)
- * - PUT /api/v1/spaces/:id - Update Space without Token (401)
- * - DELETE /api/v1/spaces/:id - Delete Space without Token (401)
+ * - POST /v1/spaces - Create Space without Token (401)
+ * - GET /v1/spaces/:id - Get Space without Token (401)
+ * - PUT /v1/spaces/:id - Update Space without Token (401)
+ * - DELETE /v1/spaces/:id - Delete Space without Token (401)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/spaces/:id - Delete All Created Spaces
- * - DELETE /api/v1/floors/:id - Delete Created Floor
- * - DELETE /api/v1/zones/:id - Delete Created Zone
+ * - DELETE /v1/spaces/:id - Delete All Created Spaces
+ * - DELETE /v1/floors/:id - Delete Created Floor
+ * - DELETE /v1/zones/:id - Delete Created Zone
  * 
  * ============================================================================
  */
@@ -97,9 +97,9 @@ async function runTests() {
   log('[SETUP] Admin Login and Dependencies Creation', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -127,9 +127,9 @@ async function runTests() {
   };
 
   // Create building
-  logTest('POST /api/v1/buildings - Create Building for Space Tests');
+  logTest('POST /v1/buildings - Create Building for Space Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: {
         name: `Test Building for Spaces ${Date.now()}`,
@@ -151,9 +151,9 @@ async function runTests() {
   }
 
   // Create floor
-  logTest('POST /api/v1/floors - Create Floor for Space Tests');
+  logTest('POST /v1/floors - Create Floor for Space Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         buildingId: createdBuildingId,
@@ -184,9 +184,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create space - Success (ROOM)
-  logTest('POST /api/v1/spaces - Create Space ROOM (Success)');
+  logTest('POST /v1/spaces - Create Space ROOM (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -207,9 +207,9 @@ async function runTests() {
   }
 
   // Test 2: Create space - Success (COMMON_AREA)
-  logTest('POST /api/v1/spaces - Create Space COMMON_AREA (Success)');
+  logTest('POST /v1/spaces - Create Space COMMON_AREA (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -230,11 +230,11 @@ async function runTests() {
   }
 
   // Test 3: Create multiple spaces
-  logTest('POST /api/v1/spaces - Create Multiple Spaces');
+  logTest('POST /v1/spaces - Create Multiple Spaces');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
-      const response = await makeRequest('POST', '/api/v1/spaces', {
+      const response = await makeRequest('POST', '/v1/spaces', {
         headers: authHeaders,
         body: {
           floorId: createdFloorId,
@@ -257,9 +257,9 @@ async function runTests() {
   }
 
   // Test 4: Create space - Missing required fields
-  logTest('POST /api/v1/spaces - Create Space (Missing Fields)');
+  logTest('POST /v1/spaces - Create Space (Missing Fields)');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         type: 'ROOM',
@@ -276,9 +276,9 @@ async function runTests() {
   }
 
   // Test 5: Create space - Invalid type
-  logTest('POST /api/v1/spaces - Create Space (Invalid Type)');
+  logTest('POST /v1/spaces - Create Space (Invalid Type)');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -297,9 +297,9 @@ async function runTests() {
   }
 
   // Test 6: Create space - Invalid floorId
-  logTest('POST /api/v1/spaces - Create Space (Invalid floorId)');
+  logTest('POST /v1/spaces - Create Space (Invalid floorId)');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: 999999,
@@ -318,9 +318,9 @@ async function runTests() {
   }
 
   // Test 7: Create space with all boolean fields
-  logTest('POST /api/v1/spaces - Create Space with Boolean Fields');
+  logTest('POST /v1/spaces - Create Space with Boolean Fields');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -349,10 +349,10 @@ async function runTests() {
   }
 
   // Test 8: Create space with very long externalId
-  logTest('POST /api/v1/spaces - Create Space (Very Long externalId)');
+  logTest('POST /v1/spaces - Create Space (Very Long externalId)');
   try {
     const longExternalId = 'A'.repeat(1000); // Very long string
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -384,9 +384,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 9: List spaces - Success
-  logTest('GET /api/v1/spaces - List Spaces (Success)');
+  logTest('GET /v1/spaces - List Spaces (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces', {
+    const response = await makeRequest('GET', '/v1/spaces', {
       headers: authHeaders,
     });
 
@@ -400,9 +400,9 @@ async function runTests() {
   }
 
   // Test 10: List spaces filtered by type (ROOM)
-  logTest('GET /api/v1/spaces - List Spaces Filtered by Type (ROOM)');
+  logTest('GET /v1/spaces - List Spaces Filtered by Type (ROOM)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM', {
+    const response = await makeRequest('GET', '/v1/spaces?types=ROOM', {
       headers: authHeaders,
     });
 
@@ -416,9 +416,9 @@ async function runTests() {
   }
 
   // Test 11: List spaces filtered by type (COMMON_AREA)
-  logTest('GET /api/v1/spaces - List Spaces Filtered by Type (COMMON_AREA)');
+  logTest('GET /v1/spaces - List Spaces Filtered by Type (COMMON_AREA)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=COMMON_AREA', {
+    const response = await makeRequest('GET', '/v1/spaces?types=COMMON_AREA', {
       headers: authHeaders,
     });
 
@@ -432,9 +432,9 @@ async function runTests() {
   }
 
   // Test 12: List spaces filtered by multiple types
-  logTest('GET /api/v1/spaces - List Spaces Filtered by Multiple Types');
+  logTest('GET /v1/spaces - List Spaces Filtered by Multiple Types');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM&types=COMMON_AREA', {
+    const response = await makeRequest('GET', '/v1/spaces?types=ROOM&types=COMMON_AREA', {
       headers: authHeaders,
     });
 
@@ -449,9 +449,9 @@ async function runTests() {
 
   // Test 13: List spaces with relations (subSpaces)
   if (createdSpaceIds.length > 0) {
-    logTest('GET /api/v1/spaces - List Spaces with Relations (SubSpaces)');
+    logTest('GET /v1/spaces - List Spaces with Relations (SubSpaces)');
     try {
-      const response = await makeRequest('GET', '/api/v1/spaces?includeRelations=subSpaces', {
+      const response = await makeRequest('GET', '/v1/spaces?includeRelations=subSpaces', {
         headers: authHeaders,
       });
 
@@ -467,9 +467,9 @@ async function runTests() {
 
   // Test 14: List spaces with nested children
   if (createdSpaceIds.length > 0) {
-    logTest('GET /api/v1/spaces - List Spaces with Nested Children');
+    logTest('GET /v1/spaces - List Spaces with Nested Children');
     try {
-      const response = await makeRequest('GET', '/api/v1/spaces?includeRelations=subSpaces&includeNestedChildren=true', {
+      const response = await makeRequest('GET', '/v1/spaces?includeRelations=subSpaces&includeNestedChildren=true', {
         headers: authHeaders,
       });
 
@@ -484,9 +484,9 @@ async function runTests() {
   }
 
   // Test 15: List spaces with multiple type filters
-  logTest('GET /api/v1/spaces - List Spaces (Multiple Types Filter)');
+  logTest('GET /v1/spaces - List Spaces (Multiple Types Filter)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM&types=COMMON_AREA', {
+    const response = await makeRequest('GET', '/v1/spaces?types=ROOM&types=COMMON_AREA', {
       headers: authHeaders,
     });
 
@@ -500,9 +500,9 @@ async function runTests() {
   }
 
   // Test 16: List spaces with sort
-  logTest('GET /api/v1/spaces - List Spaces (With Sort)');
+  logTest('GET /v1/spaces - List Spaces (With Sort)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?sort=id', {
+    const response = await makeRequest('GET', '/v1/spaces?sort=id', {
       headers: authHeaders,
     });
 
@@ -516,9 +516,9 @@ async function runTests() {
   }
 
   // Test 17: List spaces with combined filters
-  logTest('GET /api/v1/spaces - List Spaces (Combined Filters)');
+  logTest('GET /v1/spaces - List Spaces (Combined Filters)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces?types=ROOM&page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/spaces?types=ROOM&page=1&limit=5', {
       headers: authHeaders,
     });
 
@@ -533,10 +533,10 @@ async function runTests() {
 
   // Test 18: Get space by ID - Success
   if (createdSpaceIds.length > 0) {
-    logTest('GET /api/v1/spaces/:id - Get Space by ID (Success)');
+    logTest('GET /v1/spaces/:id - Get Space by ID (Success)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('GET', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('GET', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
       });
 
@@ -551,9 +551,9 @@ async function runTests() {
   }
 
   // Test 19: Get space by ID - Not found
-  logTest('GET /api/v1/spaces/:id - Get Space by ID (Not Found)');
+  logTest('GET /v1/spaces/:id - Get Space by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces/999999', {
+    const response = await makeRequest('GET', '/v1/spaces/999999', {
       headers: authHeaders,
     });
 
@@ -576,10 +576,10 @@ async function runTests() {
 
   // Test 20: Update space - Success
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Success)');
+    logTest('PUT /v1/spaces/:id - Update Space (Success)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           description: 'Updated space description',
@@ -599,9 +599,9 @@ async function runTests() {
   // Test 21: Update space - Change floorId
   if (createdSpaceIds.length > 0) {
     // Create a second floor for this test
-    logTest('PUT /api/v1/spaces/:id - Update Space (Change Floor)');
+    logTest('PUT /v1/spaces/:id - Update Space (Change Floor)');
     try {
-      const secondFloorResponse = await makeRequest('POST', '/api/v1/floors', {
+      const secondFloorResponse = await makeRequest('POST', '/v1/floors', {
         headers: authHeaders,
         body: {
           buildingId: createdBuildingId,
@@ -612,7 +612,7 @@ async function runTests() {
       if (secondFloorResponse.status === 201 && secondFloorResponse.body.data && secondFloorResponse.body.data.id) {
         const newFloorId = secondFloorResponse.body.data.id;
         const spaceId = createdSpaceIds[0];
-        const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+        const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
           headers: authHeaders,
           body: {
             floorId: newFloorId,
@@ -622,7 +622,7 @@ async function runTests() {
         if (response.status === 200) {
           logPass('Space floor updated successfully');
           // Cleanup second floor
-          await makeRequest('DELETE', `/api/v1/floors/${newFloorId}`, { headers: authHeaders });
+          await makeRequest('DELETE', `/v1/floors/${newFloorId}`, { headers: authHeaders });
         } else {
           logFailWithResponse('Update space floor', response, '200');
         }
@@ -636,10 +636,10 @@ async function runTests() {
 
   // Test 22: Update space - Change type
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Change Type)');
+    logTest('PUT /v1/spaces/:id - Update Space (Change Type)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           type: 'COMMON_AREA',
@@ -658,11 +658,11 @@ async function runTests() {
 
   // Test 23: Update space - Change code
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Change Code)');
+    logTest('PUT /v1/spaces/:id - Update Space (Change Code)');
     try {
       const spaceId = createdSpaceIds[0];
       const newCode = (Date.now() + 1000) % 10000;
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           code: newCode,
@@ -681,10 +681,10 @@ async function runTests() {
 
   // Test 24: Update space - Set isFavorite
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Set isFavorite)');
+    logTest('PUT /v1/spaces/:id - Update Space (Set isFavorite)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           isFavorite: true,
@@ -703,10 +703,10 @@ async function runTests() {
 
   // Test 25: Update space - Set canBeReserved
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Set canBeReserved)');
+    logTest('PUT /v1/spaces/:id - Update Space (Set canBeReserved)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           canBeReserved: true,
@@ -725,10 +725,10 @@ async function runTests() {
 
   // Test 26: Update space - Set isPrivate
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Set isPrivate)');
+    logTest('PUT /v1/spaces/:id - Update Space (Set isPrivate)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           isPrivate: true,
@@ -747,11 +747,11 @@ async function runTests() {
 
   // Test 27: Update space - Set externalId
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Set externalId)');
+    logTest('PUT /v1/spaces/:id - Update Space (Set externalId)');
     try {
       const spaceId = createdSpaceIds[0];
       const externalId = `EXT-UPDATE-${Date.now()}`;
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           externalId: externalId,
@@ -770,10 +770,10 @@ async function runTests() {
 
   // Test 28: Update space - Multiple fields at once
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Multiple Fields)');
+    logTest('PUT /v1/spaces/:id - Update Space (Multiple Fields)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           description: 'Updated description',
@@ -800,10 +800,10 @@ async function runTests() {
 
   // Test 29: Update space with empty description (should be allowed)
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Empty Description)');
+    logTest('PUT /v1/spaces/:id - Update Space (Empty Description)');
     try {
       const spaceId = createdSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
           description: '',
@@ -823,9 +823,9 @@ async function runTests() {
 
   // Test 30: Update space - Invalid floorId
   if (createdSpaceIds.length > 0) {
-    logTest('PUT /api/v1/spaces/:id - Update Space (Invalid FloorId)');
+    logTest('PUT /v1/spaces/:id - Update Space (Invalid FloorId)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/spaces/${createdSpaceIds[0]}`, {
+      const response = await makeRequest('PUT', `/v1/spaces/${createdSpaceIds[0]}`, {
         headers: authHeaders,
         body: {
           floorId: 999999,
@@ -843,9 +843,9 @@ async function runTests() {
   }
 
   // Test 31: Update space - Not found
-  logTest('PUT /api/v1/spaces/:id - Update Space (Not Found)');
+  logTest('PUT /v1/spaces/:id - Update Space (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/spaces/999999', {
+    const response = await makeRequest('PUT', '/v1/spaces/999999', {
       headers: authHeaders,
       body: {
         description: 'Non-existent space',
@@ -871,9 +871,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 32: Delete space - Not found
-  logTest('DELETE /api/v1/spaces/:id - Delete Space (Not Found)');
+  logTest('DELETE /v1/spaces/:id - Delete Space (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/spaces/999999', {
+    const response = await makeRequest('DELETE', '/v1/spaces/999999', {
       headers: authHeaders,
     });
 
@@ -895,9 +895,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 33: Create space without token
-  logTest('POST /api/v1/spaces - Create Space without Token (401)');
+  logTest('POST /v1/spaces - Create Space without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         floorId: 1,
@@ -916,9 +916,9 @@ async function runTests() {
   }
 
   // Test 34: Get space without token
-  logTest('GET /api/v1/spaces/:id - Get Space without Token (401)');
+  logTest('GET /v1/spaces/:id - Get Space without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/spaces/1', {
+    const response = await makeRequest('GET', '/v1/spaces/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -932,9 +932,9 @@ async function runTests() {
   }
 
   // Test 35: Update space without token
-  logTest('PUT /api/v1/spaces/:id - Update Space without Token (401)');
+  logTest('PUT /v1/spaces/:id - Update Space without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/spaces/1', {
+    const response = await makeRequest('PUT', '/v1/spaces/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         description: 'Unauthorized Update',
@@ -951,9 +951,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/spaces?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/spaces?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/spaces?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/spaces?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -966,9 +966,9 @@ async function runTests() {
   }
 
   // Test 36: Delete space without token
-  logTest('DELETE /api/v1/spaces/:id - Delete Space without Token (401)');
+  logTest('DELETE /v1/spaces/:id - Delete Space without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/spaces/1', {
+    const response = await makeRequest('DELETE', '/v1/spaces/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -991,9 +991,9 @@ async function runTests() {
 
   // Delete spaces
   for (const spaceId of createdSpaceIds) {
-    logTest(`DELETE /api/v1/spaces/:id - Delete Space ID: ${spaceId}`);
+    logTest(`DELETE /v1/spaces/:id - Delete Space ID: ${spaceId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/spaces/${spaceId}`, {
+      const response = await makeRequest('DELETE', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
       });
 
@@ -1009,9 +1009,9 @@ async function runTests() {
 
   // Delete floor
   if (createdFloorId) {
-    logTest(`DELETE /api/v1/floors/:id - Delete Floor ID: ${createdFloorId}`);
+    logTest(`DELETE /v1/floors/:id - Delete Floor ID: ${createdFloorId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/floors/${createdFloorId}`, {
+      const response = await makeRequest('DELETE', `/v1/floors/${createdFloorId}`, {
         headers: authHeaders,
       });
 
@@ -1027,9 +1027,9 @@ async function runTests() {
 
   // Delete zone
   if (createdBuildingId) {
-    logTest(`DELETE /api/v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
+    logTest(`DELETE /v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
+      const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {
         headers: authHeaders,
       });
 

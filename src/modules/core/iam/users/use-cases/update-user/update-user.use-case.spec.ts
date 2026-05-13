@@ -47,7 +47,7 @@ function makeUser(overrides: Partial<any> = {}): any {
     password: 'hashed',
     accessProfile: null,
     role: null,
-    scheduler: null,
+    accessScheduler: null,
     ...overrides,
   };
 }
@@ -102,8 +102,10 @@ function makeRoleUseCase(role: any = { data: { id: 3 } }) {
   return { execute: jest.fn().mockResolvedValue(role) };
 }
 
-function makeSchedulerUseCase(scheduler: any = { data: { id: 7 } }) {
-  return { execute: jest.fn().mockResolvedValue(scheduler) };
+function makeAccessSchedulerUseCase(
+  accessScheduler: any = { data: { id: 7 } },
+) {
+  return { execute: jest.fn().mockResolvedValue(accessScheduler) };
 }
 
 function makeUseCase(
@@ -111,7 +113,7 @@ function makeUseCase(
   repoService = makeRepositoryService(),
   accessProfileUseCase = makeAccessProfileUseCase(),
   roleUseCase = makeRoleUseCase(),
-  schedulerUseCase = makeSchedulerUseCase(),
+  schedulerUseCase = makeAccessSchedulerUseCase(),
 ) {
   return new UpdateUserUseCase(
     repoService as any,
@@ -209,14 +211,14 @@ describe('UpdateUserUseCase — explicit null removes relation', () => {
     expect(repo._set).toHaveBeenCalledWith(null);
   });
 
-  it('calls relation().set(null) when schedulerId is explicitly null', async () => {
+  it('calls relation().set(null) when accessSchedulerId is explicitly null', async () => {
     const user = makeUser();
     const updatedUser = makeUser({ password: null });
     const getUserUseCase = makeGetUserUseCase([user, updatedUser]);
     const repo = makeRepository();
     const repoService = makeRepositoryService(repo);
     const useCase = makeUseCase(getUserUseCase, repoService);
-    await useCase.execute({ id: 1, schedulerId: null });
+    await useCase.execute({ id: 1, accessSchedulerId: null });
     expect(repo._set).toHaveBeenCalledWith(null);
   });
 });

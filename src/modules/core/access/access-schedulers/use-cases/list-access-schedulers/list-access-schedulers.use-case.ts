@@ -10,17 +10,17 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { ListSchedulersDto } from './list-schedulers.dto';
+import { ListAccessSchedulersDto } from './list-access-schedulers.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class ListSchedulersUseCase {
+export class ListAccessSchedulersUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 
   async execute(
-    listSchedulersDto: ListSchedulersDto,
+    listAccessSchedulersDto: ListAccessSchedulersDto,
   ): Promise<CommonListResponseDto<AccessScheduler>> {
     // INPUT DESTRUCTURING
 
@@ -36,43 +36,44 @@ export class ListSchedulersUseCase {
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
-    } = listSchedulersDto;
+    } = listAccessSchedulersDto;
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<AccessScheduler> =
+    const accessSchedulerRepository: Repository<AccessScheduler> =
       await this.repositoryService.getRepository(AccessScheduler);
 
     // BUILD QUERY
 
-    const queryBuilder = schedulerRepository.createQueryBuilder('scheduler');
+    const queryBuilder =
+      accessSchedulerRepository.createQueryBuilder('accessScheduler');
 
     // WHERE CONDITIONS
 
     if (ids?.length > 0) {
-      queryBuilder.andWhere('scheduler.id IN (:...ids)', { ids });
+      queryBuilder.andWhere('accessScheduler.id IN (:...ids)', { ids });
     }
 
     if (names?.length > 0) {
-      queryBuilder.andWhere('scheduler.name IN (:...names)', { names });
+      queryBuilder.andWhere('accessScheduler.name IN (:...names)', { names });
     }
 
     if (extensions?.length > 0) {
-      queryBuilder.andWhere('scheduler.extension IN (:...extensions)', {
+      queryBuilder.andWhere('accessScheduler.extension IN (:...extensions)', {
         extensions,
       });
     }
 
     if (search?.trim()) {
       const q = `%${search.trim().toLowerCase()}%`;
-      queryBuilder.andWhere('LOWER(scheduler.name) LIKE :q', { q });
+      queryBuilder.andWhere('LOWER(accessScheduler.name) LIKE :q', { q });
     }
 
     // INCLUDE DELETED RECORDS
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
-      alias: 'scheduler',
+      alias: 'accessScheduler',
       includeDeleted,
     });
 
@@ -80,8 +81,8 @@ export class ListSchedulersUseCase {
 
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
-      repository: schedulerRepository,
-      alias: 'scheduler',
+      repository: accessSchedulerRepository,
+      alias: 'accessScheduler',
       fields,
     });
 
@@ -89,8 +90,8 @@ export class ListSchedulersUseCase {
 
     RepositoryUtils.applyRelations({
       queryBuilder,
-      repository: schedulerRepository,
-      alias: 'scheduler',
+      repository: accessSchedulerRepository,
+      alias: 'accessScheduler',
       relations: includeRelations,
     });
 
@@ -98,8 +99,8 @@ export class ListSchedulersUseCase {
 
     RepositoryUtils.applySorting({
       queryBuilder,
-      repository: schedulerRepository,
-      alias: 'scheduler',
+      repository: accessSchedulerRepository,
+      alias: 'accessScheduler',
       sort,
       order,
     });
@@ -114,7 +115,7 @@ export class ListSchedulersUseCase {
 
     // QUERY EXECUTION
 
-    const [schedulers, total] =
+    const [accessSchedulers, total] =
       await RepositoryUtils.getEntitiesByQueryBuilder<AccessScheduler>({
         queryBuilder,
         logger: this.logger,
@@ -123,7 +124,7 @@ export class ListSchedulersUseCase {
     // BUILD RESPONSE
 
     return buildListResponse<AccessScheduler>({
-      data: schedulers,
+      data: accessSchedulers,
       total,
       page,
       limit,

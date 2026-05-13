@@ -6,21 +6,21 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { DeleteSchedulerDto } from './delete-scheduler.dto';
+import { DeleteAccessSchedulerDto } from './delete-access-scheduler.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class DeleteSchedulerUseCase {
+export class DeleteAccessSchedulerUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 
   async execute(
-    deleteSchedulerDto: DeleteSchedulerDto,
+    deleteAccessSchedulerDto: DeleteAccessSchedulerDto,
   ): Promise<CommonDeleteResponseDto> {
     // INPUT DESTRUCTURING
 
-    const { id } = deleteSchedulerDto;
+    const { id } = deleteAccessSchedulerDto;
 
     // INPUT VALIDATION
 
@@ -28,36 +28,36 @@ export class DeleteSchedulerUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<AccessScheduler> =
+    const accessSchedulerRepository: Repository<AccessScheduler> =
       await this.repositoryService.getRepository(AccessScheduler);
 
-    // FIND EXISTING MODEL (only active schedulers)
+    // FIND EXISTING MODEL (only active access schedulers)
 
-    const qb = schedulerRepository.createQueryBuilder('scheduler');
-    qb.where('scheduler.id = :id', { id });
+    const qb = accessSchedulerRepository.createQueryBuilder('accessScheduler');
+    qb.where('accessScheduler.id = :id', { id });
     RepositoryUtils.applyActiveFilter({
       queryBuilder: qb,
-      alias: 'scheduler',
+      alias: 'accessScheduler',
       includeDeleted: false,
     });
-    const existingScheduler =
+    const existingAccessScheduler =
       await RepositoryUtils.getEntityByQueryBuilder<AccessScheduler>({
         queryBuilder: qb,
         logger: this.logger,
       });
 
-    if (!existingScheduler) {
+    if (!existingAccessScheduler) {
       throw new NotFoundException(`Access scheduler with id ${id} not found.`);
     }
 
     // SOFT DELETE MODEL (set isActive to false)
 
-    existingScheduler.isActive = false;
-    existingScheduler.isEnabled = false;
-    existingScheduler.deletedAt = new Date();
+    existingAccessScheduler.isActive = false;
+    existingAccessScheduler.isEnabled = false;
+    existingAccessScheduler.deletedAt = new Date();
     await RepositoryUtils.save({
-      repository: schedulerRepository,
-      entity: existingScheduler,
+      repository: accessSchedulerRepository,
+      entity: existingAccessScheduler,
       operation: 'deleting',
       logger: this.logger,
     });

@@ -12,22 +12,22 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { GetSchedulerDto } from './get-scheduler.dto';
+import { GetAccessSchedulerDto } from './get-access-scheduler.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class GetSchedulerUseCase {
+export class GetAccessSchedulerUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
   ) {}
 
   async execute(
-    getSchedulerDto: GetSchedulerDto,
+    getAccessSchedulerDto: GetAccessSchedulerDto,
   ): Promise<CommonSingleResponseDto<AccessScheduler & { users?: User[] }>> {
     // INPUT DESTRUCTURING
 
     const { id, name, includeDeleted, fields, includeRelations, includeUsers } =
-      getSchedulerDto;
+      getAccessSchedulerDto;
 
     // INPUT VALIDATION
 
@@ -39,26 +39,27 @@ export class GetSchedulerUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<AccessScheduler> =
+    const accessSchedulerRepository: Repository<AccessScheduler> =
       await this.repositoryService.getRepository(AccessScheduler);
 
     // BUILD QUERY
 
-    const queryBuilder = schedulerRepository.createQueryBuilder('scheduler');
+    const queryBuilder =
+      accessSchedulerRepository.createQueryBuilder('accessScheduler');
 
     // WHERE CONDITIONS
 
     if (id) {
-      queryBuilder.where('scheduler.id = :id', { id });
+      queryBuilder.where('accessScheduler.id = :id', { id });
     } else if (name) {
-      queryBuilder.where('scheduler.name = :name', { name });
+      queryBuilder.where('accessScheduler.name = :name', { name });
     }
 
     // INCLUDE DELETED RECORDS
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
-      alias: 'scheduler',
+      alias: 'accessScheduler',
       includeDeleted,
     });
 
@@ -66,8 +67,8 @@ export class GetSchedulerUseCase {
 
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
-      repository: schedulerRepository,
-      alias: 'scheduler',
+      repository: accessSchedulerRepository,
+      alias: 'accessScheduler',
       fields,
     });
 
@@ -75,27 +76,27 @@ export class GetSchedulerUseCase {
 
     RepositoryUtils.applyRelations({
       queryBuilder,
-      repository: schedulerRepository,
-      alias: 'scheduler',
+      repository: accessSchedulerRepository,
+      alias: 'accessScheduler',
       relations: includeRelations,
     });
 
     // QUERY EXECUTION
 
-    const scheduler = await RepositoryUtils.getEntityByQueryBuilder<AccessScheduler>({
-      queryBuilder,
-      logger: this.logger,
-    });
+    const accessScheduler =
+      await RepositoryUtils.getEntityByQueryBuilder<AccessScheduler>({
+        queryBuilder,
+        logger: this.logger,
+      });
 
-    if (!scheduler) {
+    if (!accessScheduler) {
       const identifier = id ? `ID ${id}` : `name ${name}`;
       throw new NotFoundException(
         `Access scheduler with ${identifier} not found. Please provide a valid identifier.`,
       );
     }
 
-    // INCLUDE USERS BY SCHEDULER
-    // Query users that have this scheduler using the schedulerId relation
+    // INCLUDE USERS BY ACCESS SCHEDULER (FK column: access_scheduler_id)
     let users: User[] = [];
     if (includeUsers) {
       const userRepository: Repository<User> =
@@ -103,9 +104,8 @@ export class GetSchedulerUseCase {
 
       const userQueryBuilder = userRepository.createQueryBuilder('user');
 
-      // Filter by scheduler relation (not @RelationId virtual property)
-      userQueryBuilder.where('user.scheduler = :schedulerId', {
-        schedulerId: scheduler.id,
+      userQueryBuilder.where('user.accessSchedulerId = :accessSchedulerFk', {
+        accessSchedulerFk: accessScheduler.id,
       });
 
       // Apply active filter if needed
@@ -125,7 +125,9 @@ export class GetSchedulerUseCase {
 
     // RESPONSE
 
-    const responseData = includeUsers ? { ...scheduler, users } : scheduler;
+    const responseData = includeUsers
+      ? { ...accessScheduler, users }
+      : accessScheduler;
     return { data: responseData };
   }
 }

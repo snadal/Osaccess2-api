@@ -11,7 +11,7 @@ import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organizati
 import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class ListSchedulersDto extends CommonPaginationDto {
+export class ListAccessSchedulersDto extends CommonPaginationDto {
   @ApiPropertyOptional({
     type: Number,
     isArray: true,

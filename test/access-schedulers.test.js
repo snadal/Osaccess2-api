@@ -11,27 +11,27 @@
  *
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
+ * - POST /v1/extensions/iam/auth/login - Admin Login
  *
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/access-schedulers - Create Scheduler (Success)
- * - POST /api/v1/access-schedulers - Create Scheduler (Missing Name) (400)
- * - POST /api/v1/access-schedulers - Create Scheduler (Empty Name) (400)
- * - POST /api/v1/access-schedulers - Create Scheduler (Duplicate Name, Case-Insensitive) (409/400)
+ * - POST /v1/access-schedulers - Create Scheduler (Success)
+ * - POST /v1/access-schedulers - Create Scheduler (Missing Name) (400)
+ * - POST /v1/access-schedulers - Create Scheduler (Empty Name) (400)
+ * - POST /v1/access-schedulers - Create Scheduler (Duplicate Name, Case-Insensitive) (409/400)
  *
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/access-schedulers - List Schedulers (Success)
+ * - GET /v1/access-schedulers - List Schedulers (Success)
  *
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/access-schedulers/:id - Update Scheduler Name (Success)
- * - PUT /api/v1/access-schedulers/:id - Update Scheduler to Duplicate Name (Case-Insensitive) (409/400)
+ * - PUT /v1/access-schedulers/:id - Update Scheduler Name (Success)
+ * - PUT /v1/access-schedulers/:id - Update Scheduler to Duplicate Name (Case-Insensitive) (409/400)
  *
  * SECTION 4: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/access-schedulers - Create Scheduler without Token (401)
+ * - POST /v1/access-schedulers - Create Scheduler without Token (401)
  *
  * ============================================================================
  */
@@ -68,9 +68,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -120,9 +120,9 @@ async function runTests() {
   });
 
   // Test 1: Create scheduler - Success
-  logTest('POST /api/v1/access-schedulers - Create Scheduler (Success)');
+  logTest('POST /v1/access-schedulers - Create Scheduler (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/access-schedulers', {
+    const response = await makeRequest('POST', '/v1/access-schedulers', {
       headers: authHeaders,
       body: minimalSchedulerPayload(`TestScheduler_${Date.now()}`),
     });
@@ -144,9 +144,9 @@ async function runTests() {
   }
 
   // Test 2: Create scheduler - Missing name
-  logTest('POST /api/v1/access-schedulers - Create Scheduler (Missing Name)');
+  logTest('POST /v1/access-schedulers - Create Scheduler (Missing Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/access-schedulers', {
+    const response = await makeRequest('POST', '/v1/access-schedulers', {
       headers: authHeaders,
       body: {},
     });
@@ -164,9 +164,9 @@ async function runTests() {
   }
 
   // Test 3: Create scheduler - Empty name
-  logTest('POST /api/v1/access-schedulers - Create Scheduler (Empty Name)');
+  logTest('POST /v1/access-schedulers - Create Scheduler (Empty Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/access-schedulers', {
+    const response = await makeRequest('POST', '/v1/access-schedulers', {
       headers: authHeaders,
       body: {
         name: '',
@@ -187,13 +187,13 @@ async function runTests() {
 
   // Test 4: Create scheduler - Case-insensitive duplicate name
   logTest(
-    'POST /api/v1/access-schedulers - Create Scheduler (Case-Insensitive Duplicate Name)',
+    'POST /v1/access-schedulers - Create Scheduler (Case-Insensitive Duplicate Name)',
   );
   try {
     const baseName = `CaseScheduler_${Date.now()}`;
 
     // Create base scheduler
-    const baseResponse = await makeRequest('POST', '/api/v1/access-schedulers', {
+    const baseResponse = await makeRequest('POST', '/v1/access-schedulers', {
       headers: authHeaders,
       body: minimalSchedulerPayload(baseName.toUpperCase()),
     });
@@ -206,7 +206,7 @@ async function runTests() {
       createdSchedulerIds.push(baseResponse.body.data.id);
 
       // Attempt duplicate in different casing
-      const dupResponse = await makeRequest('POST', '/api/v1/access-schedulers', {
+      const dupResponse = await makeRequest('POST', '/v1/access-schedulers', {
         headers: authHeaders,
         body: minimalSchedulerPayload(baseName.toLowerCase()),
       });
@@ -243,9 +243,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 5: List schedulers - Success
-  logTest('GET /api/v1/access-schedulers - List Schedulers (Success)');
+  logTest('GET /v1/access-schedulers - List Schedulers (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/access-schedulers', {
+    const response = await makeRequest('GET', '/v1/access-schedulers', {
       headers: authHeaders,
     });
 
@@ -273,11 +273,11 @@ async function runTests() {
 
   // Test 6: Update scheduler name - Success
   if (createdSchedulerId) {
-    logTest('PUT /api/v1/access-schedulers/:id - Update Scheduler Name (Success)');
+    logTest('PUT /v1/access-schedulers/:id - Update Scheduler Name (Success)');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/access-schedulers/${createdSchedulerId}`,
+        `/v1/access-schedulers/${createdSchedulerId}`,
         {
           headers: authHeaders,
           body: {
@@ -305,9 +305,9 @@ async function runTests() {
   let schedulerToUpdateId = null;
 
   // Create base scheduler (A)
-  logTest('POST /api/v1/access-schedulers - Create Base Scheduler for Duplicate Update Test');
+  logTest('POST /v1/access-schedulers - Create Base Scheduler for Duplicate Update Test');
   try {
-    const response = await makeRequest('POST', '/api/v1/access-schedulers', {
+    const response = await makeRequest('POST', '/v1/access-schedulers', {
       headers: authHeaders,
       body: minimalSchedulerPayload(duplicateBaseName),
     });
@@ -327,9 +327,9 @@ async function runTests() {
   }
 
   // Create another scheduler (B) that we'll try to rename to A
-  logTest('POST /api/v1/access-schedulers - Create Scheduler to Rename (Duplicate Update Test)');
+  logTest('POST /v1/access-schedulers - Create Scheduler to Rename (Duplicate Update Test)');
   try {
-    const response = await makeRequest('POST', '/api/v1/access-schedulers', {
+    const response = await makeRequest('POST', '/v1/access-schedulers', {
       headers: authHeaders,
       body: minimalSchedulerPayload(`OtherScheduler_${Date.now()}`),
     });
@@ -349,11 +349,11 @@ async function runTests() {
   }
 
   if (baseSchedulerId && schedulerToUpdateId) {
-    logTest('PUT /api/v1/access-schedulers/:id - Update Scheduler to Duplicate Name (Case-Insensitive)');
+    logTest('PUT /v1/access-schedulers/:id - Update Scheduler to Duplicate Name (Case-Insensitive)');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/access-schedulers/${schedulerToUpdateId}`,
+        `/v1/access-schedulers/${schedulerToUpdateId}`,
         {
           headers: authHeaders,
           body: {
@@ -378,9 +378,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/access-schedulers?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/access-schedulers?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/access-schedulers?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/access-schedulers?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -402,10 +402,10 @@ async function runTests() {
 
   // Test 8: Create scheduler without token
   logTest(
-    'POST /api/v1/access-schedulers - Create Scheduler without Token (401)',
+    'POST /v1/access-schedulers - Create Scheduler without Token (401)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/access-schedulers', {
+    const response = await makeRequest('POST', '/v1/access-schedulers', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: `NoTokenScheduler_${Date.now()}`,

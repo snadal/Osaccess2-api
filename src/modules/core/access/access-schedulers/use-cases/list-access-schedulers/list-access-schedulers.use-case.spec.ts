@@ -1,7 +1,7 @@
-import { ListSchedulersUseCase } from './list-schedulers.use-case';
+import { ListAccessSchedulersUseCase } from './list-access-schedulers.use-case';
 
 /**
- * Unit tests for ListSchedulersUseCase.
+ * Unit tests for ListAccessSchedulersUseCase.
  *
  * Business rules:
  *  1. Defaults: page=1, limit=10, sort=ID, order=ASC
@@ -66,7 +66,7 @@ function makeRepositoryService(repo = makeRepository()) {
 }
 
 function makeUseCase(repoService = makeRepositoryService()) {
-  return new ListSchedulersUseCase(mockLogger, repoService as any);
+  return new ListAccessSchedulersUseCase(mockLogger, repoService as any);
 }
 
 function makeScheduler(overrides: Partial<any> = {}): any {
@@ -75,7 +75,7 @@ function makeScheduler(overrides: Partial<any> = {}): any {
 
 // ── defaults ──────────────────────────────────────────────────────────────────
 
-describe('ListSchedulersUseCase — defaults', () => {
+describe('ListAccessSchedulersUseCase — defaults', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('uses ID sort and ASC order by default', async () => {
@@ -105,7 +105,7 @@ describe('ListSchedulersUseCase — defaults', () => {
 
 // ── filters ───────────────────────────────────────────────────────────────────
 
-describe('ListSchedulersUseCase — filters', () => {
+describe('ListAccessSchedulersUseCase — filters', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('applies ids filter when provided', async () => {
@@ -185,7 +185,7 @@ describe('ListSchedulersUseCase — filters', () => {
 
 // ── response ──────────────────────────────────────────────────────────────────
 
-describe('ListSchedulersUseCase — response', () => {
+describe('ListAccessSchedulersUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls buildListResponse with correct data and total', async () => {

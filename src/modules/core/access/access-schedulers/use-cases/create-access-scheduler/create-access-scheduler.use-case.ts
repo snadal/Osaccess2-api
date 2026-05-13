@@ -8,10 +8,10 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { CreateSchedulerDto } from './create-scheduler.dto';
+import { CreateAccessSchedulerDto } from './create-access-scheduler.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class CreateSchedulerUseCase {
+export class CreateAccessSchedulerUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
@@ -20,11 +20,11 @@ export class CreateSchedulerUseCase {
   ) {}
 
   async execute(
-    createSchedulerDto: CreateSchedulerDto,
+    createAccessSchedulerDto: CreateAccessSchedulerDto,
   ): Promise<CommonSingleResponseDto<AccessScheduler>> {
     // INPUT DESTRUCTURING
 
-    const { name, userIds, ...rest } = createSchedulerDto;
+    const { name, userIds, ...rest } = createAccessSchedulerDto;
 
     // INPUT VALIDATION
 
@@ -34,13 +34,13 @@ export class CreateSchedulerUseCase {
 
     // REPOSITORY
 
-    const schedulerRepository: Repository<AccessScheduler> =
+    const accessSchedulerRepository: Repository<AccessScheduler> =
       await this.repositoryService.getRepository(AccessScheduler);
 
-    // CONFLICT VALIDATION (case-insensitive, considering all schedulers)
+    // CONFLICT VALIDATION (case-insensitive, considering all access schedulers)
 
     await RepositoryUtils.checkConflictByFieldName({
-      repository: schedulerRepository,
+      repository: accessSchedulerRepository,
       value: name,
       fieldName: 'name',
       caseInsensitive: true,
@@ -49,22 +49,21 @@ export class CreateSchedulerUseCase {
 
     // CREATE MODEL
 
-    const createdSchedulerModel = schedulerRepository.create({
+    const createdAccessSchedulerModel = accessSchedulerRepository.create({
       name,
       ...rest,
     });
 
     // SAVE NEW MODEL TO DATABASE
 
-    const savedScheduler = await RepositoryUtils.save({
-      repository: schedulerRepository,
-      entity: createdSchedulerModel,
+    const savedAccessScheduler = await RepositoryUtils.save({
+      repository: accessSchedulerRepository,
+      entity: createdAccessSchedulerModel,
       operation: 'creating',
       logger: this.logger,
     });
 
-    // ASSIGN USERS TO SCHEDULER
-    // Update each user's schedulerId to point to this scheduler
+    // ASSIGN USERS TO ACCESS SCHEDULER (FK: access_scheduler_id)
     if (userIds?.length > 0) {
       const usersQuery = await this.listUsersUseCase.execute({
         ids: userIds,
@@ -74,13 +73,13 @@ export class CreateSchedulerUseCase {
       for (const user of usersQuery.data) {
         await this.updateUserUseCase.execute({
           id: user.id,
-          schedulerId: savedScheduler.id,
+          accessSchedulerId: savedAccessScheduler.id,
         });
       }
     }
 
     // RESPONSE
 
-    return { data: savedScheduler };
+    return { data: savedAccessScheduler };
   }
 }

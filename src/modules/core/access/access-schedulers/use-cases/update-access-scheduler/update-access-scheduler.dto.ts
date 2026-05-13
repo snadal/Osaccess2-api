@@ -16,11 +16,11 @@ import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organizati
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 import {
-  CreateSchedulerRestrictionDto,
-  CreateSchedulerTimeRangeDto,
-} from '../create-scheduler/create-scheduler.dto';
+  CreateAccessSchedulerRestrictionDto,
+  CreateAccessSchedulerTimeRangeDto,
+} from '../create-access-scheduler/create-access-scheduler.dto';
 
-export class UpdateSchedulerDto {
+export class UpdateAccessSchedulerDto {
   @ApiPropertyOptional({
     type: Number,
   })
@@ -53,7 +53,7 @@ export class UpdateSchedulerDto {
   isEnabled?: boolean;
 
   @ApiPropertyOptional({
-    type: CreateSchedulerTimeRangeDto,
+    type: CreateAccessSchedulerTimeRangeDto,
     isArray: true,
   })
   @IsOptional()
@@ -61,16 +61,16 @@ export class UpdateSchedulerDto {
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
   @ValidateNested({ each: true })
-  @Type(() => CreateSchedulerTimeRangeDto)
-  timeRanges?: CreateSchedulerTimeRangeDto[];
+  @Type(() => CreateAccessSchedulerTimeRangeDto)
+  timeRanges?: CreateAccessSchedulerTimeRangeDto[];
 
   @ApiPropertyOptional({
-    type: CreateSchedulerRestrictionDto,
+    type: CreateAccessSchedulerRestrictionDto,
   })
   @IsOptional()
   @ValidateNested()
-  @Type(() => CreateSchedulerRestrictionDto)
-  restriction?: CreateSchedulerRestrictionDto;
+  @Type(() => CreateAccessSchedulerRestrictionDto)
+  restriction?: CreateAccessSchedulerRestrictionDto;
 
   @ApiPropertyOptional({
     type: Number,

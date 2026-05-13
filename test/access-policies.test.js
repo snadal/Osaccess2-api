@@ -11,37 +11,37 @@
  *
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
- * - GET /api/v1/users - Get User IDs for createdBy / owner
+ * - POST /v1/extensions/iam/auth/login - Admin Login
+ * - GET /v1/users - Get User IDs for createdBy / owner
  *
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/permissions - Create Permission (Success)
- * - POST /api/v1/permissions - Create Permission (Missing Owner) (400)
- * - POST /api/v1/permissions - Create Permission (Invalid Date Range) (400)
+ * - POST /v1/permissions - Create Permission (Success)
+ * - POST /v1/permissions - Create Permission (Missing Owner) (400)
+ * - POST /v1/permissions - Create Permission (Invalid Date Range) (400)
  *
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/permissions - List Permissions (Success)
- * - GET /api/v1/permissions/:id - Get Permission by ID (Success)
- * - GET /api/v1/permissions/:id - Get Permission by ID (Not Found) (404)
+ * - GET /v1/permissions - List Permissions (Success)
+ * - GET /v1/permissions/:id - Get Permission by ID (Success)
+ * - GET /v1/permissions/:id - Get Permission by ID (Not Found) (404)
  *
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/permissions/:id - Update Permission (Success)
- * - PUT /api/v1/permissions/:id - Update Permission (Not Found) (404)
+ * - PUT /v1/permissions/:id - Update Permission (Success)
+ * - PUT /v1/permissions/:id - Update Permission (Not Found) (404)
  *
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/permissions/:id - Delete Permission (Success)
- * - DELETE /api/v1/permissions/:id - Delete Permission (Not Found) (404)
+ * - DELETE /v1/permissions/:id - Delete Permission (Success)
+ * - DELETE /v1/permissions/:id - Delete Permission (Not Found) (404)
  *
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/permissions - Create Permission without Token (401)
- * - GET /api/v1/permissions/:id - Get Permission without Token (401)
- * - PUT /api/v1/permissions/:id - Update Permission without Token (401)
- * - DELETE /api/v1/permissions/:id - Delete Permission without Token (401)
+ * - POST /v1/permissions - Create Permission without Token (401)
+ * - GET /v1/permissions/:id - Get Permission without Token (401)
+ * - PUT /v1/permissions/:id - Update Permission without Token (401)
+ * - DELETE /v1/permissions/:id - Delete Permission without Token (401)
  *
  * ============================================================================
  */
@@ -77,9 +77,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -114,9 +114,9 @@ async function runTests() {
   log('[SETUP] Get User IDs for createdBy / owner', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('GET /api/v1/users - Get Users for Permissions Testing');
+  logTest('GET /v1/users - Get Users for Permissions Testing');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?limit=2', {
+    const response = await makeRequest('GET', '/v1/users?limit=2', {
       headers: authHeaders,
     });
 
@@ -149,10 +149,10 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create permission - Current behavior (may fail with 422 if user context is invalid)
-  logTest('POST /api/v1/permissions - Create Permission (Current Behavior)');
+  logTest('POST /v1/permissions - Create Permission (Current Behavior)');
   try {
     const now = Date.now();
-    const response = await makeRequest('POST', '/api/v1/permissions', {
+    const response = await makeRequest('POST', '/v1/permissions', {
       headers: authHeaders,
       body: {
         ownerId: ownerUserId,
@@ -188,9 +188,9 @@ async function runTests() {
   }
 
   // Test 1b: Create empty permission (no dates, no entities) - allowed for INDIVIDUAL
-  logTest('POST /api/v1/permissions - Create Empty INDIVIDUAL Permission');
+  logTest('POST /v1/permissions - Create Empty INDIVIDUAL Permission');
   try {
-    const response = await makeRequest('POST', '/api/v1/permissions', {
+    const response = await makeRequest('POST', '/v1/permissions', {
       headers: authHeaders,
       body: {
         ownerId: ownerUserId,
@@ -216,10 +216,10 @@ async function runTests() {
   }
 
   // Test 1c: Create PROFILE_BASED permission (requires owner with profile)
-  logTest('POST /api/v1/permissions - Create PROFILE_BASED Permission');
+  logTest('POST /v1/permissions - Create PROFILE_BASED Permission');
   try {
     const now = Date.now();
-    const response = await makeRequest('POST', '/api/v1/permissions', {
+    const response = await makeRequest('POST', '/v1/permissions', {
       headers: authHeaders,
       body: {
         ownerId: ownerUserId,
@@ -247,9 +247,9 @@ async function runTests() {
   }
 
   // Test 2: Create permission - Missing ownerId
-  logTest('POST /api/v1/permissions - Create Permission (Missing OwnerId)');
+  logTest('POST /v1/permissions - Create Permission (Missing OwnerId)');
   try {
-    const response = await makeRequest('POST', '/api/v1/permissions', {
+    const response = await makeRequest('POST', '/v1/permissions', {
       headers: authHeaders,
       body: {
         createdById: createdByUserId,
@@ -270,11 +270,11 @@ async function runTests() {
 
   // Test 3: Create permission - Invalid date range (validTo before validFrom)
   logTest(
-    'POST /api/v1/permissions - Create Permission (Invalid Date Range)',
+    'POST /v1/permissions - Create Permission (Invalid Date Range)',
   );
   try {
     const now = Date.now();
-    const response = await makeRequest('POST', '/api/v1/permissions', {
+    const response = await makeRequest('POST', '/v1/permissions', {
       headers: authHeaders,
       body: {
         createdById: createdByUserId,
@@ -307,9 +307,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 4: List permissions - Success
-  logTest('GET /api/v1/permissions - List Permissions (Success)');
+  logTest('GET /v1/permissions - List Permissions (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/permissions', {
+    const response = await makeRequest('GET', '/v1/permissions', {
       headers: authHeaders,
     });
 
@@ -330,12 +330,12 @@ async function runTests() {
   // Test 5: Get permission by ID - Success
   if (createdPermissionId) {
     logTest(
-      'GET /api/v1/permissions/:id - Get Permission by ID (Success)',
+      'GET /v1/permissions/:id - Get Permission by ID (Success)',
     );
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/permissions/${createdPermissionId}`,
+        `/v1/permissions/${createdPermissionId}`,
         {
           headers: authHeaders,
         },
@@ -362,10 +362,10 @@ async function runTests() {
 
   // Test 6: Get permission by ID - Not found
   logTest(
-    'GET /api/v1/permissions/:id - Get Permission by ID (Not Found)',
+    'GET /v1/permissions/:id - Get Permission by ID (Not Found)',
   );
   try {
-    const response = await makeRequest('GET', '/api/v1/permissions/999999', {
+    const response = await makeRequest('GET', '/v1/permissions/999999', {
       headers: authHeaders,
     });
 
@@ -391,11 +391,11 @@ async function runTests() {
 
   // Test 7: Update permission - Success
   if (createdPermissionId) {
-    logTest('PUT /api/v1/permissions/:id - Update Permission (Success)');
+    logTest('PUT /v1/permissions/:id - Update Permission (Success)');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/permissions/${createdPermissionId}`,
+        `/v1/permissions/${createdPermissionId}`,
         {
           headers: authHeaders,
           body: {
@@ -426,11 +426,11 @@ async function runTests() {
 
   // Test 7b: Update permission type to PROFILE_BASED
   if (createdPermissionId) {
-    logTest('PUT /api/v1/permissions/:id - Update Permission type to PROFILE_BASED');
+    logTest('PUT /v1/permissions/:id - Update Permission type to PROFILE_BASED');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/permissions/${createdPermissionId}`,
+        `/v1/permissions/${createdPermissionId}`,
         {
           headers: authHeaders,
           body: {
@@ -453,11 +453,11 @@ async function runTests() {
 
   // Test 7c: Update permission type to INDIVIDUAL
   if (createdPermissionId) {
-    logTest('PUT /api/v1/permissions/:id - Update Permission type to INDIVIDUAL');
+    logTest('PUT /v1/permissions/:id - Update Permission type to INDIVIDUAL');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/permissions/${createdPermissionId}`,
+        `/v1/permissions/${createdPermissionId}`,
         {
           headers: authHeaders,
           body: {
@@ -478,11 +478,11 @@ async function runTests() {
 
   // Test 7d: Update permission with spaces/subspaces
   if (createdPermissionId) {
-    logTest('PUT /api/v1/permissions/:id - Update with spaces and subSpaces');
+    logTest('PUT /v1/permissions/:id - Update with spaces and subSpaces');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/permissions/${createdPermissionId}`,
+        `/v1/permissions/${createdPermissionId}`,
         {
           headers: authHeaders,
           body: {
@@ -507,11 +507,11 @@ async function runTests() {
 
   // Test 7e: Change from PROFILE_BASED to INDIVIDUAL with spaces
   if (createdPermissionId) {
-    logTest('PUT /api/v1/permissions/:id - Change from PROFILE_BASED to INDIVIDUAL with spaces');
+    logTest('PUT /v1/permissions/:id - Change from PROFILE_BASED to INDIVIDUAL with spaces');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/permissions/${createdPermissionId}`,
+        `/v1/permissions/${createdPermissionId}`,
         {
           headers: authHeaders,
           body: {
@@ -535,12 +535,12 @@ async function runTests() {
 
   // Test 8: Update permission - Not found (current behavior returns 400 for invalid ID)
   logTest(
-    'PUT /api/v1/permissions/:id - Update Permission (Not Found / Invalid ID)',
+    'PUT /v1/permissions/:id - Update Permission (Not Found / Invalid ID)',
   );
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/permissions/999999',
+      '/v1/permissions/999999',
       {
         headers: authHeaders,
         body: {
@@ -574,12 +574,12 @@ async function runTests() {
   // Test 9: Delete permission - Success
   if (createdPermissionId) {
     logTest(
-      'DELETE /api/v1/permissions/:id - Delete Permission (Success)',
+      'DELETE /v1/permissions/:id - Delete Permission (Success)',
     );
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/permissions/${createdPermissionId}`,
+        `/v1/permissions/${createdPermissionId}`,
         {
           headers: authHeaders,
         },
@@ -600,12 +600,12 @@ async function runTests() {
 
   // Test 10: Delete permission - Not found
   logTest(
-    'DELETE /api/v1/permissions/:id - Delete Permission (Not Found)',
+    'DELETE /v1/permissions/:id - Delete Permission (Not Found)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/permissions/999999',
+      '/v1/permissions/999999',
       {
         headers: authHeaders,
       },
@@ -624,9 +624,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/permissions?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/permissions?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/permissions?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/permissions?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -648,10 +648,10 @@ async function runTests() {
 
   // Test 11: Create permission without token
   logTest(
-    'POST /api/v1/permissions - Create Permission without Token (401)',
+    'POST /v1/permissions - Create Permission without Token (401)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/permissions', {
+    const response = await makeRequest('POST', '/v1/permissions', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         createdById: createdByUserId,
@@ -673,12 +673,12 @@ async function runTests() {
 
   // Test 12: Get permission without token
   logTest(
-    'GET /api/v1/permissions/:id - Get Permission without Token (401)',
+    'GET /v1/permissions/:id - Get Permission without Token (401)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      `/api/v1/permissions/${createdPermissionId || 1}`,
+      `/v1/permissions/${createdPermissionId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },
@@ -698,12 +698,12 @@ async function runTests() {
 
   // Test 13: Update permission without token
   logTest(
-    'PUT /api/v1/permissions/:id - Update Permission without Token (401)',
+    'PUT /v1/permissions/:id - Update Permission without Token (401)',
   );
   try {
     const response = await makeRequest(
       'PUT',
-      `/api/v1/permissions/${createdPermissionId || 1}`,
+      `/v1/permissions/${createdPermissionId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
@@ -726,12 +726,12 @@ async function runTests() {
 
   // Test 14: Delete permission without token
   logTest(
-    'DELETE /api/v1/permissions/:id - Delete Permission without Token (401)',
+    'DELETE /v1/permissions/:id - Delete Permission without Token (401)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      `/api/v1/permissions/${createdPermissionId || 1}`,
+      `/v1/permissions/${createdPermissionId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },

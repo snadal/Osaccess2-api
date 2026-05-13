@@ -1,6 +1,6 @@
 /**
  * Staff Management Keys E2E Tests
- * Tests /api/v1/extensions/staff/keys
+ * Tests /v1/extensions/staff/keys
  * - Requires methodId and lockSlotId. Uses first method and lock slot from lists if available.
  */
 
@@ -30,9 +30,9 @@ async function runTests() {
     Authorization: `Bearer ${adminToken}`,
   });
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -48,11 +48,11 @@ async function runTests() {
     exit();
   }
 
-  logTest('GET /api/v1/extensions/staff/methods - Get method for key');
+  logTest('GET /v1/extensions/staff/methods - Get method for key');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/methods?limit=1',
+      '/v1/extensions/staff/methods?limit=1',
       { headers: authHeaders() },
     );
     if (response.status === 200 && response.body.data?.length > 0) {
@@ -65,11 +65,11 @@ async function runTests() {
     logFail('Get methods', error.message);
   }
 
-  logTest('GET /api/v1/lock-slots - Get lock slot for key');
+  logTest('GET /v1/lock-slots - Get lock slot for key');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/lock-slots?limit=1',
+      '/v1/lock-slots?limit=1',
       { headers: authHeaders() },
     );
     if (response.status === 200 && response.body.data?.length > 0) {
@@ -83,11 +83,11 @@ async function runTests() {
   }
 
   if (methodId && lockSlotId) {
-    logTest('POST /api/v1/extensions/staff/keys - Create (no extension)');
+    logTest('POST /v1/extensions/staff/keys - Create (no extension)');
     try {
       const response = await makeRequest(
         'POST',
-        '/api/v1/extensions/staff/keys',
+        '/v1/extensions/staff/keys',
         {
           headers: authHeaders(),
           body: {
@@ -110,11 +110,11 @@ async function runTests() {
     }
   }
 
-  logTest('GET /api/v1/extensions/staff/keys - List');
+  logTest('GET /v1/extensions/staff/keys - List');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/keys',
+      '/v1/extensions/staff/keys',
       { headers: authHeaders() },
     );
     if (response.status === 200 && Array.isArray(response.body.data)) {
@@ -127,11 +127,11 @@ async function runTests() {
   }
 
   if (createdKeyId) {
-    logTest('GET /api/v1/extensions/staff/keys/:id - Get');
+    logTest('GET /v1/extensions/staff/keys/:id - Get');
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/extensions/staff/keys/${createdKeyId}`,
+        `/v1/extensions/staff/keys/${createdKeyId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 && response.body.data?.id === createdKeyId) {
@@ -143,11 +143,11 @@ async function runTests() {
       logFail('Get key', error.message);
     }
 
-    logTest('PUT /api/v1/extensions/staff/keys/:id - Update');
+    logTest('PUT /v1/extensions/staff/keys/:id - Update');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/extensions/staff/keys/${createdKeyId}`,
+        `/v1/extensions/staff/keys/${createdKeyId}`,
         {
           headers: authHeaders(),
           body: { value: `key_updated_${Date.now()}` },
@@ -162,11 +162,11 @@ async function runTests() {
       logFail('Update key', error.message);
     }
 
-    logTest('DELETE /api/v1/extensions/staff/keys/:id - Delete');
+    logTest('DELETE /v1/extensions/staff/keys/:id - Delete');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/extensions/staff/keys/${createdKeyId}`,
+        `/v1/extensions/staff/keys/${createdKeyId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 || response.status === 204) {
@@ -181,11 +181,11 @@ async function runTests() {
 
   // Validation: Missing methodId (only when we have lockSlotId to avoid early fail)
   if (lockSlotId) {
-    logTest('POST /api/v1/extensions/staff/keys - Missing methodId (400)');
+    logTest('POST /v1/extensions/staff/keys - Missing methodId (400)');
     try {
       const response = await makeRequest(
         'POST',
-        '/api/v1/extensions/staff/keys',
+        '/v1/extensions/staff/keys',
         {
           headers: authHeaders(),
           body: { lockSlotId },
@@ -202,11 +202,11 @@ async function runTests() {
   }
 
   // Get non-existent
-  logTest('GET /api/v1/extensions/staff/keys/999999 - Not Found (404)');
+  logTest('GET /v1/extensions/staff/keys/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/keys/999999',
+      '/v1/extensions/staff/keys/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404) {
@@ -219,11 +219,11 @@ async function runTests() {
   }
 
   // Update non-existent
-  logTest('PUT /api/v1/extensions/staff/keys/999999 - Not Found (404)');
+  logTest('PUT /v1/extensions/staff/keys/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/extensions/staff/keys/999999',
+      '/v1/extensions/staff/keys/999999',
       {
         headers: authHeaders(),
         body: { value: 'updated' },
@@ -239,11 +239,11 @@ async function runTests() {
   }
 
   // Delete non-existent
-  logTest('DELETE /api/v1/extensions/staff/keys/999999 - Not Found (404)');
+  logTest('DELETE /v1/extensions/staff/keys/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/extensions/staff/keys/999999',
+      '/v1/extensions/staff/keys/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404 || response.status === 400) {
@@ -256,9 +256,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/extensions/staff/keys?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/extensions/staff/keys?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/extensions/staff/keys?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/extensions/staff/keys?fields=invalid-field', {
       headers: authHeaders(),
     });
     if (r.status === 400) {
@@ -270,11 +270,11 @@ async function runTests() {
     logFail('Invalid fields value', e.message);
   }
 
-  logTest('POST /api/v1/extensions/staff/keys - Without Token (401)');
+  logTest('POST /v1/extensions/staff/keys - Without Token (401)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/keys',
+      '/v1/extensions/staff/keys',
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: { methodId: 1, lockSlotId: 1 },

@@ -89,14 +89,14 @@ export class CreateRoleDto {
   @IsBoolean()
   accessProfileDelete?: boolean;
 
-  // HOTEL MANAGEMENT
+  // HOTEL EXTENSION
   @ApiPropertyOptional({
     type: Boolean,
     default: false,
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementEdit?: boolean;
+  hotelEdit?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -104,16 +104,16 @@ export class CreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementCreate?: boolean;
+  hotelCreate?: boolean;
 
-  // HOTEL MANAGEMENT
+  // HOTEL EXTENSION
   @ApiPropertyOptional({
     type: Boolean,
     default: false,
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementDelete?: boolean;
+  hotelDelete?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -121,7 +121,7 @@ export class CreateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementList?: boolean;
+  hotelList?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,

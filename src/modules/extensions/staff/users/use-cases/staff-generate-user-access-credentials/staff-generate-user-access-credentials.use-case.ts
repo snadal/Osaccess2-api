@@ -94,10 +94,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
       throw error;
     }
 
-    if (
-      user.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (user.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'User does not belong to Staff extension.',
       );
@@ -164,8 +161,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             await this.createAccessPolicyUseCase.execute({
               createdById: user.id,
               ownerId: user.id,
-              extension:
-                SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+              extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
               validFrom: new Date(),
               validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
               buildingIds: accessProfile.buildingIds || [],

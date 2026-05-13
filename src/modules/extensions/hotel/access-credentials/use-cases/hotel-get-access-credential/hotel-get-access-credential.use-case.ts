@@ -23,8 +23,7 @@ export class HotelGetAccessCredentialUseCase {
     const accessCredential = response.data;
 
     if (
-      accessCredential.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
+      accessCredential.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
     ) {
       throw new UnprocessableEntityException(
         'AccessCredential does not belong to Hotel extension.',

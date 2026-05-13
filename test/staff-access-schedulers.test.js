@@ -1,6 +1,6 @@
 /**
  * Staff access schedulers E2E tests
- * Tests /api/v1/extensions/staff/access-schedulers (no extension in body)
+ * Tests /v1/extensions/staff/access-schedulers (no extension in body)
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
@@ -17,7 +17,7 @@ const {
   handleFatalError,
 } = createTestContext();
 
-const minimalSchedulerPayload = (name) => ({
+const minimalAccessSchedulerPayload = (name) => ({
   name,
   isEnabled: true,
   timeRanges: [{ startTime: '09:00', endTime: '18:00' }],
@@ -30,18 +30,18 @@ const minimalSchedulerPayload = (name) => ({
 });
 
 async function runTests() {
-  printHeader('Staff Management Schedulers E2E Tests');
+  printHeader('Staff extension — access schedulers E2E');
 
   let adminToken = null;
-  let createdSchedulerId = null;
+  let createdAccessSchedulerId = null;
   const authHeaders = () => ({
     'x-tenant-id': TENANT_ID,
     Authorization: `Bearer ${adminToken}`,
   });
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -57,101 +57,101 @@ async function runTests() {
     exit();
   }
 
-  logTest('POST /api/v1/extensions/staff/access-schedulers - Create (no extension)');
+  logTest('POST /v1/extensions/staff/access-schedulers - Create (no extension)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/access-schedulers',
+      '/v1/extensions/staff/access-schedulers',
       {
         headers: authHeaders(),
-        body: minimalSchedulerPayload(`StaffScheduler_${Date.now()}`),
+        body: minimalAccessSchedulerPayload(`StaffAccessScheduler_${Date.now()}`),
       },
     );
     if (response.status === 201 && response.body.data?.id) {
-      createdSchedulerId = response.body.data.id;
-      logPass(`Scheduler created (ID: ${createdSchedulerId})`);
+      createdAccessSchedulerId = response.body.data.id;
+      logPass(`Access scheduler created (ID: ${createdAccessSchedulerId})`);
     } else {
-      logFail('Create scheduler', `Expected 201, received ${response.status}`);
+      logFail('Create access scheduler', `Expected 201, received ${response.status}`);
     }
   } catch (error) {
-    logFail('Create scheduler', error.message);
+    logFail('Create access scheduler', error.message);
   }
 
-  logTest('GET /api/v1/extensions/staff/access-schedulers - List');
+  logTest('GET /v1/extensions/staff/access-schedulers - List');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/access-schedulers',
+      '/v1/extensions/staff/access-schedulers',
       { headers: authHeaders() },
     );
     if (response.status === 200 && Array.isArray(response.body.data)) {
-      logPass(`List retrieved (${response.body.data.length} schedulers)`);
+      logPass(`List retrieved (${response.body.data.length} access schedulers)`);
     } else {
-      logFail('List schedulers', `Expected 200, received ${response.status}`);
+      logFail('List access schedulers', `Expected 200, received ${response.status}`);
     }
   } catch (error) {
-    logFail('List schedulers', error.message);
+    logFail('List access schedulers', error.message);
   }
 
-  if (createdSchedulerId) {
-    logTest('GET /api/v1/extensions/staff/access-schedulers/:id - Get');
+  if (createdAccessSchedulerId) {
+    logTest('GET /v1/extensions/staff/access-schedulers/:id - Get');
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/extensions/staff/access-schedulers/${createdSchedulerId}`,
+        `/v1/extensions/staff/access-schedulers/${createdAccessSchedulerId}`,
         { headers: authHeaders() },
       );
-      if (response.status === 200 && response.body.data?.id === createdSchedulerId) {
-        logPass('Scheduler retrieved');
+      if (response.status === 200 && response.body.data?.id === createdAccessSchedulerId) {
+        logPass('Access scheduler retrieved');
       } else {
-        logFail('Get scheduler', `Expected 200, received ${response.status}`);
+        logFail('Get access scheduler', `Expected 200, received ${response.status}`);
       }
     } catch (error) {
-      logFail('Get scheduler', error.message);
+      logFail('Get access scheduler', error.message);
     }
 
-    logTest('PUT /api/v1/extensions/staff/access-schedulers/:id - Update');
+    logTest('PUT /v1/extensions/staff/access-schedulers/:id - Update');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/extensions/staff/access-schedulers/${createdSchedulerId}`,
+        `/v1/extensions/staff/access-schedulers/${createdAccessSchedulerId}`,
         {
           headers: authHeaders(),
-          body: { name: `StaffScheduler_Updated_${Date.now()}` },
+          body: { name: `StaffAccessScheduler_Updated_${Date.now()}` },
         },
       );
       if (response.status === 200) {
-        logPass('Scheduler updated');
+        logPass('Access scheduler updated');
       } else {
-        logFail('Update scheduler', `Expected 200, received ${response.status}`);
+        logFail('Update access scheduler', `Expected 200, received ${response.status}`);
       }
     } catch (error) {
-      logFail('Update scheduler', error.message);
+      logFail('Update access scheduler', error.message);
     }
 
-    logTest('DELETE /api/v1/extensions/staff/access-schedulers/:id - Delete');
+    logTest('DELETE /v1/extensions/staff/access-schedulers/:id - Delete');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/extensions/staff/access-schedulers/${createdSchedulerId}`,
+        `/v1/extensions/staff/access-schedulers/${createdAccessSchedulerId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 || response.status === 204) {
-        logPass('Scheduler deleted');
+        logPass('Access scheduler deleted');
       } else {
-        logFail('Delete scheduler', `Expected 200/204, received ${response.status}`);
+        logFail('Delete access scheduler', `Expected 200/204, received ${response.status}`);
       }
     } catch (error) {
-      logFail('Delete scheduler', error.message);
+      logFail('Delete access scheduler', error.message);
     }
   }
 
   // Validation: Missing name
-  logTest('POST /api/v1/extensions/staff/access-schedulers - Missing name (400)');
+  logTest('POST /v1/extensions/staff/access-schedulers - Missing name (400)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/access-schedulers',
+      '/v1/extensions/staff/access-schedulers',
       {
         headers: authHeaders(),
         body: {
@@ -171,15 +171,15 @@ async function runTests() {
   }
 
   // Get non-existent
-  logTest('GET /api/v1/extensions/staff/access-schedulers/999999 - Not Found (404)');
+  logTest('GET /v1/extensions/staff/access-schedulers/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/access-schedulers/999999',
+      '/v1/extensions/staff/access-schedulers/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404) {
-      logPass('Returns 404 for non-existent scheduler');
+      logPass('Returns 404 for non-existent access scheduler');
     } else {
       logFail('Get non-existent', `Expected 404, received ${response.status}`);
     }
@@ -188,18 +188,18 @@ async function runTests() {
   }
 
   // Update non-existent
-  logTest('PUT /api/v1/extensions/staff/access-schedulers/999999 - Not Found (404)');
+  logTest('PUT /v1/extensions/staff/access-schedulers/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/extensions/staff/access-schedulers/999999',
+      '/v1/extensions/staff/access-schedulers/999999',
       {
         headers: authHeaders(),
         body: { name: 'NotFound' },
       },
     );
     if (response.status === 404 || response.status === 400) {
-      logPass(`Returns 404/400 for non-existent scheduler (${response.status})`);
+      logPass(`Returns 404/400 for non-existent access scheduler (${response.status})`);
     } else {
       logFail('Update non-existent', `Expected 404/400, received ${response.status}`);
     }
@@ -208,15 +208,15 @@ async function runTests() {
   }
 
   // Delete non-existent
-  logTest('DELETE /api/v1/extensions/staff/access-schedulers/999999 - Not Found (404)');
+  logTest('DELETE /v1/extensions/staff/access-schedulers/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/extensions/staff/access-schedulers/999999',
+      '/v1/extensions/staff/access-schedulers/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404 || response.status === 400) {
-      logPass(`Returns 404/400 for non-existent scheduler (${response.status})`);
+      logPass(`Returns 404/400 for non-existent access scheduler (${response.status})`);
     } else {
       logFail('Delete non-existent', `Expected 404/400, received ${response.status}`);
     }
@@ -225,9 +225,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/extensions/staff/access-schedulers?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/extensions/staff/access-schedulers?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/extensions/staff/access-schedulers?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/extensions/staff/access-schedulers?fields=invalid-field', {
       headers: authHeaders(),
     });
     if (r.status === 400) {
@@ -239,14 +239,14 @@ async function runTests() {
     logFail('Invalid fields value', e.message);
   }
 
-  logTest('POST /api/v1/extensions/staff/access-schedulers - Without Token (401)');
+  logTest('POST /v1/extensions/staff/access-schedulers - Without Token (401)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/access-schedulers',
+      '/v1/extensions/staff/access-schedulers',
       {
         headers: { 'x-tenant-id': TENANT_ID },
-        body: minimalSchedulerPayload('Unauth'),
+        body: minimalAccessSchedulerPayload('Unauth'),
       },
     );
     if (response.status === 401) {
@@ -258,7 +258,7 @@ async function runTests() {
     logFail('Create without token', error.message);
   }
 
-  printSummary('Staff Management Schedulers E2E Tests');
+  printSummary('Staff extension — access schedulers E2E');
   exit();
 }
 

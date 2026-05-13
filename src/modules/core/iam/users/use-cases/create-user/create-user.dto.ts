@@ -31,7 +31,7 @@ export class CreateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  schedulerId?: number;
+  accessSchedulerId?: number;
 
   @ApiProperty({
     type: String,

@@ -12,70 +12,70 @@
  * SETUP PHASE:
  * ------------
  * 1. Admin Login
- *    - POST /api/v1/extensions/auth/login
+ *    - POST /v1/extensions/iam/auth/login
  * 
  * 2. Get Test User ID
- *    - GET /api/v1/users - Get User ID for Testing
+ *    - GET /v1/users - Get User ID for Testing
  * 
  * SECTION 1: CREATE ROLE CLEAN (ONLY NAME)
  * -----------------------------------------
- * - POST /api/v1/roles - Create Role (Clean, Only Name)
+ * - POST /v1/roles - Create Role (Clean, Only Name)
  * 
  * SECTION 2: ADD USER TO ROLE
  * -----------------------------
- * - PUT /api/v1/roles/:id - Add User to Role
+ * - PUT /v1/roles/:id - Add User to Role
  *   - Verify user was added correctly
  * 
  * SECTION 3: UPDATE PERMISSIONS
  * ------------------------------
- * - PUT /api/v1/roles/:id - Update Permissions
+ * - PUT /v1/roles/:id - Update Permissions
  *   - Verify permissions were updated
  *   - Verify user relation was preserved
  * 
  * SECTION 4: REMOVE USER FROM ROLE
  * ----------------------------------
- * - PUT /api/v1/roles/:id - Remove User from Role
+ * - PUT /v1/roles/:id - Remove User from Role
  *   - Verify user relation was removed
  * 
  * SECTION 5: UPDATE NAME ONLY (PRESERVE RELATIONS)
  * -------------------------------------------------
- * - PUT /api/v1/roles/:id - Update Name Only
+ * - PUT /v1/roles/:id - Update Name Only
  *   - Verify user relation is preserved
  * 
  * SECTION 6: CREATE ROLE WITH DUPLICATE NAME
  * -------------------------------------------
- * - POST /api/v1/roles - Create Role with Duplicate Name
+ * - POST /v1/roles - Create Role with Duplicate Name
  *   - Should fail with 409/400
  * 
  * SECTION 7: UPDATE TO DUPLICATE NAME
  * ------------------------------------
- * - POST /api/v1/roles - Create Second Role
- * - PUT /api/v1/roles/:id - Update to Duplicate Name
+ * - POST /v1/roles - Create Second Role
+ * - PUT /v1/roles/:id - Update to Duplicate Name
  *   - Should fail with 409/400
  * 
  * SECTION 8: ADDITIONAL IMPORTANT TESTS
  * -------------------------------------
- * - POST /api/v1/roles - Create Role with Empty Name (400)
- * - POST /api/v1/roles - Create Role without Name (400)
- * - PUT /api/v1/roles/:id - Update Role with Empty Name (400)
- * - GET /api/v1/roles/:id - Get Role (Not Found - 404)
- * - PUT /api/v1/roles/:id - Update Role (Not Found - 404)
- * - GET /api/v1/roles - List Roles (With Pagination)
- * - PUT /api/v1/roles/:id - Update Role with Invalid User ID (400/404)
- * - PUT /api/v1/roles/:id - Update Permissions Only (Preserve Relations)
+ * - POST /v1/roles - Create Role with Empty Name (400)
+ * - POST /v1/roles - Create Role without Name (400)
+ * - PUT /v1/roles/:id - Update Role with Empty Name (400)
+ * - GET /v1/roles/:id - Get Role (Not Found - 404)
+ * - PUT /v1/roles/:id - Update Role (Not Found - 404)
+ * - GET /v1/roles - List Roles (With Pagination)
+ * - PUT /v1/roles/:id - Update Role with Invalid User ID (400/404)
+ * - PUT /v1/roles/:id - Update Permissions Only (Preserve Relations)
  * 
  * SECTION 9: AUTHENTICATION TESTS
  * ---------------------------------
- * - POST /api/v1/roles - Create Role without Token (401)
- * - GET /api/v1/roles/:id - Get Role without Token (401)
- * - PUT /api/v1/roles/:id - Update Role without Token (401)
- * - DELETE /api/v1/roles/:id - Delete Role without Token (401)
- * - DELETE /api/v1/roles/:id - Delete Role (Not Found) (404)
+ * - POST /v1/roles - Create Role without Token (401)
+ * - GET /v1/roles/:id - Get Role without Token (401)
+ * - PUT /v1/roles/:id - Update Role without Token (401)
+ * - DELETE /v1/roles/:id - Delete Role without Token (401)
+ * - DELETE /v1/roles/:id - Delete Role (Not Found) (404)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/roles/:id - Delete Second Role
- * - DELETE /api/v1/roles/:id - Delete Main Role
+ * - DELETE /v1/roles/:id - Delete Second Role
+ * - DELETE /v1/roles/:id - Delete Main Role
  * 
  * ============================================================================
  */
@@ -106,9 +106,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -138,9 +138,9 @@ async function runTests() {
   log('[SETUP] Get User ID for Testing', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('GET /api/v1/users - Get User ID for Testing');
+  logTest('GET /v1/users - Get User ID for Testing');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?limit=1', {
+    const response = await makeRequest('GET', '/v1/users?limit=1', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -165,9 +165,9 @@ async function runTests() {
   log('[SECTION] Create Clean Role (Only Name)', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/roles - Create Role (Clean, Only Name)');
+  logTest('POST /v1/roles - Create Role (Clean, Only Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/roles', {
+    const response = await makeRequest('POST', '/v1/roles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -202,9 +202,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdRoleId && createdUserId) {
-    logTest('PUT /api/v1/roles/:id - Add User to Role');
+    logTest('PUT /v1/roles/:id - Add User to Role');
     try {
-      const response = await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -218,7 +218,7 @@ async function runTests() {
         logPass('User added to role successfully');
         
         // Verify user was added
-        const getResponse = await makeRequest('GET', `/api/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -250,9 +250,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdRoleId) {
-    logTest('PUT /api/v1/roles/:id - Update Permissions');
+    logTest('PUT /v1/roles/:id - Update Permissions');
     try {
-      const response = await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -269,7 +269,7 @@ async function runTests() {
         logPass('Permissions updated successfully');
         
         // Verify permissions were updated AND user was preserved
-        const getResponse = await makeRequest('GET', `/api/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -306,9 +306,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdRoleId) {
-    logTest('PUT /api/v1/roles/:id - Remove User from Role');
+    logTest('PUT /v1/roles/:id - Remove User from Role');
     try {
-      const response = await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -322,7 +322,7 @@ async function runTests() {
         logPass('User removed from role');
         
         // Verify user was removed
-        const getResponse = await makeRequest('GET', `/api/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -358,7 +358,7 @@ async function runTests() {
   if (createdRoleId && createdUserId) {
     // Add user back
     try {
-      await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -371,10 +371,10 @@ async function runTests() {
       // Continue anyway
     }
 
-    logTest('PUT /api/v1/roles/:id - Update Name Only');
+    logTest('PUT /v1/roles/:id - Update Name Only');
     const newName = `RenamedRole_${Date.now()}`;
     try {
-      const response = await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -389,7 +389,7 @@ async function runTests() {
         testRoleName = newName; // Update for later tests
         
         // Verify user relation is preserved
-        const getResponse = await makeRequest('GET', `/api/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -422,10 +422,10 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdRoleId) {
-    logTest('POST /api/v1/roles - Create Role with Duplicate Name');
+    logTest('POST /v1/roles - Create Role with Duplicate Name');
     try {
       // Get current role name
-      const getResponse = await makeRequest('GET', `/api/v1/roles/${createdRoleId}`, {
+      const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -435,7 +435,7 @@ async function runTests() {
       if (getResponse.status === 200 && getResponse.body.data) {
         const duplicateName = getResponse.body.data.name;
         
-        const response = await makeRequest('POST', '/api/v1/roles', {
+        const response = await makeRequest('POST', '/v1/roles', {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -467,9 +467,9 @@ async function runTests() {
 
   // Create role with upper-case name
   let caseInsensitiveRoleId = null;
-  logTest('POST /api/v1/roles - Create Role (Base Name for Case-Insensitive Test)');
+  logTest('POST /v1/roles - Create Role (Base Name for Case-Insensitive Test)');
   try {
-    const response = await makeRequest('POST', '/api/v1/roles', {
+    const response = await makeRequest('POST', '/v1/roles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -501,10 +501,10 @@ async function runTests() {
   // Attempt to create role with same name but different casing
   if (caseInsensitiveRoleId) {
     logTest(
-      'POST /api/v1/roles - Create Role (Duplicate Name with Different Casing)',
+      'POST /v1/roles - Create Role (Duplicate Name with Different Casing)',
     );
     try {
-      const response = await makeRequest('POST', '/api/v1/roles', {
+      const response = await makeRequest('POST', '/v1/roles', {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -544,9 +544,9 @@ async function runTests() {
   let secondRoleId = null;
 
   // Create second role
-  logTest('POST /api/v1/roles - Create Second Role');
+  logTest('POST /v1/roles - Create Second Role');
   try {
-    const response = await makeRequest('POST', '/api/v1/roles', {
+    const response = await makeRequest('POST', '/v1/roles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -569,10 +569,10 @@ async function runTests() {
 
   // Try to update second role to duplicate name
   if (secondRoleId && createdRoleId) {
-    logTest('PUT /api/v1/roles/:id - Update to Duplicate Name');
+    logTest('PUT /v1/roles/:id - Update to Duplicate Name');
     try {
       // Get first role name
-      const getResponse = await makeRequest('GET', `/api/v1/roles/${createdRoleId}`, {
+      const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -582,7 +582,7 @@ async function runTests() {
       if (getResponse.status === 200 && getResponse.body.data) {
         const duplicateName = getResponse.body.data.name;
         
-        const updateResponse = await makeRequest('PUT', `/api/v1/roles/${secondRoleId}`, {
+        const updateResponse = await makeRequest('PUT', `/v1/roles/${secondRoleId}`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -612,9 +612,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test: Create role with empty name
-  logTest('POST /api/v1/roles - Create Role with Empty Name');
+  logTest('POST /v1/roles - Create Role with Empty Name');
   try {
-    const response = await makeRequest('POST', '/api/v1/roles', {
+    const response = await makeRequest('POST', '/v1/roles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -635,9 +635,9 @@ async function runTests() {
   }
 
   // Test: Create role without name
-  logTest('POST /api/v1/roles - Create Role without Name');
+  logTest('POST /v1/roles - Create Role without Name');
   try {
-    const response = await makeRequest('POST', '/api/v1/roles', {
+    const response = await makeRequest('POST', '/v1/roles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -659,9 +659,9 @@ async function runTests() {
 
   // Test: Update role with empty name
   if (createdRoleId) {
-    logTest('PUT /api/v1/roles/:id - Update Role with Empty Name');
+    logTest('PUT /v1/roles/:id - Update Role with Empty Name');
     try {
-      const response = await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -682,9 +682,9 @@ async function runTests() {
   }
 
   // Test: Get role by ID - Not found
-  logTest('GET /api/v1/roles/:id - Get Role (Not Found)');
+  logTest('GET /v1/roles/:id - Get Role (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/roles/999999', {
+    const response = await makeRequest('GET', '/v1/roles/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -701,9 +701,9 @@ async function runTests() {
   }
 
   // Test: Update role - Not found
-  logTest('PUT /api/v1/roles/:id - Update Role (Not Found)');
+  logTest('PUT /v1/roles/:id - Update Role (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/roles/999999', {
+    const response = await makeRequest('PUT', '/v1/roles/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -723,9 +723,9 @@ async function runTests() {
   }
 
   // Test: List roles with pagination
-  logTest('GET /api/v1/roles - List Roles (With Pagination)');
+  logTest('GET /v1/roles - List Roles (With Pagination)');
   try {
-    const response = await makeRequest('GET', '/api/v1/roles?page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/roles?page=1&limit=5', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -743,9 +743,9 @@ async function runTests() {
 
   // Test: Update role with invalid user ID
   if (createdRoleId) {
-    logTest('PUT /api/v1/roles/:id - Update Role with Invalid User ID');
+    logTest('PUT /v1/roles/:id - Update Role with Invalid User ID');
     try {
-      const response = await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -767,10 +767,10 @@ async function runTests() {
 
   // Test: Update permissions only (preserve all relations)
   if (createdRoleId && createdUserId) {
-    logTest('PUT /api/v1/roles/:id - Update Permissions Only (Preserve Relations)');
+    logTest('PUT /v1/roles/:id - Update Permissions Only (Preserve Relations)');
     // Ensure user is added first
     try {
-      await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -784,7 +784,7 @@ async function runTests() {
     }
 
     try {
-      const response = await makeRequest('PUT', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -801,7 +801,7 @@ async function runTests() {
         logPass('Permissions updated successfully');
         
         // Verify user relation is preserved
-        const getResponse = await makeRequest('GET', `/api/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -838,9 +838,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test: Create role without authentication
-  logTest('POST /api/v1/roles - Create Role without Token (401)');
+  logTest('POST /v1/roles - Create Role without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/roles', {
+    const response = await makeRequest('POST', '/v1/roles', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         extension: DEFAULT_EXTENSION,
@@ -858,9 +858,9 @@ async function runTests() {
   }
 
   // Test: Get role without authentication
-  logTest('GET /api/v1/roles/:id - Get Role without Token (401)');
+  logTest('GET /v1/roles/:id - Get Role without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/roles/1', {
+    const response = await makeRequest('GET', '/v1/roles/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -874,9 +874,9 @@ async function runTests() {
   }
 
   // Test: Update role without authentication
-  logTest('PUT /api/v1/roles/:id - Update Role without Token (401)');
+  logTest('PUT /v1/roles/:id - Update Role without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/roles/1', {
+    const response = await makeRequest('PUT', '/v1/roles/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Update',
@@ -893,9 +893,9 @@ async function runTests() {
   }
 
   // Test: Delete role without authentication
-  logTest('DELETE /api/v1/roles/:id - Delete Role without Token (401)');
+  logTest('DELETE /v1/roles/:id - Delete Role without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/roles/1', {
+    const response = await makeRequest('DELETE', '/v1/roles/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -909,9 +909,9 @@ async function runTests() {
   }
 
   // Test: Delete role - Not found
-  logTest('DELETE /api/v1/roles/:id - Delete Role (Not Found)');
+  logTest('DELETE /v1/roles/:id - Delete Role (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/roles/999999', {
+    const response = await makeRequest('DELETE', '/v1/roles/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -928,9 +928,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/roles?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/roles?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/roles?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/roles?fields=invalid-field', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -955,9 +955,9 @@ async function runTests() {
 
   // Delete second role
   if (secondRoleId) {
-    logTest('DELETE /api/v1/roles/:id - Delete Second Role');
+    logTest('DELETE /v1/roles/:id - Delete Second Role');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/roles/${secondRoleId}`, {
+      const response = await makeRequest('DELETE', `/v1/roles/${secondRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -976,9 +976,9 @@ async function runTests() {
 
   // Delete main role
   if (createdRoleId) {
-    logTest('DELETE /api/v1/roles/:id - Delete Main Role');
+    logTest('DELETE /v1/roles/:id - Delete Main Role');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/roles/${createdRoleId}`, {
+      const response = await makeRequest('DELETE', `/v1/roles/${createdRoleId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,

@@ -20,10 +20,7 @@ export class StaffGetAccessKeyUseCase {
     const response = await this.getAccessKeyUseCase.execute(dto);
     const key = response.data;
 
-    if (
-      key.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (key.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'AccessKey does not belong to Staff extension.',
       );

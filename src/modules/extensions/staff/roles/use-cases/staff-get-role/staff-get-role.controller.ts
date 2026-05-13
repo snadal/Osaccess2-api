@@ -34,10 +34,7 @@ export class StaffGetRoleController {
       id,
     });
 
-    if (
-      response.data.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (response.data.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'Role does not belong to Staff extension.',
       );

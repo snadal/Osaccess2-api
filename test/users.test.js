@@ -11,73 +11,73 @@
  * 
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login for CRUD Operations
+ * - POST /v1/extensions/iam/auth/login - Admin Login for CRUD Operations
  * 
  * SECTION 1: USER CRUD TESTS
  * ---------------------------
  * CREATE OPERATIONS:
- * - POST /api/v1/users - Create User (Success)
- * - POST /api/v1/users - Create User (Missing Name) (400)
- * - POST /api/v1/users - Create User (Empty Name) (400)
- * - POST /api/v1/users - Create User (Invalid Role) (400)
- * - POST /api/v1/users - Create User (Invalid Extension) (400)
- * - POST /api/v1/users - Create User (Invalid Email) (400)
- * - POST /api/v1/users - Create User (Duplicate Email) (409/400)
- * - POST /api/v1/users - Create User (All Fields)
- * - POST /api/v1/users - Create User (GUEST Role, No Email/Password)
- * - POST /api/v1/users - Create User (Missing Email/Password for Non-GUEST) (400)
- * - POST /api/v1/users - Create Multiple Users
+ * - POST /v1/users - Create User (Success)
+ * - POST /v1/users - Create User (Missing Name) (400)
+ * - POST /v1/users - Create User (Empty Name) (400)
+ * - POST /v1/users - Create User (Invalid Role) (400)
+ * - POST /v1/users - Create User (Invalid Extension) (400)
+ * - POST /v1/users - Create User (Invalid Email) (400)
+ * - POST /v1/users - Create User (Duplicate Email) (409/400)
+ * - POST /v1/users - Create User (All Fields)
+ * - POST /v1/users - Create User (GUEST Role, No Email/Password)
+ * - POST /v1/users - Create User (Missing Email/Password for Non-GUEST) (400)
+ * - POST /v1/users - Create Multiple Users
  * 
  * READ OPERATIONS:
- * - GET /api/v1/users/:id - Get User by ID (Success)
- * - GET /api/v1/users/:id - Get User (Invalid ID Format) (400)
- * - GET /api/v1/users/:id - Get User by ID (Not Found) (404)
- * - GET /api/v1/users - List Users (Success)
- * - GET /api/v1/users - List Users (With Pagination)
- * - GET /api/v1/users - List Users (Filtered by Roles)
- * - GET /api/v1/users - List Users (Filtered by Extensions)
- * - GET /api/v1/users - List Users (Filtered by IDs)
- * - GET /api/v1/users - List Users (includeDeleted = true)
- * - GET /api/v1/users - List Users (Combined Filters)
+ * - GET /v1/users/:id - Get User by ID (Success)
+ * - GET /v1/users/:id - Get User (Invalid ID Format) (400)
+ * - GET /v1/users/:id - Get User by ID (Not Found) (404)
+ * - GET /v1/users - List Users (Success)
+ * - GET /v1/users - List Users (With Pagination)
+ * - GET /v1/users - List Users (Filtered by Roles)
+ * - GET /v1/users - List Users (Filtered by Extensions)
+ * - GET /v1/users - List Users (Filtered by IDs)
+ * - GET /v1/users - List Users (includeDeleted = true)
+ * - GET /v1/users - List Users (Combined Filters)
  * 
  * UPDATE OPERATIONS:
- * - PUT /api/v1/users/:id - Update User (Success)
- * - PUT /api/v1/users/:id - Update User (Invalid ID) (404)
- * - PUT /api/v1/users/:id - Update User (Invalid Email) (400)
- * - PUT /api/v1/users/:id - Update User (Change Role)
- * - PUT /api/v1/users/:id - Update User (Change Extension)
- * - PUT /api/v1/users/:id - Update User (Change Password)
- * - PUT /api/v1/users/:id - Update User (Multiple Fields)
- * - PUT /api/v1/users/:id - Update User (Empty Body)
- * - PUT /api/v1/users/:id - Update User (Invalid Role) (400)
- * - PUT /api/v1/users/:id - Update User (Invalid Extension) (400)
+ * - PUT /v1/users/:id - Update User (Success)
+ * - PUT /v1/users/:id - Update User (Invalid ID) (404)
+ * - PUT /v1/users/:id - Update User (Invalid Email) (400)
+ * - PUT /v1/users/:id - Update User (Change Role)
+ * - PUT /v1/users/:id - Update User (Change Extension)
+ * - PUT /v1/users/:id - Update User (Change Password)
+ * - PUT /v1/users/:id - Update User (Multiple Fields)
+ * - PUT /v1/users/:id - Update User (Empty Body)
+ * - PUT /v1/users/:id - Update User (Invalid Role) (400)
+ * - PUT /v1/users/:id - Update User (Invalid Extension) (400)
  * 
  * AUTHENTICATION TESTS:
- * - POST /api/v1/users - Create User without Token (401)
- * - GET /api/v1/users/:id - Get User without Token (401)
+ * - POST /v1/users - Create User without Token (401)
+ * - GET /v1/users/:id - Get User without Token (401)
  * 
  * SECTION 2: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/extensions/auth/login - Login with Created User (Success)
- * - POST /api/v1/extensions/auth/login - Login with Wrong Password (401)
- * - POST /api/v1/extensions/auth/login - Login with Wrong Email (401)
- * - GET /api/v1/users/me - Get Current User with Token (Success)
- * - GET /api/v1/users/me - Get Current User without Token (401)
- * - GET /api/v1/users/me - Get Current User with Invalid Token (401)
- * - PUT /api/v1/users/:id - Update User with Token (Success)
- * - DELETE /api/v1/users/:id - Delete User (Success)
- * - POST /api/v1/extensions/auth/login - Login with Deleted User (401)
- * - GET /api/v1/users/:id - Get Deleted User (404)
+ * - POST /v1/extensions/iam/auth/login - Login with Created User (Success)
+ * - POST /v1/extensions/iam/auth/login - Login with Wrong Password (401)
+ * - POST /v1/extensions/iam/auth/login - Login with Wrong Email (401)
+ * - GET /v1/users/me - Get Current User with Token (Success)
+ * - GET /v1/users/me - Get Current User without Token (401)
+ * - GET /v1/users/me - Get Current User with Invalid Token (401)
+ * - PUT /v1/users/:id - Update User with Token (Success)
+ * - DELETE /v1/users/:id - Delete User (Success)
+ * - POST /v1/extensions/iam/auth/login - Login with Deleted User (401)
+ * - GET /v1/users/:id - Get Deleted User (404)
  * 
  * SECTION 3: VALIDATION EDGE CASES
  * ---------------------------------
- * - GET /api/v1/users - List Users (Invalid Pagination) (400)
- * - PUT /api/v1/users/:id - Update User (Invalid ID Format) (400)
- * - DELETE /api/v1/users/:id - Delete User (Invalid ID Format) (400)
- * - DELETE /api/v1/users/:id - Delete User (Not Found) (404)
- * - DELETE /api/v1/users/:id - Delete User without Token (401)
- * - PUT /api/v1/users/:id - Update User without Token (401)
- * - GET /api/v1/users - List Users without Token (401)
+ * - GET /v1/users - List Users (Invalid Pagination) (400)
+ * - PUT /v1/users/:id - Update User (Invalid ID Format) (400)
+ * - DELETE /v1/users/:id - Delete User (Invalid ID Format) (400)
+ * - DELETE /v1/users/:id - Delete User (Not Found) (404)
+ * - DELETE /v1/users/:id - Delete User without Token (401)
+ * - PUT /v1/users/:id - Update User without Token (401)
+ * - GET /v1/users - List Users without Token (401)
  * 
  * ============================================================================
  */
@@ -91,7 +91,7 @@ const DEFAULT_EXTENSION = 'STAFF';
 
 // Helper to get auth token
 async function login(email, password, tenantId = 'alex') {
-  const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+  const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
     headers: { 'x-tenant-id': tenantId },
     body: { email, password },
   });
@@ -116,9 +116,9 @@ async function runTests() {
   log('[SETUP] Initial Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login for CRUD Operations');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login for CRUD Operations');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -149,9 +149,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create user - Success
-  logTest('POST /api/v1/users - Create User (Success)');
+  logTest('POST /v1/users - Create User (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -181,9 +181,9 @@ async function runTests() {
   }
 
   // Test 2: Create user - Missing required fields
-  logTest('POST /api/v1/users - Create User (Missing Name)');
+  logTest('POST /v1/users - Create User (Missing Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -205,9 +205,9 @@ async function runTests() {
   }
 
   // Test 2.1: Create user - Empty name
-  logTest('POST /api/v1/users - Create User (Empty Name)');
+  logTest('POST /v1/users - Create User (Empty Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -230,9 +230,9 @@ async function runTests() {
   }
 
   // Test 2.2: Create user - Invalid role enum
-  logTest('POST /api/v1/users - Create User (Invalid Role)');
+  logTest('POST /v1/users - Create User (Invalid Role)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -256,9 +256,9 @@ async function runTests() {
   }
 
   // Test 2.3: Create user - Invalid extension enum
-  logTest('POST /api/v1/users - Create User (Invalid Extension)');
+  logTest('POST /v1/users - Create User (Invalid Extension)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -281,9 +281,9 @@ async function runTests() {
   }
 
   // Test 2.4: Create user - OSAccess account without password (should fail)
-  logTest('POST /api/v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
+  logTest('POST /v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -312,9 +312,9 @@ async function runTests() {
   }
 
   // Test 2.6: Create user - OSAccess account without email (should fail)
-  logTest('POST /api/v1/users - Create User (hasOSAccessAccount = true, Missing Email)');
+  logTest('POST /v1/users - Create User (hasOSAccessAccount = true, Missing Email)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -343,9 +343,9 @@ async function runTests() {
   }
 
   // Test 2.4: Create user - Email only without OSAccess account (allowed)
-  logTest('POST /api/v1/users - Create User (Email Only, hasOSAccessAccount = false)');
+  logTest('POST /v1/users - Create User (Email Only, hasOSAccessAccount = false)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -372,9 +372,9 @@ async function runTests() {
   }
 
   // Test 2.5: Create user - OSAccess account without password (should fail)
-  logTest('POST /api/v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
+  logTest('POST /v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -403,9 +403,9 @@ async function runTests() {
   }
 
   // Test 3: Create user - Invalid email format
-  logTest('POST /api/v1/users - Create User (Invalid Email)');
+  logTest('POST /v1/users - Create User (Invalid Email)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -428,9 +428,9 @@ async function runTests() {
   }
 
   // Test 4: Create user - Duplicate email
-  logTest('POST /api/v1/users - Create User (Duplicate Email)');
+  logTest('POST /v1/users - Create User (Duplicate Email)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -456,9 +456,9 @@ async function runTests() {
 
   // Test 5: Get user by ID - Success
   if (createdUserId) {
-    logTest('GET /api/v1/users/:id - Get User by ID (Success)');
+    logTest('GET /v1/users/:id - Get User by ID (Success)');
     try {
-      const response = await makeRequest('GET', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('GET', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -476,9 +476,9 @@ async function runTests() {
   }
 
   // Test 5.1: Get user by ID - With invalid ID format
-  logTest('GET /api/v1/users/:id - Get User (Invalid ID Format)');
+  logTest('GET /v1/users/:id - Get User (Invalid ID Format)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users/invalid-id', {
+    const response = await makeRequest('GET', '/v1/users/invalid-id', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -495,9 +495,9 @@ async function runTests() {
   }
 
   // Test 6: Get user by ID - Not found
-  logTest('GET /api/v1/users/:id - Get User by ID (Not Found)');
+  logTest('GET /v1/users/:id - Get User by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users/999999', {
+    const response = await makeRequest('GET', '/v1/users/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -514,9 +514,9 @@ async function runTests() {
   }
 
   // Test 7: List users - Success
-  logTest('GET /api/v1/users - List Users (Success)');
+  logTest('GET /v1/users - List Users (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users', {
+    const response = await makeRequest('GET', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -533,9 +533,9 @@ async function runTests() {
   }
 
   // Test 8: List users - With pagination
-  logTest('GET /api/v1/users - List Users (With Pagination)');
+  logTest('GET /v1/users - List Users (With Pagination)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/users?page=1&limit=5', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -552,10 +552,10 @@ async function runTests() {
   }
 
   // Test 8.1: Create user with all fields
-  logTest('POST /api/v1/users - Create User (All Fields)');
+  logTest('POST /v1/users - Create User (All Fields)');
   try {
     const fullUserEmail = `fulluser-${Date.now()}@example.com`;
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -590,9 +590,9 @@ async function runTests() {
   }
 
   // Test 8.2: Create user - GUEST (no email/password required, has extension)
-  logTest('POST /api/v1/users - Create User (GUEST - No Email/Password, With Extension)');
+  logTest('POST /v1/users - Create User (GUEST - No Email/Password, With Extension)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -622,9 +622,9 @@ async function runTests() {
   }
 
   // Test 8.3: Create user - Email without password (allowed when hasOSAccessAccount = false)
-  logTest('POST /api/v1/users - Create User (Email Without Password, hasOSAccessAccount = false)');
+  logTest('POST /v1/users - Create User (Email Without Password, hasOSAccessAccount = false)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -656,11 +656,11 @@ async function runTests() {
   }
 
   // Test 8.4: Create multiple users
-  logTest('POST /api/v1/users - Create Multiple Users');
+  logTest('POST /v1/users - Create Multiple Users');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
-      const response = await makeRequest('POST', '/api/v1/users', {
+      const response = await makeRequest('POST', '/v1/users', {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -687,9 +687,9 @@ async function runTests() {
   }
 
   // Test 8.5: List users - Filtered by roles
-  logTest('GET /api/v1/users - List Users (Filtered by Roles)');
+  logTest('GET /v1/users - List Users (Filtered by Roles)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?roles=GUEST&roles=ASSOCIATE', {
+    const response = await makeRequest('GET', '/v1/users?roles=GUEST&roles=ASSOCIATE', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -706,9 +706,9 @@ async function runTests() {
   }
 
   // Test 8.6: List users - Filtered by extensions
-  logTest('GET /api/v1/users - List Users (Filtered by Extensions)');
+  logTest('GET /v1/users - List Users (Filtered by Extensions)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?extensions=HOTEL', {
+    const response = await makeRequest('GET', '/v1/users?extensions=HOTEL', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -726,9 +726,9 @@ async function runTests() {
 
   // Test 8.7: List users - Filtered by IDs
   if (createdUserId) {
-    logTest('GET /api/v1/users - List Users (Filtered by IDs)');
+    logTest('GET /v1/users - List Users (Filtered by IDs)');
     try {
-      const response = await makeRequest('GET', `/api/v1/users?ids=${createdUserId}`, {
+      const response = await makeRequest('GET', `/v1/users?ids=${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -746,9 +746,9 @@ async function runTests() {
   }
 
   // Test 8.8: List users - With includeDeleted
-  logTest('GET /api/v1/users - List Users (includeDeleted = true)');
+  logTest('GET /v1/users - List Users (includeDeleted = true)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?includeDeleted=true', {
+    const response = await makeRequest('GET', '/v1/users?includeDeleted=true', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -765,9 +765,9 @@ async function runTests() {
   }
 
   // Test 8.9: List users - With combined filters
-  logTest('GET /api/v1/users - List Users (Combined Filters)');
+  logTest('GET /v1/users - List Users (Combined Filters)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?roles=GUEST&page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/users?roles=GUEST&page=1&limit=5', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -785,9 +785,9 @@ async function runTests() {
 
   // Test 9: Update user - Success
   if (createdUserId) {
-    logTest('PUT /api/v1/users/:id - Update User (Success)');
+    logTest('PUT /v1/users/:id - Update User (Success)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -808,9 +808,9 @@ async function runTests() {
   }
 
   // Test 10: Update user - Invalid ID
-  logTest('PUT /api/v1/users/:id - Update User (Invalid ID)');
+  logTest('PUT /v1/users/:id - Update User (Invalid ID)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/users/999999', {
+    const response = await makeRequest('PUT', '/v1/users/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -831,9 +831,9 @@ async function runTests() {
 
   // Test 11: Update user - Invalid email format
   if (createdUserId) {
-    logTest('PUT /api/v1/users/:id - Update User (Invalid Email)');
+    logTest('PUT /v1/users/:id - Update User (Invalid Email)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -858,9 +858,9 @@ async function runTests() {
 
   // Test 11.2: Update user - Change extension
   if (createdUserId) {
-    logTest('PUT /api/v1/users/:id - Update User (Change Extension)');
+    logTest('PUT /v1/users/:id - Update User (Change Extension)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -882,9 +882,9 @@ async function runTests() {
 
   // Test 11.3: Update user - Change password (using dedicated endpoint)
   if (createdUserId) {
-    logTest('PUT /api/v1/users/:id/password - Change User Password');
+    logTest('PUT /v1/users/:id/password - Change User Password');
     try {
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}/password`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}/password`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -909,10 +909,10 @@ async function runTests() {
 
   // Test 11.4: Update user - Multiple fields at once
   if (createdUserId) {
-    logTest('PUT /api/v1/users/:id - Update User (Multiple Fields)');
+    logTest('PUT /v1/users/:id - Update User (Multiple Fields)');
     try {
       const newEmail = `updated-${Date.now()}@example.com`;
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -944,9 +944,9 @@ async function runTests() {
 
   // Test 11.5: Update user - Empty body (should return existing user)
   if (createdUserId) {
-    logTest('PUT /api/v1/users/:id - Update User (Empty Body)');
+    logTest('PUT /v1/users/:id - Update User (Empty Body)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -969,9 +969,9 @@ async function runTests() {
 
   // Test 11.7: Update user - Invalid extension enum
   if (createdUserId) {
-    logTest('PUT /api/v1/users/:id - Update User (Invalid Extension)');
+    logTest('PUT /v1/users/:id - Update User (Invalid Extension)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -992,9 +992,9 @@ async function runTests() {
   }
 
   // Test 12: Create user without authentication - Should fail
-  logTest('POST /api/v1/users - Create User without Token (401)');
+  logTest('POST /v1/users - Create User without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/users', {
+    const response = await makeRequest('POST', '/v1/users', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         extension: DEFAULT_EXTENSION,
@@ -1015,9 +1015,9 @@ async function runTests() {
 
   // Test 13: Get user without authentication - Should fail
   if (createdUserId) {
-    logTest('GET /api/v1/users/:id - Get User without Token (401)');
+    logTest('GET /v1/users/:id - Get User without Token (401)');
     try {
-      const response = await makeRequest('GET', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('GET', `/v1/users/${createdUserId}`, {
         headers: { 'x-tenant-id': TENANT_ID },
       });
 
@@ -1041,9 +1041,9 @@ async function runTests() {
 
   // Test 14: Login with created user - Success
   if (createdUserId) {
-    logTest('POST /api/v1/extensions/auth/login - Login with Created User (Success)');
+    logTest('POST /v1/extensions/iam/auth/login - Login with Created User (Success)');
     try {
-      const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+      const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
           email: testUserEmail,
@@ -1064,9 +1064,9 @@ async function runTests() {
 
   // Test 15: Login with created user - Wrong password
   if (createdUserId) {
-    logTest('POST /api/v1/extensions/auth/login - Login with Wrong Password (401)');
+    logTest('POST /v1/extensions/iam/auth/login - Login with Wrong Password (401)');
     try {
-      const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+      const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
           email: testUserEmail,
@@ -1086,9 +1086,9 @@ async function runTests() {
 
   // Test 16: Login with created user - Wrong email
   if (createdUserId) {
-    logTest('POST /api/v1/extensions/auth/login - Login with Wrong Email (401)');
+    logTest('POST /v1/extensions/iam/auth/login - Login with Wrong Email (401)');
     try {
-      const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+      const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
           email: 'wrong-email@example.com',
@@ -1108,9 +1108,9 @@ async function runTests() {
 
   // Test 17: Get current user (me) with token - Success
   if (authToken) {
-    logTest('GET /api/v1/users/me - Get Current User with Token (Success)');
+    logTest('GET /v1/users/me - Get Current User with Token (Success)');
     try {
-      const response = await makeRequest('GET', '/api/v1/users/me', {
+      const response = await makeRequest('GET', '/v1/users/me', {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${authToken}`,
@@ -1128,9 +1128,9 @@ async function runTests() {
   }
 
   // Test 18: Get current user (me) without token - Unauthorized
-  logTest('GET /api/v1/users/me - Get Current User without Token (401)');
+  logTest('GET /v1/users/me - Get Current User without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users/me', {
+    const response = await makeRequest('GET', '/v1/users/me', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -1144,9 +1144,9 @@ async function runTests() {
   }
 
   // Test 19: Get current user (me) with invalid token - Unauthorized
-  logTest('GET /api/v1/users/me - Get Current User with Invalid Token (401)');
+  logTest('GET /v1/users/me - Get Current User with Invalid Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users/me', {
+    const response = await makeRequest('GET', '/v1/users/me', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': 'Bearer invalid-token-12345',
@@ -1164,9 +1164,9 @@ async function runTests() {
 
   // Test 20: Update user with token - Success
   if (createdUserId && authToken) {
-    logTest('PUT /api/v1/users/:id - Update User with Token (Success)');
+    logTest('PUT /v1/users/:id - Update User with Token (Success)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('PUT', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${authToken}`,
@@ -1188,9 +1188,9 @@ async function runTests() {
 
   // Test 21: Delete user - Success
   if (createdUserId) {
-    logTest('DELETE /api/v1/users/:id - Delete User (Success)');
+    logTest('DELETE /v1/users/:id - Delete User (Success)');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('DELETE', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -1210,9 +1210,9 @@ async function runTests() {
 
   // Test 22: Login with deleted user - Should fail
   if (testUserEmail) {
-    logTest('POST /api/v1/extensions/auth/login - Login with Deleted User (401)');
+    logTest('POST /v1/extensions/iam/auth/login - Login with Deleted User (401)');
     try {
-      const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+      const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
           email: testUserEmail,
@@ -1232,9 +1232,9 @@ async function runTests() {
 
   // Test 23: Get deleted user - Should fail
   if (createdUserId) {
-    logTest('GET /api/v1/users/:id - Get Deleted User (404)');
+    logTest('GET /v1/users/:id - Get Deleted User (404)');
     try {
-      const response = await makeRequest('GET', `/api/v1/users/${createdUserId}`, {
+      const response = await makeRequest('GET', `/v1/users/${createdUserId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -1252,9 +1252,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/users?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/users?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/users?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/users?fields=invalid-field', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1278,9 +1278,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 24: List users - Invalid pagination
-  logTest('GET /api/v1/users - List Users (Invalid Pagination)');
+  logTest('GET /v1/users - List Users (Invalid Pagination)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?page=0&limit=-1', {
+    const response = await makeRequest('GET', '/v1/users?page=0&limit=-1', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1297,9 +1297,9 @@ async function runTests() {
   }
 
   // Test 25: Update user - Invalid ID format
-  logTest('PUT /api/v1/users/:id - Update User (Invalid ID Format)');
+  logTest('PUT /v1/users/:id - Update User (Invalid ID Format)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/users/invalid-id', {
+    const response = await makeRequest('PUT', '/v1/users/invalid-id', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1319,9 +1319,9 @@ async function runTests() {
   }
 
   // Test 26: Delete user - Invalid ID format
-  logTest('DELETE /api/v1/users/:id - Delete User (Invalid ID Format)');
+  logTest('DELETE /v1/users/:id - Delete User (Invalid ID Format)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/users/invalid-id', {
+    const response = await makeRequest('DELETE', '/v1/users/invalid-id', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1338,9 +1338,9 @@ async function runTests() {
   }
 
   // Test 27: Delete user - Not found
-  logTest('DELETE /api/v1/users/:id - Delete User (Not Found)');
+  logTest('DELETE /v1/users/:id - Delete User (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/users/999999', {
+    const response = await makeRequest('DELETE', '/v1/users/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1357,9 +1357,9 @@ async function runTests() {
   }
 
   // Test 28: Delete user without authentication - Should fail
-  logTest('DELETE /api/v1/users/:id - Delete User without Token (401)');
+  logTest('DELETE /v1/users/:id - Delete User without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/users/1', {
+    const response = await makeRequest('DELETE', '/v1/users/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -1373,9 +1373,9 @@ async function runTests() {
   }
 
   // Test 29: Update user without authentication - Should fail
-  logTest('PUT /api/v1/users/:id - Update User without Token (401)');
+  logTest('PUT /v1/users/:id - Update User without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/users/1', {
+    const response = await makeRequest('PUT', '/v1/users/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Update',
@@ -1392,9 +1392,9 @@ async function runTests() {
   }
 
   // Test 30: List users without authentication - Should fail
-  logTest('GET /api/v1/users - List Users without Token (401)');
+  logTest('GET /v1/users - List Users without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/users', {
+    const response = await makeRequest('GET', '/v1/users', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -1417,13 +1417,13 @@ async function runTests() {
 
   // Delete all tracked users
   if (createdUserIds.length > 0) {
-    logTest('DELETE /api/v1/users/:id - Cleanup: Delete All Created Users');
+    logTest('DELETE /v1/users/:id - Cleanup: Delete All Created Users');
     let deletedCount = 0;
     let failedCount = 0;
 
     for (const userId of createdUserIds) {
       try {
-        const response = await makeRequest('DELETE', `/api/v1/users/${userId}`, {
+        const response = await makeRequest('DELETE', `/v1/users/${userId}`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -1454,9 +1454,9 @@ async function runTests() {
   }
 
   // Also try to find and delete any remaining test users by email pattern (fallback)
-  logTest('DELETE /api/v1/users - Cleanup: Delete Remaining Test Users by Pattern');
+  logTest('DELETE /v1/users - Cleanup: Delete Remaining Test Users by Pattern');
   try {
-    const response = await makeRequest('GET', '/api/v1/users', {
+    const response = await makeRequest('GET', '/v1/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1487,7 +1487,7 @@ async function runTests() {
           continue;
         }
         try {
-          const deleteResponse = await makeRequest('DELETE', `/api/v1/users/${user.id}`, {
+          const deleteResponse = await makeRequest('DELETE', `/v1/users/${user.id}`, {
             headers: {
               'x-tenant-id': TENANT_ID,
               'Authorization': `Bearer ${adminToken}`,

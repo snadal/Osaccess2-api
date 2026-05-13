@@ -32,8 +32,8 @@ files=(
 for file in "${files[@]}"; do
   if [ -f "$file" ]; then
     # Get the main list endpoint (look for the first one that appears in list context)
-    endpoint=$(grep -E "GET.*List|List.*GET" "$file" -A 2 | grep -oE "'/api/v[^']*'" | head -1)
-    [ -z "$endpoint" ] && endpoint=$(grep "makeRequest('GET'" "$file" -A 1 | grep -oE "'/api/v[^'?]*'" | head -1)
+    endpoint=$(grep -E "GET.*List|List.*GET" "$file" -A 2 | grep -oE "'/v[^']*'" | head -1)
+    [ -z "$endpoint" ] && endpoint=$(grep "makeRequest('GET'" "$file" -A 1 | grep -oE "'/v[^'?]*'" | head -1)
     
     # Check for fields test
     fields_test=$(grep -c "fields=" "$file" || echo 0)

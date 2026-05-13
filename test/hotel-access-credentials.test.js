@@ -1,6 +1,6 @@
 /**
  * Hotel Methods E2E Tests
- * Tests /api/v1/extensions/hotel/methods
+ * Tests /v1/extensions/hotel/methods
  * - Requires permissionId. Uses first permission from list if available.
  */
 
@@ -29,9 +29,9 @@ async function runTests() {
     Authorization: `Bearer ${adminToken}`,
   });
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -47,11 +47,11 @@ async function runTests() {
     exit();
   }
 
-  logTest('GET /api/v1/extensions/hotel/permissions - Get permission for method');
+  logTest('GET /v1/extensions/hotel/permissions - Get permission for method');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/hotel/permissions?limit=1',
+      '/v1/extensions/hotel/permissions?limit=1',
       { headers: authHeaders() },
     );
     if (response.status === 200 && response.body.data?.length > 0) {
@@ -65,11 +65,11 @@ async function runTests() {
   }
 
   if (permissionId) {
-    logTest('POST /api/v1/extensions/hotel/methods - Create (no extension)');
+    logTest('POST /v1/extensions/hotel/methods - Create (no extension)');
     try {
       const response = await makeRequest(
         'POST',
-        '/api/v1/extensions/hotel/methods',
+        '/v1/extensions/hotel/methods',
         {
           headers: authHeaders(),
           body: {
@@ -92,11 +92,11 @@ async function runTests() {
     }
   }
 
-  logTest('GET /api/v1/extensions/hotel/methods - List');
+  logTest('GET /v1/extensions/hotel/methods - List');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/hotel/methods',
+      '/v1/extensions/hotel/methods',
       { headers: authHeaders() },
     );
     if (response.status === 200 && Array.isArray(response.body.data)) {
@@ -109,11 +109,11 @@ async function runTests() {
   }
 
   if (createdMethodId) {
-    logTest('GET /api/v1/extensions/hotel/methods/:id - Get');
+    logTest('GET /v1/extensions/hotel/methods/:id - Get');
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/extensions/hotel/methods/${createdMethodId}`,
+        `/v1/extensions/hotel/methods/${createdMethodId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 && response.body.data?.id === createdMethodId) {
@@ -125,11 +125,11 @@ async function runTests() {
       logFail('Get method', error.message);
     }
 
-    logTest('PUT /api/v1/extensions/hotel/methods/:id - Update');
+    logTest('PUT /v1/extensions/hotel/methods/:id - Update');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/extensions/hotel/methods/${createdMethodId}`,
+        `/v1/extensions/hotel/methods/${createdMethodId}`,
         {
           headers: authHeaders(),
           body: { value: '5678' },
@@ -144,11 +144,11 @@ async function runTests() {
       logFail('Update method', error.message);
     }
 
-    logTest('DELETE /api/v1/extensions/hotel/methods/:id - Delete');
+    logTest('DELETE /v1/extensions/hotel/methods/:id - Delete');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/extensions/hotel/methods/${createdMethodId}`,
+        `/v1/extensions/hotel/methods/${createdMethodId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 || response.status === 204) {
@@ -162,11 +162,11 @@ async function runTests() {
   }
 
   // Validation: Missing permissionId
-  logTest('POST /api/v1/extensions/hotel/methods - Missing permissionId (400)');
+  logTest('POST /v1/extensions/hotel/methods - Missing permissionId (400)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/hotel/methods',
+      '/v1/extensions/hotel/methods',
       {
         headers: authHeaders(),
         body: { type: 'PIN_CODE', value: '1234' },
@@ -182,11 +182,11 @@ async function runTests() {
   }
 
   // Validation: Missing type
-  logTest('POST /api/v1/extensions/hotel/methods - Missing type (400)');
+  logTest('POST /v1/extensions/hotel/methods - Missing type (400)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/hotel/methods',
+      '/v1/extensions/hotel/methods',
       {
         headers: authHeaders(),
         body: { permissionId: 1, value: '1234' },
@@ -202,11 +202,11 @@ async function runTests() {
   }
 
   // Get non-existent
-  logTest('GET /api/v1/extensions/hotel/methods/999999 - Not Found (404)');
+  logTest('GET /v1/extensions/hotel/methods/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/hotel/methods/999999',
+      '/v1/extensions/hotel/methods/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404) {
@@ -219,11 +219,11 @@ async function runTests() {
   }
 
   // Update non-existent
-  logTest('PUT /api/v1/extensions/hotel/methods/999999 - Not Found (404)');
+  logTest('PUT /v1/extensions/hotel/methods/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/extensions/hotel/methods/999999',
+      '/v1/extensions/hotel/methods/999999',
       {
         headers: authHeaders(),
         body: { value: '5678' },
@@ -239,11 +239,11 @@ async function runTests() {
   }
 
   // Delete non-existent
-  logTest('DELETE /api/v1/extensions/hotel/methods/999999 - Not Found (404)');
+  logTest('DELETE /v1/extensions/hotel/methods/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/extensions/hotel/methods/999999',
+      '/v1/extensions/hotel/methods/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404 || response.status === 400) {
@@ -256,9 +256,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/extensions/hotel/methods?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/extensions/hotel/methods?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/extensions/hotel/methods?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/extensions/hotel/methods?fields=invalid-field', {
       headers: authHeaders(),
     });
     if (r.status === 400) {
@@ -270,11 +270,11 @@ async function runTests() {
     logFail('Invalid fields value', e.message);
   }
 
-  logTest('POST /api/v1/extensions/hotel/methods - Without Token (401)');
+  logTest('POST /v1/extensions/hotel/methods - Without Token (401)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/hotel/methods',
+      '/v1/extensions/hotel/methods',
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: { permissionId: 1, type: 'PIN_CODE' },

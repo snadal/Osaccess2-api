@@ -11,56 +11,56 @@
  * 
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
- * - POST /api/v1/zones - Create Zone (for dependencies)
- * - POST /api/v1/floors - Create Floor (for dependencies)
- * - POST /api/v1/spaces - Create Space (for dependencies)
- * - POST /api/v1/sub-spaces - Create SubSpace (for lock-slot dependencies)
+ * - POST /v1/extensions/iam/auth/login - Admin Login
+ * - POST /v1/zones - Create Zone (for dependencies)
+ * - POST /v1/floors - Create Floor (for dependencies)
+ * - POST /v1/spaces - Create Space (for dependencies)
+ * - POST /v1/sub-spaces - Create SubSpace (for lock-slot dependencies)
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/lock-slots - Create LockSlot (Success)
- * - POST /api/v1/lock-slots - Create Multiple LockSlots
- * - POST /api/v1/lock-slots - Create LockSlot (Missing subSpaceId) (400)
- * - POST /api/v1/lock-slots - Create LockSlot (Invalid subSpaceId) (404/400)
+ * - POST /v1/lock-slots - Create LockSlot (Success)
+ * - POST /v1/lock-slots - Create Multiple LockSlots
+ * - POST /v1/lock-slots - Create LockSlot (Missing subSpaceId) (400)
+ * - POST /v1/lock-slots - Create LockSlot (Invalid subSpaceId) (404/400)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/lock-slots - List LockSlots (Success)
- * - GET /api/v1/lock-slots - List LockSlots Filtered by SubSpace
- * - GET /api/v1/lock-slots - List LockSlots Filtered by Space (hierarchical)
- * - GET /api/v1/lock-slots - List LockSlots Filtered by Floor (hierarchical)
- * - GET /api/v1/lock-slots - List LockSlots Filtered by Zone (hierarchical)
- * - GET /api/v1/lock-slots - List LockSlots with Pagination
- * - GET /api/v1/lock-slots/:id - Get LockSlot by ID (Success)
- * - GET /api/v1/lock-slots/:id - Get LockSlot by ID (Not Found) (404)
+ * - GET /v1/lock-slots - List LockSlots (Success)
+ * - GET /v1/lock-slots - List LockSlots Filtered by SubSpace
+ * - GET /v1/lock-slots - List LockSlots Filtered by Space (hierarchical)
+ * - GET /v1/lock-slots - List LockSlots Filtered by Floor (hierarchical)
+ * - GET /v1/lock-slots - List LockSlots Filtered by Zone (hierarchical)
+ * - GET /v1/lock-slots - List LockSlots with Pagination
+ * - GET /v1/lock-slots/:id - Get LockSlot by ID (Success)
+ * - GET /v1/lock-slots/:id - Get LockSlot by ID (Not Found) (404)
  * 
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/lock-slots/:id - Update LockSlot (Success)
- * - PUT /api/v1/lock-slots/:id - Update LockSlot (Change subSpaceId)
- * - PUT /api/v1/lock-slots/:id - Update LockSlot (Invalid subSpaceId) (404/400)
- * - PUT /api/v1/lock-slots/:id - Update LockSlot (Not Found) (404)
+ * - PUT /v1/lock-slots/:id - Update LockSlot (Success)
+ * - PUT /v1/lock-slots/:id - Update LockSlot (Change subSpaceId)
+ * - PUT /v1/lock-slots/:id - Update LockSlot (Invalid subSpaceId) (404/400)
+ * - PUT /v1/lock-slots/:id - Update LockSlot (Not Found) (404)
  * 
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/lock-slots/:id - Delete LockSlot (Success)
- * - DELETE /api/v1/lock-slots/:id - Delete LockSlot (Not Found) (404)
+ * - DELETE /v1/lock-slots/:id - Delete LockSlot (Success)
+ * - DELETE /v1/lock-slots/:id - Delete LockSlot (Not Found) (404)
  * 
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/lock-slots - Create LockSlot without Token (401)
- * - GET /api/v1/lock-slots/:id - Get LockSlot without Token (401)
- * - PUT /api/v1/lock-slots/:id - Update LockSlot without Token (401)
- * - DELETE /api/v1/lock-slots/:id - Delete LockSlot without Token (401)
+ * - POST /v1/lock-slots - Create LockSlot without Token (401)
+ * - GET /v1/lock-slots/:id - Get LockSlot without Token (401)
+ * - PUT /v1/lock-slots/:id - Update LockSlot without Token (401)
+ * - DELETE /v1/lock-slots/:id - Delete LockSlot without Token (401)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/lock-slots/:id - Delete All Created LockSlots
- * - DELETE /api/v1/sub-spaces/:id - Delete Created SubSpace
- * - DELETE /api/v1/spaces/:id - Delete Created Space
- * - DELETE /api/v1/floors/:id - Delete Created Floor
- * - DELETE /api/v1/zones/:id - Delete Created Zone
+ * - DELETE /v1/lock-slots/:id - Delete All Created LockSlots
+ * - DELETE /v1/sub-spaces/:id - Delete Created SubSpace
+ * - DELETE /v1/spaces/:id - Delete Created Space
+ * - DELETE /v1/floors/:id - Delete Created Floor
+ * - DELETE /v1/zones/:id - Delete Created Zone
  * 
  * ============================================================================
  */
@@ -88,9 +88,9 @@ async function runTests() {
   log('[SETUP] Admin Login and Dependencies Creation', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -118,9 +118,9 @@ async function runTests() {
   };
 
   // Create building
-  logTest('POST /api/v1/buildings - Create Building for LockSlot Tests');
+  logTest('POST /v1/buildings - Create Building for LockSlot Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: {
         name: `Test Building for LockSlots ${Date.now()}`,
@@ -142,9 +142,9 @@ async function runTests() {
   }
 
   // Create floor
-  logTest('POST /api/v1/floors - Create Floor for LockSlot Tests');
+  logTest('POST /v1/floors - Create Floor for LockSlot Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         buildingId: createdBuildingId,
@@ -167,9 +167,9 @@ async function runTests() {
   }
 
   // Create space
-  logTest('POST /api/v1/spaces - Create Space for LockSlot Tests');
+  logTest('POST /v1/spaces - Create Space for LockSlot Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -193,9 +193,9 @@ async function runTests() {
   }
 
   // Create sub-space
-  logTest('POST /api/v1/sub-spaces - Create SubSpace for LockSlot Tests');
+  logTest('POST /v1/sub-spaces - Create SubSpace for LockSlot Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+    const response = await makeRequest('POST', '/v1/sub-spaces', {
       headers: authHeaders,
       body: {
         spaceId: createdSpaceId,
@@ -227,9 +227,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create lock-slot - Success
-  logTest('POST /api/v1/lock-slots - Create LockSlot (Success)');
+  logTest('POST /v1/lock-slots - Create LockSlot (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/lock-slots', {
+    const response = await makeRequest('POST', '/v1/lock-slots', {
       headers: authHeaders,
       body: {
         subSpaceId: createdSubSpaceId,
@@ -248,11 +248,11 @@ async function runTests() {
   }
 
   // Test 2: Create multiple lock-slots
-  logTest('POST /api/v1/lock-slots - Create Multiple LockSlots');
+  logTest('POST /v1/lock-slots - Create Multiple LockSlots');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
-      const response = await makeRequest('POST', '/api/v1/lock-slots', {
+      const response = await makeRequest('POST', '/v1/lock-slots', {
         headers: authHeaders,
         body: {
           subSpaceId: createdSubSpaceId,
@@ -274,9 +274,9 @@ async function runTests() {
   }
 
   // Test 3: Create lock-slot - Missing subSpaceId
-  logTest('POST /api/v1/lock-slots - Create LockSlot (Missing subSpaceId)');
+  logTest('POST /v1/lock-slots - Create LockSlot (Missing subSpaceId)');
   try {
-    const response = await makeRequest('POST', '/api/v1/lock-slots', {
+    const response = await makeRequest('POST', '/v1/lock-slots', {
       headers: authHeaders,
       body: {
         name: 'LockSlot without subSpace',
@@ -293,9 +293,9 @@ async function runTests() {
   }
 
   // Test 4: Create lock-slot - Invalid subSpaceId
-  logTest('POST /api/v1/lock-slots - Create LockSlot (Invalid subSpaceId)');
+  logTest('POST /v1/lock-slots - Create LockSlot (Invalid subSpaceId)');
   try {
-    const response = await makeRequest('POST', '/api/v1/lock-slots', {
+    const response = await makeRequest('POST', '/v1/lock-slots', {
       headers: authHeaders,
       body: {
         subSpaceId: 999999,
@@ -321,9 +321,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 5: List lock-slots - Success
-  logTest('GET /api/v1/lock-slots - List LockSlots (Success)');
+  logTest('GET /v1/lock-slots - List LockSlots (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/lock-slots', {
+    const response = await makeRequest('GET', '/v1/lock-slots', {
       headers: authHeaders,
     });
 
@@ -338,9 +338,9 @@ async function runTests() {
 
   // Test 6: List lock-slots filtered by subSpaceId
   if (createdLockSlotIds.length > 0) {
-    logTest('GET /api/v1/lock-slots - List LockSlots Filtered by SubSpace');
+    logTest('GET /v1/lock-slots - List LockSlots Filtered by SubSpace');
     try {
-      const response = await makeRequest('GET', `/api/v1/lock-slots?subSpaceIds=${createdSubSpaceId}`, {
+      const response = await makeRequest('GET', `/v1/lock-slots?subSpaceIds=${createdSubSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -356,9 +356,9 @@ async function runTests() {
 
   // Test 7: List lock-slots filtered by spaceId (hierarchical filter)
   if (createdLockSlotIds.length > 0) {
-    logTest('GET /api/v1/lock-slots - List LockSlots Filtered by Space (Hierarchical)');
+    logTest('GET /v1/lock-slots - List LockSlots Filtered by Space (Hierarchical)');
     try {
-      const response = await makeRequest('GET', `/api/v1/lock-slots?spaceIds=${createdSpaceId}`, {
+      const response = await makeRequest('GET', `/v1/lock-slots?spaceIds=${createdSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -374,9 +374,9 @@ async function runTests() {
 
   // Test 8: List lock-slots filtered by floorId (hierarchical filter)
   if (createdLockSlotIds.length > 0) {
-    logTest('GET /api/v1/lock-slots - List LockSlots Filtered by Floor (Hierarchical)');
+    logTest('GET /v1/lock-slots - List LockSlots Filtered by Floor (Hierarchical)');
     try {
-      const response = await makeRequest('GET', `/api/v1/lock-slots?floorIds=${createdFloorId}`, {
+      const response = await makeRequest('GET', `/v1/lock-slots?floorIds=${createdFloorId}`, {
         headers: authHeaders,
       });
 
@@ -392,9 +392,9 @@ async function runTests() {
 
   // Test 9: List lock-slots filtered by zoneId (hierarchical filter)
   if (createdLockSlotIds.length > 0) {
-    logTest('GET /api/v1/lock-slots - List LockSlots Filtered by Zone (Hierarchical)');
+    logTest('GET /v1/lock-slots - List LockSlots Filtered by Zone (Hierarchical)');
     try {
-      const response = await makeRequest('GET', `/api/v1/lock-slots?buildingIds=${createdBuildingId}`, {
+      const response = await makeRequest('GET', `/v1/lock-slots?buildingIds=${createdBuildingId}`, {
         headers: authHeaders,
       });
 
@@ -409,9 +409,9 @@ async function runTests() {
   }
 
   // Test 10: List lock-slots with pagination
-  logTest('GET /api/v1/lock-slots - List LockSlots with Pagination');
+  logTest('GET /v1/lock-slots - List LockSlots with Pagination');
   try {
-    const response = await makeRequest('GET', '/api/v1/lock-slots?page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/lock-slots?page=1&limit=5', {
       headers: authHeaders,
     });
 
@@ -426,10 +426,10 @@ async function runTests() {
 
   // Test 11: Get lock-slot by ID - Success
   if (createdLockSlotIds.length > 0) {
-    logTest('GET /api/v1/lock-slots/:id - Get LockSlot by ID (Success)');
+    logTest('GET /v1/lock-slots/:id - Get LockSlot by ID (Success)');
     try {
       const lockSlotId = createdLockSlotIds[0];
-      const response = await makeRequest('GET', `/api/v1/lock-slots/${lockSlotId}`, {
+      const response = await makeRequest('GET', `/v1/lock-slots/${lockSlotId}`, {
         headers: authHeaders,
       });
 
@@ -444,9 +444,9 @@ async function runTests() {
   }
 
   // Test 12: Get lock-slot by ID - Not found
-  logTest('GET /api/v1/lock-slots/:id - Get LockSlot by ID (Not Found)');
+  logTest('GET /v1/lock-slots/:id - Get LockSlot by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/lock-slots/999999', {
+    const response = await makeRequest('GET', '/v1/lock-slots/999999', {
       headers: authHeaders,
     });
 
@@ -469,11 +469,11 @@ async function runTests() {
 
   // Test 13: Update lock-slot - Success
   if (createdLockSlotIds.length > 0) {
-    logTest('PUT /api/v1/lock-slots/:id - Update LockSlot (Success)');
+    logTest('PUT /v1/lock-slots/:id - Update LockSlot (Success)');
     try {
       const lockSlotId = createdLockSlotIds[0];
       const uniqueName = `Updated LockSlot ${Date.now()}`;
-      const response = await makeRequest('PUT', `/api/v1/lock-slots/${lockSlotId}`, {
+      const response = await makeRequest('PUT', `/v1/lock-slots/${lockSlotId}`, {
         headers: authHeaders,
         body: {
           name: uniqueName,
@@ -492,10 +492,10 @@ async function runTests() {
 
   // Test 14: Update lock-slot - Change subSpaceId
   if (createdLockSlotIds.length > 0) {
-    logTest('PUT /api/v1/lock-slots/:id - Update LockSlot (Change SubSpace)');
+    logTest('PUT /v1/lock-slots/:id - Update LockSlot (Change SubSpace)');
     try {
       // Create a second sub-space for this test
-      const secondSubSpaceResponse = await makeRequest('POST', '/api/v1/sub-spaces', {
+      const secondSubSpaceResponse = await makeRequest('POST', '/v1/sub-spaces', {
         headers: authHeaders,
         body: {
           spaceId: createdSpaceId,
@@ -507,7 +507,7 @@ async function runTests() {
       if (secondSubSpaceResponse.status === 201 && secondSubSpaceResponse.body.data && secondSubSpaceResponse.body.data.id) {
         const newSubSpaceId = secondSubSpaceResponse.body.data.id;
         const lockSlotId = createdLockSlotIds[0];
-        const response = await makeRequest('PUT', `/api/v1/lock-slots/${lockSlotId}`, {
+        const response = await makeRequest('PUT', `/v1/lock-slots/${lockSlotId}`, {
           headers: authHeaders,
           body: {
             subSpaceId: newSubSpaceId,
@@ -517,7 +517,7 @@ async function runTests() {
         if (response.status === 200) {
           logPass('LockSlot subSpace updated successfully');
           // Cleanup second sub-space
-          await makeRequest('DELETE', `/api/v1/sub-spaces/${newSubSpaceId}`, { headers: authHeaders });
+          await makeRequest('DELETE', `/v1/sub-spaces/${newSubSpaceId}`, { headers: authHeaders });
         } else {
           logFail('Update lock-slot subSpace', `Expected 200, received ${response.status}`);
         }
@@ -531,9 +531,9 @@ async function runTests() {
 
   // Test 15: Update lock-slot - Invalid subSpaceId
   if (createdLockSlotIds.length > 0) {
-    logTest('PUT /api/v1/lock-slots/:id - Update LockSlot (Invalid SubSpaceId)');
+    logTest('PUT /v1/lock-slots/:id - Update LockSlot (Invalid SubSpaceId)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/lock-slots/${createdLockSlotIds[0]}`, {
+      const response = await makeRequest('PUT', `/v1/lock-slots/${createdLockSlotIds[0]}`, {
         headers: authHeaders,
         body: {
           subSpaceId: 999999,
@@ -551,9 +551,9 @@ async function runTests() {
   }
 
   // Test 16: Update lock-slot - Not found
-  logTest('PUT /api/v1/lock-slots/:id - Update LockSlot (Not Found)');
+  logTest('PUT /v1/lock-slots/:id - Update LockSlot (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/lock-slots/999999', {
+    const response = await makeRequest('PUT', '/v1/lock-slots/999999', {
       headers: authHeaders,
       body: {
         name: 'Non-existent lock-slot',
@@ -578,9 +578,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 17: Delete lock-slot - Not found
-  logTest('DELETE /api/v1/lock-slots/:id - Delete LockSlot (Not Found)');
+  logTest('DELETE /v1/lock-slots/:id - Delete LockSlot (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/lock-slots/999999', {
+    const response = await makeRequest('DELETE', '/v1/lock-slots/999999', {
       headers: authHeaders,
     });
 
@@ -602,9 +602,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 18: Create lock-slot without token
-  logTest('POST /api/v1/lock-slots - Create LockSlot without Token (401)');
+  logTest('POST /v1/lock-slots - Create LockSlot without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/lock-slots', {
+    const response = await makeRequest('POST', '/v1/lock-slots', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         subSpaceId: 1,
@@ -622,9 +622,9 @@ async function runTests() {
   }
 
   // Test 19: Get lock-slot without token
-  logTest('GET /api/v1/lock-slots/:id - Get LockSlot without Token (401)');
+  logTest('GET /v1/lock-slots/:id - Get LockSlot without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/lock-slots/1', {
+    const response = await makeRequest('GET', '/v1/lock-slots/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -638,9 +638,9 @@ async function runTests() {
   }
 
   // Test 20: Update lock-slot without token
-  logTest('PUT /api/v1/lock-slots/:id - Update LockSlot without Token (401)');
+  logTest('PUT /v1/lock-slots/:id - Update LockSlot without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/lock-slots/1', {
+    const response = await makeRequest('PUT', '/v1/lock-slots/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Update',
@@ -657,9 +657,9 @@ async function runTests() {
   }
 
   // Test 21: Delete lock-slot without token
-  logTest('DELETE /api/v1/lock-slots/:id - Delete LockSlot without Token (401)');
+  logTest('DELETE /v1/lock-slots/:id - Delete LockSlot without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/lock-slots/1', {
+    const response = await makeRequest('DELETE', '/v1/lock-slots/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -673,9 +673,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/lock-slots?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/lock-slots?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/lock-slots?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/lock-slots?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -697,9 +697,9 @@ async function runTests() {
 
   // Delete lock-slots
   for (const lockSlotId of createdLockSlotIds) {
-    logTest(`DELETE /api/v1/lock-slots/:id - Delete LockSlot ID: ${lockSlotId}`);
+    logTest(`DELETE /v1/lock-slots/:id - Delete LockSlot ID: ${lockSlotId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/lock-slots/${lockSlotId}`, {
+      const response = await makeRequest('DELETE', `/v1/lock-slots/${lockSlotId}`, {
         headers: authHeaders,
       });
 
@@ -715,9 +715,9 @@ async function runTests() {
 
   // Delete sub-space
   if (createdSubSpaceId) {
-    logTest(`DELETE /api/v1/sub-spaces/:id - Delete SubSpace ID: ${createdSubSpaceId}`);
+    logTest(`DELETE /v1/sub-spaces/:id - Delete SubSpace ID: ${createdSubSpaceId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/sub-spaces/${createdSubSpaceId}`, {
+      const response = await makeRequest('DELETE', `/v1/sub-spaces/${createdSubSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -733,9 +733,9 @@ async function runTests() {
 
   // Delete space
   if (createdSpaceId) {
-    logTest(`DELETE /api/v1/spaces/:id - Delete Space ID: ${createdSpaceId}`);
+    logTest(`DELETE /v1/spaces/:id - Delete Space ID: ${createdSpaceId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/spaces/${createdSpaceId}`, {
+      const response = await makeRequest('DELETE', `/v1/spaces/${createdSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -751,9 +751,9 @@ async function runTests() {
 
   // Delete floor
   if (createdFloorId) {
-    logTest(`DELETE /api/v1/floors/:id - Delete Floor ID: ${createdFloorId}`);
+    logTest(`DELETE /v1/floors/:id - Delete Floor ID: ${createdFloorId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/floors/${createdFloorId}`, {
+      const response = await makeRequest('DELETE', `/v1/floors/${createdFloorId}`, {
         headers: authHeaders,
       });
 
@@ -769,9 +769,9 @@ async function runTests() {
 
   // Delete zone
   if (createdBuildingId) {
-    logTest(`DELETE /api/v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
+    logTest(`DELETE /v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
+      const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {
         headers: authHeaders,
       });
 

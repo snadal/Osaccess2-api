@@ -1,6 +1,6 @@
 /**
  * Staff Management Access Credentials E2E Tests
- * Tests /api/v1/extensions/staff/access-credentials
+ * Tests /v1/extensions/staff/access-credentials
  *
  * Types: ACCESS_KEYCARD_DATA_ON_CARD, ACCESS_KEYCARD_DATA_ON_LOCK, MOBILE_ACCESS_KEY, PIN_CODE
  *
@@ -29,7 +29,7 @@ const {
   handleFatalError,
 } = createTestContext();
 
-const BASE = '/api/v1/extensions/staff/access-credentials';
+const BASE = '/v1/extensions/staff/access-credentials';
 
 async function runTests() {
   printHeader('Staff Management Access Credentials E2E Tests');
@@ -45,9 +45,9 @@ async function runTests() {
 
   // ── AUTH ───────────────────────────────────────────────────────────────────
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const r = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const r = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -65,11 +65,11 @@ async function runTests() {
 
   // ── SETUP: get an access policy to use ────────────────────────────────────
 
-  logTest(`GET /api/v1/extensions/staff/access-policies?limit=1 - Get policy for credential`);
+  logTest(`GET /v1/extensions/staff/access-policies?limit=1 - Get policy for credential`);
   try {
     const r = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/access-policies?limit=1',
+      '/v1/extensions/staff/access-policies?limit=1',
       { headers: auth() },
     );
     if (r.status === 200 && r.body.data?.length > 0) {

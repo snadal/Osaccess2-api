@@ -29,10 +29,7 @@ export class StaffGetUserUseCase {
     });
     const user = response.data;
 
-    if (
-      user.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (user.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'User does not belong to Staff extension.',
       );

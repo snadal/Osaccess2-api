@@ -11,16 +11,16 @@
  * 
  * AUTHENTICATION TESTS:
  * ---------------------
- * - POST /api/v1/extensions/auth/login - Successful Login (200)
- * - POST /api/v1/extensions/auth/login - Invalid Email Format (400)
- * - POST /api/v1/extensions/auth/login - Missing Email (400)
- * - POST /api/v1/extensions/auth/login - Missing Password (400)
- * - POST /api/v1/extensions/auth/login - Empty Body (400)
- * - POST /api/v1/extensions/auth/login - Incorrect Password (401)
- * - POST /api/v1/extensions/auth/login - Non-existent Email (401)
- * - POST /api/v1/extensions/auth/login - Incorrect Credentials (401)
- * - POST /api/v1/extensions/auth/login - Missing x-tenant-id Header (404)
- * - POST /api/v1/extensions/auth/login - Non-existent Tenant (404)
+ * - POST /v1/extensions/iam/auth/login - Successful Login (200)
+ * - POST /v1/extensions/iam/auth/login - Invalid Email Format (400)
+ * - POST /v1/extensions/iam/auth/login - Missing Email (400)
+ * - POST /v1/extensions/iam/auth/login - Missing Password (400)
+ * - POST /v1/extensions/iam/auth/login - Empty Body (400)
+ * - POST /v1/extensions/iam/auth/login - Incorrect Password (401)
+ * - POST /v1/extensions/iam/auth/login - Non-existent Email (401)
+ * - POST /v1/extensions/iam/auth/login - Incorrect Credentials (401)
+ * - POST /v1/extensions/iam/auth/login - Missing x-tenant-id Header (404)
+ * - POST /v1/extensions/iam/auth/login - Non-existent Tenant (404 or 503)
  * 
  * ============================================================================
  */
@@ -34,9 +34,9 @@ async function runTests() {
   printHeader('Authentication E2E Tests');
 
   // Test 1: Successful login
-  logTest('POST /api/v1/extensions/auth/login - Successful Login');
+  logTest('POST /v1/extensions/iam/auth/login - Successful Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -54,9 +54,9 @@ async function runTests() {
   }
 
   // Test 2: Invalid email (incorrect format)
-  logTest('POST /api/v1/extensions/auth/login - Invalid Email (400)');
+  logTest('POST /v1/extensions/iam/auth/login - Invalid Email (400)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: 'invalid-email',
@@ -74,9 +74,9 @@ async function runTests() {
   }
 
   // Test 3: Missing email
-  logTest('POST /api/v1/extensions/auth/login - Missing Email (400)');
+  logTest('POST /v1/extensions/iam/auth/login - Missing Email (400)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         password: ADMIN_PASSWORD,
@@ -93,9 +93,9 @@ async function runTests() {
   }
 
   // Test 4: Missing password
-  logTest('POST /api/v1/extensions/auth/login - Missing Password (400)');
+  logTest('POST /v1/extensions/iam/auth/login - Missing Password (400)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -112,9 +112,9 @@ async function runTests() {
   }
 
   // Test 5: Empty body
-  logTest('POST /api/v1/extensions/auth/login - Empty Body (400)');
+  logTest('POST /v1/extensions/iam/auth/login - Empty Body (400)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {},
     });
@@ -129,9 +129,9 @@ async function runTests() {
   }
 
   // Test 6: Incorrect password
-  logTest('POST /api/v1/extensions/auth/login - Incorrect Password (401)');
+  logTest('POST /v1/extensions/iam/auth/login - Incorrect Password (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -149,9 +149,9 @@ async function runTests() {
   }
 
   // Test 7: Non-existent email
-  logTest('POST /api/v1/extensions/auth/login - Non-existent Email (401)');
+  logTest('POST /v1/extensions/iam/auth/login - Non-existent Email (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: 'nonexistent@example.com',
@@ -169,9 +169,9 @@ async function runTests() {
   }
 
   // Test 8: Both email and password incorrect
-  logTest('POST /api/v1/extensions/auth/login - Incorrect Credentials (401)');
+  logTest('POST /v1/extensions/iam/auth/login - Incorrect Credentials (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: 'nonexistent@example.com',
@@ -189,9 +189,9 @@ async function runTests() {
   }
 
   // Test 9: Missing x-tenant-id header
-  logTest('POST /api/v1/extensions/auth/login - Missing x-tenant-id Header (404)');
+  logTest('POST /v1/extensions/iam/auth/login - Missing x-tenant-id Header (404)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       body: {
         email: ADMIN_EMAIL,
         password: ADMIN_PASSWORD,
@@ -207,10 +207,11 @@ async function runTests() {
     logFail('Missing x-tenant-id', error.message);
   }
 
-  // Test 10: Non-existent tenant
-  logTest('POST /api/v1/extensions/auth/login - Non-existent Tenant (404)');
+  // Test 10: Non-existent / unresolvable tenant (x-tenant-id subdomain unknown to OSAdmin → 503;
+  // tenant missing after resolution → 404 per TenantValidationInterceptor)
+  logTest('POST /v1/extensions/iam/auth/login - Non-existent Tenant (404 or 503)');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': 'nonexistent-tenant' },
       body: {
         email: ADMIN_EMAIL,
@@ -218,10 +219,13 @@ async function runTests() {
       },
     });
 
-    if (response.status === 404) {
-      logPass('Fails with non-existent tenant');
+    if (response.status === 404 || response.status === 503) {
+      logPass('Fails with non-existent or unresolvable tenant');
     } else {
-      logFail('Non-existent tenant', `Expected 404, received ${response.status}`);
+      logFail(
+        'Non-existent tenant',
+        `Expected 404 or 503, received ${response.status}`,
+      );
     }
   } catch (error) {
     logFail('Non-existent tenant', error.message);

@@ -11,22 +11,24 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { GetSchedulerDto } from './get-scheduler.dto';
-import { GetSchedulerUseCase } from './get-scheduler.use-case';
+import { GetAccessSchedulerDto } from './get-access-scheduler.dto';
+import { GetAccessSchedulerUseCase } from './get-access-scheduler.use-case';
 
 @SwaggerDecorator('Core - Access schedulers')
 @Controller()
-export class GetSchedulerController {
-  constructor(private readonly getSchedulerUseCase: GetSchedulerUseCase) {}
+export class GetAccessSchedulerController {
+  constructor(
+    private readonly getAccessSchedulerUseCase: GetAccessSchedulerUseCase,
+  ) {}
 
   @Get('access-schedulers/:id')
   @Version('1')
   @ApiOperation({ summary: 'Get access scheduler by ID' })
-  async getSchedulerById(
+  async getAccessSchedulerById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() getSchedulerDto: GetSchedulerDto,
+    @Query() getAccessSchedulerDto: GetAccessSchedulerDto,
   ): Promise<CommonSingleResponseDto<AccessScheduler>> {
-    getSchedulerDto.id = id;
-    return this.getSchedulerUseCase.execute(getSchedulerDto);
+    getAccessSchedulerDto.id = id;
+    return this.getAccessSchedulerUseCase.execute(getAccessSchedulerDto);
   }
 }

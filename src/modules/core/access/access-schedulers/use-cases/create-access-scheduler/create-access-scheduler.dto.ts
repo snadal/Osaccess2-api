@@ -21,7 +21,7 @@ import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer
 const TIME_RANGE_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const MONTH_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-export class CreateSchedulerTimeRangeDto {
+export class CreateAccessSchedulerTimeRangeDto {
   @ApiProperty({
     type: String,
     example: '09:00',
@@ -39,7 +39,7 @@ export class CreateSchedulerTimeRangeDto {
   endTime: string;
 }
 
-export class CreateSchedulerRestrictionDto {
+export class CreateAccessSchedulerRestrictionDto {
   @ApiProperty({
     enum: ACCESS_SCHEDULER_RESTRICTION_TYPE_ENUM,
     default: ACCESS_SCHEDULER_RESTRICTION_TYPE_ENUM.NONE,
@@ -80,7 +80,7 @@ export class CreateSchedulerRestrictionDto {
   monthDays?: number[];
 }
 
-export class CreateSchedulerDto {
+export class CreateAccessSchedulerDto {
   @ApiPropertyOptional({
     enum: SETTINGS_ENTITY_EXTENSION_LIST_ENUM,
   })
@@ -103,22 +103,22 @@ export class CreateSchedulerDto {
   isEnabled?: boolean;
 
   @ApiProperty({
-    type: CreateSchedulerTimeRangeDto,
+    type: CreateAccessSchedulerTimeRangeDto,
     isArray: true,
   })
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
   @ValidateNested({ each: true })
-  @Type(() => CreateSchedulerTimeRangeDto)
-  timeRanges: CreateSchedulerTimeRangeDto[];
+  @Type(() => CreateAccessSchedulerTimeRangeDto)
+  timeRanges: CreateAccessSchedulerTimeRangeDto[];
 
   @ApiProperty({
-    type: CreateSchedulerRestrictionDto,
+    type: CreateAccessSchedulerRestrictionDto,
   })
   @ValidateNested()
-  @Type(() => CreateSchedulerRestrictionDto)
-  restriction: CreateSchedulerRestrictionDto;
+  @Type(() => CreateAccessSchedulerRestrictionDto)
+  restriction: CreateAccessSchedulerRestrictionDto;
 
   @ApiPropertyOptional({
     type: Number,

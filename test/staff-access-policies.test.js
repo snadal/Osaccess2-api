@@ -1,6 +1,6 @@
 /**
  * Staff Management Access Policies E2E Tests
- * Tests /api/v1/extensions/staff/access-policies
+ * Tests /v1/extensions/staff/access-policies
  *
  * Covers:
  *  - CRUD: create, get, update, delete
@@ -27,7 +27,7 @@ const {
   handleFatalError,
 } = createTestContext();
 
-const BASE = '/api/v1/extensions/staff/access-policies';
+const BASE = '/v1/extensions/staff/access-policies';
 
 async function runTests() {
   printHeader('Staff Management Access Policies E2E Tests');
@@ -43,9 +43,9 @@ async function runTests() {
 
   // ── AUTH ───────────────────────────────────────────────────────────────────
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const r = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const r = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -63,11 +63,11 @@ async function runTests() {
 
   // ── SETUP: get a user to be owner ──────────────────────────────────────────
 
-  logTest('GET /api/v1/extensions/staff/users?limit=1 - Get owner user');
+  logTest('GET /v1/extensions/staff/users?limit=1 - Get owner user');
   try {
     const r = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/users?limit=1',
+      '/v1/extensions/staff/users?limit=1',
       { headers: auth() },
     );
     if (r.status === 200 && r.body.data?.length > 0) {
@@ -526,9 +526,9 @@ async function runTests() {
 
   // ── VALIDATE ENDPOINT ──────────────────────────────────────────────────────
 
-  logTest('GET /api/v1/access-policies/999999/validate - Validate non-existent (404)');
+  logTest('GET /v1/access-policies/999999/validate - Validate non-existent (404)');
   try {
-    const r = await makeRequest('GET', '/api/v1/access-policies/999999/validate', {
+    const r = await makeRequest('GET', '/v1/access-policies/999999/validate', {
       headers: auth(),
     });
     if (r.status === 404 || r.status === 400) {

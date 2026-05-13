@@ -1,9 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { CreateSchedulerUseCase } from './create-scheduler.use-case';
+import { CreateAccessSchedulerUseCase } from './create-access-scheduler.use-case';
 
 /**
- * Unit tests for CreateSchedulerUseCase.
+ * Unit tests for CreateAccessSchedulerUseCase.
  *
  * Business rules:
  *  1. Requires name (BadRequestException via ValidationUtils)
@@ -74,7 +74,7 @@ function makeUseCase({
   const listUsersUseCase = makeListUsersUseCase(users);
   const updateUserUseCase = makeUpdateUserUseCase();
 
-  const useCase = new CreateSchedulerUseCase(
+  const useCase = new CreateAccessSchedulerUseCase(
     mockLogger,
     repoService as any,
     listUsersUseCase as any,
@@ -86,7 +86,7 @@ function makeUseCase({
 
 // ── name validation ───────────────────────────────────────────────────────────
 
-describe('CreateSchedulerUseCase — name validation', () => {
+describe('CreateAccessSchedulerUseCase — name validation', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls validateRequiredFields with name', async () => {
@@ -112,7 +112,7 @@ describe('CreateSchedulerUseCase — name validation', () => {
 
 // ── conflict check ────────────────────────────────────────────────────────────
 
-describe('CreateSchedulerUseCase — conflict check', () => {
+describe('CreateAccessSchedulerUseCase — conflict check', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls checkConflictByFieldName with name and caseInsensitive=true', async () => {
@@ -130,7 +130,7 @@ describe('CreateSchedulerUseCase — conflict check', () => {
 
 // ── creation ──────────────────────────────────────────────────────────────────
 
-describe('CreateSchedulerUseCase — creation', () => {
+describe('CreateAccessSchedulerUseCase — creation', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls repository.create with name and rest fields', async () => {
@@ -154,7 +154,7 @@ describe('CreateSchedulerUseCase — creation', () => {
 
 // ── user assignment ───────────────────────────────────────────────────────────
 
-describe('CreateSchedulerUseCase — user assignment', () => {
+describe('CreateAccessSchedulerUseCase — user assignment', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('does NOT call listUsersUseCase when userIds not provided', async () => {
@@ -188,17 +188,17 @@ describe('CreateSchedulerUseCase — user assignment', () => {
     await useCase.execute({ name: 'Morning', userIds: [10, 11] } as any);
     expect(updateUserUseCase.execute).toHaveBeenCalledTimes(2);
     expect(updateUserUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 10, schedulerId: 7 }),
+      expect.objectContaining({ id: 10, accessSchedulerId: 7 }),
     );
     expect(updateUserUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 11, schedulerId: 7 }),
+      expect.objectContaining({ id: 11, accessSchedulerId: 7 }),
     );
   });
 });
 
 // ── response ──────────────────────────────────────────────────────────────────
 
-describe('CreateSchedulerUseCase — response', () => {
+describe('CreateAccessSchedulerUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('returns { data: savedScheduler }', async () => {

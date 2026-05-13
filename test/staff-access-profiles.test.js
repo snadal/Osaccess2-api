@@ -1,6 +1,6 @@
 /**
  * Staff Management Access Profiles E2E Tests
- * Tests /api/v1/extensions/staff/access-profiles
+ * Tests /v1/extensions/staff/access-profiles
  *
  * Covers:
  *  - CRUD: create, get, update, delete
@@ -27,7 +27,7 @@ const {
   handleFatalError,
 } = createTestContext();
 
-const BASE = '/api/v1/extensions/staff/access-profiles';
+const BASE = '/v1/extensions/staff/access-profiles';
 
 async function runTests() {
   printHeader('Staff Management Access Profiles E2E Tests');
@@ -43,9 +43,9 @@ async function runTests() {
 
   // ── AUTH ───────────────────────────────────────────────────────────────────
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const r = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const r = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });

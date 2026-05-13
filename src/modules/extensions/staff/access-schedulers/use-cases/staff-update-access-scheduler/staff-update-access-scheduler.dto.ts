@@ -12,13 +12,13 @@ import {
   ValidateNested,
 } from 'class-validator';
 import {
-  CreateSchedulerRestrictionDto,
-  CreateSchedulerTimeRangeDto,
-} from 'src/modules/core/access/access-schedulers/use-cases/create-scheduler/create-scheduler.dto';
+  CreateAccessSchedulerRestrictionDto,
+  CreateAccessSchedulerTimeRangeDto,
+} from 'src/modules/core/access/access-schedulers/use-cases/create-access-scheduler/create-access-scheduler.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 /** Request body for {@code PUT .../extensions/staff/access-schedulers/:id}. Resource id is only in the URL path, not in JSON. */
-export class StaffUpdateSchedulerDto {
+export class StaffUpdateAccessSchedulerDto {
   @ApiPropertyOptional({
     type: String,
   })
@@ -36,7 +36,7 @@ export class StaffUpdateSchedulerDto {
   isEnabled?: boolean;
 
   @ApiPropertyOptional({
-    type: CreateSchedulerTimeRangeDto,
+    type: CreateAccessSchedulerTimeRangeDto,
     isArray: true,
   })
   @IsOptional()
@@ -44,16 +44,16 @@ export class StaffUpdateSchedulerDto {
   @ArrayMinSize(1)
   @ArrayMaxSize(12)
   @ValidateNested({ each: true })
-  @Type(() => CreateSchedulerTimeRangeDto)
-  timeRanges?: CreateSchedulerTimeRangeDto[];
+  @Type(() => CreateAccessSchedulerTimeRangeDto)
+  timeRanges?: CreateAccessSchedulerTimeRangeDto[];
 
   @ApiPropertyOptional({
-    type: CreateSchedulerRestrictionDto,
+    type: CreateAccessSchedulerRestrictionDto,
   })
   @IsOptional()
   @ValidateNested()
-  @Type(() => CreateSchedulerRestrictionDto)
-  restriction?: CreateSchedulerRestrictionDto;
+  @Type(() => CreateAccessSchedulerRestrictionDto)
+  restriction?: CreateAccessSchedulerRestrictionDto;
 
   @ApiPropertyOptional({
     type: Number,
@@ -66,6 +66,7 @@ export class StaffUpdateSchedulerDto {
 }
 
 /** Validated body plus route {@code id} (controller merges before core update). */
-export type StaffUpdateSchedulerCommand = StaffUpdateSchedulerDto & {
-  id: number;
-};
+export type StaffUpdateAccessSchedulerCommand =
+  StaffUpdateAccessSchedulerDto & {
+    id: number;
+  };

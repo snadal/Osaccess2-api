@@ -7,10 +7,10 @@ export const ROOT_PERMISSIONS = {
   accessProfileCreate: true,
   accessProfileDelete: true,
   accessProfileList: true,
-  hotelManagementEdit: true,
-  hotelManagementCreate: true,
-  hotelManagementDelete: true,
-  hotelManagementList: true,
+  hotelEdit: true,
+  hotelCreate: true,
+  hotelDelete: true,
+  hotelList: true,
   openingList: true,
 };
 
@@ -23,10 +23,10 @@ export const ADMIN_PERMISSIONS = {
   accessProfileCreate: true,
   accessProfileDelete: false,
   accessProfileList: true,
-  hotelManagementEdit: true,
-  hotelManagementCreate: true,
-  hotelManagementDelete: false,
-  hotelManagementList: true,
+  hotelEdit: true,
+  hotelCreate: true,
+  hotelDelete: false,
+  hotelList: true,
   openingList: true,
 };
 
@@ -39,10 +39,10 @@ export const OPERATOR_PERMISSIONS = {
   accessProfileCreate: false,
   accessProfileDelete: false,
   accessProfileList: true,
-  hotelManagementEdit: false,
-  hotelManagementCreate: false,
-  hotelManagementDelete: false,
-  hotelManagementList: true,
+  hotelEdit: false,
+  hotelCreate: false,
+  hotelDelete: false,
+  hotelList: true,
   openingList: true,
 };
 
@@ -55,9 +55,9 @@ export const GUEST_PERMISSIONS = {
   accessProfileCreate: false,
   accessProfileDelete: false,
   accessProfileList: true,
-  hotelManagementEdit: false,
-  hotelManagementCreate: false,
-  hotelManagementDelete: false,
-  hotelManagementList: true,
+  hotelEdit: false,
+  hotelCreate: false,
+  hotelDelete: false,
+  hotelList: true,
   openingList: true,
 };

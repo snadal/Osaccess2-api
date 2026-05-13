@@ -25,8 +25,7 @@ export const ROLE_NAMES = {
   GUEST: 'Guest',
 } as const;
 
-const DEFAULT_ROLE_EXTENSION =
-  SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF;
+const DEFAULT_ROLE_EXTENSION = SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF;
 
 export const DEFAULT_ROLES_DEFINITIONS: CreateRoleDto[] = [
   {
@@ -66,7 +65,7 @@ export class Role {
   @Column({ type: 'timestamptz', nullable: true })
   deletedAt: Date;
 
-  @Column({ nullable: false, default: true })
+  @Column({ type: 'boolean', nullable: false, default: true })
   isActive: boolean;
 
   /* RELATIONS */
@@ -79,10 +78,10 @@ export class Role {
 
   /* PROPERTIES */
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 32, nullable: true })
   extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   name: string;
 
   /* ACCESS_POLICIES */
@@ -115,19 +114,19 @@ export class Role {
   @Column({ type: 'boolean', default: false })
   accessProfileList: boolean;
 
-  // HOTEL MANAGEMENT
+  // HOTEL EXTENSION PERMISSIONS
 
   @Column({ type: 'boolean', default: false })
-  hotelManagementEdit: boolean;
+  hotelEdit: boolean;
 
   @Column({ type: 'boolean', default: false })
-  hotelManagementCreate: boolean;
+  hotelCreate: boolean;
 
   @Column({ type: 'boolean', default: false })
-  hotelManagementDelete: boolean;
+  hotelDelete: boolean;
 
   @Column({ type: 'boolean', default: false })
-  hotelManagementList: boolean;
+  hotelList: boolean;
 
   // OPENING LIST
 

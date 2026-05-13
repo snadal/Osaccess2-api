@@ -9,23 +9,23 @@ import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
-import { DeleteSchedulerDto } from './delete-scheduler.dto';
-import { DeleteSchedulerUseCase } from './delete-scheduler.use-case';
+import { DeleteAccessSchedulerDto } from './delete-access-scheduler.dto';
+import { DeleteAccessSchedulerUseCase } from './delete-access-scheduler.use-case';
 
 @SwaggerDecorator('Core - Access schedulers')
 @Controller()
-export class DeleteSchedulerController {
+export class DeleteAccessSchedulerController {
   constructor(
-    private readonly deleteSchedulerUseCase: DeleteSchedulerUseCase,
+    private readonly deleteAccessSchedulerUseCase: DeleteAccessSchedulerUseCase,
   ) {}
 
   @Delete('access-schedulers/:id')
   @Version('1')
   @ApiOperation({ summary: 'Delete access scheduler by ID' })
-  async deleteSchedulerById(
+  async deleteAccessSchedulerById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CommonDeleteResponseDto> {
-    const deleteSchedulerDto: DeleteSchedulerDto = { id };
-    return this.deleteSchedulerUseCase.execute(deleteSchedulerDto);
+    const deleteAccessSchedulerDto: DeleteAccessSchedulerDto = { id };
+    return this.deleteAccessSchedulerUseCase.execute(deleteAccessSchedulerDto);
   }
 }

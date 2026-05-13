@@ -23,7 +23,7 @@ export class StaffCreateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  schedulerId?: number;
+  accessSchedulerId?: number;
 
   @ApiProperty({
     type: String,

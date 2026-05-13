@@ -189,9 +189,9 @@ La API usa versionado por URI (`/v1`) sin prefijo global adicional.
 
 ### Flujos principales (rutas representativas)
 
-- `POST /v1/extensions/auth/login` - Inicio de sesión
-- `POST /v1/extensions/auth/logout` - Cierre de sesión
-- `GET /v1/extensions/session-management/session` - Sesión actual
+- `POST /v1/extensions/iam/auth/login` - Inicio de sesión
+- `POST /v1/extensions/iam/auth/logout` - Cierre de sesión
+- `GET /v1/extensions/iam/session` - Sesión actual (tenant, usuario, ajustes de extensión)
 - `POST /v1/extensions/root/tenant/initialize` - Inicialización de tenant
 - `POST /v1/extensions/hotel/check-in` - Check-in de huésped
 - `POST /v1/extensions/omnilock/webhook` - Ingesta de eventos Omnilock

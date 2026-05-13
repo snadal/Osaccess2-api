@@ -44,15 +44,15 @@ export class AccessScheduler {
   @Column({ type: 'timestamptz', nullable: true })
   deletedAt: Date;
 
-  @Column({ nullable: false, default: true })
+  @Column({ type: 'boolean', nullable: false, default: true })
   isActive: boolean;
 
-  @Column({ nullable: false, default: true })
+  @Column({ type: 'boolean', nullable: false, default: true })
   isEnabled: boolean;
 
   /* RELATIONS */
 
-  @OneToMany(() => User, user => user.scheduler)
+  @OneToMany(() => User, user => user.accessScheduler)
   users: User[];
 
   @RelationId((accessScheduler: AccessScheduler) => accessScheduler.users)
@@ -60,10 +60,10 @@ export class AccessScheduler {
 
   /* PROPERTIES */
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 32, nullable: true })
   extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   name: string;
 
   @Column({

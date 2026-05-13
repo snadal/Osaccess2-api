@@ -219,11 +219,9 @@ export class CreateAccessCredentialUseCase {
     const ownerExtension = accessPolicy.owner?.extension;
     if (ownerExtension) {
       const isStaff =
-        ownerExtension ===
-        SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF;
+        ownerExtension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF;
       const isHotel =
-        ownerExtension ===
-        SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL;
+        ownerExtension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL;
 
       // Determine recipient () based on accessCredential type and user
       const emailToSend =

@@ -4,22 +4,22 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { CreateSchedulerDto } from './create-scheduler.dto';
-import { CreateSchedulerUseCase } from './create-scheduler.use-case';
+import { CreateAccessSchedulerDto } from './create-access-scheduler.dto';
+import { CreateAccessSchedulerUseCase } from './create-access-scheduler.use-case';
 
 @SwaggerDecorator('Core - Access schedulers')
 @Controller()
-export class CreateSchedulerController {
+export class CreateAccessSchedulerController {
   constructor(
-    private readonly createSchedulerUseCase: CreateSchedulerUseCase,
+    private readonly createAccessSchedulerUseCase: CreateAccessSchedulerUseCase,
   ) {}
 
   @Post('access-schedulers')
   @Version('1')
   @ApiOperation({ summary: 'Create access scheduler' })
-  async createScheduler(
-    @Body() createSchedulerDto: CreateSchedulerDto,
+  async createAccessScheduler(
+    @Body() createAccessSchedulerDto: CreateAccessSchedulerDto,
   ): Promise<CommonSingleResponseDto<AccessScheduler>> {
-    return this.createSchedulerUseCase.execute(createSchedulerDto);
+    return this.createAccessSchedulerUseCase.execute(createAccessSchedulerDto);
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Hotel Users E2E Tests
- * Tests /api/v1/extensions/hotel/users
+ * Tests /v1/extensions/hotel/users
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
@@ -28,9 +28,9 @@ async function runTests() {
     Authorization: `Bearer ${adminToken}`,
   });
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -46,11 +46,11 @@ async function runTests() {
     exit();
   }
 
-  logTest('POST /api/v1/extensions/hotel/users - Create (no extension)');
+  logTest('POST /v1/extensions/hotel/users - Create (no extension)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/hotel/users',
+      '/v1/extensions/hotel/users',
       {
         headers: authHeaders(),
         body: {
@@ -75,11 +75,11 @@ async function runTests() {
     logFail('Create user', error.message);
   }
 
-  logTest('GET /api/v1/extensions/hotel/users - List');
+  logTest('GET /v1/extensions/hotel/users - List');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/hotel/users',
+      '/v1/extensions/hotel/users',
       { headers: authHeaders() },
     );
     if (response.status === 200 && Array.isArray(response.body.data)) {
@@ -92,11 +92,11 @@ async function runTests() {
   }
 
   if (createdUserId) {
-    logTest('GET /api/v1/extensions/hotel/users/:id - Get');
+    logTest('GET /v1/extensions/hotel/users/:id - Get');
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/extensions/hotel/users/${createdUserId}`,
+        `/v1/extensions/hotel/users/${createdUserId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 && response.body.data?.id === createdUserId) {
@@ -108,11 +108,11 @@ async function runTests() {
       logFail('Get user', error.message);
     }
 
-    logTest('PUT /api/v1/extensions/hotel/users/:id - Update');
+    logTest('PUT /v1/extensions/hotel/users/:id - Update');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/extensions/hotel/users/${createdUserId}`,
+        `/v1/extensions/hotel/users/${createdUserId}`,
         {
           headers: authHeaders(),
           body: { name: `HotelUser_Updated_${Date.now()}` },
@@ -127,11 +127,11 @@ async function runTests() {
       logFail('Update user', error.message);
     }
 
-    logTest('DELETE /api/v1/extensions/hotel/users/:id - Delete');
+    logTest('DELETE /v1/extensions/hotel/users/:id - Delete');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/extensions/hotel/users/${createdUserId}`,
+        `/v1/extensions/hotel/users/${createdUserId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 || response.status === 204) {
@@ -145,11 +145,11 @@ async function runTests() {
   }
 
   // Validation: Missing name
-  logTest('POST /api/v1/extensions/hotel/users - Missing name (400)');
+  logTest('POST /v1/extensions/hotel/users - Missing name (400)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/hotel/users',
+      '/v1/extensions/hotel/users',
       {
         headers: authHeaders(),
         body: { email: `no-name-${Date.now()}@example.com` },
@@ -165,11 +165,11 @@ async function runTests() {
   }
 
   // Get non-existent
-  logTest('GET /api/v1/extensions/hotel/users/999999 - Not Found (404)');
+  logTest('GET /v1/extensions/hotel/users/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/hotel/users/999999',
+      '/v1/extensions/hotel/users/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404) {
@@ -182,11 +182,11 @@ async function runTests() {
   }
 
   // Update non-existent
-  logTest('PUT /api/v1/extensions/hotel/users/999999 - Not Found (404)');
+  logTest('PUT /v1/extensions/hotel/users/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/extensions/hotel/users/999999',
+      '/v1/extensions/hotel/users/999999',
       {
         headers: authHeaders(),
         body: { name: 'NotFound' },
@@ -202,11 +202,11 @@ async function runTests() {
   }
 
   // Delete non-existent
-  logTest('DELETE /api/v1/extensions/hotel/users/999999 - Not Found (404)');
+  logTest('DELETE /v1/extensions/hotel/users/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/extensions/hotel/users/999999',
+      '/v1/extensions/hotel/users/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404 || response.status === 400) {
@@ -219,9 +219,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/extensions/hotel/users?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/extensions/hotel/users?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/extensions/hotel/users?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/extensions/hotel/users?fields=invalid-field', {
       headers: authHeaders(),
     });
     if (r.status === 400) {
@@ -233,11 +233,11 @@ async function runTests() {
     logFail('Invalid fields value', e.message);
   }
 
-  logTest('POST /api/v1/extensions/hotel/users - Without Token (401)');
+  logTest('POST /v1/extensions/hotel/users - Without Token (401)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/hotel/users',
+      '/v1/extensions/hotel/users',
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: { name: 'Unauth', email: `unauth-${Date.now()}@example.com` },

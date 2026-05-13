@@ -36,8 +36,7 @@ export class StaffCreateAccessKeyUseCase {
     const accessCredential = accessCredentialResponse.data;
 
     if (
-      accessCredential.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
+      accessCredential.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new BadRequestException(
         'AccessCredential does not belong to Staff extension.',

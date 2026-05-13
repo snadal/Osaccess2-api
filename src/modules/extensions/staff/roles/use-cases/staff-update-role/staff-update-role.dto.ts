@@ -76,14 +76,14 @@ export class StaffUpdateRoleDto {
   @IsBoolean()
   accessProfileList?: boolean;
 
-  // HOTEL MANAGEMENT
+  // HOTEL EXTENSION
   @ApiPropertyOptional({
     type: Boolean,
     default: false,
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementEdit?: boolean;
+  hotelEdit?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -91,7 +91,7 @@ export class StaffUpdateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementCreate?: boolean;
+  hotelCreate?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -99,7 +99,7 @@ export class StaffUpdateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementDelete?: boolean;
+  hotelDelete?: boolean;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -107,7 +107,7 @@ export class StaffUpdateRoleDto {
   })
   @IsOptional()
   @IsBoolean()
-  hotelManagementList?: boolean;
+  hotelList?: boolean;
 
   // OPENING LIST
   @ApiPropertyOptional({

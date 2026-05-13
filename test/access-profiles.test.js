@@ -12,83 +12,83 @@
  * SETUP PHASE:
  * ------------
  * 1. Admin Login
- *    - POST /api/v1/extensions/auth/login
+ *    - POST /v1/extensions/iam/auth/login
  * 
  * 2. Create Test Entities
- *    - POST /api/v1/zones - Create Zone
- *    - POST /api/v1/floors - Create Floor
- *    - POST /api/v1/spaces - Create Space
- *    - GET /api/v1/users - Get User ID for Testing
+ *    - POST /v1/zones - Create Zone
+ *    - POST /v1/floors - Create Floor
+ *    - POST /v1/spaces - Create Space
+ *    - GET /v1/users - Get User ID for Testing
  * 
  * SECTION 1: CREATE PROFILE CLEAN (ONLY NAME)
  * --------------------------------------------
- * - POST /api/v1/profiles - Create Profile (Clean, Only Name)
+ * - POST /v1/profiles - Create Profile (Clean, Only Name)
  * 
  * SECTION 2: ADD SPACE TO PROFILE
  * --------------------------------
- * - PUT /api/v1/profiles/:id - Add Space to Profile
+ * - PUT /v1/profiles/:id - Add Space to Profile
  *   - Verify space was added correctly
  * 
  * SECTION 3: ADD USER TO PROFILE (PRESERVE SPACE)
  * -----------------------------------------------
- * - PUT /api/v1/profiles/:id - Add User to Profile
+ * - PUT /v1/profiles/:id - Add User to Profile
  *   - Verify user was added
  *   - Verify space relation was preserved
  * 
  * SECTION 4: REMOVE SPACE AND USER
  * ---------------------------------
- * - PUT /api/v1/profiles/:id - Remove Space and User
+ * - PUT /v1/profiles/:id - Remove Space and User
  *   - Verify both relations were removed
  * 
  * SECTION 5: SEQUENTIAL UPDATES
  * ------------------------------
- * - PUT /api/v1/profiles/:id - Step 1: Add User
- * - PUT /api/v1/profiles/:id - Step 2: Add Space (Preserve User)
+ * - PUT /v1/profiles/:id - Step 1: Add User
+ * - PUT /v1/profiles/:id - Step 2: Add Space (Preserve User)
  *   - Verify both relations persist after sequential updates
  * 
  * SECTION 6: UPDATE NAME ONLY (PRESERVE RELATIONS)
  * -------------------------------------------------
- * - PUT /api/v1/profiles/:id - Update Name Only
+ * - PUT /v1/profiles/:id - Update Name Only
  *   - Verify user and space relations are preserved
  * 
  * SECTION 7: CREATE PROFILE WITH DUPLICATE NAME
  * ----------------------------------------------
- * - POST /api/v1/profiles - Create Profile with Duplicate Name
+ * - POST /v1/profiles - Create Profile with Duplicate Name
  *   - Should fail with 409/400
  * 
  * SECTION 8: UPDATE TO DUPLICATE NAME
  * ------------------------------------
- * - POST /api/v1/profiles - Create Second Profile
- * - PUT /api/v1/profiles/:id - Update to Duplicate Name
+ * - POST /v1/profiles - Create Second Profile
+ * - PUT /v1/profiles/:id - Update to Duplicate Name
  *   - Should fail with 409/400
  * 
  * SECTION 9: ADDITIONAL IMPORTANT TESTS
  * -------------------------------------
- * - POST /api/v1/profiles - Create Profile with Empty Name (400)
- * - POST /api/v1/profiles - Create Profile without Name (400)
- * - PUT /api/v1/profiles/:id - Update Profile with Empty Name (400)
- * - GET /api/v1/profiles/:id - Get Profile (Not Found - 404)
- * - PUT /api/v1/profiles/:id - Update Profile (Not Found - 404)
- * - GET /api/v1/profiles - List Profiles (With Pagination)
- * - PUT /api/v1/profiles/:id - Update Profile with Invalid Space ID (400/404)
- * - PUT /api/v1/profiles/:id - Update Profile with Invalid User ID (400/404)
- * - PUT /api/v1/profiles/:id - Update Description Only (Preserve Relations)
+ * - POST /v1/profiles - Create Profile with Empty Name (400)
+ * - POST /v1/profiles - Create Profile without Name (400)
+ * - PUT /v1/profiles/:id - Update Profile with Empty Name (400)
+ * - GET /v1/profiles/:id - Get Profile (Not Found - 404)
+ * - PUT /v1/profiles/:id - Update Profile (Not Found - 404)
+ * - GET /v1/profiles - List Profiles (With Pagination)
+ * - PUT /v1/profiles/:id - Update Profile with Invalid Space ID (400/404)
+ * - PUT /v1/profiles/:id - Update Profile with Invalid User ID (400/404)
+ * - PUT /v1/profiles/:id - Update Description Only (Preserve Relations)
  * 
  * SECTION 10: AUTHENTICATION TESTS
  * ---------------------------------
- * - POST /api/v1/profiles - Create Profile without Token (401)
- * - GET /api/v1/profiles/:id - Get Profile without Token (401)
- * - PUT /api/v1/profiles/:id - Update Profile without Token (401)
- * - DELETE /api/v1/profiles/:id - Delete Profile without Token (401)
- * - DELETE /api/v1/profiles/:id - Delete Profile (Not Found) (404)
+ * - POST /v1/profiles - Create Profile without Token (401)
+ * - GET /v1/profiles/:id - Get Profile without Token (401)
+ * - PUT /v1/profiles/:id - Update Profile without Token (401)
+ * - DELETE /v1/profiles/:id - Delete Profile without Token (401)
+ * - DELETE /v1/profiles/:id - Delete Profile (Not Found) (404)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/profiles/:id - Delete Second Profile
- * - DELETE /api/v1/profiles/:id - Delete Main Profile
- * - DELETE /api/v1/spaces/:id - Delete Space
- * - DELETE /api/v1/floors/:id - Delete Floor
- * - DELETE /api/v1/zones/:id - Delete Zone
+ * - DELETE /v1/profiles/:id - Delete Second Profile
+ * - DELETE /v1/profiles/:id - Delete Main Profile
+ * - DELETE /v1/spaces/:id - Delete Space
+ * - DELETE /v1/floors/:id - Delete Floor
+ * - DELETE /v1/zones/:id - Delete Zone
  * 
  * ============================================================================
  */
@@ -124,9 +124,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -157,9 +157,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Create Building
-  logTest('POST /api/v1/buildings - Create Building');
+  logTest('POST /v1/buildings - Create Building');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -182,9 +182,9 @@ async function runTests() {
 
   // Create Floor
   if (createdBuildingId) {
-    logTest('POST /api/v1/floors - Create Floor');
+    logTest('POST /v1/floors - Create Floor');
     try {
-      const response = await makeRequest('POST', '/api/v1/floors', {
+      const response = await makeRequest('POST', '/v1/floors', {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -209,9 +209,9 @@ async function runTests() {
 
   // Create Space
   if (createdFloorId) {
-    logTest('POST /api/v1/spaces - Create Space');
+    logTest('POST /v1/spaces - Create Space');
     try {
-      const response = await makeRequest('POST', '/api/v1/spaces', {
+      const response = await makeRequest('POST', '/v1/spaces', {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -236,9 +236,9 @@ async function runTests() {
   }
 
   // Get a user ID for testing
-  logTest('GET /api/v1/users - Get User ID for Testing');
+  logTest('GET /v1/users - Get User ID for Testing');
   try {
-    const response = await makeRequest('GET', '/api/v1/users?limit=1', {
+    const response = await makeRequest('GET', '/v1/users?limit=1', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -263,9 +263,9 @@ async function runTests() {
   log('[SECTION] Create Clean Profile (Only Name)', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/profiles - Create Profile (Clean, Only Name)');
+  logTest('POST /v1/profiles - Create Profile (Clean, Only Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/profiles', {
+    const response = await makeRequest('POST', '/v1/profiles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -300,9 +300,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdProfileId && createdSpaceId) {
-    logTest('PUT /api/v1/profiles/:id - Add Space to Profile');
+    logTest('PUT /v1/profiles/:id - Add Space to Profile');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -316,7 +316,7 @@ async function runTests() {
         logPass('Space added to profile successfully');
         
         // Verify space was added
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces`, {
+        const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}?includeRelations=spaces`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -348,9 +348,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdProfileId && createdUserId) {
-    logTest('PUT /api/v1/profiles/:id - Add User to Profile');
+    logTest('PUT /v1/profiles/:id - Add User to Profile');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -364,7 +364,7 @@ async function runTests() {
         logPass('User added to profile successfully');
         
         // Verify user was added AND space was preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -398,9 +398,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Remove Space and User');
+    logTest('PUT /v1/profiles/:id - Remove Space and User');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -415,7 +415,7 @@ async function runTests() {
         logPass('Space and user removed from profile');
         
         // Verify both were removed
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -450,9 +450,9 @@ async function runTests() {
 
   if (createdProfileId && createdUserId && createdSpaceId) {
     // Step 1: Add user
-    logTest('PUT /api/v1/profiles/:id - Step 1: Add User');
+    logTest('PUT /v1/profiles/:id - Step 1: Add User');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -472,9 +472,9 @@ async function runTests() {
     }
 
     // Step 2: Add space (should preserve user)
-    logTest('PUT /api/v1/profiles/:id - Step 2: Add Space (Preserve User)');
+    logTest('PUT /v1/profiles/:id - Step 2: Add Space (Preserve User)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -488,7 +488,7 @@ async function runTests() {
         logPass('Space added in second update');
         
         // Verify both user and space persist
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -522,10 +522,10 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Name Only');
+    logTest('PUT /v1/profiles/:id - Update Name Only');
     const newName = `RenamedProfile_${Date.now()}`;
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -539,7 +539,7 @@ async function runTests() {
         logPass(`Name updated to: ${newName}`);
         
         // Verify relations are preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -573,10 +573,10 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdProfileId) {
-    logTest('POST /api/v1/profiles - Create Profile with Duplicate Name');
+    logTest('POST /v1/profiles - Create Profile with Duplicate Name');
     try {
       // Get current profile name
-      const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}`, {
+      const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -586,7 +586,7 @@ async function runTests() {
       if (getResponse.status === 200 && getResponse.body.data) {
         const duplicateName = getResponse.body.data.name;
         
-        const response = await makeRequest('POST', '/api/v1/profiles', {
+        const response = await makeRequest('POST', '/v1/profiles', {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -619,9 +619,9 @@ async function runTests() {
   let secondProfileId = null;
 
   // Create second profile
-  logTest('POST /api/v1/profiles - Create Second Profile');
+  logTest('POST /v1/profiles - Create Second Profile');
   try {
-    const response = await makeRequest('POST', '/api/v1/profiles', {
+    const response = await makeRequest('POST', '/v1/profiles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -644,10 +644,10 @@ async function runTests() {
 
   // Try to update second profile to duplicate name
   if (secondProfileId && createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update to Duplicate Name');
+    logTest('PUT /v1/profiles/:id - Update to Duplicate Name');
     try {
       // Get first profile name
-      const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}`, {
+      const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -657,7 +657,7 @@ async function runTests() {
       if (getResponse.status === 200 && getResponse.body.data) {
         const duplicateName = getResponse.body.data.name;
         
-        const updateResponse = await makeRequest('PUT', `/api/v1/profiles/${secondProfileId}`, {
+        const updateResponse = await makeRequest('PUT', `/v1/profiles/${secondProfileId}`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -689,10 +689,10 @@ async function runTests() {
   // Create profile with upper-case name
   let caseInsensitiveProfileId = null;
   logTest(
-    'POST /api/v1/profiles - Create Profile (Base Name for Case-Insensitive Test)',
+    'POST /v1/profiles - Create Profile (Base Name for Case-Insensitive Test)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/profiles', {
+    const response = await makeRequest('POST', '/v1/profiles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         Authorization: `Bearer ${adminToken}`,
@@ -724,10 +724,10 @@ async function runTests() {
   // Attempt to create profile with same name but different casing
   if (caseInsensitiveProfileId) {
     logTest(
-      'POST /api/v1/profiles - Create Profile (Duplicate Name with Different Casing)',
+      'POST /v1/profiles - Create Profile (Duplicate Name with Different Casing)',
     );
     try {
-      const response = await makeRequest('POST', '/api/v1/profiles', {
+      const response = await makeRequest('POST', '/v1/profiles', {
         headers: {
           'x-tenant-id': TENANT_ID,
           Authorization: `Bearer ${adminToken}`,
@@ -765,9 +765,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test: Create profile with empty name
-  logTest('POST /api/v1/profiles - Create Profile with Empty Name');
+  logTest('POST /v1/profiles - Create Profile with Empty Name');
   try {
-    const response = await makeRequest('POST', '/api/v1/profiles', {
+    const response = await makeRequest('POST', '/v1/profiles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -788,9 +788,9 @@ async function runTests() {
   }
 
   // Test: Create profile without name
-  logTest('POST /api/v1/profiles - Create Profile without Name');
+  logTest('POST /v1/profiles - Create Profile without Name');
   try {
-    const response = await makeRequest('POST', '/api/v1/profiles', {
+    const response = await makeRequest('POST', '/v1/profiles', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -812,9 +812,9 @@ async function runTests() {
 
   // Test: Update profile with empty name
   if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with Empty Name');
+    logTest('PUT /v1/profiles/:id - Update Profile with Empty Name');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -835,9 +835,9 @@ async function runTests() {
   }
 
   // Test: Get profile by ID - Not found
-  logTest('GET /api/v1/profiles/:id - Get Profile (Not Found)');
+  logTest('GET /v1/profiles/:id - Get Profile (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/profiles/999999', {
+    const response = await makeRequest('GET', '/v1/profiles/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -854,9 +854,9 @@ async function runTests() {
   }
 
   // Test: Update profile - Not found
-  logTest('PUT /api/v1/profiles/:id - Update Profile (Not Found)');
+  logTest('PUT /v1/profiles/:id - Update Profile (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/profiles/999999', {
+    const response = await makeRequest('PUT', '/v1/profiles/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -876,9 +876,9 @@ async function runTests() {
   }
 
   // Test: List profiles with pagination
-  logTest('GET /api/v1/profiles - List Profiles (With Pagination)');
+  logTest('GET /v1/profiles - List Profiles (With Pagination)');
   try {
-    const response = await makeRequest('GET', '/api/v1/profiles?page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/profiles?page=1&limit=5', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -896,9 +896,9 @@ async function runTests() {
 
   // Test: Update profile with invalid space ID
   if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with Invalid Space ID');
+    logTest('PUT /v1/profiles/:id - Update Profile with Invalid Space ID');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -920,9 +920,9 @@ async function runTests() {
 
   // Test: Update profile with invalid user ID
   if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Profile with Invalid User ID');
+    logTest('PUT /v1/profiles/:id - Update Profile with Invalid User ID');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -944,9 +944,9 @@ async function runTests() {
 
   // Test: Update profile description only (preserve all relations)
   if (createdProfileId) {
-    logTest('PUT /api/v1/profiles/:id - Update Description Only (Preserve Relations)');
+    logTest('PUT /v1/profiles/:id - Update Description Only (Preserve Relations)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('PUT', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -960,7 +960,7 @@ async function runTests() {
         logPass('Description updated successfully');
         
         // Verify relations are preserved
-        const getResponse = await makeRequest('GET', `/api/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/profiles/${createdProfileId}?includeRelations=spaces&includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -994,9 +994,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test: Create profile without authentication
-  logTest('POST /api/v1/profiles - Create Profile without Token (401)');
+  logTest('POST /v1/profiles - Create Profile without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/profiles', {
+    const response = await makeRequest('POST', '/v1/profiles', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         extension: DEFAULT_EXTENSION,
@@ -1014,9 +1014,9 @@ async function runTests() {
   }
 
   // Test: Get profile without authentication
-  logTest('GET /api/v1/profiles/:id - Get Profile without Token (401)');
+  logTest('GET /v1/profiles/:id - Get Profile without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/profiles/1', {
+    const response = await makeRequest('GET', '/v1/profiles/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -1030,9 +1030,9 @@ async function runTests() {
   }
 
   // Test: Update profile without authentication
-  logTest('PUT /api/v1/profiles/:id - Update Profile without Token (401)');
+  logTest('PUT /v1/profiles/:id - Update Profile without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/profiles/1', {
+    const response = await makeRequest('PUT', '/v1/profiles/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Update',
@@ -1049,9 +1049,9 @@ async function runTests() {
   }
 
   // Test: Delete profile without authentication
-  logTest('DELETE /api/v1/profiles/:id - Delete Profile without Token (401)');
+  logTest('DELETE /v1/profiles/:id - Delete Profile without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/profiles/1', {
+    const response = await makeRequest('DELETE', '/v1/profiles/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -1065,9 +1065,9 @@ async function runTests() {
   }
 
   // Test: Delete profile - Not found
-  logTest('DELETE /api/v1/profiles/:id - Delete Profile (Not Found)');
+  logTest('DELETE /v1/profiles/:id - Delete Profile (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/profiles/999999', {
+    const response = await makeRequest('DELETE', '/v1/profiles/999999', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1084,9 +1084,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/profiles?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/profiles?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/profiles?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/profiles?fields=invalid-field', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
@@ -1111,9 +1111,9 @@ async function runTests() {
 
   // Delete second profile
   if (secondProfileId) {
-    logTest('DELETE /api/v1/profiles/:id - Delete Second Profile');
+    logTest('DELETE /v1/profiles/:id - Delete Second Profile');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/profiles/${secondProfileId}`, {
+      const response = await makeRequest('DELETE', `/v1/profiles/${secondProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -1132,9 +1132,9 @@ async function runTests() {
 
   // Delete main profile
   if (createdProfileId) {
-    logTest('DELETE /api/v1/profiles/:id - Delete Main Profile');
+    logTest('DELETE /v1/profiles/:id - Delete Main Profile');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/profiles/${createdProfileId}`, {
+      const response = await makeRequest('DELETE', `/v1/profiles/${createdProfileId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -1153,9 +1153,9 @@ async function runTests() {
 
   // Delete space
   if (createdSpaceId) {
-    logTest('DELETE /api/v1/spaces/:id - Delete Space');
+    logTest('DELETE /v1/spaces/:id - Delete Space');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/spaces/${createdSpaceId}`, {
+      const response = await makeRequest('DELETE', `/v1/spaces/${createdSpaceId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -1175,9 +1175,9 @@ async function runTests() {
 
   // Delete floor
   if (createdFloorId) {
-    logTest('DELETE /api/v1/floors/:id - Delete Floor');
+    logTest('DELETE /v1/floors/:id - Delete Floor');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/floors/${createdFloorId}`, {
+      const response = await makeRequest('DELETE', `/v1/floors/${createdFloorId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
@@ -1196,9 +1196,9 @@ async function runTests() {
 
   // Delete zone
   if (createdBuildingId) {
-    logTest('DELETE /api/v1/buildings/:id - Delete Building');
+    logTest('DELETE /v1/buildings/:id - Delete Building');
     try {
-      const response = await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
+      const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {
         headers: {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,

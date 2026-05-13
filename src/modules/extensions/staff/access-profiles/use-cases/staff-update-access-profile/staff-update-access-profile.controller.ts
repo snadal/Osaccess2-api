@@ -40,10 +40,7 @@ export class StaffUpdateAccessProfileController {
   ): Promise<CommonSingleResponseDto<AccessProfile>> {
     const current = await this.getAccessProfileUseCase.execute({ id });
 
-    if (
-      current.data.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (current.data.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'AccessProfile does not belong to Staff extension.',
       );

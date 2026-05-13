@@ -43,10 +43,10 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   UPDATED_AT = 'updatedAt',
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
-  // MANAGEMENT EXTENSIONS
-  HAS_STAFF_MANAGEMENT_EXTENSION = 'hasStaffManagementExtension',
-  HAS_HOTEL_MANAGEMENT_EXTENSION = 'hasHotelManagementExtension',
-  HAS_OFFICE_MANAGEMENT_EXTENSION = 'hasOfficeManagementExtension',
+  // CORE EXTENSIONS (staff / hotel / office)
+  HAS_STAFF_EXTENSION = 'hasStaffExtension',
+  HAS_HOTEL_EXTENSION = 'hasHotelExtension',
+  HAS_OFFICE_EXTENSION = 'hasOfficeExtension',
   // ACCESS_CREDENTIALS EXTENSIONS
   HAS_MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL_EXTENSION = 'hasMifareClassicCardAccessCredentialExtension',
   HAS_MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL_EXTENSION = 'hasMifareDesfireCardAccessCredentialExtension',
@@ -65,13 +65,13 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   HAS_MEWS_PMS_INTEGRATION_EXTENSION = 'hasMewsPmsIntegrationExtension',
   HAS_CLOUDBEDS_PMS_INTEGRATION_EXTENSION = 'hasCloudBedsPmsIntegrationExtension',
   // HOTEL SETTINGS
-  HOTEL_MANAGEMENT_CHECK_IN_DEFAULT_RESERVATION_DAYS = 'hotelManagementCheckInDefaultReservationDays',
-  HOTEL_MANAGEMENT_CHECK_IN_DEFAULT_RESERVATION_CHECK_IN_TIME = 'hotelManagementCheckInDefaultReservationCheckInTime',
-  HOTEL_MANAGEMENT_CHECK_IN_DEFAULT_RESERVATION_CHECK_OUT_TIME = 'hotelManagementCheckInDefaultReservationCheckOutTime',
-  HOTEL_MANAGEMENT_CHECK_IN_SHOW_PASSCODES_AFTER_GENERATE = 'hotelManagementCheckInShowPasscodesAfterGenerate',
-  HOTEL_MANAGEMENT_CHECK_IN_GUEST_DIGITS_FOR_PASSCODE = 'hotelManagementCheckInGuestDigitsForPasscode',
+  HOTEL_CHECK_IN_DEFAULT_RESERVATION_DAYS = 'hotelCheckInDefaultReservationDays',
+  HOTEL_CHECK_IN_DEFAULT_RESERVATION_CHECK_IN_TIME = 'hotelCheckInDefaultReservationCheckInTime',
+  HOTEL_CHECK_IN_DEFAULT_RESERVATION_CHECK_OUT_TIME = 'hotelCheckInDefaultReservationCheckOutTime',
+  HOTEL_CHECK_IN_SHOW_PASSCODES_AFTER_GENERATE = 'hotelCheckInShowPasscodesAfterGenerate',
+  HOTEL_CHECK_IN_GUEST_DIGITS_FOR_PASSCODE = 'hotelCheckInGuestDigitsForPasscode',
   // STAFF SETTINGS
-  STAFF_MANAGEMENT_MEMBER_DIGITS_FOR_PASSCODE = 'staffManagementMemberDigitsForPasscode',
+  STAFF_MEMBER_DIGITS_FOR_PASSCODE = 'staffMemberDigitsForPasscode',
   // MIFARE CLASSIC CARD SETTINGS
   MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL_SHOW_FULL_CARD_UID = 'mifareClassicCardAccessCredentialShowFullCardUid',
   // MIFARE DESFIRE CARD SETTINGS
@@ -104,7 +104,7 @@ export class Settings {
   @Column({ type: 'timestamptz', nullable: true })
   deletedAt: Date;
 
-  @Column({ default: true })
+  @Column({ type: 'boolean', nullable: false, default: true })
   isActive: boolean;
 
   /* RELATIONS */
@@ -113,98 +113,124 @@ export class Settings {
 
   // EXTENSIONS --------------------
 
-  // MANAGEMENT EXTENSIONS
+  // CORE EXTENSIONS
 
-  @Column({ nullable: false, default: true })
-  hasStaffManagementExtension: boolean;
+  @Column({ type: 'boolean', nullable: false, default: true })
+  hasStaffExtension: boolean;
 
-  @Column({ nullable: false, default: false })
-  hasHotelManagementExtension: boolean;
+  @Column({ type: 'boolean', nullable: false, default: false })
+  hasHotelExtension: boolean;
 
-  @Column({ nullable: false, default: false })
-  hasOfficeManagementExtension: boolean;
+  @Column({ type: 'boolean', nullable: false, default: false })
+  hasOfficeExtension: boolean;
 
   // ACCESS_CREDENTIALS EXTENSIONS
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasMifareClassicCardAccessCredentialExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasMifareDesfireCardAccessCredentialExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasPasscodeAccessCredentialExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasEkeyAccessCredentialExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasWalletAccessCredentialExtension: boolean;
 
   // NOTIFICATIONS EXTENSIONS
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasEmailNotificationExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasWhatsappNotificationExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasSMSNotificationExtension: boolean;
 
   // PLUGINS EXTENSIONS
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasCustomEmailTemplatesPluginExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasCardOSAccessV2PluginExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasNetEncoderPluginExtension: boolean;
 
   // PMS EXTENSIONS
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasMewsPmsIntegrationExtension: boolean;
 
-  @Column({ nullable: false, default: false })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasCloudBedsPmsIntegrationExtension: boolean;
 
-  // MANAGEMENT EXTENSION SETTINGS --------------------
+  // CORE EXTENSION SETTINGS --------------------
 
   // HOTEL SETTINGS
 
-  @Column({ nullable: true, default: 2 })
-  hotelManagementCheckInDefaultReservationDays: number;
+  @Column({
+    type: 'integer',
+    nullable: true,
+    default: 2,
+  })
+  hotelCheckInDefaultReservationDays: number;
 
-  @Column({ nullable: true, default: '8:00' })
-  hotelManagementCheckInDefaultReservationCheckInTime: string;
+  @Column({
+    type: 'varchar',
+    length: 16,
+    nullable: true,
+    default: '8:00',
+  })
+  hotelCheckInDefaultReservationCheckInTime: string;
 
-  @Column({ nullable: true, default: '14:00' })
-  hotelManagementCheckInDefaultReservationCheckOutTime: string;
+  @Column({
+    type: 'varchar',
+    length: 16,
+    nullable: true,
+    default: '14:00',
+  })
+  hotelCheckInDefaultReservationCheckOutTime: string;
 
-  @Column({ nullable: true, default: true })
-  hotelManagementCheckInShowPasscodesAfterGenerate: boolean;
+  @Column({
+    type: 'boolean',
+    nullable: true,
+    default: true,
+  })
+  hotelCheckInShowPasscodesAfterGenerate: boolean;
 
-  @Column({ nullable: true, default: 4 })
-  hotelManagementCheckInGuestDigitsForPasscode: number;
+  @Column({
+    type: 'integer',
+    nullable: true,
+    default: 4,
+  })
+  hotelCheckInGuestDigitsForPasscode: number;
 
   // STAFF SETTINGS
 
-  @Column({ nullable: true, default: 6 })
-  staffManagementMemberDigitsForPasscode: number;
+  @Column({
+    type: 'integer',
+    nullable: true,
+    default: 6,
+  })
+  staffMemberDigitsForPasscode: number;
 
   // ACCESS_CREDENTIALS EXTENSION SETTINGS --------------------
 
   // MIFARE CLASSIC CARD SETTINGS
 
-  @Column({ nullable: true, default: false })
+  @Column({ type: 'boolean', nullable: true, default: false })
   mifareClassicCardAccessCredentialShowFullCardUid: boolean;
 
   // MIFARE DESFIRE CARD SETTINGS
 
-  @Column({ nullable: true, default: false })
+  @Column({ type: 'boolean', nullable: true, default: false })
   mifareDesfireCardAccessCredentialShowFullCardUid: boolean;
 
   // PASSCODE SETTINGS
@@ -212,6 +238,8 @@ export class Settings {
   // EACCESS_KEY SETTINGS
 
   @Column({
+    type: 'varchar',
+    length: 1024,
     nullable: true,
     default:
       'https://itunes.apple.com/us/app/upaccess-key/id1455347026?l=es&ls=1&mt=8',
@@ -219,6 +247,8 @@ export class Settings {
   ekeyAccessCredentialMovileAppIOSURL: string;
 
   @Column({
+    type: 'varchar',
+    length: 1024,
     nullable: true,
     default:
       'https://play.google.com/store/apps/details?id=com.omnitecsystems.upaccess-key',
@@ -231,15 +261,15 @@ export class Settings {
 
   // CARDOSACCESS SETTINGS
 
-  @Column({ nullable: true, default: 'http://127.0.0.1:8080' })
+  @Column({ type: 'varchar', length: 512, nullable: true, default: 'http://127.0.0.1:8080' })
   cardOSAccessV2PluginURL: string;
 
-  @Column({ nullable: true, default: true })
+  @Column({ type: 'boolean', nullable: true, default: true })
   cardOSAccessV2PluginIsACR: boolean;
 
   // NET CARD ENCODER SETTINGS
 
-  @Column({ nullable: true, default: 'http://127.0.0.1:8080' })
+  @Column({ type: 'varchar', length: 512, nullable: true, default: 'http://127.0.0.1:8080' })
   netCardEncoderPluginURL: string;
 
   // PMS EXTENSION SETTINGS --------------------

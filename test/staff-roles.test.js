@@ -1,6 +1,6 @@
 /**
  * Staff Management Roles E2E Tests
- * Tests /api/v1/extensions/staff/roles
+ * Tests /v1/extensions/staff/roles
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
@@ -28,9 +28,9 @@ async function runTests() {
     Authorization: `Bearer ${adminToken}`,
   });
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -46,11 +46,11 @@ async function runTests() {
     exit();
   }
 
-  logTest('POST /api/v1/extensions/staff/roles - Create (no extension)');
+  logTest('POST /v1/extensions/staff/roles - Create (no extension)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/roles',
+      '/v1/extensions/staff/roles',
       {
         headers: authHeaders(),
         body: { name: `StaffRole_${Date.now()}` },
@@ -66,11 +66,11 @@ async function runTests() {
     logFail('Create role', error.message);
   }
 
-  logTest('GET /api/v1/extensions/staff/roles - List');
+  logTest('GET /v1/extensions/staff/roles - List');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/roles',
+      '/v1/extensions/staff/roles',
       { headers: authHeaders() },
     );
     if (response.status === 200 && Array.isArray(response.body.data)) {
@@ -83,11 +83,11 @@ async function runTests() {
   }
 
   if (createdRoleId) {
-    logTest('GET /api/v1/extensions/staff/roles/:id - Get');
+    logTest('GET /v1/extensions/staff/roles/:id - Get');
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/extensions/staff/roles/${createdRoleId}`,
+        `/v1/extensions/staff/roles/${createdRoleId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 && response.body.data?.id === createdRoleId) {
@@ -99,11 +99,11 @@ async function runTests() {
       logFail('Get role', error.message);
     }
 
-    logTest('PUT /api/v1/extensions/staff/roles/:id - Update');
+    logTest('PUT /v1/extensions/staff/roles/:id - Update');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/extensions/staff/roles/${createdRoleId}`,
+        `/v1/extensions/staff/roles/${createdRoleId}`,
         {
           headers: authHeaders(),
           body: { name: `StaffRole_Updated_${Date.now()}` },
@@ -118,11 +118,11 @@ async function runTests() {
       logFail('Update role', error.message);
     }
 
-    logTest('DELETE /api/v1/extensions/staff/roles/:id - Delete');
+    logTest('DELETE /v1/extensions/staff/roles/:id - Delete');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/extensions/staff/roles/${createdRoleId}`,
+        `/v1/extensions/staff/roles/${createdRoleId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 || response.status === 204) {
@@ -136,11 +136,11 @@ async function runTests() {
   }
 
   // Validation: Missing name
-  logTest('POST /api/v1/extensions/staff/roles - Missing name (400)');
+  logTest('POST /v1/extensions/staff/roles - Missing name (400)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/roles',
+      '/v1/extensions/staff/roles',
       {
         headers: authHeaders(),
         body: {},
@@ -156,11 +156,11 @@ async function runTests() {
   }
 
   // Get non-existent
-  logTest('GET /api/v1/extensions/staff/roles/999999 - Not Found (404)');
+  logTest('GET /v1/extensions/staff/roles/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/roles/999999',
+      '/v1/extensions/staff/roles/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404) {
@@ -173,11 +173,11 @@ async function runTests() {
   }
 
   // Update non-existent
-  logTest('PUT /api/v1/extensions/staff/roles/999999 - Not Found (404)');
+  logTest('PUT /v1/extensions/staff/roles/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/extensions/staff/roles/999999',
+      '/v1/extensions/staff/roles/999999',
       {
         headers: authHeaders(),
         body: { name: 'NotFound' },
@@ -193,11 +193,11 @@ async function runTests() {
   }
 
   // Delete non-existent
-  logTest('DELETE /api/v1/extensions/staff/roles/999999 - Not Found (404)');
+  logTest('DELETE /v1/extensions/staff/roles/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/extensions/staff/roles/999999',
+      '/v1/extensions/staff/roles/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404 || response.status === 400) {
@@ -210,9 +210,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/extensions/staff/roles?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/extensions/staff/roles?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/extensions/staff/roles?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/extensions/staff/roles?fields=invalid-field', {
       headers: authHeaders(),
     });
     if (r.status === 400) {
@@ -224,11 +224,11 @@ async function runTests() {
     logFail('Invalid fields value', e.message);
   }
 
-  logTest('POST /api/v1/extensions/staff/roles - Without Token (401)');
+  logTest('POST /v1/extensions/staff/roles - Without Token (401)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/roles',
+      '/v1/extensions/staff/roles',
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: { name: 'Unauth' },

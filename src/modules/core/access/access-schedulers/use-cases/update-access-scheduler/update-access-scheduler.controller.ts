@@ -11,14 +11,14 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { AccessScheduler } from '../../entities/access-scheduler.entity';
-import { UpdateSchedulerDto } from './update-scheduler.dto';
-import { UpdateSchedulerUseCase } from './update-scheduler.use-case';
+import { UpdateAccessSchedulerDto } from './update-access-scheduler.dto';
+import { UpdateAccessSchedulerUseCase } from './update-access-scheduler.use-case';
 
 @SwaggerDecorator('Core - Access schedulers')
 @Controller()
-export class UpdateSchedulerController {
+export class UpdateAccessSchedulerController {
   constructor(
-    private readonly updateSchedulerUseCase: UpdateSchedulerUseCase,
+    private readonly updateAccessSchedulerUseCase: UpdateAccessSchedulerUseCase,
   ) {}
 
   @Put('access-schedulers/:id')
@@ -26,11 +26,13 @@ export class UpdateSchedulerController {
   @ApiOperation({
     summary: 'Update access scheduler by ID',
   })
-  async updateSchedulerById(
+  async updateAccessSchedulerById(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateSchedulerDto: UpdateSchedulerDto,
+    @Body() updateAccessSchedulerDto: UpdateAccessSchedulerDto,
   ): Promise<CommonSingleResponseDto<AccessScheduler>> {
-    updateSchedulerDto.id = id;
-    return await this.updateSchedulerUseCase.execute(updateSchedulerDto);
+    updateAccessSchedulerDto.id = id;
+    return await this.updateAccessSchedulerUseCase.execute(
+      updateAccessSchedulerDto,
+    );
   }
 }

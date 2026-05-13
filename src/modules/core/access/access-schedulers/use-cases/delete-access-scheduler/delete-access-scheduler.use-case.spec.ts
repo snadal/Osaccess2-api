@@ -1,9 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 
-import { DeleteSchedulerUseCase } from './delete-scheduler.use-case';
+import { DeleteAccessSchedulerUseCase } from './delete-access-scheduler.use-case';
 
 /**
- * Unit tests for DeleteSchedulerUseCase.
+ * Unit tests for DeleteAccessSchedulerUseCase.
  *
  * Business rules:
  *  1. Requires id (ValidationUtils.validateRequiredFields)
@@ -68,12 +68,12 @@ function makeRepositoryService(repo = makeRepository()) {
 }
 
 function makeUseCase(repoService = makeRepositoryService()) {
-  return new DeleteSchedulerUseCase(mockLogger, repoService as any);
+  return new DeleteAccessSchedulerUseCase(mockLogger, repoService as any);
 }
 
 // ── id validation ─────────────────────────────────────────────────────────────
 
-describe('DeleteSchedulerUseCase — id validation', () => {
+describe('DeleteAccessSchedulerUseCase — id validation', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls validateRequiredFields with id', async () => {
@@ -87,7 +87,7 @@ describe('DeleteSchedulerUseCase — id validation', () => {
 
 // ── not found ─────────────────────────────────────────────────────────────────
 
-describe('DeleteSchedulerUseCase — not found', () => {
+describe('DeleteAccessSchedulerUseCase — not found', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('throws NotFoundException when scheduler not found', async () => {
@@ -104,7 +104,10 @@ describe('DeleteSchedulerUseCase — not found', () => {
     const useCase = makeUseCase(repoService);
     await useCase.execute({ id: 1 });
     expect(RepositoryUtils.applyActiveFilter).toHaveBeenCalledWith(
-      expect.objectContaining({ alias: 'scheduler', includeDeleted: false }),
+      expect.objectContaining({
+        alias: 'accessScheduler',
+        includeDeleted: false,
+      }),
     );
     expect(RepositoryUtils.getEntityByQueryBuilder).toHaveBeenCalled();
   });
@@ -112,7 +115,7 @@ describe('DeleteSchedulerUseCase — not found', () => {
 
 // ── soft delete ───────────────────────────────────────────────────────────────
 
-describe('DeleteSchedulerUseCase — soft delete', () => {
+describe('DeleteAccessSchedulerUseCase — soft delete', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('sets isActive to false', async () => {
@@ -153,7 +156,7 @@ describe('DeleteSchedulerUseCase — soft delete', () => {
 
 // ── response ──────────────────────────────────────────────────────────────────
 
-describe('DeleteSchedulerUseCase — response', () => {
+describe('DeleteAccessSchedulerUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('returns success message', async () => {

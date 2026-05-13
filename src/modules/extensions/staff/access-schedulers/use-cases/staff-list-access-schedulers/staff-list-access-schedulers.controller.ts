@@ -1,25 +1,25 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { AccessScheduler } from 'src/modules/core/access/access-schedulers/entities/access-scheduler.entity';
-import { ListSchedulersDto } from 'src/modules/core/access/access-schedulers/use-cases/list-schedulers/list-schedulers.dto';
+import { ListAccessSchedulersDto } from 'src/modules/core/access/access-schedulers/use-cases/list-access-schedulers/list-access-schedulers.dto';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
-import { StaffListSchedulersUseCase } from './staff-list-schedulers.use-case';
+import { StaffListAccessSchedulersUseCase } from './staff-list-access-schedulers.use-case';
 
 @SwaggerDecorator('Extensions - Staff')
 @Controller()
-export class StaffListSchedulersController {
+export class StaffListAccessSchedulersController {
   constructor(
-    private readonly staffListSchedulersUseCase: StaffListSchedulersUseCase,
+    private readonly staffListAccessSchedulersUseCase: StaffListAccessSchedulersUseCase,
   ) {}
 
   @Get('extensions/staff/access-schedulers')
   @Version('1')
   @ApiOperation({ summary: 'List staff access schedulers' })
-  async listStaffSchedulers(
-    @Query() dto: ListSchedulersDto,
+  async listStaffAccessSchedulers(
+    @Query() dto: ListAccessSchedulersDto,
   ): Promise<CommonListResponseDto<AccessScheduler>> {
-    return this.staffListSchedulersUseCase.execute(dto);
+    return this.staffListAccessSchedulersUseCase.execute(dto);
   }
 }

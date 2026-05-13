@@ -40,10 +40,7 @@ export class StaffUpdateRoleController {
   ): Promise<CommonSingleResponseDto<Role>> {
     const current = await this.getRoleUseCase.execute({ id });
 
-    if (
-      current.data.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (current.data.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'Role does not belong to Staff extension.',
       );

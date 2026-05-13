@@ -31,10 +31,7 @@ export class HotelUpdateUserUseCase {
     const userResponse = await this.getUserUseCase.execute({ id });
     const user = userResponse.data;
 
-    if (
-      user.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
-    ) {
+    if (user.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL) {
       throw new UnprocessableEntityException(
         'User does not belong to Hotel extension.',
       );

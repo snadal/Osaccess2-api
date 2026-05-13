@@ -1,9 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { GetSchedulerUseCase } from './get-scheduler.use-case';
+import { GetAccessSchedulerUseCase } from './get-access-scheduler.use-case';
 
 /**
- * Unit tests for GetSchedulerUseCase.
+ * Unit tests for GetAccessSchedulerUseCase.
  *
  * Business rules:
  *  1. Requires id OR name (BadRequestException if neither)
@@ -97,12 +97,12 @@ function makeScheduler(overrides: Partial<any> = {}): any {
 }
 
 function makeUseCase(repoService = makeRepositoryService()) {
-  return new GetSchedulerUseCase(mockLogger, repoService as any);
+  return new GetAccessSchedulerUseCase(mockLogger, repoService as any);
 }
 
 // ── input validation ──────────────────────────────────────────────────────────
 
-describe('GetSchedulerUseCase — input validation', () => {
+describe('GetAccessSchedulerUseCase — input validation', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('throws BadRequestException when neither id nor name is provided', async () => {
@@ -131,7 +131,7 @@ describe('GetSchedulerUseCase — input validation', () => {
 
 // ── not found ─────────────────────────────────────────────────────────────────
 
-describe('GetSchedulerUseCase — not found', () => {
+describe('GetAccessSchedulerUseCase — not found', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('throws NotFoundException when not found by id', async () => {
@@ -175,7 +175,7 @@ describe('GetSchedulerUseCase — not found', () => {
 
 // ── successful retrieval ──────────────────────────────────────────────────────
 
-describe('GetSchedulerUseCase — successful retrieval', () => {
+describe('GetAccessSchedulerUseCase — successful retrieval', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('returns { data: scheduler } on success', async () => {
@@ -200,7 +200,7 @@ describe('GetSchedulerUseCase — successful retrieval', () => {
 
 // ── includeUsers ──────────────────────────────────────────────────────────────
 
-describe('GetSchedulerUseCase — includeUsers', () => {
+describe('GetAccessSchedulerUseCase — includeUsers', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('does NOT load users when includeUsers is false', async () => {

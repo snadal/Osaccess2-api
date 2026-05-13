@@ -10,7 +10,7 @@
  * 
  * HEALTH CHECK TESTS:
  * -------------------
- * - GET /api/v1/extensions/health - Health Check
+ * - GET /v1/health - Health Check
  *   - Verifies the health endpoint returns 200 status
  * 
  * ============================================================================
@@ -24,9 +24,9 @@ async function runTests() {
   printHeader('Health Check E2E Tests');
 
   // Test: Health check
-  logTest('GET /api/v1/extensions/health - Health Check');
+  logTest('GET /v1/health - Health Check');
   try {
-    const response = await makeRequest('GET', '/api/v1/extensions/health');
+    const response = await makeRequest('GET', '/v1/health');
 
     if (response.status === 200) {
       logPass('Health check returns 200');

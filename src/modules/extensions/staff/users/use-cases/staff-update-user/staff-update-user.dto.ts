@@ -32,7 +32,7 @@ export class StaffUpdateUserDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  schedulerId?: number;
+  accessSchedulerId?: number;
 
   @ApiPropertyOptional({
     type: String,

@@ -45,10 +45,7 @@ export class StaffUpdateAccessPolicyUseCase {
     });
     const accessPolicy = accessPolicyResponse.data;
 
-    if (
-      accessPolicy.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (accessPolicy.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'AccessPolicy does not belong to Staff extension.',
       );

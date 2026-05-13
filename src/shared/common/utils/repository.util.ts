@@ -918,10 +918,10 @@ export class RepositoryUtils {
    * @example
    * const validSensitiveFields = RepositoryUtils.validateEntitySensitiveFields({
    *   repository: this.clusterRepository,
-   *   requestedSensitiveFields: ['databasePassword', 'apiAccessKey'],
+   *   requestedSensitiveFields: ['databasePassword', 'apiKey'],
    * });
-   * // Returns: ['databasePassword'] if 'apiAccessKey' doesn't exist in Cluster entity
-   * // Throws: "The following sensitive fields are not valid for Cluster: apiAccessKey"
+   * // Returns: ['databasePassword'] if 'apiKey' doesn't exist in Cluster entity
+   * // Throws: "The following sensitive fields are not valid for Cluster: apiKey"
    */
   static validateEntitySensitiveFields<T extends ObjectLiteral>(
     params: ValidateEntitySensitiveFieldsParams<T>,

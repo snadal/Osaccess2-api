@@ -34,10 +34,7 @@ export class HotelCreateAccessCredentialUseCase {
     });
     const accessPolicy = accessPolicyResponse.data;
 
-    if (
-      accessPolicy.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
-    ) {
+    if (accessPolicy.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL) {
       throw new BadRequestException(
         'AccessPolicy does not belong to Hotel extension.',
       );

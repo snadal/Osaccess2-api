@@ -11,37 +11,37 @@
  *
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
+ * - POST /v1/extensions/iam/auth/login - Admin Login
  *
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/space-tags - Create Space Tag (Success)
- * - POST /api/v1/space-tags - Create Space Tag (Missing Name) (400)
- * - POST /api/v1/space-tags - Create Space Tag (Empty Name) (400)
- * - POST /api/v1/space-tags - Create Space Tag (Duplicate Name, Case-Insensitive) (409/400)
+ * - POST /v1/space-tags - Create Space Tag (Success)
+ * - POST /v1/space-tags - Create Space Tag (Missing Name) (400)
+ * - POST /v1/space-tags - Create Space Tag (Empty Name) (400)
+ * - POST /v1/space-tags - Create Space Tag (Duplicate Name, Case-Insensitive) (409/400)
  *
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/space-tags - List Space Tags (Success)
- * - GET /api/v1/space-tags/:id - Get Space Tag by ID (Success)
- * - GET /api/v1/space-tags/:id - Get Space Tag by ID (Not Found) (404)
+ * - GET /v1/space-tags - List Space Tags (Success)
+ * - GET /v1/space-tags/:id - Get Space Tag by ID (Success)
+ * - GET /v1/space-tags/:id - Get Space Tag by ID (Not Found) (404)
  *
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/space-tags/:id - Update Space Tag (Success)
- * - PUT /api/v1/space-tags/:id - Update Space Tag to Duplicate Name (Case-Insensitive) (409/400)
+ * - PUT /v1/space-tags/:id - Update Space Tag (Success)
+ * - PUT /v1/space-tags/:id - Update Space Tag to Duplicate Name (Case-Insensitive) (409/400)
  *
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/space-tags/:id - Delete Space Tag (Success)
- * - DELETE /api/v1/space-tags/:id - Delete Space Tag (Not Found) (404)
+ * - DELETE /v1/space-tags/:id - Delete Space Tag (Success)
+ * - DELETE /v1/space-tags/:id - Delete Space Tag (Not Found) (404)
  *
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/space-tags - Create Space Tag without Token (401)
- * - GET /api/v1/space-tags/:id - Get Space Tag without Token (401)
- * - PUT /api/v1/space-tags/:id - Update Space Tag without Token (401)
- * - DELETE /api/v1/space-tags/:id - Delete Space Tag without Token (401)
+ * - POST /v1/space-tags - Create Space Tag without Token (401)
+ * - GET /v1/space-tags/:id - Get Space Tag without Token (401)
+ * - PUT /v1/space-tags/:id - Update Space Tag without Token (401)
+ * - DELETE /v1/space-tags/:id - Delete Space Tag without Token (401)
  *
  * ============================================================================
  */
@@ -75,9 +75,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -113,11 +113,11 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create space tag - Success
-  logTest('POST /api/v1/space-tags - Create Space Tag (Success)');
+  logTest('POST /v1/space-tags - Create Space Tag (Success)');
   const baseName = `TestTag_${Date.now()}`;
   let createdSpaceTagId = null;
   try {
-    const response = await makeRequest('POST', '/api/v1/space-tags', {
+    const response = await makeRequest('POST', '/v1/space-tags', {
       headers: authHeaders,
       body: {
         name: baseName,
@@ -139,9 +139,9 @@ async function runTests() {
   }
 
   // Test 2: Create space tag - Missing name
-  logTest('POST /api/v1/space-tags - Create Space Tag (Missing Name)');
+  logTest('POST /v1/space-tags - Create Space Tag (Missing Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/space-tags', {
+    const response = await makeRequest('POST', '/v1/space-tags', {
       headers: authHeaders,
       body: {},
     });
@@ -159,9 +159,9 @@ async function runTests() {
   }
 
   // Test 3: Create space tag - Empty name
-  logTest('POST /api/v1/space-tags - Create Space Tag (Empty Name)');
+  logTest('POST /v1/space-tags - Create Space Tag (Empty Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/space-tags', {
+    const response = await makeRequest('POST', '/v1/space-tags', {
       headers: authHeaders,
       body: {
         name: '',
@@ -183,10 +183,10 @@ async function runTests() {
   // Test 4: Create space tag - Duplicate name (case-insensitive)
   if (createdSpaceTagId) {
     logTest(
-      'POST /api/v1/space-tags - Create Space Tag (Duplicate Name, Case-Insensitive)',
+      'POST /v1/space-tags - Create Space Tag (Duplicate Name, Case-Insensitive)',
     );
     try {
-      const response = await makeRequest('POST', '/api/v1/space-tags', {
+      const response = await makeRequest('POST', '/v1/space-tags', {
         headers: authHeaders,
         body: {
           name: baseName.toUpperCase(),
@@ -220,9 +220,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 5: List space tags - Success
-  logTest('GET /api/v1/space-tags - List Space Tags (Success)');
+  logTest('GET /v1/space-tags - List Space Tags (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/space-tags', {
+    const response = await makeRequest('GET', '/v1/space-tags', {
       headers: authHeaders,
     });
 
@@ -243,12 +243,12 @@ async function runTests() {
   // Test 6: Get space tag by ID - Success
   if (createdSpaceTagId) {
     logTest(
-      'GET /api/v1/space-tags/:id - Get Space Tag by ID (Success)',
+      'GET /v1/space-tags/:id - Get Space Tag by ID (Success)',
     );
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/space-tags/${createdSpaceTagId}`,
+        `/v1/space-tags/${createdSpaceTagId}`,
         {
           headers: authHeaders,
         },
@@ -275,10 +275,10 @@ async function runTests() {
 
   // Test 7: Get space tag by ID - Not found
   logTest(
-    'GET /api/v1/space-tags/:id - Get Space Tag by ID (Not Found)',
+    'GET /v1/space-tags/:id - Get Space Tag by ID (Not Found)',
   );
   try {
-    const response = await makeRequest('GET', '/api/v1/space-tags/999999', {
+    const response = await makeRequest('GET', '/v1/space-tags/999999', {
       headers: authHeaders,
     });
 
@@ -304,11 +304,11 @@ async function runTests() {
 
   // Test 8: Update space tag - Success
   if (createdSpaceTagId) {
-    logTest('PUT /api/v1/space-tags/:id - Update Space Tag (Success)');
+    logTest('PUT /v1/space-tags/:id - Update Space Tag (Success)');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/space-tags/${createdSpaceTagId}`,
+        `/v1/space-tags/${createdSpaceTagId}`,
         {
           headers: authHeaders,
           body: {
@@ -339,9 +339,9 @@ async function runTests() {
   let duplicateTagId = null;
 
   // Create another tag as target for conflict
-  logTest('POST /api/v1/space-tags - Create Second Space Tag for Duplicate Test');
+  logTest('POST /v1/space-tags - Create Second Space Tag for Duplicate Test');
   try {
-    const response = await makeRequest('POST', '/api/v1/space-tags', {
+    const response = await makeRequest('POST', '/v1/space-tags', {
       headers: authHeaders,
       body: {
         name: duplicateBaseName,
@@ -367,12 +367,12 @@ async function runTests() {
 
   if (duplicateTagId && createdSpaceTagId) {
     logTest(
-      'PUT /api/v1/space-tags/:id - Update Space Tag to Duplicate Name (Case-Insensitive)',
+      'PUT /v1/space-tags/:id - Update Space Tag to Duplicate Name (Case-Insensitive)',
     );
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/space-tags/${duplicateTagId}`,
+        `/v1/space-tags/${duplicateTagId}`,
         {
           headers: authHeaders,
           body: {
@@ -416,12 +416,12 @@ async function runTests() {
   // Test 10: Delete space tag - Success
   if (createdSpaceTagId) {
     logTest(
-      'DELETE /api/v1/space-tags/:id - Delete Space Tag (Success)',
+      'DELETE /v1/space-tags/:id - Delete Space Tag (Success)',
     );
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/space-tags/${createdSpaceTagId}`,
+        `/v1/space-tags/${createdSpaceTagId}`,
         {
           headers: authHeaders,
         },
@@ -442,12 +442,12 @@ async function runTests() {
 
   // Test 11: Delete space tag - Not found
   logTest(
-    'DELETE /api/v1/space-tags/:id - Delete Space Tag (Not Found)',
+    'DELETE /v1/space-tags/:id - Delete Space Tag (Not Found)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/space-tags/999999',
+      '/v1/space-tags/999999',
       {
         headers: authHeaders,
       },
@@ -475,10 +475,10 @@ async function runTests() {
 
   // Test 12: Create space tag without token
   logTest(
-    'POST /api/v1/space-tags - Create Space Tag without Token (401)',
+    'POST /v1/space-tags - Create Space Tag without Token (401)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/space-tags', {
+    const response = await makeRequest('POST', '/v1/space-tags', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: `NoTokenTag_${Date.now()}`,
@@ -499,12 +499,12 @@ async function runTests() {
 
   // Test 13: Get space tag without token
   logTest(
-    'GET /api/v1/space-tags/:id - Get Space Tag without Token (401)',
+    'GET /v1/space-tags/:id - Get Space Tag without Token (401)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      `/api/v1/space-tags/${createdSpaceTagId || 1}`,
+      `/v1/space-tags/${createdSpaceTagId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },
@@ -524,12 +524,12 @@ async function runTests() {
 
   // Test 14: Update space tag without token
   logTest(
-    'PUT /api/v1/space-tags/:id - Update Space Tag without Token (401)',
+    'PUT /v1/space-tags/:id - Update Space Tag without Token (401)',
   );
   try {
     const response = await makeRequest(
       'PUT',
-      `/api/v1/space-tags/${createdSpaceTagId || 1}`,
+      `/v1/space-tags/${createdSpaceTagId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
@@ -551,9 +551,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/space-tags?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/space-tags?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/space-tags?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/space-tags?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -567,12 +567,12 @@ async function runTests() {
 
   // Test 15: Delete space tag without token
   logTest(
-    'DELETE /api/v1/space-tags/:id - Delete Space Tag without Token (401)',
+    'DELETE /v1/space-tags/:id - Delete Space Tag without Token (401)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      `/api/v1/space-tags/${createdSpaceTagId || 1}`,
+      `/v1/space-tags/${createdSpaceTagId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },

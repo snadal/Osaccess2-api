@@ -7,7 +7,7 @@
  * operations, validations, filtering, and relations.
  *
  * It is a 1:1 adaptation of the former Zones E2E tests, now targeting
- * the /api/v1/buildings endpoints and the Building domain model.
+ * the /v1/buildings endpoints and the Building domain model.
  * ============================================================================
  */
 
@@ -46,11 +46,11 @@ async function runTests() {
     'blue',
   );
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/auth/login',
+      '/v1/extensions/iam/auth/login',
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
@@ -94,9 +94,9 @@ async function runTests() {
   );
 
   // Test 1: Create building - Success
-  logTest('POST /api/v1/buildings - Create Building (Success)');
+  logTest('POST /v1/buildings - Create Building (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: {
         name: `Test Building ${Date.now()}`,
@@ -124,11 +124,11 @@ async function runTests() {
   }
 
   // Test 2: Create multiple buildings (respect max active = 5)
-  logTest('POST /api/v1/buildings - Create Multiple Buildings');
+  logTest('POST /v1/buildings - Create Multiple Buildings');
   try {
     let currentBuildings = 0;
     try {
-      const listResponse = await makeRequest('GET', '/api/v1/buildings', {
+      const listResponse = await makeRequest('GET', '/v1/buildings', {
         headers: authHeaders,
       });
       if (
@@ -152,7 +152,7 @@ async function runTests() {
     } else {
       let created = 0;
       for (let i = 0; i < expectedToCreate; i++) {
-        const response = await makeRequest('POST', '/api/v1/buildings', {
+        const response = await makeRequest('POST', '/v1/buildings', {
           headers: authHeaders,
           body: {
             name: `Test Building ${Date.now()}-${i}`,
@@ -181,9 +181,9 @@ async function runTests() {
   }
 
   // Test 3: Create building - Missing name
-  logTest('POST /api/v1/buildings - Create Building (Missing Name)');
+  logTest('POST /v1/buildings - Create Building (Missing Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: {
         description: 'Building without name',
@@ -203,9 +203,9 @@ async function runTests() {
   }
 
   // Test 4: Create building - Empty name
-  logTest('POST /api/v1/buildings - Create Building (Empty Name)');
+  logTest('POST /v1/buildings - Create Building (Empty Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: {
         name: '',
@@ -226,11 +226,11 @@ async function runTests() {
 
   // Test 4.1: Create building - Case-insensitive duplicate name
   logTest(
-    'POST /api/v1/buildings - Create Building (Case-Insensitive Duplicate Name)',
+    'POST /v1/buildings - Create Building (Case-Insensitive Duplicate Name)',
   );
   try {
     // Choose a name that does not exist yet by inspecting current buildings
-    const listResponse = await makeRequest('GET', '/api/v1/buildings?includeDeleted=true', {
+    const listResponse = await makeRequest('GET', '/v1/buildings?includeDeleted=true', {
       headers: authHeaders,
     });
 
@@ -273,7 +273,7 @@ async function runTests() {
           : `${baseName}_${Math.floor(Math.random() * 100000)}`;
 
       // eslint-disable-next-line no-await-in-loop
-      baseResponse = await makeRequest('POST', '/api/v1/buildings', {
+      baseResponse = await makeRequest('POST', '/v1/buildings', {
         headers: authHeaders,
         body: {
           name: candidateName.toUpperCase(),
@@ -302,7 +302,7 @@ async function runTests() {
       createdBuildingIds.push(baseResponse.body.data.id);
 
       // Attempt to create duplicate with different casing
-      const dupResponse = await makeRequest('POST', '/api/v1/buildings', {
+      const dupResponse = await makeRequest('POST', '/v1/buildings', {
         headers: authHeaders,
         body: {
           name: baseName.toLowerCase(),
@@ -353,9 +353,9 @@ async function runTests() {
   );
 
   // Test 5: List buildings - Success
-  logTest('GET /api/v1/buildings - List Buildings (Success)');
+  logTest('GET /v1/buildings - List Buildings (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/buildings', {
+    const response = await makeRequest('GET', '/v1/buildings', {
       headers: authHeaders,
     });
 
@@ -374,11 +374,11 @@ async function runTests() {
   }
 
   // Test 6: List buildings with pagination
-  logTest('GET /api/v1/buildings - List Buildings with Pagination');
+  logTest('GET /v1/buildings - List Buildings with Pagination');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/buildings?page=1&limit=5',
+      '/v1/buildings?page=1&limit=5',
       {
         headers: authHeaders,
       },
@@ -403,12 +403,12 @@ async function runTests() {
 
   // Test 7: List buildings filtered by IDs
   if (createdBuildingIds.length >= 2) {
-    logTest('GET /api/v1/buildings - List Buildings Filtered by IDs');
+    logTest('GET /v1/buildings - List Buildings Filtered by IDs');
     try {
       const buildingIds = createdBuildingIds.slice(0, 2).join(',');
       const response = await makeRequest(
         'GET',
-        `/api/v1/buildings?ids=${buildingIds}`,
+        `/v1/buildings?ids=${buildingIds}`,
         {
           headers: authHeaders,
         },
@@ -434,12 +434,12 @@ async function runTests() {
   // Test 8: List buildings with relations (floors)
   if (createdBuildingIds.length > 0) {
     logTest(
-      'GET /api/v1/buildings - List Buildings with Relations (Floors)',
+      'GET /v1/buildings - List Buildings with Relations (Floors)',
     );
     try {
       const response = await makeRequest(
         'GET',
-        '/api/v1/buildings?includeRelations=floors',
+        '/v1/buildings?includeRelations=floors',
         {
           headers: authHeaders,
         },
@@ -460,11 +460,11 @@ async function runTests() {
 
   // Test 9: List buildings with nested children
   if (createdBuildingIds.length > 0) {
-    logTest('GET /api/v1/buildings - List Buildings with Nested Children');
+    logTest('GET /v1/buildings - List Buildings with Nested Children');
     try {
       const response = await makeRequest(
         'GET',
-        '/api/v1/buildings?includeRelations=floors&includeNestedChildren=true',
+        '/v1/buildings?includeRelations=floors&includeNestedChildren=true',
         {
           headers: authHeaders,
         },
@@ -485,12 +485,12 @@ async function runTests() {
 
   // Test 10: List buildings with combined filters
   if (createdBuildingIds.length > 0) {
-    logTest('GET /api/v1/buildings - List Buildings (Combined Filters)');
+    logTest('GET /v1/buildings - List Buildings (Combined Filters)');
     try {
       const buildingIds = createdBuildingIds.slice(0, 2).join(',');
       const response = await makeRequest(
         'GET',
-        `/api/v1/buildings?ids=${buildingIds}&includeDeleted=false`,
+        `/v1/buildings?ids=${buildingIds}&includeDeleted=false`,
         {
           headers: authHeaders,
         },
@@ -511,12 +511,12 @@ async function runTests() {
 
   // Test 11: List buildings with includeDeleted
   logTest(
-    'GET /api/v1/buildings - List Buildings (includeDeleted = true)',
+    'GET /v1/buildings - List Buildings (includeDeleted = true)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/buildings?includeDeleted=true',
+      '/v1/buildings?includeDeleted=true',
       {
         headers: authHeaders,
       },
@@ -537,13 +537,13 @@ async function runTests() {
   // Test 12: Get building by ID - Success
   if (createdBuildingIds.length > 0) {
     logTest(
-      'GET /api/v1/buildings/:id - Get Building by ID (Success)',
+      'GET /v1/buildings/:id - Get Building by ID (Success)',
     );
     try {
       const buildingId = createdBuildingIds[0];
       const response = await makeRequest(
         'GET',
-        `/api/v1/buildings/${buildingId}`,
+        `/v1/buildings/${buildingId}`,
         {
           headers: authHeaders,
         },
@@ -568,12 +568,12 @@ async function runTests() {
 
   // Test 13: Get building by ID - Not found
   logTest(
-    'GET /api/v1/buildings/:id - Get Building by ID (Not Found)',
+    'GET /v1/buildings/:id - Get Building by ID (Not Found)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/buildings/999999',
+      '/v1/buildings/999999',
       {
         headers: authHeaders,
       },
@@ -593,12 +593,12 @@ async function runTests() {
 
   // Test 14: Get building by invalid ID format
   logTest(
-    'GET /api/v1/buildings/:id - Get Building (Invalid ID Format)',
+    'GET /v1/buildings/:id - Get Building (Invalid ID Format)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/buildings/invalid-id',
+      '/v1/buildings/invalid-id',
       {
         headers: authHeaders,
       },
@@ -633,14 +633,14 @@ async function runTests() {
   // Test 15: Update building - Success
   if (createdBuildingIds.length > 0) {
     logTest(
-      'PUT /api/v1/buildings/:id - Update Building (Success)',
+      'PUT /v1/buildings/:id - Update Building (Success)',
     );
     try {
       const buildingId = createdBuildingIds[0];
       const uniqueName = `Updated Building ${Date.now()}`;
       const response = await makeRequest(
         'PUT',
-        `/api/v1/buildings/${buildingId}`,
+        `/v1/buildings/${buildingId}`,
         {
           headers: authHeaders,
           body: {
@@ -670,12 +670,12 @@ async function runTests() {
   // Test 16: Update building - Empty body
   if (createdBuildingIds.length > 0) {
     logTest(
-      'PUT /api/v1/buildings/:id - Update Building (Empty Body)',
+      'PUT /v1/buildings/:id - Update Building (Empty Body)',
     );
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/buildings/${createdBuildingIds[0]}`,
+        `/v1/buildings/${createdBuildingIds[0]}`,
         {
           headers: authHeaders,
           body: {},
@@ -697,12 +697,12 @@ async function runTests() {
 
   // Test 17: Update building - Not found
   logTest(
-    'PUT /api/v1/buildings/:id - Update Building (Not Found)',
+    'PUT /v1/buildings/:id - Update Building (Not Found)',
   );
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/buildings/999999',
+      '/v1/buildings/999999',
       {
         headers: authHeaders,
         body: {
@@ -739,12 +739,12 @@ async function runTests() {
 
   // Test 18: Delete building - Not found
   logTest(
-    'DELETE /api/v1/buildings/:id - Delete Building (Not Found)',
+    'DELETE /v1/buildings/:id - Delete Building (Not Found)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/buildings/999999',
+      '/v1/buildings/999999',
       {
         headers: authHeaders,
       },
@@ -778,12 +778,12 @@ async function runTests() {
 
   // Test 20: List with invalid pagination
   logTest(
-    'GET /api/v1/buildings - List Buildings (Invalid Pagination)',
+    'GET /v1/buildings - List Buildings (Invalid Pagination)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/buildings?page=0&limit=-1',
+      '/v1/buildings?page=0&limit=-1',
       {
         headers: authHeaders,
       },
@@ -817,10 +817,10 @@ async function runTests() {
 
   // Test 21: Create building without token
   logTest(
-    'POST /api/v1/buildings - Create Building without Token (401)',
+    'POST /v1/buildings - Create Building without Token (401)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Building',
@@ -843,12 +843,12 @@ async function runTests() {
 
   // Test 22: Get building without token
   logTest(
-    'GET /api/v1/buildings/:id - Get Building without Token (401)',
+    'GET /v1/buildings/:id - Get Building without Token (401)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/buildings/1',
+      '/v1/buildings/1',
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },
@@ -870,12 +870,12 @@ async function runTests() {
 
   // Test 23: Update building without token
   logTest(
-    'PUT /api/v1/buildings/:id - Update Building without Token (401)',
+    'PUT /v1/buildings/:id - Update Building without Token (401)',
   );
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/buildings/1',
+      '/v1/buildings/1',
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: {
@@ -899,9 +899,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/buildings?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/buildings?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/buildings?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/buildings?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -915,12 +915,12 @@ async function runTests() {
 
   // Test 24: Delete building without token
   logTest(
-    'DELETE /api/v1/buildings/:id - Delete Building without Token (401)',
+    'DELETE /v1/buildings/:id - Delete Building without Token (401)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/buildings/1',
+      '/v1/buildings/1',
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },
@@ -956,12 +956,12 @@ async function runTests() {
 
   for (const buildingId of createdBuildingIds) {
     logTest(
-      `DELETE /api/v1/buildings/:id - Delete Building ID: ${buildingId}`,
+      `DELETE /v1/buildings/:id - Delete Building ID: ${buildingId}`,
     );
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/buildings/${buildingId}`,
+        `/v1/buildings/${buildingId}`,
         {
           headers: authHeaders,
         },

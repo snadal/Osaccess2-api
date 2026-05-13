@@ -11,56 +11,56 @@
  * 
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
- * - POST /api/v1/zones - Create Zone (for dependencies)
- * - POST /api/v1/floors - Create Floor (for dependencies)
- * - POST /api/v1/spaces - Create Space (for sub-space dependencies)
+ * - POST /v1/extensions/iam/auth/login - Admin Login
+ * - POST /v1/zones - Create Zone (for dependencies)
+ * - POST /v1/floors - Create Floor (for dependencies)
+ * - POST /v1/spaces - Create Space (for sub-space dependencies)
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/sub-spaces - Create SubSpace DEFAULT (Success)
- * - POST /api/v1/sub-spaces - Create SubSpace COMPLEMENTARY (Success)
- * - POST /api/v1/sub-spaces - Create Multiple SubSpaces (COMPLEMENTARY)
- * - POST /api/v1/sub-spaces - Create SubSpace (Missing Type - Auto-determined) (201)
- * - POST /api/v1/sub-spaces - Create SubSpace (Invalid Type) (400)
- * - POST /api/v1/sub-spaces - Create SubSpace (Invalid spaceId) (404/400)
- * - POST /api/v1/sub-spaces - Create SubSpace (Duplicate DEFAULT type) (409)
+ * - POST /v1/sub-spaces - Create SubSpace DEFAULT (Success)
+ * - POST /v1/sub-spaces - Create SubSpace COMPLEMENTARY (Success)
+ * - POST /v1/sub-spaces - Create Multiple SubSpaces (COMPLEMENTARY)
+ * - POST /v1/sub-spaces - Create SubSpace (Missing Type - Auto-determined) (201)
+ * - POST /v1/sub-spaces - Create SubSpace (Invalid Type) (400)
+ * - POST /v1/sub-spaces - Create SubSpace (Invalid spaceId) (404/400)
+ * - POST /v1/sub-spaces - Create SubSpace (Duplicate DEFAULT type) (409)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/sub-spaces - List SubSpaces (Success)
- * - GET /api/v1/sub-spaces - List SubSpaces Filtered by Space
- * - GET /api/v1/sub-spaces - List SubSpaces Filtered by Type
- * - GET /api/v1/sub-spaces - List SubSpaces with Relations (LockSlots)
- * - GET /api/v1/sub-spaces/:id - Get SubSpace by ID (Success)
- * - GET /api/v1/sub-spaces/:id - Get SubSpace by ID (Not Found) (404)
+ * - GET /v1/sub-spaces - List SubSpaces (Success)
+ * - GET /v1/sub-spaces - List SubSpaces Filtered by Space
+ * - GET /v1/sub-spaces - List SubSpaces Filtered by Type
+ * - GET /v1/sub-spaces - List SubSpaces with Relations (LockSlots)
+ * - GET /v1/sub-spaces/:id - Get SubSpace by ID (Success)
+ * - GET /v1/sub-spaces/:id - Get SubSpace by ID (Not Found) (404)
  * 
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/sub-spaces/:id - Update SubSpace (Success)
- * - PUT /api/v1/sub-spaces/:id - Update SubSpace (Change spaceId)
- * - PUT /api/v1/sub-spaces/:id - Update SubSpace (Change type)
- * - PUT /api/v1/sub-spaces/:id - Update SubSpace (Invalid spaceId) (404/400)
- * - PUT /api/v1/sub-spaces/:id - Update SubSpace (Not Found) (404)
+ * - PUT /v1/sub-spaces/:id - Update SubSpace (Success)
+ * - PUT /v1/sub-spaces/:id - Update SubSpace (Change spaceId)
+ * - PUT /v1/sub-spaces/:id - Update SubSpace (Change type)
+ * - PUT /v1/sub-spaces/:id - Update SubSpace (Invalid spaceId) (404/400)
+ * - PUT /v1/sub-spaces/:id - Update SubSpace (Not Found) (404)
  * 
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/sub-spaces/:id - Delete SubSpace (Success)
- * - DELETE /api/v1/sub-spaces/:id - Delete SubSpace (Not Found) (404)
+ * - DELETE /v1/sub-spaces/:id - Delete SubSpace (Success)
+ * - DELETE /v1/sub-spaces/:id - Delete SubSpace (Not Found) (404)
  * 
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/sub-spaces - Create SubSpace without Token (401)
- * - GET /api/v1/sub-spaces/:id - Get SubSpace without Token (401)
- * - PUT /api/v1/sub-spaces/:id - Update SubSpace without Token (401)
- * - DELETE /api/v1/sub-spaces/:id - Delete SubSpace without Token (401)
+ * - POST /v1/sub-spaces - Create SubSpace without Token (401)
+ * - GET /v1/sub-spaces/:id - Get SubSpace without Token (401)
+ * - PUT /v1/sub-spaces/:id - Update SubSpace without Token (401)
+ * - DELETE /v1/sub-spaces/:id - Delete SubSpace without Token (401)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/sub-spaces/:id - Delete All Created SubSpaces
- * - DELETE /api/v1/spaces/:id - Delete Created Space
- * - DELETE /api/v1/floors/:id - Delete Created Floor
- * - DELETE /api/v1/zones/:id - Delete Created Zone
+ * - DELETE /v1/sub-spaces/:id - Delete All Created SubSpaces
+ * - DELETE /v1/spaces/:id - Delete Created Space
+ * - DELETE /v1/floors/:id - Delete Created Floor
+ * - DELETE /v1/zones/:id - Delete Created Zone
  * 
  * ============================================================================
  */
@@ -87,9 +87,9 @@ async function runTests() {
   log('[SETUP] Admin Login and Dependencies Creation', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -117,9 +117,9 @@ async function runTests() {
   };
 
   // Create building
-  logTest('POST /api/v1/buildings - Create Building for SubSpace Tests');
+  logTest('POST /v1/buildings - Create Building for SubSpace Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: {
         name: `Test Building for SubSpaces ${Date.now()}`,
@@ -141,9 +141,9 @@ async function runTests() {
   }
 
   // Create floor
-  logTest('POST /api/v1/floors - Create Floor for SubSpace Tests');
+  logTest('POST /v1/floors - Create Floor for SubSpace Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         buildingId: createdBuildingId,
@@ -166,9 +166,9 @@ async function runTests() {
   }
 
   // Create space
-  logTest('POST /api/v1/spaces - Create Space for SubSpace Tests');
+  logTest('POST /v1/spaces - Create Space for SubSpace Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -200,9 +200,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create sub-space - Success (DEFAULT)
-  logTest('POST /api/v1/sub-spaces - Create SubSpace DEFAULT (Success)');
+  logTest('POST /v1/sub-spaces - Create SubSpace DEFAULT (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+    const response = await makeRequest('POST', '/v1/sub-spaces', {
       headers: authHeaders,
       body: {
         spaceId: createdSpaceId,
@@ -222,9 +222,9 @@ async function runTests() {
   }
 
   // Test 2: Create sub-space - Success (COMPLEMENTARY)
-  logTest('POST /api/v1/sub-spaces - Create SubSpace COMPLEMENTARY (Success)');
+  logTest('POST /v1/sub-spaces - Create SubSpace COMPLEMENTARY (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+    const response = await makeRequest('POST', '/v1/sub-spaces', {
       headers: authHeaders,
       body: {
         spaceId: createdSpaceId,
@@ -244,11 +244,11 @@ async function runTests() {
   }
 
   // Test 3: Create multiple sub-spaces (COMPLEMENTARY only, since DEFAULT is limited to 1 per space)
-  logTest('POST /api/v1/sub-spaces - Create Multiple SubSpaces (COMPLEMENTARY)');
+  logTest('POST /v1/sub-spaces - Create Multiple SubSpaces (COMPLEMENTARY)');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
-      const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+      const response = await makeRequest('POST', '/v1/sub-spaces', {
         headers: authHeaders,
         body: {
           spaceId: createdSpaceId,
@@ -271,10 +271,10 @@ async function runTests() {
   }
 
   // Test 4: Create sub-space - Missing type (auto-determined)
-  logTest('POST /api/v1/sub-spaces - Create SubSpace (Missing Type - Auto-determined)');
+  logTest('POST /v1/sub-spaces - Create SubSpace (Missing Type - Auto-determined)');
   try {
     // Create a new space for this test (since we already have a DEFAULT in createdSpaceId)
-    const newSpaceResponse = await makeRequest('POST', '/api/v1/spaces', {
+    const newSpaceResponse = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -285,7 +285,7 @@ async function runTests() {
 
     if (newSpaceResponse.status === 201 && newSpaceResponse.body.data && newSpaceResponse.body.data.id) {
       const testSpaceId = newSpaceResponse.body.data.id;
-      const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+      const response = await makeRequest('POST', '/v1/sub-spaces', {
         headers: authHeaders,
         body: {
           spaceId: testSpaceId,
@@ -298,7 +298,7 @@ async function runTests() {
         logPass(`Sub-space created successfully with auto-determined type: ${response.body.data.type}`);
         createdSubSpaceIds.push(response.body.data.id);
         // Cleanup test space
-        await makeRequest('DELETE', `/api/v1/spaces/${testSpaceId}`, { headers: authHeaders });
+        await makeRequest('DELETE', `/v1/spaces/${testSpaceId}`, { headers: authHeaders });
       } else {
         logFail('Create sub-space without type', `Expected 201 with auto-determined type, received ${response.status}`);
       }
@@ -310,9 +310,9 @@ async function runTests() {
   }
 
   // Test 5: Create sub-space - Invalid type
-  logTest('POST /api/v1/sub-spaces - Create SubSpace (Invalid Type)');
+  logTest('POST /v1/sub-spaces - Create SubSpace (Invalid Type)');
   try {
-    const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+    const response = await makeRequest('POST', '/v1/sub-spaces', {
       headers: authHeaders,
       body: {
         spaceId: createdSpaceId,
@@ -330,9 +330,9 @@ async function runTests() {
   }
 
   // Test 6: Create sub-space - Invalid spaceId
-  logTest('POST /api/v1/sub-spaces - Create SubSpace (Invalid spaceId)');
+  logTest('POST /v1/sub-spaces - Create SubSpace (Invalid spaceId)');
   try {
-    const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+    const response = await makeRequest('POST', '/v1/sub-spaces', {
       headers: authHeaders,
       body: {
         spaceId: 999999,
@@ -351,10 +351,10 @@ async function runTests() {
   }
 
   // Test 7: Create sub-space - Duplicate DEFAULT type
-  logTest('POST /api/v1/sub-spaces - Create SubSpace (Duplicate DEFAULT Conflict)');
+  logTest('POST /v1/sub-spaces - Create SubSpace (Duplicate DEFAULT Conflict)');
   try {
     // Create a new space specifically for this test
-    const spaceResponse = await makeRequest('POST', '/api/v1/spaces', {
+    const spaceResponse = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -369,7 +369,7 @@ async function runTests() {
       const testSpaceId = spaceResponse.body.data.id;
 
       // Create first DEFAULT sub-space in this space
-      const firstDefaultResponse = await makeRequest('POST', '/api/v1/sub-spaces', {
+      const firstDefaultResponse = await makeRequest('POST', '/v1/sub-spaces', {
         headers: authHeaders,
         body: {
           spaceId: testSpaceId,
@@ -381,10 +381,10 @@ async function runTests() {
       if (firstDefaultResponse.status !== 201) {
         logFail('Create first DEFAULT sub-space', `Could not create first DEFAULT for test`);
         // Cleanup test space
-        await makeRequest('DELETE', `/api/v1/spaces/${testSpaceId}`, { headers: authHeaders });
+        await makeRequest('DELETE', `/v1/spaces/${testSpaceId}`, { headers: authHeaders });
       } else {
         // Now try to create a second DEFAULT in the same space - should fail with 409
-        const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+        const response = await makeRequest('POST', '/v1/sub-spaces', {
           headers: authHeaders,
           body: {
             spaceId: testSpaceId,
@@ -400,7 +400,7 @@ async function runTests() {
         }
 
         // Cleanup test space (will cascade delete sub-spaces)
-        await makeRequest('DELETE', `/api/v1/spaces/${testSpaceId}`, { headers: authHeaders });
+        await makeRequest('DELETE', `/v1/spaces/${testSpaceId}`, { headers: authHeaders });
       }
     }
   } catch (error) {
@@ -416,9 +416,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 8: List sub-spaces - Success
-  logTest('GET /api/v1/sub-spaces - List SubSpaces (Success)');
+  logTest('GET /v1/sub-spaces - List SubSpaces (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/sub-spaces', {
+    const response = await makeRequest('GET', '/v1/sub-spaces', {
       headers: authHeaders,
     });
 
@@ -433,9 +433,9 @@ async function runTests() {
 
   // Test 9: List sub-spaces filtered by spaceId
   if (createdSubSpaceIds.length > 0) {
-    logTest('GET /api/v1/sub-spaces - List SubSpaces Filtered by Space');
+    logTest('GET /v1/sub-spaces - List SubSpaces Filtered by Space');
     try {
-      const response = await makeRequest('GET', `/api/v1/sub-spaces?spaceIds=${createdSpaceId}`, {
+      const response = await makeRequest('GET', `/v1/sub-spaces?spaceIds=${createdSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -450,9 +450,9 @@ async function runTests() {
   }
 
   // Test 10: List sub-spaces filtered by type
-  logTest('GET /api/v1/sub-spaces - List SubSpaces Filtered by Type');
+  logTest('GET /v1/sub-spaces - List SubSpaces Filtered by Type');
   try {
-    const response = await makeRequest('GET', '/api/v1/sub-spaces?types=COMPLEMENTARY', {
+    const response = await makeRequest('GET', '/v1/sub-spaces?types=COMPLEMENTARY', {
       headers: authHeaders,
     });
 
@@ -467,9 +467,9 @@ async function runTests() {
 
   // Test 11: List sub-spaces with relations (lockSlots)
   if (createdSubSpaceIds.length > 0) {
-    logTest('GET /api/v1/sub-spaces - List SubSpaces with Relations (LockSlots)');
+    logTest('GET /v1/sub-spaces - List SubSpaces with Relations (LockSlots)');
     try {
-      const response = await makeRequest('GET', '/api/v1/sub-spaces?includeRelations=lockSlots', {
+      const response = await makeRequest('GET', '/v1/sub-spaces?includeRelations=lockSlots', {
         headers: authHeaders,
       });
 
@@ -485,10 +485,10 @@ async function runTests() {
 
   // Test 12: Get sub-space by ID - Success
   if (createdSubSpaceIds.length > 0) {
-    logTest('GET /api/v1/sub-spaces/:id - Get SubSpace by ID (Success)');
+    logTest('GET /v1/sub-spaces/:id - Get SubSpace by ID (Success)');
     try {
       const subSpaceId = createdSubSpaceIds[0];
-      const response = await makeRequest('GET', `/api/v1/sub-spaces/${subSpaceId}`, {
+      const response = await makeRequest('GET', `/v1/sub-spaces/${subSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -503,9 +503,9 @@ async function runTests() {
   }
 
   // Test 13: Get sub-space by ID - Not found
-  logTest('GET /api/v1/sub-spaces/:id - Get SubSpace by ID (Not Found)');
+  logTest('GET /v1/sub-spaces/:id - Get SubSpace by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/sub-spaces/999999', {
+    const response = await makeRequest('GET', '/v1/sub-spaces/999999', {
       headers: authHeaders,
     });
 
@@ -528,11 +528,11 @@ async function runTests() {
 
   // Test 14: Update sub-space - Success
   if (createdSubSpaceIds.length > 0) {
-    logTest('PUT /api/v1/sub-spaces/:id - Update SubSpace (Success)');
+    logTest('PUT /v1/sub-spaces/:id - Update SubSpace (Success)');
     try {
       const subSpaceId = createdSubSpaceIds[0];
       const uniqueName = `Updated SubSpace ${Date.now()}`;
-      const response = await makeRequest('PUT', `/api/v1/sub-spaces/${subSpaceId}`, {
+      const response = await makeRequest('PUT', `/v1/sub-spaces/${subSpaceId}`, {
         headers: authHeaders,
         body: {
           name: uniqueName,
@@ -552,10 +552,10 @@ async function runTests() {
 
   // Test 15: Update sub-space - Change spaceId
   if (createdSubSpaceIds.length > 0) {
-    logTest('PUT /api/v1/sub-spaces/:id - Update SubSpace (Change Space)');
+    logTest('PUT /v1/sub-spaces/:id - Update SubSpace (Change Space)');
     try {
       // Create a second space for this test
-      const secondSpaceResponse = await makeRequest('POST', '/api/v1/spaces', {
+      const secondSpaceResponse = await makeRequest('POST', '/v1/spaces', {
         headers: authHeaders,
         body: {
           floorId: createdFloorId,
@@ -567,7 +567,7 @@ async function runTests() {
       if (secondSpaceResponse.status === 201 && secondSpaceResponse.body.data && secondSpaceResponse.body.data.id) {
         const newSpaceId = secondSpaceResponse.body.data.id;
         const subSpaceId = createdSubSpaceIds[0];
-        const response = await makeRequest('PUT', `/api/v1/sub-spaces/${subSpaceId}`, {
+        const response = await makeRequest('PUT', `/v1/sub-spaces/${subSpaceId}`, {
           headers: authHeaders,
           body: {
             spaceId: newSpaceId,
@@ -577,7 +577,7 @@ async function runTests() {
         if (response.status === 200) {
           logPass('SubSpace space updated successfully');
           // Cleanup second space
-          await makeRequest('DELETE', `/api/v1/spaces/${newSpaceId}`, { headers: authHeaders });
+          await makeRequest('DELETE', `/v1/spaces/${newSpaceId}`, { headers: authHeaders });
         } else {
           logFail('Update sub-space space', `Expected 200, received ${response.status}`);
         }
@@ -591,10 +591,10 @@ async function runTests() {
 
   // Test 16: Update sub-space - Change type
   if (createdSubSpaceIds.length > 0) {
-    logTest('PUT /api/v1/sub-spaces/:id - Update SubSpace (Change Type)');
+    logTest('PUT /v1/sub-spaces/:id - Update SubSpace (Change Type)');
     try {
       const subSpaceId = createdSubSpaceIds[0];
-      const response = await makeRequest('PUT', `/api/v1/sub-spaces/${subSpaceId}`, {
+      const response = await makeRequest('PUT', `/v1/sub-spaces/${subSpaceId}`, {
         headers: authHeaders,
         body: {
           type: 'COMPLEMENTARY',
@@ -613,9 +613,9 @@ async function runTests() {
 
   // Test 17: Update sub-space - Invalid spaceId
   if (createdSubSpaceIds.length > 0) {
-    logTest('PUT /api/v1/sub-spaces/:id - Update SubSpace (Invalid SpaceId)');
+    logTest('PUT /v1/sub-spaces/:id - Update SubSpace (Invalid SpaceId)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/sub-spaces/${createdSubSpaceIds[0]}`, {
+      const response = await makeRequest('PUT', `/v1/sub-spaces/${createdSubSpaceIds[0]}`, {
         headers: authHeaders,
         body: {
           spaceId: 999999,
@@ -633,9 +633,9 @@ async function runTests() {
   }
 
   // Test 18: Update sub-space - Not found
-  logTest('PUT /api/v1/sub-spaces/:id - Update SubSpace (Not Found)');
+  logTest('PUT /v1/sub-spaces/:id - Update SubSpace (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/sub-spaces/999999', {
+    const response = await makeRequest('PUT', '/v1/sub-spaces/999999', {
       headers: authHeaders,
       body: {
         name: 'Non-existent sub-space',
@@ -660,9 +660,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 19: Delete sub-space - Not found
-  logTest('DELETE /api/v1/sub-spaces/:id - Delete SubSpace (Not Found)');
+  logTest('DELETE /v1/sub-spaces/:id - Delete SubSpace (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/sub-spaces/999999', {
+    const response = await makeRequest('DELETE', '/v1/sub-spaces/999999', {
       headers: authHeaders,
     });
 
@@ -684,9 +684,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 20: Create sub-space without token
-  logTest('POST /api/v1/sub-spaces - Create SubSpace without Token (401)');
+  logTest('POST /v1/sub-spaces - Create SubSpace without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/sub-spaces', {
+    const response = await makeRequest('POST', '/v1/sub-spaces', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         spaceId: 1,
@@ -705,9 +705,9 @@ async function runTests() {
   }
 
   // Test 21: Get sub-space without token
-  logTest('GET /api/v1/sub-spaces/:id - Get SubSpace without Token (401)');
+  logTest('GET /v1/sub-spaces/:id - Get SubSpace without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/sub-spaces/1', {
+    const response = await makeRequest('GET', '/v1/sub-spaces/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -721,9 +721,9 @@ async function runTests() {
   }
 
   // Test 22: Update sub-space without token
-  logTest('PUT /api/v1/sub-spaces/:id - Update SubSpace without Token (401)');
+  logTest('PUT /v1/sub-spaces/:id - Update SubSpace without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/sub-spaces/1', {
+    const response = await makeRequest('PUT', '/v1/sub-spaces/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Update',
@@ -740,9 +740,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/sub-spaces?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/sub-spaces?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/sub-spaces?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/sub-spaces?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -755,9 +755,9 @@ async function runTests() {
   }
 
   // Test 23: Delete sub-space without token
-  logTest('DELETE /api/v1/sub-spaces/:id - Delete SubSpace without Token (401)');
+  logTest('DELETE /v1/sub-spaces/:id - Delete SubSpace without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/sub-spaces/1', {
+    const response = await makeRequest('DELETE', '/v1/sub-spaces/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -780,9 +780,9 @@ async function runTests() {
 
   // Delete sub-spaces
   for (const subSpaceId of createdSubSpaceIds) {
-    logTest(`DELETE /api/v1/sub-spaces/:id - Delete SubSpace ID: ${subSpaceId}`);
+    logTest(`DELETE /v1/sub-spaces/:id - Delete SubSpace ID: ${subSpaceId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/sub-spaces/${subSpaceId}`, {
+      const response = await makeRequest('DELETE', `/v1/sub-spaces/${subSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -798,9 +798,9 @@ async function runTests() {
 
   // Delete space
   if (createdSpaceId) {
-    logTest(`DELETE /api/v1/spaces/:id - Delete Space ID: ${createdSpaceId}`);
+    logTest(`DELETE /v1/spaces/:id - Delete Space ID: ${createdSpaceId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/spaces/${createdSpaceId}`, {
+      const response = await makeRequest('DELETE', `/v1/spaces/${createdSpaceId}`, {
         headers: authHeaders,
       });
 
@@ -816,9 +816,9 @@ async function runTests() {
 
   // Delete floor
   if (createdFloorId) {
-    logTest(`DELETE /api/v1/floors/:id - Delete Floor ID: ${createdFloorId}`);
+    logTest(`DELETE /v1/floors/:id - Delete Floor ID: ${createdFloorId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/floors/${createdFloorId}`, {
+      const response = await makeRequest('DELETE', `/v1/floors/${createdFloorId}`, {
         headers: authHeaders,
       });
 
@@ -834,9 +834,9 @@ async function runTests() {
 
   // Delete zone
   if (createdBuildingId) {
-    logTest(`DELETE /api/v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
+    logTest(`DELETE /v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
+      const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {
         headers: authHeaders,
       });
 

@@ -11,31 +11,31 @@
  *
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
+ * - POST /v1/extensions/iam/auth/login - Admin Login
  *
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/incidence-reports - Create Incidence Report (Success)
- * - POST /api/v1/incidence-reports - Create Incidence Report (Missing Fields) (400)
- * - POST /api/v1/incidence-reports - Create Incidence Report (Empty Fields) (400)
- * - POST /api/v1/incidence-reports - Create Incidence Report (Duplicate traceId) (409/400)
+ * - POST /v1/incidence-reports - Create Incidence Report (Success)
+ * - POST /v1/incidence-reports - Create Incidence Report (Missing Fields) (400)
+ * - POST /v1/incidence-reports - Create Incidence Report (Empty Fields) (400)
+ * - POST /v1/incidence-reports - Create Incidence Report (Duplicate traceId) (409/400)
  *
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/incidence-reports - List Incidence Reports (Success)
- * - GET /api/v1/incidence-reports/:id - Get Incidence Report by ID (Success)
- * - GET /api/v1/incidence-reports/:id - Get Incidence Report by ID (Not Found) (404)
+ * - GET /v1/incidence-reports - List Incidence Reports (Success)
+ * - GET /v1/incidence-reports/:id - Get Incidence Report by ID (Success)
+ * - GET /v1/incidence-reports/:id - Get Incidence Report by ID (Not Found) (404)
  *
  * SECTION 3: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/incidence-reports/:id - Delete Incidence Report (Success)
- * - DELETE /api/v1/incidence-reports/:id - Delete Incidence Report (Not Found) (404)
+ * - DELETE /v1/incidence-reports/:id - Delete Incidence Report (Success)
+ * - DELETE /v1/incidence-reports/:id - Delete Incidence Report (Not Found) (404)
  *
  * SECTION 4: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/incidence-reports - Create Incidence Report without Token (401)
- * - GET /api/v1/incidence-reports/:id - Get Incidence Report without Token (401)
- * - DELETE /api/v1/incidence-reports/:id - Delete Incidence Report without Token (401)
+ * - POST /v1/incidence-reports - Create Incidence Report without Token (401)
+ * - GET /v1/incidence-reports/:id - Get Incidence Report without Token (401)
+ * - DELETE /v1/incidence-reports/:id - Delete Incidence Report without Token (401)
  *
  * ============================================================================
  */
@@ -69,9 +69,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -107,11 +107,11 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create incidence report - Success
-  logTest('POST /api/v1/incidence-reports - Create Incidence Report (Success)');
+  logTest('POST /v1/incidence-reports - Create Incidence Report (Success)');
   let baseTraceId = `trace-${Date.now()}`;
   let createdIncidenceId = null;
   try {
-    const response = await makeRequest('POST', '/api/v1/incidence-reports', {
+    const response = await makeRequest('POST', '/v1/incidence-reports', {
       headers: authHeaders,
       body: {
         traceId: baseTraceId,
@@ -137,10 +137,10 @@ async function runTests() {
 
   // Test 2: Create incidence report - Missing required fields
   logTest(
-    'POST /api/v1/incidence-reports - Create Incidence Report (Missing Fields)',
+    'POST /v1/incidence-reports - Create Incidence Report (Missing Fields)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/incidence-reports', {
+    const response = await makeRequest('POST', '/v1/incidence-reports', {
       headers: authHeaders,
       body: {
         message: 'Missing traceId field',
@@ -161,10 +161,10 @@ async function runTests() {
 
   // Test 3: Create incidence report - Empty required fields (should fail)
   logTest(
-    'POST /api/v1/incidence-reports - Create Incidence Report (Empty Fields)',
+    'POST /v1/incidence-reports - Create Incidence Report (Empty Fields)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/incidence-reports', {
+    const response = await makeRequest('POST', '/v1/incidence-reports', {
       headers: authHeaders,
       body: {
         traceId: '',
@@ -187,10 +187,10 @@ async function runTests() {
   // Test 4: Create incidence report - Duplicate traceId
   if (baseTraceId) {
     logTest(
-      'POST /api/v1/incidence-reports - Create Incidence Report (Duplicate traceId)',
+      'POST /v1/incidence-reports - Create Incidence Report (Duplicate traceId)',
     );
     try {
-      const response = await makeRequest('POST', '/api/v1/incidence-reports', {
+      const response = await makeRequest('POST', '/v1/incidence-reports', {
         headers: authHeaders,
         body: {
           traceId: baseTraceId,
@@ -226,10 +226,10 @@ async function runTests() {
 
   // Test 5: List incidence reports - Success
   logTest(
-    'GET /api/v1/incidence-reports - List Incidence Reports (Success)',
+    'GET /v1/incidence-reports - List Incidence Reports (Success)',
   );
   try {
-    const response = await makeRequest('GET', '/api/v1/incidence-reports', {
+    const response = await makeRequest('GET', '/v1/incidence-reports', {
       headers: authHeaders,
     });
 
@@ -250,12 +250,12 @@ async function runTests() {
   // Test 6: Get incidence report by ID - Success
   if (createdIncidenceId) {
     logTest(
-      'GET /api/v1/incidence-reports/:id - Get Incidence Report by ID (Success)',
+      'GET /v1/incidence-reports/:id - Get Incidence Report by ID (Success)',
     );
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/incidence-reports/${createdIncidenceId}`,
+        `/v1/incidence-reports/${createdIncidenceId}`,
         {
           headers: authHeaders,
         },
@@ -282,12 +282,12 @@ async function runTests() {
 
   // Test 7: Get incidence report by ID - Not found
   logTest(
-    'GET /api/v1/incidence-reports/:id - Get Incidence Report by ID (Not Found)',
+    'GET /v1/incidence-reports/:id - Get Incidence Report by ID (Not Found)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/incidence-reports/999999',
+      '/v1/incidence-reports/999999',
       {
         headers: authHeaders,
       },
@@ -316,12 +316,12 @@ async function runTests() {
   // Test 8: Delete incidence report - Success
   if (createdIncidenceId) {
     logTest(
-      'DELETE /api/v1/incidence-reports/:id - Delete Incidence Report (Success)',
+      'DELETE /v1/incidence-reports/:id - Delete Incidence Report (Success)',
     );
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/incidence-reports/${createdIncidenceId}`,
+        `/v1/incidence-reports/${createdIncidenceId}`,
         {
           headers: authHeaders,
         },
@@ -342,12 +342,12 @@ async function runTests() {
 
   // Test 9: Delete incidence report - Not found
   logTest(
-    'DELETE /api/v1/incidence-reports/:id - Delete Incidence Report (Not Found)',
+    'DELETE /v1/incidence-reports/:id - Delete Incidence Report (Not Found)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/incidence-reports/999999',
+      '/v1/incidence-reports/999999',
       {
         headers: authHeaders,
       },
@@ -366,9 +366,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/incidence-reports?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/incidence-reports?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/incidence-reports?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/incidence-reports?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -390,10 +390,10 @@ async function runTests() {
 
   // Test 10: Create incidence report without token
   logTest(
-    'POST /api/v1/incidence-reports - Create Incidence Report without Token (401)',
+    'POST /v1/incidence-reports - Create Incidence Report without Token (401)',
   );
   try {
-    const response = await makeRequest('POST', '/api/v1/incidence-reports', {
+    const response = await makeRequest('POST', '/v1/incidence-reports', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         traceId: `trace-no-token-${Date.now()}`,
@@ -415,12 +415,12 @@ async function runTests() {
 
   // Test 11: Get incidence report without token
   logTest(
-    'GET /api/v1/incidence-reports/:id - Get Incidence Report without Token (401)',
+    'GET /v1/incidence-reports/:id - Get Incidence Report without Token (401)',
   );
   try {
     const response = await makeRequest(
       'GET',
-      `/api/v1/incidence-reports/${createdIncidenceId || 1}`,
+      `/v1/incidence-reports/${createdIncidenceId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },
@@ -440,12 +440,12 @@ async function runTests() {
 
   // Test 12: Delete incidence report without token
   logTest(
-    'DELETE /api/v1/incidence-reports/:id - Delete Incidence Report without Token (401)',
+    'DELETE /v1/incidence-reports/:id - Delete Incidence Report without Token (401)',
   );
   try {
     const response = await makeRequest(
       'DELETE',
-      `/api/v1/incidence-reports/${createdIncidenceId || 1}`,
+      `/v1/incidence-reports/${createdIncidenceId || 1}`,
       {
         headers: { 'x-tenant-id': TENANT_ID },
       },

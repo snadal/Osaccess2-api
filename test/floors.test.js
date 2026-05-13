@@ -11,50 +11,50 @@
  * 
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
- * - POST /api/v1/zones - Create Zone (for floor dependencies)
+ * - POST /v1/extensions/iam/auth/login - Admin Login
+ * - POST /v1/zones - Create Zone (for floor dependencies)
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/floors - Create Floor (Success)
- * - POST /api/v1/floors - Create Multiple Floors
- * - POST /api/v1/floors - Create Floor (Missing zoneId) (400)
- * - POST /api/v1/floors - Create Floor (Missing Name) (400)
- * - POST /api/v1/floors - Create Floor (Empty Name) (400)
- * - POST /api/v1/floors - Create Floor (Invalid zoneId) (404/400)
+ * - POST /v1/floors - Create Floor (Success)
+ * - POST /v1/floors - Create Multiple Floors
+ * - POST /v1/floors - Create Floor (Missing zoneId) (400)
+ * - POST /v1/floors - Create Floor (Missing Name) (400)
+ * - POST /v1/floors - Create Floor (Empty Name) (400)
+ * - POST /v1/floors - Create Floor (Invalid zoneId) (404/400)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/floors - List Floors (Success)
- * - GET /api/v1/floors - List Floors Filtered by IDs
- * - GET /api/v1/floors - List Floors Filtered by Name
- * - GET /api/v1/floors - List Floors with Relations (Spaces)
- * - GET /api/v1/floors/:id - Get Floor by ID (Success)
- * - GET /api/v1/floors/:id - Get Floor by ID (Not Found) (404)
+ * - GET /v1/floors - List Floors (Success)
+ * - GET /v1/floors - List Floors Filtered by IDs
+ * - GET /v1/floors - List Floors Filtered by Name
+ * - GET /v1/floors - List Floors with Relations (Spaces)
+ * - GET /v1/floors/:id - Get Floor by ID (Success)
+ * - GET /v1/floors/:id - Get Floor by ID (Not Found) (404)
  * 
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/floors/:id - Update Floor (Success)
- * - PUT /api/v1/floors/:id - Update Floor (Change zoneId)
- * - PUT /api/v1/floors/:id - Update Floor (Invalid zoneId) (404/400)
- * - PUT /api/v1/floors/:id - Update Floor (Not Found) (404)
+ * - PUT /v1/floors/:id - Update Floor (Success)
+ * - PUT /v1/floors/:id - Update Floor (Change zoneId)
+ * - PUT /v1/floors/:id - Update Floor (Invalid zoneId) (404/400)
+ * - PUT /v1/floors/:id - Update Floor (Not Found) (404)
  * 
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/floors/:id - Delete Floor (Success)
- * - DELETE /api/v1/floors/:id - Delete Floor (Not Found) (404)
+ * - DELETE /v1/floors/:id - Delete Floor (Success)
+ * - DELETE /v1/floors/:id - Delete Floor (Not Found) (404)
  * 
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/floors - Create Floor without Token (401)
- * - GET /api/v1/floors/:id - Get Floor without Token (401)
- * - PUT /api/v1/floors/:id - Update Floor without Token (401)
- * - DELETE /api/v1/floors/:id - Delete Floor without Token (401)
+ * - POST /v1/floors - Create Floor without Token (401)
+ * - GET /v1/floors/:id - Get Floor without Token (401)
+ * - PUT /v1/floors/:id - Update Floor without Token (401)
+ * - DELETE /v1/floors/:id - Delete Floor without Token (401)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/floors/:id - Delete All Created Floors
- * - DELETE /api/v1/zones/:id - Delete Created Zone
+ * - DELETE /v1/floors/:id - Delete All Created Floors
+ * - DELETE /v1/zones/:id - Delete Created Zone
  * 
  * ============================================================================
  */
@@ -79,9 +79,9 @@ async function runTests() {
   log('[SETUP] Admin Login and Zone Creation', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -109,9 +109,9 @@ async function runTests() {
   };
 
   // Create a building for floor dependencies
-  logTest('POST /api/v1/buildings - Create Building for Floor Tests');
+  logTest('POST /v1/buildings - Create Building for Floor Tests');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: {
         name: `Test Building for Floors ${Date.now()}`,
@@ -141,9 +141,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create floor - Success
-  logTest('POST /api/v1/floors - Create Floor (Success)');
+  logTest('POST /v1/floors - Create Floor (Success)');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         buildingId: createdBuildingId,
@@ -163,11 +163,11 @@ async function runTests() {
   }
 
   // Test 2: Create multiple floors
-  logTest('POST /api/v1/floors - Create Multiple Floors');
+  logTest('POST /v1/floors - Create Multiple Floors');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
-      const response = await makeRequest('POST', '/api/v1/floors', {
+      const response = await makeRequest('POST', '/v1/floors', {
         headers: authHeaders,
         body: {
           buildingId: createdBuildingId,
@@ -189,9 +189,9 @@ async function runTests() {
   }
 
   // Test 3: Create floor - Missing zoneId
-  logTest('POST /api/v1/floors - Create Floor (Missing zoneId)');
+  logTest('POST /v1/floors - Create Floor (Missing zoneId)');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         name: 'Floor without zone',
@@ -208,9 +208,9 @@ async function runTests() {
   }
 
   // Test 4: Create floor - Missing name
-  logTest('POST /api/v1/floors - Create Floor (Missing Name)');
+  logTest('POST /v1/floors - Create Floor (Missing Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         buildingId: createdBuildingId,
@@ -227,9 +227,9 @@ async function runTests() {
   }
 
   // Test 5: Create floor - Empty name
-  logTest('POST /api/v1/floors - Create Floor (Empty Name)');
+  logTest('POST /v1/floors - Create Floor (Empty Name)');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         buildingId: createdBuildingId,
@@ -247,9 +247,9 @@ async function runTests() {
   }
 
   // Test 6: Create floor - Invalid zoneId
-  logTest('POST /api/v1/floors - Create Floor (Invalid zoneId)');
+  logTest('POST /v1/floors - Create Floor (Invalid zoneId)');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: {
         buildingId: 999999,
@@ -275,9 +275,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 7: List floors - Success
-  logTest('GET /api/v1/floors - List Floors (Success)');
+  logTest('GET /v1/floors - List Floors (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/floors', {
+    const response = await makeRequest('GET', '/v1/floors', {
       headers: authHeaders,
     });
 
@@ -292,10 +292,10 @@ async function runTests() {
 
   // Test 8: List floors filtered by IDs
   if (createdFloorIds.length > 0) {
-    logTest('GET /api/v1/floors - List Floors Filtered by IDs');
+    logTest('GET /v1/floors - List Floors Filtered by IDs');
     try {
       const floorIds = createdFloorIds.slice(0, 2).join(',');
-      const response = await makeRequest('GET', `/api/v1/floors?ids=${floorIds}`, {
+      const response = await makeRequest('GET', `/v1/floors?ids=${floorIds}`, {
         headers: authHeaders,
       });
 
@@ -311,9 +311,9 @@ async function runTests() {
 
   // Test 9: List floors filtered by name
   if (createdFloorIds.length > 0) {
-    logTest('GET /api/v1/floors - List Floors Filtered by Name');
+    logTest('GET /v1/floors - List Floors Filtered by Name');
     try {
-      const response = await makeRequest('GET', '/api/v1/floors?name=Test', {
+      const response = await makeRequest('GET', '/v1/floors?name=Test', {
         headers: authHeaders,
       });
 
@@ -329,9 +329,9 @@ async function runTests() {
 
   // Test 10: List floors with relations (spaces)
   if (createdFloorIds.length > 0) {
-    logTest('GET /api/v1/floors - List Floors with Relations (Spaces)');
+    logTest('GET /v1/floors - List Floors with Relations (Spaces)');
     try {
-      const response = await makeRequest('GET', '/api/v1/floors?includeRelations=spaces', {
+      const response = await makeRequest('GET', '/v1/floors?includeRelations=spaces', {
         headers: authHeaders,
       });
 
@@ -347,10 +347,10 @@ async function runTests() {
 
   // Test 11: Get floor by ID - Success
   if (createdFloorIds.length > 0) {
-    logTest('GET /api/v1/floors/:id - Get Floor by ID (Success)');
+    logTest('GET /v1/floors/:id - Get Floor by ID (Success)');
     try {
       const floorId = createdFloorIds[0];
-      const response = await makeRequest('GET', `/api/v1/floors/${floorId}`, {
+      const response = await makeRequest('GET', `/v1/floors/${floorId}`, {
         headers: authHeaders,
       });
 
@@ -365,9 +365,9 @@ async function runTests() {
   }
 
   // Test 12: Get floor by ID - Not found
-  logTest('GET /api/v1/floors/:id - Get Floor by ID (Not Found)');
+  logTest('GET /v1/floors/:id - Get Floor by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/floors/999999', {
+    const response = await makeRequest('GET', '/v1/floors/999999', {
       headers: authHeaders,
     });
 
@@ -390,11 +390,11 @@ async function runTests() {
 
   // Test 13: Update floor - Success
   if (createdFloorIds.length > 0) {
-    logTest('PUT /api/v1/floors/:id - Update Floor (Success)');
+    logTest('PUT /v1/floors/:id - Update Floor (Success)');
     try {
       const floorId = createdFloorIds[0];
       const uniqueName = `Updated Floor ${Date.now()}`;
-      const response = await makeRequest('PUT', `/api/v1/floors/${floorId}`, {
+      const response = await makeRequest('PUT', `/v1/floors/${floorId}`, {
         headers: authHeaders,
         body: {
           name: uniqueName,
@@ -415,9 +415,9 @@ async function runTests() {
   // Test 14: Update floor - Change zoneId
   if (createdFloorIds.length > 0) {
     // Create a second zone for this test
-    logTest('PUT /api/v1/floors/:id - Update Floor (Change Zone)');
+    logTest('PUT /v1/floors/:id - Update Floor (Change Zone)');
     try {
-      const secondBuildingResponse = await makeRequest('POST', '/api/v1/buildings', {
+      const secondBuildingResponse = await makeRequest('POST', '/v1/buildings', {
         headers: authHeaders,
         body: {
           name: `Second Building ${Date.now()}`,
@@ -428,7 +428,7 @@ async function runTests() {
         const newBuildingId = secondBuildingResponse.body.data.id;
         const floorId = createdFloorIds[0];
         const uniqueName = `Floor Zone Update ${Date.now()}`;
-        const response = await makeRequest('PUT', `/api/v1/floors/${floorId}`, {
+        const response = await makeRequest('PUT', `/v1/floors/${floorId}`, {
           headers: authHeaders,
           body: {
             buildingId: newBuildingId,
@@ -439,7 +439,7 @@ async function runTests() {
         if (response.status === 200 && response.body.data && response.body.data.buildingId === newBuildingId) {
           logPass('Floor zone updated successfully');
           // Cleanup second building
-          await makeRequest('DELETE', `/api/v1/buildings/${newBuildingId}`, { headers: authHeaders });
+          await makeRequest('DELETE', `/v1/buildings/${newBuildingId}`, { headers: authHeaders });
         } else {
           logFail('Update floor zone', `Expected 200, received ${response.status}`);
         }
@@ -453,9 +453,9 @@ async function runTests() {
 
   // Test 15: Update floor - Invalid zoneId
   if (createdFloorIds.length > 0) {
-    logTest('PUT /api/v1/floors/:id - Update Floor (Invalid ZoneId)');
+    logTest('PUT /v1/floors/:id - Update Floor (Invalid ZoneId)');
     try {
-      const response = await makeRequest('PUT', `/api/v1/floors/${createdFloorIds[0]}`, {
+      const response = await makeRequest('PUT', `/v1/floors/${createdFloorIds[0]}`, {
         headers: authHeaders,
         body: {
           buildingId: 999999,
@@ -473,9 +473,9 @@ async function runTests() {
   }
 
   // Test 16: Update floor - Not found
-  logTest('PUT /api/v1/floors/:id - Update Floor (Not Found)');
+  logTest('PUT /v1/floors/:id - Update Floor (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/floors/999999', {
+    const response = await makeRequest('PUT', '/v1/floors/999999', {
       headers: authHeaders,
       body: {
         name: 'Non-existent floor',
@@ -500,9 +500,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 17: Delete floor - Not found
-  logTest('DELETE /api/v1/floors/:id - Delete Floor (Not Found)');
+  logTest('DELETE /v1/floors/:id - Delete Floor (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/floors/999999', {
+    const response = await makeRequest('DELETE', '/v1/floors/999999', {
       headers: authHeaders,
     });
 
@@ -524,9 +524,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 18: Create floor without token
-  logTest('POST /api/v1/floors - Create Floor without Token (401)');
+  logTest('POST /v1/floors - Create Floor without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         buildingId: 1,
@@ -544,9 +544,9 @@ async function runTests() {
   }
 
   // Test 19: Get floor without token
-  logTest('GET /api/v1/floors/:id - Get Floor without Token (401)');
+  logTest('GET /v1/floors/:id - Get Floor without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/floors/1', {
+    const response = await makeRequest('GET', '/v1/floors/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -560,9 +560,9 @@ async function runTests() {
   }
 
   // Test 20: Update floor without token
-  logTest('PUT /api/v1/floors/:id - Update Floor without Token (401)');
+  logTest('PUT /v1/floors/:id - Update Floor without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/floors/1', {
+    const response = await makeRequest('PUT', '/v1/floors/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Update',
@@ -579,9 +579,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/floors?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/floors?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/floors?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/floors?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -594,9 +594,9 @@ async function runTests() {
   }
 
   // Test 21: Delete floor without token
-  logTest('DELETE /api/v1/floors/:id - Delete Floor without Token (401)');
+  logTest('DELETE /v1/floors/:id - Delete Floor without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/floors/1', {
+    const response = await makeRequest('DELETE', '/v1/floors/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -619,9 +619,9 @@ async function runTests() {
 
   // Delete floors
   for (const floorId of createdFloorIds) {
-    logTest(`DELETE /api/v1/floors/:id - Delete Floor ID: ${floorId}`);
+    logTest(`DELETE /v1/floors/:id - Delete Floor ID: ${floorId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/floors/${floorId}`, {
+      const response = await makeRequest('DELETE', `/v1/floors/${floorId}`, {
         headers: authHeaders,
       });
 
@@ -637,9 +637,9 @@ async function runTests() {
 
   // Delete zone
   if (createdBuildingId) {
-    logTest(`DELETE /api/v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
+    logTest(`DELETE /v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
+      const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {
         headers: authHeaders,
       });
 

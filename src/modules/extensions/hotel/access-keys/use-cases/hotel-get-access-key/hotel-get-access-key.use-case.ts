@@ -20,9 +20,7 @@ export class HotelGetAccessKeyUseCase {
     const response = await this.getAccessKeyUseCase.execute(dto);
     const key = response.data;
 
-    if (
-      key.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
-    ) {
+    if (key.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL) {
       throw new UnprocessableEntityException(
         'AccessKey does not belong to Hotel extension.',
       );

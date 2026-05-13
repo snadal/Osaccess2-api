@@ -32,7 +32,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
   - User exists but doesn't have required role/permissions
 - **404 Not Found**: 
   - Resource not found (by ID)
-  - Tenant not found
+  - Tenant not found (after tenant context is resolved, e.g. missing row in tenant DB)
   - Missing required headers (like x-tenant-id)
   - Invalid ID format (when existence is checked first)
   - Related resource not found (e.g., zoneId, floorId, spaceId)
@@ -42,6 +42,8 @@ This document defines the expected HTTP status codes for all endpoints in the te
   - Note: Some endpoints may return `400` for duplicates, which is also acceptable
 
 ### 5xx Server Errors
+- **503 Service Unavailable**:
+  - Tenant resolution / data source setup failed (e.g. unknown `x-tenant-id` subdomain when fetching tenant config from OSAdmin), as wrapped by `TenantValidationInterceptor`
 - **500 Internal Server Error**: Unexpected server errors (should not occur in tests)
 
 ## General Rules
@@ -87,7 +89,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### Authentication Endpoints
 
-#### POST /api/v1/extensions/auth/login
+#### POST /v1/extensions/iam/auth/login
 - **200 OK**: Successful login with valid credentials
 - **400 Bad Request**: 
   - Invalid email format
@@ -99,16 +101,18 @@ This document defines the expected HTTP status codes for all endpoints in the te
   - User account is disabled/deleted
 - **404 Not Found**: 
   - Missing x-tenant-id header
-  - Non-existent tenant
+  - Tenant not found in domain layer (when applicable)
+- **503 Service Unavailable**:
+  - Unknown or unresolvable tenant (e.g. subdomain not provisioned in OSAdmin / repository layer cannot build a data source)
 
 ### Health Check Endpoints
 
-#### GET /api/v1/extensions/health
+#### GET /v1/health
 - **200 OK**: Service is healthy
 
 ### User CRUD Endpoints
 
-#### POST /api/v1/users (Create)
+#### POST /v1/users (Create)
 - **201 Created**: User created successfully
 - **400 Bad Request**: 
   - Missing required fields (name, email, password for non-GUEST roles)
@@ -123,24 +127,24 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **409 Conflict**: Duplicate email (user already exists)
   - Note: May also return `400` for duplicates
 
-#### GET /api/v1/users (List)
+#### GET /v1/users (List)
 - **200 OK**: Users list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters (page < 1, limit < 0)
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/users/:id (Get by ID)
+#### GET /v1/users/:id (Get by ID)
 - **200 OK**: User retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: User not found
 
-#### GET /api/v1/users/me (Get Current User)
+#### GET /v1/users/me (Get Current User)
 - **200 OK**: Current user retrieved successfully
 - **401 Unauthorized**: Missing or invalid authentication token
 
-#### PUT /api/v1/users/:id (Update)
+#### PUT /v1/users/:id (Update)
 - **200 OK**: User updated successfully
 - **400 Bad Request**: 
   - Invalid email format
@@ -151,7 +155,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: User not found
 
-#### PUT /api/v1/users/:id/password (Change Password)
+#### PUT /v1/users/:id/password (Change Password)
 - **200 OK**: Password changed successfully
 - **400 Bad Request**: 
   - Missing required fields (currentPassword, newPassword)
@@ -161,7 +165,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: User not found
 
-#### DELETE /api/v1/users/:id (Delete)
+#### DELETE /v1/users/:id (Delete)
 - **200 OK**: User deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
@@ -170,7 +174,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### Profile CRUD Endpoints
 
-#### POST /api/v1/profiles (Create)
+#### POST /v1/profiles (Create)
 - **201 Created**: Profile created successfully
 - **400 Bad Request**: 
   - Missing required fields (name)
@@ -182,20 +186,20 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **409 Conflict**: Duplicate name
   - Note: May also return `400` for duplicates
 
-#### GET /api/v1/profiles (List)
+#### GET /v1/profiles (List)
 - **200 OK**: Profiles list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/profiles/:id (Get by ID)
+#### GET /v1/profiles/:id (Get by ID)
 - **200 OK**: Profile retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: Profile not found
 
-#### PUT /api/v1/profiles/:id (Update)
+#### PUT /v1/profiles/:id (Update)
 - **200 OK**: Profile updated successfully
 - **400 Bad Request**: 
   - Empty name
@@ -208,7 +212,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **409 Conflict**: Duplicate name (when updating to existing name)
   - Note: May also return `400` for duplicates
 
-#### DELETE /api/v1/profiles/:id (Delete)
+#### DELETE /v1/profiles/:id (Delete)
 - **200 OK**: Profile deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
@@ -217,7 +221,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### Role CRUD Endpoints
 
-#### POST /api/v1/roles (Create)
+#### POST /v1/roles (Create)
 - **201 Created**: Role created successfully
 - **400 Bad Request**: 
   - Missing required fields (name)
@@ -228,20 +232,20 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **409 Conflict**: Duplicate name
   - Note: May also return `400` for duplicates
 
-#### GET /api/v1/roles (List)
+#### GET /v1/roles (List)
 - **200 OK**: Roles list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/roles/:id (Get by ID)
+#### GET /v1/roles/:id (Get by ID)
 - **200 OK**: Role retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: Role not found
 
-#### PUT /api/v1/roles/:id (Update)
+#### PUT /v1/roles/:id (Update)
 - **200 OK**: Role updated successfully
 - **400 Bad Request**: 
   - Empty name
@@ -253,7 +257,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **409 Conflict**: Duplicate name (when updating to existing name)
   - Note: May also return `400` for duplicates
 
-#### DELETE /api/v1/roles/:id (Delete)
+#### DELETE /v1/roles/:id (Delete)
 - **200 OK**: Role deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
@@ -262,7 +266,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### Zone CRUD Endpoints
 
-#### POST /api/v1/zones (Create)
+#### POST /v1/zones (Create)
 - **201 Created**: Zone created successfully
 - **400 Bad Request**: 
   - Missing required fields (name)
@@ -272,20 +276,20 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **409 Conflict**: Duplicate name
   - Note: May also return `400` for duplicates
 
-#### GET /api/v1/zones (List)
+#### GET /v1/zones (List)
 - **200 OK**: Zones list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/zones/:id (Get by ID)
+#### GET /v1/zones/:id (Get by ID)
 - **200 OK**: Zone retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: Zone not found
 
-#### PUT /api/v1/zones/:id (Update)
+#### PUT /v1/zones/:id (Update)
 - **200 OK**: Zone updated successfully
 - **400 Bad Request**: 
   - Empty name
@@ -294,7 +298,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: Zone not found
 
-#### DELETE /api/v1/zones/:id (Delete)
+#### DELETE /v1/zones/:id (Delete)
 - **200 OK**: Zone deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
@@ -303,7 +307,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### Floor CRUD Endpoints
 
-#### POST /api/v1/floors (Create)
+#### POST /v1/floors (Create)
 - **201 Created**: Floor created successfully
 - **400 Bad Request**: 
   - Missing required fields (zoneId, name)
@@ -314,20 +318,20 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **404 Not Found**: Zone not found (invalid zoneId)
   - Note: May also return `400` or `422` for invalid zoneId
 
-#### GET /api/v1/floors (List)
+#### GET /v1/floors (List)
 - **200 OK**: Floors list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/floors/:id (Get by ID)
+#### GET /v1/floors/:id (Get by ID)
 - **200 OK**: Floor retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: Floor not found
 
-#### PUT /api/v1/floors/:id (Update)
+#### PUT /v1/floors/:id (Update)
 - **200 OK**: Floor updated successfully
 - **400 Bad Request**: 
   - Empty name
@@ -340,7 +344,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
   - Zone not found (invalid zoneId)
   - Note: May also return `400` or `422` for invalid zoneId
 
-#### DELETE /api/v1/floors/:id (Delete)
+#### DELETE /v1/floors/:id (Delete)
 - **200 OK**: Floor deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
@@ -349,7 +353,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### Space CRUD Endpoints
 
-#### POST /api/v1/spaces (Create)
+#### POST /v1/spaces (Create)
 - **201 Created**: Space created successfully
 - **400 Bad Request**: 
   - Missing required fields (floorId, type, code)
@@ -360,20 +364,20 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **404 Not Found**: Floor not found (invalid floorId)
   - Note: May also return `400` for invalid floorId
 
-#### GET /api/v1/spaces (List)
+#### GET /v1/spaces (List)
 - **200 OK**: Spaces list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/spaces/:id (Get by ID)
+#### GET /v1/spaces/:id (Get by ID)
 - **200 OK**: Space retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: Space not found
 
-#### PUT /api/v1/spaces/:id (Update)
+#### PUT /v1/spaces/:id (Update)
 - **200 OK**: Space updated successfully
 - **400 Bad Request**: 
   - Invalid type enum
@@ -386,7 +390,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
   - Floor not found (invalid floorId)
   - Note: May return `400` or `404` depending on validation order
 
-#### DELETE /api/v1/spaces/:id (Delete)
+#### DELETE /v1/spaces/:id (Delete)
 - **200 OK**: Space deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
@@ -395,7 +399,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### SubSpace CRUD Endpoints
 
-#### POST /api/v1/sub-spaces (Create)
+#### POST /v1/sub-spaces (Create)
 - **201 Created**: SubSpace created successfully
 - **400 Bad Request**: 
   - Missing required fields (spaceId, type, code)
@@ -406,20 +410,20 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **404 Not Found**: Space not found (invalid spaceId)
   - Note: May also return `400` for invalid spaceId
 
-#### GET /api/v1/sub-spaces (List)
+#### GET /v1/sub-spaces (List)
 - **200 OK**: SubSpaces list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/sub-spaces/:id (Get by ID)
+#### GET /v1/sub-spaces/:id (Get by ID)
 - **200 OK**: SubSpace retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: SubSpace not found
 
-#### PUT /api/v1/sub-spaces/:id (Update)
+#### PUT /v1/sub-spaces/:id (Update)
 - **200 OK**: SubSpace updated successfully
 - **400 Bad Request**: 
   - Invalid type enum
@@ -431,7 +435,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
   - SubSpace not found
   - Space not found (invalid spaceId)
 
-#### DELETE /api/v1/sub-spaces/:id (Delete)
+#### DELETE /v1/sub-spaces/:id (Delete)
 - **200 OK**: SubSpace deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
@@ -440,7 +444,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### LockSlot CRUD Endpoints
 
-#### POST /api/v1/lock-slots (Create)
+#### POST /v1/lock-slots (Create)
 - **201 Created**: LockSlot created successfully
 - **400 Bad Request**: 
   - Missing required fields
@@ -449,27 +453,27 @@ This document defines the expected HTTP status codes for all endpoints in the te
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: Related resource not found
 
-#### GET /api/v1/lock-slots (List)
+#### GET /v1/lock-slots (List)
 - **200 OK**: LockSlots list retrieved successfully
 - **400 Bad Request**: Invalid pagination parameters
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 
-#### GET /api/v1/lock-slots/:id (Get by ID)
+#### GET /v1/lock-slots/:id (Get by ID)
 - **200 OK**: LockSlot retrieved successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: LockSlot not found
 
-#### PUT /api/v1/lock-slots/:id (Update)
+#### PUT /v1/lock-slots/:id (Update)
 - **200 OK**: LockSlot updated successfully
 - **400 Bad Request**: Invalid data format or invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token
 - **403 Forbidden**: Authenticated but lacks permissions
 - **404 Not Found**: LockSlot not found
 
-#### DELETE /api/v1/lock-slots/:id (Delete)
+#### DELETE /v1/lock-slots/:id (Delete)
 - **200 OK**: LockSlot deleted successfully
 - **400 Bad Request**: Invalid ID format
 - **401 Unauthorized**: Missing or invalid authentication token

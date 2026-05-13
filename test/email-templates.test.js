@@ -11,44 +11,44 @@
  * 
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
+ * - POST /v1/extensions/iam/auth/login - Admin Login
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/email-templates - Create Email Template (Success)
- * - POST /api/v1/email-templates - Create Multiple Email Templates
- * - POST /api/v1/email-templates - Create Email Template (Missing Required Fields) (400)
- * - POST /api/v1/email-templates - Create Email Template (Empty Required Fields) (400)
+ * - POST /v1/email-templates - Create Email Template (Success)
+ * - POST /v1/email-templates - Create Multiple Email Templates
+ * - POST /v1/email-templates - Create Email Template (Missing Required Fields) (400)
+ * - POST /v1/email-templates - Create Email Template (Empty Required Fields) (400)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/email-templates - List Email Templates (Success)
- * - GET /api/v1/email-templates - List Email Templates with Pagination
- * - GET /api/v1/email-templates - List Email Templates Filtered by IDs
- * - GET /api/v1/email-templates/:id - Get Email Template by ID (Success)
- * - GET /api/v1/email-templates/:id - Get Email Template by ID (Not Found) (404)
+ * - GET /v1/email-templates - List Email Templates (Success)
+ * - GET /v1/email-templates - List Email Templates with Pagination
+ * - GET /v1/email-templates - List Email Templates Filtered by IDs
+ * - GET /v1/email-templates/:id - Get Email Template by ID (Success)
+ * - GET /v1/email-templates/:id - Get Email Template by ID (Not Found) (404)
  * 
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/email-templates/:id - Update Email Template (Success)
- * - PUT /api/v1/email-templates/:id - Update Email Template (Multiple Fields)
- * - PUT /api/v1/email-templates/:id - Update Email Template (Not Found) (404)
+ * - PUT /v1/email-templates/:id - Update Email Template (Success)
+ * - PUT /v1/email-templates/:id - Update Email Template (Multiple Fields)
+ * - PUT /v1/email-templates/:id - Update Email Template (Not Found) (404)
  * 
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/email-templates/:id - Delete Email Template (Success)
- * - DELETE /api/v1/email-templates/:id - Delete Email Template (Not Found) (404)
+ * - DELETE /v1/email-templates/:id - Delete Email Template (Success)
+ * - DELETE /v1/email-templates/:id - Delete Email Template (Not Found) (404)
  * 
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/email-templates - Create Email Template without Token (401)
- * - GET /api/v1/email-templates/:id - Get Email Template without Token (401)
- * - PUT /api/v1/email-templates/:id - Update Email Template without Token (401)
- * - DELETE /api/v1/email-templates/:id - Delete Email Template without Token (401)
+ * - POST /v1/email-templates - Create Email Template without Token (401)
+ * - GET /v1/email-templates/:id - Get Email Template without Token (401)
+ * - PUT /v1/email-templates/:id - Update Email Template without Token (401)
+ * - DELETE /v1/email-templates/:id - Delete Email Template without Token (401)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/email-templates/:id - Delete All Created Email Templates
+ * - DELETE /v1/email-templates/:id - Delete All Created Email Templates
  * 
  * ============================================================================
  */
@@ -72,9 +72,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -111,10 +111,10 @@ async function runTests() {
 
   // Test 1: Create email template - Success
   // NOTE: extension/action/language must use enum values defined in EMAIL_TEMPLATE_EXTENSION_ENUM, EMAIL_TEMPLATE_ACTION_ENUM, LANG_ENUM
-  logTest('POST /api/v1/email-templates - Create Email Template (Success)');
+  logTest('POST /v1/email-templates - Create Email Template (Success)');
   try {
     const timestamp = Date.now();
-    const response = await makeRequest('POST', '/api/v1/email-templates', {
+    const response = await makeRequest('POST', '/v1/email-templates', {
       headers: authHeaders,
       body: {
         reference: `ref-${timestamp}`,
@@ -139,12 +139,12 @@ async function runTests() {
   }
 
   // Test 2: Create multiple email templates
-  logTest('POST /api/v1/email-templates - Create Multiple Email Templates');
+  logTest('POST /v1/email-templates - Create Multiple Email Templates');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
       const timestamp = Date.now() + i;
-      const response = await makeRequest('POST', '/api/v1/email-templates', {
+      const response = await makeRequest('POST', '/v1/email-templates', {
         headers: authHeaders,
         body: {
           reference: `ref-${timestamp}`,
@@ -172,9 +172,9 @@ async function runTests() {
   }
 
   // Test 3: Create email template - Missing required fields
-  logTest('POST /api/v1/email-templates - Create Email Template (Missing Required Fields)');
+  logTest('POST /v1/email-templates - Create Email Template (Missing Required Fields)');
   try {
-    const response = await makeRequest('POST', '/api/v1/email-templates', {
+    const response = await makeRequest('POST', '/v1/email-templates', {
       headers: authHeaders,
       body: {
         name: 'Incomplete Template',
@@ -191,9 +191,9 @@ async function runTests() {
   }
 
   // Test 4: Create email template - Empty required fields
-  logTest('POST /api/v1/email-templates - Create Email Template (Empty Required Fields)');
+  logTest('POST /v1/email-templates - Create Email Template (Empty Required Fields)');
   try {
-    const response = await makeRequest('POST', '/api/v1/email-templates', {
+    const response = await makeRequest('POST', '/v1/email-templates', {
       headers: authHeaders,
       body: {
         reference: '',
@@ -225,9 +225,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 5: List email templates - Success
-  logTest('GET /api/v1/email-templates - List Email Templates (Success)');
+  logTest('GET /v1/email-templates - List Email Templates (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/email-templates', {
+    const response = await makeRequest('GET', '/v1/email-templates', {
       headers: authHeaders,
     });
 
@@ -241,9 +241,9 @@ async function runTests() {
   }
 
   // Test 6: List email templates with pagination
-  logTest('GET /api/v1/email-templates - List Email Templates with Pagination');
+  logTest('GET /v1/email-templates - List Email Templates with Pagination');
   try {
-    const response = await makeRequest('GET', '/api/v1/email-templates?page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/email-templates?page=1&limit=5', {
       headers: authHeaders,
     });
 
@@ -258,10 +258,10 @@ async function runTests() {
 
   // Test 7: List email templates filtered by IDs
   if (createdEmailTemplateIds.length >= 2) {
-    logTest('GET /api/v1/email-templates - List Email Templates Filtered by IDs');
+    logTest('GET /v1/email-templates - List Email Templates Filtered by IDs');
     try {
       const ids = createdEmailTemplateIds.slice(0, 2).join(',');
-      const response = await makeRequest('GET', `/api/v1/email-templates?ids=${ids}`, {
+      const response = await makeRequest('GET', `/v1/email-templates?ids=${ids}`, {
         headers: authHeaders,
       });
 
@@ -277,10 +277,10 @@ async function runTests() {
 
   // Test 8: Get email template by ID - Success
   if (createdEmailTemplateIds.length > 0) {
-    logTest('GET /api/v1/email-templates/:id - Get Email Template by ID (Success)');
+    logTest('GET /v1/email-templates/:id - Get Email Template by ID (Success)');
     try {
       const templateId = createdEmailTemplateIds[0];
-      const response = await makeRequest('GET', `/api/v1/email-templates/${templateId}`, {
+      const response = await makeRequest('GET', `/v1/email-templates/${templateId}`, {
         headers: authHeaders,
       });
 
@@ -295,9 +295,9 @@ async function runTests() {
   }
 
   // Test 9: Get email template by ID - Not found
-  logTest('GET /api/v1/email-templates/:id - Get Email Template by ID (Not Found)');
+  logTest('GET /v1/email-templates/:id - Get Email Template by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/email-templates/999999', {
+    const response = await makeRequest('GET', '/v1/email-templates/999999', {
       headers: authHeaders,
     });
 
@@ -320,11 +320,11 @@ async function runTests() {
 
   // Test 10: Update email template - Success
   if (createdEmailTemplateIds.length > 0) {
-    logTest('PUT /api/v1/email-templates/:id - Update Email Template (Success)');
+    logTest('PUT /v1/email-templates/:id - Update Email Template (Success)');
     try {
       const templateId = createdEmailTemplateIds[0];
       const uniqueSubject = `Updated Subject ${Date.now()}`;
-      const response = await makeRequest('PUT', `/api/v1/email-templates/${templateId}`, {
+      const response = await makeRequest('PUT', `/v1/email-templates/${templateId}`, {
         headers: authHeaders,
         body: {
           subject: uniqueSubject,
@@ -343,10 +343,10 @@ async function runTests() {
 
   // Test 11: Update email template - Multiple fields
   if (createdEmailTemplateIds.length > 0) {
-    logTest('PUT /api/v1/email-templates/:id - Update Email Template (Multiple Fields)');
+    logTest('PUT /v1/email-templates/:id - Update Email Template (Multiple Fields)');
     try {
       const templateId = createdEmailTemplateIds[0];
-      const response = await makeRequest('PUT', `/api/v1/email-templates/${templateId}`, {
+      const response = await makeRequest('PUT', `/v1/email-templates/${templateId}`, {
         headers: authHeaders,
         body: {
           subject: `Multi Update ${Date.now()}`,
@@ -365,9 +365,9 @@ async function runTests() {
   }
 
   // Test 12: Update email template - Not found
-  logTest('PUT /api/v1/email-templates/:id - Update Email Template (Not Found)');
+  logTest('PUT /v1/email-templates/:id - Update Email Template (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/email-templates/999999', {
+    const response = await makeRequest('PUT', '/v1/email-templates/999999', {
       headers: authHeaders,
       body: {
         subject: 'Non-existent template',
@@ -392,9 +392,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 13: Delete email template - Not found
-  logTest('DELETE /api/v1/email-templates/:id - Delete Email Template (Not Found)');
+  logTest('DELETE /v1/email-templates/:id - Delete Email Template (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/email-templates/999999', {
+    const response = await makeRequest('DELETE', '/v1/email-templates/999999', {
       headers: authHeaders,
     });
 
@@ -416,9 +416,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 14: Create email template without token
-  logTest('POST /api/v1/email-templates - Create Email Template without Token (401)');
+  logTest('POST /v1/email-templates - Create Email Template without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/email-templates', {
+    const response = await makeRequest('POST', '/v1/email-templates', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         reference: 'ref-test',
@@ -442,9 +442,9 @@ async function runTests() {
   }
 
   // Test 15: Get email template without token
-  logTest('GET /api/v1/email-templates/:id - Get Email Template without Token (401)');
+  logTest('GET /v1/email-templates/:id - Get Email Template without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/email-templates/1', {
+    const response = await makeRequest('GET', '/v1/email-templates/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -458,9 +458,9 @@ async function runTests() {
   }
 
   // Test 16: Update email template without token
-  logTest('PUT /api/v1/email-templates/:id - Update Email Template without Token (401)');
+  logTest('PUT /v1/email-templates/:id - Update Email Template without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/email-templates/1', {
+    const response = await makeRequest('PUT', '/v1/email-templates/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         subject: 'Unauthorized Update',
@@ -477,9 +477,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/email-templates?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/email-templates?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/email-templates?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/email-templates?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -492,9 +492,9 @@ async function runTests() {
   }
 
   // Test 17: Delete email template without token
-  logTest('DELETE /api/v1/email-templates/:id - Delete Email Template without Token (401)');
+  logTest('DELETE /v1/email-templates/:id - Delete Email Template without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/email-templates/1', {
+    const response = await makeRequest('DELETE', '/v1/email-templates/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -516,9 +516,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   for (const templateId of createdEmailTemplateIds) {
-    logTest(`DELETE /api/v1/email-templates/:id - Delete Email Template ID: ${templateId}`);
+    logTest(`DELETE /v1/email-templates/:id - Delete Email Template ID: ${templateId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/email-templates/${templateId}`, {
+      const response = await makeRequest('DELETE', `/v1/email-templates/${templateId}`, {
         headers: authHeaders,
       });
 

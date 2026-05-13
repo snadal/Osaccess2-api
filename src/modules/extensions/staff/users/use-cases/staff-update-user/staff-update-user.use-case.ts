@@ -34,10 +34,7 @@ export class StaffUpdateUserUseCase {
     const userResponse = await this.getUserUseCase.execute({ id });
     const user = userResponse.data;
 
-    if (
-      user.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (user.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'User does not belong to Staff extension.',
       );

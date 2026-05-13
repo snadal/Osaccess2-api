@@ -27,9 +27,9 @@ async function runTests() {
   log('[SETUP] Admin Login and Dependencies Creation', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -51,9 +51,9 @@ async function runTests() {
     Authorization: `Bearer ${adminToken}`,
   };
 
-  logTest('POST /api/v1/buildings - Create Building');
+  logTest('POST /v1/buildings - Create Building');
   try {
-    const response = await makeRequest('POST', '/api/v1/buildings', {
+    const response = await makeRequest('POST', '/v1/buildings', {
       headers: authHeaders,
       body: { name: `SG Building ${Date.now()}` },
     });
@@ -69,9 +69,9 @@ async function runTests() {
     exit();
   }
 
-  logTest('POST /api/v1/floors - Create Floor');
+  logTest('POST /v1/floors - Create Floor');
   try {
-    const response = await makeRequest('POST', '/api/v1/floors', {
+    const response = await makeRequest('POST', '/v1/floors', {
       headers: authHeaders,
       body: { buildingId: createdBuildingId, name: `SG Floor ${Date.now()}` },
     });
@@ -87,9 +87,9 @@ async function runTests() {
     exit();
   }
 
-  logTest('POST /api/v1/spaces - Create Space A');
+  logTest('POST /v1/spaces - Create Space A');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -109,9 +109,9 @@ async function runTests() {
     exit();
   }
 
-  logTest('POST /api/v1/spaces - Create Space B');
+  logTest('POST /v1/spaces - Create Space B');
   try {
-    const response = await makeRequest('POST', '/api/v1/spaces', {
+    const response = await makeRequest('POST', '/v1/spaces', {
       headers: authHeaders,
       body: {
         floorId: createdFloorId,
@@ -137,9 +137,9 @@ async function runTests() {
 
   const groupName = `SG-${Date.now()}`;
 
-  logTest('POST /api/v1/space-groups - Create Space Group');
+  logTest('POST /v1/space-groups - Create Space Group');
   try {
-    const response = await makeRequest('POST', '/api/v1/space-groups', {
+    const response = await makeRequest('POST', '/v1/space-groups', {
       headers: authHeaders,
       body: { name: groupName },
     });
@@ -154,11 +154,11 @@ async function runTests() {
   }
 
   if (createdSpaceGroupId) {
-    logTest('GET /api/v1/space-groups/:id - Get Space Group by ID');
+    logTest('GET /v1/space-groups/:id - Get Space Group by ID');
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/space-groups/${createdSpaceGroupId}`,
+        `/v1/space-groups/${createdSpaceGroupId}`,
         { headers: authHeaders },
       );
       if (response.status === 200 && response.body?.data?.id === createdSpaceGroupId) {
@@ -170,9 +170,9 @@ async function runTests() {
       logFail('Get space group by id', error.message);
     }
 
-    logTest('GET /api/v1/space-groups - List Space Groups');
+    logTest('GET /v1/space-groups - List Space Groups');
     try {
-      const response = await makeRequest('GET', '/api/v1/space-groups', {
+      const response = await makeRequest('GET', '/v1/space-groups', {
         headers: authHeaders,
       });
       if (response.status === 200 && Array.isArray(response.body?.data)) {
@@ -184,11 +184,11 @@ async function runTests() {
       logFail('List space groups', error.message);
     }
 
-    logTest('PUT /api/v1/space-groups/:id - Update Space Group');
+    logTest('PUT /v1/space-groups/:id - Update Space Group');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/space-groups/${createdSpaceGroupId}`,
+        `/v1/space-groups/${createdSpaceGroupId}`,
         {
           headers: authHeaders,
           body: { name: `${groupName}-UPDATED` },
@@ -203,11 +203,11 @@ async function runTests() {
       logFail('Update space group', error.message);
     }
 
-    logTest('POST /api/v1/space-groups/:id/spaces - Add Spaces to Group');
+    logTest('POST /v1/space-groups/:id/spaces - Add Spaces to Group');
     try {
       const response = await makeRequest(
         'POST',
-        `/api/v1/space-groups/${createdSpaceGroupId}/spaces`,
+        `/v1/space-groups/${createdSpaceGroupId}/spaces`,
         {
           headers: authHeaders,
           body: { spaceIds: [createdSpaceIdA, createdSpaceIdB] },
@@ -223,11 +223,11 @@ async function runTests() {
       logFail('Add spaces to group', error.message);
     }
 
-    logTest('DELETE /api/v1/space-groups/:id/spaces - Remove Space from Group');
+    logTest('DELETE /v1/space-groups/:id/spaces - Remove Space from Group');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/space-groups/${createdSpaceGroupId}/spaces`,
+        `/v1/space-groups/${createdSpaceGroupId}/spaces`,
         {
           headers: authHeaders,
           body: { spaceIds: [createdSpaceIdB] },
@@ -242,11 +242,11 @@ async function runTests() {
       logFail('Remove spaces from group', error.message);
     }
 
-    logTest('POST /api/v1/space-groups/:id/spaces - Add Spaces (Invalid Space)');
+    logTest('POST /v1/space-groups/:id/spaces - Add Spaces (Invalid Space)');
     try {
       const response = await makeRequest(
         'POST',
-        `/api/v1/space-groups/${createdSpaceGroupId}/spaces`,
+        `/v1/space-groups/${createdSpaceGroupId}/spaces`,
         {
           headers: authHeaders,
           body: { spaceIds: [99999999] },
@@ -261,11 +261,11 @@ async function runTests() {
       logFail('Add invalid space id', error.message);
     }
 
-    logTest('DELETE /api/v1/space-groups/:id - Delete Space Group');
+    logTest('DELETE /v1/space-groups/:id - Delete Space Group');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/space-groups/${createdSpaceGroupId}`,
+        `/v1/space-groups/${createdSpaceGroupId}`,
         {
           headers: authHeaders,
         },
@@ -284,9 +284,9 @@ async function runTests() {
   log('[SECTION] Authentication', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/space-groups - Create without token');
+  logTest('POST /v1/space-groups - Create without token');
   try {
-    const response = await makeRequest('POST', '/api/v1/space-groups', {
+    const response = await makeRequest('POST', '/v1/space-groups', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { name: `NoToken-${Date.now()}` },
     });
@@ -304,16 +304,16 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   if (createdSpaceIdA) {
-    await makeRequest('DELETE', `/api/v1/spaces/${createdSpaceIdA}`, { headers: authHeaders });
+    await makeRequest('DELETE', `/v1/spaces/${createdSpaceIdA}`, { headers: authHeaders });
   }
   if (createdSpaceIdB) {
-    await makeRequest('DELETE', `/api/v1/spaces/${createdSpaceIdB}`, { headers: authHeaders });
+    await makeRequest('DELETE', `/v1/spaces/${createdSpaceIdB}`, { headers: authHeaders });
   }
   if (createdFloorId) {
-    await makeRequest('DELETE', `/api/v1/floors/${createdFloorId}`, { headers: authHeaders });
+    await makeRequest('DELETE', `/v1/floors/${createdFloorId}`, { headers: authHeaders });
   }
   if (createdBuildingId) {
-    await makeRequest('DELETE', `/api/v1/buildings/${createdBuildingId}`, {
+    await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {
       headers: authHeaders,
     });
   }

@@ -1,6 +1,6 @@
 /**
  * Staff Management Users E2E Tests
- * Tests /api/v1/extensions/staff/users
+ * Tests /v1/extensions/staff/users
  * - Create/List/Get/Update/Delete without sending extension (backend sets STAFF)
  */
 
@@ -30,9 +30,9 @@ async function runTests() {
   });
 
   // SETUP: Login
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
     });
@@ -49,11 +49,11 @@ async function runTests() {
   }
 
   // CREATE - without extension (backend sets STAFF)
-  logTest('POST /api/v1/extensions/staff/users - Create (no extension in body)');
+  logTest('POST /v1/extensions/staff/users - Create (no extension in body)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/users',
+      '/v1/extensions/staff/users',
       {
         headers: authHeaders(),
         body: {
@@ -80,9 +80,9 @@ async function runTests() {
 
   // Test: Verify auto-created permission when creating staff user
   if (createdUserId) {
-    logTest('GET /api/v1/permissions - Verify auto-created permission for staff');
+    logTest('GET /v1/permissions - Verify auto-created permission for staff');
     try {
-      const response = await makeRequest('GET', '/api/v1/permissions?ownerId=' + createdUserId, {
+      const response = await makeRequest('GET', '/v1/permissions?ownerId=' + createdUserId, {
         headers: authHeaders(),
       });
       if (response.status === 200 && response.body.data?.length > 0) {
@@ -105,11 +105,11 @@ async function runTests() {
   }
 
   // LIST
-  logTest('GET /api/v1/extensions/staff/users - List');
+  logTest('GET /v1/extensions/staff/users - List');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/users',
+      '/v1/extensions/staff/users',
       { headers: authHeaders() },
     );
     if (response.status === 200 && Array.isArray(response.body.data)) {
@@ -123,11 +123,11 @@ async function runTests() {
 
   // GET by ID
   if (createdUserId) {
-    logTest('GET /api/v1/extensions/staff/users/:id - Get');
+    logTest('GET /v1/extensions/staff/users/:id - Get');
     try {
       const response = await makeRequest(
         'GET',
-        `/api/v1/extensions/staff/users/${createdUserId}`,
+        `/v1/extensions/staff/users/${createdUserId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 && response.body.data?.id === createdUserId) {
@@ -142,11 +142,11 @@ async function runTests() {
 
   // UPDATE - without extension (extension cannot be changed)
   if (createdUserId) {
-    logTest('PUT /api/v1/extensions/staff/users/:id - Update (no extension)');
+    logTest('PUT /v1/extensions/staff/users/:id - Update (no extension)');
     try {
       const response = await makeRequest(
         'PUT',
-        `/api/v1/extensions/staff/users/${createdUserId}`,
+        `/v1/extensions/staff/users/${createdUserId}`,
         {
           headers: authHeaders(),
           body: { name: `StaffUser_Updated_${Date.now()}` },
@@ -164,11 +164,11 @@ async function runTests() {
 
   // DELETE
   if (createdUserId) {
-    logTest('DELETE /api/v1/extensions/staff/users/:id - Delete');
+    logTest('DELETE /v1/extensions/staff/users/:id - Delete');
     try {
       const response = await makeRequest(
         'DELETE',
-        `/api/v1/extensions/staff/users/${createdUserId}`,
+        `/v1/extensions/staff/users/${createdUserId}`,
         { headers: authHeaders() },
       );
       if (response.status === 200 || response.status === 204) {
@@ -182,11 +182,11 @@ async function runTests() {
   }
 
   // Validation: Missing name
-  logTest('POST /api/v1/extensions/staff/users - Missing name (400)');
+  logTest('POST /v1/extensions/staff/users - Missing name (400)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/users',
+      '/v1/extensions/staff/users',
       {
         headers: authHeaders(),
         body: { email: `no-name-${Date.now()}@example.com` },
@@ -202,11 +202,11 @@ async function runTests() {
   }
 
   // Get non-existent
-  logTest('GET /api/v1/extensions/staff/users/999999 - Not Found (404)');
+  logTest('GET /v1/extensions/staff/users/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'GET',
-      '/api/v1/extensions/staff/users/999999',
+      '/v1/extensions/staff/users/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404) {
@@ -219,11 +219,11 @@ async function runTests() {
   }
 
   // Update non-existent
-  logTest('PUT /api/v1/extensions/staff/users/999999 - Not Found (404)');
+  logTest('PUT /v1/extensions/staff/users/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'PUT',
-      '/api/v1/extensions/staff/users/999999',
+      '/v1/extensions/staff/users/999999',
       {
         headers: authHeaders(),
         body: { name: 'NotFound' },
@@ -239,11 +239,11 @@ async function runTests() {
   }
 
   // Delete non-existent
-  logTest('DELETE /api/v1/extensions/staff/users/999999 - Not Found (404)');
+  logTest('DELETE /v1/extensions/staff/users/999999 - Not Found (404)');
   try {
     const response = await makeRequest(
       'DELETE',
-      '/api/v1/extensions/staff/users/999999',
+      '/v1/extensions/staff/users/999999',
       { headers: authHeaders() },
     );
     if (response.status === 404 || response.status === 400) {
@@ -256,9 +256,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/extensions/staff/users?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/extensions/staff/users?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/extensions/staff/users?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/extensions/staff/users?fields=invalid-field', {
       headers: authHeaders(),
     });
     if (r.status === 400) {
@@ -271,11 +271,11 @@ async function runTests() {
   }
 
   // 401 without token
-  logTest('POST /api/v1/extensions/staff/users - Without Token (401)');
+  logTest('POST /v1/extensions/staff/users - Without Token (401)');
   try {
     const response = await makeRequest(
       'POST',
-      '/api/v1/extensions/staff/users',
+      '/v1/extensions/staff/users',
       {
         headers: { 'x-tenant-id': TENANT_ID },
         body: { name: 'Unauth', email: `unauth-${Date.now()}@example.com` },

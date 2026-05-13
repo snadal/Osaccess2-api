@@ -3,7 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
-export class GetSchedulerDto {
+export class GetAccessSchedulerDto {
   @ApiPropertyOptional({
     type: Number,
   })

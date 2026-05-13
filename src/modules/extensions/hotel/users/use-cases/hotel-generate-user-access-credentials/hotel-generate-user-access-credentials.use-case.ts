@@ -88,10 +88,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
       throw error;
     }
 
-    if (
-      user.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
-    ) {
+    if (user.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL) {
       throw new UnprocessableEntityException(
         'User does not belong to Hotel extension.',
       );
@@ -163,8 +160,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
               subSpaceIds: hasAccessProfile
                 ? accessProfile.subSpaceIds || []
                 : [],
-              extension:
-                SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+              extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             } as any);
           user.ownedAccessPolicies = [createAccessPolicyResponse.data];
         } else {

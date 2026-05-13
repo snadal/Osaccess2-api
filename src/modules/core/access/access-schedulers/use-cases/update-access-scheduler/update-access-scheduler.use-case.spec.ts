@@ -1,9 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 
-import { UpdateSchedulerUseCase } from './update-scheduler.use-case';
+import { UpdateAccessSchedulerUseCase } from './update-access-scheduler.use-case';
 
 /**
- * Unit tests for UpdateSchedulerUseCase.
+ * Unit tests for UpdateAccessSchedulerUseCase.
  *
  * Business rules:
  *  1. Requires id (ValidationUtils.validateRequiredFields)
@@ -59,7 +59,7 @@ function makeRepositoryService(repo = makeRepository()) {
   return { getRepository: jest.fn().mockResolvedValue(repo) };
 }
 
-function makeGetSchedulerUseCase(schedulers: any[]) {
+function makeGetAccessSchedulerUseCase(schedulers: any[]) {
   const execute = jest.fn();
   schedulers.forEach(s => execute.mockResolvedValueOnce({ data: s }));
   return { execute };
@@ -76,15 +76,15 @@ function makeUpdateUserUseCase() {
 }
 
 function makeUseCase(
-  getSchedulerUseCase: any,
+  getAccessSchedulerUseCase: any,
   listUsersUseCase = makeListUsersUseCase(),
   updateUserUseCase = makeUpdateUserUseCase(),
   repoService = makeRepositoryService(),
 ) {
-  return new UpdateSchedulerUseCase(
+  return new UpdateAccessSchedulerUseCase(
     mockLogger,
     repoService as any,
-    getSchedulerUseCase,
+    getAccessSchedulerUseCase,
     listUsersUseCase as any,
     updateUserUseCase as any,
   );
@@ -92,13 +92,16 @@ function makeUseCase(
 
 // ── id validation ─────────────────────────────────────────────────────────────
 
-describe('UpdateSchedulerUseCase — id validation', () => {
+describe('UpdateAccessSchedulerUseCase — id validation', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls validateRequiredFields with id', async () => {
     const scheduler = makeScheduler();
     const updatedScheduler = makeScheduler();
-    const getUseCase = makeGetSchedulerUseCase([scheduler, updatedScheduler]);
+    const getUseCase = makeGetAccessSchedulerUseCase([
+      scheduler,
+      updatedScheduler,
+    ]);
     const useCase = makeUseCase(getUseCase);
     await useCase.execute({ id: 1 });
     expect(ValidationUtils.validateRequiredFields).toHaveBeenCalledWith({
@@ -109,10 +112,10 @@ describe('UpdateSchedulerUseCase — id validation', () => {
 
 // ── not found ─────────────────────────────────────────────────────────────────
 
-describe('UpdateSchedulerUseCase — not found', () => {
+describe('UpdateAccessSchedulerUseCase — not found', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('throws NotFoundException when getSchedulerUseCase throws', async () => {
+  it('throws NotFoundException when getAccessSchedulerUseCase throws', async () => {
     const getUseCase = {
       execute: jest.fn().mockRejectedValue(new NotFoundException('not found')),
     };
@@ -134,12 +137,12 @@ describe('UpdateSchedulerUseCase — not found', () => {
 
 // ── no-op ─────────────────────────────────────────────────────────────────────
 
-describe('UpdateSchedulerUseCase — no-op when nothing to update', () => {
+describe('UpdateAccessSchedulerUseCase — no-op when nothing to update', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('returns existing scheduler when only id is provided', async () => {
     const scheduler = makeScheduler({ id: 1 });
-    const getUseCase = makeGetSchedulerUseCase([scheduler]);
+    const getUseCase = makeGetAccessSchedulerUseCase([scheduler]);
     const useCase = makeUseCase(getUseCase);
     const result = await useCase.execute({ id: 1 });
     expect(result).toEqual({ data: scheduler });
@@ -149,13 +152,16 @@ describe('UpdateSchedulerUseCase — no-op when nothing to update', () => {
 
 // ── name conflict ─────────────────────────────────────────────────────────────
 
-describe('UpdateSchedulerUseCase — name conflict validation', () => {
+describe('UpdateAccessSchedulerUseCase — name conflict validation', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls checkConflictByFieldName when name is provided', async () => {
     const scheduler = makeScheduler({ id: 1 });
     const updatedScheduler = makeScheduler({ id: 1, name: 'Evening' });
-    const getUseCase = makeGetSchedulerUseCase([scheduler, updatedScheduler]);
+    const getUseCase = makeGetAccessSchedulerUseCase([
+      scheduler,
+      updatedScheduler,
+    ]);
     const useCase = makeUseCase(getUseCase);
     await useCase.execute({ id: 1, name: 'Evening' });
     expect(RepositoryUtils.checkConflictByFieldName).toHaveBeenCalledWith(
@@ -170,7 +176,10 @@ describe('UpdateSchedulerUseCase — name conflict validation', () => {
   it('does NOT call checkConflictByFieldName when name is not provided', async () => {
     const scheduler = makeScheduler({ id: 1 });
     const updatedScheduler = makeScheduler({ id: 1 });
-    const getUseCase = makeGetSchedulerUseCase([scheduler, updatedScheduler]);
+    const getUseCase = makeGetAccessSchedulerUseCase([
+      scheduler,
+      updatedScheduler,
+    ]);
     const useCase = makeUseCase(getUseCase);
     await useCase.execute({ id: 1, isEnabled: true });
     expect(RepositoryUtils.checkConflictByFieldName).not.toHaveBeenCalled();
@@ -179,15 +188,15 @@ describe('UpdateSchedulerUseCase — name conflict validation', () => {
 
 // ── user assignment ───────────────────────────────────────────────────────────
 
-describe('UpdateSchedulerUseCase — user assignment', () => {
+describe('UpdateAccessSchedulerUseCase — user assignment', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('calls updateUserUseCase to assign scheduler to new users', async () => {
     const scheduler = makeScheduler({ id: 1 });
-    // getSchedulerUseCase calls: get existing, get with includeUsers, get updated
+    // getAccessSchedulerUseCase calls: get existing, get with includeUsers, get updated
     const schedulerWithUsers = { ...makeScheduler({ id: 1 }), users: [] };
     const updatedScheduler = makeScheduler({ id: 1 });
-    const getUseCase = makeGetSchedulerUseCase([
+    const getUseCase = makeGetAccessSchedulerUseCase([
       scheduler,
       schedulerWithUsers,
       updatedScheduler,
@@ -204,7 +213,7 @@ describe('UpdateSchedulerUseCase — user assignment', () => {
     await useCase.execute({ id: 1, userIds: [10] });
 
     expect(updateUserUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 10, schedulerId: 1 }),
+      expect.objectContaining({ id: 10, accessSchedulerId: 1 }),
     );
   });
 
@@ -215,7 +224,7 @@ describe('UpdateSchedulerUseCase — user assignment', () => {
       users: [makeUser({ id: 10 })],
     };
     const updatedScheduler = makeScheduler({ id: 1 });
-    const getUseCase = makeGetSchedulerUseCase([
+    const getUseCase = makeGetAccessSchedulerUseCase([
       scheduler,
       schedulerWithUsers,
       updatedScheduler,
@@ -233,14 +242,17 @@ describe('UpdateSchedulerUseCase — user assignment', () => {
     await useCase.execute({ id: 1, userIds: [] });
 
     expect(updateUserUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 10, schedulerId: null }),
+      expect.objectContaining({ id: 10, accessSchedulerId: null }),
     );
   });
 
   it('throws NotFoundException when a userToAdd is not found', async () => {
     const scheduler = makeScheduler({ id: 1 });
     const schedulerWithUsers = { ...makeScheduler({ id: 1 }), users: [] };
-    const getUseCase = makeGetSchedulerUseCase([scheduler, schedulerWithUsers]);
+    const getUseCase = makeGetAccessSchedulerUseCase([
+      scheduler,
+      schedulerWithUsers,
+    ]);
 
     // Returns only 1 user, but we requested 2
     const listUsersUseCase = makeListUsersUseCase([makeUser({ id: 10 })]);

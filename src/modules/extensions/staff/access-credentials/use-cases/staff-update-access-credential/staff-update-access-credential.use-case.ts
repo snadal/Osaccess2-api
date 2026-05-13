@@ -44,8 +44,7 @@ export class StaffUpdateAccessCredentialUseCase {
     const accessCredential = accessCredentialResponse.data;
 
     if (
-      accessCredential.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
+      accessCredential.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
     ) {
       throw new UnprocessableEntityException(
         'AccessCredential does not belong to Staff extension.',

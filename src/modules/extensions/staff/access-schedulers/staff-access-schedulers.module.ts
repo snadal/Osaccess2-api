@@ -1,22 +1,22 @@
 import { Module } from '@nestjs/common';
 import { AccessSchedulersModule } from 'src/modules/core/access/access-schedulers/access-schedulers.module';
 
-import { StaffCreateSchedulerController } from './use-cases/staff-create-scheduler/staff-create-scheduler.controller';
-import { StaffDeleteSchedulerController } from './use-cases/staff-delete-scheduler/staff-delete-scheduler.controller';
-import { StaffGetSchedulerController } from './use-cases/staff-get-scheduler/staff-get-scheduler.controller';
-import { StaffListSchedulersController } from './use-cases/staff-list-schedulers/staff-list-schedulers.controller';
-import { StaffListSchedulersUseCase } from './use-cases/staff-list-schedulers/staff-list-schedulers.use-case';
-import { StaffUpdateSchedulerController } from './use-cases/staff-update-scheduler/staff-update-scheduler.controller';
+import { StaffCreateAccessSchedulerController } from './use-cases/staff-create-access-scheduler/staff-create-access-scheduler.controller';
+import { StaffDeleteAccessSchedulerController } from './use-cases/staff-delete-access-scheduler/staff-delete-access-scheduler.controller';
+import { StaffGetAccessSchedulerController } from './use-cases/staff-get-access-scheduler/staff-get-access-scheduler.controller';
+import { StaffListAccessSchedulersController } from './use-cases/staff-list-access-schedulers/staff-list-access-schedulers.controller';
+import { StaffListAccessSchedulersUseCase } from './use-cases/staff-list-access-schedulers/staff-list-access-schedulers.use-case';
+import { StaffUpdateAccessSchedulerController } from './use-cases/staff-update-access-scheduler/staff-update-access-scheduler.controller';
 
 @Module({
   imports: [AccessSchedulersModule],
   controllers: [
-    StaffListSchedulersController,
-    StaffCreateSchedulerController,
-    StaffGetSchedulerController,
-    StaffUpdateSchedulerController,
-    StaffDeleteSchedulerController,
+    StaffListAccessSchedulersController,
+    StaffCreateAccessSchedulerController,
+    StaffGetAccessSchedulerController,
+    StaffUpdateAccessSchedulerController,
+    StaffDeleteAccessSchedulerController,
   ],
-  providers: [StaffListSchedulersUseCase],
+  providers: [StaffListAccessSchedulersUseCase],
 })
 export class StaffAccessSchedulersModule {}

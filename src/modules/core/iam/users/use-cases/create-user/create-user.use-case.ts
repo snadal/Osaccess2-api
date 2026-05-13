@@ -8,7 +8,7 @@ import {
 import * as bcrypt from 'bcrypt';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
-import { GetSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-scheduler/get-scheduler.use-case';
+import { GetAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-access-scheduler/get-access-scheduler.use-case';
 import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -26,7 +26,7 @@ export class CreateUserUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
-    private readonly getSchedulerUseCase: GetSchedulerUseCase,
+    private readonly getAccessSchedulerUseCase: GetAccessSchedulerUseCase,
   ) {}
 
   async execute(
@@ -37,7 +37,7 @@ export class CreateUserUseCase {
     const {
       extension,
       roleId,
-      schedulerId,
+      accessSchedulerId,
       email,
       password,
       name,
@@ -142,20 +142,21 @@ export class CreateUserUseCase {
       }
     }
 
-    // SCHEDULER VALIDATION
+    // ACCESS_SCHEDULER VALIDATION
 
-    let scheduler: any = null;
+    let accessScheduler: any = null;
 
-    if (schedulerId) {
+    if (accessSchedulerId) {
       try {
-        const schedulerResponse = await this.getSchedulerUseCase.execute({
-          id: schedulerId,
-        });
-        scheduler = schedulerResponse.data;
+        const accessSchedulerResponse =
+          await this.getAccessSchedulerUseCase.execute({
+            id: accessSchedulerId,
+          });
+        accessScheduler = accessSchedulerResponse.data;
       } catch (error) {
         this.logger.warn('POST /users', error.message);
         throw new NotFoundException(
-          `Access scheduler with id ${schedulerId} not found.`,
+          `Access scheduler with id ${accessSchedulerId} not found.`,
         );
       }
     }
@@ -191,7 +192,7 @@ export class CreateUserUseCase {
     if (userToRestore) {
       userToRestore.accessProfile = accessProfile ?? null;
       userToRestore.role = role ?? null;
-      userToRestore.scheduler = scheduler ?? null;
+      userToRestore.accessScheduler = accessScheduler ?? null;
 
       const savedUser = await RepositoryUtils.save({
         repository: userRepository,
@@ -226,9 +227,9 @@ export class CreateUserUseCase {
       createdUserModel.role = role;
     }
 
-    // ASSIGN SCHEDULER
-    if (scheduler) {
-      createdUserModel.scheduler = scheduler;
+    // ASSIGN ACCESS_SCHEDULER
+    if (accessScheduler) {
+      createdUserModel.accessScheduler = accessScheduler;
     }
 
     // SAVE NEW MODEL TO DATABASE

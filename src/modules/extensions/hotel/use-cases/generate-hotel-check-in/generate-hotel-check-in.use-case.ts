@@ -176,9 +176,7 @@ export class GenerateHotelCheckInUseCase {
         // Reuse existing user via ListUsersUseCase (filter by extension, then by email in memory).
         // limit: -1 disables pagination and fetches all users for the extension.
         const existingUsersResponse = await this.listUsersUseCase.execute({
-          extensions: [
-            SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
-          ],
+          extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL],
           limit: -1,
         });
 
@@ -243,8 +241,7 @@ export class GenerateHotelCheckInUseCase {
               email: email || undefined,
               phoneNumber: phoneNumber || undefined,
               invalidatePreviousAccessCredentials: false,
-              extension:
-                SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+              extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             });
           if (accessCredentialResponse?.data) {
             createdAccessCredentials.push(accessCredentialResponse.data);

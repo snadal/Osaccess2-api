@@ -27,7 +27,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasStaffManagementExtension?: boolean;
+  hasStaffExtension?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -36,7 +36,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasHotelManagementExtension?: boolean;
+  hasHotelExtension?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -45,7 +45,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasOfficeManagementExtension?: boolean;
+  hasOfficeExtension?: boolean;
 
   // EXTENSIONS - ACCESS_CREDENTIALS
   @ApiProperty({
@@ -176,7 +176,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
-  hotelManagementCheckInDefaultReservationDays?: number;
+  hotelCheckInDefaultReservationDays?: number;
 
   @ApiProperty({
     type: String,
@@ -184,7 +184,7 @@ export class UpdateSettingsDto {
   })
   @IsOptional()
   @IsString()
-  hotelManagementCheckInDefaultReservationCheckInTime?: string;
+  hotelCheckInDefaultReservationCheckInTime?: string;
 
   @ApiProperty({
     type: String,
@@ -192,7 +192,7 @@ export class UpdateSettingsDto {
   })
   @IsOptional()
   @IsString()
-  hotelManagementCheckInDefaultReservationCheckOutTime?: string;
+  hotelCheckInDefaultReservationCheckOutTime?: string;
 
   @ApiProperty({
     type: Boolean,
@@ -201,7 +201,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hotelManagementCheckInShowPasscodesAfterGenerate?: boolean;
+  hotelCheckInShowPasscodesAfterGenerate?: boolean;
 
   @ApiProperty({
     type: Number,
@@ -210,7 +210,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
-  hotelManagementCheckInGuestDigitsForPasscode?: number;
+  hotelCheckInGuestDigitsForPasscode?: number;
 
   // STAFF SETTINGS
   @ApiProperty({
@@ -220,7 +220,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
-  staffManagementMemberDigitsForPasscode?: number;
+  staffMemberDigitsForPasscode?: number;
 
   // MIFARE CLASSIC CARD SETTINGS
   @ApiProperty({

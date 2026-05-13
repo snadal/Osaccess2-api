@@ -77,7 +77,7 @@ Tests end-to-end para los endpoints de autenticación.
 - ✅ Login exitoso
 - ✅ Fallos por errores de validación (400)
 - ✅ Fallos por credenciales inválidas (401)
-- ✅ Fallos por tenant faltante o incorrecto (404)
+- ✅ Fallos por tenant faltante (404) o tenant no resoluble (503)
 
 **Códigos de Error (Mejores Prácticas):**
 
@@ -88,7 +88,7 @@ Tests end-to-end para los endpoints de autenticación.
 | Usuario no existe           | 401    | Unauthorized - Error de autenticación       |
 | Password incorrecto         | 401    | Unauthorized - Error de autenticación       |
 | Cuenta sin permisos         | 403    | Forbidden - Usuario sin acceso              |
-| Tenant inexistente          | 404    | Not Found - Recurso no encontrado           |
+| Tenant inexistente / no resoluble | 404 o 503 | Not Found (dominio) o Service Unavailable (p. ej. fallo al resolver tenant / OSAdmin) |
 | Header x-tenant-id faltante | 404    | Not Found - Recurso requerido no encontrado |
 
 ### `health.test.js`
@@ -111,13 +111,10 @@ Script que ejecuta todos los tests en secuencia y muestra un resumen final.
 
 Para que los tests de autenticación pasen, asegúrate de que existan los siguientes datos:
 
-1. **Tenant:**
-   - Nombre/ID: `alex`
-   - Debe estar activo en la base de datos
+1. **Tenant (`x-tenant-id`):** el valor por defecto está en `test/config.js` (`TENANT_ID`, p. ej. `danielbarreto`). Debe existir y estar provisionado para que el backend pueda resolver la base del tenant.
 
 2. **Usuario:**
-   - Email: `root@omnitecsystems.com`
-   - Password: `GGDPQYN9` (hasheado con bcrypt)
+   - Email y contraseña: `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `test/config.js` (por defecto `root@omnitecsystems.com` / `JM0AUTJ6`)
    - Debe tener al menos una cuenta habilitada:
      - `hasOSAccessAccount = true`, O
      - `hasUpkeyAccount = true`, O
@@ -138,13 +135,12 @@ Para que los tests de autenticación pasen, asegúrate de que existan los siguie
 
 ### Tests Fallan con "Tenant not found"
 
-**Problema:** El tenant de prueba `alex` no existe.
+**Problema:** El tenant configurado en `TENANT_ID` no existe o no se puede resolver.
 
 **Soluciones:**
 
-1. Crea el tenant en tu base de datos
-2. Asegúrate de que el tenant esté activo (`isActive = true`)
-3. Verifica que el nombre/ID del tenant coincida exactamente: `alex`
+1. Crea o provisiona el tenant (subdominio / OSAdmin según tu entorno)
+2. Asegúrate de que el valor de `x-tenant-id` coincida con `TENANT_ID` en `test/config.js` o con la variable de entorno `TENANT_ID`
 
 ### Tests Fallan con "User not found" o "Invalid credentials"
 
@@ -152,8 +148,8 @@ Para que los tests de autenticación pasen, asegúrate de que existan los siguie
 
 **Soluciones:**
 
-1. Crea el usuario con email: `root@omnitecsystems.com`
-2. Hashea la contraseña `GGDPQYN9` usando bcrypt (10 rounds)
+1. Crea el usuario con el email definido en `ADMIN_EMAIL`
+2. Asegúrate de que la contraseña coincida con `ADMIN_PASSWORD` (hasheada en base de datos con bcrypt)
 3. Asegúrate de que el usuario tenga al menos un tipo de cuenta habilitado
 4. Verifica que el usuario esté activo (`isActive = true`)
 
@@ -178,10 +174,10 @@ Para que los tests de autenticación pasen, asegúrate de que existan los siguie
 📍 URL Base: http://localhost:56220
 ═══════════════════════════════════════════════════════════
 
-🧪 POST /api/v1/extensions/auth/login - Login Exitoso
+🧪 POST /v1/extensions/iam/auth/login - Login Exitoso
   ✅ Login exitoso con credenciales válidas
 
-🧪 POST /api/v1/extensions/auth/login - Email Inválido (400)
+🧪 POST /v1/extensions/iam/auth/login - Email Inválido (400)
   ✅ Falla con email inválido (formato incorrecto)
 
 ...
@@ -218,11 +214,13 @@ Para que los tests de autenticación pasen, asegúrate de que existan los siguie
 Puedes modificar los archivos de test para agregar más información de debug:
 
 ```javascript
-const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
-  headers: { 'x-tenant-id': 'alex' },
+const { TENANT_ID, ADMIN_EMAIL, ADMIN_PASSWORD } = require('./config');
+
+const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
+  headers: { 'x-tenant-id': TENANT_ID },
   body: {
-    email: 'root@omnitecsystems.com',
-    password: 'GGDPQYN9',
+    email: ADMIN_EMAIL,
+    password: ADMIN_PASSWORD,
   },
 });
 
@@ -235,8 +233,8 @@ console.log('Response body:', JSON.stringify(response.body, null, 2));
 Verifica que los datos de prueba existan:
 
 ```sql
--- Verificar tenant
-SELECT * FROM tenant WHERE name = 'alex';
+-- Ajusta el nombre de tabla/columna según tu esquema
+SELECT * FROM tenant WHERE subdomain = 'danielbarreto';
 
 -- Verificar usuario
 SELECT * FROM "user" WHERE email = 'root@omnitecsystems.com';

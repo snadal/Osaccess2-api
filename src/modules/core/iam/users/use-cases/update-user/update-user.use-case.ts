@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
-import { GetSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-scheduler/get-scheduler.use-case';
+import { GetAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-access-scheduler/get-access-scheduler.use-case';
 import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -20,7 +20,7 @@ export class UpdateUserUseCase {
     private readonly getUserUseCase: GetUserUseCase,
     private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
     private readonly getRoleUseCase: GetRoleUseCase,
-    private readonly getSchedulerUseCase: GetSchedulerUseCase,
+    private readonly getAccessSchedulerUseCase: GetAccessSchedulerUseCase,
   ) {}
 
   async execute(
@@ -64,14 +64,14 @@ export class UpdateUserUseCase {
 
     // ACCESS_PROFILE VALIDATION
 
-    const { accessProfileId, roleId, schedulerId, ...updateData } =
+    const { accessProfileId, roleId, accessSchedulerId, ...updateData } =
       updateUserDto;
     let accessProfile: any = null;
     let shouldRemoveAccessProfile = false;
     let role: any = null;
     let shouldRemoveRole = false;
-    let scheduler: any = null;
-    let shouldRemoveScheduler = false;
+    let accessScheduler: any = null;
+    let shouldRemoveAccessScheduler = false;
 
     // Check if accessProfileId is explicitly provided (including null)
     if ('accessProfileId' in updateUserDto) {
@@ -116,24 +116,25 @@ export class UpdateUserUseCase {
       }
     }
 
-    // SCHEDULER VALIDATION
+    // ACCESS_SCHEDULER VALIDATION
 
-    // Check if schedulerId is explicitly provided (including null)
-    if ('schedulerId' in updateUserDto) {
-      if (schedulerId === null) {
-        // Explicitly remove scheduler
-        shouldRemoveScheduler = true;
-        scheduler = null;
-      } else if (schedulerId) {
+    // Check if accessSchedulerId is explicitly provided (including null)
+    if ('accessSchedulerId' in updateUserDto) {
+      if (accessSchedulerId === null) {
+        // Explicitly remove access scheduler
+        shouldRemoveAccessScheduler = true;
+        accessScheduler = null;
+      } else if (accessSchedulerId) {
         try {
-          const schedulerResponse = await this.getSchedulerUseCase.execute({
-            id: schedulerId,
-          });
-          scheduler = schedulerResponse.data;
+          const accessSchedulerResponse =
+            await this.getAccessSchedulerUseCase.execute({
+              id: accessSchedulerId,
+            });
+          accessScheduler = accessSchedulerResponse.data;
         } catch (error) {
           this.logger.warn('PUT /users', error.message);
           throw new NotFoundException(
-            `Access scheduler with id ${schedulerId} not found.`,
+            `Access scheduler with id ${accessSchedulerId} not found.`,
           );
         }
       }
@@ -192,21 +193,21 @@ export class UpdateUserUseCase {
         .set(role.id);
     }
 
-    // UPDATE SCHEDULER RELATION
-    // Handle scheduler separately using relation query builder to properly update ManyToOne relation
-    if (shouldRemoveScheduler) {
-      // Explicitly remove scheduler
+    // UPDATE ACCESS_SCHEDULER RELATION
+    // Handle accessScheduler separately using relation query builder to properly update ManyToOne relation
+    if (shouldRemoveAccessScheduler) {
+      // Explicitly remove access scheduler
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'scheduler')
+        .relation(User, 'accessScheduler')
         .of(existingUser.id)
         .set(null);
-    } else if (scheduler) {
+    } else if (accessScheduler) {
       await userRepository
         .createQueryBuilder()
-        .relation(User, 'scheduler')
+        .relation(User, 'accessScheduler')
         .of(existingUser.id)
-        .set(scheduler.id);
+        .set(accessScheduler.id);
     }
 
     // GET UPDATED USER (WITHOUT PASSWORD)

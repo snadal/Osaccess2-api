@@ -15,19 +15,19 @@ export class CreateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasStaffManagementExtension?: boolean;
+  hasStaffExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasHotelManagementExtension?: boolean;
+  hasHotelExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasOfficeManagementExtension?: boolean;
+  hasOfficeExtension?: boolean;
 
   // EXTENSIONS - ACCESS_CREDENTIALS
   @ApiPropertyOptional({ type: Boolean })
@@ -116,36 +116,36 @@ export class CreateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
-  hotelManagementCheckInDefaultReservationDays?: number;
+  hotelCheckInDefaultReservationDays?: number;
 
   @ApiPropertyOptional({ type: String })
   @IsOptional()
   @IsString()
-  hotelManagementCheckInDefaultReservationCheckInTime?: string;
+  hotelCheckInDefaultReservationCheckInTime?: string;
 
   @ApiPropertyOptional({ type: String })
   @IsOptional()
   @IsString()
-  hotelManagementCheckInDefaultReservationCheckOutTime?: string;
+  hotelCheckInDefaultReservationCheckOutTime?: string;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hotelManagementCheckInShowPasscodesAfterGenerate?: boolean;
+  hotelCheckInShowPasscodesAfterGenerate?: boolean;
 
   @ApiPropertyOptional({ type: Number })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
-  hotelManagementCheckInGuestDigitsForPasscode?: number;
+  hotelCheckInGuestDigitsForPasscode?: number;
 
   // STAFF SETTINGS
   @ApiPropertyOptional({ type: Number })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
   @IsNumber()
-  staffManagementMemberDigitsForPasscode?: number;
+  staffMemberDigitsForPasscode?: number;
 
   // MIFARE CLASSIC CARD SETTINGS
   @ApiPropertyOptional({ type: Boolean })

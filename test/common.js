@@ -128,12 +128,7 @@ function createTestContext() {
    * @returns {Promise<Object>} Response object with status, body, and headers
    */
   async function makeRequest(method, endpoint, options = {}) {
-    // Backward compatibility: old tests may still use /api/v1/*
-    const normalizedEndpoint =
-      typeof endpoint === 'string' && endpoint.startsWith('/api/')
-        ? endpoint.slice('/api'.length)
-        : endpoint;
-    const url = `${BASE_URL}${normalizedEndpoint}`;
+    const url = `${BASE_URL}${endpoint}`;
     const config = {
       method,
       headers: {

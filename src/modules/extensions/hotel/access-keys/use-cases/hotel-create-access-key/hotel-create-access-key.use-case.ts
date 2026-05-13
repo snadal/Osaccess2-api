@@ -36,8 +36,7 @@ export class HotelCreateAccessKeyUseCase {
     const accessCredential = accessCredentialResponse.data;
 
     if (
-      accessCredential.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
+      accessCredential.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL
     ) {
       throw new BadRequestException(
         'AccessCredential does not belong to Hotel extension.',

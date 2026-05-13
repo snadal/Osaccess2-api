@@ -11,45 +11,45 @@
  * 
  * SETUP PHASE:
  * ------------
- * - POST /api/v1/extensions/auth/login - Admin Login
+ * - POST /v1/extensions/iam/auth/login - Admin Login
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /api/v1/card-readers - Create Card Reader (Success - Minimal)
- * - POST /api/v1/card-readers - Create Card Reader (Success - All Fields)
- * - POST /api/v1/card-readers - Create Multiple Card Readers
- * - POST /api/v1/card-readers - Create Card Reader (Empty Body - Allowed)
+ * - POST /v1/card-readers - Create Card Reader (Success - Minimal)
+ * - POST /v1/card-readers - Create Card Reader (Success - All Fields)
+ * - POST /v1/card-readers - Create Multiple Card Readers
+ * - POST /v1/card-readers - Create Card Reader (Empty Body - Allowed)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
- * - GET /api/v1/card-readers - List Card Readers (Success)
- * - GET /api/v1/card-readers - List Card Readers with Pagination
- * - GET /api/v1/card-readers - List Card Readers Filtered by IDs
- * - GET /api/v1/card-readers/:id - Get Card Reader by ID (Success)
- * - GET /api/v1/card-readers/:id - Get Card Reader by ID (Not Found) (404)
+ * - GET /v1/card-readers - List Card Readers (Success)
+ * - GET /v1/card-readers - List Card Readers with Pagination
+ * - GET /v1/card-readers - List Card Readers Filtered by IDs
+ * - GET /v1/card-readers/:id - Get Card Reader by ID (Success)
+ * - GET /v1/card-readers/:id - Get Card Reader by ID (Not Found) (404)
  * 
  * SECTION 3: UPDATE OPERATIONS
  * -----------------------------
- * - PUT /api/v1/card-readers/:id - Update Card Reader (Success)
- * - PUT /api/v1/card-readers/:id - Update Card Reader (Multiple Fields)
- * - PUT /api/v1/card-readers/:id - Update Card Reader (Set isACR)
- * - PUT /api/v1/card-readers/:id - Update Card Reader (Not Found) (404)
+ * - PUT /v1/card-readers/:id - Update Card Reader (Success)
+ * - PUT /v1/card-readers/:id - Update Card Reader (Multiple Fields)
+ * - PUT /v1/card-readers/:id - Update Card Reader (Set isACR)
+ * - PUT /v1/card-readers/:id - Update Card Reader (Not Found) (404)
  * 
  * SECTION 4: DELETE OPERATIONS
  * ----------------------------
- * - DELETE /api/v1/card-readers/:id - Delete Card Reader (Success)
- * - DELETE /api/v1/card-readers/:id - Delete Card Reader (Not Found) (404)
+ * - DELETE /v1/card-readers/:id - Delete Card Reader (Success)
+ * - DELETE /v1/card-readers/:id - Delete Card Reader (Not Found) (404)
  * 
  * SECTION 5: AUTHENTICATION TESTS
  * --------------------------------
- * - POST /api/v1/card-readers - Create Card Reader without Token (401)
- * - GET /api/v1/card-readers/:id - Get Card Reader without Token (401)
- * - PUT /api/v1/card-readers/:id - Update Card Reader without Token (401)
- * - DELETE /api/v1/card-readers/:id - Delete Card Reader without Token (401)
+ * - POST /v1/card-readers - Create Card Reader without Token (401)
+ * - GET /v1/card-readers/:id - Get Card Reader without Token (401)
+ * - PUT /v1/card-readers/:id - Update Card Reader without Token (401)
+ * - DELETE /v1/card-readers/:id - Delete Card Reader without Token (401)
  * 
  * CLEANUP PHASE:
  * --------------
- * - DELETE /api/v1/card-readers/:id - Delete All Created Card Readers
+ * - DELETE /v1/card-readers/:id - Delete All Created Card Readers
  * 
  * ============================================================================
  */
@@ -78,9 +78,9 @@ async function runTests() {
   log('[SETUP] Admin Login', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('POST /api/v1/extensions/auth/login - Admin Login');
+  logTest('POST /v1/extensions/iam/auth/login - Admin Login');
   try {
-    const response = await makeRequest('POST', '/api/v1/extensions/auth/login', {
+    const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         email: ADMIN_EMAIL,
@@ -116,9 +116,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 1: Create card reader - Success (Minimal)
-  logTest('POST /api/v1/card-readers - Create Card Reader (Success - Minimal)');
+  logTest('POST /v1/card-readers - Create Card Reader (Success - Minimal)');
   try {
-    const response = await makeRequest('POST', '/api/v1/card-readers', {
+    const response = await makeRequest('POST', '/v1/card-readers', {
       headers: authHeaders,
       body: {},
     });
@@ -134,11 +134,11 @@ async function runTests() {
   }
 
   // Test 2: Create card reader - Success (All Fields)
-  logTest('POST /api/v1/card-readers - Create Card Reader (Success - All Fields)');
+  logTest('POST /v1/card-readers - Create Card Reader (Success - All Fields)');
   try {
     const timestamp = Date.now();
     const uniqueMac = generateUniqueMac();
-    const response = await makeRequest('POST', '/api/v1/card-readers', {
+    const response = await makeRequest('POST', '/v1/card-readers', {
       headers: authHeaders,
       body: {
         type: 'ACR122',
@@ -161,13 +161,13 @@ async function runTests() {
   }
 
   // Test 3: Create multiple card readers
-  logTest('POST /api/v1/card-readers - Create Multiple Card Readers');
+  logTest('POST /v1/card-readers - Create Multiple Card Readers');
   try {
     let created = 0;
     for (let i = 0; i < 2; i++) {
       const timestamp = Date.now() + i;
       const uniqueMac = generateUniqueMac();
-      const response = await makeRequest('POST', '/api/v1/card-readers', {
+      const response = await makeRequest('POST', '/v1/card-readers', {
         headers: authHeaders,
         body: {
           name: `Card Reader ${timestamp}`,
@@ -190,9 +190,9 @@ async function runTests() {
   }
 
   // Test 4: Create card reader - Empty body (should be allowed since all fields are optional)
-  logTest('POST /api/v1/card-readers - Create Card Reader (Empty Body)');
+  logTest('POST /v1/card-readers - Create Card Reader (Empty Body)');
   try {
-    const response = await makeRequest('POST', '/api/v1/card-readers', {
+    const response = await makeRequest('POST', '/v1/card-readers', {
       headers: authHeaders,
       body: {},
     });
@@ -217,9 +217,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 5: List card readers - Success
-  logTest('GET /api/v1/card-readers - List Card Readers (Success)');
+  logTest('GET /v1/card-readers - List Card Readers (Success)');
   try {
-    const response = await makeRequest('GET', '/api/v1/card-readers', {
+    const response = await makeRequest('GET', '/v1/card-readers', {
       headers: authHeaders,
     });
 
@@ -233,9 +233,9 @@ async function runTests() {
   }
 
   // Test 6: List card readers with pagination
-  logTest('GET /api/v1/card-readers - List Card Readers with Pagination');
+  logTest('GET /v1/card-readers - List Card Readers with Pagination');
   try {
-    const response = await makeRequest('GET', '/api/v1/card-readers?page=1&limit=5', {
+    const response = await makeRequest('GET', '/v1/card-readers?page=1&limit=5', {
       headers: authHeaders,
     });
 
@@ -250,10 +250,10 @@ async function runTests() {
 
   // Test 7: List card readers filtered by IDs
   if (createdCardReaderIds.length >= 2) {
-    logTest('GET /api/v1/card-readers - List Card Readers Filtered by IDs');
+    logTest('GET /v1/card-readers - List Card Readers Filtered by IDs');
     try {
       const ids = createdCardReaderIds.slice(0, 2).join(',');
-      const response = await makeRequest('GET', `/api/v1/card-readers?ids=${ids}`, {
+      const response = await makeRequest('GET', `/v1/card-readers?ids=${ids}`, {
         headers: authHeaders,
       });
 
@@ -269,10 +269,10 @@ async function runTests() {
 
   // Test 8: Get card reader by ID - Success
   if (createdCardReaderIds.length > 0) {
-    logTest('GET /api/v1/card-readers/:id - Get Card Reader by ID (Success)');
+    logTest('GET /v1/card-readers/:id - Get Card Reader by ID (Success)');
     try {
       const readerId = createdCardReaderIds[0];
-      const response = await makeRequest('GET', `/api/v1/card-readers/${readerId}`, {
+      const response = await makeRequest('GET', `/v1/card-readers/${readerId}`, {
         headers: authHeaders,
       });
 
@@ -287,9 +287,9 @@ async function runTests() {
   }
 
   // Test 9: Get card reader by ID - Not found
-  logTest('GET /api/v1/card-readers/:id - Get Card Reader by ID (Not Found)');
+  logTest('GET /v1/card-readers/:id - Get Card Reader by ID (Not Found)');
   try {
-    const response = await makeRequest('GET', '/api/v1/card-readers/999999', {
+    const response = await makeRequest('GET', '/v1/card-readers/999999', {
       headers: authHeaders,
     });
 
@@ -312,11 +312,11 @@ async function runTests() {
 
   // Test 10: Update card reader - Success
   if (createdCardReaderIds.length > 0) {
-    logTest('PUT /api/v1/card-readers/:id - Update Card Reader (Success)');
+    logTest('PUT /v1/card-readers/:id - Update Card Reader (Success)');
     try {
       const readerId = createdCardReaderIds[0];
       const uniqueName = `Updated Reader ${Date.now()}`;
-      const response = await makeRequest('PUT', `/api/v1/card-readers/${readerId}`, {
+      const response = await makeRequest('PUT', `/v1/card-readers/${readerId}`, {
         headers: authHeaders,
         body: {
           name: uniqueName,
@@ -336,14 +336,14 @@ async function runTests() {
 
   // Test 11: Update card reader - Multiple fields
   if (createdCardReaderIds.length > 0) {
-    logTest('PUT /api/v1/card-readers/:id - Update Card Reader (Multiple Fields)');
+    logTest('PUT /v1/card-readers/:id - Update Card Reader (Multiple Fields)');
     try {
       const readerId = createdCardReaderIds[0];
       const timestamp = Date.now();
       // Use generateUniqueMac() to avoid conflicts with existing card readers
       const uniqueMac = generateUniqueMac();
       const uniqueName = `MultiUpdate_${timestamp}_${Math.random().toString(36).slice(2, 8)}`;
-      const response = await makeRequest('PUT', `/api/v1/card-readers/${readerId}`, {
+      const response = await makeRequest('PUT', `/v1/card-readers/${readerId}`, {
         headers: authHeaders,
         body: {
           name: uniqueName,
@@ -368,10 +368,10 @@ async function runTests() {
 
   // Test 12: Update card reader - Set isACR
   if (createdCardReaderIds.length > 0) {
-    logTest('PUT /api/v1/card-readers/:id - Update Card Reader (Set isACR)');
+    logTest('PUT /v1/card-readers/:id - Update Card Reader (Set isACR)');
     try {
       const readerId = createdCardReaderIds[0];
-      const response = await makeRequest('PUT', `/api/v1/card-readers/${readerId}`, {
+      const response = await makeRequest('PUT', `/v1/card-readers/${readerId}`, {
         headers: authHeaders,
         body: {
           isACR: true,
@@ -389,9 +389,9 @@ async function runTests() {
   }
 
   // Test 13: Update card reader - Not found
-  logTest('PUT /api/v1/card-readers/:id - Update Card Reader (Not Found)');
+  logTest('PUT /v1/card-readers/:id - Update Card Reader (Not Found)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/card-readers/999999', {
+    const response = await makeRequest('PUT', '/v1/card-readers/999999', {
       headers: authHeaders,
       body: {
         name: 'Non-existent reader',
@@ -416,9 +416,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 14: Delete card reader - Not found
-  logTest('DELETE /api/v1/card-readers/:id - Delete Card Reader (Not Found)');
+  logTest('DELETE /v1/card-readers/:id - Delete Card Reader (Not Found)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/card-readers/999999', {
+    const response = await makeRequest('DELETE', '/v1/card-readers/999999', {
       headers: authHeaders,
     });
 
@@ -440,9 +440,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 15: Create card reader without token
-  logTest('POST /api/v1/card-readers - Create Card Reader without Token (401)');
+  logTest('POST /v1/card-readers - Create Card Reader without Token (401)');
   try {
-    const response = await makeRequest('POST', '/api/v1/card-readers', {
+    const response = await makeRequest('POST', '/v1/card-readers', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Reader',
@@ -459,9 +459,9 @@ async function runTests() {
   }
 
   // Test 16: Get card reader without token
-  logTest('GET /api/v1/card-readers/:id - Get Card Reader without Token (401)');
+  logTest('GET /v1/card-readers/:id - Get Card Reader without Token (401)');
   try {
-    const response = await makeRequest('GET', '/api/v1/card-readers/1', {
+    const response = await makeRequest('GET', '/v1/card-readers/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -475,9 +475,9 @@ async function runTests() {
   }
 
   // Test 17: Update card reader without token
-  logTest('PUT /api/v1/card-readers/:id - Update Card Reader without Token (401)');
+  logTest('PUT /v1/card-readers/:id - Update Card Reader without Token (401)');
   try {
-    const response = await makeRequest('PUT', '/api/v1/card-readers/1', {
+    const response = await makeRequest('PUT', '/v1/card-readers/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
         name: 'Unauthorized Update',
@@ -494,9 +494,9 @@ async function runTests() {
   }
 
   // Test: Invalid fields value (400)
-  logTest('GET /api/v1/card-readers?fields=invalid-field - Invalid fields value (400)');
+  logTest('GET /v1/card-readers?fields=invalid-field - Invalid fields value (400)');
   try {
-    const r = await makeRequest('GET', '/api/v1/card-readers?fields=invalid-field', {
+    const r = await makeRequest('GET', '/v1/card-readers?fields=invalid-field', {
       headers: authHeaders,
     });
     if (r.status === 400) {
@@ -509,9 +509,9 @@ async function runTests() {
   }
 
   // Test 18: Delete card reader without token
-  logTest('DELETE /api/v1/card-readers/:id - Delete Card Reader without Token (401)');
+  logTest('DELETE /v1/card-readers/:id - Delete Card Reader without Token (401)');
   try {
-    const response = await makeRequest('DELETE', '/api/v1/card-readers/1', {
+    const response = await makeRequest('DELETE', '/v1/card-readers/1', {
       headers: { 'x-tenant-id': TENANT_ID },
     });
 
@@ -533,9 +533,9 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   for (const readerId of createdCardReaderIds) {
-    logTest(`DELETE /api/v1/card-readers/:id - Delete Card Reader ID: ${readerId}`);
+    logTest(`DELETE /v1/card-readers/:id - Delete Card Reader ID: ${readerId}`);
     try {
-      const response = await makeRequest('DELETE', `/api/v1/card-readers/${readerId}`, {
+      const response = await makeRequest('DELETE', `/v1/card-readers/${readerId}`, {
         headers: authHeaders,
       });
 

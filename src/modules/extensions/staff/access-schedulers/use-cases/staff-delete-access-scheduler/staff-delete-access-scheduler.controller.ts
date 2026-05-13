@@ -9,18 +9,18 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { DeleteSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/delete-scheduler/delete-scheduler.use-case';
-import { GetSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-scheduler/get-scheduler.use-case';
+import { DeleteAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/delete-access-scheduler/delete-access-scheduler.use-case';
+import { GetAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-access-scheduler/get-access-scheduler.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
 @SwaggerDecorator('Extensions - Staff')
 @Controller()
-export class StaffDeleteSchedulerController {
+export class StaffDeleteAccessSchedulerController {
   constructor(
-    private readonly getSchedulerUseCase: GetSchedulerUseCase,
-    private readonly deleteSchedulerUseCase: DeleteSchedulerUseCase,
+    private readonly getAccessSchedulerUseCase: GetAccessSchedulerUseCase,
+    private readonly deleteAccessSchedulerUseCase: DeleteAccessSchedulerUseCase,
   ) {}
 
   @Delete('extensions/staff/access-schedulers/:id')
@@ -29,20 +29,17 @@ export class StaffDeleteSchedulerController {
     summary: 'Delete staff access scheduler by id',
   })
   @HttpCode(HttpStatus.OK)
-  async deleteStaffSchedulerById(
+  async deleteStaffAccessSchedulerById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CommonDeleteResponseDto> {
-    const current = await this.getSchedulerUseCase.execute({ id });
+    const current = await this.getAccessSchedulerUseCase.execute({ id });
 
-    if (
-      current.data.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (current.data.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'Access scheduler does not belong to Staff extension.',
       );
     }
 
-    return this.deleteSchedulerUseCase.execute({ id });
+    return this.deleteAccessSchedulerUseCase.execute({ id });
   }
 }

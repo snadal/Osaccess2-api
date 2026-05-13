@@ -22,10 +22,7 @@ export class StaffGetAccessPolicyUseCase {
     const response = await this.getAccessPolicyUseCase.execute(dto);
     const accessPolicy = response.data;
 
-    if (
-      accessPolicy.extension !==
-      SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (accessPolicy.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'AccessPolicy does not belong to Staff extension.',
       );

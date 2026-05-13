@@ -18,7 +18,7 @@ import { CreateUserUseCase } from './create-user.use-case';
  *  5. Inactive user with same email → restore instead of create
  *  6. Password is bcrypt-hashed before save
  *  7. Password is removed from the response
- *  8. accessProfileId, roleId, schedulerId are validated via their use-cases
+ *  8. accessProfileId, roleId, accessSchedulerId are validated via their use-cases
  */
 
 // ── mocks ─────────────────────────────────────────────────────────────────────
@@ -66,8 +66,8 @@ function makeRoleUseCase(role: any = { id: 3 }) {
   return { execute: jest.fn().mockResolvedValue({ data: role }) };
 }
 
-function makeSchedulerUseCase(scheduler: any = { id: 7 }) {
-  return { execute: jest.fn().mockResolvedValue({ data: scheduler }) };
+function makeAccessSchedulerUseCase(accessScheduler: any = { id: 7 }) {
+  return { execute: jest.fn().mockResolvedValue({ data: accessScheduler }) };
 }
 
 function makeUseCase(existingUser: any = null) {
@@ -77,7 +77,7 @@ function makeUseCase(existingUser: any = null) {
     mockLogger,
     makeProfileUseCase() as any,
     makeRoleUseCase() as any,
-    makeSchedulerUseCase() as any,
+    makeAccessSchedulerUseCase() as any,
   );
   return { useCase, repo };
 }
@@ -264,7 +264,7 @@ describe('CreateUserUseCase — relation validation', () => {
       mockLogger,
       profileUseCase as any,
       makeRoleUseCase() as any,
-      makeSchedulerUseCase() as any,
+      makeAccessSchedulerUseCase() as any,
     );
 
     await expect(
@@ -282,7 +282,7 @@ describe('CreateUserUseCase — relation validation', () => {
       mockLogger,
       makeProfileUseCase() as any,
       roleUseCase as any,
-      makeSchedulerUseCase() as any,
+      makeAccessSchedulerUseCase() as any,
     );
 
     await expect(useCase.execute({ ...BASE_DTO, roleId: 99 })).rejects.toThrow(
@@ -290,9 +290,9 @@ describe('CreateUserUseCase — relation validation', () => {
     );
   });
 
-  it('throws NotFoundException when schedulerId does not exist', async () => {
+  it('throws NotFoundException when accessSchedulerId does not exist', async () => {
     const repo = makeRepo();
-    const schedulerUseCase = {
+    const accessSchedulerUseCase = {
       execute: jest.fn().mockRejectedValue(new NotFoundException()),
     };
     const useCase = new CreateUserUseCase(
@@ -300,18 +300,18 @@ describe('CreateUserUseCase — relation validation', () => {
       mockLogger,
       makeProfileUseCase() as any,
       makeRoleUseCase() as any,
-      schedulerUseCase as any,
+      accessSchedulerUseCase as any,
     );
 
     await expect(
-      useCase.execute({ ...BASE_DTO, schedulerId: 99 }),
+      useCase.execute({ ...BASE_DTO, accessSchedulerId: 99 }),
     ).rejects.toThrow(NotFoundException);
   });
 
   it('skips relation lookups when optional IDs are not provided', async () => {
     const profileUseCase = makeProfileUseCase();
     const roleUseCase = makeRoleUseCase();
-    const schedulerUseCase = makeSchedulerUseCase();
+    const accessSchedulerUseCase = makeAccessSchedulerUseCase();
     const repo = makeRepo();
 
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({
@@ -324,14 +324,14 @@ describe('CreateUserUseCase — relation validation', () => {
       mockLogger,
       profileUseCase as any,
       roleUseCase as any,
-      schedulerUseCase as any,
+      accessSchedulerUseCase as any,
     );
 
     await useCase.execute(BASE_DTO);
 
     expect(profileUseCase.execute).not.toHaveBeenCalled();
     expect(roleUseCase.execute).not.toHaveBeenCalled();
-    expect(schedulerUseCase.execute).not.toHaveBeenCalled();
+    expect(accessSchedulerUseCase.execute).not.toHaveBeenCalled();
   });
 });
 
@@ -353,11 +353,11 @@ describe('CreateUserUseCase — happy path', () => {
     expect(result.data.id).toBe(42);
   });
 
-  it('assigns role, profile and scheduler to the created model', async () => {
+  it('assigns role, profile and access scheduler to the created model', async () => {
     const repo = makeRepo();
     const profileUseCase = makeProfileUseCase({ id: 5 });
     const roleUseCase = makeRoleUseCase({ id: 3 });
-    const schedulerUseCase = makeSchedulerUseCase({ id: 7 });
+    const accessSchedulerUseCase = makeAccessSchedulerUseCase({ id: 7 });
 
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({
       id: 1,
@@ -369,19 +369,19 @@ describe('CreateUserUseCase — happy path', () => {
       mockLogger,
       profileUseCase as any,
       roleUseCase as any,
-      schedulerUseCase as any,
+      accessSchedulerUseCase as any,
     );
 
     await useCase.execute({
       ...BASE_DTO,
       accessProfileId: 5,
       roleId: 3,
-      schedulerId: 7,
+      accessSchedulerId: 7,
     });
 
     const saved = (RepositoryUtils.save as jest.Mock).mock.calls[0][0].entity;
     expect(saved.accessProfile).toEqual({ id: 5 });
     expect(saved.role).toEqual({ id: 3 });
-    expect(saved.scheduler).toEqual({ id: 7 });
+    expect(saved.accessScheduler).toEqual({ id: 7 });
   });
 });
