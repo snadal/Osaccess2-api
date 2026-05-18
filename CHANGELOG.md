@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] 18/05/2026
+
 ### Added
 
 - **RBAC con `role.rights` (JSONB):** catálogo cerrado en `src/modules/core/iam/rights/rights-catalog.ts`, validación `@IsValidRights`, interceptor `RightsEnforcementInterceptor` (post-carga de rol), presets Root/Admin/Operator/Guest.
@@ -11,6 +13,7 @@
 
 ### Changed
 
+- **Versión 1.0.0** y migración tenant única (`init_tenant_schema`) para despliegue en limpio.
 - **Roles Staff:** `POST/PUT /v1/extensions/staff/roles` requieren `rights: string[]` en create; mutaciones protegidas con `@RequireRights('staff.roles.*')`.
 - **E2E:** rutas legacy (`/v1/users`, `/v1/permissions`, …) sustituidas por extensiones Staff/Hotel donde aplica; `run-all.js` espera health y excluye suites sin HTTP activo; health tests usan `response.body`.
 - **E2E (mayo 2026):** suite completa alineada — 28 archivos / 651 tests; documentación de hallazgos en `test/RBAC-E2E.md` y tabla ampliada en `test/README.md`.
