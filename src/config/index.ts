@@ -21,7 +21,7 @@ const envSchema = z.object({
   OSADMIN_SERVICE_URL_PRODUCTION: z
     .string()
     .url()
-    .default('https://service.osadmin.cloud'),
+    .default('https://api.osadmin.cloud'),
   OSADMIN_SERVICE_URL_LOCAL: z.string().url().default('http://localhost:56210'),
 
   // Database

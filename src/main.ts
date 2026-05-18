@@ -64,7 +64,7 @@ async function bootstrap(): Promise<void> {
   await app.listen(PORT);
 
   logger.log(
-    `DOSAccessService 2.0 with version ${API_VERSION} server running at http://localhost:${PORT} in ${NODE_ENV} mode.`,
+    `OSAccess 2 API with version ${API_VERSION} server running at http://localhost:${PORT} in ${NODE_ENV} mode.`,
   );
 }
 void bootstrap();
