@@ -55,6 +55,35 @@ export class PostLoginController {
     return result;
   }
 
+  // Deprecated endpoint for backwards compatibility.
+  @Public()
+  @HttpCode(200)
+  @Post('extensions/auth/login')
+  @Version('1')
+  @ApiOperation({
+    summary: 'User login (deprecated)',
+  })
+  async loginDeprecated(
+    @Body() authLoginDto: PostLoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<any> {
+    const result = await this.postLoginUseCase.execute(authLoginDto);
+
+    if (result?.accessToken) {
+      res.cookie(authCookieName, result.accessToken, {
+        httpOnly: true,
+        secure: authCookieSecure,
+        sameSite: authCookieSameSite,
+        domain: authCookieDomain,
+        path: '/',
+        maxAge: authCookieMaxAgeMs,
+      });
+    }
+
+    // Keep returning the accessToken for backwards compatibility.
+    return result;
+  }
+
   @Public()
   @HttpCode(200)
   @Post('extensions/iam/auth/exchange')
