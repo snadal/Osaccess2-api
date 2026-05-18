@@ -57,17 +57,34 @@ function makeGetAccessProfileUseCase(profile: any = makeAccessProfile()) {
   return { execute: jest.fn().mockResolvedValue({ data: profile }) };
 }
 
+function makePostSESSendEmailUseCase() {
+  return { execute: jest.fn().mockResolvedValue({ status: 'ok' }) };
+}
+
+function makeLogger() {
+  return {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+  };
+}
+
 function makeUseCase(
   requestContext: any = makeRequestContext(),
   createUserUseCase = makeCreateUserUseCase(),
   createAccessPolicyUseCase = makeCreateAccessPolicyUseCase(),
   getAccessProfileUseCase = makeGetAccessProfileUseCase(),
+  postSESSendEmailUseCase = makePostSESSendEmailUseCase(),
+  logger = makeLogger(),
 ) {
   return new StaffCreateUserUseCase(
     requestContext,
     createUserUseCase as any,
     createAccessPolicyUseCase as any,
     getAccessProfileUseCase as any,
+    postSESSendEmailUseCase as any,
+    logger as any,
   );
 }
 
@@ -294,11 +311,21 @@ describe('StaffCreateUserUseCase — access policy extension', () => {
 describe('StaffCreateUserUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('returns the created user', async () => {
+  it('returns the created user with the auto-created access policy', async () => {
     const user = makeUser({ id: 1, name: 'Staff User' });
+    const policy = { id: 10, ownerId: 1, isActive: true };
     const createUserUseCase = makeCreateUserUseCase(user);
-    const useCase = makeUseCase(undefined, createUserUseCase);
+    const createAccessPolicyUseCase = {
+      execute: jest.fn().mockResolvedValue({ data: policy }),
+    };
+    const useCase = makeUseCase(
+      undefined,
+      createUserUseCase,
+      createAccessPolicyUseCase,
+    );
     const result = await useCase.execute({ name: 'Staff User' });
-    expect(result).toEqual({ data: user });
+    expect(result).toEqual({
+      data: { ...user, ownedAccessPolicies: [policy] },
+    });
   });
 });

@@ -179,7 +179,7 @@ export class CreateUserUseCase {
       userToRestore.phoneNumber = phoneNumber ?? null;
       userToRestore.hasOSAccessAccount = hasOSAccessAccount ?? false;
 
-      // Apply remaining flags/fields (e.g. hasUpaccessKeyAccount, hasRentandpassAccount, etc.)
+      // Apply remaining flags/fields (e.g. hasUpkeyAccount, etc.)
       Object.assign(userToRestore, rest);
 
       // Only update password if provided; otherwise keep existing password.

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -23,6 +24,7 @@ export class HotelCreateAccessPolicyController {
 
   @Post('extensions/hotel/access-policies')
   @Version('1')
+  @RequireRights('hotel.checkin.create')
   @ApiOperation({
     summary: 'Create hotel management access-policy',
   })

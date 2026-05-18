@@ -11,6 +11,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
+import { applyLockSlotRecordRelations } from '../../utils/apply-lock-slot-record-relations';
 import { GetLockSlotRecordDto } from './get-lock-slot-record.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -25,8 +26,14 @@ export class GetLockSlotRecordUseCase {
   ): Promise<CommonSingleResponseDto<LockSlotRecord>> {
     // INPUT DESTRUCTURING
 
-    const { id, externalId, includeSensitiveFields, fields, includeRelations } =
-      getLockSlotRecordDto;
+    const {
+      id,
+      externalId,
+      includeSensitiveFields,
+      fields,
+      includeRelations,
+      includeNestedChildren,
+    } = getLockSlotRecordDto;
 
     // INPUT VALIDATION
 
@@ -80,11 +87,11 @@ export class GetLockSlotRecordUseCase {
 
     // INCLUDE RELATIONS
 
-    RepositoryUtils.applyRelations({
+    applyLockSlotRecordRelations({
       queryBuilder,
       repository: lockSlotRecordRepository,
-      alias: 'lockSlotRecord',
-      relations: includeRelations,
+      includeRelations,
+      includeNestedChildren,
     });
 
     // QUERY EXECUTION

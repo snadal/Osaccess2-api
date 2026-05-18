@@ -47,7 +47,6 @@ export enum USER_ENTITY_FIELDS_ENUM {
   //OMNILOCK_PASSWORD = 'omnilockPassword', // select: false
   HAS_OSACCESS_ACCOUNT = 'hasOSAccessAccount',
   HAS_UPACCESS_KEY_ACCOUNT = 'hasUpkeyAccount',
-  HAS_RENTANDPASS_ACCOUNT = 'hasRentandpassAccount',
 }
 
 export enum USER_ENTITY_INCLUDE_ENUM {
@@ -173,8 +172,4 @@ export class User {
   // Has UpaccessKey account.
   @Column({ type: 'boolean', nullable: false, default: false })
   hasUpkeyAccount: boolean;
-
-  // Has Rentandpass account.
-  @Column({ type: 'boolean', nullable: false, default: false })
-  hasRentandpassAccount: boolean;
 }

@@ -1,6 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsDate, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsBoolean,
+  IsDate,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+} from 'class-validator';
+import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 /** Request body for {@code PUT .../extensions/staff/access-policies/:id}. Resource id is only in the URL path, not in JSON. */
@@ -127,6 +134,14 @@ export class StaffUpdateAccessPolicyDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
   subSpaceIds?: number[];
+
+  @ApiPropertyOptional({
+    description: 'AccessPolicy type: INDIVIDUAL or ACCESS_PROFILE_BASED',
+    enum: ACCESS_POLICY_ENTITY_TYPE_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(ACCESS_POLICY_ENTITY_TYPE_ENUM)
+  type?: ACCESS_POLICY_ENTITY_TYPE_ENUM;
 
   @ApiPropertyOptional({
     type: Boolean,

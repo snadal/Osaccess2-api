@@ -4,6 +4,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { USER_ENTITY_INCLUDE_ENUM } from 'src/modules/core/iam/users/entities/user.entity';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { Settings } from 'src/modules/core/organization/settings/entities/settings.entity';
@@ -77,6 +78,7 @@ export class GetSessionUseCase {
       id: requestUser.id,
       includeDeleted: false,
       includeSensitiveFields: dto?.includeUserSensitiveFields ?? false,
+      includeRelations: [USER_ENTITY_INCLUDE_ENUM.ROLE],
     } as any);
     const user = userResponse.data;
 

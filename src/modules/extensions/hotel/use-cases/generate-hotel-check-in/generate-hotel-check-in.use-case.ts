@@ -7,7 +7,10 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { formatCodeWithZeros } from 'src/lib/utils/format/format-code-with-zeros.lib';
-import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import {
+  ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
+  AccessCredential,
+} from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
@@ -60,6 +63,7 @@ export class GenerateHotelCheckInUseCase {
       skipWarningForConflictingAccessPolicies = false,
       invalidateConflictingAccessPolicies = false,
       accessCredentialTypes = [],
+      keycardUid,
     } = generateHotelCheckInDto;
 
     // INPUT VALIDATION
@@ -230,9 +234,35 @@ export class GenerateHotelCheckInUseCase {
 
     // CREATE REQUESTED ACCESS_CREDENTIALS
 
+    const contactCredentialTypes = new Set([
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+    ]);
+
     const createdAccessCredentials: AccessCredential[] = [];
-    if (accessCredentialTypes.length > 0 && (email || phoneNumber)) {
+    if (accessCredentialTypes.length > 0) {
       for (const type of accessCredentialTypes) {
+        const requiresContact = contactCredentialTypes.has(type);
+        if (requiresContact && !email && !phoneNumber) {
+          this.logger.warn(
+            'POST /hotel/check-in',
+            `Skipping access-credential ${type}: email or phoneNumber required`,
+          );
+          continue;
+        }
+
+        if (
+          type ===
+            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK &&
+          !keycardUid?.trim()
+        ) {
+          this.logger.warn(
+            'POST /hotel/check-in',
+            `Skipping access-credential ${type}: keycardUid required`,
+          );
+          continue;
+        }
+
         try {
           const accessCredentialResponse =
             await this.createAccessCredentialUseCase.execute({
@@ -240,6 +270,11 @@ export class GenerateHotelCheckInUseCase {
               type,
               email: email || undefined,
               phoneNumber: phoneNumber || undefined,
+              ...(type ===
+                ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK &&
+              keycardUid?.trim()
+                ? { value: keycardUid.trim() }
+                : {}),
               invalidatePreviousAccessCredentials: false,
               extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             });

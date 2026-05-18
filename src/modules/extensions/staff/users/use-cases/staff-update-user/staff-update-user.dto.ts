@@ -73,14 +73,6 @@ export class StaffUpdateUserDto {
   hasUpkeyAccount?: boolean;
 
   @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasRentandpassAccount?: boolean;
-
-  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()

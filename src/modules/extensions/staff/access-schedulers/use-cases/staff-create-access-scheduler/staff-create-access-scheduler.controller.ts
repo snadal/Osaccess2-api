@@ -11,6 +11,7 @@ import { AccessScheduler } from 'src/modules/core/access/access-schedulers/entit
 import { CreateAccessSchedulerDto } from 'src/modules/core/access/access-schedulers/use-cases/create-access-scheduler/create-access-scheduler.dto';
 import { CreateAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/create-access-scheduler/create-access-scheduler.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class StaffCreateAccessSchedulerController {
 
   @Post('extensions/staff/access-schedulers')
   @Version('1')
+  @RequireRights('staff.accessSchedulers.create')
   @ApiOperation({
     summary: 'Create staff access scheduler',
   })

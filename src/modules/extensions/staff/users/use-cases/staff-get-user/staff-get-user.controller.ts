@@ -26,7 +26,7 @@ export class StaffGetUserController {
   })
   async getStaffUserById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<StaffGetUserDto, 'id'>,
+    @Query() query: StaffGetUserDto,
   ): Promise<CommonSingleResponseDto<User>> {
     return await this.staffGetUserUseCase.execute({ ...query, id });
   }

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class HotelUpdateUserController {
 
   @Put('extensions/hotel/users/:id')
   @Version('1')
+  @RequireRights('hotel.checkin.update')
   @ApiOperation({
     summary: 'Update hotel management user by id',
   })

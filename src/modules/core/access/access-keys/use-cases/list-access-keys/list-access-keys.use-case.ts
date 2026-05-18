@@ -75,18 +75,23 @@ export class ListAccessKeysUseCase {
     }
 
     if (accessCredentialIds?.length > 0) {
-      queryBuilder.andWhere(
-        'accessKey.accessCredentialId IN (:...accessCredentialIds)',
-        {
-          accessCredentialIds,
-        },
+      // accessCredentialId is @RelationId — filter via relation join, not QB column path.
+      queryBuilder.innerJoin(
+        'accessKey.accessCredential',
+        'accessKeyCredential',
+        'accessKeyCredential.id IN (:...accessCredentialIds)',
+        { accessCredentialIds },
       );
     }
 
     if (lockSlotIds?.length > 0) {
-      queryBuilder.andWhere('accessKey.lockSlot IN (:...lockSlotIds)', {
-        lockSlotIds,
-      });
+      // lockSlotId is @RelationId — filter via relation join, not QB column path.
+      queryBuilder.innerJoin(
+        'accessKey.lockSlot',
+        'accessKeyLockSlot',
+        'accessKeyLockSlot.id IN (:...lockSlotIds)',
+        { lockSlotIds },
+      );
     }
 
     // INCLUDE DELETED RECORDS

@@ -8,6 +8,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -23,6 +24,7 @@ export class UnlinkLockSlotLockController {
 
   @Delete('lock-slots/:lockSlotId/lock')
   @Version('1')
+  @RequireRights('facilities.lockSlots.delete')
   @ApiOperation({
     summary: 'Unlink Lock from LockSlot (deletes Lock, keeps LockSlot active)',
   })

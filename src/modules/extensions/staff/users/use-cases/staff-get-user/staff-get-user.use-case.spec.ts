@@ -1,5 +1,4 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-
 import { USER_ENTITY_INCLUDE_ENUM } from 'src/modules/core/iam/users/entities/user.entity';
 
 import { StaffGetUserUseCase } from './staff-get-user.use-case';
@@ -75,6 +74,21 @@ describe('StaffGetUserUseCase — extension validation', () => {
       expect.objectContaining({
         id: 1,
         includeRelations: [USER_ENTITY_INCLUDE_ENUM.ACCESS_PROFILE],
+      }),
+    );
+  });
+
+  it('normalizes includeRelations when provided as a query string', async () => {
+    const getUserUseCase = makeGetUserUseCase();
+    const useCase = makeUseCase(getUserUseCase);
+    await useCase.execute({
+      id: 1,
+      includeRelations:
+        'ownedAccessPolicies' as unknown as USER_ENTITY_INCLUDE_ENUM[],
+    });
+    expect(getUserUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWNED_ACCESS_POLICIES],
       }),
     );
   });

@@ -8,6 +8,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -23,6 +24,7 @@ export class DeleteAccessKeyController {
 
   @Delete('access-keys/:id')
   @Version('1')
+  @RequireRights('staff.users.delete')
   @ApiOperation({
     summary: 'Delete access-key by id',
   })

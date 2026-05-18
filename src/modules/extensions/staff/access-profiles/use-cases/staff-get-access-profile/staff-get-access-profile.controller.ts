@@ -8,7 +8,10 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
+import {
+  ACCESS_PROFILE_ENTITY_FIELDS_ENUM,
+  AccessProfile,
+} from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { GetAccessProfileDto } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.dto';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
@@ -29,11 +32,22 @@ export class StaffGetAccessProfileController {
   })
   async getStaffAccessProfileById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<GetAccessProfileDto, 'id'>,
+    @Query() query: GetAccessProfileDto,
   ): Promise<CommonSingleResponseDto<AccessProfile>> {
+    const fields =
+      query.fields?.length > 0
+        ? [
+            ...new Set([
+              ...query.fields,
+              ACCESS_PROFILE_ENTITY_FIELDS_ENUM.EXTENSION,
+            ]),
+          ]
+        : query.fields;
+
     const response = await this.getAccessProfileUseCase.execute({
-      ...(query as any),
+      ...query,
       id,
+      fields,
     });
 
     if (response.data.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {

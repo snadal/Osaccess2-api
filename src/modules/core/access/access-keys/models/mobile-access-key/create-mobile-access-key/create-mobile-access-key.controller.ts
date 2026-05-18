@@ -1,5 +1,6 @@
 import { Body, Controller, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import { CreateMobileAccessKeyDto } from './create-mobile-access-key.dto';
@@ -14,6 +15,7 @@ export class CreateMobileAccessKeyController {
 
   @Post('access-keys/mobile-access-keys')
   @Version('1')
+  @RequireRights('staff.users.create')
   @ApiOperation({
     summary: 'Create a new Mobile AccessKey',
     description:

@@ -83,7 +83,9 @@ export class UserValidationInterceptor implements NestInterceptor {
         await this.repositoryService.getRepository(User);
 
       const queryBuilder = userRepository.createQueryBuilder('user');
-      queryBuilder.where('user.id = :id', { id: userPayload.id });
+      queryBuilder
+        .leftJoinAndSelect('user.role', 'role')
+        .where('user.id = :id', { id: userPayload.id });
 
       const user = await RepositoryUtils.getEntityByQueryBuilder<User>({
         queryBuilder,

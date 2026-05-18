@@ -75,11 +75,4 @@ export class HotelCreateUserDto {
   @IsOptional()
   @IsBoolean()
   hasUpkeyAccount?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  hasRentandpassAccount?: boolean;
 }

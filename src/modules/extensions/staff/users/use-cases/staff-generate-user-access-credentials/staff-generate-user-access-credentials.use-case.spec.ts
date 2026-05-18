@@ -4,6 +4,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { StaffGenerateUserAccessCredentialsUseCase } from './staff-generate-user-access-credentials.use-case';
@@ -17,9 +18,10 @@ import { StaffGenerateUserAccessCredentialsUseCase } from './staff-generate-user
  *  3. keycardUid is required when createAccessKeycardDataOnLock=true (UnprocessableEntityException)
  *  4. NotFoundException when staff user not found
  *  5. UnprocessableEntityException when user is not STAFF
- *  6. UnprocessableEntityException when user has no access profile
- *  7. Creates new access policy when user has no ownedAccessPolicies
- *  8. Updates existing access policy when user has ownedAccessPolicies
+ *  6. Creates empty INDIVIDUAL policy when user has no profile and no owned policies
+ *  7. Creates new access policy from profile when user has no ownedAccessPolicies
+ *  8. Updates existing ACCESS_PROFILE_BASED policy when user has profile + owned policies
+ *  8b. Uses existing INDIVIDUAL policy without requiring access profile
  *  9. Falls back to create when updateAccessPolicy throws NotFoundException
  * 10. Creates credentials for each selected type
  * 11. BadRequestException and stops when a credential creation fails
@@ -215,14 +217,21 @@ describe('StaffGenerateUserAccessCredentialsUseCase — user validation', () => 
     );
   });
 
-  it('throws UnprocessableEntityException when user has no access profile', async () => {
+  it('creates an empty INDIVIDUAL access policy when user has no profile and no owned policies', async () => {
     const noProfile = makeStaffUser({
       accessProfileId: null,
       accessProfile: null,
+      ownedAccessPolicies: [],
     });
-    const { useCase } = makeUseCase({ staffUser: noProfile });
-    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(
-      UnprocessableEntityException,
+    const { useCase, createAccessPolicyUseCase } = makeUseCase({
+      staffUser: noProfile,
+    });
+    await useCase.execute(BASE_DTO);
+    expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ownerId: noProfile.id,
+        type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+      }),
     );
   });
 });
@@ -248,8 +257,11 @@ describe('StaffGenerateUserAccessCredentialsUseCase — access policy creation',
     );
   });
 
-  it('updates existing access policy when user already has policies', async () => {
-    const existingPolicy = makePolicy({ id: 20 });
+  it('updates existing ACCESS_PROFILE_BASED policy when user has access profile', async () => {
+    const existingPolicy = makePolicy({
+      id: 20,
+      type: ACCESS_POLICY_ENTITY_TYPE_ENUM.ACCESS_PROFILE_BASED,
+    });
     const user = makeStaffUser({ ownedAccessPolicies: [existingPolicy] });
     const { useCase, updateAccessPolicyUseCase, createAccessPolicyUseCase } =
       makeUseCase({ staffUser: user });
@@ -262,7 +274,10 @@ describe('StaffGenerateUserAccessCredentialsUseCase — access policy creation',
   });
 
   it('falls back to create when updateAccessPolicy throws NotFoundException', async () => {
-    const existingPolicy = makePolicy({ id: 20 });
+    const existingPolicy = makePolicy({
+      id: 20,
+      type: ACCESS_POLICY_ENTITY_TYPE_ENUM.ACCESS_PROFILE_BASED,
+    });
     const user = makeStaffUser({ ownedAccessPolicies: [existingPolicy] });
     const { useCase, updateAccessPolicyUseCase, createAccessPolicyUseCase } =
       makeUseCase({ staffUser: user });
@@ -273,8 +288,30 @@ describe('StaffGenerateUserAccessCredentialsUseCase — access policy creation',
     expect(createAccessPolicyUseCase.execute).toHaveBeenCalled();
   });
 
+  it('uses existing INDIVIDUAL policy without syncing from access profile', async () => {
+    const individualPolicy = makePolicy({
+      id: 30,
+      type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+    });
+    const user = makeStaffUser({
+      accessProfileId: null,
+      accessProfile: null,
+      ownedAccessPolicies: [individualPolicy],
+    });
+    const { useCase, updateAccessPolicyUseCase, createAccessPolicyUseCase } =
+      makeUseCase({ staffUser: user });
+
+    await useCase.execute(BASE_DTO);
+
+    expect(updateAccessPolicyUseCase.execute).not.toHaveBeenCalled();
+    expect(createAccessPolicyUseCase.execute).not.toHaveBeenCalled();
+  });
+
   it('rethrows error when updateAccessPolicy fails with non-NotFoundException', async () => {
-    const existingPolicy = makePolicy({ id: 20 });
+    const existingPolicy = makePolicy({
+      id: 20,
+      type: ACCESS_POLICY_ENTITY_TYPE_ENUM.ACCESS_PROFILE_BASED,
+    });
     const user = makeStaffUser({ ownedAccessPolicies: [existingPolicy] });
     const { useCase, updateAccessPolicyUseCase } = makeUseCase({
       staffUser: user,

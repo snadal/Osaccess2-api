@@ -7,6 +7,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto/common-response.dto';
 
@@ -22,6 +23,7 @@ export class DeleteAccessPolicyController {
 
   @Delete('access-policies/:id')
   @Version('1')
+  @RequireRights('staff.users.delete')
   @HttpCode(200)
   @ApiOperation({
     summary: 'Delete access-policy by ID',

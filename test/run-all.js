@@ -2,8 +2,32 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { createTestContext } = require('./common');
+const { BASE_URL } = require('./config');
 
 const { log } = createTestContext();
+
+async function waitForApi(maxAttempts = 30, delayMs = 1000) {
+    const url = `${BASE_URL}/v1/health`;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            const response = await fetch(url);
+            if (response.ok) {
+                log(`[OK] API reachable at ${BASE_URL} (attempt ${attempt})`, 'green');
+                return true;
+            }
+        } catch {
+            // retry
+        }
+        if (attempt < maxAttempts) {
+            await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
+    }
+    log(
+        `[WARN] API not reachable at ${BASE_URL} after ${maxAttempts}s — suites may fail with "fetch failed"`,
+        'yellow',
+    );
+    return false;
+}
 
 async function runTest(file) {
     return new Promise((resolve) => {
@@ -255,8 +279,11 @@ async function main() {
     log('[START] Running All E2E Tests', 'blue');
     log('═══════════════════════════════════════════════════════════\n', 'blue');
 
+    await waitForApi();
+
     const tests = [
       'health.test.js',
+      'migrations.test.js',
       'auth.test.js',
       'users.test.js',
       'roles.test.js',
@@ -266,10 +293,9 @@ async function main() {
       'subspaces.test.js',
       'lockslots.test.js',
       'access-profiles.test.js',
-      'email-templates.test.js',
+      // email-templates / incidence-reports: core HTTP controllers disabled (use-cases only)
       'card-readers.test.js',
       'settings.test.js',
-      'incidence-reports.test.js',
       'space-tags.test.js',
       'space-groups.test.js',
       'access-policies.test.js',
@@ -277,6 +303,7 @@ async function main() {
       'staff-users.test.js',
       'staff-access-profiles.test.js',
       'staff-roles.test.js',
+      'rbac-rights.test.js',
       'staff-access-policies.test.js',
       'staff-access-schedulers.test.js',
       'staff-access-credentials.test.js',

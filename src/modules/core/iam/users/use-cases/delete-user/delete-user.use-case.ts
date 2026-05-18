@@ -1,9 +1,8 @@
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+  assertAdminUserNotDeletable,
+  assertRootUserNotMutable,
+} from 'src/modules/core/iam/iam-root-protection';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -45,7 +44,10 @@ export class DeleteUserUseCase {
 
     const existingUserResponse = await this.getUserUseCase.execute({
       id,
-      includeRelations: [USER_ENTITY_INCLUDE_ENUM.OWNED_ACCESS_POLICIES],
+      includeRelations: [
+        USER_ENTITY_INCLUDE_ENUM.OWNED_ACCESS_POLICIES,
+        USER_ENTITY_INCLUDE_ENUM.ROLE,
+      ],
     });
     existingUser = existingUserResponse.data;
 
@@ -53,9 +55,8 @@ export class DeleteUserUseCase {
       throw new NotFoundException(`User with id ${id} not found.`);
     }
 
-    if (existingUser.role?.name?.toUpperCase() === 'ROOT') {
-      throw new ForbiddenException('The root user cannot be deleted.');
-    }
+    assertRootUserNotMutable(existingUser, 'delete');
+    assertAdminUserNotDeletable(existingUser);
 
     // SOFT DELETE USER'S ACCESS_POLICIES
 

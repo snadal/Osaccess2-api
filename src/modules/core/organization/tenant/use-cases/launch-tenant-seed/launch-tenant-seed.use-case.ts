@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, Scope } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { CreateBuildingUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/create-building/create-building.use-case';
 import { CreateFloorUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/create-floor/create-floor.use-case';
@@ -13,6 +18,9 @@ import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-u
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { CreateSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/create-settings/create-settings.use-case';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
+import { UpdateSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/update-settings/update-settings.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -26,7 +34,8 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
  * 2. Roles por defecto via `CreateDefaultRolesUseCase` (Root, Admin, Operator, Guest).
  * 3. Asignar rol Root al usuario root.
  * 4. Crear usuario Admin con rol Admin.
- * 5-9. Infraestructura de ejemplo (building, floor, spaces, lock slots).
+ * 5. Crear settings del tenant (Staff, Hotel y email notifications activos por defecto).
+ * 6-10. Infraestructura de ejemplo (building, floor, spaces, lock slots).
  */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -43,7 +52,17 @@ export class LaunchTenantSeedUseCase {
     private readonly postSpaceUseCase: CreateSpaceUseCase,
     private readonly createSubSpaceUseCase: CreateSubSpaceUseCase,
     private readonly createLockSlotUseCase: CreateLockSlotUseCase,
+    private readonly createSettingsUseCase: CreateSettingsUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
+    private readonly updateSettingsUseCase: UpdateSettingsUseCase,
   ) {}
+
+  private readonly defaultTenantExtensionSettings = {
+    hasStaffExtension: true,
+    hasStaffSchedulersExtension: true,
+    hasHotelExtension: true,
+    hasEmailNotificationExtension: true,
+  } as const;
 
   // This generates a random alphanumeric password in base 36 (0-9, a-z), of exactly 8 characters and always in uppercase.
   generateRandomPassword(): string {
@@ -57,6 +76,7 @@ export class LaunchTenantSeedUseCase {
       adminUserPassword: string | null;
       rootUser: any;
       adminUser: any;
+      settings: any;
       infrastructure: any;
     };
   }> {
@@ -77,7 +97,6 @@ export class LaunchTenantSeedUseCase {
           password: rootUserPassword,
           hasOSAccessAccount: true,
           hasUpkeyAccount: true,
-          hasRentandpassAccount: true,
         });
       } catch (error) {
         if (error instanceof ConflictException) {
@@ -140,7 +159,6 @@ export class LaunchTenantSeedUseCase {
           password: adminUserPassword,
           hasOSAccessAccount: true,
           hasUpkeyAccount: true,
-          hasRentandpassAccount: true,
         });
       } catch (error) {
         if (error instanceof ConflictException) {
@@ -170,6 +188,39 @@ export class LaunchTenantSeedUseCase {
             id: adminUserId,
             roleId: adminRoleId,
           });
+        } else {
+          throw error;
+        }
+      }
+
+      // 5. Tenant settings (singleton).
+
+      let settingsResponse: any;
+
+      try {
+        const existingSettings = await this.getSettingsUseCase.execute({
+          includeDeleted: false,
+        });
+
+        settingsResponse = await this.updateSettingsUseCase.execute({
+          id: existingSettings.data.id,
+          ...this.defaultTenantExtensionSettings,
+        });
+
+        this.logger.info(
+          this.constructor.name,
+          `Settings updated for tenant seed (id=${existingSettings.data.id}).`,
+        );
+      } catch (error) {
+        if (error instanceof NotFoundException) {
+          settingsResponse = await this.createSettingsUseCase.execute({
+            ...this.defaultTenantExtensionSettings,
+          });
+
+          this.logger.info(
+            this.constructor.name,
+            `Settings created for tenant seed (id=${settingsResponse.data.id}).`,
+          );
         } else {
           throw error;
         }
@@ -222,7 +273,7 @@ export class LaunchTenantSeedUseCase {
           await this.postSpaceUseCase.execute({
             type: SPACE_ENTITY_TYPE_ENUM.ROOM,
             code: 1,
-            description: 'Comfort room - Double bed',
+            name: 'Comfort room - Double bed',
             floorId: exampleFloor.id,
           });
         const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
@@ -272,7 +323,7 @@ export class LaunchTenantSeedUseCase {
           await this.postSpaceUseCase.execute({
             type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
             code: 1,
-            description: 'Reception',
+            name: 'Reception',
             floorId: exampleFloor.id,
           });
         const exampleSpaceTypeCommonArea =
@@ -320,14 +371,6 @@ export class LaunchTenantSeedUseCase {
         this.logger.error('Error creating example infrastructure', error);
       }
 
-      // 7. Create and setup selected extensions.
-
-      // IMPORTANT:
-      // Every extension need a initializer use case.
-
-      // Create encoder for CardOSAccess V2 if hasCardOSAccessV2PluginExtension is true.
-      //TODO: Implement this.
-
       // RESPONSE
 
       return {
@@ -337,6 +380,7 @@ export class LaunchTenantSeedUseCase {
           adminUserPassword: adminUserPassword,
           rootUser: rootUser.data,
           adminUser: adminUser.data,
+          settings: settingsResponse.data,
           infrastructure: infrastructureResponse,
         },
       };

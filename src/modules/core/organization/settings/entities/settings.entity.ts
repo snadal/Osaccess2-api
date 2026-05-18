@@ -45,6 +45,7 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   // CORE EXTENSIONS (staff / hotel / office)
   HAS_STAFF_EXTENSION = 'hasStaffExtension',
+  HAS_STAFF_SCHEDULERS_EXTENSION = 'hasStaffSchedulersExtension',
   HAS_HOTEL_EXTENSION = 'hasHotelExtension',
   HAS_OFFICE_EXTENSION = 'hasOfficeExtension',
   // ACCESS_CREDENTIALS EXTENSIONS
@@ -117,6 +118,9 @@ export class Settings {
 
   @Column({ type: 'boolean', nullable: false, default: true })
   hasStaffExtension: boolean;
+
+  @Column({ type: 'boolean', nullable: false, default: true })
+  hasStaffSchedulersExtension: boolean;
 
   @Column({ type: 'boolean', nullable: false, default: false })
   hasHotelExtension: boolean;
@@ -261,7 +265,12 @@ export class Settings {
 
   // CARDOSACCESS SETTINGS
 
-  @Column({ type: 'varchar', length: 512, nullable: true, default: 'http://127.0.0.1:8080' })
+  @Column({
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+    default: 'http://127.0.0.1:8080',
+  })
   cardOSAccessV2PluginURL: string;
 
   @Column({ type: 'boolean', nullable: true, default: true })
@@ -269,7 +278,12 @@ export class Settings {
 
   // NET CARD ENCODER SETTINGS
 
-  @Column({ type: 'varchar', length: 512, nullable: true, default: 'http://127.0.0.1:8080' })
+  @Column({
+    type: 'varchar',
+    length: 512,
+    nullable: true,
+    default: 'http://127.0.0.1:8080',
+  })
   netCardEncoderPluginURL: string;
 
   // PMS EXTENSION SETTINGS --------------------

@@ -16,10 +16,8 @@ import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import {
-  LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM,
-  LockSlotRecord,
-} from '../../entities/lock-slot-record.entity';
+import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
+import { applyLockSlotRecordRelations } from '../../utils/apply-lock-slot-record-relations';
 import { ListLockSlotRecordsDto } from './list-lock-slot-records.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -133,7 +131,7 @@ export class ListLockSlotRecordsUseCase {
       );
       if (consultedAccessKeyIds?.length) {
         queryBuilder.andWhere(
-          'lockSlotRecord.access-keyId IN (:...consultedAccessKeyIds)',
+          'lockSlotRecord.keyId IN (:...consultedAccessKeyIds)',
           {
             consultedAccessKeyIds,
           },
@@ -142,12 +140,9 @@ export class ListLockSlotRecordsUseCase {
     }
 
     if (keyIds?.length > 0) {
-      queryBuilder.andWhere(
-        'lockSlotRecord.access-keyId IN (:...access-keyIds)',
-        {
-          keyIds,
-        },
-      );
+      queryBuilder.andWhere('lockSlotRecord.keyId IN (:...keyIds)', {
+        keyIds,
+      });
     }
 
     if (success !== undefined) {
@@ -218,104 +213,12 @@ export class ListLockSlotRecordsUseCase {
       });
     }
 
-    // INCLUDE RELATIONS
-
-    /* RepositoryUtils.applyRelations({
+    applyLockSlotRecordRelations({
       queryBuilder,
       repository: lockSlotRecordRepository,
-      alias: 'lockSlotRecord',
-      relations: includeRelations,
-    }); */
-
-    if (includeNestedChildren && includeRelations?.length > 0) {
-      // Optimized relations with specific field selection
-
-      // If 'accessKey' is included: only id + nested relations (accessCredential.id, accessPolicy.id, and accessPolicy.owner)
-      if (
-        includeRelations.includes(
-          LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.ACCESS_KEY,
-        )
-      ) {
-        queryBuilder.leftJoin('lockSlotRecord.access-key', 'access-key');
-        queryBuilder.addSelect(['access-key.id']);
-
-        queryBuilder.leftJoin(
-          'access-key.access-credential',
-          'access-credential',
-        );
-        queryBuilder.addSelect(['access-credential.id']);
-
-        // accessPolicy: only id
-        queryBuilder.leftJoin(
-          'access-credential.access-policy',
-          'access-policy',
-        );
-        queryBuilder.addSelect(['access-policy.id']);
-
-        // owner (user from accessPolicy): only id, name, email, accessProfileId
-        queryBuilder.leftJoin('access-policy.owner', 'owner');
-        queryBuilder.addSelect([
-          'owner.id',
-          'owner.name',
-          'owner.email',
-          'owner.access-profileId',
-        ]);
-      }
-
-      // If 'lockSlot' is included: only id + nested relations with optimized field selection
-      if (
-        includeRelations.includes(
-          LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.LOCK_SLOT,
-        )
-      ) {
-        // lockSlot: only id
-        queryBuilder.leftJoin('lockSlotRecord.lockSlot', 'lockSlot');
-        queryBuilder.addSelect(['lockSlot.id', 'lockSlot.name']);
-
-        // subSpace: only id
-        queryBuilder.leftJoin('lockSlot.subSpace', 'subSpace');
-        queryBuilder.addSelect(['subSpace.id']);
-
-        // space: only type, id, code, description
-        queryBuilder.leftJoin('subSpace.space', 'space');
-        queryBuilder.addSelect([
-          'space.id',
-          'space.type',
-          'space.code',
-          'space.description',
-        ]);
-
-        // floor: only id, name
-        queryBuilder.leftJoin('space.floor', 'floor');
-        queryBuilder.addSelect(['floor.id', 'floor.name']);
-
-        // building: only id, name
-        queryBuilder.leftJoin('floor.building', 'building');
-        queryBuilder.addSelect(['building.id', 'building.name']);
-      }
-
-      // ONLY FOR GATEWAY_UNLOCK TYPE
-      // If 'user' is included: only id, name, email, accessProfileId
-      if (
-        includeRelations.includes(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM.USER)
-      ) {
-        queryBuilder.leftJoin('lockSlotRecord.user', 'user');
-        queryBuilder.addSelect([
-          'user.id',
-          'user.name',
-          'user.email',
-          'user.access-profileId',
-        ]);
-      }
-    } else {
-      // Default behavior: include full relations
-      RepositoryUtils.applyRelations({
-        queryBuilder,
-        repository: lockSlotRecordRepository,
-        alias: 'lockSlotRecord',
-        relations: includeRelations,
-      });
-    }
+      includeRelations,
+      includeNestedChildren,
+    });
 
     // SORTING & ORDERING
 

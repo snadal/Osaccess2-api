@@ -144,7 +144,7 @@ async function runTests() {
       body: {
         hasStaffExtension: true,
         hasHotelExtension: true,
-        hasPasscodeMethodExtension: true,
+        hasPasscodeAccessCredentialExtension: true,
         hasEmailNotificationExtension: true,
       },
     });
@@ -170,11 +170,11 @@ async function runTests() {
         hasStaffExtension: true,
         hasHotelExtension: true,
         hasOfficeExtension: true,
-        hasMifareClassicCardMethodExtension: true,
-        hasMifareDesfireCardMethodExtension: true,
-        hasPasscodeMethodExtension: true,
-        hasEkeyMethodExtension: true,
-        hasWalletMethodExtension: true,
+        hasMifareClassicCardAccessCredentialExtension: true,
+        hasMifareDesfireCardAccessCredentialExtension: true,
+        hasPasscodeAccessCredentialExtension: true,
+        hasEkeyAccessCredentialExtension: true,
+        hasWalletAccessCredentialExtension: true,
         hasEmailNotificationExtension: true,
         hasWhatsappNotificationExtension: true,
         hasSMSNotificationExtension: true,
@@ -189,10 +189,10 @@ async function runTests() {
         hotelCheckInShowPasscodesAfterGenerate: true,
         hotelCheckInGuestDigitsForPasscode: 6,
         staffMemberDigitsForPasscode: 6,
-        mifareClassicCardMethodShowFullCardUid: true,
-        mifareDesfireCardMethodShowFullCardUid: true,
-        ekeyMethodMovileAppIOSURL: 'https://apps.apple.com/app/test',
-        ekeyMethodMovileAppAndroidURL: 'https://play.google.com/store/apps/test',
+        mifareClassicCardAccessCredentialShowFullCardUid: true,
+        mifareDesfireCardAccessCredentialShowFullCardUid: true,
+        ekeyAccessCredentialMovileAppIOSURL: 'https://apps.apple.com/app/test',
+        ekeyAccessCredentialMovileAppAndroidURL: 'https://play.google.com/store/apps/test',
         cardOSAccessV2PluginURL: 'http://cardosaccess.example.com',
         cardOSAccessV2PluginIsACR: true,
         netCardEncoderPluginURL: 'http://netencoder.example.com',
@@ -219,7 +219,7 @@ async function runTests() {
       const response = await makeRequest('POST', '/v1/settings', {
         headers: authHeaders,
         body: {
-          hasPasscodeMethodExtension: i % 2 === 0,
+          hasPasscodeAccessCredentialExtension: i % 2 === 0,
         },
       });
       if (response.status === 201 && response.body.data && response.body.data.id) {
@@ -372,7 +372,7 @@ async function runTests() {
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
-          hasPasscodeMethodExtension: true,
+          hasPasscodeAccessCredentialExtension: true,
         },
       });
 
@@ -460,11 +460,11 @@ async function runTests() {
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
-          hasPasscodeMethodExtension: true,
+          hasPasscodeAccessCredentialExtension: true,
           staffMemberDigitsForPasscode: 8,
-          mifareClassicCardMethodShowFullCardUid: false,
-          ekeyMethodMovileAppIOSURL: 'https://updated.ios.url',
-          ekeyMethodMovileAppAndroidURL: 'https://updated.android.url',
+          mifareClassicCardAccessCredentialShowFullCardUid: false,
+          ekeyAccessCredentialMovileAppIOSURL: 'https://updated.ios.example.com',
+          ekeyAccessCredentialMovileAppAndroidURL: 'https://updated.android.example.com',
         },
       });
 
@@ -489,7 +489,7 @@ async function runTests() {
     const response = await makeRequest('PUT', '/v1/settings/999999', {
       headers: authHeaders,
       body: {
-        hasPasscodeMethodExtension: true,
+        hasPasscodeAccessCredentialExtension: true,
       },
     });
 
@@ -544,7 +544,7 @@ async function runTests() {
     const response = await makeRequest('POST', '/v1/settings', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
-        hasPasscodeMethodExtension: true,
+        hasPasscodeAccessCredentialExtension: true,
       },
     });
 
@@ -579,7 +579,7 @@ async function runTests() {
     const response = await makeRequest('PUT', '/v1/settings/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
-        hasPasscodeMethodExtension: true,
+        hasPasscodeAccessCredentialExtension: true,
       },
     });
 

@@ -25,8 +25,15 @@ export class GetAccessProfileUseCase {
   ): Promise<CommonSingleResponseDto<AccessProfile>> {
     // INPUT DESTRUCTURING
 
-    const { id, name, includeDeleted, includeRelations, fields } =
-      getAccessProfileDto;
+    const {
+      id,
+      name,
+      includeDeleted,
+      includeRelations: includeRelationsParam,
+      include,
+      fields,
+    } = getAccessProfileDto;
+    const includeRelations = includeRelationsParam ?? include;
 
     // INPUT VALIDATION
 

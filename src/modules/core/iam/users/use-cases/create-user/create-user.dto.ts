@@ -81,11 +81,4 @@ export class CreateUserDto {
   @IsOptional()
   @IsBoolean()
   hasUpkeyAccount?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  hasRentandpassAccount?: boolean;
 }

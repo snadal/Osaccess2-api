@@ -11,6 +11,7 @@ import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/
 import { CreateAccessProfileDto } from 'src/modules/core/access/access-profiles/use-cases/create-access-profile/create-access-profile.dto';
 import { CreateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/create-access-profile/create-access-profile.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class StaffCreateAccessProfileController {
 
   @Post('extensions/staff/access-profiles')
   @Version('1')
+  @RequireRights('staff.accessProfiles.create')
   @ApiOperation({
     summary: 'Create staff management access-profile',
   })

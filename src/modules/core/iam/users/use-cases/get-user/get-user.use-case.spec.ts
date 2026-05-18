@@ -28,9 +28,15 @@ jest.mock('src/shared/common/utils', () => ({
   buildListResponse: jest.fn(),
 }));
 
+jest.mock('../../utils/apply-user-relations', () => ({
+  USER_QUERY_ALIAS: 'appUser',
+  applyUserRelations: jest.fn(),
+}));
+
 import { RepositoryUtils } from 'src/shared/common/utils';
 
 import { USER_ENTITY_INCLUDE_ENUM } from '../../entities/user.entity';
+import { applyUserRelations } from '../../utils/apply-user-relations';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -220,13 +226,13 @@ describe('GetUserUseCase — successful retrieval', () => {
     expect(RepositoryUtils.applyFieldSelection).toHaveBeenCalled();
   });
 
-  it('calls RepositoryUtils.applyRelations', async () => {
+  it('calls applyUserRelations', async () => {
     (RepositoryUtils.getEntityByQueryBuilder as jest.Mock).mockResolvedValue(
       makeUser(),
     );
     const useCase = makeUseCase();
     await useCase.execute({ id: 1 });
-    expect(RepositoryUtils.applyRelations).toHaveBeenCalled();
+    expect(applyUserRelations).toHaveBeenCalled();
   });
 
   it('does not hydrate relations when includeRelations is omitted', async () => {
@@ -237,14 +243,14 @@ describe('GetUserUseCase — successful retrieval', () => {
 
     await useCase.execute({ id: 1 });
 
-    expect(RepositoryUtils.applyRelations).toHaveBeenCalledWith(
+    expect(applyUserRelations).toHaveBeenCalledWith(
       expect.objectContaining({
-        relations: undefined,
+        includeRelations: undefined,
       }),
     );
   });
 
-  it('does not duplicate ROLE relation when already present', async () => {
+  it('passes ROLE in includeRelations when requested', async () => {
     (RepositoryUtils.getEntityByQueryBuilder as jest.Mock).mockResolvedValue(
       makeUser(),
     );
@@ -255,10 +261,10 @@ describe('GetUserUseCase — successful retrieval', () => {
       includeRelations: [USER_ENTITY_INCLUDE_ENUM.ROLE],
     });
 
-    const applyRelationsCall = (
-      RepositoryUtils.applyRelations as jest.Mock
+    const applyUserRelationsCall = (
+      applyUserRelations as jest.Mock
     ).mock.calls.at(-1)?.[0];
-    expect(applyRelationsCall.relations).toEqual([
+    expect(applyUserRelationsCall.includeRelations).toEqual([
       USER_ENTITY_INCLUDE_ENUM.ROLE,
     ]);
   });

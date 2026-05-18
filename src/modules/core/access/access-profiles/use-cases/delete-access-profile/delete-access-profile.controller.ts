@@ -8,6 +8,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -23,6 +24,7 @@ export class DeleteAccessProfileController {
 
   @Delete('access-profiles/:id')
   @Version('1')
+  @RequireRights('staff.accessProfiles.delete')
   @ApiOperation({
     summary: 'Delete access-profile by ID',
   })

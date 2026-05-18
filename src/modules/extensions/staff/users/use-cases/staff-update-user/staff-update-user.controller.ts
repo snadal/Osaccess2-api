@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class StaffUpdateUserController {
 
   @Put('extensions/staff/users/:id')
   @Version('1')
+  @RequireRights('staff.users.update')
   @ApiOperation({
     summary: 'Update staff management user by id',
   })

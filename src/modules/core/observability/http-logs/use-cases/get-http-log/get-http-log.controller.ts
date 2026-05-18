@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -14,6 +15,7 @@ export class GetHttpLogController {
 
   @Get('http-logs/trace/:traceId')
   @Version('1')
+  @RequireRights('observability.httpLogs.list')
   @ApiOperation({
     summary: 'Get http log by Trace ID',
   })
@@ -27,6 +29,7 @@ export class GetHttpLogController {
 
   @Get('http-logs/:id')
   @Version('1')
+  @RequireRights('observability.httpLogs.list')
   @ApiOperation({
     summary: 'Get http log by ID',
   })

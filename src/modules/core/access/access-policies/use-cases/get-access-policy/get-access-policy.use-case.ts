@@ -7,10 +7,14 @@ import {
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { AccessPolicy } from '../../entities/access-policy.entity';
+import {
+  ACCESS_POLICY_ENTITY_INCLUDE_ENUM,
+  AccessPolicy,
+} from '../../entities/access-policy.entity';
 import { GetAccessPolicyDto } from './get-access-policy.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -75,11 +79,17 @@ export class GetAccessPolicyUseCase {
 
     // INCLUDE RELATIONS
 
+    const normalizedIncludeRelations = includeRelations
+      ? (ClassTransformerUtils.transformToStringArray(
+          includeRelations,
+        ) as ACCESS_POLICY_ENTITY_INCLUDE_ENUM[])
+      : undefined;
+
     RepositoryUtils.applyRelations({
       queryBuilder,
       repository: accessPolicyRepository,
       alias: 'accessPolicy',
-      relations: includeRelations,
+      relations: normalizedIncludeRelations,
     });
 
     // QUERY EXECUTION

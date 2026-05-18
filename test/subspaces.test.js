@@ -576,7 +576,10 @@ async function runTests() {
 
         if (response.status === 200) {
           logPass('SubSpace space updated successfully');
-          // Cleanup second space
+          await makeRequest('PUT', `/v1/sub-spaces/${subSpaceId}`, {
+            headers: authHeaders,
+            body: { spaceId: createdSpaceId },
+          });
           await makeRequest('DELETE', `/v1/spaces/${newSpaceId}`, { headers: authHeaders });
         } else {
           logFail('Update sub-space space', `Expected 200, received ${response.status}`);
@@ -589,11 +592,11 @@ async function runTests() {
     }
   }
 
-  // Test 16: Update sub-space - Change type
-  if (createdSubSpaceIds.length > 0) {
+  // Test 16: Update sub-space - Change type (use COMPLEMENTARY sub-space, not DEFAULT)
+  if (createdSubSpaceIds.length > 1) {
     logTest('PUT /v1/sub-spaces/:id - Update SubSpace (Change Type)');
     try {
-      const subSpaceId = createdSubSpaceIds[0];
+      const subSpaceId = createdSubSpaceIds[1];
       const response = await makeRequest('PUT', `/v1/sub-spaces/${subSpaceId}`, {
         headers: authHeaders,
         body: {

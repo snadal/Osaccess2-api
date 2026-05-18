@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 
 // import { AuthModule } from './auth/auth.module'; // Legacy auth module (disabled)
-import { DebugToolsModule } from './debug-tools/debug-tools.module';
 import { FacilitiesExtensionModule } from './facilities/facilities.module';
 import { HotelExtensionModule } from './hotel/hotel.module';
 import { IamExtensionModule } from './iam/iam.module';
@@ -14,7 +13,6 @@ import { StaffExtensionModule } from './staff/staff.module';
   imports: [
     // AuthModule,
     IamExtensionModule,
-    DebugToolsModule,
     HotelExtensionModule,
     ObservabilityExtensionModule,
     OmnilockExtensionModule,
@@ -27,7 +25,6 @@ import { StaffExtensionModule } from './staff/staff.module';
   exports: [
     // AuthModule,
     IamExtensionModule,
-    DebugToolsModule,
     HotelExtensionModule,
     ObservabilityExtensionModule,
     OmnilockExtensionModule,

@@ -273,11 +273,11 @@ async function runTests() {
     logFail('Include access policy', e.message);
   }
 
-  logTest(`GET ${BASE}?include=buildings&include=spaces&include=accessKeys - Include all`);
+  logTest(`GET ${BASE}?include=buildings&include=spaces&include=keys - Include all`);
   try {
     const r = await makeRequest(
       'GET',
-      `${BASE}?include=buildings&include=spaces&include=accessKeys&limit=5`,
+      `${BASE}?include=buildings&include=spaces&include=keys&limit=5`,
       { headers: auth() },
     );
     if (r.status === 200 && Array.isArray(r.body.data)) {

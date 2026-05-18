@@ -3,6 +3,8 @@ import { AccessCredentialsModule } from 'src/modules/core/access/access-credenti
 import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
 import { AccessProfilesModule } from 'src/modules/core/access/access-profiles/access-profiles.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
+import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { StaffCreateUserController } from './use-cases/staff-create-user/staff-create-user.controller';
@@ -15,6 +17,8 @@ import { StaffGetUserController } from './use-cases/staff-get-user/staff-get-use
 import { StaffGetUserUseCase } from './use-cases/staff-get-user/staff-get-user.use-case';
 import { StaffListUsersController } from './use-cases/staff-list-users/staff-list-users.controller';
 import { StaffListUsersUseCase } from './use-cases/staff-list-users/staff-list-users.use-case';
+import { StaffSendUserAccountCredentialsController } from './use-cases/staff-send-user-account-credentials/staff-send-user-account-credentials.controller';
+import { StaffSendUserAccountCredentialsUseCase } from './use-cases/staff-send-user-account-credentials/staff-send-user-account-credentials.use-case';
 import { StaffUpdateUserController } from './use-cases/staff-update-user/staff-update-user.controller';
 import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-update-user.use-case';
 
@@ -25,6 +29,8 @@ import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-upda
     AccessCredentialsModule,
     AccessProfilesModule,
     ConsoleLoggerModule,
+    RepositoryModule,
+    SESModule,
   ],
   controllers: [
     StaffGenerateUserAccessCredentialsController,
@@ -32,6 +38,7 @@ import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-upda
     StaffListUsersController,
     StaffCreateUserController,
     StaffUpdateUserController,
+    StaffSendUserAccountCredentialsController,
     StaffDeleteUserController,
   ],
   providers: [
@@ -40,6 +47,7 @@ import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-upda
     StaffListUsersUseCase,
     StaffCreateUserUseCase,
     StaffUpdateUserUseCase,
+    StaffSendUserAccountCredentialsUseCase,
     StaffDeleteUserUseCase,
   ],
   exports: [
@@ -48,6 +56,7 @@ import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-upda
     StaffListUsersUseCase,
     StaffCreateUserUseCase,
     StaffUpdateUserUseCase,
+    StaffSendUserAccountCredentialsUseCase,
     StaffDeleteUserUseCase,
   ],
 })

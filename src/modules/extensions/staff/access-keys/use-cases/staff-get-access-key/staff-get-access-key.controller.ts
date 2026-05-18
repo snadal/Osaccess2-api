@@ -28,7 +28,7 @@ export class StaffGetAccessKeyController {
   })
   async getAccessKeyById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<StaffGetAccessKeyDto, 'id'>,
+    @Query() query: StaffGetAccessKeyDto,
   ): Promise<CommonSingleResponseDto<AccessKey>> {
     return await this.staffGetAccessKeyUseCase.execute({
       ...query,

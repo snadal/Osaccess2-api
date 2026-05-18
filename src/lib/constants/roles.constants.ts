@@ -1,63 +1,26 @@
-export const ROOT_PERMISSIONS = {
-  staffMemberEdit: true,
-  staffMemberCreate: true,
-  staffMemberDelete: true,
-  staffMemberList: true,
-  accessProfileEdit: true,
-  accessProfileCreate: true,
-  accessProfileDelete: true,
-  accessProfileList: true,
-  hotelEdit: true,
-  hotelCreate: true,
-  hotelDelete: true,
-  hotelList: true,
-  openingList: true,
-};
+import {
+  expandRights,
+  FULL_CATALOG_RIGHTS,
+  OPERATOR_PRESET_RIGHTS,
+  type RightKey,
+} from 'src/modules/core/iam/rights/rights-catalog';
 
-export const ADMIN_PERMISSIONS = {
-  staffMemberEdit: true,
-  staffMemberCreate: true,
-  staffMemberDelete: false,
-  staffMemberList: true,
-  accessProfileEdit: true,
-  accessProfileCreate: true,
-  accessProfileDelete: false,
-  accessProfileList: true,
-  hotelEdit: true,
-  hotelCreate: true,
-  hotelDelete: false,
-  hotelList: true,
-  openingList: true,
-};
+const BASE_VIEWER: RightKey[] = [
+  'dashboard.view',
+  'staff.users.list',
+  'staff.accessProfiles.list',
+  'hotel.checkin.list',
+  'audit.openings.list',
+];
 
-export const OPERATOR_PERMISSIONS = {
-  staffMemberEdit: false,
-  staffMemberCreate: false,
-  staffMemberDelete: false,
-  staffMemberList: true,
-  accessProfileEdit: false,
-  accessProfileCreate: false,
-  accessProfileDelete: false,
-  accessProfileList: true,
-  hotelEdit: false,
-  hotelCreate: false,
-  hotelDelete: false,
-  hotelList: true,
-  openingList: true,
-};
+/** Root: full catalog (also bypassed in app by role name). */
+export const ROOT_RIGHTS: RightKey[] = expandRights(['*']);
 
-export const GUEST_PERMISSIONS = {
-  staffMemberEdit: false,
-  staffMemberCreate: false,
-  staffMemberDelete: false,
-  staffMemberList: true,
-  accessProfileEdit: false,
-  accessProfileCreate: false,
-  accessProfileDelete: false,
-  accessProfileList: true,
-  hotelEdit: false,
-  hotelCreate: false,
-  hotelDelete: false,
-  hotelList: true,
-  openingList: true,
-};
+/** Admin: same rights as root (full catalog). */
+export const ADMIN_RIGHTS: RightKey[] = [...FULL_CATALOG_RIGHTS];
+
+/** Operator: list + create only (no update/delete/sync/remoteOpen/export/manage). */
+export const OPERATOR_RIGHTS: RightKey[] = [...OPERATOR_PRESET_RIGHTS];
+
+/** Guest / viewer: minimal read. */
+export const GUEST_RIGHTS: RightKey[] = [...BASE_VIEWER];

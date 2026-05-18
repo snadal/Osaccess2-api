@@ -11,6 +11,7 @@ import {
   RolesGuard,
 } from './guards';
 import {
+  RightsEnforcementInterceptor,
   TenantValidationInterceptor,
   UserValidationInterceptor,
 } from './interceptors';
@@ -66,17 +67,21 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
       provide: APP_GUARD,
       useClass: RolesGuard, // Default authorization guard applied globally
     },
-
-    // Global Interceptors Configuration
+    // Global interceptors (registration order = execution order): Tenant → User → Rights.
     {
       provide: APP_INTERCEPTOR,
       scope: Scope.REQUEST,
-      useClass: TenantValidationInterceptor, // Tenant validation interceptor applied globally (executes first)
+      useClass: TenantValidationInterceptor,
     },
     {
       provide: APP_INTERCEPTOR,
       scope: Scope.REQUEST,
-      useClass: UserValidationInterceptor, // User validation interceptor applied globally
+      useClass: UserValidationInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      scope: Scope.REQUEST,
+      useClass: RightsEnforcementInterceptor,
     },
   ],
   exports: [

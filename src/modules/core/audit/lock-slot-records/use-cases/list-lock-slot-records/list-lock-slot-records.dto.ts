@@ -186,7 +186,12 @@ export class ListLockSlotRecordsDto extends CommonPaginationDto {
     isArray: true,
   })
   @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @Transform(({ value }) => {
+    const relations = ClassTransformerUtils.transformToStringArray(value);
+    return relations?.map(relation =>
+      relation === 'accessKey' ? 'key' : relation,
+    );
+  })
   @IsEnum(LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM, { each: true })
   includeRelations?: LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM[];
 

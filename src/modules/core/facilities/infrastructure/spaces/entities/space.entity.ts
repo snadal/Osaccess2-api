@@ -18,6 +18,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+// FUTURE: Add type: OFFICE, etc.
 export enum SPACE_ENTITY_TYPE_ENUM {
   ROOM = 'ROOM',
   COMMON_AREA = 'COMMON_AREA',

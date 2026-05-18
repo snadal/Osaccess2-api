@@ -5,6 +5,7 @@ import { RolesModule } from 'src/modules/core/iam/roles/roles.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { ChangeUserPasswordController } from './use-cases/change-user-password/change-user-password.controller';
 import { ChangeUserPasswordUseCase } from './use-cases/change-user-password/change-user-password.use-case';
 import { CreateUserUseCase } from './use-cases/create-user/create-user.use-case';
 import { DeleteUserUseCase } from './use-cases/delete-user/delete-user.use-case';
@@ -26,7 +27,7 @@ import { UpdateUserUseCase } from './use-cases/update-user/update-user.use-case'
     // ListUsersController,
     // UpdateUserController,
     // DeleteUserController,
-    // ChangeUserPasswordController,
+    ChangeUserPasswordController,
   ],
   providers: [
     CreateUserUseCase,

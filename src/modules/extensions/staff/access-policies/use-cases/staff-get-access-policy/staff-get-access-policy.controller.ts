@@ -28,10 +28,10 @@ export class StaffGetAccessPolicyController {
   })
   async getAccessPolicyById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<StaffGetAccessPolicyDto, 'id'>,
+    @Query() query: StaffGetAccessPolicyDto,
   ): Promise<CommonSingleResponseDto<AccessPolicy>> {
     return this.staffGetAccessPolicyUseCase.execute({
-      ...(query as any),
+      ...query,
       id,
     });
   }

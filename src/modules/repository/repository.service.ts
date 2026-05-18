@@ -6,19 +6,19 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
+  DB_MIGRATIONS_TABLE_NAME,
   DB_SQL_LOGGING,
   DB_SYNCRONIZE,
-  TENANT_MIGRATIONS_TABLE_NAME,
 } from 'src/config';
+import { MigrationService } from 'src/database/migration.service';
+import { migrations } from 'src/migrations/migrations';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
-import { tenantMigrations } from '../../migrations/tenant-migrations';
 import { OSAdminGetTenantBySubdomainUseCase } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain..use-case';
 import { OSAdminGetTenantBySubdomainResponseDto } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain.dto';
 import { TenantDataSourceRegistry } from './tenant-datasource-registry.service';
-import { TenantMigrationService } from './tenant-migration.service';
 
 const TENANT_POOL_MAX = 3;
 const TENANT_POOL_IDLE_TIMEOUT_MS = 30_000;
@@ -33,7 +33,7 @@ export class RepositoryService {
     private readonly requestContext: RequestContextService,
     private readonly osadminGetTenantBySubdomainUseCase: OSAdminGetTenantBySubdomainUseCase,
     private readonly registry: TenantDataSourceRegistry,
-    private readonly tenantMigrationService: TenantMigrationService,
+    private readonly migrationService: MigrationService,
   ) {
     this.tenantId = this.requestContext.tenantId || '';
   }
@@ -50,10 +50,7 @@ export class RepositoryService {
     const dataSource = await this.registry.acquire(this.tenantId, () =>
       this.buildDataSourceOptions(),
     );
-    await this.tenantMigrationService.ensureTenantSchemaUpToDate(
-      this.tenantId,
-      dataSource,
-    );
+    await this.migrationService.ensureSchemaUpToDate(this.tenantId, dataSource);
     return dataSource;
   }
 
@@ -95,8 +92,8 @@ export class RepositoryService {
       password: tenant.databasePassword,
       database: tenant.databaseName,
       entities: [__dirname + '/../../**/*.entity.js'],
-      migrations: tenantMigrations,
-      migrationsTableName: TENANT_MIGRATIONS_TABLE_NAME,
+      migrations,
+      migrationsTableName: DB_MIGRATIONS_TABLE_NAME,
       synchronize: DB_SYNCRONIZE === 'true',
       logging: DB_SQL_LOGGING === 'true',
       ssl: tenant.databaseSsl === true ? { rejectUnauthorized: false } : false,

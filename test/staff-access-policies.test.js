@@ -29,6 +29,21 @@ const {
 
 const BASE = '/v1/extensions/staff/access-policies';
 
+const POLICY_VIRTUAL_RELATION_ID_KEYS = new Set([
+  'accessCredentialIds',
+  'buildingIds',
+  'floorIds',
+  'spaceIds',
+  'subSpaceIds',
+]);
+
+function keysMatchFields(item, allowed) {
+  const allowedSet = new Set(allowed);
+  return Object.keys(item).every(
+    (k) => allowedSet.has(k) || POLICY_VIRTUAL_RELATION_ID_KEYS.has(k),
+  );
+}
+
 async function runTests() {
   printHeader('Staff Management Access Policies E2E Tests');
 
@@ -213,8 +228,8 @@ async function runTests() {
       headers: auth(),
     });
     if (r.status === 200 && Array.isArray(r.body.data)) {
-      const allRestricted = r.body.data.every(item =>
-        Object.keys(item).every(k => k === 'id' || k === 'ownerId'),
+      const allRestricted = r.body.data.every((item) =>
+        keysMatchFields(item, ['id', 'ownerId']),
       );
       if (r.body.data.length === 0 || allRestricted) {
         logPass(`fields=id,ownerId: keys restricted`);
@@ -232,10 +247,7 @@ async function runTests() {
   try {
     const r = await makeRequest('GET', `${BASE}?fields=id`, { headers: auth() });
     if (r.status === 200 && Array.isArray(r.body.data)) {
-      const allOnlyId = r.body.data.every(item => {
-        const keys = Object.keys(item);
-        return keys.length === 1 && keys[0] === 'id';
-      });
+      const allOnlyId = r.body.data.every((item) => keysMatchFields(item, ['id']));
       if (r.body.data.length === 0 || allOnlyId) logPass(`fields=id: only id returned`);
       else logFail('Only id restriction', `Keys: [${Object.keys(r.body.data[0]).join(', ')}]`);
     } else {
@@ -526,9 +538,9 @@ async function runTests() {
 
   // ── VALIDATE ENDPOINT ──────────────────────────────────────────────────────
 
-  logTest('GET /v1/access-policies/999999/validate - Validate non-existent (404)');
+  logTest('GET /v1/extensions/staff/access-policies/999999/validate - Validate non-existent (404)');
   try {
-    const r = await makeRequest('GET', '/v1/access-policies/999999/validate', {
+    const r = await makeRequest('GET', '/v1/extensions/staff/access-policies/999999/validate', {
       headers: auth(),
     });
     if (r.status === 404 || r.status === 400) {

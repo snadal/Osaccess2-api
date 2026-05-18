@@ -15,6 +15,7 @@ import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles
 import { UpdateAccessProfileDto } from 'src/modules/core/access/access-profiles/use-cases/update-access-profile/update-access-profile.dto';
 import { UpdateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/update-access-profile/update-access-profile.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -30,6 +31,7 @@ export class StaffUpdateAccessProfileController {
 
   @Put('extensions/staff/access-profiles/:id')
   @Version('1')
+  @RequireRights('staff.accessProfiles.update')
   @ApiOperation({
     summary: 'Update staff management access-profile by id',
   })

@@ -12,6 +12,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { DeleteRoleUseCase } from 'src/modules/core/iam/roles/use-cases/delete-role/delete-role.use-case';
 import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class StaffDeleteRoleController {
 
   @Delete('extensions/staff/roles/:id')
   @Version('1')
+  @RequireRights('staff.roles.delete')
   @ApiOperation({
     summary: 'Delete staff management role by id',
   })

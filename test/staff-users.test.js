@@ -78,29 +78,107 @@ async function runTests() {
     logFail('Create user', error.message);
   }
 
+  let createdUserPolicyId = null;
+
   // Test: Verify auto-created permission when creating staff user
   if (createdUserId) {
-    logTest('GET /v1/permissions - Verify auto-created permission for staff');
+    logTest('GET /v1/extensions/staff/access-policies?ownerIds - Verify auto-created permission for staff');
     try {
-      const response = await makeRequest('GET', '/v1/permissions?ownerId=' + createdUserId, {
-        headers: authHeaders(),
-      });
+      const response = await makeRequest(
+        'GET',
+        `/v1/extensions/staff/access-policies?ownerIds=${createdUserId}&limit=-1`,
+        { headers: authHeaders() },
+      );
       if (response.status === 200 && response.body.data?.length > 0) {
-        const permission = response.body.data.find(p => p.ownerId === createdUserId);
+        const permission = response.body.data.find(
+          p => p.ownerId === createdUserId,
+        );
         if (permission) {
-          logPass(`Auto-created permission found (ID: ${permission.id}, type: ${permission.type || 'INDIVIDUAL (default)'})`);
-          // Verify dates are set (1 year validity)
+          createdUserPolicyId = permission.id;
+          logPass(
+            `Auto-created permission found (ID: ${permission.id}, type: ${permission.type || 'INDIVIDUAL (default)'})`,
+          );
           if (permission.validFrom && permission.validTo) {
-            logPass(`Permission has valid dates (from: ${new Date(permission.validFrom).toISOString().split('T')[0]} to: ${new Date(permission.validTo).toISOString().split('T')[0]})`);
+            logPass(
+              `Permission has valid dates (from: ${new Date(permission.validFrom).toISOString().split('T')[0]} to: ${new Date(permission.validTo).toISOString().split('T')[0]})`,
+            );
           }
         } else {
-          logPass('No permission found for created staff user');
+          logFail(
+            'Verify auto-permission',
+            'No policy returned for ownerIds filter',
+          );
         }
       } else {
-        logPass('Permission list result: ' + response.status);
+        logFail(
+          'Verify auto-permission',
+          `Expected policies for owner, received ${response.status}`,
+        );
       }
     } catch (error) {
       logFail('Verify auto-permission', error.message);
+    }
+  }
+
+  if (createdUserId) {
+    logTest(
+      'GET /v1/extensions/staff/users/:id?includeRelations=ownedAccessPolicies - Load owned policies',
+    );
+    try {
+      const response = await makeRequest(
+        'GET',
+        `/v1/extensions/staff/users/${createdUserId}?includeRelations=ownedAccessPolicies`,
+        { headers: authHeaders() },
+      );
+      if (response.status === 200) {
+        const policies = response.body.data?.ownedAccessPolicies ?? [];
+        if (policies.length > 0) {
+          createdUserPolicyId = createdUserPolicyId ?? policies[0].id;
+          logPass(
+            `User loaded with ${policies.length} owned access polic${policies.length === 1 ? 'y' : 'ies'}`,
+          );
+        } else {
+          logPass('User loaded; ownedAccessPolicies array is empty');
+        }
+      } else {
+        logFail(
+          'Get user with ownedAccessPolicies',
+          `Expected 200, received ${response.status}`,
+        );
+      }
+    } catch (error) {
+      logFail('Get user with ownedAccessPolicies', error.message);
+    }
+  }
+
+  if (createdUserPolicyId) {
+    logTest(
+      'PUT /v1/extensions/staff/access-policies/:id - Update INDIVIDUAL with type and spaceIds',
+    );
+    try {
+      const response = await makeRequest(
+        'PUT',
+        `/v1/extensions/staff/access-policies/${createdUserPolicyId}`,
+        {
+          headers: authHeaders(),
+          body: {
+            type: 'INDIVIDUAL',
+            buildingIds: [],
+            floorIds: [],
+            spaceIds: [1],
+          },
+        },
+      );
+      if (response.status === 200 && response.body.data?.type === 'INDIVIDUAL') {
+        logPass('Staff policy updated with type INDIVIDUAL and spaceIds');
+      } else {
+        logFail(
+          'Update staff policy with type',
+          `Expected 200, received ${response.status} (${response.body?.detail ?? 'no detail'})`,
+        );
+      }
+    } catch (error) {
+      logFail('Update staff policy with type', error.message);
     }
   }
 

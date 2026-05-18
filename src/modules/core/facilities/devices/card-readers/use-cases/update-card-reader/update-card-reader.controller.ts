@@ -9,6 +9,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class UpdateCardReaderController {
 
   @Put('card-readers/:id')
   @Version('1')
+  @RequireRights('facilities.devices.update')
   @ApiOperation({
     summary: 'Update card reader by id',
   })

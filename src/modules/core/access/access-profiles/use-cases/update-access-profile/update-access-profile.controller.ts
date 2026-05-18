@@ -9,6 +9,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class UpdateAccessProfileController {
 
   @Put('access-profiles/:id')
   @Version('1')
+  @RequireRights('staff.accessProfiles.update')
   @ApiOperation({
     summary: 'Update access-profile by id',
   })

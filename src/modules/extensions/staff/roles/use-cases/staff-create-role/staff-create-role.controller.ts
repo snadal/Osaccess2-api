@@ -11,6 +11,7 @@ import { Role } from 'src/modules/core/iam/roles/entities/roles.entity';
 import { CreateRoleDto } from 'src/modules/core/iam/roles/use-cases/create-role/create-role.dto';
 import { CreateRoleUseCase } from 'src/modules/core/iam/roles/use-cases/create-role/create-role.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -23,6 +24,7 @@ export class StaffCreateRoleController {
 
   @Post('extensions/staff/roles')
   @Version('1')
+  @RequireRights('staff.roles.create')
   @ApiOperation({
     summary: 'Create staff management role',
   })

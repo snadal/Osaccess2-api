@@ -1,5 +1,6 @@
 import { Controller, Delete, Param, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -13,6 +14,7 @@ export class DeleteRoleController {
 
   @Delete('roles/:id')
   @Version('1')
+  @RequireRights('staff.roles.delete')
   @ApiOperation({
     summary: 'Delete role by ID',
   })

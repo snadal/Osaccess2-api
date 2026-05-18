@@ -6,9 +6,13 @@ import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { generateRandomPassword } from 'src/shared/common/utils/generate-random-password.util';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
+import { sendStaffOsaccessAccountCredentialsEmail } from '../../utils/send-staff-osaccess-account-credentials-email.util';
 import { StaffCreateUserDto } from './staff-create-user.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -18,6 +22,8 @@ export class StaffCreateUserUseCase {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
     private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
+    private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
+    private readonly logger: ConsoleLoggerService,
   ) {}
 
   async execute(
@@ -27,9 +33,25 @@ export class StaffCreateUserUseCase {
       throw new BadRequestException('Name is required');
     }
 
+    const hasOSAccessAccount = dto.hasOSAccessAccount ?? false;
+    let generatedPassword: string | undefined;
+
+    if (hasOSAccessAccount) {
+      if (!dto.email?.trim()) {
+        throw new BadRequestException(
+          'Email is required when hasOSAccessAccount is true.',
+        );
+      }
+      generatedPassword = generateRandomPassword();
+    }
+
+    const { password: _ignoredPassword, ...dtoWithoutPassword } = dto;
+
     // Create the user with staff extension
     const userResponse = await this.createUserUseCase.execute({
-      ...dto,
+      ...dtoWithoutPassword,
+      password: generatedPassword,
+      hasOSAccessAccount,
       extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
     });
 
@@ -80,7 +102,7 @@ export class StaffCreateUserUseCase {
     // Create accessPolicy for the staff
     // If ACCESS_PROFILE_BASED: uses entities from accessProfile (no entities needed in DTO)
     // If INDIVIDUAL: creates empty accessPolicy to be edited later
-    await this.createAccessPolicyUseCase.execute({
+    const accessPolicyResponse = await this.createAccessPolicyUseCase.execute({
       ownerId: createdUser.id,
       createdById,
       type: accessPolicyType,
@@ -88,6 +110,30 @@ export class StaffCreateUserUseCase {
       validTo,
       extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
     });
+
+    createdUser.ownedAccessPolicies = [accessPolicyResponse.data];
+
+    if (hasOSAccessAccount && generatedPassword && dto.email?.trim()) {
+      try {
+        await sendStaffOsaccessAccountCredentialsEmail(
+          this.postSESSendEmailUseCase,
+          {
+            to: dto.email.trim(),
+            name: dto.name,
+            password: generatedPassword,
+            isPasswordReset: false,
+          },
+        );
+      } catch (error) {
+        this.logger.error(
+          'StaffCreateUserUseCase',
+          `User created but credentials email failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        throw new BadRequestException(
+          'User was created but the credentials email could not be sent.',
+        );
+      }
+    }
 
     return { data: createdUser };
   }

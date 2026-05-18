@@ -20,6 +20,15 @@ export class ListAccessPolicyDto extends CommonPaginationDto {
   ids?: number[];
 
   @ApiPropertyOptional({
+    type: Number,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
+  ownerIds?: number[];
+
+  @ApiPropertyOptional({
     type: Boolean,
   })
   @IsOptional()

@@ -28,7 +28,7 @@ export class StaffGetAccessCredentialController {
   })
   async getAccessCredentialById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<StaffGetAccessCredentialDto, 'id'>,
+    @Query() query: StaffGetAccessCredentialDto,
   ): Promise<CommonSingleResponseDto<AccessCredential>> {
     return await this.staffGetAccessCredentialUseCase.execute({
       ...query,

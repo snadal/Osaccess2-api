@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { assertProtectedRoleNotMutable } from 'src/modules/core/iam/iam-root-protection';
+import { normalizeRights } from 'src/modules/core/iam/rights/rights-catalog';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
@@ -44,6 +46,8 @@ export class UpdateRoleUseCase {
       throw new NotFoundException(`Role not found.`);
     }
 
+    assertProtectedRoleNotMutable(existingRole, 'update');
+
     // CHECK THAT THERE IS DATA TO UPDATE
 
     if (Object.keys(restUpdateData).length === 0 && userIds === undefined) {
@@ -74,10 +78,17 @@ export class UpdateRoleUseCase {
 
     // UPDATE
 
+    const partialEntity = {
+      ...restUpdateData,
+      ...(restUpdateData.rights !== undefined
+        ? { rights: normalizeRights(restUpdateData.rights) }
+        : {}),
+    };
+
     await RepositoryUtils.update({
       repository: roleRepository,
       criteria: id,
-      partialEntity: restUpdateData,
+      partialEntity,
       operation: 'updating',
       logger: this.logger,
     });

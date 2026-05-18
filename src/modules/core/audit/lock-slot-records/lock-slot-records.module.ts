@@ -6,11 +6,10 @@ import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-// import { CreateLockSlotRecordController } from './use-cases/create-lock-slot-record/create-lock-slot-record.controller';
 import { CreateLockSlotRecordUseCase } from './use-cases/create-lock-slot-record/create-lock-slot-record.use-case';
-// import { GetLockSlotRecordController } from './use-cases/get-lock-slot-record/get-lock-slot-record.controller';
+import { GetLockSlotRecordController } from './use-cases/get-lock-slot-record/get-lock-slot-record.controller';
 import { GetLockSlotRecordUseCase } from './use-cases/get-lock-slot-record/get-lock-slot-record.use-case';
-// import { ListLockSlotRecordsController } from './use-cases/list-lock-slot-records/list-lock-slot-records.controller';
+import { ListLockSlotRecordsController } from './use-cases/list-lock-slot-records/list-lock-slot-records.controller';
 import { ListLockSlotRecordsUseCase } from './use-cases/list-lock-slot-records/list-lock-slot-records.use-case';
 
 @Module({
@@ -22,12 +21,7 @@ import { ListLockSlotRecordsUseCase } from './use-cases/list-lock-slot-records/l
     UsersModule,
     ConsoleLoggerModule,
   ],
-  // controllers: [
-  //   CreateLockSlotRecordController,
-  //   GetLockSlotRecordController,
-  //   ListLockSlotRecordsController,
-  // ],
-  controllers: [],
+  controllers: [GetLockSlotRecordController, ListLockSlotRecordsController],
   providers: [
     CreateLockSlotRecordUseCase,
     GetLockSlotRecordUseCase,

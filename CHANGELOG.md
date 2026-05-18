@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## [Unreleased]
+
+### Added
+
+- **RBAC con `role.rights` (JSONB):** catálogo cerrado en `src/modules/core/iam/rights/rights-catalog.ts`, validación `@IsValidRights`, interceptor `RightsEnforcementInterceptor` (post-carga de rol), presets Root/Admin/Operator/Guest.
+- **Protección sistema:** roles Root/Admin y usuario Root inmutables; HTTP logs (`observability.httpLogs.*`) solo rol Root.
+- **Tests:** `npm run test:rbac:unit`, `npm run test:rbac:e2e`; suites `staff-roles.test.js`, `rbac-rights.test.js` con cleanup vía `test/helpers/e2e-cleanup.js`.
+- **Documentación:** `src/modules/core/iam/rights/README.md`, `test/RBAC-E2E.md`; guía E2E ampliada en `test/README.md`.
+
+### Changed
+
+- **Roles Staff:** `POST/PUT /v1/extensions/staff/roles` requieren `rights: string[]` en create; mutaciones protegidas con `@RequireRights('staff.roles.*')`.
+- **E2E:** rutas legacy (`/v1/users`, `/v1/permissions`, …) sustituidas por extensiones Staff/Hotel donde aplica; `run-all.js` espera health y excluye suites sin HTTP activo; health tests usan `response.body`.
+- **E2E (mayo 2026):** suite completa alineada — 28 archivos / 651 tests; documentación de hallazgos en `test/RBAC-E2E.md` y tabla ampliada en `test/README.md`.
+- **Access credentials include:** enum/query `ACCESS_KEYS` alineado con relación TypeORM `keys` (no `accessKeys` en validación).
+- **Space groups DTOs:** `id` opcional en body para `POST/DELETE .../space-groups/:id/spaces`.
+- **List spaces:** join anidado `lockSlots.keys` corregido.
+- **Users:** `ChangeUserPasswordController` reactivado (`PUT /v1/users/:id/password`).
+
+### Fixed
+
+- E2E: bodies Staff sin `extension`; settings con nombres `*AccessCredential*`; roles E2E sin asignar usuario Root; revertir floor/space antes de cleanup en cascada en tests facilities.
+
+### Removed
+
+- `RightsGuard` como provider activo (sustituido por interceptor).
+
 ## [0.39.0] 09/05/2026
 
 ### Added

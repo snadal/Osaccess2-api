@@ -12,6 +12,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { DeleteAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/delete-access-scheduler/delete-access-scheduler.use-case';
 import { GetAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-access-scheduler/get-access-scheduler.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class StaffDeleteAccessSchedulerController {
 
   @Delete('extensions/staff/access-schedulers/:id')
   @Version('1')
+  @RequireRights('staff.accessSchedulers.delete')
   @ApiOperation({
     summary: 'Delete staff access scheduler by id',
   })

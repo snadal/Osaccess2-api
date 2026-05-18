@@ -9,6 +9,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -23,6 +24,7 @@ export class UpdateGatewayController {
 
   @Put('gateways/:id')
   @Version('1')
+  @RequireRights('facilities.devices.update')
   @ApiOperation({
     summary: 'Update gateway by id',
   })

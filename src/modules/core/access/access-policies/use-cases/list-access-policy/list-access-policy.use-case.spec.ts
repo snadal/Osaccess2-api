@@ -5,7 +5,7 @@ import { ListAccessPolicyUseCase } from './list-access-policy.use-case';
  *
  * Business rules:
  *  1. Defaults: page=1, limit=10, sort=UPDATED_AT, order=ASC
- *  2. Filters: ids, extensions
+ *  2. Filters: ids, ownerIds, extensions
  *  3. Calls RepositoryUtils helpers and buildListResponse
  */
 
@@ -40,6 +40,7 @@ function makeQueryBuilder() {
   return {
     where: jest.fn().mockReturnThis(),
     andWhere: jest.fn().mockReturnThis(),
+    innerJoin: jest.fn().mockReturnThis(),
     select: jest.fn().mockReturnThis(),
     addSelect: jest.fn().mockReturnThis(),
     leftJoinAndSelect: jest.fn().mockReturnThis(),
@@ -136,6 +137,35 @@ describe('ListAccessPolicyUseCase — filters', () => {
       expect.stringContaining('extension IN'),
       expect.objectContaining({ extensions: ['HOTEL'] }),
     );
+  });
+
+  it('applies ownerIds filter when provided', async () => {
+    const repoService = makeRepositoryService();
+    const qb = repoService._repo._qb;
+    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
+      [makePolicy({ ownerId: 2 })],
+      1,
+    ]);
+    const useCase = makeUseCase(repoService);
+    await useCase.execute({ ownerIds: [2, 5] });
+    expect(qb.innerJoin).toHaveBeenCalledWith(
+      'accessPolicy.owner',
+      'policyOwner',
+      'policyOwner.id IN (:...ownerIds)',
+      { ownerIds: [2, 5] },
+    );
+  });
+
+  it('does NOT apply ownerIds filter when ownerIds is empty', async () => {
+    const repoService = makeRepositoryService();
+    const qb = repoService._repo._qb;
+    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
+      [],
+      0,
+    ]);
+    const useCase = makeUseCase(repoService);
+    await useCase.execute({ ownerIds: [] });
+    expect(qb.innerJoin).not.toHaveBeenCalled();
   });
 
   it('does NOT apply ids filter when ids is empty', async () => {

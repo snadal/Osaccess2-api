@@ -10,6 +10,10 @@ import {
   AccessCredential,
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
+import {
+  ACCESS_POLICY_ENTITY_TYPE_ENUM,
+  AccessPolicy,
+} from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
 import { UpdateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
 import {
@@ -32,6 +36,8 @@ interface AccessCredentialResult {
   accessCredentialType?: string;
   error?: string;
 }
+
+const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 @Injectable({ scope: Scope.REQUEST })
 export class StaffGenerateUserAccessCredentialsUseCase {
@@ -74,107 +80,8 @@ export class StaffGenerateUserAccessCredentialsUseCase {
       );
     }
 
-    let user: User;
-    try {
-      const userResponse = await this.getUserUseCase.execute({
-        id: staffUserId,
-        includeRelations: [
-          USER_ENTITY_INCLUDE_ENUM.ACCESS_PROFILE,
-          USER_ENTITY_INCLUDE_ENUM.CREATED_ACCESS_POLICIES,
-          USER_ENTITY_INCLUDE_ENUM.OWNED_ACCESS_POLICIES,
-        ],
-      });
-      user = userResponse.data;
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw new NotFoundException(
-          `Staff user with ID ${staffUserId} not found`,
-        );
-      }
-      throw error;
-    }
-
-    if (user.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
-      throw new UnprocessableEntityException(
-        'User does not belong to Staff extension.',
-      );
-    }
-
-    if (!user.accessProfileId || !user.accessProfile) {
-      throw new UnprocessableEntityException(
-        `Staff user with ID ${staffUserId} does not have a access-profile assigned. Please assign a access-profile first.`,
-      );
-    }
-
-    this.logger.info(
-      'StaffGenerateUserAccessCredentialsUseCase',
-      `Staff user ${staffUserId} has access-profile ${user.accessProfileId}`,
-    );
-
-    const accessProfile = user.accessProfile;
-
-    if (!user.ownedAccessPolicies || user.ownedAccessPolicies.length === 0) {
-      this.logger.info(
-        'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating new access-policy for user ${user.id}`,
-      );
-
-      const createAccessPolicyResponse =
-        await this.createAccessPolicyUseCase.execute({
-          createdById: user.id,
-          ownerId: user.id,
-          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-          validFrom: new Date(),
-          validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-          buildingIds: accessProfile.buildingIds || [],
-          floorIds: accessProfile.floorIds || [],
-          spaceIds: accessProfile.spaceIds || [],
-          subSpaceIds: accessProfile.subSpaceIds || [],
-        });
-
-      user.ownedAccessPolicies.push(createAccessPolicyResponse.data);
-    } else {
-      try {
-        this.logger.info(
-          'StaffGenerateUserAccessCredentialsUseCase',
-          `Updating existing access-policy ${user.ownedAccessPolicies[0].id} for user ${user.id} with current access-profile data`,
-        );
-
-        const updateAccessPolicyResponse =
-          await this.updateAccessPolicyUseCase.execute({
-            id: user.ownedAccessPolicies[0].id,
-            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-            buildingIds: accessProfile.buildingIds || [],
-            floorIds: accessProfile.floorIds || [],
-            spaceIds: accessProfile.spaceIds || [],
-            subSpaceIds: accessProfile.subSpaceIds || [],
-          });
-
-        user.ownedAccessPolicies[0] = updateAccessPolicyResponse.data;
-      } catch (error) {
-        if (error instanceof NotFoundException) {
-          this.logger.info(
-            'StaffGenerateUserAccessCredentialsUseCase',
-            `AccessPolicy ${user.ownedAccessPolicies[0].id} not found, creating new access-policy for user ${user.id}`,
-          );
-          const createAccessPolicyResponse =
-            await this.createAccessPolicyUseCase.execute({
-              createdById: user.id,
-              ownerId: user.id,
-              extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-              validFrom: new Date(),
-              validTo: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-              buildingIds: accessProfile.buildingIds || [],
-              floorIds: accessProfile.floorIds || [],
-              spaceIds: accessProfile.spaceIds || [],
-              subSpaceIds: accessProfile.subSpaceIds || [],
-            });
-          user.ownedAccessPolicies = [createAccessPolicyResponse.data];
-        } else {
-          throw error;
-        }
-      }
-    }
+    const user = await this.loadStaffUser(staffUserId);
+    const accessPolicy = await this.ensureAccessPolicyForCredentials(user);
 
     const createdAccessCredentials: AccessCredential[] = [];
     const accessCredentialResults: AccessCredentialResult[] = [];
@@ -182,12 +89,12 @@ export class StaffGenerateUserAccessCredentialsUseCase {
     if (createMobileAccessKey) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating MOBILE_ACCESS_KEY access-credential for access-policy ${user.ownedAccessPolicies[0].id}`,
+        `Creating MOBILE_ACCESS_KEY access-credential for access-policy ${accessPolicy.id}`,
       );
       try {
         const mobileAccessKeyResponse =
           await this.createAccessCredentialUseCase.execute({
-            accessPolicyId: user.ownedAccessPolicies[0].id,
+            accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
             email: user.email,
@@ -220,12 +127,12 @@ export class StaffGenerateUserAccessCredentialsUseCase {
     if (createPinCode) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating PIN_CODE access-credential for access-policy ${user.ownedAccessPolicies[0].id}`,
+        `Creating PIN_CODE access-credential for access-policy ${accessPolicy.id}`,
       );
       try {
         const pinCodeResponse =
           await this.createAccessCredentialUseCase.execute({
-            accessPolicyId: user.ownedAccessPolicies[0].id,
+            accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
           });
@@ -255,12 +162,12 @@ export class StaffGenerateUserAccessCredentialsUseCase {
     if (createAccessKeycardDataOnLock && keycardUid?.trim()) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating ACCESS_KEYCARD_DATA_ON_LOCK access-credential for access-policy ${user.ownedAccessPolicies[0].id} with access-keycardUid`,
+        `Creating ACCESS_KEYCARD_DATA_ON_LOCK access-credential for access-policy ${accessPolicy.id} with access-keycardUid`,
       );
       try {
         const keycardDataOnLockResponse =
           await this.createAccessCredentialUseCase.execute({
-            accessPolicyId: user.ownedAccessPolicies[0].id,
+            accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
             value: keycardUid.trim(),
@@ -293,12 +200,12 @@ export class StaffGenerateUserAccessCredentialsUseCase {
     if (createAccessKeycardDataOnCard) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating ACCESS_KEYCARD_DATA_ON_CARD access-credential for access-policy ${user.ownedAccessPolicies[0].id}`,
+        `Creating ACCESS_KEYCARD_DATA_ON_CARD access-credential for access-policy ${accessPolicy.id}`,
       );
       try {
         const keycardDataOnCardResponse =
           await this.createAccessCredentialUseCase.execute({
-            accessPolicyId: user.ownedAccessPolicies[0].id,
+            accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
           });
@@ -330,12 +237,12 @@ export class StaffGenerateUserAccessCredentialsUseCase {
     return {
       data: {
         accessPolicy: {
-          id: user.ownedAccessPolicies[0].id,
-          extension: user.ownedAccessPolicies[0].extension,
-          createdAt: user.ownedAccessPolicies[0].createdAt,
-          ownerId: user.ownedAccessPolicies[0].ownerId,
-          validFrom: user.ownedAccessPolicies[0].validFrom,
-          validTo: user.ownedAccessPolicies[0].validTo,
+          id: accessPolicy.id,
+          extension: accessPolicy.extension,
+          createdAt: accessPolicy.createdAt,
+          ownerId: accessPolicy.ownerId,
+          validFrom: accessPolicy.validFrom,
+          validTo: accessPolicy.validTo,
         },
         accessCredentials: createdAccessCredentials.map(accessCredential => ({
           id: accessCredential.id,
@@ -346,5 +253,176 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         accessCredentialResults,
       },
     };
+  }
+
+  private async loadStaffUser(staffUserId: number): Promise<User> {
+    let user: User;
+    try {
+      const userResponse = await this.getUserUseCase.execute({
+        id: staffUserId,
+        includeRelations: [
+          USER_ENTITY_INCLUDE_ENUM.ACCESS_PROFILE,
+          USER_ENTITY_INCLUDE_ENUM.CREATED_ACCESS_POLICIES,
+          USER_ENTITY_INCLUDE_ENUM.OWNED_ACCESS_POLICIES,
+        ],
+      });
+      user = userResponse.data;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw new NotFoundException(
+          `Staff user with ID ${staffUserId} not found`,
+        );
+      }
+      throw error;
+    }
+
+    if (user.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
+      throw new UnprocessableEntityException(
+        'User does not belong to Staff extension.',
+      );
+    }
+
+    return user;
+  }
+
+  /**
+   * Resolves the access policy used for credential generation.
+   * - INDIVIDUAL: uses existing policy as-is (infrastructure already on the policy).
+   * - ACCESS_PROFILE_BASED: syncs infrastructure from the user's access profile.
+   * - Missing policy: creates from profile or an empty INDIVIDUAL policy.
+   */
+  private async ensureAccessPolicyForCredentials(
+    user: User,
+  ): Promise<AccessPolicy> {
+    const existingPolicy = this.resolveActiveOwnedAccessPolicy(user);
+
+    if (existingPolicy) {
+      if (this.shouldSyncPolicyFromAccessProfile(user, existingPolicy)) {
+        return this.syncPolicyFromAccessProfile(user, existingPolicy);
+      }
+
+      this.logger.info(
+        'StaffGenerateUserAccessCredentialsUseCase',
+        `Using existing access-policy ${existingPolicy.id} for user ${user.id}`,
+      );
+      return existingPolicy;
+    }
+
+    if (user.accessProfileId && user.accessProfile) {
+      return this.createPolicyFromAccessProfile(user);
+    }
+
+    return this.createEmptyIndividualPolicy(user);
+  }
+
+  private resolveActiveOwnedAccessPolicy(user: User): AccessPolicy | null {
+    const policies = user.ownedAccessPolicies ?? [];
+    return (
+      policies.find(policy => policy.isActive !== false) ?? policies[0] ?? null
+    );
+  }
+
+  private shouldSyncPolicyFromAccessProfile(
+    user: User,
+    policy: AccessPolicy,
+  ): boolean {
+    return (
+      policy.type === ACCESS_POLICY_ENTITY_TYPE_ENUM.ACCESS_PROFILE_BASED &&
+      user.accessProfileId != null &&
+      user.accessProfile != null
+    );
+  }
+
+  private accessProfileInfrastructure(user: User) {
+    const accessProfile = user.accessProfile;
+    return {
+      buildingIds: accessProfile.buildingIds || [],
+      floorIds: accessProfile.floorIds || [],
+      spaceIds: accessProfile.spaceIds || [],
+      subSpaceIds: accessProfile.subSpaceIds || [],
+    };
+  }
+
+  private defaultPolicyValidity(): { validFrom: Date; validTo: Date } {
+    const validFrom = new Date();
+    const validTo = new Date(Date.now() + ONE_YEAR_MS);
+    return { validFrom, validTo };
+  }
+
+  private async createPolicyFromAccessProfile(
+    user: User,
+  ): Promise<AccessPolicy> {
+    this.logger.info(
+      'StaffGenerateUserAccessCredentialsUseCase',
+      `Creating new access-policy from access-profile ${user.accessProfileId} for user ${user.id}`,
+    );
+
+    const { validFrom, validTo } = this.defaultPolicyValidity();
+    const infrastructure = this.accessProfileInfrastructure(user);
+
+    const createAccessPolicyResponse =
+      await this.createAccessPolicyUseCase.execute({
+        createdById: user.id,
+        ownerId: user.id,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+        validFrom,
+        validTo,
+        ...infrastructure,
+      });
+
+    return createAccessPolicyResponse.data;
+  }
+
+  private async createEmptyIndividualPolicy(user: User): Promise<AccessPolicy> {
+    this.logger.info(
+      'StaffGenerateUserAccessCredentialsUseCase',
+      `Creating empty INDIVIDUAL access-policy for user ${user.id}`,
+    );
+
+    const { validFrom, validTo } = this.defaultPolicyValidity();
+
+    const createAccessPolicyResponse =
+      await this.createAccessPolicyUseCase.execute({
+        createdById: user.id,
+        ownerId: user.id,
+        type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+        validFrom,
+        validTo,
+      });
+
+    return createAccessPolicyResponse.data;
+  }
+
+  private async syncPolicyFromAccessProfile(
+    user: User,
+    policy: AccessPolicy,
+  ): Promise<AccessPolicy> {
+    const infrastructure = this.accessProfileInfrastructure(user);
+
+    try {
+      this.logger.info(
+        'StaffGenerateUserAccessCredentialsUseCase',
+        `Updating access-policy ${policy.id} for user ${user.id} with access-profile ${user.accessProfileId} data`,
+      );
+
+      const updateAccessPolicyResponse =
+        await this.updateAccessPolicyUseCase.execute({
+          id: policy.id,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+          ...infrastructure,
+        });
+
+      return updateAccessPolicyResponse.data;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        this.logger.info(
+          'StaffGenerateUserAccessCredentialsUseCase',
+          `AccessPolicy ${policy.id} not found, creating new access-policy for user ${user.id}`,
+        );
+        return this.createPolicyFromAccessProfile(user);
+      }
+      throw error;
+    }
   }
 }

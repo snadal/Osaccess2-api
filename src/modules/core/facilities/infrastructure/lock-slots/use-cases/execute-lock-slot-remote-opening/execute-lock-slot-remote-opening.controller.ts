@@ -7,6 +7,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import { ExecuteLockSlotRemoteOpeningDto } from './execute-lock-slot-remote-opening.dto';
@@ -21,6 +22,7 @@ export class RemoteOpeningLockSlotController {
 
   @Post('lock-slots/:id/remote-opening')
   @Version('1')
+  @RequireRights('facilities.devices.remoteOpen')
   @ApiOperation({
     summary: 'Abrir un LockSlot de forma remota usando ekey',
   })

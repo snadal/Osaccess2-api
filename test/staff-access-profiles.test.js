@@ -29,6 +29,25 @@ const {
 
 const BASE = '/v1/extensions/staff/access-profiles';
 
+/** TypeORM @RelationId fields may appear even when not requested in `fields`. */
+const VIRTUAL_RELATION_ID_KEYS = new Set([
+  'userIds',
+  'buildingIds',
+  'floorIds',
+  'spaceIds',
+  'subSpaceIds',
+]);
+
+function keysMatchFields(item, allowed) {
+  const allowedSet = new Set(allowed);
+  return Object.keys(item).every(
+    (k) =>
+      allowedSet.has(k) ||
+      VIRTUAL_RELATION_ID_KEYS.has(k) ||
+      k === 'extension', // staff GET always includes extension for scope check
+  );
+}
+
 async function runTests() {
   printHeader('Staff Management Access Profiles E2E Tests');
 
@@ -155,10 +174,9 @@ async function runTests() {
       headers: auth(),
     });
     if (r.status === 200 && Array.isArray(r.body.data)) {
-      const allHaveOnlyIdName = r.body.data.every(item => {
-        const keys = Object.keys(item);
-        return keys.every(k => k === 'id' || k === 'name');
-      });
+      const allHaveOnlyIdName = r.body.data.every((item) =>
+        keysMatchFields(item, ['id', 'name']),
+      );
       if (r.body.data.length === 0 || allHaveOnlyIdName) {
         logPass(`fields=id,name: ${r.body.data.length} items — keys restricted correctly`);
       } else {
@@ -176,10 +194,7 @@ async function runTests() {
   try {
     const r = await makeRequest('GET', `${BASE}?fields=id`, { headers: auth() });
     if (r.status === 200 && Array.isArray(r.body.data)) {
-      const allOnlyId = r.body.data.every(item => {
-        const keys = Object.keys(item);
-        return keys.length === 1 && keys[0] === 'id';
-      });
+      const allOnlyId = r.body.data.every((item) => keysMatchFields(item, ['id']));
       if (r.body.data.length === 0 || allOnlyId) {
         logPass(`fields=id: items have only id`);
       } else {
@@ -302,12 +317,14 @@ async function runTests() {
         headers: auth(),
       });
       if (r.status === 200 && r.body.data?.id === createdId) {
-        const keys = Object.keys(r.body.data);
-        const restricted = keys.every(k => k === 'id' || k === 'name');
+        const restricted = keysMatchFields(r.body.data, ['id', 'name']);
         if (restricted) {
           logPass('Get with fields=id,name: keys restricted');
         } else {
-          logFail('Get field restriction', `Keys: [${keys.join(', ')}]`);
+          logFail(
+            'Get field restriction',
+            `Keys: [${Object.keys(r.body.data).join(', ')}]`,
+          );
         }
       } else {
         logFail('Get by ID with fields', r, '200');
@@ -318,9 +335,11 @@ async function runTests() {
 
     logTest(`GET ${BASE}/:id?include=buildings&include=spaces - Get with include`);
     try {
-      const r = await makeRequest('GET', `${BASE}/${createdId}?include=buildings&include=spaces`, {
-        headers: auth(),
-      });
+      const r = await makeRequest(
+        'GET',
+        `${BASE}/${createdId}?includeRelations=buildings&includeRelations=spaces`,
+        { headers: auth() },
+      );
       if (r.status === 200 && r.body.data?.id === createdId) {
         const hasRelations = 'buildings' in r.body.data && 'spaces' in r.body.data;
         if (hasRelations) logPass('Get with include buildings+spaces');

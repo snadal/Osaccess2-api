@@ -3,10 +3,12 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDate,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
+import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class StaffCreateAccessPolicyDto {
@@ -139,4 +141,12 @@ export class StaffCreateAccessPolicyDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   isReserved?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'AccessPolicy type: INDIVIDUAL or ACCESS_PROFILE_BASED',
+    enum: ACCESS_POLICY_ENTITY_TYPE_ENUM,
+  })
+  @IsOptional()
+  @IsEnum(ACCESS_POLICY_ENTITY_TYPE_ENUM)
+  type?: ACCESS_POLICY_ENTITY_TYPE_ENUM;
 }

@@ -27,18 +27,14 @@ const envSchema = z.object({
   // Database
   DB_SYNCRONIZE: z.enum(['true', 'false']).default('false'),
   DB_SQL_LOGGING: z.enum(['true', 'false']).default('false'),
-  TENANT_MIGRATIONS_ENABLED: z.enum(['true', 'false']).default('true'),
-  TENANT_MIGRATIONS_TIMEOUT_MS: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(30000),
-  TENANT_MIGRATIONS_CACHE_TTL_MS: z.coerce
+  DB_MIGRATIONS_ENABLED: z.enum(['true', 'false']).default('true'),
+  DB_MIGRATIONS_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
+  DB_MIGRATIONS_CACHE_TTL_MS: z.coerce
     .number()
     .int()
     .positive()
     .default(300000),
-  TENANT_MIGRATIONS_TABLE_NAME: z.string().min(1).default('typeorm_migrations'),
+  DB_MIGRATIONS_TABLE_NAME: z.string().min(1).default('typeorm_migrations'),
 
   // Percentage of total system RAM to use as the memory health-check threshold (0–100).
   // The same percentage is applied to both heap and RSS limits.
@@ -89,10 +85,10 @@ export const {
   OSADMIN_SERVICE_URL_LOCAL,
   DB_SYNCRONIZE,
   DB_SQL_LOGGING,
-  TENANT_MIGRATIONS_ENABLED,
-  TENANT_MIGRATIONS_TIMEOUT_MS,
-  TENANT_MIGRATIONS_CACHE_TTL_MS,
-  TENANT_MIGRATIONS_TABLE_NAME,
+  DB_MIGRATIONS_ENABLED,
+  DB_MIGRATIONS_TIMEOUT_MS,
+  DB_MIGRATIONS_CACHE_TTL_MS,
+  DB_MIGRATIONS_TABLE_NAME,
   HEALTH_MEMORY_PERCENT,
   JWT_SECRET,
   JWT_EXPIRES_IN,

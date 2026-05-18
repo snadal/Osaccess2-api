@@ -176,4 +176,42 @@ describe('GenerateHotelCheckInUseCase', () => {
     expect(result.guestAccessPolicy).toBeDefined();
     expect(result.accessCredentials).toHaveLength(0);
   });
+
+  it('creates keycard credentials without email or phone', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const dto = {
+      ...validDto(),
+      email: undefined,
+      phoneNumber: undefined,
+      accessCredentialTypes: ['ACCESS_KEYCARD_DATA_ON_CARD'],
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'ACCESS_KEYCARD_DATA_ON_CARD',
+      }),
+    );
+  });
+
+  it('passes keycardUid when creating ACCESS_KEYCARD_DATA_ON_LOCK', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const dto = {
+      ...validDto(),
+      email: undefined,
+      phoneNumber: undefined,
+      accessCredentialTypes: ['ACCESS_KEYCARD_DATA_ON_LOCK'],
+      keycardUid: '3C65D3C2',
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'ACCESS_KEYCARD_DATA_ON_LOCK',
+        value: '3C65D3C2',
+      }),
+    );
+  });
 });

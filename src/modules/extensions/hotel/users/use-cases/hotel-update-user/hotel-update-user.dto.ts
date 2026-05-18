@@ -80,14 +80,6 @@ export class HotelUpdateUserDto {
   hasUpkeyAccount?: boolean;
 
   @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  hasRentandpassAccount?: boolean;
-
-  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()

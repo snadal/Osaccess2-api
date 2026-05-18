@@ -21,6 +21,12 @@ export class CreateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
+  hasStaffSchedulersExtension?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
   hasHotelExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })

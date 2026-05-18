@@ -79,4 +79,11 @@ Other core groups may use relative imports into `facilities/` depending on file 
 - Omnilock gateway import: **`POST /gateways/pull-omnilock`** (`PullGatewaysUseCase`) lives under core gateways, not under the facilities extension.
 
 - **`gateway-slots`** was removed from core; gateways are created and updated without an intermediate slot entity.
+
+- **List spaces with nested relations:** `ListSpacesUseCase` joins lock slots via `lockSlots.keys` (TypeORM property on `LockSlot`), not legacy `access-keys` / `accessKeys` names.
+
+- **Space groups membership:** `AddSpacesToSpaceGroupDto` / `RemoveSpacesFromSpaceGroupDto` treat route `id` as optional in the JSON body (`@IsOptional()`), because controllers set `dto.id` from `:id` after validation. Required body field: `spaceIds: number[]`.
+
+- **E2E:** `test/spaces.test.js`, `test/subspaces.test.js`, `test/space-groups.test.js`; pitfalls (cascade delete when moving floor/space) documented in [`test/RBAC-E2E.md`](../../../../test/RBAC-E2E.md).
+
 - Released versions: [`CHANGELOG.md`](../../../../CHANGELOG.md).

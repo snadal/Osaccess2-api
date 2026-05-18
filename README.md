@@ -31,10 +31,10 @@ OSADMIN_SERVICE_URL_LOCAL=http://localhost:56210
 # Base de datos
 DB_SYNCRONIZE=false
 DB_SQL_LOGGING=false
-TENANT_MIGRATIONS_ENABLED=true
-TENANT_MIGRATIONS_TIMEOUT_MS=30000
-TENANT_MIGRATIONS_CACHE_TTL_MS=300000
-TENANT_MIGRATIONS_TABLE_NAME=typeorm_migrations
+DB_MIGRATIONS_ENABLED=true
+DB_MIGRATIONS_TIMEOUT_MS=30000
+DB_MIGRATIONS_CACHE_TTL_MS=300000
+DB_MIGRATIONS_TABLE_NAME=typeorm_migrations
 
 # Health checks
 # Porcentaje de RAM total del sistema usado como límite de memoria (heap y RSS).
@@ -97,6 +97,8 @@ AppModule
 ```
 
 Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para documentación técnica completa.
+
+Flujo público de reserva huésped (código + apertura remota): [guest-reservations/GUEST-RESERVATIONS.md](./src/modules/extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md).
 
 #### **Core Module** (`src/modules/core/`)
 
@@ -194,6 +196,8 @@ La API usa versionado por URI (`/v1`) sin prefijo global adicional.
 - `GET /v1/extensions/iam/session` - Sesión actual (tenant, usuario, ajustes de extensión)
 - `POST /v1/extensions/root/tenant/initialize` - Inicialización de tenant
 - `POST /v1/extensions/hotel/check-in` - Check-in de huésped
+- `GET /v1/extensions/hotel/guest-reservations/:code` - Consulta pública de reserva por código (política + llave móvil)
+- `POST /v1/extensions/hotel/guest-reservations/remote-opening` - Apertura remota pública por código y lock slot
 - `POST /v1/extensions/omnilock/webhook` - Ingesta de eventos Omnilock
 
 ### Gestión de Entidades
@@ -235,6 +239,7 @@ La API usa versionado por URI (`/v1`) sin prefijo global adicional.
 
 - **Swagger UI**: `http://localhost:56220/docs`
 - **Fuente de verdad funcional/técnica**: revisar `ARCHITECTURE.md` y `src/modules/core/CORE.md`
+- **RBAC / permisos de rol**: `src/modules/core/iam/rights/README.md`
 
 > Nota: por la amplitud del servicio, toma Swagger como referencia principal para rutas exactas por módulo.
 
@@ -254,8 +259,14 @@ npm run start:dev
 
 # Ejecutar tests
 npm run test
-npm run test:e2e
+npm run test:e2e              # E2E live (API debe estar corriendo)
+npm run test:rbac:unit        # Unitarios RBAC (rights, interceptor)
+npm run test:rbac:e2e          # E2E rbac-rights.test.js
 ```
+
+Guías: [`test/README.md`](test/README.md) · [`test/RBAC-E2E.md`](test/RBAC-E2E.md) (hallazgos E2E) · [`src/modules/core/iam/rights/README.md`](src/modules/core/iam/rights/README.md)
+
+Suite completa live (`npm run test:e2e`): 28 archivos, ~651 tests — requiere API en marcha; ver troubleshooting en `test/README.md`.
 
 ### Base de Datos
 
@@ -297,6 +308,17 @@ COPY dist ./dist
 EXPOSE 56220
 CMD ["npm", "run", "start:prod"]
 ```
+
+## Migraciones de base de datos (tenant)
+
+Cada BD de tenant usa migraciones TypeORM (`DB_SYNCRONIZE=false`). Al conectar un DataSource se ejecutan las pendientes (`MigrationService`).
+
+### Scripts
+
+- `npm run migration:generate-init` — genera `init_tenant_schema` desde entidades (BD vacía en `DB_*`)
+- `npm run migration:generate --name=<nombre>`
+- `npm run migration:run` — CLI manual contra BD en `DB_*` del `.env`
+- Registrar siempre la clase en `src/migrations/migrations.ts`
 
 ## Monitoreo y Logs
 

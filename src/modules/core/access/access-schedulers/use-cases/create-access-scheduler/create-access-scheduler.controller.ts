@@ -1,5 +1,6 @@
 import { Body, Controller, Post, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -16,6 +17,7 @@ export class CreateAccessSchedulerController {
 
   @Post('access-schedulers')
   @Version('1')
+  @RequireRights('staff.accessSchedulers.create')
   @ApiOperation({ summary: 'Create access scheduler' })
   async createAccessScheduler(
     @Body() createAccessSchedulerDto: CreateAccessSchedulerDto,

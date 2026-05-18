@@ -1,4 +1,5 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
+import { normalizeRights } from 'src/modules/core/iam/rights/rights-catalog';
 import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -24,13 +25,17 @@ export class CreateRoleUseCase {
   ): Promise<CommonSingleResponseDto<Role>> {
     // INPUT DESTRUCTURING
 
-    const { name, userIds, ...rest } = createRoleDto;
+    const { name, userIds, rights, ...rest } = createRoleDto;
 
     // INPUT VALIDATION
 
     ValidationUtils.validateRequiredFields({
       name,
     });
+
+    if (!rights?.length) {
+      throw new BadRequestException('rights must be a non-empty array');
+    }
 
     // REPOSITORY
 
@@ -54,6 +59,7 @@ export class CreateRoleUseCase {
     const createdRoleModel = roleRepository.create({
       name,
       ...rest,
+      rights: normalizeRights(rights),
     });
 
     // SAVE NEW MODEL TO DATABASE

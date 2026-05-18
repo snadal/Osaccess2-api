@@ -55,4 +55,14 @@ export class GetAccessProfileDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
   @IsEnum(ACCESS_PROFILE_ENTITY_INCLUDE_ENUM, { each: true })
   includeRelations?: ACCESS_PROFILE_ENTITY_INCLUDE_ENUM[];
+
+  /** Alias of `includeRelations` (list endpoints use `include`). */
+  @ApiPropertyOptional({
+    enum: ACCESS_PROFILE_ENTITY_INCLUDE_ENUM,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToStringArray(value))
+  @IsEnum(ACCESS_PROFILE_ENTITY_INCLUDE_ENUM, { each: true })
+  include?: ACCESS_PROFILE_ENTITY_INCLUDE_ENUM[];
 }

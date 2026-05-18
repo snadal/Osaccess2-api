@@ -88,7 +88,7 @@ export class ListSpacesUseCase {
       includeRelations?.includes(SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES)
     ) {
       queryBuilder.leftJoinAndSelect('subSpaces.lockSlots', 'lockSlots');
-      queryBuilder.leftJoinAndSelect('lockSlots.access-keys', 'access-keys');
+      queryBuilder.leftJoinAndSelect('lockSlots.keys', 'keys');
     }
 
     // SORTING & ORDERING

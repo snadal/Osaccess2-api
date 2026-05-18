@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class HotelUpdateAccessKeyController {
 
   @Put('extensions/hotel/access-keys/:id')
   @Version('1')
+  @RequireRights('hotel.checkin.update')
   @ApiOperation({
     summary: 'Update hotel management access-key by id',
   })

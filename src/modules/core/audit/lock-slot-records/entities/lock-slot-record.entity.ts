@@ -23,15 +23,25 @@ export enum LOCK_SLOT_RECORD_ENTITY_FIELDS_ENUM {
   IS_ACTIVE = 'isActive',
   LOCK_SLOT = 'lockSlot',
   LOCK_SLOT_ID = 'lockSlotId',
-  ACCESS_KEY = 'accessKey',
-  ACCESS_KEY_ID = 'accessKeyId',
+  ACCESS_KEY = 'key',
+  ACCESS_KEY_ID = 'keyId',
   USER = 'user',
   USER_ID = 'userId',
+  EXTERNAL_ID = 'externalId',
+  SERVER_DATE = 'serverDate',
+  LOCK_DATE = 'lockDate',
+  LOCK_EXTERNAL_ID = 'lockExternalId',
+  TYPE = 'type',
+  IS_SUCCESS = 'isSuccess',
+  KEY_TYPE = 'keyType',
+  KEY_VALUE = 'keyValue',
+  USERNAME = 'username',
 }
 
 export enum LOCK_SLOT_RECORD_ENTITY_INCLUDE_ENUM {
   LOCK_SLOT = 'lockSlot',
-  ACCESS_KEY = 'accessKey',
+  /** TypeORM relation property on LockSlotRecord (not `accessKey`). */
+  ACCESS_KEY = 'key',
   USER = 'user',
 }
 

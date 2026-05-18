@@ -15,6 +15,7 @@ import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/ge
 import { UpdateRoleDto } from 'src/modules/core/iam/roles/use-cases/update-role/update-role.dto';
 import { UpdateRoleUseCase } from 'src/modules/core/iam/roles/use-cases/update-role/update-role.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -30,6 +31,7 @@ export class StaffUpdateRoleController {
 
   @Put('extensions/staff/roles/:id')
   @Version('1')
+  @RequireRights('staff.roles.update')
   @ApiOperation({
     summary: 'Update staff management role by id',
   })

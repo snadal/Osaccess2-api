@@ -10,6 +10,10 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { User } from '../../entities/user.entity';
+import {
+  applyUserRelations,
+  USER_QUERY_ALIAS,
+} from '../../utils/apply-user-relations';
 import { ListUsersDto } from './list-users.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -46,29 +50,34 @@ export class ListUsersUseCase {
 
     // BUILD QUERY
 
-    const queryBuilder = userRepository.createQueryBuilder('user');
+    const queryBuilder = userRepository.createQueryBuilder(USER_QUERY_ALIAS);
 
     // WHERE CONDITIONS
 
     if (ids?.length > 0) {
-      queryBuilder.andWhere('user.id IN (:...ids)', { ids });
+      queryBuilder.andWhere(`${USER_QUERY_ALIAS}.id IN (:...ids)`, { ids });
     }
 
     if (roles?.length > 0) {
       // Filter by role relation (not @RelationId virtual property)
-      queryBuilder.andWhere('user.role IN (:...roleIds)', { roleIds: roles });
+      queryBuilder.andWhere(`${USER_QUERY_ALIAS}.role IN (:...roleIds)`, {
+        roleIds: roles,
+      });
     }
 
     if (extensions?.length > 0) {
-      queryBuilder.andWhere('user.extension IN (:...extensions)', {
-        extensions,
-      });
+      queryBuilder.andWhere(
+        `${USER_QUERY_ALIAS}.extension IN (:...extensions)`,
+        {
+          extensions,
+        },
+      );
     }
 
     if (search?.trim()) {
       const q = `%${search.trim().toLowerCase()}%`;
       queryBuilder.andWhere(
-        '(LOWER(user.name) LIKE :q OR LOWER(user.email) LIKE :q OR LOWER(user.phoneNumber) LIKE :q)',
+        `(LOWER(${USER_QUERY_ALIAS}.name) LIKE :q OR LOWER(${USER_QUERY_ALIAS}.email) LIKE :q OR LOWER(${USER_QUERY_ALIAS}.phoneNumber) LIKE :q)`,
         { q },
       );
     }
@@ -77,7 +86,7 @@ export class ListUsersUseCase {
 
     RepositoryUtils.applyActiveFilter({
       queryBuilder,
-      alias: 'user',
+      alias: USER_QUERY_ALIAS,
       includeDeleted,
     });
 
@@ -86,7 +95,7 @@ export class ListUsersUseCase {
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
       repository: userRepository,
-      alias: 'user',
+      alias: USER_QUERY_ALIAS,
       fields,
     });
 
@@ -97,18 +106,18 @@ export class ListUsersUseCase {
       RepositoryUtils.applySensitiveFields({
         queryBuilder,
         repository: userRepository,
-        alias: 'user',
+        alias: USER_QUERY_ALIAS,
         sensitiveFields,
       });
     }
 
     // INCLUDE RELATIONS
 
-    RepositoryUtils.applyRelations({
+    applyUserRelations({
       queryBuilder,
       repository: userRepository,
-      alias: 'user',
-      relations: includeRelations,
+      alias: USER_QUERY_ALIAS,
+      includeRelations,
     });
 
     // SORTING & ORDERING
@@ -116,7 +125,7 @@ export class ListUsersUseCase {
     RepositoryUtils.applySorting({
       queryBuilder,
       repository: userRepository,
-      alias: 'user',
+      alias: USER_QUERY_ALIAS,
       sort,
       order,
     });

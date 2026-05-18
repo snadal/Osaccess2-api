@@ -700,25 +700,31 @@ Al iniciar la aplicación, `main.ts` valida `JWT_SECRET`:
 | `production` | `JWT_SECRET` ausente o igual a `'your_jwt_secret'` | `logger.error` + `process.exit(1)` |
 | `development` | `JWT_SECRET` igual a `'your_jwt_secret'` | `logger.warn` — continúa |
 
-### Roles y Permisos
+### Roles y permisos (RBAC)
 
-**Roles del Sistema:**
-- `ROOT`: Acceso completo al sistema
-- `ADMIN`: Administrador del tenant
-- `STAFF`: Personal del hotel/edificio
-- `GUEST`: Huésped/cliente
+**Roles de sistema (nombre):** Root, Admin, Operator, Guest — ver seeds en `roles.constants.ts`.
 
-**Guards:**
-- `ApiKeyOrJwtGuard`: Selecciona estrategia según headers disponibles
-- `RolesGuard`: Verifica que el usuario tenga el rol requerido
+**Permisos granulares:** columna `role.rights` (JSONB), catálogo cerrado en `src/modules/core/iam/rights/rights-catalog.ts`. Documentación: [`src/modules/core/iam/rights/README.md`](src/modules/core/iam/rights/README.md).
 
-**Decoradores:**
+**Enforcement HTTP:**
+- `RightsEnforcementInterceptor` (después de cargar `req.user.role` desde BD)
+- `@RequireRights('staff.users.create')` en controladores de mutación
+- Bypass: roles **Root** y **Admin** (`iam-privileged-role.ts`), salvo rights root-only (p. ej. HTTP logs → solo Root)
+- Protección inmutabilidad: `iam-root-protection.ts`
+
+**Guards / estrategias:**
+- `ApiKeyOrJwtGuard`: JWT o API key según headers
+- `RightsGuard`: deprecado; no usar como provider
+
+**Decoradores relevantes:**
 ```typescript
-@Public()                  // Endpoint público (sin autenticación)
-@Roles('ADMIN')            // Requiere rol específico
-@ApiKey()                  // Requiere API key
-@SkipTenantValidation()    // Omite TenantValidationInterceptor (ej: health checks)
+@Public()                  // Sin autenticación
+@RequireRights('staff.users.list')  // RBAC por clave de catálogo
+@ApiKey()                  // API key
+@SkipTenantValidation()    // Sin tenant (health, etc.)
 ```
+
+**Tests:** `npm run test:rbac:unit`, `npm run test:rbac:e2e`, `npm run test:e2e` (28 suites live, ~651 casos) — ver [`test/RBAC-E2E.md`](test/RBAC-E2E.md) (incluye hallazgos: DTOs Staff sin `extension`, settings field names, includes TypeORM, space-groups `id`, password en core, cleanup cascada facilities).
 
 ### Flujo de Autenticación
 
@@ -857,7 +863,9 @@ npm run start:prod       # Inicia en modo producción
 npm run test             # Ejecuta tests unitarios
 npm run test:watch       # Ejecuta tests en modo watch
 npm run test:cov         # Ejecuta tests con cobertura
-npm run test:e2e         # Ejecuta tests end-to-end
+npm run test:e2e         # E2E live (ver test/README.md)
+npm run test:rbac:unit   # Unitarios RBAC
+npm run test:rbac:e2e    # E2E rbac-rights.test.js
 
 # Calidad de código
 npm run lint             # Verifica código con ESLint
@@ -967,25 +975,33 @@ export enum PERMISSION_TYPE_ENUM {
 | Usuario sin perfil | INDIVIDUAL | Opcional | Opcional |
 | Staff | INDIVIDUAL (inicial) | Opcional | 1 año por defecto |
 
-### 12.3 Staff y Permisos
+### 12.3 Staff y políticas de acceso (`AccessPolicy`)
 
-Los usuarios staff tienen una regla especial:
+Los usuarios staff tienen reglas especiales (entidad `AccessPolicy`, no confundir con nomenclatura legacy “permission” en algunos comentarios):
 
-- **Un solo permiso activo** por staff.
-- Al crear un usuario staff, se crea automáticamente un permiso vacío (INDIVIDUAL) con duración de 1 año.
-- Si el staff tiene perfil, el permiso será de tipo PROFILE_BASED.
+- **Una sola política activa** por usuario staff (`ownedAccessPolicies`).
+- Al crear usuario staff (`StaffCreateUserUseCase`), se crea automáticamente una política con validez **1 año**:
+  - **INDIVIDUAL** vacía si no hay perfil o el perfil no tiene entidades.
+  - **ACCESS_PROFILE_BASED** si el usuario tiene `accessProfileId` y el perfil tiene buildings/floors/spaces/subSpaces.
+- Usuarios legacy (p. ej. admin) pueden existir **sin** política ni perfil; la web y `StaffGenerateUserAccessCredentialsUseCase` pueden crear una INDIVIDUAL vacía bajo demanda.
 
-```typescript
-// Validación en CreatePermissionUseCase
-if (owner.extension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
-  const activePermissions = owner.ownedPermissions?.filter(p => p.isActive !== false);
-  if (activePermissions && activePermissions.length > 0) {
-    throw new UnprocessableEntityException(
-      'Staff users can only have one active permission.'
-    );
-  }
-}
-```
+**Modos:**
+
+| Modo | Perfil obligatorio | Infraestructura |
+|------|-------------------|-----------------|
+| `INDIVIDUAL` | No | En la política (editable en web) |
+| `ACCESS_PROFILE_BASED` | Sí (`accessProfileId`) | Sincronizada desde el perfil al generar credenciales / actualizar |
+
+**Generación de credenciales** (`StaffGenerateUserAccessCredentialsUseCase`):
+
+1. Carga usuario staff con `ownedAccessPolicies` y opcionalmente `accessProfile`.
+2. Si existe política **INDIVIDUAL** → se usa tal cual (no exige perfil).
+3. Si existe política **ACCESS_PROFILE_BASED** y hay perfil → actualiza infra desde el perfil.
+4. Si no hay política y hay perfil → crea política con entidades del perfil.
+5. Si no hay política ni perfil → crea **INDIVIDUAL** vacía (1 año).
+6. Crea credenciales (MOBILE_ACCESS_KEY, PIN_CODE, tarjetas) sobre esa política.
+
+**Controllers staff GET por id:** usar siempre el DTO completo en `@Query()` (p. ej. `StaffGetUserDto`, `StaffGetAccessPolicyDto`), **no** `Omit<Dto, 'id'>`, para que `ValidationPipe` transforme arrays (`includeRelations`, `ownerIds`, etc.).
 
 ### 12.4 Validación para Métodos
 
@@ -1082,12 +1098,14 @@ Notas:
    - Dispara notificación por plantilla/email.
 
 4. **Staff extension**
-   - CRUD de usuarios staff y artefactos de acceso.
-   - Generación de credenciales basada en profile/policies.
+   - CRUD de usuarios staff, roles, perfiles, políticas y credenciales (`/extensions/staff/*`).
+   - Política individual o por perfil; una política activa por usuario.
+   - Generación de credenciales: soporta staff **sin** perfil (política INDIVIDUAL); sincroniza desde perfil solo en modo ACCESS_PROFILE_BASED.
 
 5. **Hotel extension**
    - Check-in E2E (guest + policy + credenciales).
    - Reuso de guest por email cuando aplica.
+   - **Guest reservations (público)**: `GET/POST` bajo `/extensions/hotel/guest-reservations/*` — consulta por código de política reservada y apertura remota validada contra llaves de la credencial móvil. Ver [`src/modules/extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md`](src/modules/extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md).
 
 6. **Facilities extension**
    - Pull/sync de gateways Omnilock hacia Core (`POST /v1/gateways/pull-omnilock`).
@@ -1125,7 +1143,11 @@ Notas:
 - `src/modules/extensions/root/use-cases/root-initialize-tenant/root-initialize-tenant.use-case.ts`
 - `src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.use-case.ts`
 - `src/modules/extensions/staff/users/use-cases/staff-generate-user-access-credentials/staff-generate-user-access-credentials.use-case.ts`
+- `src/modules/extensions/staff/users/use-cases/staff-create-user/staff-create-user.use-case.ts`
+- `src/modules/core/access/access-policies/use-cases/list-access-policy/list-access-policy.use-case.ts` (filtro `ownerIds` vía join)
 - `src/modules/extensions/omnilock/use-cases/webhook/omnilock-extension-webhook.use-case.ts`
+
+**Web (staff UI):** [`osaccess2-web/src/modules/staff/README.md`](../osaccess2-web/src/modules/staff/README.md) — flujo formulario, bloques de detalle, credenciales reutilizables, i18n y tests.
 
 ---
 

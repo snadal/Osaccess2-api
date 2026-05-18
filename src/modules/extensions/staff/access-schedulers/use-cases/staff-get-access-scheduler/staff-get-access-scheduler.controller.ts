@@ -29,10 +29,10 @@ export class StaffGetAccessSchedulerController {
   })
   async getStaffAccessSchedulerById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<GetAccessSchedulerDto, 'id'>,
+    @Query() query: GetAccessSchedulerDto,
   ): Promise<CommonSingleResponseDto<AccessScheduler>> {
     const response = await this.getAccessSchedulerUseCase.execute({
-      ...(query as any),
+      ...query,
       id,
     });
 

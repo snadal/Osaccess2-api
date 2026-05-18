@@ -1,9 +1,5 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { assertProtectedRoleNotMutable } from 'src/modules/core/iam/iam-root-protection';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -46,9 +42,7 @@ export class DeleteRoleUseCase {
       throw new NotFoundException(`Role with id ${id} not found.`);
     }
 
-    if (existingRole.name?.toUpperCase() === 'ROOT') {
-      throw new ForbiddenException('The root role cannot be deleted.');
-    }
+    assertProtectedRoleNotMutable(existingRole, 'delete');
 
     // SOFT DELETE MODEL (set isActive to false)
 

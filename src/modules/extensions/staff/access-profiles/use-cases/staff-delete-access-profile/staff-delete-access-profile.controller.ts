@@ -12,6 +12,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { DeleteAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/delete-access-profile/delete-access-profile.use-case';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -25,6 +26,7 @@ export class StaffDeleteAccessProfileController {
 
   @Delete('extensions/staff/access-profiles/:id')
   @Version('1')
+  @RequireRights('staff.accessProfiles.delete')
   @ApiOperation({
     summary: 'Delete staff management access-profile by id',
   })

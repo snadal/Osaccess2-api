@@ -79,7 +79,18 @@
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
 
-const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
+const {
+  log,
+  logTest,
+  logPass,
+  logFail,
+  logFailWithResponse,
+  makeRequest,
+  printSummary,
+  printHeader,
+  exit,
+  handleFatalError,
+} = createTestContext();
 
 async function runTests() {
   printHeader('Spaces E2E Tests');
@@ -621,7 +632,10 @@ async function runTests() {
 
         if (response.status === 200) {
           logPass('Space floor updated successfully');
-          // Cleanup second floor
+          await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
+            headers: authHeaders,
+            body: { floorId: createdFloorId },
+          });
           await makeRequest('DELETE', `/v1/floors/${newFloorId}`, { headers: authHeaders });
         } else {
           logFailWithResponse('Update space floor', response, '200');

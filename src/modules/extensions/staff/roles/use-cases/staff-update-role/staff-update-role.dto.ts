@@ -1,12 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
-  IsBoolean,
+  IsArray,
   IsNumber,
   IsOptional,
   IsString,
   MinLength,
 } from 'class-validator';
+import { IsValidRights } from 'src/modules/core/iam/rights/validators/is-valid-rights.validator';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 /** Request body for {@code PUT .../extensions/staff/roles/:id}. Resource id is only in the URL path, not in JSON. */
@@ -20,103 +21,15 @@ export class StaffUpdateRoleDto {
   name?: string;
 
   @ApiPropertyOptional({
-    type: Boolean,
+    type: String,
+    isArray: true,
+    description: 'IAM rights granted to this role',
   })
   @IsOptional()
-  @IsBoolean()
-  staffMemberEdit?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  staffMemberCreate?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  staffMemberDelete?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  staffMemberList?: boolean;
-
-  // ACCESS_PROFILE
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  accessProfileEdit?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  accessProfileCreate?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  accessProfileDelete?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-  })
-  @IsOptional()
-  @IsBoolean()
-  accessProfileList?: boolean;
-
-  // HOTEL EXTENSION
-  @ApiPropertyOptional({
-    type: Boolean,
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  hotelEdit?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  hotelCreate?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  hotelDelete?: boolean;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  hotelList?: boolean;
-
-  // OPENING LIST
-  @ApiPropertyOptional({
-    type: Boolean,
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  openingList?: boolean;
+  @IsArray()
+  @IsString({ each: true })
+  @IsValidRights()
+  rights?: string[];
 
   @ApiPropertyOptional({
     type: Number,

@@ -8,6 +8,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -22,6 +23,7 @@ export class DeleteCardReaderController {
 
   @Delete('card-readers/:id')
   @Version('1')
+  @RequireRights('facilities.devices.delete')
   @ApiOperation({
     summary: 'Delete card reader by id',
   })

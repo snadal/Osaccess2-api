@@ -15,6 +15,7 @@ import { GetAccessSchedulerUseCase } from 'src/modules/core/access/access-schedu
 import { UpdateAccessSchedulerDto } from 'src/modules/core/access/access-schedulers/use-cases/update-access-scheduler/update-access-scheduler.dto';
 import { UpdateAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/update-access-scheduler/update-access-scheduler.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -30,6 +31,7 @@ export class StaffUpdateAccessSchedulerController {
 
   @Put('extensions/staff/access-schedulers/:id')
   @Version('1')
+  @RequireRights('staff.accessSchedulers.update')
   @ApiOperation({
     summary: 'Update staff access scheduler by id',
   })

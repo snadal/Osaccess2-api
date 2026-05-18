@@ -121,4 +121,14 @@ export class GenerateHotelCheckInDto {
   @IsArray()
   @IsEnum(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM, { each: true })
   accessCredentialTypes?: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM[];
+
+  @ApiPropertyOptional({
+    description:
+      'Card UID for ACCESS_KEYCARD_DATA_ON_LOCK. Required when that type is included in accessCredentialTypes.',
+    type: String,
+    example: '3C65D3C2',
+  })
+  @IsOptional()
+  @IsString()
+  keycardUid?: string;
 }

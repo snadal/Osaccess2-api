@@ -14,6 +14,13 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 
 import { CheckHealthUseCase } from './use-cases/check-health/check-health.use-case';
 
+export interface HealthCheckResponse {
+  status: 'ok' | 'error';
+  service: string;
+  timestamp: string;
+  checks: Record<string, unknown>;
+}
+
 @SwaggerDecorator('Health')
 @Controller('health')
 export class HealthController {
@@ -27,13 +34,16 @@ export class HealthController {
   @ApiOperation({ summary: 'Health check' })
   async check(
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ status: 'ok' | 'error'; checks: Record<string, unknown> }> {
-    const { isHealthy, checks } = await this.checkHealthUseCase.execute();
+  ): Promise<HealthCheckResponse> {
+    const { isHealthy, service, timestamp, checks } =
+      await this.checkHealthUseCase.execute();
 
     res.status(isHealthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE);
 
     return {
       status: isHealthy ? 'ok' : 'error',
+      service,
+      timestamp,
       checks,
     };
   }

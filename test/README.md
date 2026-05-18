@@ -1,263 +1,181 @@
-# Testing Guide - Tests E2E Independientes
+# Guía de tests E2E (live server)
 
-Esta guía explica cómo ejecutar los tests end-to-end (e2e) para el DOSAccessService. Los tests son scripts JavaScript independientes que hacen requests HTTP directamente al backend que debe estar corriendo.
+Scripts Node independientes que llaman a la API **ya en ejecución** (`npm run start:dev`). No levantan Nest ni TypeORM por sí mismos.
 
-## 📋 Prerrequisitos
+Documentación RBAC detallada: **[RBAC-E2E.md](./RBAC-E2E.md)**.  
+Códigos HTTP esperados: **[HTTP_STATUS_CODES.md](./HTTP_STATUS_CODES.md)**.
 
-Antes de ejecutar los tests, asegúrate de tener:
+## Prerrequisitos
 
-- ✅ Node.js instalado (v18+ para soporte nativo de fetch)
-- ✅ El backend corriendo en el puerto configurado (por defecto: `http://localhost:56220`)
-- ✅ Base de datos configurada y corriendo
-- ✅ Datos de prueba en la base de datos (ver sección de datos requeridos)
+- Node.js 18+ (fetch nativo)
+- API en `http://localhost:56220` (o `API_URL`)
+- Tenant y usuario root/admin según [`config.js`](./config.js)
 
-## 🚀 Ejecutar Tests
-
-### Ejecutar Todos los Tests
-
-Ejecuta todos los tests e2e:
+## Comandos
 
 ```bash
-cd DOSAccessService
-npm run test:e2e
-```
+npm run test:e2e              # run-all.js — todas las suites live
+npm run test:rbac:unit          # Jest — rights, interceptor, root protection
+npm run test:rbac:e2e           # rbac-rights.test.js
+npm run test:e2e:health:live    # health.test.js
+npm run test:e2e:migrations:live
 
-### Ejecutar Tests Específicos
-
-Ejecuta solo los tests de autenticación:
-
-```bash
-npm run test:e2e:auth
-```
-
-Ejecuta solo el test de health check:
-
-```bash
-npm run test:e2e:health
-```
-
-### Ejecutar Tests Manualmente
-
-También puedes ejecutar los tests directamente con Node.js:
-
-```bash
-# Test de autenticación
+# Suites individuales
 node test/auth.test.js
-
-# Test de health check
-node test/health.test.js
-
-# Todos los tests
-node test/run-all.js
+node test/staff-roles.test.js
+node test/rbac-rights.test.js
+node test/staff-users.test.js
 ```
 
-### Configurar URL del Backend
+### Variables de entorno
 
-Por defecto, los tests apuntan a `http://localhost:56220`. Puedes cambiar esto usando la variable de entorno `API_URL`:
+| Variable | Default | Uso |
+|----------|---------|-----|
+| `API_URL` | `http://localhost:56220` | Base URL |
+| `TENANT_ID` | `danielbarreto` | Header `x-tenant-id` |
+| `ADMIN_EMAIL` | `root@omnitecsystems.com` | Login E2E |
+| `ADMIN_PASSWORD` | (ver `config.js`) | Login E2E |
 
 ```bash
-# Windows (PowerShell)
-$env:API_URL="http://localhost:3000"; npm run test:e2e
-
-# Windows (CMD)
-set API_URL=http://localhost:3000 && npm run test:e2e
-
-# Linux/Mac
-API_URL=http://localhost:3000 npm run test:e2e
+API_URL=http://localhost:56220 TENANT_ID=mi-tenant npm run test:e2e
 ```
 
-## 📁 Archivos de Test
-
-### `auth.test.js`
-
-Tests end-to-end para los endpoints de autenticación.
-
-**Escenarios Probados:**
-
-- ✅ Login exitoso
-- ✅ Fallos por errores de validación (400)
-- ✅ Fallos por credenciales inválidas (401)
-- ✅ Fallos por tenant faltante (404) o tenant no resoluble (503)
-
-**Códigos de Error (Mejores Prácticas):**
-
-| Escenario                   | Código | Explicación                                 |
-| --------------------------- | ------ | ------------------------------------------- |
-| Formato de email inválido   | 400    | Bad Request - Error de validación           |
-| Campos faltantes            | 400    | Bad Request - Error de validación           |
-| Usuario no existe           | 401    | Unauthorized - Error de autenticación       |
-| Password incorrecto         | 401    | Unauthorized - Error de autenticación       |
-| Cuenta sin permisos         | 403    | Forbidden - Usuario sin acceso              |
-| Tenant inexistente / no resoluble | 404 o 503 | Not Found (dominio) o Service Unavailable (p. ej. fallo al resolver tenant / OSAdmin) |
-| Header x-tenant-id faltante | 404    | Not Found - Recurso requerido no encontrado |
-
-### `health.test.js`
-
-Test básico de health check de la aplicación.
-
-**Escenarios Probados:**
-
-- ✅ Health check retorna 200
-
-### `config.js`
-
-Archivo de configuración que define la URL base del API. Puede ser sobrescrito con la variable de entorno `API_URL`.
-
-### `run-all.js`
-
-Script que ejecuta todos los tests en secuencia y muestra un resumen final.
-
-## 🗄️ Datos Requeridos en la Base de Datos
-
-Para que los tests de autenticación pasen, asegúrate de que existan los siguientes datos:
-
-1. **Tenant (`x-tenant-id`):** el valor por defecto está en `test/config.js` (`TENANT_ID`, p. ej. `danielbarreto`). Debe existir y estar provisionado para que el backend pueda resolver la base del tenant.
-
-2. **Usuario:**
-   - Email y contraseña: `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `test/config.js` (por defecto `root@omnitecsystems.com` / `JM0AUTJ6`)
-   - Debe tener al menos una cuenta habilitada:
-     - `hasOSAccessAccount = true`, O
-     - `hasUpkeyAccount = true`, O
-     - `hasRentandpassAccount = true`
-
-## 🐛 Solución de Problemas
-
-### Tests Fallan con Error de Conexión
-
-**Problema:** Los tests no pueden conectarse al backend.
-
-**Soluciones:**
-
-1. Verifica que el backend esté corriendo
-2. Verifica que el puerto sea el correcto (por defecto: 56220)
-3. Verifica la URL en `test/config.js` o la variable de entorno `API_URL`
-4. Verifica que no haya un firewall bloqueando la conexión
-
-### Tests Fallan con "Tenant not found"
-
-**Problema:** El tenant configurado en `TENANT_ID` no existe o no se puede resolver.
-
-**Soluciones:**
-
-1. Crea o provisiona el tenant (subdominio / OSAdmin según tu entorno)
-2. Asegúrate de que el valor de `x-tenant-id` coincida con `TENANT_ID` en `test/config.js` o con la variable de entorno `TENANT_ID`
-
-### Tests Fallan con "User not found" o "Invalid credentials"
-
-**Problema:** El usuario de prueba no existe o la contraseña es incorrecta.
-
-**Soluciones:**
-
-1. Crea el usuario con el email definido en `ADMIN_EMAIL`
-2. Asegúrate de que la contraseña coincida con `ADMIN_PASSWORD` (hasheada en base de datos con bcrypt)
-3. Asegúrate de que el usuario tenga al menos un tipo de cuenta habilitado
-4. Verifica que el usuario esté activo (`isActive = true`)
-
-### Tests Timeout
-
-**Problema:** Los tests tardan demasiado o hacen timeout.
-
-**Soluciones:**
-
-1. Verifica el rendimiento de la base de datos
-2. Verifica la latencia de red
-3. Verifica que el backend esté respondiendo correctamente
-4. Revisa si hay bloqueos en la base de datos o consultas de larga duración
-
-## 📊 Salida de los Tests
-
-### Ejecución Exitosa
+## Estructura del directorio
 
 ```
-═══════════════════════════════════════════════════════════
-🚀 Iniciando Tests E2E de Autenticación
-📍 URL Base: http://localhost:56220
-═══════════════════════════════════════════════════════════
-
-🧪 POST /v1/extensions/iam/auth/login - Login Exitoso
-  ✅ Login exitoso con credenciales válidas
-
-🧪 POST /v1/extensions/iam/auth/login - Email Inválido (400)
-  ✅ Falla con email inválido (formato incorrecto)
-
-...
-
-═══════════════════════════════════════════════════════════
-📊 Resumen de Tests
-═══════════════════════════════════════════════════════════
-✅ Pasados: 10
-❌ Fallidos: 0
-📈 Total: 10
+test/
+├── config.js              # URL, tenant, credenciales
+├── common.js              # makeRequest, logPass/Fail, resúmenes
+├── run-all.js             # Orquestador + wait health + log/
+├── helpers/
+│   └── e2e-cleanup.js     # Registry usuarios/roles/buildings → cleanup
+├── fixtures/
+│   └── e2e-role-rights.js # Rights válidos mínimos para POST roles
+├── auth.test.js
+├── health.test.js
+├── migrations.test.js
+├── rbac-rights.test.js    # RBAC integración
+├── staff-roles.test.js    # CRUD roles + rights + cleanup
+├── staff-*.test.js        # Resto extensión Staff
+├── hotel-*.test.js        # Extensión Hotel
+└── …                      # Core: buildings, spaces, settings, …
 ```
 
-### Ejecución con Fallos
+## `run-all.js`
 
-```
-═══════════════════════════════════════════════════════════
-📊 Resumen de Tests
-═══════════════════════════════════════════════════════════
-✅ Pasados: 8
-❌ Fallidos: 2
-📈 Total: 10
+1. Espera `/v1/health` (hasta 30 s).
+2. Ejecuta suites en orden (spawn por archivo).
+3. Escribe resumen y `test/log/e2e-<timestamp>.txt`.
 
-❌ Tests Fallidos:
-  1. Login exitoso
-     Error: Esperado 200, recibido 401
-  2. Email inválido
-     Error: Esperado 400, recibido 200
-```
+**No incluye** (sin HTTP core activo): `email-templates.test.js`, `incidence-reports.test.js`.
 
-## 🔍 Debugging
+## Convenciones
 
-### Agregar Logs en los Tests
-
-Puedes modificar los archivos de test para agregar más información de debug:
+### Respuestas HTTP
 
 ```javascript
-const { TENANT_ID, ADMIN_EMAIL, ADMIN_PASSWORD } = require('./config');
-
-const response = await makeRequest('POST', '/v1/extensions/iam/auth/login', {
-  headers: { 'x-tenant-id': TENANT_ID },
-  body: {
-    email: ADMIN_EMAIL,
-    password: ADMIN_PASSWORD,
-  },
-});
-
-console.log('Response status:', response.status);
-console.log('Response body:', JSON.stringify(response.body, null, 2));
+const response = await makeRequest('GET', '/v1/health');
+// response.status — número HTTP
+// response.body   — JSON parseado (usar esto)
+// response.headers
 ```
 
-### Verificar Estado de la Base de Datos
+### Cleanup de datos creados
 
-Verifica que los datos de prueba existan:
+**Regla:** si un test crea tenant data (usuarios, roles, edificios), debe borrarlos al final.
 
-```sql
--- Ajusta el nombre de tabla/columna según tu esquema
-SELECT * FROM tenant WHERE subdomain = 'danielbarreto';
+Patrón recomendado:
 
--- Verificar usuario
-SELECT * FROM "user" WHERE email = 'root@omnitecsystems.com';
+```javascript
+const { createEntityRegistry } = require('./helpers/e2e-cleanup');
+const registry = createEntityRegistry({ makeRequest, authHeaders });
+
+try {
+  // … tests que hacen POST y registry.trackRole(id)
+} finally {
+  await registry.cleanup(adminToken);
+  printSummary();
+  exit();
+}
 ```
 
-## 📝 Mejores Prácticas
+Referencias: `rbac-rights.test.js`, `staff-roles.test.js`.
 
-1. **Independencia:** Cada test es independiente y no depende de otros tests
-2. **Backend Separado:** El backend debe estar corriendo por separado antes de ejecutar los tests
-3. **Datos de Prueba:** Usa datos de prueba específicos que no entren en conflicto con otros tests
-4. **Aserciones:** Los tests verifican tanto códigos de estado como estructura de respuesta
-5. **Mensajes de Error:** Los tests verifican que los mensajes de error contengan el contenido esperado
+### Autenticación
 
-## 🔗 Documentación Relacionada
+Login estándar:
 
-- [Node.js Fetch API](https://nodejs.org/api/globals.html#fetch)
-- [NestJS Documentation](https://docs.nestjs.com/)
+```javascript
+POST /v1/extensions/iam/auth/login
+Headers: x-tenant-id, Content-Type: application/json
+Body: { email, password }
+→ accessToken en body (no dentro de data)
+```
 
-## 📞 Soporte
+Sesión actual: `GET /v1/extensions/iam/session` → `body.data.user`, `body.data.settings`.
 
-Si encuentras problemas no cubiertos en esta guía:
+### Rutas Staff vs core legacy
 
-1. Revisa la salida de los tests para mensajes de error específicos
-2. Verifica la configuración de la base de datos y variables de entorno
-3. Revisa el código de los tests para entender el comportamiento esperado
-4. Consulta la documentación principal del proyecto
+Ver tabla en [RBAC-E2E.md](./RBAC-E2E.md#rutas-http-en-tests-e2e). Los tests que aún usan `/v1/users` (sin prefijo extension) para CRUD fallarán con **404**; excepción documentada: `PUT /v1/users/:id/password` sigue en core.
+
+### Permisos y contraseña
+
+| Operación | Ruta | Permiso típico |
+|-----------|------|----------------|
+| Cambiar contraseña | `PUT /v1/users/:id/password` | `staff.users.update` |
+| Actualizar usuario staff | `PUT /v1/extensions/staff/users/:id` | `staff.users.update` |
+
+Los tests de “update con token del usuario creado” validan **403** si el rol no incluye ese permiso.
+
+## Suites principales
+
+| Suite | Enfoque |
+|-------|---------|
+| `auth.test.js` | Login IAM, tenant, validación |
+| `health.test.js` | `GET /v1/health`, forma JSON |
+| `staff-roles.test.js` | Roles + `rights` JSONB, protección Root/Admin |
+| `rbac-rights.test.js` | Enforcement 403, bypass, presets |
+| `staff-users.test.js` | Usuarios STAFF |
+| `roles.test.js` | Core `/v1/roles` (requiere `rights` en POST) |
+| `buildings.test.js` / `spaces.test.js` | Facilities |
+
+## Datos en base de datos
+
+1. **Tenant** acorde a `TENANT_ID`.
+2. **Usuario** `ADMIN_EMAIL` con contraseña `ADMIN_PASSWORD` y al menos una cuenta OSAccess activa.
+3. **Roles seed:** Root, Admin, Operator, Guest (para tests de protección).
+
+## Solución de problemas
+
+| Síntoma | Causa habitual |
+|---------|----------------|
+| `fetch failed` | API caída o reiniciando (hot-reload); reintentar tras health 200 |
+| 404 en CRUD usuarios | Ruta core; usar `/v1/extensions/staff/users` o hotel |
+| 404 en `.../staff/users/:id/password` | Usar `PUT /v1/users/:id/password` (core) |
+| 400 `property extension should not exist` | Quitar `extension` del body en endpoints Staff |
+| 400 al crear rol | Falta `rights: string[]` válidos del catálogo |
+| 400 settings “should not exist” | Nombres de campo obsoletos; ver [RBAC-E2E.md § Settings](./RBAC-E2E.md#settings-v1settings) |
+| 400 space-groups “id must be a number” | Bug DTO: `id` no debe ser obligatorio en body (ver hallazgos) |
+| 400 `include=accessKeys` | Usar `include=keys` en access-credentials |
+| 403 al asignar usuario a rol | No usar Root; crear usuario de prueba |
+| 404 tras test “change floor/space” | Revertir entidad antes de borrar floor/space temporal |
+| 403 update user con token propio | Falta `staff.users.update`; esperar 403 en test |
+| Health test falla forma | Usar `response.body`, no `response.data` |
+| Muchos fallos tras deploy | Ejecutar migraciones tenant; revisar `TENANT_ID` |
+
+**Hallazgos detallados:** [RBAC-E2E.md — Hallazgos y trampas frecuentes](./RBAC-E2E.md#hallazgos-y-trampas-frecuentes-e2e).
+
+**Última pasada completa:** 28 archivos, 651 tests (`npm run test:e2e`).
+
+## Tests Jest (no live)
+
+```bash
+npm run test:e2e:jest           # health + migrations in-process
+npm run test:e2e:migrations     # alias migrations jest
+```
+
+## Enlaces
+
+- [RBAC en API](../src/modules/core/iam/rights/README.md)
+- [RBAC E2E](./RBAC-E2E.md)
+- [README principal](../README.md)

@@ -1,5 +1,6 @@
 import { Controller, Delete, Param, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -15,6 +16,7 @@ export class DeleteAccessCredentialController {
 
   @Delete('access-credentials/:id')
   @Version('1')
+  @RequireRights('staff.users.delete')
   @ApiOperation({
     summary: 'Delete access-credential by ID',
   })

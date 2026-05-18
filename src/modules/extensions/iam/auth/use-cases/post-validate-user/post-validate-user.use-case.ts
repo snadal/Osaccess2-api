@@ -59,13 +59,7 @@ export class PostValidateUserUseCase {
     }
 
     // If at least one account is true, allow; if all accounts are false, throw error.
-    if (
-      !(
-        user.hasOSAccessAccount ||
-        user.hasUpkeyAccount ||
-        user.hasRentandpassAccount
-      )
-    ) {
+    if (!(user.hasOSAccessAccount || user.hasUpkeyAccount)) {
       throw new ForbiddenException(
         `Invalid account. Please contact the administrator for assistance and make sure you have a valid account.`,
       );

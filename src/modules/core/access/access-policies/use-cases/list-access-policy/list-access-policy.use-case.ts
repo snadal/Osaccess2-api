@@ -6,6 +6,7 @@ import {
 } from 'src/shared/common/dto/common-pagination.dto';
 import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
+import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
@@ -25,16 +26,23 @@ export class ListAccessPolicyUseCase {
     // INPUT DESTRUCTURING
 
     const {
-      ids,
+      ids: rawIds,
+      ownerIds: rawOwnerIds,
       includeDeleted,
       fields,
       include,
-      extensions,
+      extensions: rawExtensions,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
     } = listAccessPolicyDto;
+
+    const ids = ClassTransformerUtils.transformToNumberArray(rawIds);
+    const ownerIds = ClassTransformerUtils.transformToNumberArray(rawOwnerIds);
+    const extensions = ClassTransformerUtils.transformToStringArray(
+      rawExtensions,
+    ) as typeof listAccessPolicyDto.extensions;
 
     // REPOSITORY
 
@@ -50,6 +58,16 @@ export class ListAccessPolicyUseCase {
 
     if (ids?.length > 0) {
       queryBuilder.andWhere('accessPolicy.id IN (:...ids)', { ids });
+    }
+
+    if (ownerIds.length > 0) {
+      // Filter via owner relation — ownerId is a @RelationId, not a direct QB column.
+      queryBuilder.innerJoin(
+        'accessPolicy.owner',
+        'policyOwner',
+        'policyOwner.id IN (:...ownerIds)',
+        { ownerIds },
+      );
     }
 
     if (extensions?.length > 0) {

@@ -82,10 +82,20 @@
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
+const { E2E_MINIMAL_ROLE_RIGHTS } = require('./fixtures/e2e-role-rights');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
 const DEFAULT_EXTENSION = 'STAFF';
+
+/** Valid POST /v1/roles body (rights required since RBAC). */
+function roleCreateBody(overrides = {}) {
+  return {
+    extension: DEFAULT_EXTENSION,
+    rights: E2E_MINIMAL_ROLE_RIGHTS,
+    ...overrides,
+  };
+}
 
 async function runTests() {
   printHeader('Exhaustive Roles E2E Tests');
@@ -138,23 +148,29 @@ async function runTests() {
   log('[SETUP] Get User ID for Testing', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  logTest('GET /v1/users - Get User ID for Testing');
+  logTest('POST /v1/extensions/staff/users - Create User for Role Tests');
   try {
-    const response = await makeRequest('GET', '/v1/users?limit=1', {
+    const response = await makeRequest('POST', '/v1/extensions/staff/users', {
       headers: {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
       },
+      body: {
+        name: `RoleTestUser_${Date.now()}`,
+        email: `role-test-${Date.now()}@example.com`,
+        password: 'Password123!',
+        hasOSAccessAccount: true,
+      },
     });
 
-    if (response.status === 200 && response.body.data && response.body.data.length > 0) {
-      createdUserId = response.body.data[0].id;
-      logPass(`Found user ID for testing: ${createdUserId}`);
+    if (response.status === 201 && response.body.data?.id) {
+      createdUserId = response.body.data.id;
+      logPass(`Created user for role tests: ${createdUserId}`);
     } else {
-      logFail('Get user ID', 'No users found');
+      logFail('Create user for role tests', `Status: ${response.status}`);
     }
   } catch (error) {
-    logFail('Get user ID', error.message);
+    logFail('Create user for role tests', error.message);
   }
 
   // ==========================================
@@ -172,10 +188,7 @@ async function runTests() {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
       },
-      body: {
-        extension: DEFAULT_EXTENSION,
-        name: testRoleName,
-      },
+      body: roleCreateBody({ name: testRoleName }),
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
@@ -249,8 +262,15 @@ async function runTests() {
   log('[SECTION] Update Permissions (Preserve User)', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
+  const profileRights = [
+    'staff.accessProfiles.list',
+    'staff.accessProfiles.create',
+    'staff.accessProfiles.update',
+    'staff.accessProfiles.delete',
+  ];
+
   if (createdRoleId) {
-    logTest('PUT /v1/roles/:id - Update Permissions');
+    logTest('PUT /v1/roles/:id - Update rights');
     try {
       const response = await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
         headers: {
@@ -258,17 +278,14 @@ async function runTests() {
           'Authorization': `Bearer ${adminToken}`,
         },
         body: {
-          profileCreate: true,
-          profileEdit: true,
-          profileList: true,
-          profileDelete: true,
+          rights: profileRights,
         },
       });
 
       if (response.status === 200 && response.body.data) {
-        logPass('Permissions updated successfully');
+        logPass('Rights updated successfully');
         
-        // Verify permissions were updated AND user was preserved
+        // Verify rights were updated AND user was preserved
         const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
           headers: {
             'x-tenant-id': TENANT_ID,
@@ -278,22 +295,20 @@ async function runTests() {
 
         if (getResponse.status === 200 && getResponse.body.data) {
           const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
-          const hasPermissions = getResponse.body.data.profileCreate === true &&
-                                 getResponse.body.data.profileEdit === true &&
-                                 getResponse.body.data.profileList === true &&
-                                 getResponse.body.data.profileDelete === true;
+          const roleRights = getResponse.body.data.rights || [];
+          const hasRights = profileRights.every((r) => roleRights.includes(r));
           
-          if (hasUser && hasPermissions) {
-            logPass(`Verified: Permissions updated, User ID ${createdUserId} preserved`);
+          if (hasUser && hasRights) {
+            logPass(`Verified: Rights updated, User ID ${createdUserId} preserved`);
           } else {
-            logFail('Verify permissions and user preserved', `User preserved: ${hasUser}, Permissions updated: ${hasPermissions}`);
+            logFail('Verify rights and user preserved', `User preserved: ${hasUser}, Rights updated: ${hasRights}`);
           }
         }
       } else {
-        logFail('Update permissions', `Expected 200, received ${response.status}`);
+        logFail('Update rights', `Expected 200, received ${response.status}`);
       }
     } catch (error) {
-      logFail('Update permissions', error.message);
+      logFail('Update rights', error.message);
     }
   }
 
@@ -440,10 +455,7 @@ async function runTests() {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
           },
-          body: {
-            extension: DEFAULT_EXTENSION,
-            name: duplicateName,
-          },
+          body: roleCreateBody({ name: duplicateName }),
         });
 
         if (response.status === 409 || response.status === 400) {
@@ -474,10 +486,7 @@ async function runTests() {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
       },
-      body: {
-        extension: DEFAULT_EXTENSION,
-        name: caseInsensitiveRoleNameUpper,
-      },
+      body: roleCreateBody({ name: caseInsensitiveRoleNameUpper }),
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
@@ -509,10 +518,7 @@ async function runTests() {
           'x-tenant-id': TENANT_ID,
           'Authorization': `Bearer ${adminToken}`,
         },
-        body: {
-          extension: DEFAULT_EXTENSION,
-          name: caseInsensitiveRoleNameLower,
-        },
+        body: roleCreateBody({ name: caseInsensitiveRoleNameLower }),
       });
 
       if (response.status === 409 || response.status === 400) {
@@ -551,10 +557,7 @@ async function runTests() {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
       },
-      body: {
-        extension: DEFAULT_EXTENSION,
-        name: secondRoleName,
-      },
+      body: roleCreateBody({ name: secondRoleName }),
     });
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
@@ -619,10 +622,7 @@ async function runTests() {
         'x-tenant-id': TENANT_ID,
         'Authorization': `Bearer ${adminToken}`,
       },
-      body: {
-        extension: DEFAULT_EXTENSION,
-        name: '',
-      },
+      body: roleCreateBody({ name: '' }),
     });
 
     if (response.status === 400) {
@@ -644,7 +644,7 @@ async function runTests() {
       },
       body: {
         extension: DEFAULT_EXTENSION,
-        profileCreate: true,
+        rights: E2E_MINIMAL_ROLE_RIGHTS,
       },
     });
 
@@ -765,9 +765,16 @@ async function runTests() {
     }
   }
 
-  // Test: Update permissions only (preserve all relations)
+  const staffUserRights = [
+    'staff.users.list',
+    'staff.users.create',
+    'staff.users.update',
+    'staff.users.delete',
+  ];
+
+  // Test: Update rights only (preserve all relations)
   if (createdRoleId && createdUserId) {
-    logTest('PUT /v1/roles/:id - Update Permissions Only (Preserve Relations)');
+    logTest('PUT /v1/roles/:id - Update Rights Only (Preserve Relations)');
     // Ensure user is added first
     try {
       await makeRequest('PUT', `/v1/roles/${createdRoleId}`, {
@@ -790,15 +797,12 @@ async function runTests() {
           'Authorization': `Bearer ${adminToken}`,
         },
         body: {
-          staffMemberCreate: true,
-          staffMemberEdit: true,
-          staffMemberList: true,
-          staffMemberDelete: true,
+          rights: staffUserRights,
         },
       });
 
       if (response.status === 200 && response.body.data) {
-        logPass('Permissions updated successfully');
+        logPass('Rights updated successfully');
         
         // Verify user relation is preserved
         const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
@@ -810,22 +814,20 @@ async function runTests() {
 
         if (getResponse.status === 200 && getResponse.body.data) {
           const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
-          const hasPermissions = getResponse.body.data.staffMemberCreate === true &&
-                                 getResponse.body.data.staffMemberEdit === true &&
-                                 getResponse.body.data.staffMemberList === true &&
-                                 getResponse.body.data.staffMemberDelete === true;
+          const roleRights = getResponse.body.data.rights || [];
+          const hasRights = staffUserRights.every((r) => roleRights.includes(r));
           
-          if (hasUser && hasPermissions) {
-            logPass('Verified: User relation preserved after permissions update');
+          if (hasUser && hasRights) {
+            logPass('Verified: User relation preserved after rights update');
           } else {
-            logFail('Verify user preserved after permissions update', `User: ${hasUser}, Permissions: ${hasPermissions}`);
+            logFail('Verify user preserved after rights update', `User: ${hasUser}, Rights: ${hasRights}`);
           }
         }
       } else {
-        logFail('Update permissions only', `Expected 200, received ${response.status}`);
+        logFail('Update rights only', `Expected 200, received ${response.status}`);
       }
     } catch (error) {
-      logFail('Update permissions only', error.message);
+      logFail('Update rights only', error.message);
     }
   }
 
@@ -842,10 +844,7 @@ async function runTests() {
   try {
     const response = await makeRequest('POST', '/v1/roles', {
       headers: { 'x-tenant-id': TENANT_ID },
-      body: {
-        extension: DEFAULT_EXTENSION,
-        name: 'Unauthorized Role',
-      },
+      body: roleCreateBody({ name: 'Unauthorized Role' }),
     });
 
     if (response.status === 401) {
@@ -953,6 +952,25 @@ async function runTests() {
   log('[CLEANUP] Delete Created Resources', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
+  if (caseInsensitiveRoleId) {
+    logTest('DELETE /v1/roles/:id - Delete Case-Insensitive Test Role');
+    try {
+      const response = await makeRequest('DELETE', `/v1/roles/${caseInsensitiveRoleId}`, {
+        headers: {
+          'x-tenant-id': TENANT_ID,
+          'Authorization': `Bearer ${adminToken}`,
+        },
+      });
+      if (response.status === 200 || response.status === 204) {
+        logPass('Case-insensitive test role deleted');
+      } else {
+        logPass(`Case-insensitive role deletion attempted (status: ${response.status})`);
+      }
+    } catch (error) {
+      logPass(`Case-insensitive role deletion attempted (error: ${error.message})`);
+    }
+  }
+
   // Delete second role
   if (secondRoleId) {
     logTest('DELETE /v1/roles/:id - Delete Second Role');
@@ -971,6 +989,29 @@ async function runTests() {
       }
     } catch (error) {
       logPass(`Second role deletion attempted (error: ${error.message})`);
+    }
+  }
+
+  if (createdUserId) {
+    logTest('DELETE /v1/extensions/staff/users/:id - Delete Test User');
+    try {
+      const response = await makeRequest(
+        'DELETE',
+        `/v1/extensions/staff/users/${createdUserId}`,
+        {
+          headers: {
+            'x-tenant-id': TENANT_ID,
+            'Authorization': `Bearer ${adminToken}`,
+          },
+        },
+      );
+      if (response.status === 200 || response.status === 204) {
+        logPass('Test user deleted');
+      } else {
+        logPass(`Test user deletion attempted (status: ${response.status})`);
+      }
+    } catch (error) {
+      logPass(`Test user deletion attempted (error: ${error.message})`);
     }
   }
 

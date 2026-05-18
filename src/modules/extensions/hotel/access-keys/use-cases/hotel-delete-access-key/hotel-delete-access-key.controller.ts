@@ -8,6 +8,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 
@@ -22,6 +23,7 @@ export class HotelDeleteAccessKeyController {
 
   @Delete('extensions/hotel/access-keys/:id')
   @Version('1')
+  @RequireRights('hotel.checkin.update')
   @ApiOperation({
     summary: 'Delete hotel management access-key by id',
   })

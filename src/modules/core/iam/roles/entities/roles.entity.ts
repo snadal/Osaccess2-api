@@ -1,8 +1,8 @@
 import {
-  ADMIN_PERMISSIONS,
-  GUEST_PERMISSIONS,
-  OPERATOR_PERMISSIONS,
-  ROOT_PERMISSIONS,
+  ADMIN_RIGHTS,
+  GUEST_RIGHTS,
+  OPERATOR_RIGHTS,
+  ROOT_RIGHTS,
 } from 'src/lib/constants/roles.constants';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
@@ -31,24 +31,25 @@ export const DEFAULT_ROLES_DEFINITIONS: CreateRoleDto[] = [
   {
     name: ROLE_NAMES.ROOT,
     extension: DEFAULT_ROLE_EXTENSION,
-    ...ROOT_PERMISSIONS,
+    rights: ROOT_RIGHTS,
   },
   {
     name: ROLE_NAMES.ADMIN,
     extension: DEFAULT_ROLE_EXTENSION,
-    ...ADMIN_PERMISSIONS,
+    rights: ADMIN_RIGHTS,
   },
   {
     name: ROLE_NAMES.OPERATOR,
     extension: DEFAULT_ROLE_EXTENSION,
-    ...OPERATOR_PERMISSIONS,
+    rights: OPERATOR_RIGHTS,
   },
   {
     name: ROLE_NAMES.GUEST,
     extension: DEFAULT_ROLE_EXTENSION,
-    ...GUEST_PERMISSIONS,
+    rights: GUEST_RIGHTS,
   },
 ];
+
 @Entity()
 export class Role {
   /* PRIMARY COLUMNS */
@@ -84,52 +85,6 @@ export class Role {
   @Column({ type: 'varchar', length: 255, nullable: true })
   name: string;
 
-  /* ACCESS_POLICIES */
-
-  // STAFF MEMBERS
-
-  @Column({ type: 'boolean', default: false })
-  staffMemberEdit: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  staffMemberCreate: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  staffMemberDelete: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  staffMemberList: boolean;
-
-  // ACCESS_PROFILE
-
-  @Column({ type: 'boolean', default: false })
-  accessProfileEdit: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  accessProfileCreate: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  accessProfileDelete: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  accessProfileList: boolean;
-
-  // HOTEL EXTENSION PERMISSIONS
-
-  @Column({ type: 'boolean', default: false })
-  hotelEdit: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  hotelCreate: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  hotelDelete: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  hotelList: boolean;
-
-  // OPENING LIST
-
-  @Column({ type: 'boolean', default: false })
-  openingList: boolean;
+  @Column({ type: 'jsonb', nullable: false, default: () => "'[]'" })
+  rights: string[];
 }

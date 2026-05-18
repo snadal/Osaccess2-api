@@ -27,12 +27,9 @@ export class StaffGetRoleController {
   })
   async getStaffRoleById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<GetRoleDto, 'id'>,
+    @Query() query: GetRoleDto,
   ): Promise<CommonSingleResponseDto<Role>> {
-    const response = await this.getRoleUseCase.execute({
-      ...(query as any),
-      id,
-    });
+    const response = await this.getRoleUseCase.execute({ ...query, id });
 
     if (response.data.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(

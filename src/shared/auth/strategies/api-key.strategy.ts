@@ -40,6 +40,7 @@ export class ApiKeyStrategy {
     const user = await userRepository
       .createQueryBuilder('user')
       .addSelect('user.apiKey')
+      .leftJoinAndSelect('user.role', 'role')
       .where('user.apiKey = :apiKey', { apiKey })
       .andWhere('user.isActive = :isActive', { isActive: true })
       .getOne();

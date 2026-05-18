@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { GetAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-access-scheduler/get-access-scheduler.use-case';
+import { assertRootUserNotMutable } from 'src/modules/core/iam/iam-root-protection';
 import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -8,7 +9,7 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { User } from '../../entities/user.entity';
+import { User, USER_ENTITY_INCLUDE_ENUM } from '../../entities/user.entity';
 import { GetUserUseCase } from '../get-user/get-user.use-case';
 import { UpdateUserDto } from './update-user.dto';
 
@@ -40,12 +41,17 @@ export class UpdateUserUseCase {
 
     let existingUser: User;
     try {
-      const response = await this.getUserUseCase.execute({ id });
+      const response = await this.getUserUseCase.execute({
+        id,
+        includeRelations: [USER_ENTITY_INCLUDE_ENUM.ROLE],
+      });
       existingUser = response.data;
     } catch (error) {
       this.logger.warn('PUT /users', error.message);
       throw new NotFoundException(`User not found.`);
     }
+
+    assertRootUserNotMutable(existingUser, 'update');
 
     // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
 

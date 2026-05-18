@@ -175,7 +175,7 @@ Facilities subdomain semantics (physical site vs logical access, devices vs infr
 | Group | Feature | Entity | Description |
 | ----- | ------- | ------ | ----------- |
 | **iam** | `users` | `User` | User accounts |
-| **iam** | `roles` | `Role` | User role definitions |
+| **iam** | `roles` | `Role` | User role definitions; `rights` JSONB (RBAC) — ver [`iam/rights/README.md`](./iam/rights/README.md) |
 | **access** | `access-credentials` | `AccessCredential` | Physical/digital credentials assigned to users |
 | **access** | `access-keys` | `AccessKey` | Key instances (keycard, mobile, pin) per credential |
 | **access** | `access-policies` | `AccessPolicy` | Access rules defining who can go where |
@@ -512,6 +512,9 @@ exports: [
 - [Feature Exemplar (Users)](../../project/docs/osaccess2-service-feature-exemplar.md) - Complete CRUD implementation example
 - [Naming Rules](../../project/docs/osaccess2-naming-rules.md) - File and code naming conventions
 - [Service Rules](../../project/docs/osaccess2-service-rules.md) - General architecture rules
+- [IAM Rights (RBAC)](iam/rights/README.md) - Catálogo, interceptor, rutas Staff
+- [E2E tests (live API)](../../test/README.md) · [RBAC E2E hallazgos](../../test/RBAC-E2E.md) - Extensiones vs core HTTP, settings field names, includes
+- [Facilities domain](facilities/FACILITIES.md) - Spaces, space-groups, list-spaces joins
 
 ---
 

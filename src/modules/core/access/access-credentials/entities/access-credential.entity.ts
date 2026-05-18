@@ -57,7 +57,8 @@ export enum ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM {
   FLOORS = 'floors',
   SPACES = 'spaces',
   SUB_SPACES = 'subSpaces',
-  ACCESS_KEYS = 'accessKeys',
+  /** Query alias; maps to relation property `keys` on the entity. */
+  ACCESS_KEYS = 'keys',
 }
 
 @Entity()
