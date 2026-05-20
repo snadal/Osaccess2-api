@@ -2,6 +2,34 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Locks — estado Omnilock en BD:** columnas `battery`, `battery_updated_at`, `best_rssi`, `best_rssi_updated_at`, `best_rssi_last_signal_at` (migración `1779100000000-add_lock_omnilock_status_columns`).
+- **`LockOmnilockSyncService`:** sincroniza `lock/detail` y `gateway/listByLock`; persiste batería, mejor RSSI y marcas de tiempo.
+- **Endpoints:** `POST /v1/locks/:id/sync-omnilock` (un lock) y `POST /v1/locks/sync-omnilock` (todos con `externalId`). Se mantiene `POST /v1/locks/:id/sync` para metadatos Omnilock.
+- **Extensión Upkey (Omnilock):** módulo `extensions/upkey` con proxies para cerraduras, contraseñas, gateways y tarjetas (`extensions/upkey/omnilock/...`); `GET extensions/upkey/locks/initialize-params`.
+- **Auth Upkey:** `UpkeyAuthGuard` + `@UpkeyAuth()` en `src/shared/auth/` (JWT + `x-tenant-id` + `x-api-key`); `UPKEY_INTEGRATION_API_KEY` en config y `.env.example`.
+- **Integración Omnilock:** listado de contraseñas de cerradura en submódulo `locks` (`omnilock-list-lock-passwords`).
+- **Email templates:** permisos en catálogo RBAC; tests `email-templates-rights.spec.ts`; util de envío de credenciales OS Access en Staff.
+- **E2E:** `test/upkey-auth.e2e-spec.ts` (`npm run test:e2e:upkey-auth`).
+
+### Changed
+
+- **List/get lock:** eliminado el enriquecimiento en tiempo real (`includeOmnilockStatus`); el listado lee columnas persistidas.
+- **Sync Omnilock:** la batería y `battery_updated_at` solo se actualizan si el % cambia; `best_rssi_updated_at` se actualiza en cada sync con gateways; `best_rssi_last_signal_at` solo cuando hay señal; `best_rssi` se limpia si no hay RSSI.
+- **Email templates (core):** eliminados create/update/delete/send locales; flujo reducido a list/get/pull/update y envío selectivo.
+- **Staff users:** creación y envío de credenciales usan plantillas de email del tenant cuando aplica.
+
+### Fixed
+
+- **Migraciones:** registro unificado de columnas Omnilock en `src/migrations/migrations.ts` (una sola migración).
+- **ESLint:** corrección de `eqeqeq`, imports duplicados, tipos de retorno y orden de miembros en clases.
+- **Tests:** `delete-user.use-case.spec.ts` alineado con protección de borrado de usuario Admin.
+
+### Removed
+
+- Suite E2E legacy `test/email-templates.test.js` (cobertura sustituida por RBAC/unit tests).
+
 ## [1.0.0] 18/05/2026
 
 ### Added
