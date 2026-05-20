@@ -8,10 +8,6 @@ import { OmnilockSharedModule } from 'src/modules/integrations/omnilock/shared/o
 
 @Module({
   imports: [OmnilockSharedModule],
-  // controllers: [
-  //   OmnilockCreatePasswordController,
-  //   OmnilockDeletePasswordController,
-  // ],
   controllers: [],
   providers: [OmnilockCreatePasswordUseCase, OmnilockDeletePasswordUseCase],
   exports: [OmnilockCreatePasswordUseCase, OmnilockDeletePasswordUseCase],

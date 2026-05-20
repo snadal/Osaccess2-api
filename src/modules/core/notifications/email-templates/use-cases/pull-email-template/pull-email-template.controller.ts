@@ -6,6 +6,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import { PullEmailTemplateUseCase } from './pull-email-template.use-case';
@@ -19,6 +20,7 @@ export class PullEmailTemplateController {
 
   @Version('1')
   @Post('email-templates/pull')
+  @RequireRights('notifications.emailTemplates.sync')
   @ApiOperation({
     summary: 'Pull email template',
   })

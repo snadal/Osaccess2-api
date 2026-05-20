@@ -27,6 +27,7 @@ const OPERATOR_LIKE_RIGHTS = [
   'staff.accessSchedulers.list',
   'hotel.checkin.list',
   'hotel.checkin.create',
+  'hotel.reservations.list',
   'facilities.infrastructure.list',
   'facilities.devices.list',
   'facilities.lockSlots.list',
@@ -40,6 +41,7 @@ const GUEST_LIKE_RIGHTS = [
   'staff.users.list',
   'staff.accessProfiles.list',
   'hotel.checkin.list',
+  'hotel.reservations.list',
   'audit.openings.list',
 ];
 

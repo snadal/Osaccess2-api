@@ -18,7 +18,6 @@ files=(
   "card-readers.test.js"
   "space-tags.test.js"
   "permissions.test.js"
-  "email-templates.test.js"
   "incidence-reports.test.js"
   "hotel-users.test.js"
   "hotel-access-policies.test.js"

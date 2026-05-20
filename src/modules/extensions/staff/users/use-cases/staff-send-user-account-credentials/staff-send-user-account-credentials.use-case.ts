@@ -7,10 +7,13 @@ import {
 import * as bcrypt from 'bcrypt';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
+import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
+import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { generateRandomPassword } from 'src/shared/common/utils/generate-random-password.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -23,6 +26,9 @@ export class StaffSendUserAccountCredentialsUseCase {
   constructor(
     private readonly getUserUseCase: GetUserUseCase,
     private readonly repositoryService: RepositoryService,
+    private readonly requestContext: RequestContextService,
+    private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
+    private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -69,7 +75,14 @@ export class StaffSendUserAccountCredentialsUseCase {
 
     try {
       await sendStaffOsaccessAccountCredentialsEmail(
-        this.postSESSendEmailUseCase,
+        {
+          selectEmailTemplateAndSendUseCase:
+            this.selectEmailTemplateAndSendUseCase,
+          postEmailTemplateSendUseCase: this.postEmailTemplateSendUseCase,
+          postSESSendEmailUseCase: this.postSESSendEmailUseCase,
+          requestContext: this.requestContext,
+          logger: this.logger,
+        },
         {
           to: user.email.trim(),
           name: user.name ?? user.email,

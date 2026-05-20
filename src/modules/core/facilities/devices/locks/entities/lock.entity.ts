@@ -39,6 +39,11 @@ export enum LOCK_ENTITY_FIELDS_ENUM {
   HAS_ACCESS_KEYBOARD = 'hasAccessKeyboard',
   HAS_SOUND = 'hasSound',
   TIMEZONE_OFFSET = 'timezoneOffset',
+  BATTERY = 'battery',
+  BATTERY_UPDATED_AT = 'batteryUpdatedAt',
+  BEST_RSSI = 'bestRssi',
+  BEST_RSSI_UPDATED_AT = 'bestRssiUpdatedAt',
+  BEST_RSSI_LAST_SIGNAL_AT = 'bestRssiLastSignalAt',
 }
 
 export enum LOCK_ENTITY_INCLUDE_ENUM {
@@ -136,8 +141,21 @@ export class Lock {
   @Column({ nullable: true })
   timezoneOffset: number;
 
-  // Battery level in percentage (0-100). Not a column on the database.
-  battery?: number;
+  @Column({ nullable: true })
+  battery: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  batteryUpdatedAt: Date;
+
+  @Column({ nullable: true })
+  bestRssi: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  bestRssiUpdatedAt: Date;
+
+  /** Last time the lock reported RSSI from a gateway (had signal). */
+  @Column({ type: 'timestamptz', nullable: true })
+  bestRssiLastSignalAt: Date;
 
   // Connectivity info with gateways and RSSI. Not a column on the database.
   connectivity?: Array<{

@@ -4,7 +4,7 @@ import { isAdminRoleName, isRootRoleName } from './iam-root-protection';
 export function resolveRoleName(
   role: string | { name?: string | null } | null | undefined,
 ): string | undefined {
-  if (role == null) {
+  if (role === null || role === undefined) {
     return undefined;
   }
 

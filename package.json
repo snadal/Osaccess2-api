@@ -31,6 +31,7 @@
     "test:e2e": "node test/run-all.js",
     "test:e2e:jest": "jest --config ./test/jest-e2e.json",
     "test:e2e:health": "jest --config ./test/jest-e2e.json --testPathPattern=health.e2e",
+    "test:e2e:upkey-auth": "jest --config ./test/jest-e2e.json --testPathPattern=upkey-auth.e2e",
     "test:e2e:migrations": "jest --config ./test/jest-e2e.json --testPathPattern=migrations.e2e",
     "test:e2e:health:live": "node test/health.test.js",
     "test:e2e:migrations:live": "node test/migrations.test.js"

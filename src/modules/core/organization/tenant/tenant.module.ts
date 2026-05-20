@@ -5,6 +5,7 @@ import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock
 import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
+import { EmailTemplatesModule } from 'src/modules/core/notifications/email-templates/email-templates.module';
 import { IntegrationsModule } from 'src/modules/integrations/integrations.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -35,6 +36,7 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     LockSlotsModule,
     IntegrationsModule,
     SettingsModule,
+    EmailTemplatesModule,
   ],
   // controllers: [
   //   CreateTenantController,

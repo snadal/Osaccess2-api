@@ -76,6 +76,7 @@ Other core groups may use relative imports into `facilities/` depending on file 
 
 ## Recent noteworthy changes
 
+- **`POST /v1/spaces`**: creates a **DEFAULT** sub-space automatically (`CreateSpaceUseCase` → `CreateSubSpaceUseCase`). Clients should not require a separate sub-space creation step for new rooms or common areas.
 - Omnilock gateway import: **`POST /gateways/pull-omnilock`** (`PullGatewaysUseCase`) lives under core gateways, not under the facilities extension.
 
 - **`gateway-slots`** was removed from core; gateways are created and updated without an intermediate slot entity.

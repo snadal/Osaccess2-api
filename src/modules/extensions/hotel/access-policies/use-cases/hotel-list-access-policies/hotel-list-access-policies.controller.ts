@@ -1,6 +1,7 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
@@ -16,6 +17,7 @@ export class HotelListAccessPoliciesController {
 
   @Get('extensions/hotel/access-policies')
   @Version('1')
+  @RequireRights('hotel.reservations.list')
   @ApiOperation({
     summary: 'List hotel management access-policies',
   })

@@ -8,7 +8,7 @@ import { DeleteUserUseCase } from './delete-user.use-case';
  * Business rules:
  *  1. Requires id (ValidationUtils.validateRequiredFields)
  *  2. NotFoundException when user not found (after getUserUseCase call)
- *  3. ForbiddenException if user has role.name === 'ROOT' (case-insensitive)
+ *  3. ForbiddenException if user has role ROOT or ADMIN (case-insensitive)
  *  4. Soft-deletes: isActive=false, deletedAt set, role=null, accessProfile=null
  *  5. Returns success message
  */
@@ -136,8 +136,24 @@ describe('DeleteUserUseCase — ROOT role protection', () => {
     );
   });
 
-  it('does NOT throw ForbiddenException for role ADMIN', async () => {
+  it('throws ForbiddenException when user has role ADMIN', async () => {
     const user = makeUser({ role: { name: 'ADMIN' } });
+    const useCase = makeUseCase(makeGetUserUseCase(user));
+    await expect(useCase.execute({ id: 1 })).rejects.toThrow(
+      ForbiddenException,
+    );
+  });
+
+  it('throws ForbiddenException when user has role admin (lowercase)', async () => {
+    const user = makeUser({ role: { name: 'admin' } });
+    const useCase = makeUseCase(makeGetUserUseCase(user));
+    await expect(useCase.execute({ id: 1 })).rejects.toThrow(
+      ForbiddenException,
+    );
+  });
+
+  it('does NOT throw ForbiddenException for role Operator', async () => {
+    const user = makeUser({ role: { name: 'Operator' } });
     const useCase = makeUseCase(makeGetUserUseCase(user));
     await expect(useCase.execute({ id: 1 })).resolves.toBeDefined();
   });
@@ -169,7 +185,7 @@ describe('DeleteUserUseCase — soft delete', () => {
   });
 
   it('sets role to null', async () => {
-    const user = makeUser({ role: { name: 'ADMIN' } });
+    const user = makeUser({ role: { name: 'Operator' } });
     const useCase = makeUseCase(makeGetUserUseCase(user));
     await useCase.execute({ id: 1 });
     expect(user.role).toBeNull();

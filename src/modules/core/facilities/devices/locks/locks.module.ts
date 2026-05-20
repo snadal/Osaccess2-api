@@ -14,6 +14,10 @@ import { MarkLockInitializationController } from 'src/modules/core/facilities/de
 import { MarkLockInitializationUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/mark-lock-initialization/mark-lock-initialization.use-case';
 import { SyncLockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock/sync-lock.controller';
 import { SyncLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock/sync-lock.use-case';
+import { SyncLockOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock-omnilock/sync-lock-omnilock.controller';
+import { SyncLockOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock-omnilock/sync-lock-omnilock.use-case';
+import { SyncLocksOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-locks-omnilock/sync-locks-omnilock.controller';
+import { SyncLocksOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/sync-locks-omnilock/sync-locks-omnilock.use-case';
 import { UpdateLockController } from 'src/modules/core/facilities/devices/locks/use-cases/update-lock/update-lock.controller';
 import { UpdateLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/update-lock/update-lock.use-case';
 import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
@@ -22,6 +26,8 @@ import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
+
+import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
 
 @Module({
   imports: [
@@ -42,8 +48,11 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     DeleteLockController,
     MarkLockInitializationController,
     SyncLockController,
+    SyncLockOmnilockController,
+    SyncLocksOmnilockController,
   ],
   providers: [
+    LockOmnilockSyncService,
     CreateLockUseCase,
     GetLockParamsUseCase,
     GetLockUseCase,
@@ -52,6 +61,8 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     DeleteLockUseCase,
     MarkLockInitializationUseCase,
     SyncLockUseCase,
+    SyncLockOmnilockUseCase,
+    SyncLocksOmnilockUseCase,
   ],
   exports: [
     CreateLockUseCase,
@@ -62,6 +73,8 @@ import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-l
     DeleteLockUseCase,
     MarkLockInitializationUseCase,
     SyncLockUseCase,
+    SyncLockOmnilockUseCase,
+    SyncLocksOmnilockUseCase,
   ],
 })
 export class LocksModule {}

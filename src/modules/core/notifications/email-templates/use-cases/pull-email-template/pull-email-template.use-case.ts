@@ -155,6 +155,7 @@ export class PullEmailTemplateUseCase {
       reservationTo: 'string',
       locator: 'string',
       passwordApp: 'string',
+      recipientEmail: 'string',
       passcode: 'string',
       passcodes: 'array',
       appUrlIos: 'string',

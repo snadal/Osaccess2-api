@@ -35,7 +35,9 @@ function makeContext(tenantId: string): RequestContextService {
   } as unknown as RequestContextService;
 }
 
-function makeRegistry(dataSource: DataSource) {
+function makeRegistry(
+  dataSource: DataSource,
+): TenantDataSourceRegistry & { acquire: jest.Mock } {
   return {
     acquire: jest.fn(
       async (_tenantId: string, factory: () => Promise<unknown> | unknown) => {

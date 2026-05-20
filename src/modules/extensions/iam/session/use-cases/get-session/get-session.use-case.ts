@@ -4,8 +4,10 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { USER_ENTITY_INCLUDE_ENUM } from 'src/modules/core/iam/users/entities/user.entity';
-import { User } from 'src/modules/core/iam/users/entities/user.entity';
+import {
+  User,
+  USER_ENTITY_INCLUDE_ENUM,
+} from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { Settings } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';

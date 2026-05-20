@@ -7,6 +7,7 @@ import { OmnilockGetGatewayIsInitializedUseCase } from './use-cases/omnilock-get
 import { OmnilockListGatewayLocksUseCase } from './use-cases/omnilock-list-gateway-locks/omnilock-list-gateway-locks.use-case';
 // import { OmnilockListGatewaysController } from './use-cases/omnilock-list-gateways/omnilock-list-gateways.controller';
 import { OmnilockListGatewaysUseCase } from './use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
+import { OmnilockListGatewaysByLockUseCase } from './use-cases/omnilock-list-gateways-by-lock/omnilock-list-gateways-by-lock.use-case';
 // import { OmnilockUploadGatewayDetailController } from './use-cases/omnilock-upload-gateway-detail/omnilock-upload-gateway-detail.controller';
 import { OmnilockUploadGatewayDetailUseCase } from './use-cases/omnilock-upload-gateway-detail/omnilock-upload-gateway-detail.use-case';
 
@@ -21,12 +22,14 @@ import { OmnilockUploadGatewayDetailUseCase } from './use-cases/omnilock-upload-
   controllers: [],
   providers: [
     OmnilockListGatewaysUseCase,
+    OmnilockListGatewaysByLockUseCase,
     OmnilockListGatewayLocksUseCase,
     OmnilockGetGatewayIsInitializedUseCase,
     OmnilockUploadGatewayDetailUseCase,
   ],
   exports: [
     OmnilockListGatewaysUseCase,
+    OmnilockListGatewaysByLockUseCase,
     OmnilockListGatewayLocksUseCase,
     OmnilockGetGatewayIsInitializedUseCase,
     OmnilockUploadGatewayDetailUseCase,

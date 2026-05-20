@@ -61,6 +61,21 @@ function makePostSESSendEmailUseCase() {
   return { execute: jest.fn().mockResolvedValue({ status: 'ok' }) };
 }
 
+function makeSelectEmailTemplateAndSendUseCase() {
+  return {
+    execute: jest.fn().mockResolvedValue({
+      template: {
+        id: 1,
+        reference: 'STAFF-SEND_PROVISIONAL_LOGIN_CREDENTIALS-ES-1',
+      },
+    }),
+  };
+}
+
+function makePostEmailTemplateSendUseCase() {
+  return { execute: jest.fn().mockResolvedValue({ body: '<html></html>' }) };
+}
+
 function makeLogger() {
   return {
     info: jest.fn(),
@@ -75,6 +90,8 @@ function makeUseCase(
   createUserUseCase = makeCreateUserUseCase(),
   createAccessPolicyUseCase = makeCreateAccessPolicyUseCase(),
   getAccessProfileUseCase = makeGetAccessProfileUseCase(),
+  selectEmailTemplateAndSendUseCase = makeSelectEmailTemplateAndSendUseCase(),
+  postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase(),
   postSESSendEmailUseCase = makePostSESSendEmailUseCase(),
   logger = makeLogger(),
 ) {
@@ -83,6 +100,8 @@ function makeUseCase(
     createUserUseCase as any,
     createAccessPolicyUseCase as any,
     getAccessProfileUseCase as any,
+    selectEmailTemplateAndSendUseCase as any,
+    postEmailTemplateSendUseCase as any,
     postSESSendEmailUseCase as any,
     logger as any,
   );
@@ -303,6 +322,50 @@ describe('StaffCreateUserUseCase — access policy extension', () => {
         extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
     );
+  });
+});
+
+// ── OSAccess account credentials email ───────────────────────────────────────
+
+describe('StaffCreateUserUseCase — OSAccess account email', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('sends welcome credentials email when hasOSAccessAccount is true', async () => {
+    const selectEmailTemplateAndSendUseCase =
+      makeSelectEmailTemplateAndSendUseCase();
+    const postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase();
+    const useCase = makeUseCase(
+      { currentUser: { id: 99 }, tenant: { name: 'Demo Hotel' } },
+      makeCreateUserUseCase(),
+      makeCreateAccessPolicyUseCase(),
+      makeGetAccessProfileUseCase(),
+      selectEmailTemplateAndSendUseCase,
+      postEmailTemplateSendUseCase,
+    );
+
+    await useCase.execute({
+      name: 'Staff User',
+      email: 'staff@hotel.com',
+      hasOSAccessAccount: true,
+    });
+
+    expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalled();
+    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'staff@hotel.com',
+        content: expect.objectContaining({
+          recipientEmail: 'staff@hotel.com',
+          passwordApp: expect.any(String),
+        }),
+      }),
+    );
+  });
+
+  it('throws BadRequestException when hasOSAccessAccount is true without email', async () => {
+    const useCase = makeUseCase();
+    await expect(
+      useCase.execute({ name: 'Staff User', hasOSAccessAccount: true }),
+    ).rejects.toThrow(BadRequestException);
   });
 });
 

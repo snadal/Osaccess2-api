@@ -67,7 +67,7 @@ test/
 2. Ejecuta suites en orden (spawn por archivo).
 3. Escribe resumen y `test/log/e2e-<timestamp>.txt`.
 
-**No incluye** (sin HTTP core activo): `email-templates.test.js`, `incidence-reports.test.js`.
+**No incluye** (sin HTTP core activo): `incidence-reports.test.js`.
 
 ## Convenciones
 

@@ -328,12 +328,19 @@ export class StaffGenerateUserAccessCredentialsUseCase {
   ): boolean {
     return (
       policy.type === ACCESS_POLICY_ENTITY_TYPE_ENUM.ACCESS_PROFILE_BASED &&
-      user.accessProfileId != null &&
-      user.accessProfile != null
+      user.accessProfileId !== null &&
+      user.accessProfileId !== undefined &&
+      user.accessProfile !== null &&
+      user.accessProfile !== undefined
     );
   }
 
-  private accessProfileInfrastructure(user: User) {
+  private accessProfileInfrastructure(user: User): {
+    buildingIds: number[];
+    floorIds: number[];
+    spaceIds: number[];
+    subSpaceIds: number[];
+  } {
     const accessProfile = user.accessProfile;
     return {
       buildingIds: accessProfile.buildingIds || [],

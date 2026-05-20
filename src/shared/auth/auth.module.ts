@@ -9,6 +9,7 @@ import {
   ApiKeyOrJwtGuard,
   JwtAuthGuard,
   RolesGuard,
+  UpkeyAuthGuard,
 } from './guards';
 import {
   RightsEnforcementInterceptor,
@@ -53,6 +54,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     JwtAuthGuard, // JWT authentication guard
     ApiKeyOrJwtGuard, // Main hybrid authentication guard (API Key OR JWT)
     RolesGuard, // Role-based authorization guard
+    UpkeyAuthGuard, // Upkey integration (JWT + tenant + integration x-api-key)
 
     // Authentication Interceptors
     TenantValidationInterceptor, // Tenant validation interceptor (loads tenant from DB)
@@ -90,6 +92,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     JwtAuthGuard,
     ApiKeyOrJwtGuard,
     RolesGuard,
+    UpkeyAuthGuard,
 
     // Export strategies for potential use in other modules
     ApiKeyStrategy,

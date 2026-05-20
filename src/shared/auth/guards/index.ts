@@ -13,3 +13,4 @@ export { ApiKeyOrJwtGuard } from './api-key-or-jwt.guard';
 export { JwtAuthGuard } from './jwt-auth.guard';
 export { RightsGuard } from './rights.guard';
 export { RolesGuard } from './roles.guard';
+export { UpkeyAuthGuard } from './upkey-auth.guard';

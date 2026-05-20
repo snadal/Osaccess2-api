@@ -34,6 +34,7 @@ export class ListAccessPolicyUseCase {
       extensions: rawExtensions,
       page = 1,
       limit = 10,
+      search,
       sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
     } = listAccessPolicyDto;
@@ -73,6 +74,13 @@ export class ListAccessPolicyUseCase {
     if (extensions?.length > 0) {
       queryBuilder.andWhere('accessPolicy.extension IN (:...extensions)', {
         extensions,
+      });
+    }
+
+    const searchTerm = search?.trim();
+    if (searchTerm) {
+      queryBuilder.andWhere('accessPolicy.code ILIKE :searchTerm', {
+        searchTerm: `%${searchTerm}%`,
       });
     }
 

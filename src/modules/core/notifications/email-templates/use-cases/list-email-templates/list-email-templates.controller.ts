@@ -1,5 +1,6 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
@@ -16,6 +17,7 @@ export class ListEmailTemplatesController {
 
   @Get('email-templates')
   @Version('1')
+  @RequireRights('notifications.emailTemplates.list')
   @ApiOperation({
     summary: 'List email templates',
   })

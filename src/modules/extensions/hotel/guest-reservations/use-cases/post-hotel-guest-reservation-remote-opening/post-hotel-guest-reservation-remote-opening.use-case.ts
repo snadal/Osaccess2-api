@@ -70,7 +70,7 @@ export class PostHotelGuestReservationRemoteOpeningUseCase {
     const allowedLockSlotIds = new Set(
       (keysResponse.data ?? [])
         .map(key => key.lockSlotId)
-        .filter((id): id is number => id != null),
+        .filter((id): id is number => id !== null && id !== undefined),
     );
 
     if (!allowedLockSlotIds.has(dto.lockSlotId)) {

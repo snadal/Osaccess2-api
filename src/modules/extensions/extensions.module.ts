@@ -8,6 +8,7 @@ import { ObservabilityExtensionModule } from './observability/observability.modu
 import { OmnilockExtensionModule } from './omnilock/omnilock-extension.module';
 import { RootExtensionModule } from './root/root.module';
 import { StaffExtensionModule } from './staff/staff.module';
+import { UpkeyExtensionModule } from './upkey/upkey.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { StaffExtensionModule } from './staff/staff.module';
     RootExtensionModule,
     StaffExtensionModule,
     FacilitiesExtensionModule,
+    UpkeyExtensionModule,
   ],
   controllers: [],
   providers: [],
@@ -31,6 +33,7 @@ import { StaffExtensionModule } from './staff/staff.module';
     RootExtensionModule,
     StaffExtensionModule,
     FacilitiesExtensionModule,
+    UpkeyExtensionModule,
   ],
 })
 export class ExtensionsModule {}

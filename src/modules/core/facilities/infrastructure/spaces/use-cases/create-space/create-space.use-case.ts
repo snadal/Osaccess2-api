@@ -1,5 +1,7 @@
 import {
   ConflictException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
   Scope,
@@ -9,6 +11,8 @@ import { GetFloorUseCase } from 'src/modules/core/facilities/infrastructure/floo
 import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { CreateSpaceDto } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/create-space/create-space.dto';
 import { GetSpaceUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/get-space/get-space.use-case';
+import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
+import { CreateSubSpaceUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -20,7 +24,8 @@ import { Repository } from 'typeorm';
   1) Validate input fields and floor existence.
   2) Check for conflicts (code/type duplicates).
   3) Create and persist the Space entity.
-  4) Return the created space.
+  4) Create the default SubSpace for the new space.
+  5) Return the created space.
 */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -30,6 +35,8 @@ export class CreateSpaceUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getSpaceUseCase: GetSpaceUseCase,
     private readonly getFloorUseCase: GetFloorUseCase,
+    @Inject(forwardRef(() => CreateSubSpaceUseCase))
+    private readonly createSubSpaceUseCase: CreateSubSpaceUseCase,
   ) {}
 
   async execute(
@@ -99,6 +106,12 @@ export class CreateSpaceUseCase {
       entity: createdSpaceModel,
       operation: 'creating',
       logger: this.logger,
+    });
+
+    await this.createSubSpaceUseCase.execute({
+      spaceId: savedSpace.id,
+      type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+      name: 'Default',
     });
 
     // RESPONSE

@@ -79,7 +79,6 @@ Core que sigue activo: `/v1/roles`, `/v1/buildings`, `/v1/spaces`, `/v1/settings
 
 | Archivo | Motivo |
 |---------|--------|
-| `email-templates.test.js` | Controladores HTTP core comentados en `email-templates.module.ts` |
 | `incidence-reports.test.js` | Sin ruta HTTP pública equivalente en extensiones |
 
 Pueden ejecutarse manualmente cuando se reactive el HTTP layer.

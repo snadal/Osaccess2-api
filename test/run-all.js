@@ -293,7 +293,7 @@ async function main() {
       'subspaces.test.js',
       'lockslots.test.js',
       'access-profiles.test.js',
-      // email-templates / incidence-reports: core HTTP controllers disabled (use-cases only)
+      // incidence-reports: sin HTTP core público equivalente
       'card-readers.test.js',
       'settings.test.js',
       'space-tags.test.js',

@@ -5,6 +5,8 @@ import { ACCESS_PROFILE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access/acce
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
+import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
+import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -22,6 +24,8 @@ export class StaffCreateUserUseCase {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
     private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
+    private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
+    private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -116,7 +120,14 @@ export class StaffCreateUserUseCase {
     if (hasOSAccessAccount && generatedPassword && dto.email?.trim()) {
       try {
         await sendStaffOsaccessAccountCredentialsEmail(
-          this.postSESSendEmailUseCase,
+          {
+            selectEmailTemplateAndSendUseCase:
+              this.selectEmailTemplateAndSendUseCase,
+            postEmailTemplateSendUseCase: this.postEmailTemplateSendUseCase,
+            postSESSendEmailUseCase: this.postSESSendEmailUseCase,
+            requestContext: this.requestContext,
+            logger: this.logger,
+          },
           {
             to: dto.email.trim(),
             name: dto.name,

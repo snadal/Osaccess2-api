@@ -46,6 +46,12 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(1).default('your_jwt_secret'),
   JWT_EXPIRES_IN: z.string().default('30d'),
 
+  // Upkey integration (x-api-key on @UpkeyAuth routes)
+  UPKEY_INTEGRATION_API_KEY: z
+    .string()
+    .min(1)
+    .default('omnitec-osaccess2-upkey-integration-api-key'),
+
   // Auth cookie
   AUTH_COOKIE_NAME: z.string().default('osaccess_at'),
   AUTH_COOKIE_DOMAIN: z.string().default(''),
@@ -92,6 +98,7 @@ export const {
   HEALTH_MEMORY_PERCENT,
   JWT_SECRET,
   JWT_EXPIRES_IN,
+  UPKEY_INTEGRATION_API_KEY,
   AUTH_COOKIE_NAME,
   AUTH_COOKIE_DOMAIN,
   AUTH_COOKIE_SECURE,
@@ -185,6 +192,15 @@ export const swaggerConfig = new DocumentBuilder()
       in: 'header',
     },
     'x-tenant-id',
+  )
+  .addApiKey(
+    {
+      type: 'apiKey',
+      name: 'x-api-key',
+      in: 'header',
+      description: 'Upkey integration API key (UpkeyAuth routes)',
+    },
+    'x-api-key',
   )
   .build();
 

@@ -1,4 +1,13 @@
+import { NotFoundException } from '@nestjs/common';
+import {
+  EMAIL_TEMPLATE_ACTION_ENUM,
+  EMAIL_TEMPLATE_EXTENSION_ENUM,
+} from 'src/modules/core/notifications/email-templates/entities/email-template.entity';
+import { type PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
+import { type SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { type PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
+import { type RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { type ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 export interface SendStaffOsaccessAccountCredentialsParams {
   to: string;
@@ -7,7 +16,75 @@ export interface SendStaffOsaccessAccountCredentialsParams {
   isPasswordReset?: boolean;
 }
 
+export interface SendStaffOsaccessAccountCredentialsDeps {
+  selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase;
+  postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase;
+  postSESSendEmailUseCase: PostSESSendEmailUseCase;
+  requestContext: RequestContextService;
+  logger?: ConsoleLoggerService;
+}
+
 export async function sendStaffOsaccessAccountCredentialsEmail(
+  deps: SendStaffOsaccessAccountCredentialsDeps,
+  params: SendStaffOsaccessAccountCredentialsParams,
+): Promise<void> {
+  const {
+    selectEmailTemplateAndSendUseCase,
+    postEmailTemplateSendUseCase,
+    postSESSendEmailUseCase,
+    requestContext,
+    logger,
+  } = deps;
+  const { to, name, password, isPasswordReset = false } = params;
+
+  if (!isPasswordReset) {
+    try {
+      const tenant = requestContext.tenant;
+      const hotelName = tenant?.name ?? tenant?.subdomain ?? 'OSAccess';
+
+      const { template } = await selectEmailTemplateAndSendUseCase.execute({
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PROVISIONAL_LOGIN_CREDENTIALS,
+        params: {},
+        to,
+      });
+
+      await postEmailTemplateSendUseCase.execute({
+        id: template.id,
+        to,
+        content: {
+          hotelName,
+          roomNumber: '',
+          reservationFrom: '',
+          reservationTo: '',
+          recipientEmail: to,
+          passwordApp: password,
+        },
+      });
+
+      logger?.info(
+        'sendStaffOsaccessAccountCredentialsEmail',
+        `Welcome credentials email sent to ${to} using template ${template.reference ?? template.id}`,
+      );
+      return;
+    } catch (error) {
+      if (!(error instanceof NotFoundException)) {
+        throw error;
+      }
+      logger?.warn(
+        'sendStaffOsaccessAccountCredentialsEmail',
+        `No SEND_PROVISIONAL_LOGIN_CREDENTIALS template found; falling back to plain email.`,
+      );
+    }
+  }
+
+  await sendStaffOsaccessAccountCredentialsFallbackEmail(
+    postSESSendEmailUseCase,
+    { to, name, password, isPasswordReset },
+  );
+}
+
+async function sendStaffOsaccessAccountCredentialsFallbackEmail(
   postSESSendEmailUseCase: PostSESSendEmailUseCase,
   params: SendStaffOsaccessAccountCredentialsParams,
 ): Promise<void> {

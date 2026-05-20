@@ -17,6 +17,7 @@ import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
+import { PullEmailTemplateUseCase } from 'src/modules/core/notifications/email-templates/use-cases/pull-email-template/pull-email-template.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { CreateSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/create-settings/create-settings.use-case';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
@@ -40,6 +41,13 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class LaunchTenantSeedUseCase {
+  private readonly defaultTenantExtensionSettings = {
+    hasStaffExtension: true,
+    hasStaffSchedulersExtension: true,
+    hasHotelExtension: true,
+    hasEmailNotificationExtension: true,
+  } as const;
+
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
@@ -55,14 +63,8 @@ export class LaunchTenantSeedUseCase {
     private readonly createSettingsUseCase: CreateSettingsUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly updateSettingsUseCase: UpdateSettingsUseCase,
+    private readonly pullEmailTemplateUseCase: PullEmailTemplateUseCase,
   ) {}
-
-  private readonly defaultTenantExtensionSettings = {
-    hasStaffExtension: true,
-    hasStaffSchedulersExtension: true,
-    hasHotelExtension: true,
-    hasEmailNotificationExtension: true,
-  } as const;
 
   // This generates a random alphanumeric password in base 36 (0-9, a-z), of exactly 8 characters and always in uppercase.
   generateRandomPassword(): string {
@@ -224,6 +226,21 @@ export class LaunchTenantSeedUseCase {
         } else {
           throw error;
         }
+      }
+
+      try {
+        const pullResult = await this.pullEmailTemplateUseCase.execute();
+        this.logger.info(
+          this.constructor.name,
+          `Default email templates pulled from OSAdmin (inserted=${pullResult.inserted}, skipped=${pullResult.skipped}, invalid=${pullResult.invalid}).`,
+        );
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
+        this.logger.warn(
+          this.constructor.name,
+          `Could not pull default email templates from OSAdmin during seed: ${errorMessage}`,
+        );
       }
 
       // INFRASTRUCTURE

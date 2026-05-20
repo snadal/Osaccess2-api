@@ -10,6 +10,7 @@ const BASE_VIEWER: RightKey[] = [
   'staff.users.list',
   'staff.accessProfiles.list',
   'hotel.checkin.list',
+  'hotel.reservations.list',
   'audit.openings.list',
 ];
 

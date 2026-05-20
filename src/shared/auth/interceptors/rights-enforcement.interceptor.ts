@@ -71,7 +71,11 @@ export class RightsEnforcementInterceptor implements NestInterceptor {
     }
 
     const roleEntity =
-      typeof user.role === 'object' && user.role != null ? user.role : null;
+      typeof user.role === 'object' &&
+      user.role !== null &&
+      user.role !== undefined
+        ? user.role
+        : null;
     const granted = expandRights(roleEntity?.rights ?? []);
 
     const hasAll = requiredRights.every(right => granted.includes(right));

@@ -45,6 +45,8 @@ export const RIGHT_KEYS = [
   'hotel.checkin.create',
   'hotel.checkin.update',
 
+  'hotel.reservations.list',
+
   'facilities.infrastructure.list',
   'facilities.infrastructure.create',
   'facilities.infrastructure.update',
@@ -69,6 +71,9 @@ export const RIGHT_KEYS = [
   'marketplace.extensions.manage',
 
   'audit.openings.list',
+
+  'notifications.emailTemplates.list',
+  'notifications.emailTemplates.sync',
 ] as const;
 
 export type RightKey = (typeof RIGHT_KEYS)[number];
@@ -82,7 +87,8 @@ export type RightsCatalogModule =
   | 'facilities'
   | 'observability'
   | 'marketplace'
-  | 'audit';
+  | 'audit'
+  | 'notifications';
 
 export interface RightsCatalogGroup {
   module: RightsCatalogModule;
@@ -146,6 +152,11 @@ export const RIGHTS_CATALOG_GROUPS: readonly RightsCatalogGroup[] = [
     ],
   },
   {
+    module: 'hotel',
+    label: 'Hotel — Reservations',
+    rights: [{ key: 'hotel.reservations.list', label: 'List' }],
+  },
+  {
     module: 'facilities',
     label: 'Facilities — Infrastructure',
     rights: [
@@ -197,6 +208,14 @@ export const RIGHTS_CATALOG_GROUPS: readonly RightsCatalogGroup[] = [
     module: 'audit',
     label: 'Audit — Openings',
     rights: [{ key: 'audit.openings.list', label: 'List' }],
+  },
+  {
+    module: 'notifications',
+    label: 'Notifications — Email templates',
+    rights: [
+      { key: 'notifications.emailTemplates.list', label: 'List' },
+      { key: 'notifications.emailTemplates.sync', label: 'Sync' },
+    ],
   },
 ] as const;
 

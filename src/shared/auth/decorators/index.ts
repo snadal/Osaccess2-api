@@ -14,3 +14,4 @@ export {
   SKIP_TENANT_VALIDATION_KEY,
   SkipTenantValidation,
 } from './skip-tenant-validation.decorator';
+export { UpkeyAuth } from './upkey-auth.decorator';

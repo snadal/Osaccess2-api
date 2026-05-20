@@ -106,6 +106,29 @@ describe('rights-catalog', () => {
     });
   });
 
+  describe('notifications.emailTemplates', () => {
+    const emailTemplateKeys = RIGHT_KEYS.filter(key =>
+      key.startsWith('notifications.emailTemplates.'),
+    );
+
+    it('catalog contains list and sync only', () => {
+      expect(emailTemplateKeys).toEqual([
+        'notifications.emailTemplates.list',
+        'notifications.emailTemplates.sync',
+      ]);
+      expect(emailTemplateKeys).not.toContain(
+        'notifications.emailTemplates.read',
+      );
+    });
+
+    it('rejects notifications.emailTemplates.read as unknown key', () => {
+      expect(isRightKey('notifications.emailTemplates.read')).toBe(false);
+      expect(() =>
+        normalizeRights(['notifications.emailTemplates.read']),
+      ).toThrow(/Invalid rights/);
+    });
+  });
+
   describe('security boundaries', () => {
     it('operator preset cannot perform destructive staff actions', () => {
       const destructive: string[] = [

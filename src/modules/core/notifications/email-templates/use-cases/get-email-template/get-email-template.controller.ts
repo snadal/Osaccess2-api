@@ -7,6 +7,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
@@ -23,6 +24,7 @@ export class GetEmailTemplateController {
 
   @Get('email-templates/reference/:reference')
   @Version('1')
+  @RequireRights('notifications.emailTemplates.list')
   @ApiOperation({
     summary: 'Get email template by reference',
   })
@@ -36,6 +38,7 @@ export class GetEmailTemplateController {
 
   @Get('email-templates/:id')
   @Version('1')
+  @RequireRights('notifications.emailTemplates.list')
   @ApiOperation({
     summary: 'Get email template by ID',
   })
