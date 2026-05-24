@@ -1171,7 +1171,29 @@ export class RepositoryUtils {
     const { queryBuilder, repository, alias, sort, order } = params;
 
     const validatedSortField = this.validateEntitySortField(repository, sort);
-    queryBuilder.orderBy(`${alias}.${validatedSortField}`, order);
+    const sortColumn = `${alias}.${validatedSortField}`;
+    queryBuilder.orderBy(sortColumn, order);
+
+    // Partial field selection + relation joins can make TypeORM emit SELECT DISTINCT.
+    // PostgreSQL then requires ORDER BY columns to appear in the select list.
+    const selects = queryBuilder.expressionMap.selects ?? [];
+    if (selects.length > 0) {
+      const sortAlreadySelected = selects.some(({ selection }) => {
+        if (typeof selection !== 'string') {
+          return false;
+        }
+
+        return (
+          selection === sortColumn ||
+          selection === validatedSortField ||
+          selection.endsWith(`.${validatedSortField}`)
+        );
+      });
+
+      if (!sortAlreadySelected) {
+        queryBuilder.addSelect(sortColumn);
+      }
+    }
   }
 
   /**

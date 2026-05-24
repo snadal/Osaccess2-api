@@ -20,14 +20,37 @@ export class HotelGetAccessPolicyUseCase {
     dto: HotelGetAccessPolicyDto,
   ): Promise<CommonSingleResponseDto<AccessPolicy>> {
     const response = await this.getAccessPolicyUseCase.execute(dto);
-    const accessPolicy = response.data;
+    const extension = await this.resolveAccessPolicyExtension(
+      dto,
+      response.data.extension,
+    );
 
-    if (accessPolicy.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL) {
+    if (extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL) {
       throw new UnprocessableEntityException(
         'AccessPolicy does not belong to Hotel extension.',
       );
     }
 
     return response;
+  }
+
+  /**
+   * Partial `fields` responses omit `extension`; load it for extension guard checks.
+   */
+  private async resolveAccessPolicyExtension(
+    dto: HotelGetAccessPolicyDto,
+    extensionFromResponse: SETTINGS_ENTITY_EXTENSION_LIST_ENUM | undefined,
+  ): Promise<SETTINGS_ENTITY_EXTENSION_LIST_ENUM | undefined> {
+    if (extensionFromResponse != null) {
+      return extensionFromResponse;
+    }
+
+    const { data } = await this.getAccessPolicyUseCase.execute({
+      id: dto.id,
+      code: dto.code,
+      includeDeleted: dto.includeDeleted,
+    });
+
+    return data.extension;
   }
 }
