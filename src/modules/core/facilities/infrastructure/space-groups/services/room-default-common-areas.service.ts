@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import {
-  SPACE_ENTITY_TYPE_ENUM,
   Space,
+  SPACE_ENTITY_TYPE_ENUM,
 } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';

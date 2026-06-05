@@ -1,11 +1,11 @@
-import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
+import { type Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
 
-export type OmnilockGatewayListItem = {
+export interface OmnilockGatewayListItem {
   gatewayId?: number | string;
   gatewayMac?: string;
   gatewayName?: string;
   isOnline?: boolean;
-};
+}
 
 export function normalizeMacAddress(
   mac: string | null | undefined,

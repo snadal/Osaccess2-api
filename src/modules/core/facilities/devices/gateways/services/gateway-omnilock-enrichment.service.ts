@@ -1,11 +1,11 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
+import { GatewayOmnilockSyncService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-sync.service';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
 import {
   OmnilockGatewayLockItem,
   parseRawLockCoverage,
 } from 'src/modules/core/facilities/devices/shared/omnilock-coverage.util';
-import { GatewayOmnilockSyncService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-sync.service';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { Repository } from 'typeorm';
 

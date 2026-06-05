@@ -1,5 +1,6 @@
-import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
-import { OmnilockGatewayListEntry } from 'src/modules/integrations/omnilock/shared/omnilock-fetch-all-gateways.util';
+import { type Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
+import { type OmnilockGatewayListEntry } from 'src/modules/integrations/omnilock/shared/omnilock-fetch-all-gateways.util';
+
 import {
   normalizeMacAddress,
   parseOmnilockGatewayId,

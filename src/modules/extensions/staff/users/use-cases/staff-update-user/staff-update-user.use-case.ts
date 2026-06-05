@@ -92,7 +92,7 @@ export class StaffUpdateUserUseCase {
       return updateResponse;
     }
 
-    const email = (dto.email ?? user.email)!.trim();
+    const email = (dto.email ?? user.email).trim();
     const displayName = (dto.name ?? user.name ?? email).trim();
     const hashedPassword = await bcrypt.hash(trimmedPassword, 10);
 

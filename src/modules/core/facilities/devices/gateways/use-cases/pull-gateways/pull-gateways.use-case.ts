@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
-import { SyncGatewaysOmnilockUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/sync-gateways-omnilock/sync-gateways-omnilock.use-case';
 import { coreGatewayMatchesOmnilockList } from 'src/modules/core/facilities/devices/gateways/shared/gateway-omnilock-match.util';
 import { CreateGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/create-gateway/create-gateway.use-case';
 import { DeleteGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/delete-gateway/delete-gateway.use-case';
 import { GetGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/get-gateway/get-gateway.use-case';
+import { SyncGatewaysOmnilockUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/sync-gateways-omnilock/sync-gateways-omnilock.use-case';
 import { UpdateGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/update-gateway/update-gateway.use-case';
 import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
 import { fetchAllOmnilockGateways } from 'src/modules/integrations/omnilock/shared/omnilock-fetch-all-gateways.util';

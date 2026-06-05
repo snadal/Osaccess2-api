@@ -1,20 +1,20 @@
 /** Raw Omnilock `gateway/listByLock` row. */
-export type OmnilockGatewayByLockItem = {
+export interface OmnilockGatewayByLockItem {
   gatewayId?: number | string;
   gatewayMac?: string;
   gatewayName?: string;
   rssi?: number;
   isOnline?: boolean;
-};
+}
 
 /** Raw Omnilock `gateway/locks` row. */
-export type OmnilockGatewayLockItem = {
+export interface OmnilockGatewayLockItem {
   lockId?: number;
   lockAlias?: string;
   rssi?: number;
   lockMac?: string;
   lockName?: string;
-};
+}
 
 export function parseRawGatewayCoverage(
   raw: unknown,

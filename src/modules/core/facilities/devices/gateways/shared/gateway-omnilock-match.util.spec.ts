@@ -1,4 +1,4 @@
-import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
+import { type Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
 
 import { coreGatewayMatchesOmnilockList } from './gateway-omnilock-match.util';
 

@@ -6,8 +6,8 @@ import {
 } from 'src/modules/core/facilities/devices/gateways/shared/gateway-omnilock-resolve.util';
 import { OmnilockListGatewayLocksUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateway-locks/omnilock-list-gateway-locks.use-case';
 import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
-import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { fetchAllOmnilockGateways } from 'src/modules/integrations/omnilock/shared/omnilock-fetch-all-gateways.util';
+import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { extractOmnilockPaginatedList } from 'src/modules/integrations/omnilock/shared/omnilock-paginated-list.util';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -129,7 +129,7 @@ export class GatewayOmnilockSyncService {
       item => String(item.gatewayId) === String(resolved.omnilockGatewayId),
     );
 
-    if (match && match.isOnline !== undefined) {
+    if (match?.isOnline !== undefined) {
       patch.isOnline = match.isOnline;
       if (match.isOnline) {
         patch.lastOnlineAt = now;

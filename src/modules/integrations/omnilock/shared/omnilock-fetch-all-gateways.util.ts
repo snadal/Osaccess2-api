@@ -1,13 +1,13 @@
-import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
+import { type OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
 import { extractOmnilockPaginatedList } from 'src/modules/integrations/omnilock/shared/omnilock-paginated-list.util';
 
-export type OmnilockGatewayListEntry = {
+export interface OmnilockGatewayListEntry {
   gatewayMac?: string;
   gatewayName?: string;
   gatewayVersion?: number;
   gatewayId?: number;
   isOnline?: boolean;
-};
+}
 
 export async function fetchAllOmnilockGateways(params: {
   omnilockListGatewaysUseCase: OmnilockListGatewaysUseCase;

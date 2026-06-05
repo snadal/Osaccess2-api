@@ -5,6 +5,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { NODE_ENV } from 'src/config';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.lib';
 import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 import { CreateTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/create-tenant/create-tenant.use-case';
@@ -13,7 +14,6 @@ import { LaunchTenantSeedUseCase } from 'src/modules/core/organization/tenant/us
 import { UpdateTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/clients/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
-import { NODE_ENV } from 'src/config';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { RootInitializeTenantDto } from './root-initialize-tenant.dto';

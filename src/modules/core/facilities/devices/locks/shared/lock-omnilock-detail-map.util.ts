@@ -1,5 +1,5 @@
-import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
-import { OmnilockGetLockDetailResponseDto } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.dto';
+import { type Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
+import { type OmnilockGetLockDetailResponseDto } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.dto';
 
 /** Maps Omnilock `lock/detail` fields onto core Lock columns. */
 export function mapOmnilockLockDetailToLockPatch(

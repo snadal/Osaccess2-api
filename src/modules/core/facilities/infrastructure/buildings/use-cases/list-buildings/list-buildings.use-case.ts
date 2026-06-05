@@ -19,7 +19,9 @@ import {
 } from '../../entities/building.entity';
 import { ListBuildingsDto } from './list-buildings.dto';
 
-type ActiveFilterable = { isActive?: boolean | null };
+interface ActiveFilterable {
+  isActive?: boolean | null;
+}
 
 function keepOnlyActive<T extends ActiveFilterable>(
   items: T[] | undefined,

@@ -1,10 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
-import {
-  ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
-  AccessCredential,
-} from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { AccessCredential } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
