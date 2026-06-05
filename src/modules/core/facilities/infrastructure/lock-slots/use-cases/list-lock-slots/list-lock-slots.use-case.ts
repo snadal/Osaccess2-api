@@ -8,9 +8,11 @@ import { BUILDING_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infras
 import { ListBuildingsUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/list-floors/list-floors.use-case';
-import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
-import { SPACE_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
-import { ListSpacesUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
@@ -29,7 +31,7 @@ export class ListLockSlotsUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly listBuildingsUseCase: ListBuildingsUseCase,
     private readonly listFloorsUseCase: ListFloorsUseCase,
-    private readonly listSpacesUseCase: ListSpacesUseCase,
+    private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -103,18 +105,15 @@ export class ListLockSlotsUseCase {
     // Remove duplicates from space IDs
     allSpaceIds = [...new Set(allSpaceIds)];
 
-    // Get subspace IDs from space IDs
+    // Resolve sub-space IDs from space IDs (direct list; avoids relying on nested space.subSpaces).
     let allSubSpaceIds: number[] = [];
     if (allSpaceIds.length > 0) {
-      const spaceList = await this.listSpacesUseCase.execute({
-        ids: allSpaceIds,
-        includeRelations: [SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES],
-        limit: 1000, // Get all subspaces from spaces
+      const subSpaceList = await this.listSubSpacesUseCase.execute({
+        spaceIds: allSpaceIds,
+        limit: 1000,
       });
 
-      allSubSpaceIds = spaceList.data.flatMap(
-        space => space?.subSpaces?.map(subSpace => subSpace.id) || [],
-      );
+      allSubSpaceIds = subSpaceList.data.map(subSpace => subSpace.id);
     }
 
     // Merge provided subspace IDs
@@ -141,13 +140,23 @@ export class ListLockSlotsUseCase {
     }
 
     if (lockIds?.length > 0) {
-      queryBuilder.andWhere('lockSlot.lock IN (:...lockIds)', { lockIds });
+      RepositoryUtils.applyManyToOneIdFilter({
+        queryBuilder,
+        repository: lockSlotRepository,
+        alias: 'lockSlot',
+        relation: 'lock',
+        ids: lockIds,
+      });
     }
 
     // Apply infrastructure filters if any were provided
     if (allSubSpaceIds.length > 0) {
-      queryBuilder.andWhere('lockSlot.subSpace IN (:...allSubSpaceIds)', {
-        allSubSpaceIds,
+      RepositoryUtils.applyManyToOneIdFilter({
+        queryBuilder,
+        repository: lockSlotRepository,
+        alias: 'lockSlot',
+        relation: 'subSpace',
+        ids: allSubSpaceIds,
       });
     } else if (
       buildingIds?.length > 0 ||
@@ -183,7 +192,15 @@ export class ListLockSlotsUseCase {
       fields,
     });
 
-    // INCLUDE RELATIONS
+    RepositoryUtils.ensureDeferredRelationJoinColumns({
+      queryBuilder,
+      repository: lockSlotRepository,
+      alias: 'lockSlot',
+      relations: includeRelations,
+      fields,
+    });
+
+    // INCLUDE RELATIONS (deferred — avoids ambiguous COUNT with lock join)
 
     RepositoryUtils.applyRelations({
       queryBuilder,

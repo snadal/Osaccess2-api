@@ -4,7 +4,10 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
-import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -79,11 +82,30 @@ export class GetLockSlotUseCase {
 
     // INCLUDE RELATIONS
 
+    const includesLockRelation = includeRelations?.includes(
+      LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK,
+    );
+    const deferredRelations = (includeRelations ?? []).filter(
+      relation => relation !== LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK,
+    );
+
+    RepositoryUtils.ensureDeferredRelationJoinColumns({
+      queryBuilder,
+      repository: lockSlotRepository,
+      alias: 'lockSlot',
+      relations: deferredRelations,
+      fields,
+    });
+
+    if (includesLockRelation) {
+      queryBuilder.leftJoinAndSelect('lockSlot.lock', 'lock');
+    }
+
     RepositoryUtils.applyRelations({
       queryBuilder,
       repository: lockSlotRepository,
       alias: 'lockSlot',
-      relations: includeRelations,
+      relations: deferredRelations,
     });
 
     // INCLUDE NESTED PARENTS

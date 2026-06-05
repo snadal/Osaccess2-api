@@ -62,13 +62,13 @@ export class ListAccessPolicyUseCase {
     }
 
     if (ownerIds.length > 0) {
-      // Filter via owner relation — ownerId is a @RelationId, not a direct QB column.
-      queryBuilder.innerJoin(
-        'accessPolicy.owner',
-        'policyOwner',
-        'policyOwner.id IN (:...ownerIds)',
-        { ownerIds },
-      );
+      RepositoryUtils.applyManyToOneIdFilter({
+        queryBuilder,
+        repository: accessPolicyRepository,
+        alias: 'accessPolicy',
+        relation: 'owner',
+        ids: ownerIds,
+      });
     }
 
     if (extensions?.length > 0) {

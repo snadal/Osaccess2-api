@@ -10,7 +10,10 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-import { AccessCredential } from '../../entities/access-credential.entity';
+import {
+  ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM,
+  AccessCredential,
+} from '../../entities/access-credential.entity';
 import { GetAccessCredentialDto } from './get-access-credential.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -67,13 +70,43 @@ export class GetAccessCredentialUseCase {
       fields,
     });
 
-    // INCLUDE RELATIONS
+    // INCLUDE RELATIONS (eager join for M2O/M2M — deferred load fails on getOne)
+
+    const joinSelectIncludes = new Set([
+      ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.CREATED_BY,
+      ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.ACCESS_POLICY,
+      ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.BUILDINGS,
+      ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.FLOORS,
+      ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.SPACES,
+      ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.SUB_SPACES,
+    ]);
+
+    const deferredRelations =
+      includeRelations?.filter(relation => !joinSelectIncludes.has(relation)) ??
+      [];
+
+    for (const relation of includeRelations ?? []) {
+      if (joinSelectIncludes.has(relation)) {
+        queryBuilder.leftJoinAndSelect(
+          `accessCredential.${relation}`,
+          relation,
+        );
+      }
+    }
+
+    RepositoryUtils.ensureDeferredRelationJoinColumns({
+      queryBuilder,
+      repository: accessCredentialRepository,
+      alias: 'accessCredential',
+      relations: deferredRelations,
+      fields,
+    });
 
     RepositoryUtils.applyRelations({
       queryBuilder,
       repository: accessCredentialRepository,
       alias: 'accessCredential',
-      relations: includeRelations,
+      relations: deferredRelations,
     });
 
     // QUERY EXECUTION

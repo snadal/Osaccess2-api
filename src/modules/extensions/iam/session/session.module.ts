@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { RolesModule } from 'src/modules/core/iam/roles/roles.module';
 import { UpdateUserLastActivityUseCase } from 'src/modules/core/iam/users/use-cases/update-user-last-activity/update-user-last-activity.use-case';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
@@ -13,6 +14,7 @@ import { GetSessionUseCase } from './use-cases/get-session/get-session.use-case'
   imports: [
     TenantModule,
     UsersModule,
+    RolesModule,
     SettingsModule,
     RepositoryModule,
     ConsoleLoggerModule,

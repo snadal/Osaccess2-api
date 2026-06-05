@@ -180,6 +180,7 @@ describe('StaffListUsersUseCase — default fields', () => {
         'email',
         'phoneNumber',
         'isActive',
+        'roleId',
         'updatedAt',
         'lastActivityAt',
       ]),

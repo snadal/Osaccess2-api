@@ -5,13 +5,19 @@ import {
   Scope,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
+import { CreateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/create-access-profile/create-access-profile.use-case';
+import { ListAccessProfilesUseCase } from 'src/modules/core/access/access-profiles/use-cases/list-access-profiles/list-access-profiles.use-case';
+import { UpdateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/update-access-profile/update-access-profile.use-case';
+import { CreateCardReaderUseCase } from 'src/modules/core/facilities/devices/card-readers/use-cases/create-card-reader/create-card-reader.use-case';
+import { GetCardReaderUseCase } from 'src/modules/core/facilities/devices/card-readers/use-cases/get-card-reader/get-card-reader.use-case';
 import { CreateBuildingUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/create-building/create-building.use-case';
+import { ListBuildingsUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { CreateFloorUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/create-floor/create-floor.use-case';
 import { CreateLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
 import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { CreateSpaceUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/create-space/create-space.use-case';
 import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
-import { CreateSubSpaceUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/create-sub-space/create-sub-space.use-case';
 import { CreateDefaultRolesUseCase } from 'src/modules/core/iam/roles/use-cases/default-role/default-role.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
@@ -37,15 +43,26 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
  * 4. Crear usuario Admin con rol Admin.
  * 5. Crear settings del tenant (Staff, Hotel y email notifications activos por defecto).
  * 6-10. Infraestructura de ejemplo (building, floor, spaces, lock slots).
+ * 11. Perfil de acceso "Master Access" (por edificio) y asignación a root/admin.
+ * 12. Card reader de ejemplo (ACR122 USB).
  */
 
 @Injectable({ scope: Scope.REQUEST })
 export class LaunchTenantSeedUseCase {
+  private readonly masterAccessProfileName = 'Master Access';
+
   private readonly defaultTenantExtensionSettings = {
     hasStaffExtension: true,
     hasStaffSchedulersExtension: true,
     hasHotelExtension: true,
     hasEmailNotificationExtension: true,
+  } as const;
+
+  private readonly seedCardReader = {
+    name: 'Card Reader ACR122',
+    type: 'USB',
+    url: 'http://localhost:8080',
+    isACR: true,
   } as const;
 
   constructor(
@@ -56,19 +73,109 @@ export class LaunchTenantSeedUseCase {
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createBuildingUseCase: CreateBuildingUseCase,
+    private readonly listBuildingsUseCase: ListBuildingsUseCase,
     private readonly createFloorUseCase: CreateFloorUseCase,
     private readonly postSpaceUseCase: CreateSpaceUseCase,
-    private readonly createSubSpaceUseCase: CreateSubSpaceUseCase,
     private readonly createLockSlotUseCase: CreateLockSlotUseCase,
     private readonly createSettingsUseCase: CreateSettingsUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly updateSettingsUseCase: UpdateSettingsUseCase,
     private readonly pullEmailTemplateUseCase: PullEmailTemplateUseCase,
+    private readonly createCardReaderUseCase: CreateCardReaderUseCase,
+    private readonly getCardReaderUseCase: GetCardReaderUseCase,
+    private readonly createAccessProfileUseCase: CreateAccessProfileUseCase,
+    private readonly listAccessProfilesUseCase: ListAccessProfilesUseCase,
+    private readonly updateAccessProfileUseCase: UpdateAccessProfileUseCase,
   ) {}
 
   // This generates a random alphanumeric password in base 36 (0-9, a-z), of exactly 8 characters and always in uppercase.
   generateRandomPassword(): string {
     return Math.random().toString(36).substring(2, 10).toUpperCase();
+  }
+
+  private async findAccessProfileByName(
+    name: string,
+  ): Promise<AccessProfile | null> {
+    const profilesResponse = await this.listAccessProfilesUseCase.execute({
+      limit: 1000,
+    });
+    return (
+      profilesResponse.data.find(
+        profile =>
+          profile.name.localeCompare(name, undefined, {
+            sensitivity: 'accent',
+          }) === 0,
+      ) ?? null
+    );
+  }
+
+  private async ensureMasterAccessProfile(
+    buildingIds: number[],
+  ): Promise<AccessProfile | null> {
+    if (buildingIds.length === 0) {
+      this.logger.warn(
+        this.constructor.name,
+        'No buildings available to create Master Access profile.',
+      );
+      return null;
+    }
+
+    try {
+      const createdProfileResponse =
+        await this.createAccessProfileUseCase.execute({
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+          name: this.masterAccessProfileName,
+          description:
+            'Full access across selected buildings (all floors and spaces).',
+          buildingIds,
+        });
+
+      this.logger.info(
+        this.constructor.name,
+        `Master Access profile created (id=${createdProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
+      );
+
+      return createdProfileResponse.data;
+    } catch (error) {
+      if (!(error instanceof ConflictException)) {
+        throw error;
+      }
+
+      const existingProfile = await this.findAccessProfileByName(
+        this.masterAccessProfileName,
+      );
+      if (!existingProfile) {
+        throw error;
+      }
+
+      const updatedProfileResponse =
+        await this.updateAccessProfileUseCase.execute({
+          id: existingProfile.id,
+          buildingIds,
+        });
+
+      this.logger.info(
+        this.constructor.name,
+        `Master Access profile updated (id=${updatedProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
+      );
+
+      return updatedProfileResponse.data;
+    }
+  }
+
+  private async assignMasterAccessProfileToUser(
+    userId: number,
+    accessProfileId: number,
+  ): Promise<void> {
+    await this.updateUserUseCase.execute({
+      id: userId,
+      accessProfileId,
+    });
+
+    this.logger.info(
+      this.constructor.name,
+      `User id=${userId} assigned to Master Access profile id=${accessProfileId}.`,
+    );
   }
 
   async execute(launchTenantSeedDto: LaunchTenantSeedDto): Promise<{
@@ -80,6 +187,8 @@ export class LaunchTenantSeedUseCase {
       adminUser: any;
       settings: any;
       infrastructure: any;
+      cardReader: any;
+      masterAccessProfile: any;
     };
   }> {
     try {
@@ -302,15 +411,18 @@ export class LaunchTenantSeedUseCase {
 
         infrastructureResponse.spaces.push(exampleSpaceTypeRoom);
 
-        // 5. Create Sub Space for Example Space Type Room.
+        // 5. Default sub-space (already created by CreateSpaceUseCase).
 
-        const exampleSubSpaceResponse =
-          await this.createSubSpaceUseCase.execute({
-            type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-            //description: 'Comfort room - Double bed default',
-            spaceId: exampleSpaceTypeRoom.id,
-          });
-        const exampleSubSpace = exampleSubSpaceResponse.data;
+        const exampleSubSpace = (
+          exampleSpaceTypeRoom.subSpaces ?? []
+        ).find(
+          subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+        );
+        if (!exampleSubSpace) {
+          throw new NotFoundException(
+            `Default sub-space not found for space id ${exampleSpaceTypeRoom.id}.`,
+          );
+        }
 
         this.logger.info(
           'POST /tenant-seed',
@@ -353,15 +465,18 @@ export class LaunchTenantSeedUseCase {
 
         infrastructureResponse.spaces.push(exampleSpaceTypeCommonArea);
 
-        // 8. Create Sub Space for Example Space Type CommonArea.
+        // 8. Default sub-space (already created by CreateSpaceUseCase).
 
-        const exampleSubSpaceResponse2 =
-          await this.createSubSpaceUseCase.execute({
-            type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-            //description: 'Reception default',
-            spaceId: exampleSpaceTypeCommonArea.id,
-          });
-        const exampleSubSpace2 = exampleSubSpaceResponse2.data;
+        const exampleSubSpace2 = (
+          exampleSpaceTypeCommonArea.subSpaces ?? []
+        ).find(
+          subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+        );
+        if (!exampleSubSpace2) {
+          throw new NotFoundException(
+            `Default sub-space not found for space id ${exampleSpaceTypeCommonArea.id}.`,
+          );
+        }
 
         this.logger.info(
           'POST /tenant-seed',
@@ -388,6 +503,59 @@ export class LaunchTenantSeedUseCase {
         this.logger.error('Error creating example infrastructure', error);
       }
 
+      // MASTER ACCESS PROFILE
+
+      let masterAccessProfile: AccessProfile | null = null;
+
+      try {
+        const buildingsResponse = await this.listBuildingsUseCase.execute({
+          limit: 1000,
+        });
+        const buildingIds = buildingsResponse.data.map(building => building.id);
+
+        masterAccessProfile = await this.ensureMasterAccessProfile(buildingIds);
+
+        if (masterAccessProfile?.id != null) {
+          await this.assignMasterAccessProfileToUser(
+            rootUser.data.id,
+            masterAccessProfile.id,
+          );
+          await this.assignMasterAccessProfileToUser(
+            adminUser.data.id,
+            masterAccessProfile.id,
+          );
+        }
+      } catch (error) {
+        this.logger.error('Error creating Master Access profile', error);
+      }
+
+      // CARD READER
+
+      let cardReaderResponse: any = null;
+
+      try {
+        cardReaderResponse = await this.createCardReaderUseCase.execute({
+          ...this.seedCardReader,
+        });
+
+        this.logger.info(
+          'POST /tenant-seed',
+          `Example card reader created: ${JSON.stringify(cardReaderResponse.data)}`,
+        );
+      } catch (error) {
+        if (error instanceof ConflictException) {
+          this.logger.warn(
+            this.constructor.name,
+            `Card reader already exists (${this.seedCardReader.name}). Reusing existing card reader and continuing seed.`,
+          );
+          cardReaderResponse = await this.getCardReaderUseCase.execute({
+            name: this.seedCardReader.name,
+          });
+        } else {
+          this.logger.error('Error creating example card reader', error);
+        }
+      }
+
       // RESPONSE
 
       return {
@@ -399,6 +567,8 @@ export class LaunchTenantSeedUseCase {
           adminUser: adminUser.data,
           settings: settingsResponse.data,
           infrastructure: infrastructureResponse,
+          cardReader: cardReaderResponse?.data ?? null,
+          masterAccessProfile,
         },
       };
     } catch (error) {

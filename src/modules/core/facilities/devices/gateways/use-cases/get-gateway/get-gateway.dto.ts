@@ -52,6 +52,16 @@ export class GetGatewayDto {
   includeDeleted?: boolean;
 
   @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'When true, refreshes Omnilock cache (isOnline, raw lock coverage) then builds connectivity from DB. Default false uses cached data only.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeOmnilockConnectivity?: boolean;
+
+  @ApiPropertyOptional({
     enum: GATEWAY_ENTITY_FIELDS_ENUM,
     isArray: true,
   })

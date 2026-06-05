@@ -69,7 +69,14 @@ function makeAccessPolicy(overrides: Partial<any> = {}) {
 }
 
 function makeLockSlot(id: number, lockId: number | null = 1) {
-  return { id, lockId };
+  return {
+    id,
+    lockId,
+    lock:
+      lockId != null
+        ? { id: lockId, isActive: true, externalId: `lock-ext-${id}` }
+        : null,
+  };
 }
 
 function makeStubs({
@@ -137,6 +144,17 @@ function makeStubs({
   const selectEmailTemplateAndSendUseCase = {
     execute: jest.fn().mockResolvedValue(templateResponse),
   };
+  const getCardOsAccessCardUpsmParamsUseCase = {
+    execute: jest.fn().mockResolvedValue({
+      useACR: '1',
+      cHotel: null,
+      hotelInfo: 'hotel',
+      upkeySectors: 'sectors',
+      icKey: 'ic-key',
+      signature: 'sig',
+      upkeyList: [{ list: [{ mac: 'AA' }, { mac: 'BB' }] }],
+    }),
+  };
 
   const repo = {
     create: jest.fn().mockImplementation((dto: any) => ({ ...dto })),
@@ -171,6 +189,7 @@ function makeStubs({
     postEmailTemplateSendUseCase as any,
     listSettingsUseCase as any,
     selectEmailTemplateAndSendUseCase as any,
+    getCardOsAccessCardUpsmParamsUseCase as any,
   );
 
   return {
@@ -183,6 +202,7 @@ function makeStubs({
     postEmailTemplateSendUseCase,
     listSettingsUseCase,
     selectEmailTemplateAndSendUseCase,
+    getCardOsAccessCardUpsmParamsUseCase,
   };
 }
 
@@ -210,6 +230,7 @@ describe('CreateAccessCredentialUseCase — required fields', () => {
       stubs.postEmailTemplateSendUseCase as any,
       stubs.listSettingsUseCase as any,
       stubs.selectEmailTemplateAndSendUseCase as any,
+      stubs.getCardOsAccessCardUpsmParamsUseCase as any,
     );
     await expect(ucNoUser.execute(BASE_DTO)).rejects.toThrow(
       BadRequestException,
@@ -264,6 +285,22 @@ describe('CreateAccessCredentialUseCase — entity loading', () => {
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
     await expect(useCase.execute(BASE_DTO)).rejects.toThrow(
       UnprocessableEntityException,
+    );
+  });
+
+  it('accepts lock slots with lockId when lock relation is not hydrated', async () => {
+    const { useCase, getCardOsAccessCardUpsmParamsUseCase } = makeStubs({
+      lockSlots: [{ id: 10, lockId: 1 }],
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+    });
+
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ lockSlotIds: [10] }),
     );
   });
 
@@ -673,6 +710,53 @@ describe('CreateAccessCredentialUseCase — template config helper', () => {
 });
 
 // ── response ──────────────────────────────────────────────────────────────────
+
+describe('CreateAccessCredentialUseCase — ACCESS_KEYCARD_DATA_ON_CARD', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const FULL_UPSM = {
+    useACR: '1',
+    cHotel: null,
+    hotelInfo: 'hotel',
+    upkeySectors: 'sectors',
+    icKey: 'ic-key',
+    signature: 'sig',
+    upkeyList: [{ list: [{ mac: 'AA' }, { mac: 'BB' }] }],
+  };
+
+  it('generates one UPSM payload for all lock slots and reuses it on every key', async () => {
+    const upsmJson = JSON.stringify(FULL_UPSM);
+    const { useCase, createAccessKeyUseCase, getCardOsAccessCardUpsmParamsUseCase } =
+      makeStubs({
+        lockSlots: [makeLockSlot(10, 1), makeLockSlot(11, 2)],
+        keyResponse: { data: { id: 50, value: upsmJson } },
+      });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      accessPolicyId: 1,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+    });
+
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledTimes(1);
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lockSlotIds: [10, 11],
+        allowLockOut: true,
+        skipWarning: true,
+      }),
+    );
+    expect(createAccessKeyUseCase.execute).toHaveBeenCalledTimes(2);
+    expect(createAccessKeyUseCase.execute).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ lockSlotId: 10, value: upsmJson }),
+    );
+    expect(createAccessKeyUseCase.execute).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ lockSlotId: 11, value: upsmJson }),
+    );
+  });
+});
 
 describe('CreateAccessCredentialUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());

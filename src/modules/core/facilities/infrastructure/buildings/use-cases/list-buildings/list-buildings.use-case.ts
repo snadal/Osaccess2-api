@@ -1,4 +1,8 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Floor } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
+import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
+import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
@@ -7,13 +11,35 @@ import {
 } from 'src/shared/common/dto/common-pagination.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { Repository } from 'typeorm';
+import { ObjectLiteral, Repository } from 'typeorm';
 
 import {
   Building,
   BUILDING_ENTITY_INCLUDE_ENUM,
 } from '../../entities/building.entity';
 import { ListBuildingsDto } from './list-buildings.dto';
+
+type ActiveFilterable = { isActive?: boolean | null };
+
+function keepOnlyActive<T extends ActiveFilterable>(items: T[] | undefined): T[] {
+  return (items ?? []).filter(item => item.isActive === true);
+}
+
+async function loadRelationForParents<T extends ObjectLiteral, P extends ObjectLiteral>(
+  repository: Repository<T>,
+  relation: string,
+  parents: P[],
+): Promise<void> {
+  if (parents.length === 0) {
+    return;
+  }
+
+  await repository
+    .createQueryBuilder()
+    .relation(repository.target, relation)
+    .of(parents)
+    .loadMany();
+}
 
 @Injectable({ scope: Scope.REQUEST })
 export class ListBuildingsUseCase {
@@ -38,6 +64,8 @@ export class ListBuildingsUseCase {
       sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
       order = COMMON_PAGINATION_ORDER_ENUM.ASC,
     } = listBuildingsDto;
+
+    const includeActiveOnly = includeDeleted !== true;
 
     // REPOSITORY
 
@@ -71,74 +99,15 @@ export class ListBuildingsUseCase {
       fields,
     });
 
-    // INCLUDE RELATIONS (excluding floors - will be handled separately with filters)
+    // INCLUDE RELATIONS (deferred — no list-query joins; avoids ambiguous FK columns)
 
-    const relationsWithoutFloors = includeRelations?.filter(
-      relation => relation !== BUILDING_ENTITY_INCLUDE_ENUM.FLOORS,
-    );
-
-    if (relationsWithoutFloors && relationsWithoutFloors.length > 0) {
+    if (includeRelations && includeRelations.length > 0) {
       RepositoryUtils.applyRelations({
         queryBuilder,
         repository: buildingRepository,
         alias: 'building',
-        relations: relationsWithoutFloors,
+        relations: includeRelations,
       });
-    }
-
-    // INCLUDE FLOORS RELATION WITH ACTIVE FILTER
-
-    if (includeRelations?.includes(BUILDING_ENTITY_INCLUDE_ENUM.FLOORS)) {
-      if (includeDeleted !== true) {
-        // Only load active floors
-        queryBuilder.leftJoinAndSelect(
-          'building.floors',
-          'floors',
-          'floors.isActive = :floorsActive',
-          { floorsActive: true },
-        );
-      } else {
-        // Include all floors (active and inactive)
-        queryBuilder.leftJoinAndSelect('building.floors', 'floors');
-      }
-    }
-
-    // NESTED CHILDREN RELATIONS
-
-    if (
-      includeNestedChildren &&
-      includeRelations?.includes(BUILDING_ENTITY_INCLUDE_ENUM.FLOORS)
-    ) {
-      // Only load active nested children unless includeDeleted is true
-      if (includeDeleted !== true) {
-        queryBuilder
-          .leftJoinAndSelect(
-            'floors.spaces',
-            'spaces',
-            'spaces.isActive = :spacesActive',
-            { spacesActive: true },
-          )
-          .leftJoinAndSelect(
-            'spaces.subSpaces',
-            'subSpaces',
-            'subSpaces.isActive = :subSpacesActive',
-            { subSpacesActive: true },
-          )
-          .leftJoinAndSelect(
-            'subSpaces.lockSlots',
-            'lockSlots',
-            'lockSlots.isActive = :lockSlotsActive',
-            { lockSlotsActive: true },
-          )
-          .leftJoinAndSelect('lockSlots.lock', 'lock');
-      } else {
-        // Include all records (active and inactive)
-        queryBuilder
-          .leftJoinAndSelect('floors.spaces', 'spaces')
-          .leftJoinAndSelect('spaces.subSpaces', 'subSpaces')
-          .leftJoinAndSelect('subSpaces.lockSlots', 'lockSlots')
-          .leftJoinAndSelect('lockSlots.lock', 'lock');
-      }
     }
 
     // SORTING & ORDERING
@@ -167,6 +136,21 @@ export class ListBuildingsUseCase {
         logger: this.logger,
       });
 
+    if (includeRelations?.includes(BUILDING_ENTITY_INCLUDE_ENUM.FLOORS)) {
+      if (includeActiveOnly) {
+        for (const building of buildings) {
+          building.floors = keepOnlyActive(building.floors);
+        }
+      }
+
+      if (includeNestedChildren) {
+        await this.loadNestedInfrastructureChildren(
+          buildings,
+          includeActiveOnly,
+        );
+      }
+    }
+
     // VALIDATION
 
     if (ids?.length > 0) {
@@ -189,5 +173,72 @@ export class ListBuildingsUseCase {
       sort,
       order,
     });
+  }
+
+  /**
+   * Deep infrastructure tree without join-based list queries (PostgreSQL ambiguous FK columns).
+   */
+  private async loadNestedInfrastructureChildren(
+    buildings: Building[],
+    includeActiveOnly: boolean,
+  ): Promise<void> {
+    const floors = buildings.flatMap(building => building.floors ?? []);
+    if (floors.length === 0) {
+      return;
+    }
+
+    const floorRepository =
+      await this.repositoryService.getRepository(Floor);
+    const spaceRepository =
+      await this.repositoryService.getRepository(Space);
+    const subSpaceRepository =
+      await this.repositoryService.getRepository(SubSpace);
+    const lockSlotRepository =
+      await this.repositoryService.getRepository(LockSlot);
+
+    await loadRelationForParents(floorRepository, 'spaces', floors);
+
+    if (includeActiveOnly) {
+      for (const floor of floors) {
+        floor.spaces = keepOnlyActive(floor.spaces);
+      }
+    }
+
+    const spaces = floors.flatMap(floor => floor.spaces ?? []);
+    if (spaces.length === 0) {
+      return;
+    }
+
+    await loadRelationForParents(spaceRepository, 'subSpaces', spaces);
+
+    if (includeActiveOnly) {
+      for (const space of spaces) {
+        space.subSpaces = keepOnlyActive(space.subSpaces);
+      }
+    }
+
+    const subSpaces = spaces.flatMap(space => space.subSpaces ?? []);
+    if (subSpaces.length === 0) {
+      return;
+    }
+
+    await loadRelationForParents(subSpaceRepository, 'lockSlots', subSpaces);
+
+    if (includeActiveOnly) {
+      for (const subSpace of subSpaces) {
+        subSpace.lockSlots = keepOnlyActive(subSpace.lockSlots);
+      }
+    }
+
+    const lockSlots = subSpaces.flatMap(subSpace => subSpace.lockSlots ?? []);
+    if (lockSlots.length === 0) {
+      return;
+    }
+
+    await lockSlotRepository
+      .createQueryBuilder()
+      .relation(lockSlotRepository.target, 'lock')
+      .of(lockSlots)
+      .loadOne();
   }
 }

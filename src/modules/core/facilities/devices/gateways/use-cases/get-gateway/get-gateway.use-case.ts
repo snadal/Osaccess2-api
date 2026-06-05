@@ -5,6 +5,7 @@ import {
   Scope,
 } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
+import { GatewayOmnilockEnrichmentService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-enrichment.service';
 import { GetGatewayDto } from 'src/modules/core/facilities/devices/gateways/use-cases/get-gateway/get-gateway.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -17,14 +18,22 @@ export class GetGatewayUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly gatewayOmnilockEnrichmentService: GatewayOmnilockEnrichmentService,
   ) {}
 
   async execute(
     getGatewayDto: GetGatewayDto,
   ): Promise<CommonSingleResponseDto<Gateway>> {
     // INPUT DESTRUCTURING
-    const { id, macAddress, externalId, name, includeDeleted, fields } =
-      getGatewayDto;
+    const {
+      id,
+      macAddress,
+      externalId,
+      name,
+      includeDeleted,
+      includeOmnilockConnectivity = false,
+      fields,
+    } = getGatewayDto;
 
     // INPUT VALIDATION
     // At least one of id, macAddress, externalId or name must be provided
@@ -86,7 +95,16 @@ export class GetGatewayUseCase {
       );
     }
 
-    // RESPONSE
+    if (includeOmnilockConnectivity) {
+      await this.gatewayOmnilockEnrichmentService.enrichGateways([gateway], {
+        refresh: true,
+      });
+    } else {
+      await this.gatewayOmnilockEnrichmentService.applyCachedConnectivity([
+        gateway,
+      ]);
+    }
+
     return { data: gateway };
   }
 }

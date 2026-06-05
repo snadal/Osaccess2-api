@@ -26,6 +26,7 @@ export class ListLocksUseCase {
 
     const {
       ids,
+      lockSlotIds,
       externalIds,
       types,
       fields,
@@ -61,6 +62,18 @@ export class ListLocksUseCase {
 
     if (types?.length > 0) {
       queryBuilder.andWhere('Lock.type IN (:...types)', { types });
+    }
+
+    if (lockSlotIds?.length > 0) {
+      queryBuilder.andWhere(
+        `Lock.id IN (
+          SELECT ls.lock_id FROM lock_slot ls
+          WHERE ls.id IN (:...lockSlotFilterIds)
+            AND ls.lock_id IS NOT NULL
+            AND ls.is_active = true
+        )`,
+        { lockSlotFilterIds: lockSlotIds },
+      );
     }
 
     // DATE RANGE FILTER

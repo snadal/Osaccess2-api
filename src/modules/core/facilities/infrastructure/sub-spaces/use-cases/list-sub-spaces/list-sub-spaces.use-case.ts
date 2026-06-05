@@ -53,8 +53,12 @@ export class ListSubSpacesUseCase {
     }
 
     if (spaceIds?.length > 0) {
-      queryBuilder.andWhere('subSpace.space IN (:...spaceIds)', {
-        spaceIds,
+      RepositoryUtils.applyManyToOneIdFilter({
+        queryBuilder,
+        repository: subSpaceRepository,
+        alias: 'subSpace',
+        relation: 'space',
+        ids: spaceIds,
       });
     }
 

@@ -53,8 +53,12 @@ export class ListFloorsUseCase {
     }
 
     if (buildingIds?.length > 0) {
-      queryBuilder.andWhere('floor.building IN (:...buildingIds)', {
-        buildingIds,
+      RepositoryUtils.applyManyToOneIdFilter({
+        queryBuilder,
+        repository: floorRepository,
+        alias: 'floor',
+        relation: 'building',
+        ids: buildingIds,
       });
     }
 

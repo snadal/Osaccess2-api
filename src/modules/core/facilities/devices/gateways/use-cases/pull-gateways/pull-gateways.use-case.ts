@@ -1,17 +1,28 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
+import { SyncGatewaysOmnilockUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/sync-gateways-omnilock/sync-gateways-omnilock.use-case';
+import { coreGatewayMatchesOmnilockList } from 'src/modules/core/facilities/devices/gateways/shared/gateway-omnilock-match.util';
 import { CreateGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/create-gateway/create-gateway.use-case';
+import { DeleteGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/delete-gateway/delete-gateway.use-case';
 import { GetGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/get-gateway/get-gateway.use-case';
 import { UpdateGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/update-gateway/update-gateway.use-case';
-import { OmnilockListGatewaysResponseDto } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.dto';
 import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
+import { fetchAllOmnilockGateways } from 'src/modules/integrations/omnilock/shared/omnilock-fetch-all-gateways.util';
+import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
+import { RepositoryUtils } from 'src/shared/common/utils';
+import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
+import { Repository } from 'typeorm';
 
 export interface PullGatewaysData {
   totalFromOmnilock: number;
   existingInCore: number;
+  updatedExternalIds: number;
   createdGateways: number;
+  deletedGateways: number;
   skippedWithoutMac: number;
+  statusSynced: number;
+  statusSyncFailed: number;
 }
 
 @Injectable({ scope: Scope.REQUEST })
@@ -19,22 +30,31 @@ export class PullGatewaysUseCase {
   private static readonly OMNILOCK_ITEMS_PER_PAGE = 100;
 
   constructor(
+    private readonly logger: ConsoleLoggerService,
+    private readonly repositoryService: RepositoryService,
     private readonly omnilockListGatewaysUseCase: OmnilockListGatewaysUseCase,
+    private readonly syncGatewaysOmnilockUseCase: SyncGatewaysOmnilockUseCase,
     private readonly getGatewayUseCase: GetGatewayUseCase,
     private readonly createGatewayUseCase: CreateGatewayUseCase,
     private readonly updateGatewayUseCase: UpdateGatewayUseCase,
+    private readonly deleteGatewayUseCase: DeleteGatewayUseCase,
   ) {}
 
   async execute(): Promise<CommonSingleResponseDto<PullGatewaysData>> {
-    const omnilockGateways = await this.fetchAllOmnilockGateways(
-      PullGatewaysUseCase.OMNILOCK_ITEMS_PER_PAGE,
-    );
+    const omnilockGateways = await fetchAllOmnilockGateways({
+      omnilockListGatewaysUseCase: this.omnilockListGatewaysUseCase,
+      itemsPerPage: PullGatewaysUseCase.OMNILOCK_ITEMS_PER_PAGE,
+    });
 
     const result: PullGatewaysData = {
       totalFromOmnilock: omnilockGateways.length,
       existingInCore: 0,
+      updatedExternalIds: 0,
       createdGateways: 0,
+      deletedGateways: 0,
       skippedWithoutMac: 0,
+      statusSynced: 0,
+      statusSyncFailed: 0,
     };
 
     for (const omnilockGateway of omnilockGateways) {
@@ -48,6 +68,24 @@ export class PullGatewaysUseCase {
 
       if (existingGateway) {
         result.existingInCore += 1;
+
+        if (
+          externalId !== undefined &&
+          String(existingGateway.externalId ?? '') !== String(externalId)
+        ) {
+          await this.updateGatewayUseCase.execute({
+            id: existingGateway.id,
+            externalId,
+            name: omnilockGateway.gatewayName?.trim() ?? existingGateway.name,
+            alias:
+              omnilockGateway.gatewayName?.trim() ?? existingGateway.alias,
+            version:
+              omnilockGateway.gatewayVersion?.toString() ??
+              existingGateway.version,
+          });
+          result.updatedExternalIds += 1;
+        }
+
         continue;
       }
 
@@ -59,46 +97,64 @@ export class PullGatewaysUseCase {
       const alias =
         omnilockGateway.gatewayName?.trim() ||
         `Omnilock Gateway ${externalId ?? macAddress}`;
+      const name =
+        omnilockGateway.gatewayName?.trim() || alias;
 
-      const createdGateway = await this.createGatewayUseCase.execute({
+      await this.createGatewayUseCase.execute({
+        name,
         macAddress,
-      });
-      result.createdGateways += 1;
-
-      await this.updateGatewayUseCase.execute({
-        id: createdGateway.data.id,
         externalId,
-        name: omnilockGateway.gatewayName?.trim(),
         alias,
         version: omnilockGateway.gatewayVersion?.toString(),
       });
+      result.createdGateways += 1;
+    }
+
+    const coreGateways = await this.listActiveCoreGateways();
+    for (const coreGateway of coreGateways) {
+      if (coreGatewayMatchesOmnilockList(coreGateway, omnilockGateways)) {
+        continue;
+      }
+
+      try {
+        await this.deleteGatewayUseCase.execute({ id: coreGateway.id });
+        result.deletedGateways += 1;
+      } catch (error) {
+        this.logger.warn(
+          'PullGatewaysUseCase',
+          `Failed to delete stale gateway ${coreGateway.id}: ${JSON.stringify(error)}`,
+        );
+      }
+    }
+
+    if (omnilockGateways.length > 0) {
+      const statusSync = await this.syncGatewaysOmnilockUseCase.execute({
+        omnilockGatewayList: omnilockGateways,
+      });
+      result.statusSynced = statusSync.data.synced;
+      result.statusSyncFailed = statusSync.data.failed;
     }
 
     return { data: result };
   }
 
-  private async fetchAllOmnilockGateways(
-    itemsPerPage: number,
-  ): Promise<NonNullable<OmnilockListGatewaysResponseDto['list']>> {
-    const allGateways: NonNullable<OmnilockListGatewaysResponseDto['list']> =
-      [];
-    let currentPage = 1;
-    let totalPages = 1;
+  private async listActiveCoreGateways(): Promise<Gateway[]> {
+    const gatewayRepository: Repository<Gateway> =
+      await this.repositoryService.getRepository(Gateway);
 
-    do {
-      const response = await this.omnilockListGatewaysUseCase.execute({
-        itemsPerPage,
-        firstPage: currentPage,
-      });
+    const queryBuilder = gatewayRepository.createQueryBuilder('gateway');
+    RepositoryUtils.applyActiveFilter({
+      queryBuilder,
+      alias: 'gateway',
+      includeDeleted: false,
+    });
 
-      const list = response.data.list ?? [];
-      allGateways.push(...list);
+    const [gateways] = await RepositoryUtils.getEntitiesByQueryBuilder<Gateway>({
+      queryBuilder,
+      logger: this.logger,
+    });
 
-      totalPages = response.data.pages ?? currentPage;
-      currentPage += 1;
-    } while (currentPage <= totalPages);
-
-    return allGateways;
+    return gateways;
   }
 
   private async findExistingGateway(params: {

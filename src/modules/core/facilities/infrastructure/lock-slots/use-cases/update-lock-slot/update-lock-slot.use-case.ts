@@ -85,8 +85,12 @@ export class UpdateLockSlotUseCase {
 
     // CHECK THAT THERE IS DATA TO UPDATE
 
-    const { id: _, subSpaceId, ...updateData } = updateLockSlotDto;
-    if (Object.keys(updateData).length === 0 && subSpaceId === undefined) {
+    const { id: _, subSpaceId, lockId, ...updateData } = updateLockSlotDto;
+    if (
+      Object.keys(updateData).length === 0 &&
+      subSpaceId === undefined &&
+      lockId === undefined
+    ) {
       return {
         data: existingLockSlot,
       };
@@ -123,6 +127,15 @@ export class UpdateLockSlotUseCase {
           .of(id)
           .set(subSpaceId);
       }
+    }
+
+    // UPDATE LOCK RELATION (lockId is RelationId — must use relation API, not column update)
+    if (lockId !== undefined) {
+      await lockSlotRepository
+        .createQueryBuilder()
+        .relation(LockSlot, 'lock')
+        .of(id)
+        .set(lockId ?? null);
     }
 
     // GET UPDATED LOCK SLOT

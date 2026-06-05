@@ -10,8 +10,11 @@ import {
   generateCardUpsmParams,
   GenerateCardUpsmParamsOutput,
 } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
-import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
-import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -28,7 +31,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 export class GetCardOsAccessCardUpsmParamsUseCase {
   constructor(
     private readonly requestContext: RequestContextService,
-    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
+    private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -74,31 +77,14 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         throw new NotFoundException('Tenant not found on request.');
       }
 
-      // Get lockSlots
-      const lockSlotResponse = await this.listLockSlotsUseCase.execute({
-        ids: lockSlotIds,
-        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
-      });
-
-      if (!lockSlotResponse) {
-        throw new NotFoundException(
-          'Invalid response from listLockSlotsUseCase.',
-        );
-      }
-
-      const lockSlots = lockSlotResponse.data || [];
-      if (lockSlots.length === 0) {
-        throw new NotFoundException(
-          'No lock slots found for the provided parameters',
-        );
-      }
-
-      const foundIds = lockSlots.map(ls => ls.id);
-      const missingIds = lockSlotIds.filter(id => !foundIds.includes(id));
-      if (missingIds.length > 0) {
-        throw new NotFoundException(
-          `LockSlots with ID(s) [${missingIds.join(', ')}] not found.`,
-        );
+      const lockSlots: LockSlot[] = [];
+      for (const lockSlotId of lockSlotIds) {
+        const lockSlotResponse = await this.getLockSlotUseCase.execute({
+          id: lockSlotId,
+          includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+          includeNestedParents: true,
+        });
+        lockSlots.push(lockSlotResponse.data);
       }
 
       const invalidLocks = lockSlots.filter(ls => ls.lock === null);

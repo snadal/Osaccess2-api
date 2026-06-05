@@ -244,12 +244,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
           validFrom: accessPolicy.validFrom,
           validTo: accessPolicy.validTo,
         },
-        accessCredentials: createdAccessCredentials.map(accessCredential => ({
-          id: accessCredential.id,
-          extension: accessCredential.extension,
-          type: accessCredential.type,
-          createdAt: accessCredential.createdAt,
-        })),
+        accessCredentials: createdAccessCredentials,
         accessCredentialResults,
       },
     };

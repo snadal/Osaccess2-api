@@ -108,13 +108,20 @@ export class CreateSpaceUseCase {
       logger: this.logger,
     });
 
-    await this.createSubSpaceUseCase.execute({
+    const defaultSubSpaceResponse = await this.createSubSpaceUseCase.execute({
       spaceId: savedSpace.id,
       type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
       name: 'Default',
     });
+    const defaultSubSpace = defaultSubSpaceResponse.data;
 
     // RESPONSE
-    return { data: savedSpace };
+    return {
+      data: {
+        ...savedSpace,
+        subSpaces: [defaultSubSpace],
+        subSpaceIds: [defaultSubSpace.id],
+      },
+    };
   }
 }

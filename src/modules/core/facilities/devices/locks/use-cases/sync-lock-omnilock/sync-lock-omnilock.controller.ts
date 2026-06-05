@@ -26,7 +26,8 @@ export class SyncLockOmnilockController {
   @Version('1')
   @RequireRights('facilities.devices.sync')
   @ApiOperation({
-    summary: 'Sync lock Omnilock status (battery and best RSSI)',
+    summary:
+      'Sync one lock from Omnilock (metadata, battery, gateway coverage cache)',
   })
   @HttpCode(HttpStatus.OK)
   async syncLockOmnilock(

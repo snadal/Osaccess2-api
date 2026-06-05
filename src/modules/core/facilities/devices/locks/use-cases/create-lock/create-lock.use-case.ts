@@ -93,15 +93,18 @@ export class CreateLockUseCase {
       );
     }
 
-    // CONFLICT VALIDATION
-    if (lockSlot.lock && !shouldOverride) {
+    // CONFLICT VALIDATION (only active locks block creation)
+    const assignedActiveLock =
+      lockSlot.lock != null && lockSlot.lock.isActive !== false;
+
+    if (assignedActiveLock && !shouldOverride) {
       throw new ConflictException(
         `LockSlot with id ${lockSlotId} is already assigned to another Lock.`,
       );
     }
 
     // DELETE PREVIOUS LOCK IF OVERRIDING
-    if (lockSlot.lock && shouldOverride) {
+    if (assignedActiveLock && shouldOverride) {
       const previousLockId = lockSlot.lock.id;
 
       await this.deleteLockUseCase.execute({
@@ -120,6 +123,21 @@ export class CreateLockUseCase {
         includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
       });
       lockSlot = refreshedResponse.data;
+    }
+
+    // Clear stale lockId left by soft-deleted locks (avoids reusing old PK on insert)
+    if (!assignedActiveLock && lockSlot.lockId != null) {
+      const lockSlotRepository: Repository<LockSlot> =
+        await this.repositoryService.getRepository(LockSlot);
+
+      await lockSlotRepository
+        .createQueryBuilder()
+        .relation(LockSlot, 'lock')
+        .of(lockSlot.id)
+        .set(null);
+
+      lockSlot.lockId = null;
+      lockSlot.lock = null;
     }
 
     // NAMING
@@ -160,9 +178,10 @@ export class CreateLockUseCase {
 
     // CREATE MODEL
 
-    const createdLockModel = lockRepository.create(createLockDto);
+    const createdLockModel = lockRepository.create({
+      ...(createLockDto.data ? { data: createLockDto.data } : {}),
+    });
 
-    createdLockModel.lockSlot = lockSlot;
     createdLockModel.externalId = externalId;
     // All decoded data is stored in the lock. Or call the omnilock lock details.
 
@@ -221,10 +240,11 @@ export class CreateLockUseCase {
       logger: this.logger,
     });
 
-    // UPDATE LOCK SLOT INITIALIZATION COUNTER
+    // LINK LOCK SLOT (owning side) + UPDATE INITIALIZATION COUNTER
 
     await this.updateLockSlotUseCase.execute({
       id: lockSlot.id,
+      lockId: savedLock.id,
       initializationCounter: (lockSlot.initializationCounter || 0) + 1,
     });
 

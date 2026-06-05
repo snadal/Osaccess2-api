@@ -13,7 +13,10 @@ import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { Building } from 'src/modules/core/facilities/infrastructure/buildings/entities/building.entity';
 import { Floor } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
-import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
@@ -91,9 +94,14 @@ export class CreateAccessPolicyUseCase {
       floorIds,
       spaceIds,
       subSpaceIds,
+      skipWarningForInvalidLockSlots = false,
       skipWarningForConflictingAccessPolicies = false,
       invalidateConflictingAccessPolicies = false,
       type = ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+      // DTO-only fields — must not be passed to repository.create (breaks M2M persistence).
+      createdById: _createdByIdFromDto,
+      invalidatePreviousAccessPolicies: _invalidatePreviousAccessPolicies,
+      ...accessPolicyScalars
     } = createAccessPolicyDto;
 
     // INPUT VALIDATION
@@ -291,21 +299,27 @@ export class CreateAccessPolicyUseCase {
           combinedSubSpaceIds.size > 0
             ? Array.from(combinedSubSpaceIds)
             : subSpaceIds,
+        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
         limit: -1,
       });
       lockSlots = lockSlotResponse.data;
 
-      if (!lockSlots || lockSlots.length === 0) {
-        throw new UnprocessableEntityException(
-          `There is no valid LockSlot to send a access-key. `,
-        );
-      }
+      const lockSlotsWithLock = (lockSlots ?? []).filter(
+        item => item.lockId != null || item.lock != null,
+      );
 
-      const lockSlotsWithLock = lockSlots.filter(item => item.lock !== null);
-      if (lockSlotsWithLock.length === 0) {
-        throw new UnprocessableEntityException(
-          `There is no valid LockSlot with a Lock to send a access-key. `,
-        );
+      if (!skipWarningForInvalidLockSlots) {
+        if (!lockSlots || lockSlots.length === 0) {
+          throw new UnprocessableEntityException(
+            `There is no valid LockSlot to send a access-key. `,
+          );
+        }
+
+        if (lockSlotsWithLock.length === 0) {
+          throw new UnprocessableEntityException(
+            `There is no valid LockSlot with a Lock to send a access-key. `,
+          );
+        }
       }
     }
 
@@ -347,9 +361,8 @@ export class CreateAccessPolicyUseCase {
 
     // CREATE MODEL
 
-    const createdAccessPolicyModel = accessPolicyRepository.create(
-      createAccessPolicyDto,
-    );
+    const createdAccessPolicyModel =
+      accessPolicyRepository.create(accessPolicyScalars);
 
     // ASSIGN DATA TO MODEL
 
@@ -360,6 +373,8 @@ export class CreateAccessPolicyUseCase {
     createdAccessPolicyModel.spaces = spaces;
     createdAccessPolicyModel.subSpaces = subSpaces;
     createdAccessPolicyModel.type = type;
+    createdAccessPolicyModel.validFrom = validFrom;
+    createdAccessPolicyModel.validTo = validTo;
 
     // SAVE NEW MODEL TO DATABASE
 
@@ -370,13 +385,19 @@ export class CreateAccessPolicyUseCase {
       logger: this.logger,
     });
 
+    const persistedAccessPolicy =
+      (await accessPolicyRepository.findOne({
+        where: { id: savedAccessPolicy.id },
+        relations: ['buildings', 'floors', 'spaces', 'subSpaces'],
+      })) ?? savedAccessPolicy;
+
     this.logger.debug(
       'CreateAccessPolicyUseCase',
-      `User ${createdById} has created a new ${type} access-policy with id ${savedAccessPolicy.id} for user ${owner.id} with buildings [${buildings.map(b => b.id).join(', ')}], floors [${floors.map(floor => floor.id).join(', ')}], spaces [${spaces.map(space => space.id).join(', ')}], sub spaces [${subSpaces.map(subSpace => subSpace.id).join(', ')}] for dates from ${validFrom} to ${validTo}`,
+      `User ${createdById} has created a new ${type} access-policy with id ${persistedAccessPolicy.id} for user ${owner.id} with buildings [${(persistedAccessPolicy.buildings ?? buildings).map(b => b.id).join(', ')}], floors [${(persistedAccessPolicy.floors ?? floors).map(floor => floor.id).join(', ')}], spaces [${(persistedAccessPolicy.spaces ?? spaces).map(space => space.id).join(', ')}], sub spaces [${(persistedAccessPolicy.subSpaces ?? subSpaces).map(subSpace => subSpace.id).join(', ')}] for dates from ${validFrom} to ${validTo}`,
     );
 
     // RESPONSE
 
-    return { data: savedAccessPolicy };
+    return { data: persistedAccessPolicy };
   }
 }

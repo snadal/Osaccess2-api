@@ -13,6 +13,7 @@ import {
 } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { GetAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
 import { ValidateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/validate-access-policy/validate-access-policy.use-case';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
@@ -24,6 +25,7 @@ import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/ema
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { ListSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/list-settings/list-settings.use-case';
+import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -64,6 +66,7 @@ export class CreateAccessCredentialUseCase {
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly listSettingsUseCase: ListSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
+    private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
   ) {}
 
   async execute(
@@ -150,20 +153,37 @@ export class CreateAccessCredentialUseCase {
       throw new BadRequestException('Valid From must be before Valid To.');
     }
 
-    // Get lock slots with associated locks
+    // Get lock slots with associated locks (same criteria as create-access-policy / create-ic-card).
+    // externalId and lock health are validated when generating UPSM params, not here — lock may be
+    // deferred-loaded and is not required on the list row for lockId-based filtering.
+    const policySpaceIds =
+      accessPolicy.spaces?.length > 0
+        ? accessPolicy.spaces.map(space => space.id)
+        : (accessPolicy.spaceIds ?? []);
+    const policySubSpaceIds =
+      accessPolicy.subSpaces?.length > 0
+        ? accessPolicy.subSpaces.map(subSpace => subSpace.id)
+        : (accessPolicy.subSpaceIds ?? []);
+
     const allLockSlots = (
       await this.listLockSlotsUseCase.execute({
-        spaceIds: accessPolicy.spaces.map(s => s.id),
-        subSpaceIds: accessPolicy.subSpaces.map(s => s.id),
+        spaceIds: policySpaceIds,
+        subSpaceIds: policySubSpaceIds,
+        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
         checkLockRelation: false,
         limit: -1,
       })
     ).data;
 
-    const lockSlotsWithLock = allLockSlots?.filter(ls => ls.lockId) ?? [];
+    const lockSlotsWithLock =
+      allLockSlots?.filter(
+        lockSlot => lockSlot.lockId != null || lockSlot.lock != null,
+      ) ?? [];
     if (lockSlotsWithLock.length === 0) {
       throw new UnprocessableEntityException(
-        'There are no LockSlots with locks to send a access-key.',
+        allLockSlots?.length
+          ? 'There are no LockSlots with locks to send a access-key.'
+          : 'There is no LockSlot in the access-policy scope to send a access-key.',
       );
     }
 
@@ -188,6 +208,21 @@ export class CreateAccessCredentialUseCase {
       logger: this.logger,
     });
 
+    let keycardUpsmValue: string | null = null;
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD) {
+      const upsmParams = await this.getCardOsAccessCardUpsmParamsUseCase.execute(
+        {
+          lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
+          validFrom: accessPolicy.validFrom,
+          validTo: accessPolicy.validTo,
+          allowLockOut: true,
+          skipWarning: true,
+        },
+      );
+      keycardUpsmValue = JSON.stringify(upsmParams);
+      savedAccessCredential.keyResult = keycardUpsmValue;
+    }
+
     // Create accessKeys for each lock slot
     const keys: AccessKey[] = [];
     for (const lockSlot of lockSlotsWithLock) {
@@ -195,11 +230,17 @@ export class CreateAccessCredentialUseCase {
         const keyResponse = await this.createAccessKeyUseCase.execute({
           accessCredentialId: savedAccessCredential.id,
           lockSlotId: lockSlot.id,
-          value,
+          value:
+            type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD
+              ? keycardUpsmValue
+              : value,
         });
-        // Add accessKey to array if it has a value (even if Omnilock creation failed)
-        // This ensures PIN codes are available for email even if lock is not connected
-        if (keyResponse.data?.value) {
+        // PIN codes need value for email; mobile keys are valid without lockData in response.
+        if (
+          keyResponse.data &&
+          (keyResponse.data.value ||
+            type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY)
+        ) {
           keys.push(keyResponse.data);
         }
       } catch (error) {
@@ -210,6 +251,15 @@ export class CreateAccessCredentialUseCase {
       }
     }
     savedAccessCredential.keys = keys;
+
+    if (keycardUpsmValue) {
+      await RepositoryUtils.save({
+        repository: accessCredentialRepository,
+        entity: savedAccessCredential,
+        operation: 'updating',
+        logger: this.logger,
+      });
+    }
 
     // Email sending
     // Recipient rule:

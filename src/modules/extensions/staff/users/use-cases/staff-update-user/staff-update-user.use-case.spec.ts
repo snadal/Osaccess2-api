@@ -41,6 +41,12 @@ function makeUseCase(
   return new StaffUpdateUserUseCase(
     getUserUseCase as any,
     updateUserUseCase as any,
+    { getRepository: jest.fn() } as any,
+    { currentUser: { id: 1 }, tenant: { name: 'Hotel' } } as any,
+    { execute: jest.fn() } as any,
+    { execute: jest.fn() } as any,
+    { execute: jest.fn() } as any,
+    { error: jest.fn(), info: jest.fn(), warn: jest.fn() } as any,
   );
 }
 
@@ -92,7 +98,10 @@ describe('StaffUpdateUserUseCase — delegation', () => {
       extension: 'STAFF',
     } as any);
     expect(updateUserUseCase.execute).toHaveBeenCalledWith(
-      expect.not.objectContaining({ extension: expect.anything() }),
+      expect.not.objectContaining({
+        extension: expect.anything(),
+        password: expect.anything(),
+      }),
     );
   });
 

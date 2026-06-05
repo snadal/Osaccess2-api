@@ -8,8 +8,8 @@ import { ListBuildingsUseCase } from './list-buildings.use-case';
  * Focus areas:
  *  1. Happy path: returns paginated list
  *  2. IDs filter: throws NotFoundException when requested IDs not all found
- *  3. Floors relation: conditional leftJoinAndSelect based on includeDeleted
- *  4. Nested children: added when includeNestedChildren + FLOORS relation both set
+ *  3. Floors relation: deferred via applyRelations; inactive floors filtered in memory
+ *  4. Nested children: batch-loaded when includeNestedChildren + FLOORS are set
  */
 
 // ---- mock RepositoryUtils ----
@@ -44,10 +44,22 @@ const mockQueryBuilder = {
   where: jest.fn().mockReturnThis(),
 };
 
+function makeRelationQueryBuilder() {
+  return {
+    relation: jest.fn().mockReturnValue({
+      of: jest.fn().mockReturnValue({
+        loadMany: jest.fn().mockResolvedValue(undefined),
+        loadOne: jest.fn().mockResolvedValue(undefined),
+      }),
+    }),
+  };
+}
+
 function makeRepository() {
   return {
     createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
     metadata: { columns: [], relations: [] },
+    target: class Target {},
   };
 }
 
@@ -158,7 +170,7 @@ describe('ListBuildingsUseCase', () => {
     ).resolves.toBeDefined();
   });
 
-  it('adds floors leftJoinAndSelect with active filter when includeDeleted is false', async () => {
+  it('loads floors via applyRelations (no list-query joins)', async () => {
     (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
       [],
       0,
@@ -170,63 +182,119 @@ describe('ListBuildingsUseCase', () => {
       includeDeleted: false,
     } as any);
 
-    expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith(
-      'building.floors',
-      'floors',
-      'floors.isActive = :floorsActive',
-      { floorsActive: true },
+    expect(RepositoryUtils.applyRelations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        relations: [BUILDING_ENTITY_INCLUDE_ENUM.FLOORS],
+      }),
     );
+    expect(mockQueryBuilder.leftJoinAndSelect).not.toHaveBeenCalled();
   });
 
-  it('adds floors leftJoinAndSelect without active filter when includeDeleted is true', async () => {
+  it('filters inactive floors in memory when includeDeleted is false', async () => {
     (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
-      [],
-      0,
+      [
+        {
+          id: 1,
+          floors: [
+            { id: 10, isActive: true },
+            { id: 11, isActive: false },
+          ],
+        },
+      ],
+      1,
     ]);
 
     const useCase = makeUseCase();
-    await useCase.execute({
+    const result = await useCase.execute({
+      includeRelations: [BUILDING_ENTITY_INCLUDE_ENUM.FLOORS],
+      includeDeleted: false,
+    } as any);
+
+    expect(result.data[0].floors).toEqual([{ id: 10, isActive: true }]);
+  });
+
+  it('keeps inactive floors when includeDeleted is true', async () => {
+    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
+      [
+        {
+          id: 1,
+          floors: [
+            { id: 10, isActive: true },
+            { id: 11, isActive: false },
+          ],
+        },
+      ],
+      1,
+    ]);
+
+    const useCase = makeUseCase();
+    const result = await useCase.execute({
       includeRelations: [BUILDING_ENTITY_INCLUDE_ENUM.FLOORS],
       includeDeleted: true,
     } as any);
 
-    // Called with just 2 args (no condition)
-    expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith(
-      'building.floors',
-      'floors',
-    );
+    expect(result.data[0].floors).toHaveLength(2);
   });
 
-  it('adds nested children joins when includeNestedChildren + FLOORS are set', async () => {
+  it('batch-loads nested children when includeNestedChildren + FLOORS are set', async () => {
+    const floor: any = { id: 10, isActive: true };
+    const space: any = { id: 20, isActive: true };
+    const subSpace: any = { id: 30, isActive: true };
+    const lockSlot: any = { id: 40, isActive: true };
+
     (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
-      [],
-      0,
+      [{ id: 1, floors: [floor] }],
+      1,
     ]);
 
-    const useCase = makeUseCase();
+    const relationQb = {
+      relation: jest
+        .fn()
+        .mockImplementation((_target: unknown, relation: string) => ({
+          of: jest.fn().mockImplementation(() => ({
+            loadMany: jest.fn().mockImplementation(async () => {
+              if (relation === 'spaces') {
+                floor.spaces = [space];
+              }
+              if (relation === 'subSpaces') {
+                space.subSpaces = [subSpace];
+              }
+              if (relation === 'lockSlots') {
+                subSpace.lockSlots = [lockSlot];
+              }
+            }),
+            loadOne: jest.fn().mockResolvedValue(undefined),
+          })),
+        })),
+    };
+
+    const buildingRepo = makeRepository();
+    const nestedRepo = {
+      ...makeRepository(),
+      createQueryBuilder: jest.fn().mockReturnValue(relationQb),
+    };
+    const repositoryService = {
+      getRepository: jest
+        .fn()
+        .mockResolvedValueOnce(buildingRepo)
+        .mockResolvedValue(nestedRepo),
+    };
+
+    const useCase = new ListBuildingsUseCase(
+      repositoryService as any,
+      mockLogger,
+    );
+
     await useCase.execute({
       includeRelations: [BUILDING_ENTITY_INCLUDE_ENUM.FLOORS],
       includeNestedChildren: true,
       includeDeleted: false,
     } as any);
 
-    const calls = mockQueryBuilder.leftJoinAndSelect.mock.calls.map(c => c[0]);
-    expect(calls).toContain('floors.spaces');
-    expect(calls).toContain('spaces.subSpaces');
-    expect(calls).toContain('subSpaces.lockSlots');
-    expect(calls).toContain('lockSlots.lock');
-  });
-
-  it('does NOT add nested children when FLOORS relation is not included', async () => {
-    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
-      [],
-      0,
-    ]);
-
-    const useCase = makeUseCase();
-    await useCase.execute({ includeNestedChildren: true } as any); // no FLOORS in relations
-
-    const calls = mockQueryBuilder.leftJoinAndSelect.mock.calls.map(c => c[0]);
-    expect(calls).not.toContain('floors.spaces');
+    const relationNames = relationQb.relation.mock.calls.map(call => call[1]);
+    expect(relationNames).toEqual(
+      expect.arrayContaining(['spaces', 'subSpaces', 'lockSlots', 'lock']),
+    );
+    expect(mockQueryBuilder.leftJoinAndSelect).not.toHaveBeenCalled();
   });
 });

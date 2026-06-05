@@ -13,6 +13,7 @@ import { LaunchTenantSeedUseCase } from 'src/modules/core/organization/tenant/us
 import { UpdateTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/update-tenant/update-tenant.use-case';
 import { OmnilockGetClientHotelInfoUseCase } from 'src/modules/integrations/omnilock/modules/clients/use-cases/omnilock-get-client-hotel-info/omnilock-get-client-hotel-info.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
+import { NODE_ENV } from 'src/config';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { RootInitializeTenantDto } from './root-initialize-tenant.dto';
@@ -233,6 +234,13 @@ export class RootInitializeTenantUseCase {
       this.constructor.name,
       `Tenant fully initialized with root user, admin user and infrastructure samples.`,
     );
+
+    if (NODE_ENV === 'development' && seedData?.rootUserPassword) {
+      this.logger.warn(
+        this.constructor.name,
+        `[DEV ONLY] Login credentials after seed — Root: ${rootUserEmail} / ${seedData.rootUserPassword}; Admin: ${adminUserEmail} / ${seedData.adminUserPassword ?? 'n/a'}`,
+      );
+    }
 
     return {
       message:

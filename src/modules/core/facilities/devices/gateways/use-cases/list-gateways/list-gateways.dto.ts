@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import {
   COMMON_PAGINATION_SORT_ENUM,
   CommonPaginationDto,
@@ -40,7 +40,18 @@ export class ListGatewaysDto extends CommonPaginationDto {
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
   includeDeleted?: boolean;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'When true, refreshes Omnilock cache for listed gateways and builds connectivity from DB.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeOmnilockConnectivity?: boolean;
 
   @ApiPropertyOptional({
     enum: GATEWAY_ENTITY_FIELDS_ENUM,

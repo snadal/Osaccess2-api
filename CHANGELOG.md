@@ -1,12 +1,56 @@
 # CHANGELOG
 
+## [1.2.0] 04/06/26
+
+### Added
+
+- **Hotel — guest reservations:** `GET /v1/extensions/hotel/guest-reservations/:code` devuelve espacios, subespacios con lock slots de la credencial móvil y metadatos de validez (`hasCredential`, `hasKeys`, `keysCount`).
+- **`guest-reservation.shared`:** utilidades compartidas (`normalizeGuestReservationCode`, `findMobileAccessCredential`, `buildSubSpacesWithLockSlots`) para resolución de puertas por llaves y subespacios.
+- **Tenant seed:** perfil de acceso **Master Access** (STAFF, alcance por edificio con todos los `buildingIds` del tenant) y asignación a usuarios root y admin.
+- **Lock slots:** campo `isSecurityDevice` (entity, DTOs, migración `1779200000000-add_lock_slot_is_security_device`).
+- **Gateways — Omnilock:** `GatewayOmnilockEnrichmentService`; `connectivity` enriquecido en list/get (`includeOmnilockConnectivity`); locks en rango del gateway vía Omnilock.
+- **Staff users:** `password` opcional en `PUT .../extensions/staff/users/:id` (solo el propio usuario); envío de credenciales por plantilla `SEND_PROVISIONAL_LOGIN_CREDENTIALS` también en reset (fallback SES si no hay plantilla).
+- **Space groups — áreas comunes por defecto:** `GET/PUT /v1/spaces/:id/default-common-areas` (habitación) y `GET/PUT /v1/spaces/:id/linked-rooms` (área común); grupo interno por habitación (`default-common-areas:room:{id}`) vía relación existente `spaceGroups`.
+- **Locks — listado:** filtro `lockSlotIds` en `GET /v1/locks`.
+- **Gateways — sync Omnilock:** `POST /v1/gateways/:id/sync-omnilock` y `POST /v1/gateways/sync-omnilock` (estado online + caché `rawLockCoverage`).
+- **Dispositivos — caché Omnilock:** migración `1779300000000-device_omnilock_raw_coverage` (`raw_gateway_coverage`, `raw_lock_coverage`, `last_online_at`; elimina columnas `best_rssi*` en lock).
+
+### Changed
+
+- **`get-access-policy`:** `leftJoinAndSelect` para relaciones M2M y `accessCredentials` (espacios, subespacios, credenciales, owner, createdBy).
+- **`create-access-policy`:** persistencia explícita de relaciones M2M; asignación de `validFrom` / `validTo`; validación de lock slot por `lockId` además de `lock`.
+- **`list-lock-slots`:** resolución de `spaceIds` vía `ListSubSpacesUseCase` (incluye subespacios hijos).
+- **`get-access-credential` / `get-lock-slot`:** carga eager de `accessPolicy`, `lock` y relaciones necesarias para creación de llaves.
+- **`create-access-credential`:** listado de lock slots con relación `lock` al generar keys.
+- **`repository.util`:** carga diferida de relaciones (`loadOne`/`loadMany`); `COUNT(DISTINCT)` con JOINs; filtros FK sin JOIN (`applyManyToOneIdFilter`). Listados migrados: floors, spaces, sub-spaces, lock-slots, access-keys, access-policies.
+- **`repository.service`:** `relationLoadStrategy: 'query'`.
+- **Staff create user:** contraseña OSAccess generada en servidor y enviada por correo (no expuesta en respuesta).
+- **Locks / gateways — Omnilock sync:** persistencia de listas JSON de cobertura (`gateway/listByLock`, locks en rango); `connectivity` derivado en lectura; `LockOmnilockSyncService` y utilidades compartidas `omnilock-coverage.util`.
+- **Locks — inicialización (`POST /v1/locks`):** registro con `data` (Omnilock `lock/initialize`) o `manualExternalId` (cerradura ya en Omnilock); enlace al slot tras `save`; `hasSuccessInitialization` vía `PUT /locks/:id/mark-initialization`.
+
+### Fixed
+
+- **Check-in hotel (422):** «There is no valid LockSlot» al resolver espacios con subespacios anidados.
+- **Políticas de acceso:** espacios y fechas `validFrom`/`validTo` nulas tras create por campos DTO-only en `repository.create()`.
+- **Credenciales / llaves:** fallos por `accessPolicy.isActive` undefined y `lockSlot.lock` no cargado en flujos de create key.
+- **Guest reservation:** página huésped sin puertas pese a reserva válida — filtrado de lock slots por llaves de la credencial móvil y enriquecimiento de `spaceId` en subespacios.
+- **Listados TypeORM:** referencias ambiguas (`column "X_id" is ambiguous`) y errores `missing FROM-clause` en queries con relaciones anidadas.
+- **Check-in hotel — credencial tarjeta vacía:** `ACCESS_KEYCARD_DATA_ON_CARD` fallaba con «There are no LockSlots with locks» al exigir `lock.externalId` sin relación hidratada; filtro alineado con `create-access-policy` / `create-ic-card` (`lockId`).
+- **Credenciales tarjeta (UPSM):** un único payload UPSM por credencial reutilizado en todas las keys (`create-access-credential`, `create-access-key`, `isCardUpsmPayloadJson`).
+- **`get-cardupsm-params`:** resolución de lock slots vía `GetLockSlotUseCase` en lugar de listado masivo (evita ambigüedad SQL tras carga diferida de `lock`).
+- **Locks — create:** PK duplicada y 500 al enlazar slot — no asignar `lockSlot` antes del `save`; limpieza de `lockId` obsoleto; conflicto solo con locks activos; reintentos tras fallo parcial podían dejar locks huérfanos en BD.
+- **Locks — delete:** desvinculación del lock slot (`relation.lock.set(null)`) al soft-delete.
+- **Lock slots — update:** enlace `lockId` vía API de relaciones TypeORM (`lockId` es `@RelationId`, no columna actualizable con `RepositoryUtils.update`).
+- **Staff — generate credentials:** respuesta con credenciales completas (`keys`, `keyResult`) para el asistente de grabación en web.
+- **Space groups — default common areas:** `setRoomDefaultCommonAreas` sincroniza relación M2M con `.add()` / `.remove()` (`.set()` no válido en `spaceGroups.spaces`); respuestas con `buildListResponse` (`meta.timestamp`).
+
 ## [1.1.0] 20/05/26
 
 ### Added
 
 - **Locks — estado Omnilock en BD:** columnas `battery`, `battery_updated_at`, `best_rssi`, `best_rssi_updated_at`, `best_rssi_last_signal_at` (migración `1779100000000-add_lock_omnilock_status_columns`).
 - **`LockOmnilockSyncService`:** sincroniza `lock/detail` y `gateway/listByLock`; persiste batería, mejor RSSI y marcas de tiempo.
-- **Endpoints:** `POST /v1/locks/:id/sync-omnilock` (un lock) y `POST /v1/locks/sync-omnilock` (todos con `externalId`). Se mantiene `POST /v1/locks/:id/sync` para metadatos Omnilock.
+- **Endpoints:** `POST /v1/locks/:id/sync-omnilock` (un lock) y `POST /v1/locks/sync-omnilock` (todos con `externalId`) incluyen metadatos, batería y caché de cobertura. Eliminado `POST /v1/locks/:id/sync`.
 - **Extensión Upkey (Omnilock):** módulo `extensions/upkey` con proxies para cerraduras, contraseñas, gateways y tarjetas (`extensions/upkey/omnilock/...`); `GET extensions/upkey/locks/initialize-params`.
 - **Auth Upkey:** `UpkeyAuthGuard` + `@UpkeyAuth()` en `src/shared/auth/` (JWT + `x-tenant-id` + `x-api-key`); `UPKEY_INTEGRATION_API_KEY` en config y `.env.example`.
 - **Integración Omnilock:** listado de contraseñas de cerradura en submódulo `locks` (`omnilock-list-lock-passwords`).

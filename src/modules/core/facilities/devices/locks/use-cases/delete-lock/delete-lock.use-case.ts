@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
+import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -44,10 +45,16 @@ export class DeleteLockUseCase {
       throw new NotFoundException(`Lock with id ${id} not found.`);
     }
 
-    // UNLINK LOCKSLOT (set lockId to null in LockSlot)
+    // UNLINK LOCKSLOT (clear FK on owning side — LockSlot holds lockId)
     if (existingLock.lockSlot) {
-      existingLock.lockSlot.lock = null;
-      // The lockSlot will be automatically updated by TypeORM
+      const lockSlotRepository: Repository<LockSlot> =
+        await this.repositoryService.getRepository(LockSlot);
+
+      await lockSlotRepository
+        .createQueryBuilder()
+        .relation(LockSlot, 'lock')
+        .of(existingLock.lockSlot.id)
+        .set(null);
     }
 
     // SOFT DELETE LOCK

@@ -52,6 +52,12 @@ function makeGetSettingsUseCase(
   } as any;
 }
 
+function makeGetRoleUseCase(role: any = { id: 1, name: 'Root', rights: ['*'] }) {
+  return {
+    execute: jest.fn().mockResolvedValue({ data: role }),
+  } as any;
+}
+
 function makeUseCase(overrides: Partial<any> = {}) {
   const deps = {
     logger: mockLogger,
@@ -59,6 +65,7 @@ function makeUseCase(overrides: Partial<any> = {}) {
     requestContext: makeRequestContext(),
     getTenant: makeGetTenantUseCase(),
     getUser: makeGetUserUseCase(),
+    getRole: makeGetRoleUseCase(),
     getSettings: makeGetSettingsUseCase(),
     ...overrides,
   };
@@ -69,6 +76,7 @@ function makeUseCase(overrides: Partial<any> = {}) {
     deps.requestContext,
     deps.getTenant,
     deps.getUser,
+    deps.getRole,
     deps.getSettings,
   );
 
@@ -207,6 +215,20 @@ describe('GetSessionUseCase — settings', () => {
     const result = await useCase.execute({} as any);
 
     expect(result.data.settings).toBeNull();
+  });
+
+  it('loads role by roleId when getUser returns user without role relation', async () => {
+    const role = { id: 1, name: 'Root', rights: ['*'] };
+    const getUser = makeGetUserUseCase({ id: 1, email: 'root@test.com', roleId: 1 });
+    const getRole = makeGetRoleUseCase(role);
+    const { useCase } = makeUseCase({ getUser, getRole });
+
+    const result = await useCase.execute({} as any);
+
+    expect(getRole.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, includeDeleted: false }),
+    );
+    expect(result.data.user.role).toEqual(role);
   });
 
   it('re-throws non-NotFoundException errors from getSettingsUseCase', async () => {

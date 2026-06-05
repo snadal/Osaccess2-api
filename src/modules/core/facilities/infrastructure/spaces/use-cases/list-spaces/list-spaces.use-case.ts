@@ -52,7 +52,13 @@ export class ListSpacesUseCase {
     }
 
     if (floorIds?.length > 0) {
-      queryBuilder.andWhere('space.floor IN (:...floorIds)', { floorIds });
+      RepositoryUtils.applyManyToOneIdFilter({
+        queryBuilder,
+        repository: spaceRepository,
+        alias: 'space',
+        relation: 'floor',
+        ids: floorIds,
+      });
     }
 
     if (types?.length > 0) {

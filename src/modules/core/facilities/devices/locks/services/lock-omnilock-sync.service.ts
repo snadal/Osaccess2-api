@@ -1,5 +1,10 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
+import { mapOmnilockLockDetailToLockPatch } from 'src/modules/core/facilities/devices/locks/shared/lock-omnilock-detail-map.util';
+import {
+  hasCoverageSignal,
+  parseRawGatewayCoverage,
+} from 'src/modules/core/facilities/devices/shared/omnilock-coverage.util';
 import { OmnilockListGatewaysByLockUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways-by-lock/omnilock-list-gateways-by-lock.use-case';
 import { OmnilockGetLockDetailUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
@@ -12,13 +17,10 @@ interface OmnilockCredentials {
   omnilockMasterAccessToken: string;
 }
 
-export interface LockOmnilockSyncPatch {
-  battery?: number;
-  batteryUpdatedAt?: Date;
-  bestRssi?: number | null;
-  bestRssiUpdatedAt?: Date;
-  bestRssiLastSignalAt?: Date;
-}
+export type LockOmnilockSyncPatch = Partial<Lock> & {
+  rawGatewayCoverage?: unknown;
+  rawGatewayCoverageUpdatedAt?: Date;
+};
 
 @Injectable({ scope: Scope.REQUEST })
 export class LockOmnilockSyncService {
@@ -121,7 +123,10 @@ export class LockOmnilockSyncService {
           ID: omnilockLockId,
         });
 
-      const electricQuantity = omnilockLockDetailResponse.data.electricQuantity;
+      const detail = omnilockLockDetailResponse.data;
+      Object.assign(patch, mapOmnilockLockDetailToLockPatch(detail));
+
+      const electricQuantity = detail.electricQuantity;
       if (electricQuantity !== undefined && lock.battery !== electricQuantity) {
         patch.battery = electricQuantity;
         patch.batteryUpdatedAt = now;
@@ -141,17 +146,13 @@ export class LockOmnilockSyncService {
           lockId: omnilockLockId,
         });
 
-      patch.bestRssiUpdatedAt = now;
+      const list = omnilockGatewaysByLockResponse.data.list ?? [];
+      patch.rawGatewayCoverage = list;
+      patch.rawGatewayCoverageUpdatedAt = now;
 
-      const rssis = (omnilockGatewaysByLockResponse.data.list ?? [])
-        .map(item => item.rssi)
-        .filter((rssi): rssi is number => rssi !== undefined);
-
-      if (rssis.length > 0) {
-        patch.bestRssi = Math.max(...rssis);
-        patch.bestRssiLastSignalAt = now;
-      } else if (lock.bestRssi !== null) {
-        patch.bestRssi = null;
+      const coverage = parseRawGatewayCoverage(list);
+      if (hasCoverageSignal(coverage)) {
+        patch.lastOnlineAt = now;
       }
     } catch (error) {
       this.logger.warn(

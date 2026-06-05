@@ -64,9 +64,8 @@ export class UpdateGatewayUseCase {
       }
     }
 
-    // CHECK THAT THERE IS DATA TO UPDATE
-    const { id: _, ...updateData } = updateGatewayDto;
-    if (Object.keys(updateData).length === 0) {
+    const name = updateGatewayDto.name?.trim();
+    if (name === undefined) {
       return {
         data: existingGateway,
       };
@@ -76,12 +75,12 @@ export class UpdateGatewayUseCase {
     const gatewayRepository: Repository<Gateway> =
       await this.repositoryService.getRepository(Gateway);
 
-    // UPDATE
+    // UPDATE — only display name is editable; Omnilock fields stay read-only
 
     await RepositoryUtils.update({
       repository: gatewayRepository,
       criteria: id,
-      partialEntity: updateData,
+      partialEntity: { name },
       operation: 'updating',
       logger: this.logger,
     });

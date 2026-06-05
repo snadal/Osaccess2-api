@@ -159,6 +159,7 @@ function makeUseCase({
   (RepositoryUtils.save as jest.Mock).mockResolvedValue(savedPolicy);
   const repo = {
     create: jest.fn().mockReturnValue(savedPolicyModel),
+    findOne: jest.fn().mockResolvedValue(savedPolicyModel),
     metadata: { columns: [], relations: [] },
   };
 
@@ -352,7 +353,7 @@ describe('CreateAccessPolicyUseCase — lockSlot validation', () => {
   });
 
   it('throws UnprocessableEntityException when lockSlots have no locks', async () => {
-    const lockSlotsNoLock = [{ id: 20, lock: null }];
+    const lockSlotsNoLock = [{ id: 20, lock: null, lockId: null }];
     const { useCase } = makeUseCase({
       spaces: [{ id: 30 }],
       lockSlots: lockSlotsNoLock,
@@ -361,6 +362,17 @@ describe('CreateAccessPolicyUseCase — lockSlot validation', () => {
       useCase.execute({ ownerId: 1, spaceIds: [30] } as any),
     ).rejects.toThrow(UnprocessableEntityException);
   });
+
+  it('accepts lockSlots with lockId when lock relation is not loaded', async () => {
+    const lockSlotsWithLockIdOnly = [{ id: 20, lockId: 30, lock: null }];
+    const { useCase } = makeUseCase({
+      spaces: [{ id: 30 }],
+      lockSlots: lockSlotsWithLockIdOnly,
+    });
+    await expect(
+      useCase.execute({ ownerId: 1, spaceIds: [30] } as any),
+    ).resolves.toBeDefined();
+  });
 });
 
 // ── response ──────────────────────────────────────────────────────────────────
@@ -368,12 +380,13 @@ describe('CreateAccessPolicyUseCase — lockSlot validation', () => {
 describe('CreateAccessPolicyUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('returns { data: savedAccessPolicy }', async () => {
+  it('returns { data: persistedAccessPolicy }', async () => {
     const policy = makeSavedPolicy({ id: 42 });
     const { useCase } = makeUseCase({ savedPolicy: policy });
     (RepositoryUtils.save as jest.Mock).mockResolvedValue(policy);
     const result = await useCase.execute(BASE_DTO);
-    expect(result).toEqual({ data: policy });
+    expect(result.data.id).toBe(42);
+    expect(result.data.type).toBe(ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL);
   });
 
   it('assigns createdBy and owner to the access policy model', async () => {
@@ -388,5 +401,20 @@ describe('CreateAccessPolicyUseCase — response', () => {
       .entity;
     expect(savedModel.createdBy).toEqual(createdBy);
     expect(savedModel.owner).toEqual(owner);
+  });
+
+  it('persists validFrom and validTo on the access policy model', async () => {
+    const { useCase } = makeUseCase();
+    const validFrom = new Date('2026-06-05T12:00:00.000Z');
+    const validTo = new Date('2026-06-07T10:00:00.000Z');
+    await useCase.execute({
+      ownerId: 1,
+      validFrom,
+      validTo,
+    } as any);
+    const savedModel = (RepositoryUtils.save as jest.Mock).mock.calls[0][0]
+      .entity;
+    expect(savedModel.validFrom).toEqual(validFrom);
+    expect(savedModel.validTo).toEqual(validTo);
   });
 });

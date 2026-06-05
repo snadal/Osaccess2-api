@@ -85,11 +85,40 @@ export class GetAccessPolicyUseCase {
         ) as ACCESS_POLICY_ENTITY_INCLUDE_ENUM[])
       : undefined;
 
+    const eagerJoinIncludes = new Set([
+      ACCESS_POLICY_ENTITY_INCLUDE_ENUM.CREATED_BY,
+      ACCESS_POLICY_ENTITY_INCLUDE_ENUM.OWNER,
+      ACCESS_POLICY_ENTITY_INCLUDE_ENUM.ACCESS_CREDENTIALS,
+      ACCESS_POLICY_ENTITY_INCLUDE_ENUM.BUILDINGS,
+      ACCESS_POLICY_ENTITY_INCLUDE_ENUM.FLOORS,
+      ACCESS_POLICY_ENTITY_INCLUDE_ENUM.SPACES,
+      ACCESS_POLICY_ENTITY_INCLUDE_ENUM.SUB_SPACES,
+    ]);
+
+    const deferredRelations =
+      normalizedIncludeRelations?.filter(
+        relation => !eagerJoinIncludes.has(relation),
+      ) ?? [];
+
+    for (const relation of normalizedIncludeRelations ?? []) {
+      if (eagerJoinIncludes.has(relation)) {
+        queryBuilder.leftJoinAndSelect(`accessPolicy.${relation}`, relation);
+      }
+    }
+
+    RepositoryUtils.ensureDeferredRelationJoinColumns({
+      queryBuilder,
+      repository: accessPolicyRepository,
+      alias: 'accessPolicy',
+      relations: deferredRelations,
+      fields,
+    });
+
     RepositoryUtils.applyRelations({
       queryBuilder,
       repository: accessPolicyRepository,
       alias: 'accessPolicy',
-      relations: normalizedIncludeRelations,
+      relations: deferredRelations,
     });
 
     // QUERY EXECUTION

@@ -18,6 +18,10 @@ export enum GATEWAY_ENTITY_FIELDS_ENUM {
   LOCATION = 'location',
   MAC_ADDRESS = 'macAddress',
   VERSION = 'version',
+  IS_ONLINE = 'isOnline',
+  LAST_ONLINE_AT = 'lastOnlineAt',
+  RAW_LOCK_COVERAGE = 'rawLockCoverage',
+  RAW_LOCK_COVERAGE_UPDATED_AT = 'rawLockCoverageUpdatedAt',
 }
 
 @Entity()
@@ -62,12 +66,26 @@ export class Gateway {
   @Column({ nullable: true })
   version: string;
 
-  // Whether the gateway is online. Not a column on the database.
-  isOnline?: boolean;
+  @Column({ type: 'boolean', nullable: true })
+  isOnline: boolean | null;
 
-  // Connectivity info with locks and RSSI. Not a column on the database.
+  @Column({ type: 'timestamptz', nullable: true })
+  lastOnlineAt: Date | null;
+
+  /** Cached Omnilock `gateway/locks` list (JSON array). */
+  @Column({ type: 'jsonb', nullable: true })
+  rawLockCoverage: unknown;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  rawLockCoverageUpdatedAt: Date | null;
+
+  /** Derived on read for API/UI — not persisted. */
   connectivity?: Array<{
     lockId: number;
+    omnilockLockId?: number;
     rssi: number;
+    lockName?: string | null;
+    lockAlias?: string | null;
+    lockMac?: string | null;
   }>;
 }

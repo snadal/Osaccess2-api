@@ -50,6 +50,7 @@ export class StaffListUsersUseCase {
               USER_ENTITY_FIELDS_ENUM.EMAIL,
               USER_ENTITY_FIELDS_ENUM.PHONE_NUMBER,
               USER_ENTITY_FIELDS_ENUM.IS_ACTIVE,
+              USER_ENTITY_FIELDS_ENUM.ROLE_ID,
               USER_ENTITY_FIELDS_ENUM.UPDATED_AT,
               USER_ENTITY_FIELDS_ENUM.LAST_ACTIVITY_AT,
             ],

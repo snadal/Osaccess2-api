@@ -79,6 +79,27 @@ export interface GenerateCardUpsmParamsOutput {
   upkeyList: any[];
 }
 
+export function isCardUpsmPayloadJson(value: string): boolean {
+  try {
+    const parsed = JSON.parse(value) as Partial<GenerateCardUpsmParamsOutput>;
+    return (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      typeof parsed.icKey === 'string' &&
+      parsed.icKey.length > 0 &&
+      typeof parsed.hotelInfo === 'string' &&
+      parsed.hotelInfo.length > 0 &&
+      typeof parsed.signature === 'string' &&
+      parsed.signature.length > 0 &&
+      typeof parsed.upkeySectors === 'string' &&
+      parsed.upkeySectors.length > 0 &&
+      Array.isArray(parsed.upkeyList)
+    );
+  } catch {
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Public function
 // ---------------------------------------------------------------------------

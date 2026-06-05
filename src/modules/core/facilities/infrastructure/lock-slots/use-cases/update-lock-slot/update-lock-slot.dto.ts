@@ -58,6 +58,17 @@ export class UpdateLockSlotDto {
   @IsBoolean()
   hasSound?: boolean;
 
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+    example: false,
+    description: 'Security device (e.g. safe / strongbox)',
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isSecurityDevice?: boolean;
+
   @ApiProperty({ type: Boolean, required: false, example: false })
   @IsOptional()
   @Transform(({ value }) => value === true || value === 'true')

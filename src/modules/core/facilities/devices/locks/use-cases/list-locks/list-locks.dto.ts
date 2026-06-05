@@ -26,6 +26,15 @@ export class ListLocksDto extends CommonPaginationDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
   @IsNumber({}, { each: true })
+  lockSlotIds?: number[];
+
+  @ApiPropertyOptional({
+    type: Number,
+    isArray: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumberArray(value))
+  @IsNumber({}, { each: true })
   externalIds?: number[];
 
   @ApiPropertyOptional({

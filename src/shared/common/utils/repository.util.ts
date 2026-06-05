@@ -4,7 +4,21 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import type { ObjectLiteral, Repository, UpdateResult } from 'typeorm';
+import type {
+  ObjectLiteral,
+  Repository,
+  SelectQueryBuilder,
+  UpdateResult,
+} from 'typeorm';
+
+interface PendingRelationLoad {
+  relation: string;
+  isCollection: boolean;
+}
+
+type QueryBuilderExpressionMap = SelectQueryBuilder<ObjectLiteral>['expressionMap'] & {
+  pendingRelationLoads?: PendingRelationLoad[];
+};
 
 /**
  * Base options interface for repository operations
@@ -178,6 +192,22 @@ export interface ApplySensitiveFieldsParams<T extends ObjectLiteral> {
 }
 
 /**
+ * Parameters interface for applyManyToOneIdFilter operation
+ */
+export interface ApplyManyToOneIdFilterParams<T extends ObjectLiteral> {
+  /** The TypeORM query builder */
+  queryBuilder: SelectQueryBuilder<T>;
+  /** The TypeORM repository */
+  repository: Repository<T>;
+  /** The entity alias used in the query builder */
+  alias: string;
+  /** Relation property name on the entity (e.g. 'space', 'building') */
+  relation: string;
+  /** Related entity ids to match */
+  ids: number[];
+}
+
+/**
  * Parameters interface for applyRelations operation
  */
 export interface ApplyRelationsParams<T extends ObjectLiteral> {
@@ -255,6 +285,14 @@ export interface ValidateEntitySensitiveFieldsParams<T extends ObjectLiteral>
  * - Customizable error messages
  * - Support for different entity types
  * - Automatic entity name detection from repository metadata
+ *
+ * ## List query playbook (PostgreSQL + TypeORM)
+ *
+ * - **List (`getEntitiesByQueryBuilder`)**: root table only in the main SELECT; no `leftJoinAndSelect` / `innerJoin` for filters or `includeRelations`.
+ * - **Filters by parent id**: `applyManyToOneIdFilter` (FK column on root table, no JOIN).
+ * - **includeRelations**: `applyRelations` + deferred `loadPendingRelations` after fetch (one batch query per relation).
+ * - **get by id (`getEntityByQueryBuilder`)**: same deferred relations; manual joins only when strictly needed (e.g. deep path on a single row).
+ * - **Deep trees** (e.g. `list-buildings` + `includeNestedChildren`): deferred/batch relation loads after the list query, not join trees.
  */
 export class RepositoryUtils {
   /**
@@ -767,7 +805,10 @@ export class RepositoryUtils {
       queryBuilder?.expressionMap?.mainAlias?.metadata?.name || 'Entity';
 
     try {
-      return await queryBuilder.getOne();
+      const entity = await queryBuilder.getOne();
+      await RepositoryUtils.loadPendingRelations(queryBuilder, entity);
+
+      return entity;
     } catch (error) {
       const logMessage = `RepositoryUtils.getEntityByQueryBuilder - Database query failed for ${entityName}`;
 
@@ -801,7 +842,34 @@ export class RepositoryUtils {
       queryBuilder?.expressionMap?.mainAlias?.metadata?.name || 'Entity';
 
     try {
-      return await queryBuilder.getManyAndCount();
+      const mainAlias = queryBuilder.expressionMap.mainAlias?.name;
+      const hasJoins =
+        (queryBuilder.expressionMap.joinAttributes?.length ?? 0) > 0;
+
+      if (!hasJoins || !mainAlias) {
+        const [entities, total] = await queryBuilder.getManyAndCount();
+        await RepositoryUtils.loadPendingRelations(queryBuilder, entities);
+
+        return [entities, total];
+      }
+
+      const entities = await queryBuilder.getMany();
+      await RepositoryUtils.loadPendingRelations(queryBuilder, entities);
+
+      const countQuery = queryBuilder.clone();
+      countQuery.expressionMap.orderBys = {};
+      countQuery.skip(undefined);
+      countQuery.take(undefined);
+      countQuery.offset = undefined;
+      countQuery.limit = undefined;
+
+      const countRow = (await countQuery
+        .select(`COUNT(DISTINCT ${mainAlias}.id)`, 'count')
+        .getRawOne()) as { count?: string } | undefined;
+
+      const total = Number(countRow?.count ?? 0);
+
+      return [entities, total];
     } catch (error) {
       const logMessage = `RepositoryUtils.getEntitiesByQueryBuilder - Database query failed for ${entityName}`;
 
@@ -1064,6 +1132,38 @@ export class RepositoryUtils {
   }
 
   /**
+   * Filters rows by a ManyToOne / OneToOne related entity id without adding JOINs to the list query.
+   * Prefer this over RelationId paths or innerJoin filters (they break getManyAndCount pagination SQL).
+   */
+  static applyManyToOneIdFilter<T extends ObjectLiteral>(
+    params: ApplyManyToOneIdFilterParams<T>,
+  ): void {
+    const { queryBuilder, repository, alias, relation, ids } = params;
+
+    if (!ids?.length) {
+      return;
+    }
+
+    const relationMeta = repository.metadata.findRelationWithPropertyPath(relation);
+    const joinColumn = relationMeta?.joinColumns?.[0];
+
+    if (!relationMeta || !joinColumn) {
+      throw new BadRequestException(
+        `Cannot filter by '${relation}': relation does not exist on ${this.getEntityName(repository)}.`,
+      );
+    }
+
+    const parameterName = `${relation}FilterIds`;
+
+    // FK on the root table only (no JOIN). Use databaseName in SQL: QB can misparse
+    // alias.propertyName when it matches a relation prefix (e.g. subSpace.spaceId → "space").
+    queryBuilder.andWhere(
+      `${alias}.${joinColumn.databaseName} IN (:...${parameterName})`,
+      { [parameterName]: ids },
+    );
+  }
+
+  /**
    * Applies relations to a query builder with automatic validation
    * @param params Parameters object
    * @param params.queryBuilder The TypeORM query builder
@@ -1079,6 +1179,35 @@ export class RepositoryUtils {
    *   relations: ['accessPolicies', 'roles']
    * });
    */
+  /**
+   * When using partial `fields`, join columns for deferred relations are not selected by default.
+   * TypeORM cannot load those relations without the FK column on the parent row.
+   */
+  static ensureDeferredRelationJoinColumns<T extends ObjectLiteral>(
+    params: ApplyRelationsParams<T> & { fields?: string[] },
+  ): void {
+    const { queryBuilder, repository, alias, relations, fields } = params;
+
+    if (!fields?.length || !relations) {
+      return;
+    }
+
+    const relationList = Array.isArray(relations) ? relations : [relations];
+    const validRelations = this.validateEntityRelations(
+      repository,
+      relationList,
+    );
+
+    for (const relationName of validRelations) {
+      const relationMeta =
+        repository.metadata.findRelationWithPropertyPath(relationName);
+
+      for (const joinColumn of relationMeta?.joinColumns ?? []) {
+        queryBuilder.addSelect(`${alias}.${joinColumn.propertyName}`);
+      }
+    }
+  }
+
   static applyRelations<T extends ObjectLiteral>(
     params: ApplyRelationsParams<T>,
   ): void {
@@ -1090,10 +1219,67 @@ export class RepositoryUtils {
 
     // Validate that all requested relations exist in the entity
     const validRelations = this.validateEntityRelations(repository, relations);
+    const expressionMap = queryBuilder.expressionMap as QueryBuilderExpressionMap;
+    const pending: PendingRelationLoad[] = expressionMap.pendingRelationLoads ?? [];
 
     for (const relation of validRelations) {
-      queryBuilder.leftJoinAndSelect(`${alias}.${relation}`, relation);
+      const relationMeta = repository.metadata.findRelationWithPropertyPath(relation);
+
+      // Do not JOIN here: even non-select joins break getManyAndCount when multiple tables
+      // share the same FK column name (e.g. lock_slot_id). Relations are loaded after fetch.
+      pending.push({
+        relation,
+        isCollection:
+          relationMeta?.isOneToMany === true ||
+          relationMeta?.isManyToMany === true,
+      });
     }
+
+    expressionMap.pendingRelationLoads = pending;
+  }
+
+  /**
+   * Loads relations registered by applyRelations after the main query executes.
+   */
+  static async loadPendingRelations<T extends ObjectLiteral>(
+    queryBuilder: SelectQueryBuilder<T>,
+    entities: T | T[] | null | undefined,
+  ): Promise<void> {
+    const expressionMap = queryBuilder.expressionMap as QueryBuilderExpressionMap;
+    const pending = expressionMap.pendingRelationLoads;
+
+    if (!pending?.length || entities == null) {
+      return;
+    }
+
+    const entityList = Array.isArray(entities) ? entities : [entities];
+    if (entityList.length === 0) {
+      expressionMap.pendingRelationLoads = undefined;
+      return;
+    }
+
+    const metadata = queryBuilder.expressionMap.mainAlias?.metadata;
+    if (!metadata) {
+      return;
+    }
+
+    const entityTarget = metadata.target;
+
+    for (const { relation, isCollection } of pending) {
+      const relationQuery = queryBuilder.connection
+        .getRepository(entityTarget)
+        .createQueryBuilder()
+        .relation(entityTarget, relation)
+        .of(entityList);
+
+      if (isCollection) {
+        await relationQuery.loadMany();
+      } else {
+        await relationQuery.loadOne();
+      }
+    }
+
+    expressionMap.pendingRelationLoads = undefined;
   }
 
   /**
@@ -1329,6 +1515,8 @@ export const applyFieldSelection =
   RepositoryUtils.applyFieldSelection.bind(RepositoryUtils);
 export const applySensitiveFields =
   RepositoryUtils.applySensitiveFields.bind(RepositoryUtils);
+export const applyManyToOneIdFilter =
+  RepositoryUtils.applyManyToOneIdFilter.bind(RepositoryUtils);
 export const applyRelations =
   RepositoryUtils.applyRelations.bind(RepositoryUtils);
 export const applyActiveFilter =

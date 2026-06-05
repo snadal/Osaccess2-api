@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AccessProfilesModule } from 'src/modules/core/access/access-profiles/access-profiles.module';
+import { CardReadersModule } from 'src/modules/core/facilities/devices/card-readers/card-readers.module';
 import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/facilities/infrastructure/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock-slots/lock-slots.module';
@@ -29,11 +31,13 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     ConsoleLoggerModule,
     UsersModule,
     RolesModule,
+    AccessProfilesModule,
     SpacesModule,
     BuildingsModule,
     FloorsModule,
     SubSpacesModule,
     LockSlotsModule,
+    CardReadersModule,
     IntegrationsModule,
     SettingsModule,
     EmailTemplatesModule,

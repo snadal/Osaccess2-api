@@ -1,4 +1,4 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
 import { CreateGatewayDto } from 'src/modules/core/facilities/devices/gateways/use-cases/create-gateway/create-gateway.dto';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -17,24 +17,47 @@ export class CreateGatewayUseCase {
   async execute(
     createGatewayDto: CreateGatewayDto,
   ): Promise<CommonSingleResponseDto<Gateway>> {
-    const { macAddress } = createGatewayDto;
+    const name = createGatewayDto.name?.trim();
 
     ValidationUtils.validateRequiredFields({
-      macAddress,
+      name,
     });
+
+    if (!name) {
+      throw new BadRequestException('Gateway name must not be empty.');
+    }
+
+    const macAddress = createGatewayDto.macAddress?.trim() || undefined;
+    const { externalId } = createGatewayDto;
 
     const gatewayRepository: Repository<Gateway> =
       await this.repositoryService.getRepository(Gateway);
 
-    await RepositoryUtils.checkConflictByFieldName({
-      repository: gatewayRepository,
-      value: macAddress,
-      fieldName: 'macAddress',
-      logger: this.logger,
-    });
+    if (macAddress) {
+      await RepositoryUtils.checkConflictByFieldName({
+        repository: gatewayRepository,
+        value: macAddress,
+        fieldName: 'macAddress',
+        logger: this.logger,
+      });
+    }
+
+    if (externalId !== undefined) {
+      await RepositoryUtils.checkConflictByFieldName({
+        repository: gatewayRepository,
+        value: externalId,
+        fieldName: 'externalId',
+        logger: this.logger,
+      });
+    }
 
     const createdGatewayModel = gatewayRepository.create({
-      macAddress,
+      name,
+      location: createGatewayDto.location?.trim() || null,
+      alias: createGatewayDto.alias?.trim() || null,
+      version: createGatewayDto.version?.trim() || null,
+      macAddress: macAddress ?? null,
+      externalId: externalId ?? null,
     });
 
     const savedGateway = await RepositoryUtils.save({

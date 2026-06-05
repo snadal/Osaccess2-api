@@ -45,16 +45,68 @@ export interface SubSpaceWithLockSlots extends SubSpace {
   lockSlots: LockSlot[];
 }
 
+function seedSubSpaceEntry(params: {
+  subSpaceMap: Map<number, SubSpaceWithLockSlots>;
+  subSpaceId: number;
+  spaceId?: number;
+  policySubSpaces: SubSpace[];
+}): void {
+  const { subSpaceMap, subSpaceId, spaceId, policySubSpaces } = params;
+  if (subSpaceMap.has(subSpaceId)) {
+    const existing = subSpaceMap.get(subSpaceId);
+    if (spaceId != null && existing.spaceId == null) {
+      existing.spaceId = spaceId;
+    }
+    return;
+  }
+
+  const fromPolicy = policySubSpaces.find(subSpace => subSpace.id === subSpaceId);
+  subSpaceMap.set(subSpaceId, {
+    ...(fromPolicy ?? { id: subSpaceId }),
+    id: subSpaceId,
+    spaceId:
+      spaceId ??
+      fromPolicy?.spaceId ??
+      fromPolicy?.space?.id ??
+      undefined,
+    lockSlots: [],
+  } as SubSpaceWithLockSlots);
+}
+
 export async function buildSubSpacesWithLockSlots(params: {
   spaces: Space[];
   policySubSpaces: SubSpace[];
   listLockSlotsUseCase: ListLockSlotsUseCase;
+  allowedLockSlotIds?: Set<number>;
 }): Promise<SubSpaceWithLockSlots[]> {
-  const { spaces, policySubSpaces, listLockSlotsUseCase } = params;
+  const { spaces, policySubSpaces, listLockSlotsUseCase, allowedLockSlotIds } =
+    params;
   const spaceIds = spaces.map(space => space.id).filter(Boolean);
 
   if (policySubSpaces.length === 0 && spaceIds.length === 0) {
     return [];
+  }
+
+  const subSpaceMap = new Map<number, SubSpaceWithLockSlots>();
+
+  for (const space of spaces) {
+    for (const subSpaceId of space.subSpaceIds ?? []) {
+      seedSubSpaceEntry({
+        subSpaceMap,
+        subSpaceId,
+        spaceId: space.id,
+        policySubSpaces,
+      });
+    }
+  }
+
+  for (const subSpace of policySubSpaces) {
+    seedSubSpaceEntry({
+      subSpaceMap,
+      subSpaceId: subSpace.id,
+      spaceId: subSpace.spaceId ?? subSpace.space?.id,
+      policySubSpaces,
+    });
   }
 
   const lockSlotsResponse = await listLockSlotsUseCase.execute({
@@ -67,30 +119,40 @@ export async function buildSubSpacesWithLockSlots(params: {
     limit: 2000,
   });
 
-  const lockSlots = (lockSlotsResponse.data ?? []).filter(
+  let lockSlots = (lockSlotsResponse.data ?? []).filter(
     lockSlot => lockSlot?.isActive !== false,
   );
 
-  const subSpaceMap = new Map<number, SubSpaceWithLockSlots>();
+  if (allowedLockSlotIds && allowedLockSlotIds.size > 0) {
+    lockSlots = lockSlots.filter(lockSlot => allowedLockSlotIds.has(lockSlot.id));
+  } else {
+    lockSlots = lockSlots.filter(
+      lockSlot => lockSlot.lockId != null || lockSlot.lock != null,
+    );
+  }
+
   for (const lockSlot of lockSlots) {
     const subSpaceId = lockSlot.subSpaceId ?? lockSlot.subSpace?.id;
     if (!subSpaceId) {
       continue;
     }
 
-    if (!subSpaceMap.has(subSpaceId)) {
-      const baseSubSpace = lockSlot.subSpace
-        ? { ...lockSlot.subSpace }
-        : policySubSpaces.find(subSpace => subSpace.id === subSpaceId);
-      subSpaceMap.set(subSpaceId, {
-        ...(baseSubSpace ?? { id: subSpaceId }),
-        lockSlots: [],
-      } as SubSpaceWithLockSlots);
-    }
+    const parentSpaceId =
+      lockSlot.subSpace?.spaceId ??
+      lockSlot.subSpace?.space?.id ??
+      spaces.find(space => space.subSpaceIds?.includes(subSpaceId))?.id;
+
+    seedSubSpaceEntry({
+      subSpaceMap,
+      subSpaceId,
+      spaceId: parentSpaceId,
+      policySubSpaces,
+    });
     subSpaceMap.get(subSpaceId).lockSlots.push(lockSlot);
   }
 
   return Array.from(subSpaceMap.values()).filter(
-    subSpace => subSpace?.isActive !== false,
+    subSpace =>
+      subSpace?.isActive !== false && (subSpace.lockSlots?.length ?? 0) > 0,
   );
 }

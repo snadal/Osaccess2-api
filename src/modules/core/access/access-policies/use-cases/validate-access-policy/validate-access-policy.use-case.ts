@@ -111,7 +111,11 @@ export class ValidateAccessPolicyUseCase {
       (accessPolicy.buildings && accessPolicy.buildings.length > 0) ||
       (accessPolicy.floors && accessPolicy.floors.length > 0) ||
       (accessPolicy.spaces && accessPolicy.spaces.length > 0) ||
-      (accessPolicy.subSpaces && accessPolicy.subSpaces.length > 0);
+      (accessPolicy.subSpaces && accessPolicy.subSpaces.length > 0) ||
+      (accessPolicy.buildingIds && accessPolicy.buildingIds.length > 0) ||
+      (accessPolicy.floorIds && accessPolicy.floorIds.length > 0) ||
+      (accessPolicy.spaceIds && accessPolicy.spaceIds.length > 0) ||
+      (accessPolicy.subSpaceIds && accessPolicy.subSpaceIds.length > 0);
 
     if (!hasEntities) {
       return {

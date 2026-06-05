@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { isCardUpsmPayloadJson } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 import {
   ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM,
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
@@ -108,18 +109,35 @@ export class CreateAccessKeyUseCase {
 
     // VALIDATIONS
 
-    if (!accessCredential.isActive || !accessCredential.accessPolicy.isActive) {
+    if (accessCredential.isActive === false) {
+      throw new BadRequestException('Access-credential is not valid.');
+    }
+
+    if (!accessCredential.accessPolicy) {
       throw new BadRequestException(
-        'AccessPolicy or access-credential are not valid.',
+        'Access-credential access-policy relation is missing.',
       );
+    }
+
+    if (accessCredential.accessPolicy.isActive === false) {
+      throw new BadRequestException('Access-policy is not valid.');
     }
 
     if (!lockSlot.isActive) {
       throw new BadRequestException('LockSlot is not valid.');
     }
 
-    if (!lockSlot.lock.isActive || !lockSlot.lock.externalId) {
-      throw new BadRequestException('Lock is not valid.');
+    if (!lockSlot.lockId && !lockSlot.lock) {
+      throw new BadRequestException('LockSlot has no lock assigned.');
+    }
+
+    if (
+      !lockSlot.lock?.isActive ||
+      !lockSlot.lock?.externalId?.trim?.()
+    ) {
+      throw new BadRequestException(
+        'Lock is not valid. Ensure the lock is active and synced with Omnilock (externalId).',
+      );
     }
 
     // CREATE MODEL
@@ -157,29 +175,45 @@ export class CreateAccessKeyUseCase {
       switch (accessCredential.type) {
         case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD:
           try {
-            this.logger.debug(
-              'CreateAccessKeyUseCase',
-              `Creating access-keycard data on card for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
-            );
+            const providedUpsmValue =
+              typeof value === 'string' && isCardUpsmPayloadJson(value)
+                ? value
+                : null;
 
-            const upsmParamsResponse =
-              await this.createAccessKeycardDataOnCardUseCase.execute({
-                accessCredentialId: accessCredential.id,
-                lockSlotId,
-              });
+            if (providedUpsmValue) {
+              this.logger.debug(
+                'CreateAccessKeyUseCase',
+                `Using credential-wide UPSM payload for access-key ${savedAccessKey.id} (lock slot ${lockSlot.id})`,
+              );
 
-            this.logger.debug(
-              'CreateAccessKeyUseCase',
-              `AccessKeycard data on card generated successfully for access-key ${savedAccessKey.id}`,
-            );
+              updatedAccessKeyModel.value = providedUpsmValue;
+              updatedAccessKeyModel.isRecorded = false;
+              updatedAccessKeyModel.recordedAt = null;
+            } else {
+              this.logger.debug(
+                'CreateAccessKeyUseCase',
+                `Creating access-keycard data on card for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
+              );
 
-            updatedAccessKeyModel.isRecorded = true;
-            updatedAccessKeyModel.recordedAt = new Date();
-            updatedAccessKeyModel.value = JSON.stringify(
-              upsmParamsResponse.data,
-            );
-            updatedAccessKeyModel.recordingTime =
-              new Date().getTime() - timeStartRecording.getTime();
+              const upsmParamsResponse =
+                await this.createAccessKeycardDataOnCardUseCase.execute({
+                  accessCredentialId: accessCredential.id,
+                  lockSlotId,
+                });
+
+              this.logger.debug(
+                'CreateAccessKeyUseCase',
+                `AccessKeycard data on card generated successfully for access-key ${savedAccessKey.id}`,
+              );
+
+              updatedAccessKeyModel.isRecorded = false;
+              updatedAccessKeyModel.recordedAt = null;
+              updatedAccessKeyModel.value = JSON.stringify(
+                upsmParamsResponse.data,
+              );
+              updatedAccessKeyModel.recordingTime =
+                new Date().getTime() - timeStartRecording.getTime();
+            }
           } catch (error) {
             this.logger.error(
               'CreateAccessKeyUseCase',

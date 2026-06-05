@@ -30,6 +30,7 @@ export enum LOCK_SLOT_ENTITY_FIELDS_ENUM {
   NAME = 'name',
   AUTO_LOCK_TIME = 'autoLockTime',
   HAS_SOUND = 'hasSound',
+  IS_SECURITY_DEVICE = 'isSecurityDevice',
   HAS_CLOCKWISE_OPENING = 'hasClockwiseOpening',
   CAN_GUEST_SKIP_PRIVACY_LOCK = 'canGuestSkipPrivacyLock',
   INITIALIZATION_COUNTER = 'initializationCounter',
@@ -103,6 +104,10 @@ export class LockSlot {
   // If true, the lock has a sound.
   @Column({ default: false })
   hasSound: boolean;
+
+  // If true, the lock slot is a security device (e.g. safe / strongbox).
+  @Column({ default: false })
+  isSecurityDevice: boolean;
 
   // If the lock has a clockwise opening. 1 = Clockwise, 0 = Counterclockwise.
   @Column({ default: false })

@@ -85,4 +85,12 @@ export class StaffUpdateUserDto {
   @IsOptional()
   @IsString()
   omnilockPassword?: string;
+
+  /** Plain password; only the account owner may set it (self-service). Triggers credentials email. */
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  password?: string;
 }

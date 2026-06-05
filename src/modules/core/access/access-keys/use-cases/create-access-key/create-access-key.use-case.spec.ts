@@ -304,6 +304,39 @@ describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_CARD', () => {
     });
   });
 
+  it('reuses credential-wide UPSM value when provided', async () => {
+    const upsmPayload = JSON.stringify({
+      useACR: '1',
+      cHotel: null,
+      hotelInfo: 'hotel',
+      upkeySectors: 'sectors',
+      icKey: 'ic-key',
+      signature: 'sig',
+      upkeyList: [{ list: [{ mac: 'AA' }, { mac: 'BB' }] }],
+    });
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ ...savedKey });
+
+    const { useCase, createAccessKeycardDataOnCardUseCase } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+      ),
+      savedKey,
+    });
+
+    await useCase.execute({ ...BASE_DTO, value: upsmPayload });
+
+    expect(createAccessKeycardDataOnCardUseCase.execute).not.toHaveBeenCalled();
+    expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({
+          value: upsmPayload,
+          isRecorded: false,
+        }),
+      }),
+    );
+  });
+
   it('throws BadRequestException when keycard-on-card creation fails', async () => {
     (RepositoryUtils.save as jest.Mock).mockResolvedValue(makeSavedKey());
 

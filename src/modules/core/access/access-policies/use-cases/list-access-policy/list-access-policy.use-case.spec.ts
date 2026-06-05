@@ -15,6 +15,7 @@ jest.mock('src/shared/common/utils', () => ({
   RepositoryUtils: {
     applyActiveFilter: jest.fn(),
     applyFieldSelection: jest.fn(),
+    applyManyToOneIdFilter: jest.fn(),
     applyRelations: jest.fn(),
     applySorting: jest.fn(),
     applyPagination: jest.fn(),
@@ -141,31 +142,30 @@ describe('ListAccessPolicyUseCase — filters', () => {
 
   it('applies ownerIds filter when provided', async () => {
     const repoService = makeRepositoryService();
-    const qb = repoService._repo._qb;
     (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
       [makePolicy({ ownerId: 2 })],
       1,
     ]);
     const useCase = makeUseCase(repoService);
     await useCase.execute({ ownerIds: [2, 5] });
-    expect(qb.innerJoin).toHaveBeenCalledWith(
-      'accessPolicy.owner',
-      'policyOwner',
-      'policyOwner.id IN (:...ownerIds)',
-      { ownerIds: [2, 5] },
+    expect(RepositoryUtils.applyManyToOneIdFilter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        alias: 'accessPolicy',
+        relation: 'owner',
+        ids: [2, 5],
+      }),
     );
   });
 
   it('does NOT apply ownerIds filter when ownerIds is empty', async () => {
     const repoService = makeRepositoryService();
-    const qb = repoService._repo._qb;
     (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
       [],
       0,
     ]);
     const useCase = makeUseCase(repoService);
     await useCase.execute({ ownerIds: [] });
-    expect(qb.innerJoin).not.toHaveBeenCalled();
+    expect(RepositoryUtils.applyManyToOneIdFilter).not.toHaveBeenCalled();
   });
 
   it('does NOT apply ids filter when ids is empty', async () => {

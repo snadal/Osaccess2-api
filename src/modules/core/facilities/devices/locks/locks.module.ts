@@ -12,8 +12,6 @@ import { ListLocksController } from 'src/modules/core/facilities/devices/locks/u
 import { ListLocksUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/list-locks/list-locks.use-case';
 import { MarkLockInitializationController } from 'src/modules/core/facilities/devices/locks/use-cases/mark-lock-initialization/mark-lock-initialization.controller';
 import { MarkLockInitializationUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/mark-lock-initialization/mark-lock-initialization.use-case';
-import { SyncLockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock/sync-lock.controller';
-import { SyncLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock/sync-lock.use-case';
 import { SyncLockOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock-omnilock/sync-lock-omnilock.controller';
 import { SyncLockOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock-omnilock/sync-lock-omnilock.use-case';
 import { SyncLocksOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-locks-omnilock/sync-locks-omnilock.controller';
@@ -47,7 +45,6 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     UpdateLockController,
     DeleteLockController,
     MarkLockInitializationController,
-    SyncLockController,
     SyncLockOmnilockController,
     SyncLocksOmnilockController,
   ],
@@ -60,7 +57,6 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     UpdateLockUseCase,
     DeleteLockUseCase,
     MarkLockInitializationUseCase,
-    SyncLockUseCase,
     SyncLockOmnilockUseCase,
     SyncLocksOmnilockUseCase,
   ],
@@ -72,7 +68,6 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     UpdateLockUseCase,
     DeleteLockUseCase,
     MarkLockInitializationUseCase,
-    SyncLockUseCase,
     SyncLockOmnilockUseCase,
     SyncLocksOmnilockUseCase,
   ],

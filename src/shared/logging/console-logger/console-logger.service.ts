@@ -11,7 +11,7 @@ export class ConsoleLoggerService {
     message: string,
     trace?: string,
   ): void {
-    const logger = new Logger('DOSAccessService');
+    const logger = new Logger('OSAccess2API');
 
     const tenantId = this.requestContext.tenantId;
     const traceId = this.requestContext.traceId;

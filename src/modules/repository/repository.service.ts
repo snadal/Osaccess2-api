@@ -98,6 +98,8 @@ export class RepositoryService {
       logging: DB_SQL_LOGGING === 'true',
       ssl: tenant.databaseSsl === true ? { rejectUnauthorized: false } : false,
       namingStrategy: new SnakeNamingStrategy(),
+      // Load relations in separate queries (aligns with RepositoryUtils list playbook).
+      relationLoadStrategy: 'query',
       extra: {
         max: TENANT_POOL_MAX,
         idleTimeoutMillis: TENANT_POOL_IDLE_TIMEOUT_MS,

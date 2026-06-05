@@ -37,45 +37,43 @@ export async function sendStaffOsaccessAccountCredentialsEmail(
   } = deps;
   const { to, name, password, isPasswordReset = false } = params;
 
-  if (!isPasswordReset) {
-    try {
-      const tenant = requestContext.tenant;
-      const hotelName = tenant?.name ?? tenant?.subdomain ?? 'OSAccess';
+  try {
+    const tenant = requestContext.tenant;
+    const hotelName = tenant?.name ?? tenant?.subdomain ?? 'OSAccess';
 
-      const { template } = await selectEmailTemplateAndSendUseCase.execute({
-        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
-        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PROVISIONAL_LOGIN_CREDENTIALS,
-        params: {},
-        to,
-      });
+    const { template } = await selectEmailTemplateAndSendUseCase.execute({
+      extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
+      action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PROVISIONAL_LOGIN_CREDENTIALS,
+      params: {},
+      to,
+    });
 
-      await postEmailTemplateSendUseCase.execute({
-        id: template.id,
-        to,
-        content: {
-          hotelName,
-          roomNumber: '',
-          reservationFrom: '',
-          reservationTo: '',
-          recipientEmail: to,
-          passwordApp: password,
-        },
-      });
+    await postEmailTemplateSendUseCase.execute({
+      id: template.id,
+      to,
+      content: {
+        hotelName,
+        roomNumber: '',
+        reservationFrom: '',
+        reservationTo: '',
+        recipientEmail: to,
+        passwordApp: password,
+      },
+    });
 
-      logger?.info(
-        'sendStaffOsaccessAccountCredentialsEmail',
-        `Welcome credentials email sent to ${to} using template ${template.reference ?? template.id}`,
-      );
-      return;
-    } catch (error) {
-      if (!(error instanceof NotFoundException)) {
-        throw error;
-      }
-      logger?.warn(
-        'sendStaffOsaccessAccountCredentialsEmail',
-        `No SEND_PROVISIONAL_LOGIN_CREDENTIALS template found; falling back to plain email.`,
-      );
+    logger?.info(
+      'sendStaffOsaccessAccountCredentialsEmail',
+      `${isPasswordReset ? 'Reset' : 'Welcome'} credentials email sent to ${to} using template ${template.reference ?? template.id}`,
+    );
+    return;
+  } catch (error) {
+    if (!(error instanceof NotFoundException)) {
+      throw error;
     }
+    logger?.warn(
+      'sendStaffOsaccessAccountCredentialsEmail',
+      `No SEND_PROVISIONAL_LOGIN_CREDENTIALS template found; falling back to plain email.`,
+    );
   }
 
   await sendStaffOsaccessAccountCredentialsFallbackEmail(

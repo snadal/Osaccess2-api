@@ -41,9 +41,9 @@ export enum LOCK_ENTITY_FIELDS_ENUM {
   TIMEZONE_OFFSET = 'timezoneOffset',
   BATTERY = 'battery',
   BATTERY_UPDATED_AT = 'batteryUpdatedAt',
-  BEST_RSSI = 'bestRssi',
-  BEST_RSSI_UPDATED_AT = 'bestRssiUpdatedAt',
-  BEST_RSSI_LAST_SIGNAL_AT = 'bestRssiLastSignalAt',
+  RAW_GATEWAY_COVERAGE = 'rawGatewayCoverage',
+  RAW_GATEWAY_COVERAGE_UPDATED_AT = 'rawGatewayCoverageUpdatedAt',
+  LAST_ONLINE_AT = 'lastOnlineAt',
 }
 
 export enum LOCK_ENTITY_INCLUDE_ENUM {
@@ -147,17 +147,17 @@ export class Lock {
   @Column({ type: 'timestamptz', nullable: true })
   batteryUpdatedAt: Date;
 
-  @Column({ nullable: true })
-  bestRssi: number;
+  /** Cached Omnilock `gateway/listByLock` list (JSON array). */
+  @Column({ type: 'jsonb', nullable: true })
+  rawGatewayCoverage: unknown;
 
   @Column({ type: 'timestamptz', nullable: true })
-  bestRssiUpdatedAt: Date;
+  rawGatewayCoverageUpdatedAt: Date;
 
-  /** Last time the lock reported RSSI from a gateway (had signal). */
   @Column({ type: 'timestamptz', nullable: true })
-  bestRssiLastSignalAt: Date;
+  lastOnlineAt: Date | null;
 
-  // Connectivity info with gateways and RSSI. Not a column on the database.
+  /** Derived on read for API/UI — not persisted. */
   connectivity?: Array<{
     gatewayId: number;
     rssi: number;
