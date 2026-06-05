@@ -25,7 +25,11 @@ export function parseRawGatewayCoverage(
   if (Array.isArray(raw)) {
     return raw as OmnilockGatewayByLockItem[];
   }
-  if (typeof raw === 'object' && raw !== null && Array.isArray((raw as { list?: unknown }).list)) {
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    Array.isArray((raw as { list?: unknown }).list)
+  ) {
     return (raw as { list: OmnilockGatewayByLockItem[] }).list;
   }
   return [];
@@ -38,7 +42,11 @@ export function parseRawLockCoverage(raw: unknown): OmnilockGatewayLockItem[] {
   if (Array.isArray(raw)) {
     return raw as OmnilockGatewayLockItem[];
   }
-  if (typeof raw === 'object' && raw !== null && Array.isArray((raw as { list?: unknown }).list)) {
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    Array.isArray((raw as { list?: unknown }).list)
+  ) {
     return (raw as { list: OmnilockGatewayLockItem[] }).list;
   }
   return [];

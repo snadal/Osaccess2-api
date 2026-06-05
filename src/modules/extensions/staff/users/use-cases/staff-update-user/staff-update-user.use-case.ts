@@ -86,8 +86,7 @@ export class StaffUpdateUserUseCase {
     const updateFields = { ...rest } as UpdateUserDto;
     delete (updateFields as { extension?: unknown }).extension;
 
-    const updateResponse =
-      await this.updateUserUseCase.execute(updateFields);
+    const updateResponse = await this.updateUserUseCase.execute(updateFields);
 
     if (!trimmedPassword) {
       return updateResponse;

@@ -131,10 +131,7 @@ export class CreateAccessKeyUseCase {
       throw new BadRequestException('LockSlot has no lock assigned.');
     }
 
-    if (
-      !lockSlot.lock?.isActive ||
-      !lockSlot.lock?.externalId?.trim?.()
-    ) {
+    if (!lockSlot.lock?.isActive || !lockSlot.lock?.externalId?.trim?.()) {
       throw new BadRequestException(
         'Lock is not valid. Ensure the lock is active and synced with Omnilock (externalId).',
       );

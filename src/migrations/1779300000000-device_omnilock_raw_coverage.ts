@@ -1,6 +1,8 @@
 import { type MigrationInterface, type QueryRunner } from 'typeorm';
 
-export class DeviceOmnilockRawCoverage1779300000000 implements MigrationInterface {
+export class DeviceOmnilockRawCoverage1779300000000
+  implements MigrationInterface
+{
   name = 'DeviceOmnilockRawCoverage1779300000000';
 
   async up(queryRunner: QueryRunner): Promise<void> {
@@ -27,7 +29,9 @@ export class DeviceOmnilockRawCoverage1779300000000 implements MigrationInterfac
       `ALTER TABLE "lock" ADD COLUMN IF NOT EXISTS "last_online_at" TIMESTAMP WITH TIME ZONE`,
     );
 
-    await queryRunner.query(`ALTER TABLE "lock" DROP COLUMN IF EXISTS "best_rssi"`);
+    await queryRunner.query(
+      `ALTER TABLE "lock" DROP COLUMN IF EXISTS "best_rssi"`,
+    );
     await queryRunner.query(
       `ALTER TABLE "lock" DROP COLUMN IF EXISTS "best_rssi_updated_at"`,
     );
@@ -65,6 +69,8 @@ export class DeviceOmnilockRawCoverage1779300000000 implements MigrationInterfac
     await queryRunner.query(
       `ALTER TABLE "gateway" DROP COLUMN IF EXISTS "last_online_at"`,
     );
-    await queryRunner.query(`ALTER TABLE "gateway" DROP COLUMN IF EXISTS "is_online"`);
+    await queryRunner.query(
+      `ALTER TABLE "gateway" DROP COLUMN IF EXISTS "is_online"`,
+    );
   }
 }

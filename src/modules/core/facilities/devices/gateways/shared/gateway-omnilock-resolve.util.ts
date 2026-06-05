@@ -7,15 +7,22 @@ export type OmnilockGatewayListItem = {
   isOnline?: boolean;
 };
 
-export function normalizeMacAddress(mac: string | null | undefined): string | null {
+export function normalizeMacAddress(
+  mac: string | null | undefined,
+): string | null {
   if (!mac?.trim()) {
     return null;
   }
 
-  return mac.trim().replace(/[^a-fA-F0-9]/g, '').toUpperCase();
+  return mac
+    .trim()
+    .replace(/[^a-fA-F0-9]/g, '')
+    .toUpperCase();
 }
 
-function normalizeGatewayLabel(value: string | null | undefined): string | null {
+function normalizeGatewayLabel(
+  value: string | null | undefined,
+): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed.toUpperCase() : null;
 }

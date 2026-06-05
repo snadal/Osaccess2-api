@@ -13,7 +13,9 @@ export class GetRoomDefaultCommonAreasUseCase {
 
   async execute(roomId: number): Promise<CommonListResponseDto<Space>> {
     const data =
-      await this.roomDefaultCommonAreasService.getRoomDefaultCommonAreas(roomId);
+      await this.roomDefaultCommonAreasService.getRoomDefaultCommonAreas(
+        roomId,
+      );
 
     return buildListResponse({
       data,

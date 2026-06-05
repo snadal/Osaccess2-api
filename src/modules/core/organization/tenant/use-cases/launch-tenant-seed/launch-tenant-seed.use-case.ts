@@ -413,9 +413,7 @@ export class LaunchTenantSeedUseCase {
 
         // 5. Default sub-space (already created by CreateSpaceUseCase).
 
-        const exampleSubSpace = (
-          exampleSpaceTypeRoom.subSpaces ?? []
-        ).find(
+        const exampleSubSpace = (exampleSpaceTypeRoom.subSpaces ?? []).find(
           subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
         );
         if (!exampleSubSpace) {

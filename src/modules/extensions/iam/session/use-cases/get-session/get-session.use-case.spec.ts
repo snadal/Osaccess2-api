@@ -52,7 +52,9 @@ function makeGetSettingsUseCase(
   } as any;
 }
 
-function makeGetRoleUseCase(role: any = { id: 1, name: 'Root', rights: ['*'] }) {
+function makeGetRoleUseCase(
+  role: any = { id: 1, name: 'Root', rights: ['*'] },
+) {
   return {
     execute: jest.fn().mockResolvedValue({ data: role }),
   } as any;
@@ -219,7 +221,11 @@ describe('GetSessionUseCase — settings', () => {
 
   it('loads role by roleId when getUser returns user without role relation', async () => {
     const role = { id: 1, name: 'Root', rights: ['*'] };
-    const getUser = makeGetUserUseCase({ id: 1, email: 'root@test.com', roleId: 1 });
+    const getUser = makeGetUserUseCase({
+      id: 1,
+      email: 'root@test.com',
+      roleId: 1,
+    });
     const getRole = makeGetRoleUseCase(role);
     const { useCase } = makeUseCase({ getUser, getRole });
 

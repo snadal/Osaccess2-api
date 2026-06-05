@@ -34,7 +34,9 @@ export class RoomDefaultCommonAreasController {
 
   @Get('spaces/:id/default-common-areas')
   @Version('1')
-  @ApiOperation({ summary: 'List default common areas for a room (space group)' })
+  @ApiOperation({
+    summary: 'List default common areas for a room (space group)',
+  })
   async getRoomDefaultCommonAreas(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CommonListResponseDto<Space>> {

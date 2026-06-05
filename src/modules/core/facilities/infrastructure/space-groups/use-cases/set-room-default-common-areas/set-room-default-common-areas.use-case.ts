@@ -16,10 +16,11 @@ export class SetRoomDefaultCommonAreasUseCase {
     roomId: number,
     dto: SetRoomDefaultCommonAreasDto,
   ): Promise<CommonListResponseDto<Space>> {
-    const data = await this.roomDefaultCommonAreasService.setRoomDefaultCommonAreas(
-      roomId,
-      dto.commonAreaIds ?? [],
-    );
+    const data =
+      await this.roomDefaultCommonAreasService.setRoomDefaultCommonAreas(
+        roomId,
+        dto.commonAreaIds ?? [],
+      );
 
     return buildListResponse({
       data,

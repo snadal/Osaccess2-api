@@ -77,8 +77,7 @@ export class PullGatewaysUseCase {
             id: existingGateway.id,
             externalId,
             name: omnilockGateway.gatewayName?.trim() ?? existingGateway.name,
-            alias:
-              omnilockGateway.gatewayName?.trim() ?? existingGateway.alias,
+            alias: omnilockGateway.gatewayName?.trim() ?? existingGateway.alias,
             version:
               omnilockGateway.gatewayVersion?.toString() ??
               existingGateway.version,
@@ -97,8 +96,7 @@ export class PullGatewaysUseCase {
       const alias =
         omnilockGateway.gatewayName?.trim() ||
         `Omnilock Gateway ${externalId ?? macAddress}`;
-      const name =
-        omnilockGateway.gatewayName?.trim() || alias;
+      const name = omnilockGateway.gatewayName?.trim() || alias;
 
       await this.createGatewayUseCase.execute({
         name,
@@ -149,10 +147,12 @@ export class PullGatewaysUseCase {
       includeDeleted: false,
     });
 
-    const [gateways] = await RepositoryUtils.getEntitiesByQueryBuilder<Gateway>({
-      queryBuilder,
-      logger: this.logger,
-    });
+    const [gateways] = await RepositoryUtils.getEntitiesByQueryBuilder<Gateway>(
+      {
+        queryBuilder,
+        logger: this.logger,
+      },
+    );
 
     return gateways;
   }

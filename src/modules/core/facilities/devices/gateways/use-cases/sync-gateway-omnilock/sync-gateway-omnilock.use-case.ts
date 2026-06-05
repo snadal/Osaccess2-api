@@ -39,9 +39,8 @@ export class SyncGatewayOmnilockUseCase {
       throw new NotFoundException('Gateway not found.');
     }
 
-    const updatedGateway = await this.gatewayOmnilockSyncService.syncGateway(
-      existingGateway,
-    );
+    const updatedGateway =
+      await this.gatewayOmnilockSyncService.syncGateway(existingGateway);
 
     return { data: updatedGateway };
   }

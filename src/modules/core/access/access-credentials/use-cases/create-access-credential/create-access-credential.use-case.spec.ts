@@ -726,11 +726,14 @@ describe('CreateAccessCredentialUseCase — ACCESS_KEYCARD_DATA_ON_CARD', () => 
 
   it('generates one UPSM payload for all lock slots and reuses it on every key', async () => {
     const upsmJson = JSON.stringify(FULL_UPSM);
-    const { useCase, createAccessKeyUseCase, getCardOsAccessCardUpsmParamsUseCase } =
-      makeStubs({
-        lockSlots: [makeLockSlot(10, 1), makeLockSlot(11, 2)],
-        keyResponse: { data: { id: 50, value: upsmJson } },
-      });
+    const {
+      useCase,
+      createAccessKeyUseCase,
+      getCardOsAccessCardUpsmParamsUseCase,
+    } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1), makeLockSlot(11, 2)],
+      keyResponse: { data: { id: 50, value: upsmJson } },
+    });
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
     await useCase.execute({
@@ -738,7 +741,9 @@ describe('CreateAccessCredentialUseCase — ACCESS_KEYCARD_DATA_ON_CARD', () => 
       type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
     });
 
-    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledTimes(1);
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledTimes(
+      1,
+    );
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         lockSlotIds: [10, 11],

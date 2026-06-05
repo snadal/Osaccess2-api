@@ -42,10 +42,12 @@ export class SyncGatewaysOmnilockUseCase {
       includeDeleted: false,
     });
 
-    const [gateways] = await RepositoryUtils.getEntitiesByQueryBuilder<Gateway>({
-      queryBuilder,
-      logger: this.logger,
-    });
+    const [gateways] = await RepositoryUtils.getEntitiesByQueryBuilder<Gateway>(
+      {
+        queryBuilder,
+        logger: this.logger,
+      },
+    );
 
     const result: SyncGatewaysOmnilockData = {
       total: gateways.length,

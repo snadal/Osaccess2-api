@@ -91,8 +91,7 @@ export class GetHotelGuestReservationUseCase {
         limit: 500,
       });
       const keys = keysResponse.data ?? [];
-      keysCount =
-        keysResponse.meta?.pagination?.total ?? keys.length ?? 0;
+      keysCount = keysResponse.meta?.pagination?.total ?? keys.length ?? 0;
 
       const allowedLockSlotIds = new Set(
         keys

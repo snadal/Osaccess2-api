@@ -16,9 +16,10 @@ interface PendingRelationLoad {
   isCollection: boolean;
 }
 
-type QueryBuilderExpressionMap = SelectQueryBuilder<ObjectLiteral>['expressionMap'] & {
-  pendingRelationLoads?: PendingRelationLoad[];
-};
+type QueryBuilderExpressionMap =
+  SelectQueryBuilder<ObjectLiteral>['expressionMap'] & {
+    pendingRelationLoads?: PendingRelationLoad[];
+  };
 
 /**
  * Base options interface for repository operations
@@ -1144,7 +1145,8 @@ export class RepositoryUtils {
       return;
     }
 
-    const relationMeta = repository.metadata.findRelationWithPropertyPath(relation);
+    const relationMeta =
+      repository.metadata.findRelationWithPropertyPath(relation);
     const joinColumn = relationMeta?.joinColumns?.[0];
 
     if (!relationMeta || !joinColumn) {
@@ -1219,11 +1221,14 @@ export class RepositoryUtils {
 
     // Validate that all requested relations exist in the entity
     const validRelations = this.validateEntityRelations(repository, relations);
-    const expressionMap = queryBuilder.expressionMap as QueryBuilderExpressionMap;
-    const pending: PendingRelationLoad[] = expressionMap.pendingRelationLoads ?? [];
+    const expressionMap =
+      queryBuilder.expressionMap as QueryBuilderExpressionMap;
+    const pending: PendingRelationLoad[] =
+      expressionMap.pendingRelationLoads ?? [];
 
     for (const relation of validRelations) {
-      const relationMeta = repository.metadata.findRelationWithPropertyPath(relation);
+      const relationMeta =
+        repository.metadata.findRelationWithPropertyPath(relation);
 
       // Do not JOIN here: even non-select joins break getManyAndCount when multiple tables
       // share the same FK column name (e.g. lock_slot_id). Relations are loaded after fetch.
@@ -1245,7 +1250,8 @@ export class RepositoryUtils {
     queryBuilder: SelectQueryBuilder<T>,
     entities: T | T[] | null | undefined,
   ): Promise<void> {
-    const expressionMap = queryBuilder.expressionMap as QueryBuilderExpressionMap;
+    const expressionMap =
+      queryBuilder.expressionMap as QueryBuilderExpressionMap;
     const pending = expressionMap.pendingRelationLoads;
 
     if (!pending?.length || entities == null) {

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  Scope,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Scope } from '@nestjs/common';
 import {
   SPACE_ENTITY_TYPE_ENUM,
   Space,
@@ -85,13 +81,14 @@ export class RoomDefaultCommonAreasService {
     commonAreaId: number,
     roomIds: number[],
   ): Promise<Space[]> {
-    await this.getActiveSpace(
-      commonAreaId,
-      SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
-    );
+    await this.getActiveSpace(commonAreaId, SPACE_ENTITY_TYPE_ENUM.COMMON_AREA);
 
     const uniqueRoomIds = [...new Set(roomIds ?? [])];
-    await this.validateSpaces(uniqueRoomIds, SPACE_ENTITY_TYPE_ENUM.ROOM, 'rooms');
+    await this.validateSpaces(
+      uniqueRoomIds,
+      SPACE_ENTITY_TYPE_ENUM.ROOM,
+      'rooms',
+    );
 
     const currentRoomIds =
       await this.findLinkedRoomIdsForCommonArea(commonAreaId);
@@ -114,10 +111,7 @@ export class RoomDefaultCommonAreasService {
   }
 
   async getCommonAreaLinkedRooms(commonAreaId: number): Promise<Space[]> {
-    await this.getActiveSpace(
-      commonAreaId,
-      SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
-    );
+    await this.getActiveSpace(commonAreaId, SPACE_ENTITY_TYPE_ENUM.COMMON_AREA);
     return this.getLinkedRoomsForCommonArea(commonAreaId);
   }
 
@@ -272,7 +266,9 @@ export class RoomDefaultCommonAreasService {
     });
 
     if (!space) {
-      throw new BadRequestException(`Space ${id} was not found or is inactive.`);
+      throw new BadRequestException(
+        `Space ${id} was not found or is inactive.`,
+      );
     }
 
     if (space.type !== expectedType) {

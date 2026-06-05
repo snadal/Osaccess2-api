@@ -21,15 +21,16 @@ import { ListBuildingsDto } from './list-buildings.dto';
 
 type ActiveFilterable = { isActive?: boolean | null };
 
-function keepOnlyActive<T extends ActiveFilterable>(items: T[] | undefined): T[] {
+function keepOnlyActive<T extends ActiveFilterable>(
+  items: T[] | undefined,
+): T[] {
   return (items ?? []).filter(item => item.isActive === true);
 }
 
-async function loadRelationForParents<T extends ObjectLiteral, P extends ObjectLiteral>(
-  repository: Repository<T>,
-  relation: string,
-  parents: P[],
-): Promise<void> {
+async function loadRelationForParents<
+  T extends ObjectLiteral,
+  P extends ObjectLiteral,
+>(repository: Repository<T>, relation: string, parents: P[]): Promise<void> {
   if (parents.length === 0) {
     return;
   }
@@ -187,10 +188,8 @@ export class ListBuildingsUseCase {
       return;
     }
 
-    const floorRepository =
-      await this.repositoryService.getRepository(Floor);
-    const spaceRepository =
-      await this.repositoryService.getRepository(Space);
+    const floorRepository = await this.repositoryService.getRepository(Floor);
+    const spaceRepository = await this.repositoryService.getRepository(Space);
     const subSpaceRepository =
       await this.repositoryService.getRepository(SubSpace);
     const lockSlotRepository =

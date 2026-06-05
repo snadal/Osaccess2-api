@@ -10,9 +10,9 @@ describe('omnilock-coverage.util', () => {
     expect(parseRawLockCoverage([{ lockId: 1, rssi: -50 }])).toEqual([
       { lockId: 1, rssi: -50 },
     ]);
-    expect(
-      parseRawLockCoverage({ list: [{ lockId: 2, rssi: -60 }] }),
-    ).toEqual([{ lockId: 2, rssi: -60 }]);
+    expect(parseRawLockCoverage({ list: [{ lockId: 2, rssi: -60 }] })).toEqual([
+      { lockId: 2, rssi: -60 },
+    ]);
   });
 
   it('parseRawGatewayCoverage reads array or list wrapper', () => {
@@ -22,9 +22,7 @@ describe('omnilock-coverage.util', () => {
   });
 
   it('bestRssiFromCoverage returns max rssi', () => {
-    expect(
-      bestRssiFromCoverage([{ rssi: -70 }, { rssi: -55 }, {}]),
-    ).toBe(-55);
+    expect(bestRssiFromCoverage([{ rssi: -70 }, { rssi: -55 }, {}])).toBe(-55);
     expect(bestRssiFromCoverage([])).toBeNull();
   });
 

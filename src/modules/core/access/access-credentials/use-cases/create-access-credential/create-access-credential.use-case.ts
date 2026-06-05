@@ -209,16 +209,17 @@ export class CreateAccessCredentialUseCase {
     });
 
     let keycardUpsmValue: string | null = null;
-    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD) {
-      const upsmParams = await this.getCardOsAccessCardUpsmParamsUseCase.execute(
-        {
+    if (
+      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD
+    ) {
+      const upsmParams =
+        await this.getCardOsAccessCardUpsmParamsUseCase.execute({
           lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
           validFrom: accessPolicy.validFrom,
           validTo: accessPolicy.validTo,
           allowLockOut: true,
           skipWarning: true,
-        },
-      );
+        });
       keycardUpsmValue = JSON.stringify(upsmParams);
       savedAccessCredential.keyResult = keycardUpsmValue;
     }
@@ -231,7 +232,8 @@ export class CreateAccessCredentialUseCase {
           accessCredentialId: savedAccessCredential.id,
           lockSlotId: lockSlot.id,
           value:
-            type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD
+            type ===
+            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD
               ? keycardUpsmValue
               : value,
         });
