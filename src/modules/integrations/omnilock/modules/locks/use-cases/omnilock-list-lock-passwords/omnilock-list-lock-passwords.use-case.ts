@@ -16,13 +16,14 @@ export class OmnilockListLockPasswordsUseCase {
   async execute(
     omnilockListLockPasswordsDto: OmnilockListLockPasswordsDto,
   ): Promise<{ data: OmnilockListLockPasswordsResponseDto }> {
-    const { clientId, token, ID } = omnilockListLockPasswordsDto;
+    const { clientId, token, ID, itemsPerPage = 20, firstPage = 1 } =
+      omnilockListLockPasswordsDto;
 
     return this.omnilockHttpClientUseCase.execute<OmnilockListLockPasswordsResponseDto>(
       {
         method: OmnilockHttpMethodEnum.GET,
         pathUrl: 'lock/passwords',
-        queryParams: { ID },
+        queryParams: { ID, itemsPerPage, firstPage },
         omnilockClientId: clientId,
         accessToken: token,
       },

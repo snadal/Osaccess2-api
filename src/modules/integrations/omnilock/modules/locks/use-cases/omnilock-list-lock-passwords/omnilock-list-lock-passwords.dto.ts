@@ -28,6 +28,24 @@ export class OmnilockListLockPasswordsDto {
   @Type(() => Number)
   @IsNumber()
   ID: number;
+
+  @ApiPropertyOptional({
+    description: 'First page number',
+    example: 1,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  firstPage?: number;
+
+  @ApiPropertyOptional({
+    description: 'Number of items per page',
+    example: 20,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  itemsPerPage?: number;
 }
 
 export interface OmnilockLockPasswordListItem {

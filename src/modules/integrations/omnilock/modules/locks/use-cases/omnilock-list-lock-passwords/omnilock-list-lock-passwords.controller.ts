@@ -1,4 +1,6 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import {
@@ -16,6 +18,10 @@ export class OmnilockListLockPasswordsController {
 
   @Get('integrations/omnilock/lock/passwords')
   @Version('1')
+  @RequireRights('debugTools.omnilock.list')
+  @ApiOperation({
+    summary: 'List Omnilock passwords for a lock (Root only)',
+  })
   async omnilockListLockPasswords(
     @Query() dto: OmnilockListLockPasswordsDto,
   ): Promise<{ data: OmnilockListLockPasswordsResponseDto }> {

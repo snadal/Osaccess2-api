@@ -60,7 +60,7 @@ export class RightsEnforcementInterceptor implements NestInterceptor {
     if (requiresRootOnlyRights(requiredRights)) {
       if (!isRootRoleName(roleName)) {
         throw new ForbiddenException(
-          'HTTP logs access is restricted to the root role.',
+          'This action is restricted to the root role.',
         );
       }
       return next.handle();

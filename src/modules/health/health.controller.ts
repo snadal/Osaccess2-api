@@ -7,6 +7,7 @@ import {
   Version,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { Public } from 'src/shared/auth/decorators/public.decorator';
 import { SkipTenantValidation } from 'src/shared/auth/decorators/skip-tenant-validation.decorator';
@@ -26,6 +27,7 @@ export interface HealthCheckResponse {
 export class HealthController {
   constructor(private readonly checkHealthUseCase: CheckHealthUseCase) {}
 
+  @SkipThrottle()
   @Public()
   @SkipTenantValidation()
   @Get()

@@ -62,6 +62,9 @@ describe('rights-catalog', () => {
       expect(OPERATOR_PRESET_RIGHTS).not.toContain(
         'observability.httpLogs.export',
       );
+      expect(OPERATOR_PRESET_RIGHTS).not.toContain(
+        'debugTools.omnilock.list',
+      );
     });
   });
 

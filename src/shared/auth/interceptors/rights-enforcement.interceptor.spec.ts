@@ -320,7 +320,19 @@ describe('RightsEnforcementInterceptor', () => {
         makeContext({ role: { name: ROLE_NAMES.ADMIN, rights: ['*'] } }),
         makeNext(),
       ),
-    ).toThrow(/HTTP logs access is restricted to the root role/i);
+    ).toThrow(/This action is restricted to the root role/i);
+  });
+
+  it('denies Admin privileged bypass for debugTools.omnilock.list', () => {
+    const interceptor = new RightsEnforcementInterceptor(
+      makeReflector({ requiredRights: ['debugTools.omnilock.list'] }),
+    );
+    expect(() =>
+      interceptor.intercept(
+        makeContext({ role: { name: ROLE_NAMES.ADMIN, rights: ['*'] } }),
+        makeNext(),
+      ),
+    ).toThrow(/This action is restricted to the root role/i);
   });
 
   it('denies wildcard role for observability.httpLogs.list', () => {
@@ -332,6 +344,6 @@ describe('RightsEnforcementInterceptor', () => {
         makeContext({ role: { name: 'Custom', rights: ['*'] } }),
         makeNext(),
       ),
-    ).toThrow(/HTTP logs access is restricted to the root role/i);
+    ).toThrow(/This action is restricted to the root role/i);
   });
 });

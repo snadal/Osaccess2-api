@@ -5,6 +5,7 @@ import { CommonModule } from './common/common.module';
 import { LoggingModule } from './logging/logging.module';
 import { ObservabilityModule } from './monitoring/monitoring.module';
 import { PipesModule } from './pipes/pipes.module';
+import { RateLimitModule } from './rate-limit/rate-limit.module';
 
 /**
  * Shared Module - Main Global Module
@@ -20,6 +21,7 @@ import { PipesModule } from './pipes/pipes.module';
  * - LoggingModule: Logging, tracing, and error handling
  * - ObservabilityModule: Performance monitoring and timeouts
  * - CommonModule: Shared DTOs, decorators, and utilities
+ * - RateLimitModule: Global per-user rate limiting (after auth guards)
  *
  * Benefits:
  * - Single point of configuration for all shared functionality
@@ -33,6 +35,7 @@ import { PipesModule } from './pipes/pipes.module';
   imports: [
     // Core functionality modules
     AuthModule, // Authentication and authorization system
+    RateLimitModule, // Per-user rate limiting (registered after auth guards)
     PipesModule, // Request validation and transformation
     LoggingModule, // Logging, tracing, and error handling
     ObservabilityModule, // Performance monitoring and timeouts

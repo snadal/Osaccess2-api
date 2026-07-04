@@ -2,6 +2,7 @@ import { Logger, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import type { Express } from 'express';
 import { AppModule } from 'src/app.module';
 import {
   API_VERSION,
@@ -34,6 +35,10 @@ async function bootstrap(): Promise<void> {
   }
 
   const app = await NestFactory.create(AppModule);
+
+  if (isProduction) {
+    (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 1);
+  }
 
   // Enable CORS with the configured options.
   app.enableCors(corsOptions);

@@ -3,28 +3,24 @@ import { Module } from '@nestjs/common';
 import { OmnilockSharedModule } from '../../shared/omnilock-shared.module';
 // import { OmnilockGetLockDateController } from './use-cases/omnilock-get-lock-date/omnilock-get-lock-date.controller';
 import { OmnilockGetLockDateUseCase } from './use-cases/omnilock-get-lock-date/omnilock-get-lock-date.use-case';
-// import { OmnilockGetLockDetailController } from './use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.controller';
+import { OmnilockGetLockDetailController } from './use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.controller';
 import { OmnilockGetLockDetailUseCase } from './use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
 // import { OmnilockInitializeLockController } from './use-cases/omnilock-initialize-lock/omnilock-initialize-lock.controller';
 import { OmnilockInitializeLockUseCase } from './use-cases/omnilock-initialize-lock/omnilock-initialize-lock.use-case';
-// import { OmnilockListLockPasswordsController } from './use-cases/omnilock-list-lock-passwords/omnilock-list-lock-passwords.controller';
+import { OmnilockListLockPasswordsController } from './use-cases/omnilock-list-lock-passwords/omnilock-list-lock-passwords.controller';
 import { OmnilockListLockPasswordsUseCase } from './use-cases/omnilock-list-lock-passwords/omnilock-list-lock-passwords.use-case';
-// import { OmnilockListLocksController } from './use-cases/omnilock-list-locks/omnilock-list-locks.controller';
+import { OmnilockListLocksController } from './use-cases/omnilock-list-locks/omnilock-list-locks.controller';
 import { OmnilockListLocksUseCase } from './use-cases/omnilock-list-locks/omnilock-list-locks.use-case';
 // import { OmnilockUnlockLockController } from './use-cases/omnilock-unlock-lock/omnilock-unlock-lock.controller';
 import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omnilock-unlock-lock.use-case';
 
 @Module({
   imports: [OmnilockSharedModule],
-  // controllers: [
-  //   OmnilockListLocksController,
-  //   OmnilockGetLockDetailController,
-  //   OmnilockGetLockDateController,
-  //   OmnilockInitializeLockController,
-  //   OmnilockUnlockLockController,
-  //   OmnilockListLockPasswordsController,
-  // ],
-  controllers: [],
+  controllers: [
+    OmnilockListLocksController,
+    OmnilockGetLockDetailController,
+    OmnilockListLockPasswordsController,
+  ],
   providers: [
     OmnilockListLocksUseCase,
     OmnilockListLockPasswordsUseCase,

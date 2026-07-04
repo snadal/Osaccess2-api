@@ -59,6 +59,11 @@ const envSchema = z.object({
   AUTH_COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   AUTH_COOKIE_MAX_AGE_MS: z.string().default(''),
 
+  // Rate limiting (in-memory per process; tracker = tenant + user or tenant + ip)
+  RATE_LIMIT_ENABLED: z.enum(['true', 'false']).default('true'),
+  RATE_LIMIT_TTL_MS: z.coerce.number().int().positive().default(60_000),
+  RATE_LIMIT_MAX_PER_USER: z.coerce.number().int().positive().default(120),
+
   // AWS SES
   AWS_SES_ACCESS_KEY_ID: z.string().default('************'),
   AWS_SES_SECRET_ACCESS_KEY: z
@@ -104,6 +109,9 @@ export const {
   AUTH_COOKIE_SECURE,
   AUTH_COOKIE_SAMESITE,
   AUTH_COOKIE_MAX_AGE_MS,
+  RATE_LIMIT_ENABLED,
+  RATE_LIMIT_TTL_MS,
+  RATE_LIMIT_MAX_PER_USER,
   AWS_SES_ACCESS_KEY_ID,
   AWS_SES_SECRET_ACCESS_KEY,
   AWS_SES_REGION,

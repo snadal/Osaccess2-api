@@ -67,6 +67,8 @@ export const RIGHT_KEYS = [
   'observability.httpLogs.list',
   'observability.httpLogs.export',
 
+  'debugTools.omnilock.list',
+
   'marketplace.extensions.list',
   'marketplace.extensions.manage',
 
@@ -86,6 +88,7 @@ export type RightsCatalogModule =
   | 'hotel'
   | 'facilities'
   | 'observability'
+  | 'debugTools'
   | 'marketplace'
   | 'audit'
   | 'notifications';
@@ -197,6 +200,11 @@ export const RIGHTS_CATALOG_GROUPS: readonly RightsCatalogGroup[] = [
     ],
   },
   {
+    module: 'debugTools',
+    label: 'Debug tools — Omnilock',
+    rights: [{ key: 'debugTools.omnilock.list', label: 'List' }],
+  },
+  {
     module: 'marketplace',
     label: 'Marketplace',
     rights: [
@@ -277,10 +285,11 @@ export function getRightAction(key: RightKey): string {
 /** Full catalog (same as root `*` expansion). */
 export const FULL_CATALOG_RIGHTS: RightKey[] = expandRights(['*']);
 
-/** HTTP logs: Root role only (Admin privileged bypass does not apply). */
+/** Root-only rights (Admin privileged bypass does not apply). */
 export const ROOT_ONLY_RIGHT_KEYS: readonly RightKey[] = [
   'observability.httpLogs.list',
   'observability.httpLogs.export',
+  'debugTools.omnilock.list',
 ] as const;
 
 const ROOT_ONLY_RIGHTS_SET = new Set<string>(ROOT_ONLY_RIGHT_KEYS);
