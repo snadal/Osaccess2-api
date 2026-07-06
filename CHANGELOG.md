@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## [1.3.0] 06/07/26
+
+### Added
+
+- **Rate limiting:** módulo global `RateLimitModule` (`@nestjs/throttler`); throttling por usuario autenticado (`tenant:user:{id}`) o por IP (`tenant:ip:{ip}`); variables `RATE_LIMIT_ENABLED`, `RATE_LIMIT_TTL_MS` y `RATE_LIMIT_MAX_PER_USER` en config y `.env.example`.
+- **Health:** `@SkipThrottle()` en `GET /health` para excluir el endpoint del límite de peticiones.
+- **Producción:** `trust proxy` en Express para resolver la IP real detrás de proxy inverso.
+- **RBAC — debug Omnilock:** permiso `debugTools.omnilock.list` (solo Root) en catálogo de derechos.
+- **Omnilock — keys:** `GET /v1/integrations/omnilock/key/list` (proxy `key/list` con credenciales del tenant).
+- **Omnilock — gateways:** `GET /v1/integrations/omnilock/gateway/listByLock` (gateways por lock con RSSI).
+- **Tests:** `resolve-rate-limit-tracker.util.spec.ts`; ampliación de specs en `omnilock-get-lock-detail`.
+
+### Changed
+
+- **Integración Omnilock (debug):** endpoints de proxy (`cards`, `gateways`, `locks`, `keys`) protegidos con `@RequireRights('debugTools.omnilock.list')`.
+- **Gateways module:** reorganización de imports y registro de servicios; utilidades `gateway-omnilock-*` migradas de `type` a `interface`.
+- **Utilidades Omnilock/cobertura:** manejo consistente de propiedades opcionales en resolución de gateways, match y cobertura RSSI.
+- **Migración `1779300000000-device_omnilock_raw_coverage`:** formato y legibilidad.
+- **Varios use cases:** formato uniforme en access credentials, guest reservations, tenant seed, space groups, buildings y lock slots.
+
+### Fixed
+
+- **ESLint:** corrección de `eqeqeq` (comparaciones estrictas `===`/`!==`), orden de miembros en `launch-tenant-seed` y variable sin usar en `repository.util`.
+
 ## [1.2.0] 04/06/26
 
 ### Added
