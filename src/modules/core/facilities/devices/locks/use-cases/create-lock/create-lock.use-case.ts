@@ -95,7 +95,9 @@ export class CreateLockUseCase {
 
     // CONFLICT VALIDATION (only active locks block creation)
     const assignedActiveLock =
-      lockSlot.lock != null && lockSlot.lock.isActive !== false;
+      lockSlot.lock !== null &&
+      lockSlot.lock !== undefined &&
+      lockSlot.lock.isActive !== false;
 
     if (assignedActiveLock && !shouldOverride) {
       throw new ConflictException(
@@ -126,7 +128,11 @@ export class CreateLockUseCase {
     }
 
     // Clear stale lockId left by soft-deleted locks (avoids reusing old PK on insert)
-    if (!assignedActiveLock && lockSlot.lockId != null) {
+    if (
+      !assignedActiveLock &&
+      lockSlot.lockId !== null &&
+      lockSlot.lockId !== undefined
+    ) {
       const lockSlotRepository: Repository<LockSlot> =
         await this.repositoryService.getRepository(LockSlot);
 

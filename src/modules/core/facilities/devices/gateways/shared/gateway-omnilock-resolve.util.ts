@@ -28,7 +28,7 @@ function normalizeGatewayLabel(
 }
 
 export function parseOmnilockGatewayId(value: unknown): number | null {
-  if (value == null) {
+  if (value === null || value === undefined) {
     return null;
   }
 
@@ -49,13 +49,13 @@ export function resolveOmnilockGatewayId(
       item => normalizeMacAddress(item.gatewayMac) === gatewayMac,
     );
     const id = parseOmnilockGatewayId(byMac?.gatewayId);
-    if (id != null) {
+    if (id !== null && id !== undefined) {
       return { omnilockGatewayId: id, matchedBy: 'macAddress' };
     }
   }
 
   const storedId = parseOmnilockGatewayId(gateway.externalId);
-  if (storedId != null) {
+  if (storedId !== null && storedId !== undefined) {
     const byStoredId = omnilockGateways.find(
       item => parseOmnilockGatewayId(item.gatewayId) === storedId,
     );
@@ -71,7 +71,7 @@ export function resolveOmnilockGatewayId(
     );
     if (nameMatches.length === 1) {
       const id = parseOmnilockGatewayId(nameMatches[0].gatewayId);
-      if (id != null) {
+      if (id !== null && id !== undefined) {
         return { omnilockGatewayId: id, matchedBy: 'gatewayName' };
       }
     }

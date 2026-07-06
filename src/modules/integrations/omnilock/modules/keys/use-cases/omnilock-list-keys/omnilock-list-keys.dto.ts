@@ -3,7 +3,6 @@ import { Type } from 'class-transformer';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
-
 import type { OmnilockGetKeyResponseDto } from '../omnilock-get-key/omnilock-get-key.dto';
 
 export class OmnilockListKeysDto {

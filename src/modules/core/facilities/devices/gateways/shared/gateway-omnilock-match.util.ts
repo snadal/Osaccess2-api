@@ -21,7 +21,13 @@ export function coreGatewayMatchesOmnilockList(
       return true;
     }
 
-    if (storedId != null && itemId != null && storedId === itemId) {
+    if (
+      storedId !== null &&
+      storedId !== undefined &&
+      itemId !== null &&
+      itemId !== undefined &&
+      storedId === itemId
+    ) {
       return true;
     }
 

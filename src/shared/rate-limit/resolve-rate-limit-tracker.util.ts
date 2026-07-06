@@ -5,7 +5,7 @@ export function resolveRateLimitTracker(request: Request): string {
   const tenantId = RequestUtils.getTenantId(request) ?? 'no-tenant';
   const userId = (request.user as { id?: number | string } | undefined)?.id;
 
-  if (userId != null) {
+  if (userId !== null && userId !== undefined) {
     return `${tenantId}:user:${userId}`;
   }
 

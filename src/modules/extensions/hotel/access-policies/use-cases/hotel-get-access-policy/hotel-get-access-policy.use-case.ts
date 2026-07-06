@@ -41,7 +41,7 @@ export class HotelGetAccessPolicyUseCase {
     dto: HotelGetAccessPolicyDto,
     extensionFromResponse: SETTINGS_ENTITY_EXTENSION_LIST_ENUM | undefined,
   ): Promise<SETTINGS_ENTITY_EXTENSION_LIST_ENUM | undefined> {
-    if (extensionFromResponse != null) {
+    if (extensionFromResponse !== null && extensionFromResponse !== undefined) {
       return extensionFromResponse;
     }
 

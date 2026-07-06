@@ -63,12 +63,18 @@ export function bestRssiFromCoverage(
 
 /** True when Omnilock coverage reports at least one gateway with RSSI (lock in range). */
 export function hasCoverageSignal(items: Array<{ rssi?: number }>): boolean {
-  return bestRssiFromCoverage(items) != null;
+  return (
+    bestRssiFromCoverage(items) !== null &&
+    bestRssiFromCoverage(items) !== undefined
+  );
 }
 
 export function lastSignalAtFromCoverage(
   items: Array<{ rssi?: number }>,
   fallback: Date | null | undefined,
 ): Date | null {
-  return bestRssiFromCoverage(items) != null ? (fallback ?? new Date()) : null;
+  return bestRssiFromCoverage(items) !== null &&
+    bestRssiFromCoverage(items) !== undefined
+    ? (fallback ?? new Date())
+    : null;
 }

@@ -96,7 +96,7 @@ export class GetHotelGuestReservationUseCase {
       const allowedLockSlotIds = new Set(
         keys
           .map(key => key.lockSlotId)
-          .filter((id): id is number => id != null),
+          .filter((id): id is number => id !== null && id !== undefined),
       );
 
       subSpaces = await buildSubSpacesWithLockSlots({

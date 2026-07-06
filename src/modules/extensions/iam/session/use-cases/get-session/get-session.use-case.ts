@@ -86,7 +86,11 @@ export class GetSessionUseCase {
     } as any);
     const user = userResponse.data;
 
-    if (user.roleId != null && user.role == null) {
+    if (
+      user.roleId !== null &&
+      user.roleId !== undefined &&
+      (user.role === null || user.role === undefined)
+    ) {
       const roleResponse = await this.getRoleUseCase.execute({
         id: user.roleId,
         includeDeleted: false,

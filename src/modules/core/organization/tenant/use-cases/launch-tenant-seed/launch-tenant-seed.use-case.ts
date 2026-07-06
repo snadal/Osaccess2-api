@@ -93,91 +93,6 @@ export class LaunchTenantSeedUseCase {
     return Math.random().toString(36).substring(2, 10).toUpperCase();
   }
 
-  private async findAccessProfileByName(
-    name: string,
-  ): Promise<AccessProfile | null> {
-    const profilesResponse = await this.listAccessProfilesUseCase.execute({
-      limit: 1000,
-    });
-    return (
-      profilesResponse.data.find(
-        profile =>
-          profile.name.localeCompare(name, undefined, {
-            sensitivity: 'accent',
-          }) === 0,
-      ) ?? null
-    );
-  }
-
-  private async ensureMasterAccessProfile(
-    buildingIds: number[],
-  ): Promise<AccessProfile | null> {
-    if (buildingIds.length === 0) {
-      this.logger.warn(
-        this.constructor.name,
-        'No buildings available to create Master Access profile.',
-      );
-      return null;
-    }
-
-    try {
-      const createdProfileResponse =
-        await this.createAccessProfileUseCase.execute({
-          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-          name: this.masterAccessProfileName,
-          description:
-            'Full access across selected buildings (all floors and spaces).',
-          buildingIds,
-        });
-
-      this.logger.info(
-        this.constructor.name,
-        `Master Access profile created (id=${createdProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
-      );
-
-      return createdProfileResponse.data;
-    } catch (error) {
-      if (!(error instanceof ConflictException)) {
-        throw error;
-      }
-
-      const existingProfile = await this.findAccessProfileByName(
-        this.masterAccessProfileName,
-      );
-      if (!existingProfile) {
-        throw error;
-      }
-
-      const updatedProfileResponse =
-        await this.updateAccessProfileUseCase.execute({
-          id: existingProfile.id,
-          buildingIds,
-        });
-
-      this.logger.info(
-        this.constructor.name,
-        `Master Access profile updated (id=${updatedProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
-      );
-
-      return updatedProfileResponse.data;
-    }
-  }
-
-  private async assignMasterAccessProfileToUser(
-    userId: number,
-    accessProfileId: number,
-  ): Promise<void> {
-    await this.updateUserUseCase.execute({
-      id: userId,
-      accessProfileId,
-    });
-
-    this.logger.info(
-      this.constructor.name,
-      `User id=${userId} assigned to Master Access profile id=${accessProfileId}.`,
-    );
-  }
-
   async execute(launchTenantSeedDto: LaunchTenantSeedDto): Promise<{
     message: string;
     data: {
@@ -513,7 +428,10 @@ export class LaunchTenantSeedUseCase {
 
         masterAccessProfile = await this.ensureMasterAccessProfile(buildingIds);
 
-        if (masterAccessProfile?.id != null) {
+        if (
+          masterAccessProfile?.id !== null &&
+          masterAccessProfile?.id !== undefined
+        ) {
           await this.assignMasterAccessProfileToUser(
             rootUser.data.id,
             masterAccessProfile.id,
@@ -573,5 +491,90 @@ export class LaunchTenantSeedUseCase {
       this.logger.error('Error creating tenant seed', error);
       throw error;
     }
+  }
+
+  private async findAccessProfileByName(
+    name: string,
+  ): Promise<AccessProfile | null> {
+    const profilesResponse = await this.listAccessProfilesUseCase.execute({
+      limit: 1000,
+    });
+    return (
+      profilesResponse.data.find(
+        profile =>
+          profile.name.localeCompare(name, undefined, {
+            sensitivity: 'accent',
+          }) === 0,
+      ) ?? null
+    );
+  }
+
+  private async ensureMasterAccessProfile(
+    buildingIds: number[],
+  ): Promise<AccessProfile | null> {
+    if (buildingIds.length === 0) {
+      this.logger.warn(
+        this.constructor.name,
+        'No buildings available to create Master Access profile.',
+      );
+      return null;
+    }
+
+    try {
+      const createdProfileResponse =
+        await this.createAccessProfileUseCase.execute({
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+          name: this.masterAccessProfileName,
+          description:
+            'Full access across selected buildings (all floors and spaces).',
+          buildingIds,
+        });
+
+      this.logger.info(
+        this.constructor.name,
+        `Master Access profile created (id=${createdProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
+      );
+
+      return createdProfileResponse.data;
+    } catch (error) {
+      if (!(error instanceof ConflictException)) {
+        throw error;
+      }
+
+      const existingProfile = await this.findAccessProfileByName(
+        this.masterAccessProfileName,
+      );
+      if (!existingProfile) {
+        throw error;
+      }
+
+      const updatedProfileResponse =
+        await this.updateAccessProfileUseCase.execute({
+          id: existingProfile.id,
+          buildingIds,
+        });
+
+      this.logger.info(
+        this.constructor.name,
+        `Master Access profile updated (id=${updatedProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
+      );
+
+      return updatedProfileResponse.data;
+    }
+  }
+
+  private async assignMasterAccessProfileToUser(
+    userId: number,
+    accessProfileId: number,
+  ): Promise<void> {
+    await this.updateUserUseCase.execute({
+      id: userId,
+      accessProfileId,
+    });
+
+    this.logger.info(
+      this.constructor.name,
+      `User id=${userId} assigned to Master Access profile id=${accessProfileId}.`,
+    );
   }
 }

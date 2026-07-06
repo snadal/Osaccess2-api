@@ -177,7 +177,9 @@ export class CreateAccessCredentialUseCase {
 
     const lockSlotsWithLock =
       allLockSlots?.filter(
-        lockSlot => lockSlot.lockId != null || lockSlot.lock != null,
+        lockSlot =>
+          (lockSlot.lockId !== null && lockSlot.lockId !== undefined) ||
+          (lockSlot.lock !== null && lockSlot.lock !== undefined),
       ) ?? [];
     if (lockSlotsWithLock.length === 0) {
       throw new UnprocessableEntityException(

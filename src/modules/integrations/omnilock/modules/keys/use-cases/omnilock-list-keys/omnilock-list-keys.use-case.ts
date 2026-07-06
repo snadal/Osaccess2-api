@@ -16,8 +16,13 @@ export class OmnilockListKeysUseCase {
   async execute(
     omnilockListKeysDto: OmnilockListKeysDto,
   ): Promise<{ data: OmnilockListKeysResponseDto }> {
-    const { clientId, token, ID, itemsPerPage = 20, firstPage = 1 } =
-      omnilockListKeysDto;
+    const {
+      clientId,
+      token,
+      ID,
+      itemsPerPage = 20,
+      firstPage = 1,
+    } = omnilockListKeysDto;
 
     return this.omnilockHttpClientUseCase.execute<OmnilockListKeysResponseDto>({
       method: OmnilockHttpMethodEnum.GET,

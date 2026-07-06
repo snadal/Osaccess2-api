@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const CONTROLLER_PATH = resolve(__dirname, 'omnilock-get-lock-detail.controller.ts');
+const CONTROLLER_PATH = resolve(
+  __dirname,
+  'omnilock-get-lock-detail.controller.ts',
+);
 
 describe('OmnilockGetLockDetailController', () => {
   it('requires debugTools.omnilock.list', () => {

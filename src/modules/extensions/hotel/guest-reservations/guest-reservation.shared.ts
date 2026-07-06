@@ -54,7 +54,11 @@ function seedSubSpaceEntry(params: {
   const { subSpaceMap, subSpaceId, spaceId, policySubSpaces } = params;
   if (subSpaceMap.has(subSpaceId)) {
     const existing = subSpaceMap.get(subSpaceId);
-    if (spaceId != null && existing.spaceId == null) {
+    if (
+      spaceId !== null &&
+      spaceId !== undefined &&
+      (existing.spaceId === null || existing.spaceId === undefined)
+    ) {
       existing.spaceId = spaceId;
     }
     return;
@@ -128,7 +132,9 @@ export async function buildSubSpacesWithLockSlots(params: {
     );
   } else {
     lockSlots = lockSlots.filter(
-      lockSlot => lockSlot.lockId != null || lockSlot.lock != null,
+      lockSlot =>
+        (lockSlot.lockId !== null && lockSlot.lockId !== undefined) ||
+        (lockSlot.lock !== null && lockSlot.lock !== undefined),
     );
   }
 

@@ -1213,7 +1213,7 @@ export class RepositoryUtils {
   static applyRelations<T extends ObjectLiteral>(
     params: ApplyRelationsParams<T>,
   ): void {
-    const { queryBuilder, repository, alias, relations } = params;
+    const { queryBuilder, repository, relations } = params;
 
     if (!relations || relations.length === 0) {
       return;
@@ -1254,7 +1254,7 @@ export class RepositoryUtils {
       queryBuilder.expressionMap as QueryBuilderExpressionMap;
     const pending = expressionMap.pendingRelationLoads;
 
-    if (!pending?.length || entities == null) {
+    if (!pending?.length || entities === null || entities === undefined) {
       return;
     }
 

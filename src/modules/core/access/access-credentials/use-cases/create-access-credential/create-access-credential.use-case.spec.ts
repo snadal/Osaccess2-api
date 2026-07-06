@@ -73,7 +73,7 @@ function makeLockSlot(id: number, lockId: number | null = 1) {
     id,
     lockId,
     lock:
-      lockId != null
+      lockId !== null && lockId !== undefined
         ? { id: lockId, isActive: true, externalId: `lock-ext-${id}` }
         : null,
   };

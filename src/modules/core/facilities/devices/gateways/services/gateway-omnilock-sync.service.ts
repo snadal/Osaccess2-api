@@ -117,7 +117,7 @@ export class GatewayOmnilockSyncService {
     const now = new Date();
 
     const resolved = resolveOmnilockGatewayId(gateway, omnilockGateways);
-    if (resolved == null) {
+    if (resolved === null || resolved === undefined) {
       this.logger.warn(
         'GatewayOmnilockSyncService',
         `Skipping sync for gateway ${gateway.id}: not found in Omnilock list.`,

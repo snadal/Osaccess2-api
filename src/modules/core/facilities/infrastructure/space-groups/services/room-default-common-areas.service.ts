@@ -166,7 +166,9 @@ export class RoomDefaultCommonAreasService {
 
     return groups
       .map(group => parseRoomIdFromDefaultGroupName(group.name))
-      .filter((roomId): roomId is number => roomId != null);
+      .filter(
+        (roomId): roomId is number => roomId !== null && roomId !== undefined,
+      );
   }
 
   private async addCommonAreaToRoomDefaultGroup(

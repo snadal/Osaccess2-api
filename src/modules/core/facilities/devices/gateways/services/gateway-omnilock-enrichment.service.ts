@@ -86,7 +86,9 @@ export class GatewayOmnilockEnrichmentService {
 
     const omnilockLockIds = omnilockLocks
       .map(item => item.lockId)
-      .filter((lockId): lockId is number => lockId != null);
+      .filter(
+        (lockId): lockId is number => lockId !== null && lockId !== undefined,
+      );
 
     const internalLocks =
       omnilockLockIds.length > 0
@@ -100,14 +102,18 @@ export class GatewayOmnilockEnrichmentService {
 
     const lockExternalIdToInternalIdMap = new Map<string, number>();
     for (const lock of internalLocks) {
-      if (lock.externalId != null) {
+      if (lock.externalId !== null && lock.externalId !== undefined) {
         lockExternalIdToInternalIdMap.set(lock.externalId.toString(), lock.id);
       }
     }
 
     const connectivity: GatewayLockConnectivity[] = [];
     for (const omnilockLock of omnilockLocks) {
-      if (omnilockLock.lockId == null || omnilockLock.rssi === undefined) {
+      if (
+        omnilockLock.lockId === null ||
+        omnilockLock.lockId === undefined ||
+        omnilockLock.rssi === undefined
+      ) {
         continue;
       }
 

@@ -305,7 +305,9 @@ export class CreateAccessPolicyUseCase {
       lockSlots = lockSlotResponse.data;
 
       const lockSlotsWithLock = (lockSlots ?? []).filter(
-        item => item.lockId != null || item.lock != null,
+        item =>
+          (item.lockId !== null && item.lockId !== undefined) ||
+          (item.lock !== null && item.lock !== undefined),
       );
 
       if (!skipWarningForInvalidLockSlots) {
