@@ -22,7 +22,7 @@ export class UpkeyUploadOmnilockGatewayDetailController {
   @ApiOperation({
     summary: 'Upload Omnilock gateway detail',
     description:
-      'Proxies Omnilock POST gateway/uploadDetail. Requires `x-tenant-id`, user JWT, and Upkey `x-api-key`.',
+      'Proxies Omnilock POST gateway/uploadDetail. Requires `x-tenant-id`, user JWT or `x-api-key`, and Upkey `x-upkey-api-key`.',
   })
   async upkeyUploadOmnilockGatewayDetail(
     @Body() dto: UpkeyUploadOmnilockGatewayDetailDto,

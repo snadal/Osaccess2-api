@@ -1,5 +1,0 @@
-- Agregar a lock todos los sample respnse y responseDto.
-
-- Completar los modulos faltantes.
-
-- Modificar el seed para llamar a hotelInfo por dentro de http client.

@@ -19,6 +19,7 @@ jest.mock('src/shared/common/utils', () => ({
     applyActiveFilter: jest.fn(),
     applyFieldSelection: jest.fn(),
     applyRelations: jest.fn(),
+    ensureDeferredRelationJoinColumns: jest.fn(),
     getEntityByQueryBuilder: jest.fn(),
   },
   ValidationUtils: { validateRequiredFields: jest.fn() },
@@ -168,5 +169,16 @@ describe('GetAccessCredentialUseCase — successful retrieval', () => {
     const useCase = makeUseCase();
     await useCase.execute({ id: 1 });
     expect(RepositoryUtils.applyRelations).toHaveBeenCalled();
+  });
+
+  it('calls RepositoryUtils.ensureDeferredRelationJoinColumns', async () => {
+    (RepositoryUtils.getEntityByQueryBuilder as jest.Mock).mockResolvedValue(
+      makeCredential(),
+    );
+    const useCase = makeUseCase();
+    await useCase.execute({ id: 1 });
+    expect(
+      RepositoryUtils.ensureDeferredRelationJoinColumns,
+    ).toHaveBeenCalled();
   });
 });

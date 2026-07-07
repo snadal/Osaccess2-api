@@ -22,7 +22,7 @@ export class UpkeyListOmnilockLockPasswordsController {
   @ApiOperation({
     summary: 'List Omnilock keyboard passwords for a lock',
     description:
-      'Proxies Omnilock GET lock/passwords. Requires `x-tenant-id`, user JWT, Upkey `x-api-key`; query `lockId`.',
+      'Proxies Omnilock GET lock/passwords. Requires `x-tenant-id`, user JWT or `x-api-key`, Upkey `x-upkey-api-key`; query `lockId`.',
   })
   async upkeyListOmnilockLockPasswords(
     @Query() dto: UpkeyListOmnilockLockPasswordsDto,

@@ -24,7 +24,7 @@ describe('UpkeyAuthGuard', () => {
       user: options.user,
     };
     if (options.apiKey !== undefined) {
-      request.headers['x-api-key'] = options.apiKey;
+      request.headers['x-upkey-api-key'] = options.apiKey;
     }
     if (options.tenantId !== undefined) {
       request.headers['x-tenant-id'] = options.tenantId;
@@ -56,26 +56,44 @@ describe('UpkeyAuthGuard', () => {
     expect(() => guard.canActivate(ctx)).toThrow(UnauthorizedException);
   });
 
-  it('rejects missing x-api-key', () => {
+  it('accepts root user without x-upkey-api-key', () => {
     const ctx = contextWithHeaders({
       tenantId: 'demo',
-      user: { id: 1 },
+      user: { id: 1, role: 'root' },
+    }) as any;
+
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('accepts root user when role is a Role entity', () => {
+    const ctx = contextWithHeaders({
+      tenantId: 'demo',
+      user: { id: 1, role: { name: 'ROOT' } },
+    }) as any;
+
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('rejects missing x-upkey-api-key for non-root users', () => {
+    const ctx = contextWithHeaders({
+      tenantId: 'demo',
+      user: { id: 1, role: 'admin' },
     }) as any;
 
     expect(() => guard.canActivate(ctx)).toThrow(UnauthorizedException);
   });
 
-  it('rejects invalid x-api-key', () => {
+  it('rejects invalid x-upkey-api-key for non-root users', () => {
     const ctx = contextWithHeaders({
       apiKey: 'wrong-key',
       tenantId: 'demo',
-      user: { id: 1 },
+      user: { id: 1, role: 'admin' },
     }) as any;
 
     expect(() => guard.canActivate(ctx)).toThrow(UnauthorizedException);
   });
 
-  it('rejects when JWT user is not on request', () => {
+  it('rejects when user is not on request', () => {
     const ctx = contextWithHeaders({
       apiKey: TEST_UPKEY_API_KEY,
       tenantId: 'demo',

@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
 import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { OmnilockDeleteLockUseCase } from 'src/modules/integrations/omnilock/modules/locks/use-cases/omnilock-delete-lock/omnilock-delete-lock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -14,6 +15,7 @@ export class DeleteLockUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly omnilockDeleteLockUseCase: OmnilockDeleteLockUseCase,
   ) {}
 
   async execute(
@@ -42,7 +44,17 @@ export class DeleteLockUseCase {
     });
 
     if (!existingLock) {
-      throw new NotFoundException(`Lock with id ${id} not found.`);
+      this.logger.warn(
+        'DeleteLockUseCase',
+        `LockSlot for lock with id ${id} not found.`,
+      );
+    }
+
+    // DELETE OMNILLOCK LOCK
+    if (existingLock.externalId) {
+      await this.omnilockDeleteLockUseCase.execute({
+        ID: Number(existingLock.externalId),
+      });
     }
 
     // UNLINK LOCKSLOT (clear FK on owning side — LockSlot holds lockId)

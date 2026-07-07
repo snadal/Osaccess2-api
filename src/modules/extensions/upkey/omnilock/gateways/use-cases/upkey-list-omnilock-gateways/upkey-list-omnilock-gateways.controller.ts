@@ -22,7 +22,7 @@ export class UpkeyListOmnilockGatewaysController {
   @ApiOperation({
     summary: 'List Omnilock gateways',
     description:
-      'Proxies Omnilock GET gateway/list. Requires `x-tenant-id`, user JWT, and Upkey `x-api-key`.',
+      'Proxies Omnilock GET gateway/list. Requires `x-tenant-id`, user JWT or `x-api-key`, and Upkey `x-upkey-api-key`.',
   })
   async upkeyListOmnilockGateways(
     @Query() dto: UpkeyListOmnilockGatewaysDto,

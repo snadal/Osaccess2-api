@@ -14,7 +14,7 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(56220),
-  API_VERSION: z.string().default('1.3.0'),
+  API_VERSION: z.string().default('1.3.1'),
 
   // OSAdmin integration
   OSADMIN_SERVICE_ENV: z.enum(['local', 'production']).default('local'),
@@ -46,7 +46,7 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(1).default('your_jwt_secret'),
   JWT_EXPIRES_IN: z.string().default('30d'),
 
-  // Upkey integration (x-api-key on @UpkeyAuth routes)
+  // Upkey integration (x-upkey-api-key on @UpkeyAuth routes)
   UPKEY_INTEGRATION_API_KEY: z
     .string()
     .min(1)
@@ -174,7 +174,14 @@ export const corsOptions: CorsOptions = {
 
     callback(null, false);
   },
-  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'x-tenant-id'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'Accept',
+    'x-tenant-id',
+    'x-api-key',
+    'x-upkey-api-key',
+  ],
   credentials: true,
 };
 
@@ -206,9 +213,19 @@ export const swaggerConfig = new DocumentBuilder()
       type: 'apiKey',
       name: 'x-api-key',
       in: 'header',
-      description: 'Upkey integration API key (UpkeyAuth routes)',
+      description:
+        'User API key (validated against User.apiKey; alternative to JWT)',
     },
     'x-api-key',
+  )
+  .addApiKey(
+    {
+      type: 'apiKey',
+      name: 'x-upkey-api-key',
+      in: 'header',
+      description: 'Upkey integration API key (@UpkeyAuth routes)',
+    },
+    'x-upkey-api-key',
   )
   .build();
 

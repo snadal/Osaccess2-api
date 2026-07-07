@@ -54,7 +54,7 @@ import { ApiKeyStrategy, JwtStrategy } from './strategies';
     JwtAuthGuard, // JWT authentication guard
     ApiKeyOrJwtGuard, // Main hybrid authentication guard (API Key OR JWT)
     RolesGuard, // Role-based authorization guard
-    UpkeyAuthGuard, // Upkey integration (JWT + tenant + integration x-api-key)
+    UpkeyAuthGuard, // Upkey: JWT or user x-api-key + tenant + x-upkey-api-key (root exempt)
 
     // Authentication Interceptors
     TenantValidationInterceptor, // Tenant validation interceptor (loads tenant from DB)

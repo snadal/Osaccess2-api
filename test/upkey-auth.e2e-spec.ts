@@ -1,5 +1,6 @@
 const TEST_JWT_SECRET = 'e2e-upkey-jwt-secret';
 const TEST_UPKEY_API_KEY = 'e2e-upkey-integration-api-key';
+const TEST_USER_API_KEY = 'e2e-user-api-key';
 const TEST_TENANT_ID = 'e2e-tenant';
 
 jest.mock('src/config', () => ({
@@ -42,13 +43,13 @@ class UpkeyAuthE2eProbeController {
   }
 }
 
-function signTestUserJwt(): string {
+function signTestUserJwt(role = 'admin'): string {
   return sign(
     {
       id: 1,
       name: 'Upkey E2E',
       email: 'upkey-e2e@test.local',
-      role: 'admin',
+      role,
     },
     TEST_JWT_SECRET,
     { expiresIn: '1h' },
@@ -78,7 +79,20 @@ describe('Upkey auth (e2e)', () => {
         },
         {
           provide: ApiKeyStrategy,
-          useValue: { validate: async () => false },
+          useValue: {
+            validate: async (req: {
+              headers: Record<string, string | string[] | undefined>;
+            }) => {
+              if (req.headers['x-api-key'] === TEST_USER_API_KEY) {
+                return {
+                  id: 1,
+                  authType: 'api-key',
+                  name: 'Upkey E2E API Key User',
+                };
+              }
+              return false;
+            },
+          },
         },
         { provide: APP_GUARD, useClass: ApiKeyOrJwtGuard },
         { provide: APP_GUARD, useClass: RolesGuard },
@@ -102,7 +116,8 @@ describe('Upkey auth (e2e)', () => {
   function upkeyHeaders(
     overrides: {
       tenantId?: string;
-      apiKey?: string;
+      upkeyApiKey?: string;
+      userApiKey?: string;
       bearer?: string;
     } = {},
   ): Record<string, string> {
@@ -110,8 +125,11 @@ describe('Upkey auth (e2e)', () => {
     if (overrides.tenantId !== undefined) {
       headers['x-tenant-id'] = overrides.tenantId;
     }
-    if (overrides.apiKey !== undefined) {
-      headers['x-api-key'] = overrides.apiKey;
+    if (overrides.upkeyApiKey !== undefined) {
+      headers['x-upkey-api-key'] = overrides.upkeyApiKey;
+    }
+    if (overrides.userApiKey !== undefined) {
+      headers['x-api-key'] = overrides.userApiKey;
     }
     if (overrides.bearer !== undefined) {
       headers.Authorization = `Bearer ${overrides.bearer}`;
@@ -119,13 +137,13 @@ describe('Upkey auth (e2e)', () => {
     return headers;
   }
 
-  it('GET probe returns 200 with tenant, JWT, and Upkey x-api-key', async () => {
+  it('GET probe returns 200 with tenant, JWT, and Upkey x-upkey-api-key', async () => {
     const response = await request(app.getHttpServer())
       .get('/v1/extensions/upkey/_e2e-probe')
       .set(
         upkeyHeaders({
           tenantId: TEST_TENANT_ID,
-          apiKey: TEST_UPKEY_API_KEY,
+          upkeyApiKey: TEST_UPKEY_API_KEY,
           bearer: userJwt,
         }),
       );
@@ -134,20 +152,51 @@ describe('Upkey auth (e2e)', () => {
     expect(response.body).toEqual({ ok: true });
   });
 
-  it('returns 401 without Authorization Bearer', async () => {
+  it('GET probe returns 200 with tenant, user x-api-key, and Upkey x-upkey-api-key', async () => {
     const response = await request(app.getHttpServer())
       .get('/v1/extensions/upkey/_e2e-probe')
       .set(
         upkeyHeaders({
           tenantId: TEST_TENANT_ID,
-          apiKey: TEST_UPKEY_API_KEY,
+          upkeyApiKey: TEST_UPKEY_API_KEY,
+          userApiKey: TEST_USER_API_KEY,
+        }),
+      );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ok: true });
+  });
+
+  it('GET probe returns 200 for root user without x-upkey-api-key', async () => {
+    const rootJwt = signTestUserJwt('root');
+
+    const response = await request(app.getHttpServer())
+      .get('/v1/extensions/upkey/_e2e-probe')
+      .set(
+        upkeyHeaders({
+          tenantId: TEST_TENANT_ID,
+          bearer: rootJwt,
+        }),
+      );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ok: true });
+  });
+
+  it('returns 401 without user auth (no Bearer or x-api-key)', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/v1/extensions/upkey/_e2e-probe')
+      .set(
+        upkeyHeaders({
+          tenantId: TEST_TENANT_ID,
+          upkeyApiKey: TEST_UPKEY_API_KEY,
         }),
       );
 
     expect(response.status).toBe(401);
   });
 
-  it('returns 401 without x-api-key', async () => {
+  it('returns 401 without x-upkey-api-key', async () => {
     const response = await request(app.getHttpServer())
       .get('/v1/extensions/upkey/_e2e-probe')
       .set(
@@ -165,7 +214,7 @@ describe('Upkey auth (e2e)', () => {
       .get('/v1/extensions/upkey/_e2e-probe')
       .set(
         upkeyHeaders({
-          apiKey: TEST_UPKEY_API_KEY,
+          upkeyApiKey: TEST_UPKEY_API_KEY,
           bearer: userJwt,
         }),
       );
@@ -173,13 +222,13 @@ describe('Upkey auth (e2e)', () => {
     expect(response.status).toBe(401);
   });
 
-  it('returns 401 with invalid Upkey x-api-key', async () => {
+  it('returns 401 with invalid Upkey x-upkey-api-key', async () => {
     const response = await request(app.getHttpServer())
       .get('/v1/extensions/upkey/_e2e-probe')
       .set(
         upkeyHeaders({
           tenantId: TEST_TENANT_ID,
-          apiKey: 'not-the-integration-key',
+          upkeyApiKey: 'not-the-integration-key',
           bearer: userJwt,
         }),
       );
@@ -193,7 +242,7 @@ describe('Upkey auth (e2e)', () => {
       .set(
         upkeyHeaders({
           tenantId: TEST_TENANT_ID,
-          apiKey: TEST_UPKEY_API_KEY,
+          upkeyApiKey: TEST_UPKEY_API_KEY,
           bearer: 'invalid.jwt.token',
         }),
       );

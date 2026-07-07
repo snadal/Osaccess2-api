@@ -23,7 +23,7 @@ export class UpkeyDeleteOmnilockLockPasswordController {
   @ApiOperation({
     summary: 'Delete an Omnilock keyboard password',
     description:
-      'Proxies Omnilock DELETE password. Body: `lockId`, `keyboardPwdId`, optional `type`. Requires `x-tenant-id`, user JWT, and Upkey `x-api-key`.',
+      'Proxies Omnilock DELETE password. Body: `lockId`, `keyboardPwdId`, optional `type`. Requires `x-tenant-id`, user JWT or `x-api-key`, and Upkey `x-upkey-api-key`.',
   })
   async upkeyDeleteOmnilockLockPassword(
     @Body() dto: UpkeyDeleteOmnilockLockPasswordDto,

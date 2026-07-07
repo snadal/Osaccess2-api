@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 
 import { OmnilockSharedModule } from '../../shared/omnilock-shared.module';
+import { OmnilockDeleteLockController } from './use-cases/omnilock-delete-lock/omnilock-delete-lock.controller';
+import { OmnilockDeleteLockUseCase } from './use-cases/omnilock-delete-lock/omnilock-delete-lock.use-case';
 // import { OmnilockGetLockDateController } from './use-cases/omnilock-get-lock-date/omnilock-get-lock-date.controller';
 import { OmnilockGetLockDateUseCase } from './use-cases/omnilock-get-lock-date/omnilock-get-lock-date.use-case';
 import { OmnilockGetLockDetailController } from './use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.controller';
@@ -20,6 +22,7 @@ import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omni
     OmnilockListLocksController,
     OmnilockGetLockDetailController,
     OmnilockListLockPasswordsController,
+    OmnilockDeleteLockController,
   ],
   providers: [
     OmnilockListLocksUseCase,
@@ -28,6 +31,7 @@ import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omni
     OmnilockGetLockDateUseCase,
     OmnilockInitializeLockUseCase,
     OmnilockUnlockLockUseCase,
+    OmnilockDeleteLockUseCase,
   ],
   exports: [
     OmnilockListLocksUseCase,
@@ -36,6 +40,7 @@ import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omni
     OmnilockGetLockDateUseCase,
     OmnilockInitializeLockUseCase,
     OmnilockUnlockLockUseCase,
+    OmnilockDeleteLockUseCase,
   ],
 })
 export class OmnilockLocksModule {}

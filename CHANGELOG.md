@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [1.3.1] 07/07/26
+
+### Added
+
+- **Auth Upkey:** usuarios con rol **Root** pueden acceder a rutas `@UpkeyAuth()` sin `x-upkey-api-key` (acceso directo a Omnilock además del flujo de integración Upkey).
+
+### Changed
+
+- **Auth Upkey:** separación de headers — `x-api-key` reservado para API key de usuario (alternativa a JWT, validada contra `User.apiKey`); integración Upkey exige `x-upkey-api-key` (`UPKEY_INTEGRATION_API_KEY`). Rutas `@UpkeyAuth()` aceptan JWT o `x-api-key` de usuario más tenant; Swagger y CORS actualizados.
+
 ## [1.3.0] 06/07/26
 
 ### Added

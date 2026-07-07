@@ -20,7 +20,7 @@ export class UpkeyGetLockInitializeParamsController {
   @ApiOperation({
     summary: 'Get lock initialize params for Upkey',
     description:
-      'Returns `hotelInfo` and `cardEncoderSectors` from tenant Omnilock data (same as GET /v1/locks/params). Requires `x-tenant-id`, user JWT, and Upkey `x-api-key`.',
+      'Returns `hotelInfo` and `cardEncoderSectors` from tenant Omnilock data (same as GET /v1/locks/params). Requires `x-tenant-id`, user JWT or `x-api-key`, and Upkey `x-upkey-api-key`.',
   })
   async upkeyGetLockInitializeParams(): Promise<
     CommonSingleResponseDto<UpkeyGetLockInitializeParamsResponseDto>

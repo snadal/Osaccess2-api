@@ -22,7 +22,7 @@ export class UpkeyListOmnilockLocksController {
   @ApiOperation({
     summary: 'List Omnilock locks for Upkey',
     description:
-      'Requires `x-tenant-id`, user JWT (`Authorization: Bearer`), and Upkey integration `x-api-key`.',
+      'Requires `x-tenant-id`, user JWT (`Authorization: Bearer`) or `x-api-key`, and Upkey integration `x-upkey-api-key`.',
   })
   async upkeyListOmnilockLocks(
     @Query() dto: UpkeyListOmnilockLocksDto,

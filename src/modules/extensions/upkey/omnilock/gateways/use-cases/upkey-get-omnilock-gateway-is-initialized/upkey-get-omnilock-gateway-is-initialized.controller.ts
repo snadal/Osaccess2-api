@@ -22,7 +22,7 @@ export class UpkeyGetOmnilockGatewayIsInitializedController {
   @ApiOperation({
     summary: 'Check if an Omnilock gateway is initialized',
     description:
-      'Proxies Omnilock GET gateway/initialized. Requires `x-tenant-id`, user JWT, Upkey `x-api-key`; query `MAC`.',
+      'Proxies Omnilock GET gateway/initialized. Requires `x-tenant-id`, user JWT or `x-api-key`, Upkey `x-upkey-api-key`; query `MAC`.',
   })
   async upkeyGetOmnilockGatewayIsInitialized(
     @Query() dto: UpkeyGetOmnilockGatewayIsInitializedDto,

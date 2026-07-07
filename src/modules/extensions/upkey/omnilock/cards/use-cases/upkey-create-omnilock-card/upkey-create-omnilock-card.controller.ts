@@ -23,7 +23,7 @@ export class UpkeyCreateOmnilockCardController {
   @ApiOperation({
     summary: 'Create an Omnilock IC card',
     description:
-      'Proxies Omnilock POST card/add. Requires `x-tenant-id`, user JWT, and Upkey `x-api-key`.',
+      'Proxies Omnilock POST card/add. Requires `x-tenant-id`, user JWT or `x-api-key`, and Upkey `x-upkey-api-key`.',
   })
   async upkeyCreateOmnilockCard(
     @Body() dto: UpkeyCreateOmnilockCardDto,

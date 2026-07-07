@@ -22,7 +22,7 @@ export class UpkeyListOmnilockCardsController {
   @ApiOperation({
     summary: 'List Omnilock IC cards for a lock',
     description:
-      'Proxies Omnilock GET card/list. Requires `x-tenant-id`, user JWT, Upkey `x-api-key`; query `lockId`, optional pagination.',
+      'Proxies Omnilock GET card/list. Requires `x-tenant-id`, user JWT or `x-api-key`, Upkey `x-upkey-api-key`; query `lockId`, optional pagination.',
   })
   async upkeyListOmnilockCards(
     @Query() dto: UpkeyListOmnilockCardsDto,

@@ -23,7 +23,7 @@ export class UpkeyDeleteOmnilockCardController {
   @ApiOperation({
     summary: 'Delete an Omnilock IC card',
     description:
-      'Proxies Omnilock DELETE card/delete. Body: `lockId`, `card`, optional `type`. Requires `x-tenant-id`, user JWT, and Upkey `x-api-key`.',
+      'Proxies Omnilock DELETE card/delete. Body: `lockId`, `card`, optional `type`. Requires `x-tenant-id`, user JWT or `x-api-key`, and Upkey `x-upkey-api-key`.',
   })
   async upkeyDeleteOmnilockCard(
     @Body() dto: UpkeyDeleteOmnilockCardDto,
