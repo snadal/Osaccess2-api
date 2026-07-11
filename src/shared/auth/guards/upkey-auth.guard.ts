@@ -4,19 +4,10 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { timingSafeEqual } from 'crypto';
 import { UPKEY_INTEGRATION_API_KEY } from 'src/config';
 import { resolveRoleName } from 'src/modules/core/iam/iam-privileged-role';
 import { isRootRoleName } from 'src/modules/core/iam/iam-root-protection';
-
-function timingSafeEqualString(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, 'utf8');
-  const bufB = Buffer.from(b, 'utf8');
-  if (bufA.length !== bufB.length) {
-    return false;
-  }
-  return timingSafeEqual(bufA, bufB);
-}
+import { timingSafeEqualString } from 'src/shared/common/utils/timing-safe-equal.util';
 
 /**
  * Upkey integration layer: validates `x-upkey-api-key` matches `UPKEY_INTEGRATION_API_KEY`.

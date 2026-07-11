@@ -8,6 +8,8 @@ import {
   API_VERSION,
   corsOptions,
   JWT_SECRET,
+  metricsApiKey,
+  metricsEnabled,
   NODE_ENV,
   PORT,
   swaggerConfig,
@@ -32,6 +34,13 @@ async function bootstrap(): Promise<void> {
       'JWT_SECRET is using the insecure default value. ' +
         'This is only permitted in development — never deploy this to production.',
     );
+  }
+
+  if (isProduction && metricsEnabled && !metricsApiKey) {
+    logger.error(
+      'METRICS_API_KEY is not set. Set a strong secret when METRICS_ENABLED=true in production.',
+    );
+    process.exit(1);
   }
 
   const app = await NestFactory.create(AppModule);

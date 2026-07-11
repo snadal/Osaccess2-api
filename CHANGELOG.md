@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [1.3.4] 11/07/26
+
+### Added
+
+- **Métricas Prometheus:** `GET /v1/metrics` con `prom-client` — contador/latencia HTTP (`osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds`) y métricas default de proceso/Node.js.
+- **`HttpMetricsInterceptor`:** registro global de peticiones (excluye `/metrics`).
+- **`MetricsAuthGuard`:** protección opcional con `METRICS_API_KEY` (`x-metrics-api-key` o `Authorization: Bearer`).
+- **Config:** `METRICS_ENABLED` (default `true`), `METRICS_API_KEY`; fail-fast en producción si métricas activas sin clave.
+- **Util compartida:** `timing-safe-equal.util.ts` (reutilizada por Upkey guard).
+- **Tests:** `metrics.service`, `metrics.controller`, `metrics-auth.guard`.
+
+### Changed
+
+- **`ObservabilityModule`:** expone `MetricsController` e interceptor HTTP de métricas.
+- **Swagger / CORS:** header `x-metrics-api-key` documentado.
+
 ## [1.3.3] 11/07/26
 
 ### Added

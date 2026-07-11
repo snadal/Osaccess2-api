@@ -337,6 +337,24 @@ Cada BD de tenant usa migraciones TypeORM (`DB_SYNCRONIZE=false`). Al conectar u
 
 El límite de memoria se calcula en tiempo de arranque: en producción es `HEALTH_MEMORY_PERCENT`% de la RAM total del sistema; en desarrollo es fijo en 512 MB.
 
+### Métricas Prometheus
+
+`GET /v1/metrics` — endpoint sin tenant. Expone métricas en formato Prometheus (`prom-client`).
+
+| Métrica | Descripción |
+|---------|-------------|
+| `osaccess2_http_requests_total` | Contador de peticiones HTTP (`method`, `route`, `status_code`) |
+| `osaccess2_http_request_duration_seconds` | Histograma de latencia por ruta |
+| `osaccess2_process_*` / `osaccess2_nodejs_*` | Métricas default de proceso y runtime Node.js |
+
+Variables: `METRICS_ENABLED=true` (default), `METRICS_API_KEY` (obligatoria en producción).
+
+Autenticación del scrape (cuando `METRICS_API_KEY` está definida):
+- Header `x-metrics-api-key: <key>`
+- o `Authorization: Bearer <key>`
+
+Sin `METRICS_API_KEY` en development el endpoint queda abierto; en production el servicio no arranca si falta la clave.
+
 ### Logging
 
 - Logs HTTP automáticos

@@ -64,6 +64,10 @@ const envSchema = z.object({
   RATE_LIMIT_TTL_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX_PER_USER: z.coerce.number().int().positive().default(120),
 
+  // Prometheus metrics (GET /v1/metrics — público, sin tenant)
+  METRICS_ENABLED: z.enum(['true', 'false']).default('true'),
+  METRICS_API_KEY: z.string().default(''),
+
   // AWS SES
   AWS_SES_ACCESS_KEY_ID: z.string().default('************'),
   AWS_SES_SECRET_ACCESS_KEY: z
@@ -112,6 +116,8 @@ export const {
   RATE_LIMIT_ENABLED,
   RATE_LIMIT_TTL_MS,
   RATE_LIMIT_MAX_PER_USER,
+  METRICS_ENABLED,
+  METRICS_API_KEY,
   AWS_SES_ACCESS_KEY_ID,
   AWS_SES_SECRET_ACCESS_KEY,
   AWS_SES_REGION,
@@ -135,6 +141,9 @@ export const authCookieSecure =
 export const authCookieMaxAgeMs = AUTH_COOKIE_MAX_AGE_MS?.trim()
   ? Number(AUTH_COOKIE_MAX_AGE_MS)
   : 30 * 24 * 60 * 60 * 1000;
+
+export const metricsEnabled = METRICS_ENABLED === 'true';
+export const metricsApiKey = METRICS_API_KEY.trim();
 
 // OSADMIN_SERVICE_URL
 export const OSADMIN_SERVICE_URL =
@@ -181,6 +190,7 @@ export const corsOptions: CorsOptions = {
     'x-tenant-id',
     'x-api-key',
     'x-upkey-api-key',
+    'x-metrics-api-key',
   ],
   credentials: true,
 };
@@ -226,6 +236,16 @@ export const swaggerConfig = new DocumentBuilder()
       description: 'Upkey integration API key (@UpkeyAuth routes)',
     },
     'x-upkey-api-key',
+  )
+  .addApiKey(
+    {
+      type: 'apiKey',
+      name: 'x-metrics-api-key',
+      in: 'header',
+      description:
+        'Metrics scrape API key (GET /v1/metrics when METRICS_API_KEY is set)',
+    },
+    'metrics-api-key',
   )
   .build();
 
