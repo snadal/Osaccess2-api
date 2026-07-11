@@ -106,6 +106,8 @@ Contiene toda la lógica de negocio organizada en 8 grupos de dominio. Cada grup
 
 Ver [CORE.md](./src/modules/core/CORE.md) para la arquitectura detallada del módulo core.
 
+Tipos de credenciales y llaves (ONLINE/OFFLINE): [access/ACCESS-CREDENTIALS.md](./src/modules/core/access/ACCESS-CREDENTIALS.md).
+
 #### **Health Module** (`src/modules/health/`)
 
 Health check de infraestructura registrado directamente en `AppModule`. Usa `@nestjs/terminus`:

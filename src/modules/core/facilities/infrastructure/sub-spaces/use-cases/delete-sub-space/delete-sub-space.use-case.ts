@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  Inject,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { DeleteLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/delete-lock-slot/delete-lock-slot.use-case';
 import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -20,7 +14,6 @@ export class DeleteSubSpaceUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
-    @Inject(forwardRef(() => DeleteLockSlotUseCase))
     private readonly deleteLockSlotUseCase: DeleteLockSlotUseCase,
   ) {}
 

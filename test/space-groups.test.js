@@ -1,4 +1,5 @@
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
+const { resolveBuildingForTests } = require('./helpers/e2e-buildings');
 const { createTestContext } = require('./common');
 
 const {
@@ -51,23 +52,18 @@ async function runTests() {
     Authorization: `Bearer ${adminToken}`,
   };
 
-  logTest('POST /v1/buildings - Create Building');
-  try {
-    const response = await makeRequest('POST', '/v1/buildings', {
-      headers: authHeaders,
-      body: { name: `SG Building ${Date.now()}` },
-    });
-    if (response.status === 201 && response.body?.data?.id) {
-      createdBuildingId = response.body.data.id;
-      logPass(`Building created: ${createdBuildingId}`);
-    } else {
-      logFail('Create building', `Expected 201, received ${response.status}`);
-      exit();
-    }
-  } catch (error) {
-    logFail('Create building', error.message);
+  const building = await resolveBuildingForTests({
+    makeRequest,
+    authHeaders,
+    logTest,
+    logPass,
+    logFail,
+    buildingNamePrefix: 'SG Building',
+  });
+  if (!building?.id) {
     exit();
   }
+  createdBuildingId = building.id;
 
   logTest('POST /v1/floors - Create Floor');
   try {

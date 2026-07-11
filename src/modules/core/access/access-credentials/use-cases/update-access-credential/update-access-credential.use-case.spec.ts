@@ -42,7 +42,7 @@ const mockLogger = {
 function makeCredential(overrides: Partial<any> = {}): any {
   return {
     id: 1,
-    type: 'ACCESS_KEYCARD_DATA_ON_CARD',
+    type: 'KEYCARD_OFFLINE',
     isActive: true,
     ...overrides,
   };
@@ -154,7 +154,7 @@ describe('UpdateAccessCredentialUseCase — update flow', () => {
 
   it('calls RepositoryUtils.update with partial data (excluding id)', async () => {
     const credential = makeCredential({ id: 1 });
-    const updated = makeCredential({ id: 1, type: 'PIN_CODE' });
+    const updated = makeCredential({ id: 1, type: 'PIN_CODE_ONLINE' });
     const getUseCase = {
       execute: jest
         .fn()
@@ -162,7 +162,7 @@ describe('UpdateAccessCredentialUseCase — update flow', () => {
         .mockResolvedValueOnce({ data: updated }),
     };
     const useCase = makeUseCase(getUseCase as any);
-    await useCase.execute({ id: 1, type: 'PIN_CODE' as any });
+    await useCase.execute({ id: 1, type: 'PIN_CODE_ONLINE' as any });
     expect(RepositoryUtils.update).toHaveBeenCalledWith(
       expect.objectContaining({ criteria: 1 }),
     );
@@ -170,7 +170,7 @@ describe('UpdateAccessCredentialUseCase — update flow', () => {
 
   it('returns the updated credential', async () => {
     const credential = makeCredential({ id: 1 });
-    const updated = makeCredential({ id: 1, type: 'PIN_CODE' });
+    const updated = makeCredential({ id: 1, type: 'PIN_CODE_ONLINE' });
     const getUseCase = {
       execute: jest
         .fn()
@@ -178,7 +178,10 @@ describe('UpdateAccessCredentialUseCase — update flow', () => {
         .mockResolvedValueOnce({ data: updated }),
     };
     const useCase = makeUseCase(getUseCase as any);
-    const result = await useCase.execute({ id: 1, type: 'PIN_CODE' as any });
+    const result = await useCase.execute({
+      id: 1,
+      type: 'PIN_CODE_ONLINE' as any,
+    });
     expect(result).toEqual({ data: updated });
   });
 });

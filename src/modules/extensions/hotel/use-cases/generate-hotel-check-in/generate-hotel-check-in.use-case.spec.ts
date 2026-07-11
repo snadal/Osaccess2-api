@@ -89,7 +89,7 @@ function validDto() {
     validFrom: new Date('2026-01-01T10:00:00.000Z'),
     validTo: new Date('2026-01-02T10:00:00.000Z'),
     spaceIds: [10],
-    accessCredentialTypes: ['MOBILE_ACCESS_KEY'],
+    accessCredentialTypes: ['MOBILE_KEY'],
   } as any;
 }
 
@@ -183,25 +183,25 @@ describe('GenerateHotelCheckInUseCase', () => {
       ...validDto(),
       email: undefined,
       phoneNumber: undefined,
-      accessCredentialTypes: ['ACCESS_KEYCARD_DATA_ON_CARD'],
+      accessCredentialTypes: ['KEYCARD_OFFLINE'],
     };
 
     await useCase.execute(dto);
 
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: 'ACCESS_KEYCARD_DATA_ON_CARD',
+        type: 'KEYCARD_OFFLINE',
       }),
     );
   });
 
-  it('passes keycardUid when creating ACCESS_KEYCARD_DATA_ON_LOCK', async () => {
+  it('passes keycardUid when creating KEYCARD_ONLINE', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
     const dto = {
       ...validDto(),
       email: undefined,
       phoneNumber: undefined,
-      accessCredentialTypes: ['ACCESS_KEYCARD_DATA_ON_LOCK'],
+      accessCredentialTypes: ['KEYCARD_ONLINE'],
       keycardUid: '3C65D3C2',
     };
 
@@ -209,8 +209,83 @@ describe('GenerateHotelCheckInUseCase', () => {
 
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: 'ACCESS_KEYCARD_DATA_ON_LOCK',
+        type: 'KEYCARD_ONLINE',
         value: '3C65D3C2',
+      }),
+    );
+  });
+
+  it('creates PIN_CODE_ONLINE with guest email', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const dto = {
+      ...validDto(),
+      accessCredentialTypes: ['PIN_CODE_ONLINE'],
+      email: 'guest@hotel.com',
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'PIN_CODE_ONLINE',
+        email: 'guest@hotel.com',
+      }),
+    );
+  });
+
+  it('skips PIN_CODE_ONLINE when contact info is missing', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const dto = {
+      ...validDto(),
+      email: undefined,
+      phoneNumber: undefined,
+      accessCredentialTypes: ['PIN_CODE_ONLINE'],
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('creates PIN_CODE_OFFLINE without contact info', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const dto = {
+      ...validDto(),
+      email: undefined,
+      phoneNumber: undefined,
+      accessCredentialTypes: ['PIN_CODE_OFFLINE'],
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'PIN_CODE_OFFLINE',
+      }),
+    );
+  });
+
+  it('creates mixed offline and online PIN types when contact is provided', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const dto = {
+      ...validDto(),
+      accessCredentialTypes: ['PIN_CODE_OFFLINE', 'PIN_CODE_ONLINE'],
+      email: 'guest@hotel.com',
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledTimes(2);
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'PIN_CODE_OFFLINE',
+        email: 'guest@hotel.com',
+      }),
+    );
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'PIN_CODE_ONLINE',
+        email: 'guest@hotel.com',
       }),
     );
   });

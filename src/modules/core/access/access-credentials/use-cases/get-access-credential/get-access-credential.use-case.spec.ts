@@ -67,7 +67,7 @@ function makeRepositoryService(repo = makeRepository()) {
 function makeCredential(overrides: Partial<any> = {}): any {
   return {
     id: 1,
-    type: 'ACCESS_KEYCARD_DATA_ON_CARD',
+    type: 'KEYCARD_OFFLINE',
     isActive: true,
     ...overrides,
   };

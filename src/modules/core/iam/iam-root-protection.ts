@@ -67,3 +67,26 @@ export function assertAdminUserNotDeletable(user: {
 
   throw new ForbiddenException('The admin user cannot be deleted.');
 }
+
+/** Resolves role name from the loaded relation or an optional fallback lookup. */
+export function resolveUserRoleName(
+  user: {
+    role?: { name?: string | null } | null;
+    roleId?: number | null;
+  },
+  resolvedRole?: { name?: string | null } | null,
+): string | undefined {
+  const fromRelation = user.role?.name?.trim();
+  if (fromRelation) {
+    return fromRelation;
+  }
+
+  return resolvedRole?.name?.trim() || undefined;
+}
+
+export function assertDeletableUserRole(
+  roleName: string | null | undefined,
+): void {
+  assertRootUserNotMutable({ role: { name: roleName ?? null } }, 'delete');
+  assertAdminUserNotDeletable({ role: { name: roleName ?? null } });
+}

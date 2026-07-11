@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  Inject,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { DeleteFloorUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/delete-floor/delete-floor.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
@@ -19,9 +13,8 @@ import { DeleteBuildingDto } from './delete-building.dto';
 export class DeleteBuildingUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
-    @Inject(forwardRef(() => DeleteFloorUseCase))
-    private readonly deleteFloorUseCase: DeleteFloorUseCase,
     private readonly logger: ConsoleLoggerService,
+    private readonly deleteFloorUseCase: DeleteFloorUseCase,
   ) {}
 
   async execute(

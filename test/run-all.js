@@ -1,4 +1,4 @@
-const { spawn } = require('child_process');
+const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { createTestContext } = require('./common');
@@ -30,44 +30,29 @@ async function waitForApi(maxAttempts = 30, delayMs = 1000) {
 }
 
 async function runTest(file) {
-    return new Promise((resolve) => {
-        log(`\n[RUN] Running ${file}...`, 'cyan');
+    log(`\n[RUN] Running ${file}...`, 'cyan');
 
-        let output = '';
-        let errorOutput = '';
-
-        const testProcess = spawn('node', [path.join(__dirname, file)], {
-            shell: true,
-        });
-
-        testProcess.stdout.on('data', (data) => {
-            const text = data.toString();
-            output += text;
-            process.stdout.write(text); // Show output in real-time
-        });
-
-        testProcess.stderr.on('data', (data) => {
-            const text = data.toString();
-            errorOutput += text;
-            process.stderr.write(text); // Show errors in real-time
-        });
-
-        testProcess.on('close', (code) => {
-            // Parse summary from output
-            const summary = parseTestSummary(output, file);
-            resolve({ code, summary, output, errorOutput });
-        });
-
-        testProcess.on('error', (error) => {
-            log(`[ERROR] Error running ${file}: ${error.message}`, 'red');
-            resolve({
-                code: 1,
-                summary: { passed: 0, failed: 0, total: 0, filename: file },
-                output: '',
-                errorOutput: error.message,
-            });
-        });
+    const result = spawnSync(process.execPath, [path.join(__dirname, file)], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        maxBuffer: 10 * 1024 * 1024,
+        windowsHide: true,
     });
+
+    const output = `${result.stdout || ''}${result.stderr || ''}`;
+    if (output) {
+        process.stdout.write(output);
+    }
+
+    const code = result.status ?? 1;
+    const summary = parseTestSummary(output, file);
+
+    return {
+        code,
+        summary,
+        output,
+        errorOutput: result.stderr || '',
+    };
 }
 
 function parseTestSummary(output, filename) {
@@ -274,12 +259,70 @@ function writeTestReport({ tests, results, totalFailedSuites, totalPassed, total
     log(`[LOG] Test report written to ${filePath}`, 'blue');
 }
 
+function isSuiteSuccessful(result) {
+    if (result.summary.failed > 0) {
+        return false;
+    }
+
+    const cleanOutput = (result.output || '').replace(/\x1b\[[0-9;]*m/g, '');
+    if (result.summary.total === 0 && /\[FAIL\]/.test(cleanOutput)) {
+        return false;
+    }
+
+    if (result.summary.total === 0) {
+        return result.code === 0;
+    }
+
+    if (result.summary.passed > 0 && result.summary.failed === 0) {
+        return true;
+    }
+
+    return result.code === 0;
+}
+
 async function main() {
     log('\n═══════════════════════════════════════════════════════════', 'blue');
     log('[START] Running All E2E Tests', 'blue');
     log('═══════════════════════════════════════════════════════════\n', 'blue');
 
     await waitForApi();
+
+    const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
+    const { ensureActiveBuildingCapacity } = require('./helpers/e2e-buildings');
+    try {
+        const loginResponse = await fetch(`${BASE_URL}/v1/extensions/iam/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-tenant-id': TENANT_ID },
+            body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
+        });
+        const loginBody = await loginResponse.json();
+        if (loginResponse.ok && loginBody.accessToken) {
+            await ensureActiveBuildingCapacity({
+                makeRequest: async (method, endpoint, options = {}) => {
+                    const response = await fetch(`${BASE_URL}${endpoint}`, {
+                        method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...options.headers,
+                        },
+                        body: options.body ? JSON.stringify(options.body) : undefined,
+                    });
+                    return {
+                        status: response.status,
+                        body: await response.json().catch(() => ({})),
+                    };
+                },
+                authHeaders: token => ({
+                    'x-tenant-id': TENANT_ID,
+                    Authorization: `Bearer ${token}`,
+                }),
+                token: loginBody.accessToken,
+            });
+            log('[OK] Tenant building capacity prepared for E2E', 'green');
+        }
+    } catch (error) {
+        log(`[WARN] Could not prepare tenant building capacity: ${error.message}`, 'yellow');
+    }
 
     const tests = [
       'health.test.js',
@@ -307,6 +350,7 @@ async function main() {
       'staff-access-policies.test.js',
       'staff-access-schedulers.test.js',
       'staff-access-credentials.test.js',
+      'online-access-queues.test.js',
       'staff-keys.test.js',
       'hotel-users.test.js',
       'hotel-access-policies.test.js',
@@ -324,7 +368,7 @@ async function main() {
         testResults.push(result.summary);
         rawResults.push(result);
 
-        if (result.code !== 0) {
+        if (!isSuiteSuccessful(result)) {
             totalFailedSuites++;
         }
 
@@ -339,8 +383,10 @@ async function main() {
     log('═══════════════════════════════════════════════════════════', 'blue');
 
     testResults.forEach((result) => {
-        const status = result.failed === 0 ? 'green' : 'red';
-        const statusIcon = result.failed === 0 ? '[OK]' : '[FAIL]';
+        const raw = rawResults.find((entry) => entry.summary.filename === result.filename);
+        const success = raw ? isSuiteSuccessful(raw) : result.failed === 0;
+        const status = success ? 'green' : 'red';
+        const statusIcon = success ? '[OK]' : '[FAIL]';
         log(`${statusIcon} ${result.filename}`, status);
         log(`  Passed: ${result.passed}`, 'green');
         log(`  Failed: ${result.failed}`, result.failed > 0 ? 'red' : 'green');

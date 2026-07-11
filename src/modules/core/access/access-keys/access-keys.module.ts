@@ -9,22 +9,25 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-// import { CreateAccessKeycardDataOnCardController } from './models/access-keycard-data-on-card/create-access-keycard-data-on-card/create-access-keycard-data-on-card.controller';
-import { CreateAccessKeycardDataOnCardUseCase } from './models/access-keycard-data-on-card/create-access-keycard-data-on-card/create-access-keycard-data-on-card.use-case';
-// import { DeleteAccessKeycardDataOnCardController } from './models/access-keycard-data-on-card/delete-access-keycard-data-on-card/delete-access-keycard-data-on-card.controller';
-import { DeleteAccessKeycardDataOnCardUseCase } from './models/access-keycard-data-on-card/delete-access-keycard-data-on-card/delete-access-keycard-data-on-card.use-case';
-// import { CreateAccessKeycardDataOnLockController } from './models/access-keycard-data-on-lock/create-access-keycard-data-on-lock/create-access-keycard-data-on-lock.controller';
-import { CreateAccessKeycardDataOnLockUseCase } from './models/access-keycard-data-on-lock/create-access-keycard-data-on-lock/create-access-keycard-data-on-lock.use-case';
-// import { DeleteAccessKeycardDataOnLockController } from './models/access-keycard-data-on-lock/delete-access-keycard-data-on-lock/delete-access-keycard-data-on-lock.controller';
-import { DeleteAccessKeycardDataOnLockUseCase } from './models/access-keycard-data-on-lock/delete-access-keycard-data-on-lock/delete-access-keycard-data-on-lock.use-case';
-// import { CreateMobileAccessKeyController } from './models/mobile-access-key/create-mobile-access-key/create-mobile-access-key.controller';
-import { CreateMobileAccessKeyUseCase } from './models/mobile-access-key/create-mobile-access-key/create-mobile-access-key.use-case';
-// import { DeleteMobileAccessKeyController } from './models/mobile-access-key/delete-mobile-access-key/delete-mobile-access-key.controller';
-import { DeleteMobileAccessKeyUseCase } from './models/mobile-access-key/delete-mobile-access-key/delete-mobile-access-key.use-case';
-// import { CreatePinCodeController } from './models/pin-code/create-pin-code/create-pin-code.controller';
-import { CreatePinCodeUseCase } from './models/pin-code/create-pin-code/create-pin-code.use-case';
-// import { DeletePinCodeController } from './models/pin-code/delete-pin-code/delete-pin-code.controller';
-import { DeletePinCodeUseCase } from './models/pin-code/delete-pin-code/delete-pin-code.use-case';
+// import { CreateKeycardOfflineController } from './models/keycard-offline/create-keycard-offline/create-keycard-offline.controller';
+import { CreateKeycardOfflineUseCase } from './models/keycard-offline/create-keycard-offline/create-keycard-offline.use-case';
+// import { DeleteKeycardOfflineController } from './models/keycard-offline/delete-keycard-offline/delete-keycard-offline.controller';
+import { DeleteKeycardOfflineUseCase } from './models/keycard-offline/delete-keycard-offline/delete-keycard-offline.use-case';
+// import { CreateKeycardOnlineController } from './models/keycard-online/create-keycard-online/create-keycard-online.controller';
+import { CreateKeycardOnlineUseCase } from './models/keycard-online/create-keycard-online/create-keycard-online.use-case';
+// import { DeleteKeycardOnlineController } from './models/keycard-online/delete-keycard-online/delete-keycard-online.controller';
+import { DeleteKeycardOnlineUseCase } from './models/keycard-online/delete-keycard-online/delete-keycard-online.use-case';
+// import { CreateMobileKeyController } from './models/mobile-key/create-mobile-key/create-mobile-key.controller';
+import { CreateMobileKeyUseCase } from './models/mobile-key/create-mobile-key/create-mobile-key.use-case';
+// import { DeleteMobileKeyController } from './models/mobile-key/delete-mobile-key/delete-mobile-key.controller';
+import { DeleteMobileKeyUseCase } from './models/mobile-key/delete-mobile-key/delete-mobile-key.use-case';
+// import { CreatePinCodeOnlineController } from './models/pin-code-online/create-pin-code-online/create-pin-code-online.controller';
+import { CreatePinCodeOfflineUseCase } from './models/pin-code-offline/create-pin-code-offline/create-pin-code-offline.use-case';
+// import { DeletePinCodeOfflineController } from './models/pin-code-offline/delete-pin-code-offline/delete-pin-code-offline.controller';
+import { DeletePinCodeOfflineUseCase } from './models/pin-code-offline/delete-pin-code-offline/delete-pin-code-offline.use-case';
+import { CreatePinCodeOnlineUseCase } from './models/pin-code-online/create-pin-code-online/create-pin-code-online.use-case';
+// import { DeletePinCodeOnlineController } from './models/pin-code-online/delete-pin-code-online/delete-pin-code-online.controller';
+import { DeletePinCodeOnlineUseCase } from './models/pin-code-online/delete-pin-code-online/delete-pin-code-online.use-case';
 // import { CreateAccessKeyController } from './use-cases/create-access-key/create-access-key.controller';
 import { CreateAccessKeyUseCase } from './use-cases/create-access-key/create-access-key.use-case';
 // import { DeleteAccessKeyController } from './use-cases/delete-access-key/delete-access-key.controller';
@@ -54,25 +57,27 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
   //   ListAccessKeysController,
   //   UpdateAccessKeyController,
   //   DeleteAccessKeyController,
-  //   CreateMobileAccessKeyController,
-  //   DeleteMobileAccessKeyController,
-  //   CreateAccessKeycardDataOnCardController,
-  //   DeleteAccessKeycardDataOnCardController,
-  //   CreateAccessKeycardDataOnLockController,
-  //   DeleteAccessKeycardDataOnLockController,
-  //   CreatePinCodeController,
-  //   DeletePinCodeController,
+  //   CreateMobileKeyController,
+  //   DeleteMobileKeyController,
+  //   CreateKeycardOfflineController,
+  //   DeleteKeycardOfflineController,
+  //   CreateKeycardOnlineController,
+  //   DeleteKeycardOnlineController,
+  //   CreatePinCodeOnlineController,
+  //   DeletePinCodeOnlineController,
   // ],
   controllers: [],
   providers: [
-    CreateMobileAccessKeyUseCase,
-    DeleteMobileAccessKeyUseCase,
-    CreateAccessKeycardDataOnCardUseCase,
-    DeleteAccessKeycardDataOnCardUseCase,
-    CreateAccessKeycardDataOnLockUseCase,
-    DeleteAccessKeycardDataOnLockUseCase,
-    CreatePinCodeUseCase,
-    DeletePinCodeUseCase,
+    CreateMobileKeyUseCase,
+    DeleteMobileKeyUseCase,
+    CreateKeycardOfflineUseCase,
+    DeleteKeycardOfflineUseCase,
+    CreateKeycardOnlineUseCase,
+    DeleteKeycardOnlineUseCase,
+    CreatePinCodeOnlineUseCase,
+    CreatePinCodeOfflineUseCase,
+    DeletePinCodeOfflineUseCase,
+    DeletePinCodeOnlineUseCase,
     CreateAccessKeyUseCase,
     GetAccessKeyUseCase,
     ListAccessKeysUseCase,
@@ -80,14 +85,16 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
     DeleteAccessKeyUseCase,
   ],
   exports: [
-    CreateMobileAccessKeyUseCase,
-    DeleteMobileAccessKeyUseCase,
-    CreateAccessKeycardDataOnCardUseCase,
-    DeleteAccessKeycardDataOnCardUseCase,
-    CreateAccessKeycardDataOnLockUseCase,
-    DeleteAccessKeycardDataOnLockUseCase,
-    CreatePinCodeUseCase,
-    DeletePinCodeUseCase,
+    CreateMobileKeyUseCase,
+    DeleteMobileKeyUseCase,
+    CreateKeycardOfflineUseCase,
+    DeleteKeycardOfflineUseCase,
+    CreateKeycardOnlineUseCase,
+    DeleteKeycardOnlineUseCase,
+    CreatePinCodeOnlineUseCase,
+    CreatePinCodeOfflineUseCase,
+    DeletePinCodeOfflineUseCase,
+    DeletePinCodeOnlineUseCase,
     CreateAccessKeyUseCase,
     GetAccessKeyUseCase,
     ListAccessKeysUseCase,

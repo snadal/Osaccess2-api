@@ -67,6 +67,7 @@
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
+const { resolveBuildingForTests } = require('./helpers/e2e-buildings');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
@@ -75,6 +76,7 @@ async function runTests() {
 
   let adminToken = null;
   let createdBuildingId = null;
+  let reusedBuilding = false;
   let createdFloorId = null;
   let createdSpaceId = null;
   const createdSubSpaceIds = [];
@@ -116,26 +118,30 @@ async function runTests() {
     'Authorization': `Bearer ${adminToken}`,
   };
 
-  // Create building
-  logTest('POST /v1/buildings - Create Building for SubSpace Tests');
-  try {
-    const response = await makeRequest('POST', '/v1/buildings', {
-      headers: authHeaders,
-      body: {
-        name: `Test Building for SubSpaces ${Date.now()}`,
-      },
-    });
+  let spaceCodeSeq = 20000 + Math.floor(Math.random() * 50000);
+  function nextSpaceCode(bump = 1) {
+    spaceCodeSeq += bump;
+    return spaceCodeSeq;
+  }
 
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdBuildingId = response.body.data.id;
-      logPass(`Building created successfully with ID: ${createdBuildingId}`);
-    } else {
-      logFail('Create building', `Expected 201, received ${response.status}`);
-      log('\n[ERROR] Cannot proceed without building', 'red');
-      exit();
-    }
-  } catch (error) {
-    logFail('Create building', error.message);
+  const building = await resolveBuildingForTests({
+    makeRequest,
+    authHeaders,
+    token: adminToken,
+    namePrefix: 'Test Building for SubSpaces',
+  });
+
+  logTest('POST /v1/buildings - Create Building for SubSpace Tests');
+  if (building.id) {
+    createdBuildingId = building.id;
+    reusedBuilding = !building.created;
+    logPass(
+      building.created
+        ? `Building created successfully with ID: ${createdBuildingId}`
+        : `Using existing building ID: ${createdBuildingId} (max active reached)`,
+    );
+  } else {
+    logFail('Create building', 'Expected 201 or reusable building, received none');
     log('\n[ERROR] Cannot proceed without building', 'red');
     exit();
   }
@@ -173,7 +179,7 @@ async function runTests() {
       body: {
         floorId: createdFloorId,
         type: 'ROOM',
-        code: Date.now() % 10000,
+        code: nextSpaceCode(),
       },
     });
 
@@ -199,23 +205,29 @@ async function runTests() {
   log('[SECTION] Create Operations', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  // Test 1: Create sub-space - Success (DEFAULT)
-  logTest('POST /v1/sub-spaces - Create SubSpace DEFAULT (Success)');
+  // Test 1: POST /spaces auto-creates one DEFAULT sub-space
+  logTest('GET /v1/spaces/:id - Auto-created DEFAULT SubSpace (Success)');
   try {
-    const response = await makeRequest('POST', '/v1/sub-spaces', {
-      headers: authHeaders,
-      body: {
-        spaceId: createdSpaceId,
-        type: 'DEFAULT',
-        name: `Test SubSpace ${Date.now()}`,
-      },
-    });
+    const response = await makeRequest(
+      'GET',
+      `/v1/spaces/${createdSpaceId}?includeRelations=subSpaces`,
+      { headers: authHeaders },
+    );
 
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdSubSpaceIds.push(response.body.data.id);
-      logPass(`SubSpace (DEFAULT) created successfully with ID: ${response.body.data.id}`);
+    if (response.status === 200 && response.body.data) {
+      const subSpaces = response.body.data.subSpaces ?? [];
+      const defaultSubSpace = subSpaces.find(s => s.type === 'DEFAULT');
+      const defaultId =
+        defaultSubSpace?.id ?? response.body.data.subSpaceIds?.[0] ?? null;
+
+      if (defaultId) {
+        createdSubSpaceIds.push(defaultId);
+        logPass(`DEFAULT SubSpace present with ID: ${defaultId}`);
+      } else {
+        logFail('Create sub-space DEFAULT', 'No DEFAULT sub-space on new space');
+      }
     } else {
-      logFail('Create sub-space DEFAULT', `Expected 201, received ${response.status}`);
+      logFail('Create sub-space DEFAULT', `Expected 200, received ${response.status}`);
     }
   } catch (error) {
     logFail('Create sub-space DEFAULT', error.message);
@@ -279,7 +291,7 @@ async function runTests() {
       body: {
         floorId: createdFloorId,
         type: 'ROOM',
-        code: (Date.now() + 100) % 10000,
+        code: nextSpaceCode(),
       },
     });
 
@@ -295,7 +307,9 @@ async function runTests() {
       });
 
       if (response.status === 201 && response.body.data && response.body.data.type) {
-        logPass(`Sub-space created successfully with auto-determined type: ${response.body.data.type}`);
+        const expectedType =
+          response.body.data.type === 'COMPLEMENTARY' ? 'COMPLEMENTARY' : response.body.data.type;
+        logPass(`Sub-space created successfully with auto-determined type: ${expectedType}`);
         createdSubSpaceIds.push(response.body.data.id);
         // Cleanup test space
         await makeRequest('DELETE', `/v1/spaces/${testSpaceId}`, { headers: authHeaders });
@@ -359,7 +373,7 @@ async function runTests() {
       body: {
         floorId: createdFloorId,
         type: 'ROOM',
-        code: (Date.now() + 9999) % 10000,
+        code: nextSpaceCode(),
       },
     });
 
@@ -368,40 +382,24 @@ async function runTests() {
     } else {
       const testSpaceId = spaceResponse.body.data.id;
 
-      // Create first DEFAULT sub-space in this space
-      const firstDefaultResponse = await makeRequest('POST', '/v1/sub-spaces', {
+      // POST /spaces already creates one DEFAULT sub-space; a second DEFAULT must conflict
+      const response = await makeRequest('POST', '/v1/sub-spaces', {
         headers: authHeaders,
         body: {
           spaceId: testSpaceId,
           type: 'DEFAULT',
-          name: `First Default ${Date.now()}`,
+          name: 'Another Default',
         },
       });
 
-      if (firstDefaultResponse.status !== 201) {
-        logFail('Create first DEFAULT sub-space', `Could not create first DEFAULT for test`);
-        // Cleanup test space
-        await makeRequest('DELETE', `/v1/spaces/${testSpaceId}`, { headers: authHeaders });
+      if (response.status === 409) {
+        logPass('Fails when trying to create duplicate DEFAULT sub-space (409 Conflict)');
       } else {
-        // Now try to create a second DEFAULT in the same space - should fail with 409
-        const response = await makeRequest('POST', '/v1/sub-spaces', {
-          headers: authHeaders,
-          body: {
-            spaceId: testSpaceId,
-            type: 'DEFAULT',
-            name: 'Another Default',
-          },
-        });
-
-        if (response.status === 409) {
-          logPass('Fails when trying to create duplicate DEFAULT sub-space (409 Conflict)');
-        } else {
-          logFail('Create duplicate DEFAULT sub-space', `Expected 409, received ${response.status}`);
-        }
-
-        // Cleanup test space (will cascade delete sub-spaces)
-        await makeRequest('DELETE', `/v1/spaces/${testSpaceId}`, { headers: authHeaders });
+        logFail('Create duplicate DEFAULT sub-space', `Expected 409, received ${response.status}`);
       }
+
+      // Cleanup test space (will cascade delete sub-spaces)
+      await makeRequest('DELETE', `/v1/spaces/${testSpaceId}`, { headers: authHeaders });
     }
   } catch (error) {
     logFail('Create duplicate DEFAULT sub-space', error.message);
@@ -836,7 +834,7 @@ async function runTests() {
   }
 
   // Delete zone
-  if (createdBuildingId) {
+  if (createdBuildingId && !reusedBuilding) {
     logTest(`DELETE /v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
       const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {

@@ -15,7 +15,7 @@ import { StaffGenerateUserAccessCredentialsUseCase } from './staff-generate-user
  * Business rules:
  *  1. Requires staffUserId (BadRequestException)
  *  2. At least one credential type must be selected (UnprocessableEntityException)
- *  3. keycardUid is required when createAccessKeycardDataOnLock=true (UnprocessableEntityException)
+ *  3. keycardUid is required when createKeycardOnline=true (UnprocessableEntityException)
  *  4. NotFoundException when staff user not found
  *  5. UnprocessableEntityException when user is not STAFF
  *  6. Creates empty INDIVIDUAL policy when user has no profile and no owned policies
@@ -24,7 +24,7 @@ import { StaffGenerateUserAccessCredentialsUseCase } from './staff-generate-user
  *  8b. Uses existing INDIVIDUAL policy without requiring access profile
  *  9. Falls back to create when updateAccessPolicy throws NotFoundException
  * 10. Creates credentials for each selected type
- * 11. BadRequestException and stops when a credential creation fails
+ * 11. BadRequestException when every requested credential type fails; continues on partial failures
  * 12. Returns accessPolicy and accessCredentials in response
  */
 
@@ -153,7 +153,7 @@ function makeUseCase({
   };
 }
 
-const BASE_DTO = { userId: 1, createMobileAccessKey: true };
+const BASE_DTO = { userId: 1, createMobileKey: true };
 
 // ── input validation ──────────────────────────────────────────────────────────
 
@@ -172,18 +172,18 @@ describe('StaffGenerateUserAccessCredentialsUseCase — input validation', () =>
     await expect(
       useCase.execute({
         userId: 1,
-        createMobileAccessKey: false,
-        createPinCode: false,
-        createAccessKeycardDataOnCard: false,
-        createAccessKeycardDataOnLock: false,
+        createMobileKey: false,
+        createPinCodeOnline: false,
+        createKeycardOffline: false,
+        createKeycardOnline: false,
       }),
     ).rejects.toThrow(UnprocessableEntityException);
   });
 
-  it('throws UnprocessableEntityException when createAccessKeycardDataOnLock=true but keycardUid missing', async () => {
+  it('throws UnprocessableEntityException when createKeycardOnline=true but keycardUid missing', async () => {
     const { useCase } = makeUseCase();
     await expect(
-      useCase.execute({ userId: 1, createAccessKeycardDataOnLock: true }),
+      useCase.execute({ userId: 1, createKeycardOnline: true }),
     ).rejects.toThrow(UnprocessableEntityException);
   });
 
@@ -192,7 +192,7 @@ describe('StaffGenerateUserAccessCredentialsUseCase — input validation', () =>
     await expect(
       useCase.execute({
         userId: 1,
-        createAccessKeycardDataOnLock: true,
+        createKeycardOnline: true,
         keycardUid: '   ',
       }),
     ).rejects.toThrow(UnprocessableEntityException);
@@ -331,79 +331,103 @@ describe('StaffGenerateUserAccessCredentialsUseCase — access policy creation',
 describe('StaffGenerateUserAccessCredentialsUseCase — credential creation', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('creates MOBILE_ACCESS_KEY credential when createMobileAccessKey=true', async () => {
+  it('creates MOBILE_KEY credential when createMobileKey=true', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
-    await useCase.execute({ userId: 1, createMobileAccessKey: true });
+    await useCase.execute({ userId: 1, createMobileKey: true });
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
     );
   });
 
-  it('creates PIN_CODE credential when createPinCode=true', async () => {
+  it('creates PIN_CODE_ONLINE credential when createPinCodeOnline=true', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
-    await useCase.execute({ userId: 1, createPinCode: true });
+    await useCase.execute({ userId: 1, createPinCodeOnline: true });
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+        email: 'alice@staff.com',
       }),
     );
   });
 
-  it('creates ACCESS_KEYCARD_DATA_ON_LOCK credential with trimmed keycardUid', async () => {
+  it('creates KEYCARD_ONLINE credential with trimmed keycardUid', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
     await useCase.execute({
       userId: 1,
-      createAccessKeycardDataOnLock: true,
+      createKeycardOnline: true,
       keycardUid: '  ABC123  ',
     });
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
         value: 'ABC123',
       }),
     );
   });
 
-  it('creates ACCESS_KEYCARD_DATA_ON_CARD credential when createAccessKeycardDataOnCard=true', async () => {
+  it('creates KEYCARD_OFFLINE credential when createKeycardOffline=true', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
-    await useCase.execute({ userId: 1, createAccessKeycardDataOnCard: true });
+    await useCase.execute({ userId: 1, createKeycardOffline: true });
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
       }),
     );
   });
 
-  it('throws BadRequestException when MOBILE_ACCESS_KEY credential creation fails', async () => {
+  it('creates PIN_CODE_OFFLINE credential when createPinCodeOffline=true', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    await useCase.execute({ userId: 1, createPinCodeOffline: true });
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+      }),
+    );
+  });
+
+  it('throws BadRequestException when MOBILE_KEY credential creation fails', async () => {
     const results = new Map([
       [
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         new Error('lock offline'),
       ],
     ]);
     const { useCase } = makeUseCase({ createAccessCredentialResults: results });
     await expect(
-      useCase.execute({ userId: 1, createMobileAccessKey: true }),
+      useCase.execute({ userId: 1, createMobileKey: true }),
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('throws BadRequestException when PIN_CODE credential creation fails', async () => {
+  it('creates PIN_CODE_ONLINE credential when deprecated createPinCode=true', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    await useCase.execute({ userId: 1, createPinCode: true });
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      }),
+    );
+  });
+
+  it('throws BadRequestException when PIN_CODE_ONLINE credential creation fails', async () => {
     const results = new Map([
-      [ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE, new Error('pin gen fail')],
+      [
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+        new Error('pin gen fail'),
+      ],
     ]);
     const { useCase } = makeUseCase({ createAccessCredentialResults: results });
     await expect(
-      useCase.execute({ userId: 1, createPinCode: true }),
+      useCase.execute({ userId: 1, createPinCodeOnline: true }),
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('stops execution when first selected credential type fails', async () => {
+  it('continues with remaining types when first selected credential type fails', async () => {
     const results = new Map([
       [
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         new Error('provider timeout'),
       ],
     ]);
@@ -411,21 +435,27 @@ describe('StaffGenerateUserAccessCredentialsUseCase — credential creation', ()
       createAccessCredentialResults: results,
     });
 
-    await expect(
-      useCase.execute({
-        userId: 1,
-        createMobileAccessKey: true,
-        createPinCode: true,
-      }),
-    ).rejects.toThrow(BadRequestException);
+    const result = await useCase.execute({
+      userId: 1,
+      createMobileKey: true,
+      createPinCodeOnline: true,
+    });
 
-    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledTimes(1);
-    expect(createAccessCredentialUseCase.execute).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      }),
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledTimes(2);
+    expect(result.data.accessCredentialResults).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          success: false,
+          accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
+        }),
+        expect.objectContaining({
+          success: true,
+          accessCredentialType:
+            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+        }),
+      ]),
     );
+    expect(result.data.accessCredentials).toHaveLength(1);
   });
 });
 
@@ -439,7 +469,7 @@ describe('StaffGenerateUserAccessCredentialsUseCase — response', () => {
     const { useCase } = makeUseCase({ createdPolicy: policy });
     const result = await useCase.execute({
       userId: 1,
-      createMobileAccessKey: true,
+      createMobileKey: true,
     });
     expect(result.data).toHaveProperty('accessPolicy');
     expect(result.data).toHaveProperty('accessCredentials');
@@ -451,8 +481,8 @@ describe('StaffGenerateUserAccessCredentialsUseCase — response', () => {
     const { useCase } = makeUseCase();
     const result = await useCase.execute({
       userId: 1,
-      createMobileAccessKey: true,
-      createPinCode: true,
+      createMobileKey: true,
+      createPinCodeOnline: true,
     });
     expect(result.data.accessCredentials).toHaveLength(2);
   });
@@ -461,11 +491,11 @@ describe('StaffGenerateUserAccessCredentialsUseCase — response', () => {
     const { useCase } = makeUseCase();
     const result = await useCase.execute({
       userId: 1,
-      createMobileAccessKey: true,
+      createMobileKey: true,
     });
     expect(result.data.accessCredentialResults[0].success).toBe(true);
     expect(result.data.accessCredentialResults[0].accessCredentialType).toBe(
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     );
   });
 });

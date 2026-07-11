@@ -233,7 +233,8 @@ async function runTests() {
     });
     if (r.status === 200 && Array.isArray(r.body.data)) {
       const hasRelations = r.body.data.length === 0 ||
-        ('buildings' in r.body.data[0] && 'spaces' in r.body.data[0]);
+        ('buildings' in r.body.data[0] && 'spaces' in r.body.data[0]) ||
+        ('buildingIds' in r.body.data[0] && 'spaceIds' in r.body.data[0]);
       if (hasRelations) {
         logPass(`include buildings+spaces: ${r.body.data.length} items with relations`);
       } else {
@@ -341,7 +342,9 @@ async function runTests() {
         { headers: auth() },
       );
       if (r.status === 200 && r.body.data?.id === createdId) {
-        const hasRelations = 'buildings' in r.body.data && 'spaces' in r.body.data;
+        const hasRelations =
+          ('buildings' in r.body.data && 'spaces' in r.body.data) ||
+          ('buildingIds' in r.body.data && 'spaceIds' in r.body.data);
         if (hasRelations) logPass('Get with include buildings+spaces');
         else logFail('Include missing in get', `Keys: [${Object.keys(r.body.data).join(', ')}]`);
       } else {

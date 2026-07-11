@@ -194,7 +194,10 @@ function createTestContext() {
    * Exits the process with appropriate exit code
    */
   function exit() {
-    process.exit(failed > 0 ? 1 : 0);
+    const code = failed > 0 ? 1 : 0;
+    setImmediate(() => {
+      process.exit(code);
+    });
   }
 
   /**

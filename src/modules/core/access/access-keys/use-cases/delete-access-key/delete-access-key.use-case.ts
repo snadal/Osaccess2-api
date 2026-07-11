@@ -9,9 +9,11 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { AccessKey } from '../../entities/access-key.entity';
-import { DeleteAccessKeycardDataOnLockUseCase } from '../../models/access-keycard-data-on-lock/delete-access-keycard-data-on-lock/delete-access-keycard-data-on-lock.use-case';
-import { DeleteMobileAccessKeyUseCase } from '../../models/mobile-access-key/delete-mobile-access-key/delete-mobile-access-key.use-case';
-import { DeletePinCodeUseCase } from '../../models/pin-code/delete-pin-code/delete-pin-code.use-case';
+import { DeleteKeycardOfflineUseCase } from '../../models/keycard-offline/delete-keycard-offline/delete-keycard-offline.use-case';
+import { DeleteKeycardOnlineUseCase } from '../../models/keycard-online/delete-keycard-online/delete-keycard-online.use-case';
+import { DeleteMobileKeyUseCase } from '../../models/mobile-key/delete-mobile-key/delete-mobile-key.use-case';
+import { DeletePinCodeOfflineUseCase } from '../../models/pin-code-offline/delete-pin-code-offline/delete-pin-code-offline.use-case';
+import { DeletePinCodeOnlineUseCase } from '../../models/pin-code-online/delete-pin-code-online/delete-pin-code-online.use-case';
 import { DeleteAccessKeyDto } from './delete-access-key.dto';
 
 /*
@@ -28,9 +30,11 @@ export class DeleteAccessKeyUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
-    private readonly deleteAccessKeycardDataOnLockUseCase: DeleteAccessKeycardDataOnLockUseCase,
-    private readonly deleteMobileAccessKeyUseCase: DeleteMobileAccessKeyUseCase,
-    private readonly deletePinCodeUseCase: DeletePinCodeUseCase,
+    private readonly deleteKeycardOfflineUseCase: DeleteKeycardOfflineUseCase,
+    private readonly deleteKeycardOnlineUseCase: DeleteKeycardOnlineUseCase,
+    private readonly deleteMobileKeyUseCase: DeleteMobileKeyUseCase,
+    private readonly deletePinCodeOnlineUseCase: DeletePinCodeOnlineUseCase,
+    private readonly deletePinCodeOfflineUseCase: DeletePinCodeOfflineUseCase,
   ) {}
 
   async execute(
@@ -137,16 +141,22 @@ export class DeleteAccessKeyUseCase {
 
     try {
       switch (accessCredentialType) {
-        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY:
-          await this.deleteMobileAccessKeyUseCase.execute({ id: key.id });
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE:
+          await this.deleteKeycardOfflineUseCase.execute({ id: key.id });
           break;
-        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK:
-          await this.deleteAccessKeycardDataOnLockUseCase.execute({
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE:
+          await this.deleteKeycardOnlineUseCase.execute({
             id: key.id,
           });
           break;
-        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE:
-          await this.deletePinCodeUseCase.execute({ id: key.id });
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY:
+          await this.deleteMobileKeyUseCase.execute({ id: key.id });
+          break;
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE:
+          await this.deletePinCodeOnlineUseCase.execute({ id: key.id });
+          break;
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE:
+          await this.deletePinCodeOfflineUseCase.execute({ id: key.id });
           break;
         default:
           return { remoteSucceeded: false };

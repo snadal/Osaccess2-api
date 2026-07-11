@@ -62,7 +62,7 @@ export class CreateAccessCredentialDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   invalidatePreviousAccessCredentials?: boolean;
-  // Premisa: El invalidar previous accessCredentials solo aplica para el permision padre, no para los otros accessPolicies.
+  // Note: invalidating previous access credentials only applies to the parent policy, not sibling policies.
 
   @ApiPropertyOptional({
     description:
@@ -76,7 +76,7 @@ export class CreateAccessCredentialDto {
 
   @ApiPropertyOptional({
     description:
-      'Bypass warning for duplicate access-keycard UID when creating a access-credential with a access-keycard, if the UID is already assigned to another active access-key. USE CASE: All',
+      'Bypass warning for duplicate keycard UID when creating a access-credential with a keycard, if the UID is already assigned to another active access-key. USE CASE: All',
     type: Boolean,
   })
   @IsOptional()

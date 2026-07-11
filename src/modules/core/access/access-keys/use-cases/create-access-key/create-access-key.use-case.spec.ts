@@ -4,6 +4,11 @@ import {
 } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 
+import { AccessProvisioningTask } from '../../../access-provisioning-tasks/entities/access-provisioning-task.entity';
+import {
+  ACCESS_PROVISIONING_TASK_STATUS_PENDING,
+  ONLINE_ACCESS_PROVISIONING_QUEUE_NAME,
+} from '../../shared/access-key-online-provisioning.util';
 import { CreateAccessKeyUseCase } from './create-access-key.use-case';
 
 /**
@@ -16,10 +21,11 @@ import { CreateAccessKeyUseCase } from './create-access-key.use-case';
  *  4. Inactive credential or policy → BadRequestException
  *  5. Inactive lockSlot → BadRequestException
  *  6. Inactive or externalId-less lock → BadRequestException
- *  7. Switch per credential type: KEYCARD_ON_CARD, KEYCARD_ON_LOCK, MOBILE, PIN_CODE
- *  8. PIN_CODE: saves value before Omnilock; marks isFailed without throwing when Omnilock fails
+ *  7. Switch per credential type: KEYCARD_OFFLINE, KEYCARD_ONLINE, MOBILE_KEY, PIN_CODE_ONLINE, PIN_CODE_OFFLINE
+ *  8. PIN_CODE_ONLINE: saves value before Omnilock; marks isFailed without throwing when Omnilock fails
  *  9. Unknown type → BadRequestException
  * 10. raw field removed from response
+ * 11. tenant.useQueues: online types enqueue task with value=null; offline types stay sync
  */
 
 // ── mocks ─────────────────────────────────────────────────────────────────────
@@ -86,19 +92,31 @@ function makeSavedKey(id = 1): any {
 }
 
 function makeRepositoryService(savedKey = makeSavedKey()) {
-  const repo = {
+  const keyRepo = {
     create: jest.fn().mockReturnValue({ ...savedKey }),
     metadata: { columns: [], relations: [] },
   };
+  const taskRepo = {
+    create: jest.fn().mockImplementation((dto: any) => ({ id: 900, ...dto })),
+    metadata: { columns: [], relations: [] },
+  };
   return {
-    service: { getRepository: jest.fn().mockResolvedValue(repo) },
-    repo,
+    service: {
+      getRepository: jest.fn().mockImplementation((entity: any) => {
+        if (entity === AccessProvisioningTask) {
+          return Promise.resolve(taskRepo);
+        }
+        return Promise.resolve(keyRepo);
+      }),
+    },
+    keyRepo,
+    taskRepo,
   };
 }
 
 function makeUseCase({
   credential = makeAccessCredential(
-    ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+    ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
   ),
   lockSlot = makeLockSlot(),
   savedKey = makeSavedKey(),
@@ -108,9 +126,11 @@ function makeUseCase({
     data: { keyId: 'key-99', lockData: 'ldata', keyboardPwdId: null },
   },
   pinCodeResponse = { data: { keyboardPwdId: 77 } },
+  pinCodeOfflineResponse = { data: { pinCode: '3133859' } },
   getCredentialShouldThrow = false,
   getLockSlotShouldThrow = false,
   requestUser = { id: 1 },
+  tenant = { useQueues: false },
 }: {
   credential?: any;
   lockSlot?: any;
@@ -119,11 +139,17 @@ function makeUseCase({
   keycardOnLockResponse?: any;
   mobileResponse?: any;
   pinCodeResponse?: any;
+  pinCodeOfflineResponse?: any;
   getCredentialShouldThrow?: boolean;
   getLockSlotShouldThrow?: boolean;
   requestUser?: any;
+  tenant?: any;
 } = {}) {
-  const { service: repositoryService, repo } = makeRepositoryService(savedKey);
+  const {
+    service: repositoryService,
+    keyRepo: repo,
+    taskRepo,
+  } = makeRepositoryService(savedKey);
 
   const getAccessCredentialUseCase = {
     execute: getCredentialShouldThrow
@@ -137,23 +163,30 @@ function makeUseCase({
       : jest.fn().mockResolvedValue({ data: lockSlot }),
   };
 
-  const createAccessKeycardDataOnCardUseCase = {
+  const createKeycardOfflineUseCase = {
     execute: jest.fn().mockResolvedValue(keycardOnCardResponse),
   };
 
-  const createAccessKeycardDataOnLockUseCase = {
+  const createKeycardOnlineUseCase = {
     execute: jest.fn().mockResolvedValue(keycardOnLockResponse),
   };
 
-  const createMobileAccessKeyUseCase = {
+  const createMobileKeyUseCase = {
     execute: jest.fn().mockResolvedValue(mobileResponse),
   };
 
-  const createPinCodeUseCase = {
+  const createPinCodeOnlineUseCase = {
     execute: jest.fn().mockResolvedValue(pinCodeResponse),
   };
 
-  const requestContext = { currentUser: requestUser } as any;
+  const createPinCodeOfflineUseCase = {
+    execute: jest.fn().mockResolvedValue(pinCodeOfflineResponse),
+  };
+
+  const requestContext = {
+    currentUser: requestUser,
+    tenant,
+  } as any;
 
   const useCase = new CreateAccessKeyUseCase(
     requestContext,
@@ -161,21 +194,24 @@ function makeUseCase({
     mockLogger,
     getAccessCredentialUseCase as any,
     getLockSlotUseCase as any,
-    createAccessKeycardDataOnCardUseCase as any,
-    createAccessKeycardDataOnLockUseCase as any,
-    createMobileAccessKeyUseCase as any,
-    createPinCodeUseCase as any,
+    createKeycardOfflineUseCase as any,
+    createKeycardOnlineUseCase as any,
+    createMobileKeyUseCase as any,
+    createPinCodeOnlineUseCase as any,
+    createPinCodeOfflineUseCase as any,
   );
 
   return {
     useCase,
     repo,
+    taskRepo,
     getAccessCredentialUseCase,
     getLockSlotUseCase,
-    createAccessKeycardDataOnCardUseCase,
-    createAccessKeycardDataOnLockUseCase,
-    createMobileAccessKeyUseCase,
-    createPinCodeUseCase,
+    createKeycardOfflineUseCase,
+    createKeycardOnlineUseCase,
+    createMobileKeyUseCase,
+    createPinCodeOnlineUseCase,
+    createPinCodeOfflineUseCase,
   };
 }
 
@@ -231,7 +267,7 @@ describe('CreateAccessKeyUseCase — entity validations', () => {
   it('throws when accessCredential is inactive', async () => {
     const { useCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         { isActive: false },
       ),
     });
@@ -243,7 +279,7 @@ describe('CreateAccessKeyUseCase — entity validations', () => {
   it('throws when accessPolicy is inactive', async () => {
     const { useCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         { accessPolicy: { id: 1, isActive: false, ownerId: 99 } },
       ),
     });
@@ -280,25 +316,25 @@ describe('CreateAccessKeyUseCase — entity validations', () => {
   });
 });
 
-// ── switch: ACCESS_KEYCARD_DATA_ON_CARD ───────────────────────────────────────
+// ── switch: KEYCARD_OFFLINE ───────────────────────────────────────
 
 describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_CARD', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('delegates to createAccessKeycardDataOnCardUseCase', async () => {
+  it('delegates to createKeycardOfflineUseCase', async () => {
     const savedKey = makeSavedKey();
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ ...savedKey });
 
-    const { useCase, createAccessKeycardDataOnCardUseCase } = makeUseCase({
+    const { useCase, createKeycardOfflineUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
       ),
       savedKey,
     });
 
     await useCase.execute(BASE_DTO);
 
-    expect(createAccessKeycardDataOnCardUseCase.execute).toHaveBeenCalledWith({
+    expect(createKeycardOfflineUseCase.execute).toHaveBeenCalledWith({
       accessCredentialId: 10,
       lockSlotId: 20,
     });
@@ -317,16 +353,16 @@ describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_CARD', () => {
     const savedKey = makeSavedKey();
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ ...savedKey });
 
-    const { useCase, createAccessKeycardDataOnCardUseCase } = makeUseCase({
+    const { useCase, createKeycardOfflineUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
       ),
       savedKey,
     });
 
     await useCase.execute({ ...BASE_DTO, value: upsmPayload });
 
-    expect(createAccessKeycardDataOnCardUseCase.execute).not.toHaveBeenCalled();
+    expect(createKeycardOfflineUseCase.execute).not.toHaveBeenCalled();
     expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
       expect.objectContaining({
         entity: expect.objectContaining({
@@ -340,12 +376,12 @@ describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_CARD', () => {
   it('throws BadRequestException when keycard-on-card creation fails', async () => {
     (RepositoryUtils.save as jest.Mock).mockResolvedValue(makeSavedKey());
 
-    const { useCase, createAccessKeycardDataOnCardUseCase } = makeUseCase({
+    const { useCase, createKeycardOfflineUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
       ),
     });
-    createAccessKeycardDataOnCardUseCase.execute.mockRejectedValueOnce(
+    createKeycardOfflineUseCase.execute.mockRejectedValueOnce(
       new Error('crypto fail'),
     );
 
@@ -355,7 +391,7 @@ describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_CARD', () => {
   });
 });
 
-// ── switch: ACCESS_KEYCARD_DATA_ON_LOCK ───────────────────────────────────────
+// ── switch: KEYCARD_ONLINE ───────────────────────────────────────
 
 describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_LOCK', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -365,7 +401,7 @@ describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_LOCK', () => {
 
     const { useCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
       ),
     });
 
@@ -374,28 +410,39 @@ describe('CreateAccessKeyUseCase — KEYCARD_DATA_ON_LOCK', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('delegates to createAccessKeycardDataOnLockUseCase with the card number', async () => {
-    (RepositoryUtils.save as jest.Mock).mockResolvedValue(makeSavedKey());
+  it('delegates to createKeycardOnlineUseCase with the card number', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
 
-    const { useCase, createAccessKeycardDataOnLockUseCase } = makeUseCase({
+    const { useCase, createKeycardOnlineUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
       ),
     });
 
     await useCase.execute({ ...BASE_DTO, value: 'CARD-001' });
 
-    expect(createAccessKeycardDataOnLockUseCase.execute).toHaveBeenCalledWith({
+    expect(createKeycardOnlineUseCase.execute).toHaveBeenCalledWith({
       accessCredentialId: 10,
       lockSlotId: 20,
       cardNumber: 'CARD-001',
     });
+    expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({
+          value: 'CARD-001',
+          isRecorded: true,
+        }),
+      }),
+    );
   });
 });
 
-// ── switch: MOBILE_ACCESS_KEY ─────────────────────────────────────────────────
+// ── switch: MOBILE_KEY ─────────────────────────────────────────────────
 
-describe('CreateAccessKeyUseCase — MOBILE_ACCESS_KEY', () => {
+describe('CreateAccessKeyUseCase — MOBILE_KEY', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('throws when accessPolicy.ownerId is missing', async () => {
@@ -403,7 +450,7 @@ describe('CreateAccessKeyUseCase — MOBILE_ACCESS_KEY', () => {
 
     const { useCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         { accessPolicy: { id: 1, isActive: true, ownerId: null } },
       ),
     });
@@ -413,29 +460,58 @@ describe('CreateAccessKeyUseCase — MOBILE_ACCESS_KEY', () => {
     );
   });
 
-  it('delegates to createMobileAccessKeyUseCase with ownerId', async () => {
-    (RepositoryUtils.save as jest.Mock).mockResolvedValue(makeSavedKey());
+  it('delegates to createMobileKeyUseCase with ownerId', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
 
-    const { useCase, createMobileAccessKeyUseCase } = makeUseCase({
+    const { useCase, createMobileKeyUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         { accessPolicy: { id: 1, isActive: true, ownerId: 42 } },
       ),
     });
 
     await useCase.execute(BASE_DTO);
 
-    expect(createMobileAccessKeyUseCase.execute).toHaveBeenCalledWith({
+    expect(createMobileKeyUseCase.execute).toHaveBeenCalledWith({
       accessCredentialId: 10,
       lockSlotId: 20,
       userId: 42,
     });
+    expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({
+          value: 'ldata',
+          externalId: 'key-99',
+          isRecorded: true,
+        }),
+      }),
+    );
+  });
+
+  it('throws when Omnilock does not return lockData', async () => {
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue(makeSavedKey());
+
+    const { useCase, createMobileKeyUseCase } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
+        { accessPolicy: { id: 1, isActive: true, ownerId: 42 } },
+      ),
+      mobileResponse: { data: { keyId: 'key-99', lockData: null } },
+    });
+
+    await expect(useCase.execute(BASE_DTO)).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(createMobileKeyUseCase.execute).toHaveBeenCalled();
   });
 });
 
-// ── switch: PIN_CODE ──────────────────────────────────────────────────────────
+// ── switch: PIN_CODE_ONLINE ───────────────────────────────────────────────────
 
-describe('CreateAccessKeyUseCase — PIN_CODE', () => {
+describe('CreateAccessKeyUseCase — PIN_CODE_ONLINE', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('uses the provided value as pin code when given', async () => {
@@ -444,16 +520,23 @@ describe('CreateAccessKeyUseCase — PIN_CODE', () => {
       .mockResolvedValueOnce(savedKey)
       .mockResolvedValueOnce({ ...savedKey, raw: undefined });
 
-    const { useCase, createPinCodeUseCase } = makeUseCase({
+    const { useCase, createPinCodeOnlineUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       ),
     });
 
     await useCase.execute({ ...BASE_DTO, value: '1234' });
 
-    expect(createPinCodeUseCase.execute).toHaveBeenCalledWith(
+    expect(createPinCodeOnlineUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({ pinCode: 1234 }),
+    );
+    expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({
+          value: '1234',
+        }),
+      }),
     );
   });
 
@@ -463,15 +546,15 @@ describe('CreateAccessKeyUseCase — PIN_CODE', () => {
       .mockResolvedValueOnce(savedKey)
       .mockResolvedValueOnce({ ...savedKey, raw: undefined });
 
-    const { useCase, createPinCodeUseCase } = makeUseCase({
+    const { useCase, createPinCodeOnlineUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       ),
     });
 
     await useCase.execute(BASE_DTO);
 
-    const { pinCode } = createPinCodeUseCase.execute.mock.calls[0][0];
+    const { pinCode } = createPinCodeOnlineUseCase.execute.mock.calls[0][0];
     expect(pinCode).toBeGreaterThanOrEqual(1000);
     expect(pinCode).toBeLessThanOrEqual(9999);
   });
@@ -482,12 +565,12 @@ describe('CreateAccessKeyUseCase — PIN_CODE', () => {
       .mockResolvedValueOnce(savedKey)
       .mockResolvedValueOnce({ ...savedKey, raw: undefined });
 
-    const { useCase, createPinCodeUseCase } = makeUseCase({
+    const { useCase, createPinCodeOnlineUseCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       ),
     });
-    createPinCodeUseCase.execute.mockRejectedValueOnce(
+    createPinCodeOnlineUseCase.execute.mockRejectedValueOnce(
       new UnprocessableEntityException('Omnilock down'),
     );
 
@@ -501,13 +584,281 @@ describe('CreateAccessKeyUseCase — PIN_CODE', () => {
 
     const { useCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       ),
     });
 
     await expect(
       useCase.execute({ ...BASE_DTO, value: 'not-a-number' }),
     ).rejects.toThrow(BadRequestException);
+  });
+});
+
+// ── switch: PIN_CODE_OFFLINE ──────────────────────────────────────────────────
+
+describe('CreateAccessKeyUseCase — PIN_CODE_OFFLINE', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('generates offline pin code locally and marks access-key as recorded', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
+
+    const { useCase, createPinCodeOfflineUseCase } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+      ),
+    });
+
+    await useCase.execute(BASE_DTO);
+
+    expect(createPinCodeOfflineUseCase.execute).toHaveBeenCalledWith({
+      accessCredentialId: 10,
+      lockSlotId: 20,
+    });
+    expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({
+          value: '3133859',
+          isRecorded: true,
+        }),
+      }),
+    );
+  });
+});
+
+describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('enqueues PIN_CODE_ONLINE without setting value until callback', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
+
+    const { useCase, createPinCodeOnlineUseCase, taskRepo } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      ),
+      tenant: { useQueues: true },
+    });
+
+    const result = await useCase.execute(BASE_DTO);
+
+    expect(createPinCodeOnlineUseCase.execute).not.toHaveBeenCalled();
+    expect(RepositoryUtils.save).toHaveBeenCalledTimes(3);
+    expect(result.data.isRecorded).toBe(false);
+    const lastSaveCall = (RepositoryUtils.save as jest.Mock).mock.calls.at(
+      -1,
+    )?.[0];
+    expect(lastSaveCall.entity.value).toBeNull();
+    expect(taskRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payload: {
+          accessCredentialId: 10,
+          lockSlotId: 20,
+        },
+      }),
+    );
+  });
+
+  it('enqueues KEYCARD_ONLINE with card UID in payload but not on AccessKey.value', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
+
+    const { useCase, createKeycardOnlineUseCase, taskRepo } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
+      ),
+      tenant: { useQueues: true },
+    });
+
+    const result = await useCase.execute({
+      ...BASE_DTO,
+      value: '1234567890',
+    });
+
+    expect(createKeycardOnlineUseCase.execute).not.toHaveBeenCalled();
+    const lastSaveCall = (RepositoryUtils.save as jest.Mock).mock.calls.at(
+      -1,
+    )?.[0];
+    expect(lastSaveCall.entity.value).toBeNull();
+    expect(taskRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payload: expect.objectContaining({ cardNumber: '1234567890' }),
+      }),
+    );
+    expect(result.data.isRecorded).toBe(false);
+  });
+
+  it('enqueues MOBILE_KEY without setting value until callback', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ id: 900, status: 'PENDING' })
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
+
+    const { useCase, createMobileKeyUseCase, taskRepo } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
+        { accessPolicy: { id: 1, isActive: true, ownerId: 99 } },
+      ),
+      tenant: { useQueues: true },
+    });
+
+    const result = await useCase.execute(BASE_DTO);
+
+    expect(createMobileKeyUseCase.execute).not.toHaveBeenCalled();
+    expect(result.data.isRecorded).toBe(false);
+    const lastSaveCall = (RepositoryUtils.save as jest.Mock).mock.calls.at(
+      -1,
+    )?.[0];
+    expect(lastSaveCall.entity.value).toBeNull();
+    expect(taskRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        key: { id: savedKey.id },
+        name: 'provision-mobile_key',
+        queueName: ONLINE_ACCESS_PROVISIONING_QUEUE_NAME,
+        status: ACCESS_PROVISIONING_TASK_STATUS_PENDING,
+        payload: {
+          accessCredentialId: 10,
+          lockSlotId: 20,
+          userId: 99,
+        },
+      }),
+    );
+  });
+
+  it('includes provided pinCode in payload but keeps AccessKey.value null', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ id: 900, status: 'PENDING' })
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
+
+    const { useCase, taskRepo } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      ),
+      tenant: { useQueues: true },
+    });
+
+    await useCase.execute({ ...BASE_DTO, value: '4321' });
+
+    const lastSaveCall = (RepositoryUtils.save as jest.Mock).mock.calls.at(
+      -1,
+    )?.[0];
+    expect(lastSaveCall.entity.value).toBeNull();
+    expect(taskRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'provision-pin_code_online',
+        payload: expect.objectContaining({ pinCode: 4321 }),
+      }),
+    );
+  });
+
+  it('throws BadRequestException for non-numeric pin when enqueuing PIN_CODE_ONLINE', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock).mockResolvedValueOnce(savedKey);
+
+    const { useCase, taskRepo } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      ),
+      tenant: { useQueues: true },
+    });
+
+    await expect(
+      useCase.execute({ ...BASE_DTO, value: 'abcd' }),
+    ).rejects.toThrow(BadRequestException);
+    expect(taskRepo.create).not.toHaveBeenCalled();
+  });
+
+  it('persists provisioning task via RepositoryUtils.save before updating the key', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({ id: 900, status: 'PENDING' })
+      .mockResolvedValueOnce({ ...savedKey, raw: undefined });
+
+    const { useCase } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
+      ),
+      tenant: { useQueues: true },
+    });
+
+    await useCase.execute({ ...BASE_DTO, value: '9999888877' });
+
+    const saveCalls = (RepositoryUtils.save as jest.Mock).mock.calls;
+    expect(saveCalls).toHaveLength(3);
+    expect(saveCalls[0][0].operation).toBe('creating');
+    expect(saveCalls[1][0].operation).toBe('creating');
+    expect(saveCalls[2][0].operation).toBe('updating');
+  });
+
+  it('does not enqueue PIN_CODE_OFFLINE when useQueues is true', async () => {
+    const savedKey = makeSavedKey();
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({
+        ...savedKey,
+        value: '3133859',
+        isRecorded: true,
+      });
+
+    const { useCase, createPinCodeOfflineUseCase, taskRepo } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+      ),
+      tenant: { useQueues: true },
+    });
+
+    const result = await useCase.execute(BASE_DTO);
+
+    expect(createPinCodeOfflineUseCase.execute).toHaveBeenCalled();
+    expect(taskRepo.create).not.toHaveBeenCalled();
+    expect(result.data.value).toBe('3133859');
+    expect(result.data.isRecorded).toBe(true);
+  });
+
+  it('does not enqueue KEYCARD_OFFLINE when useQueues is true', async () => {
+    const savedKey = makeSavedKey();
+    const upsmData = {
+      useACR: '1',
+      cHotel: null,
+      hotelInfo: 'hotel',
+      upkeySectors: 'sectors',
+      icKey: 'ic-key',
+      signature: 'sig',
+      upkeyList: [{ list: [{ mac: 'AA' }, { mac: 'BB' }] }],
+    };
+    const upsmPayload = JSON.stringify(upsmData);
+    (RepositoryUtils.save as jest.Mock)
+      .mockResolvedValueOnce(savedKey)
+      .mockResolvedValueOnce({
+        ...savedKey,
+        value: upsmPayload,
+        isRecorded: false,
+      });
+
+    const { useCase, createKeycardOfflineUseCase, taskRepo } = makeUseCase({
+      credential: makeAccessCredential(
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+      ),
+      keycardOnCardResponse: { data: upsmData },
+      tenant: { useQueues: true },
+    });
+
+    const result = await useCase.execute(BASE_DTO);
+
+    expect(createKeycardOfflineUseCase.execute).toHaveBeenCalled();
+    expect(taskRepo.create).not.toHaveBeenCalled();
+    expect(result.data.value).toBe(upsmPayload);
+    expect(result.data.isRecorded).toBe(false);
   });
 });
 
@@ -542,7 +893,7 @@ describe('CreateAccessKeyUseCase — response', () => {
 
     const { useCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
       ),
     });
 
@@ -559,7 +910,7 @@ describe('CreateAccessKeyUseCase — response', () => {
 
     const { useCase } = makeUseCase({
       credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
       ),
     });
 

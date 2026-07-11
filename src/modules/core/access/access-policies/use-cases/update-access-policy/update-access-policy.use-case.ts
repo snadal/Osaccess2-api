@@ -92,6 +92,18 @@ export class UpdateAccessPolicyUseCase {
       };
     }
 
+    const resolvedValidFrom =
+      restUpdateData.validFrom ?? existingAccessPolicy.validFrom;
+    const resolvedValidTo =
+      restUpdateData.validTo ?? existingAccessPolicy.validTo;
+    if (resolvedValidFrom && resolvedValidTo) {
+      if (new Date(resolvedValidFrom) >= new Date(resolvedValidTo)) {
+        throw new UnprocessableEntityException(
+          'The validFrom date must be before the validTo date.',
+        );
+      }
+    }
+
     // Determine current type and if changing to ACCESS_PROFILE_BASED
     const currentType =
       existingAccessPolicy.type || ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL;

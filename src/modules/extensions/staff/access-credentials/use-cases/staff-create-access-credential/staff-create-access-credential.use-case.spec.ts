@@ -67,7 +67,7 @@ describe('StaffCreateAccessCredentialUseCase', () => {
       makeUseCase();
     const dto = {
       accessPolicyId: 10,
-      type: 'MOBILE_ACCESS_KEY',
+      type: 'MOBILE_KEY',
       extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
     } as any;
 

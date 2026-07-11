@@ -35,6 +35,7 @@ export enum TENANT_ENTITY_FIELDS_ENUM {
   USE_LOCAL_LOG_SERVICE = 'useLocalLogService',
   USE_EXTERNAL_LOG_SERVICE = 'useExternalLogService',
   EXTERNAL_LOG_SERVICE_URL = 'externalLogServiceUrl',
+  USE_QUEUES = 'useQueues',
   PREFERRED_LANGUAGE = 'preferredLanguage',
   INFRASTRUCTURE_CODE_DIGITS_FOR_ROOM_SPACES = 'infrastructureCodeDigitsForRoomSpaces',
   CARD_ENCODER_SECTORS = 'cardEncoderSectors',
@@ -114,6 +115,11 @@ export class Tenant {
 
   @Column({ nullable: true })
   externalLogServiceUrl: string;
+
+  // When true, MOBILE_KEY / PIN_CODE_ONLINE / KEYCARD_ONLINE provisioning is enqueued
+  // (AccessProvisioningTask) instead of calling Omnilock synchronously.
+  @Column({ nullable: false, default: false })
+  useQueues: boolean;
 
   // TENANT FORM FIELDS
 

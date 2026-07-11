@@ -68,14 +68,22 @@ function makeGetUserUseCase(user: any = makeUser()) {
   };
 }
 
+function makeGetRoleUseCase(role: { name: string } | null = null) {
+  return {
+    execute: jest.fn().mockResolvedValue({ data: role }),
+  };
+}
+
 function makeUseCase(
   getUserUseCase = makeGetUserUseCase(),
   repoService = makeRepositoryService(),
+  getRoleUseCase = makeGetRoleUseCase(),
 ) {
   return new DeleteUserUseCase(
     repoService as any,
     mockLogger,
     getUserUseCase as any,
+    getRoleUseCase as any,
   );
 }
 
@@ -159,9 +167,36 @@ describe('DeleteUserUseCase — ROOT role protection', () => {
   });
 
   it('does NOT throw ForbiddenException when role is null', async () => {
-    const user = makeUser({ role: null });
+    const user = makeUser({ role: null, roleId: null });
     const useCase = makeUseCase(makeGetUserUseCase(user));
     await expect(useCase.execute({ id: 1 })).resolves.toBeDefined();
+  });
+
+  it('throws ForbiddenException when role relation is missing but roleId resolves to Root', async () => {
+    const user = makeUser({ role: null, roleId: 99 });
+    const getRoleUseCase = makeGetRoleUseCase({ name: 'Root' });
+    const useCase = makeUseCase(
+      makeGetUserUseCase(user),
+      undefined,
+      getRoleUseCase,
+    );
+    await expect(useCase.execute({ id: 1 })).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(getRoleUseCase.execute).toHaveBeenCalledWith({ id: 99 });
+  });
+
+  it('throws ForbiddenException when role relation is missing but roleId resolves to Admin', async () => {
+    const user = makeUser({ role: null, roleId: 100 });
+    const getRoleUseCase = makeGetRoleUseCase({ name: 'Admin' });
+    const useCase = makeUseCase(
+      makeGetUserUseCase(user),
+      undefined,
+      getRoleUseCase,
+    );
+    await expect(useCase.execute({ id: 1 })).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 });
 

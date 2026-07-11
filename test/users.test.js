@@ -276,7 +276,7 @@ async function runTests() {
     logFail('Create user with invalid extension', error.message);
   }
 
-  // Test 2.4: Create user - OSAccess account without password (should fail)
+  // Test 2.4: Create user - OSAccess account without password (auto-generated)
   logTest('POST /v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
   try {
     const response = await makeRequest('POST', '/v1/extensions/staff/users', {
@@ -291,12 +291,13 @@ async function runTests() {
       },
     });
 
-    if (response.status === 400) {
-      logPass('Fails when hasOSAccessAccount is true and password is missing');
+    if (response.status === 201 && response.body.data?.id) {
+      createdUserIds.push(response.body.data.id);
+      logPass('Creates user with auto-generated password when hasOSAccessAccount is true');
     } else {
       logFail(
         'Create user (hasOSAccessAccount=true, missing password)',
-        `Expected 400, received ${response.status}`,
+        `Expected 201, received ${response.status}`,
       );
     }
   } catch (error) {
@@ -364,7 +365,7 @@ async function runTests() {
     logFail('Create user (email only, hasOSAccessAccount=false)', error.message);
   }
 
-  // Test 2.5: Create user - OSAccess account without password (should fail)
+  // Test 2.5: Create user - OSAccess account without password (auto-generated, duplicate path)
   logTest('POST /v1/users - Create User (hasOSAccessAccount = true, Missing Password)');
   try {
     const response = await makeRequest('POST', '/v1/extensions/staff/users', {
@@ -373,18 +374,19 @@ async function runTests() {
         'Authorization': `Bearer ${adminToken}`,
       },
       body: {
-        name: 'OSAccess Without Password',
-        email: `osaccess-nopass-${Date.now()}@example.com`,
+        name: 'OSAccess Without Password 2',
+        email: `osaccess-nopass2-${Date.now()}@example.com`,
         hasOSAccessAccount: true,
       },
     });
 
-    if (response.status === 400) {
-      logPass('Fails when hasOSAccessAccount is true and password is missing');
+    if (response.status === 201 && response.body.data?.id) {
+      createdUserIds.push(response.body.data.id);
+      logPass('Creates user with auto-generated password when hasOSAccessAccount is true');
     } else {
       logFail(
         'Create user (hasOSAccessAccount=true, missing password)',
-        `Expected 400, received ${response.status}`,
+        `Expected 201, received ${response.status}`,
       );
     }
   } catch (error) {

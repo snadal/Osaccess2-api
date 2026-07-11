@@ -78,6 +78,7 @@
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
+const { resolveBuildingForTests } = require('./helpers/e2e-buildings');
 
 const {
   log,
@@ -97,6 +98,7 @@ async function runTests() {
 
   let adminToken = null;
   let createdBuildingId = null;
+  let reusedBuilding = false;
   let createdFloorId = null;
   const createdSpaceIds = [];
 
@@ -137,26 +139,30 @@ async function runTests() {
     'Authorization': `Bearer ${adminToken}`,
   };
 
-  // Create building
-  logTest('POST /v1/buildings - Create Building for Space Tests');
-  try {
-    const response = await makeRequest('POST', '/v1/buildings', {
-      headers: authHeaders,
-      body: {
-        name: `Test Building for Spaces ${Date.now()}`,
-      },
-    });
+  let spaceCodeSeq = 10000 + Math.floor(Math.random() * 50000);
+  function nextSpaceCode(bump = 1) {
+    spaceCodeSeq += bump;
+    return spaceCodeSeq;
+  }
 
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdBuildingId = response.body.data.id;
-      logPass(`Building created successfully with ID: ${createdBuildingId}`);
-    } else {
-      logFail('Create building', `Expected 201, received ${response.status}`);
-      log('\n[ERROR] Cannot proceed without building', 'red');
-      exit();
-    }
-  } catch (error) {
-    logFail('Create building', error.message);
+  const building = await resolveBuildingForTests({
+    makeRequest,
+    authHeaders,
+    token: adminToken,
+    namePrefix: 'Test Building for Spaces',
+  });
+
+  logTest('POST /v1/buildings - Create Building for Space Tests');
+  if (building.id) {
+    createdBuildingId = building.id;
+    reusedBuilding = !building.created;
+    logPass(
+      building.created
+        ? `Building created successfully with ID: ${createdBuildingId}`
+        : `Using existing building ID: ${createdBuildingId} (max active reached)`,
+    );
+  } else {
+    logFail('Create building', 'Expected 201 or reusable building, received none');
     log('\n[ERROR] Cannot proceed without building', 'red');
     exit();
   }
@@ -202,7 +208,7 @@ async function runTests() {
       body: {
         floorId: createdFloorId,
         type: 'ROOM',
-        code: Date.now() % 10000, // Unique code
+        code: nextSpaceCode(),
         description: 'Test room space',
       },
     });
@@ -225,7 +231,7 @@ async function runTests() {
       body: {
         floorId: createdFloorId,
         type: 'COMMON_AREA',
-        code: (Date.now() + 1) % 10000,
+        code: nextSpaceCode(),
         description: 'Test common area',
       },
     });
@@ -250,7 +256,7 @@ async function runTests() {
         body: {
           floorId: createdFloorId,
           type: 'ROOM',
-          code: (Date.now() + i + 10) % 10000,
+          code: nextSpaceCode(),
         },
       });
       if (response.status === 201 && response.body.data && response.body.data.id) {
@@ -336,7 +342,7 @@ async function runTests() {
       body: {
         floorId: createdFloorId,
         type: 'ROOM',
-        code: (Date.now() + 2000) % 10000,
+        code: nextSpaceCode(),
         isFavorite: true,
         canBeReserved: true,
         isPrivate: false,
@@ -368,7 +374,7 @@ async function runTests() {
       body: {
         floorId: createdFloorId,
         type: 'ROOM',
-        code: (Date.now() + 3000) % 10000,
+        code: nextSpaceCode(),
         externalId: longExternalId,
       },
     });
@@ -675,7 +681,7 @@ async function runTests() {
     logTest('PUT /v1/spaces/:id - Update Space (Change Code)');
     try {
       const spaceId = createdSpaceIds[0];
-      const newCode = (Date.now() + 1000) % 10000;
+      const newCode = nextSpaceCode();
       const response = await makeRequest('PUT', `/v1/spaces/${spaceId}`, {
         headers: authHeaders,
         body: {
@@ -1040,7 +1046,7 @@ async function runTests() {
   }
 
   // Delete zone
-  if (createdBuildingId) {
+  if (createdBuildingId && !reusedBuilding) {
     logTest(`DELETE /v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
       const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {

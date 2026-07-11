@@ -20,16 +20,33 @@ export class StaffGetAccessCredentialUseCase {
     dto: StaffGetAccessCredentialDto,
   ): Promise<CommonSingleResponseDto<AccessCredential>> {
     const response = await this.getAccessCredentialUseCase.execute(dto);
-    const accessCredential = response.data;
+    const extension = await this.resolveAccessCredentialExtension(
+      dto,
+      response.data.extension,
+    );
 
-    if (
-      accessCredential.extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF
-    ) {
+    if (extension !== SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF) {
       throw new UnprocessableEntityException(
         'AccessCredential does not belong to Staff extension.',
       );
     }
 
     return response;
+  }
+
+  private async resolveAccessCredentialExtension(
+    dto: StaffGetAccessCredentialDto,
+    extensionFromResponse: SETTINGS_ENTITY_EXTENSION_LIST_ENUM | undefined,
+  ): Promise<SETTINGS_ENTITY_EXTENSION_LIST_ENUM | undefined> {
+    if (extensionFromResponse !== null && extensionFromResponse !== undefined) {
+      return extensionFromResponse;
+    }
+
+    const { data } = await this.getAccessCredentialUseCase.execute({
+      id: dto.id,
+      includeDeleted: dto.includeDeleted,
+    });
+
+    return data.extension;
   }
 }

@@ -176,8 +176,8 @@ Facilities subdomain semantics (physical site vs logical access, devices vs infr
 | ----- | ------- | ------ | ----------- |
 | **iam** | `users` | `User` | User accounts |
 | **iam** | `roles` | `Role` | User role definitions; `rights` JSONB (RBAC) — ver [`iam/rights/README.md`](./iam/rights/README.md) |
-| **access** | `access-credentials` | `AccessCredential` | Physical/digital credentials assigned to users |
-| **access** | `access-keys` | `AccessKey` | Key instances (keycard, mobile, pin) per credential |
+| **access** | `access-credentials` | `AccessCredential` | Physical/digital credentials assigned to users — see [`access/ACCESS-CREDENTIALS.md`](./access/ACCESS-CREDENTIALS.md) |
+| **access** | `access-keys` | `AccessKey` | Key instances per credential and lock slot (mobile, PIN, keycard) |
 | **access** | `access-policies` | `AccessPolicy` | Access rules defining who can go where |
 | **access** | `access-profiles` | `AccessProfile` | Reusable policy templates for user groups |
 | **access** | `access-provisioning-tasks` | `AccessProvisioningTask` | Async provisioning jobs for access operations |

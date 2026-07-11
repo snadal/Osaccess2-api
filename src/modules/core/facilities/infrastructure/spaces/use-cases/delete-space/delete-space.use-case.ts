@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  Inject,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { DeleteSpaceDto } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/delete-space/delete-space.dto';
 import { DeleteSubSpaceUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/delete-sub-space/delete-sub-space.use-case';
@@ -18,9 +12,8 @@ import { Repository } from 'typeorm';
 export class DeleteSpaceUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
-    @Inject(forwardRef(() => DeleteSubSpaceUseCase))
-    private readonly deleteSubSpaceUseCase: DeleteSubSpaceUseCase,
     private readonly logger: ConsoleLoggerService,
+    private readonly deleteSubSpaceUseCase: DeleteSubSpaceUseCase,
   ) {}
 
   async execute(

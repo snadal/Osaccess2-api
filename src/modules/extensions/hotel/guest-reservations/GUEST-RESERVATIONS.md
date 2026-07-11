@@ -21,7 +21,7 @@ Ambos requieren contexto de tenant vía cabecera **`x-tenant-id`** (o resolució
 
 1. **`GetAccessPolicyUseCase`** por `code`.
 2. **`assertHotelGuestReservationPolicy`**: la política debe tener `extension === HOTEL` e `isReserved === true`. Si no → `404 Reservation not found.` (mensaje genérico al cliente).
-3. **Credencial móvil**: primera credencial activa con `type === MOBILE_ACCESS_KEY` (`findMobileAccessCredential`).
+3. **Credencial móvil**: primera credencial activa con `type === MOBILE_KEY` (`findMobileAccessCredential`). Legacy DB value `MOBILE_ACCESS_KEY` was renamed by migration 177950.
 4. **Lock slots**: solo si existe credencial móvil con `id`; se listan vía `ListLockSlotsUseCase` filtrando por `subSpaceIds` de la política o, en su defecto, por `spaceIds`.
 5. **Llaves**: `ListAccessKeysUseCase` con `accessCredentialIds: [credentialId]` — el filtro usa `innerJoin` sobre la relación (no `@RelationId` en `andWhere`).
 

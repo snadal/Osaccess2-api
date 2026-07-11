@@ -121,6 +121,7 @@ describe('DeleteUserUseCase — protected user (integration)', () => {
       } as any,
       mockLogger,
       getUserUseCase as any,
+      { execute: jest.fn() } as any,
     );
 
     await expect(useCase.execute({ id: 1 })).rejects.toThrow(
@@ -149,6 +150,7 @@ describe('DeleteUserUseCase — protected user (integration)', () => {
       } as any,
       mockLogger,
       getUserUseCase as any,
+      { execute: jest.fn() } as any,
     );
 
     await expect(useCase.execute({ id: 2 })).rejects.toThrow(

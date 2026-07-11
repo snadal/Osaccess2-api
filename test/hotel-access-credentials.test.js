@@ -74,7 +74,7 @@ async function runTests() {
           headers: authHeaders(),
           body: {
             permissionId,
-            type: 'PIN_CODE',
+            type: 'PIN_CODE_ONLINE',
             value: '1234',
           },
         },
@@ -89,6 +89,30 @@ async function runTests() {
       }
     } catch (error) {
       logFail('Create method', error.message);
+    }
+
+    logTest('POST /v1/extensions/hotel/access-credentials - Create PIN_CODE_OFFLINE');
+    try {
+      const response = await makeRequest(
+        'POST',
+        '/v1/extensions/hotel/access-credentials',
+        {
+          headers: authHeaders(),
+          body: {
+            permissionId,
+            type: 'PIN_CODE_OFFLINE',
+          },
+        },
+      );
+      if (response.status === 201 && response.body.data?.id) {
+        logPass(`PIN_CODE_OFFLINE created (ID: ${response.body.data.id})`);
+      } else if (response.status === 400 || response.status === 422 || response.status === 409) {
+        logPass(`PIN_CODE_OFFLINE rejected (${response.status}) - permission/lock context`);
+      } else {
+        logFail('Create PIN_CODE_OFFLINE', `Expected 201 or 4xx, received ${response.status}`);
+      }
+    } catch (error) {
+      logFail('Create PIN_CODE_OFFLINE', error.message);
     }
   }
 
@@ -169,7 +193,7 @@ async function runTests() {
       '/v1/extensions/hotel/access-credentials',
       {
         headers: authHeaders(),
-        body: { type: 'PIN_CODE', value: '1234' },
+        body: { type: 'PIN_CODE_ONLINE', value: '1234' },
       },
     );
     if (response.status === 400) {
@@ -277,7 +301,7 @@ async function runTests() {
       '/v1/extensions/hotel/access-credentials',
       {
         headers: { 'x-tenant-id': TENANT_ID },
-        body: { permissionId: 1, type: 'PIN_CODE' },
+        body: { permissionId: 1, type: 'PIN_CODE_ONLINE' },
       },
     );
     if (response.status === 401) {

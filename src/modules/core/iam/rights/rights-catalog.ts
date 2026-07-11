@@ -21,6 +21,9 @@ export type RightAction = (typeof RIGHT_ACTIONS)[number];
 export const RIGHT_KEYS = [
   'dashboard.view',
 
+  'organization.tenant.read',
+  'organization.tenant.update',
+
   'staff.users.list',
   'staff.users.create',
   'staff.users.update',
@@ -84,6 +87,7 @@ export const RIGHT_KEYS_SET = new Set<string>(RIGHT_KEYS);
 
 export type RightsCatalogModule =
   | 'dashboard'
+  | 'organization'
   | 'staff'
   | 'hotel'
   | 'facilities'
@@ -104,6 +108,14 @@ export const RIGHTS_CATALOG_GROUPS: readonly RightsCatalogGroup[] = [
     module: 'dashboard',
     label: 'Dashboard',
     rights: [{ key: 'dashboard.view', label: 'View' }],
+  },
+  {
+    module: 'organization',
+    label: 'Organization — Tenant',
+    rights: [
+      { key: 'organization.tenant.read', label: 'Read' },
+      { key: 'organization.tenant.update', label: 'Update' },
+    ],
   },
   {
     module: 'staff',

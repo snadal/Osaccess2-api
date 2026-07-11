@@ -6,30 +6,30 @@ import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer
 export class HotelGenerateUserAccessCredentialsDto {
   @ApiPropertyOptional({
     type: Boolean,
-    description: 'Create AccessKeycard Data On Card access-credential',
+    description: 'Create Keycard Offline access-credential',
     example: false,
     default: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  createAccessKeycardDataOnCard?: boolean = false;
+  createKeycardOffline?: boolean = false;
 
   @ApiPropertyOptional({
     type: Boolean,
-    description: 'Create AccessKeycard Data On Lock access-credential',
+    description: 'Create Keycard Online access-credential',
     example: false,
     default: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  createAccessKeycardDataOnLock?: boolean = false;
+  createKeycardOnline?: boolean = false;
 
   @ApiPropertyOptional({
     type: String,
     description:
-      'Card UID for ACCESS_KEYCARD_DATA_ON_LOCK. Required when createAccessKeycardDataOnLock is true. Obtained from card reader (e.g. POST /card/uid).',
+      'Card UID for KEYCARD_ONLINE. Required when createKeycardOnline is true. Obtained from card reader (e.g. POST /card/uid).',
     example: '3C65D3C2',
   })
   @IsOptional()
@@ -38,23 +38,41 @@ export class HotelGenerateUserAccessCredentialsDto {
 
   @ApiPropertyOptional({
     type: Boolean,
-    description: 'Create Mobile AccessKey access-credential',
+    description: 'Create Mobile Key access-credential',
     example: true,
     default: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  createMobileAccessKey?: boolean = false;
+  createMobileKey?: boolean = false;
 
   @ApiPropertyOptional({
     type: Boolean,
-    description: 'Create Pin Code access-credential',
+    description: 'Create Pin Code Online access-credential',
     example: false,
     default: false,
   })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
+  createPinCodeOnline?: boolean = false;
+
+  /** @deprecated Use createPinCodeOnline */
+  @ApiPropertyOptional({ type: Boolean, deprecated: true })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
   createPinCode?: boolean = false;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Create Pin Code Offline access-credential',
+    example: false,
+    default: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  createPinCodeOffline?: boolean = false;
 }

@@ -70,24 +70,30 @@ export class CreateSubSpaceUseCase {
     }
 
     // MAX SUB SPACES VALIDATION (10 MAXIMUM ACTIVE SUB SPACES PER SPACE)
-    const existingSubSpaces = space.subSpaces ?? [];
-    if (existingSubSpaces.length >= 10) {
+    const activeSubSpacesCount = await subSpaceRepository.count({
+      where: { space: { id: spaceId }, isActive: true },
+    });
+    if (activeSubSpacesCount >= 10) {
       throw new ConflictException(
         'Maximum number of sub-spaces per space (10) reached.',
       );
     }
 
-    // DETERMINE TYPE AUTOMATICALLY
+    const activeDefaultCount = await subSpaceRepository.count({
+      where: {
+        space: { id: spaceId },
+        type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
+        isActive: true,
+      },
+    });
 
-    const defaultSubSpaces = existingSubSpaces.filter(
-      subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-    );
+    // DETERMINE TYPE AUTOMATICALLY
 
     let finalType = type;
 
     if (!type) {
       // Auto-determine type: if default exists, create complementary, otherwise create default
-      if (defaultSubSpaces.length > 0) {
+      if (activeDefaultCount > 0) {
         finalType = SUB_SPACE_ENTITY_TYPE_ENUM.COMPLEMENTARY;
       } else {
         finalType = SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT;
@@ -97,7 +103,7 @@ export class CreateSubSpaceUseCase {
     // CONFLICT VALIDATION
 
     if (finalType === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT) {
-      if (defaultSubSpaces.length >= 1) {
+      if (activeDefaultCount >= 1) {
         throw new ConflictException(
           `Only one default sub-space is allowed per space.`,
         );

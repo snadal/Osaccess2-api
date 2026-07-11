@@ -3,10 +3,12 @@ import { ForbiddenException } from '@nestjs/common';
 import { isPrivilegedRoleName } from './iam-privileged-role';
 import {
   assertAdminUserNotDeletable,
+  assertDeletableUserRole,
   assertProtectedRoleNotMutable,
   assertRootUserNotMutable,
   isAdminRoleName,
   isRootRoleName,
+  resolveUserRoleName,
 } from './iam-root-protection';
 import { ROLE_NAMES } from './roles/entities/roles.entity';
 
@@ -96,6 +98,33 @@ describe('iam-root-protection', () => {
       expect(() =>
         assertAdminUserNotDeletable({ role: { name: 'Operator' } }),
       ).not.toThrow();
+    });
+  });
+
+  describe('resolveUserRoleName', () => {
+    it('prefers loaded role relation over fallback lookup', () => {
+      expect(
+        resolveUserRoleName(
+          { role: { name: 'Root' }, roleId: 2 },
+          { name: 'Admin' },
+        ),
+      ).toBe('Root');
+    });
+
+    it('uses fallback role when relation is missing', () => {
+      expect(
+        resolveUserRoleName({ role: null, roleId: 2 }, { name: 'Root' }),
+      ).toBe('Root');
+    });
+  });
+
+  describe('assertDeletableUserRole', () => {
+    it('blocks Root and Admin role names', () => {
+      expect(() => assertDeletableUserRole('Root')).toThrow(ForbiddenException);
+      expect(() => assertDeletableUserRole('Admin')).toThrow(
+        ForbiddenException,
+      );
+      expect(() => assertDeletableUserRole('Operator')).not.toThrow();
     });
   });
 });

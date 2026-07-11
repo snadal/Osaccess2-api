@@ -26,6 +26,7 @@ files=(
   "staff-access-profiles.test.js"
   "staff-access-policies.test.js"
   "staff-access-credentials.test.js"
+  "online-access-queues.test.js"
 )
 
 for file in "${files[@]}"; do

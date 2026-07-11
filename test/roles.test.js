@@ -231,7 +231,7 @@ async function runTests() {
         logPass('User added to role successfully');
         
         // Verify user was added
-        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeUsers=true`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -286,7 +286,7 @@ async function runTests() {
         logPass('Rights updated successfully');
         
         // Verify rights were updated AND user was preserved
-        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeUsers=true`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -337,7 +337,7 @@ async function runTests() {
         logPass('User removed from role');
         
         // Verify user was removed
-        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeUsers=true`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -404,7 +404,7 @@ async function runTests() {
         testRoleName = newName; // Update for later tests
         
         // Verify user relation is preserved
-        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeUsers=true`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,
@@ -805,7 +805,7 @@ async function runTests() {
         logPass('Rights updated successfully');
         
         // Verify user relation is preserved
-        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeRelations=users`, {
+        const getResponse = await makeRequest('GET', `/v1/roles/${createdRoleId}?includeUsers=true`, {
           headers: {
             'x-tenant-id': TENANT_ID,
             'Authorization': `Bearer ${adminToken}`,

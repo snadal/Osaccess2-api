@@ -69,7 +69,7 @@ function makeRepositoryService(repo = makeRepository()) {
 }
 
 function makeAccessKey(id: number): any {
-  return { id, type: 'MOBILE_ACCESS_KEY', isActive: true };
+  return { id, type: 'MOBILE_KEY', isActive: true };
 }
 
 function makeUseCase(repoService = makeRepositoryService()) {

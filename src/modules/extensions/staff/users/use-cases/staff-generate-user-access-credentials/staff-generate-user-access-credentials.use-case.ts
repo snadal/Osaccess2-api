@@ -39,6 +39,13 @@ interface AccessCredentialResult {
 
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
+/**
+ * Generates access credentials for a staff user.
+ *
+ * On per-type failures, continues with remaining selected types (aligned with hotel).
+ * Returns mixed accessCredentialResults when some types fail. Throws only when
+ * every requested type fails.
+ */
 @Injectable({ scope: Scope.REQUEST })
 export class StaffGenerateUserAccessCredentialsUseCase {
   constructor(
@@ -54,29 +61,34 @@ export class StaffGenerateUserAccessCredentialsUseCase {
   }> {
     const {
       userId: staffUserId,
-      createAccessKeycardDataOnCard,
-      createAccessKeycardDataOnLock,
-      createMobileAccessKey,
+      createKeycardOffline,
+      createKeycardOnline,
+      createMobileKey,
+      createPinCodeOnline: createPinCodeOnlineFlag,
       createPinCode,
+      createPinCodeOffline,
       keycardUid,
     } = dto;
+
+    const createPinCodeOnline = createPinCodeOnlineFlag || createPinCode;
 
     ValidationUtils.validateRequiredFields({ staffUserId });
 
     if (
-      !createAccessKeycardDataOnCard &&
-      !createAccessKeycardDataOnLock &&
-      !createMobileAccessKey &&
-      !createPinCode
+      !createKeycardOffline &&
+      !createKeycardOnline &&
+      !createMobileKey &&
+      !createPinCodeOnline &&
+      !createPinCodeOffline
     ) {
       throw new UnprocessableEntityException(
-        'At least one access-credential type must be selected (createAccessKeycardDataOnCard, createAccessKeycardDataOnLock, createMobileAccessKey, createPinCode)',
+        'At least one access-credential type must be selected (createKeycardOffline, createKeycardOnline, createMobileKey, createPinCodeOnline, createPinCodeOffline)',
       );
     }
 
-    if (createAccessKeycardDataOnLock && !keycardUid?.trim()) {
+    if (createKeycardOnline && !keycardUid?.trim()) {
       throw new UnprocessableEntityException(
-        'access-keycardUid is required when createAccessKeycardDataOnLock is true. Obtain the card UID from the card reader (e.g. POST /card/uid) and send it as access-keycardUid.',
+        'keycardUid is required when createKeycardOnline is true. Obtain the card UID from the card reader (e.g. POST /card/uid) and send it as keycardUid.',
       );
     }
 
@@ -86,90 +98,102 @@ export class StaffGenerateUserAccessCredentialsUseCase {
     const createdAccessCredentials: AccessCredential[] = [];
     const accessCredentialResults: AccessCredentialResult[] = [];
 
-    if (createMobileAccessKey) {
+    if (createMobileKey) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating MOBILE_ACCESS_KEY access-credential for access-policy ${accessPolicy.id}`,
+        `Creating MOBILE_KEY access-credential for access-policy ${accessPolicy.id}`,
       );
       try {
         const mobileAccessKeyResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
             email: user.email,
           });
         createdAccessCredentials.push(mobileAccessKeyResponse.data);
         accessCredentialResults.push({
           success: true,
           accessCredentialId: mobileAccessKeyResponse.data.id,
-          accessCredentialType:
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+          accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         });
       } catch (error) {
-        const errorMessage = error?.message || 'Unknown error';
-        this.logger.error(
-          'StaffGenerateUserAccessCredentialsUseCase',
-          `Failed to create MOBILE_ACCESS_KEY access-credential: ${errorMessage}`,
-        );
-        accessCredentialResults.push({
-          success: false,
-          accessCredentialType:
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-          error: errorMessage,
-        });
-        throw new BadRequestException(
-          `Failed to create MOBILE_ACCESS_KEY access-credential: ${errorMessage}. Stopping access-credential generation.`,
+        this.recordCredentialFailure(
+          accessCredentialResults,
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
+          error,
         );
       }
     }
 
-    if (createPinCode) {
+    if (createPinCodeOnline) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating PIN_CODE access-credential for access-policy ${accessPolicy.id}`,
+        `Creating PIN_CODE_ONLINE access-credential for access-policy ${accessPolicy.id}`,
       );
       try {
         const pinCodeResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+            email: user.email,
           });
         createdAccessCredentials.push(pinCodeResponse.data);
         accessCredentialResults.push({
           success: true,
           accessCredentialId: pinCodeResponse.data.id,
-          accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+          accessCredentialType:
+            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
         });
       } catch (error) {
-        const errorMessage = error?.message || 'Unknown error';
-        this.logger.error(
-          'StaffGenerateUserAccessCredentialsUseCase',
-          `Failed to create PIN_CODE access-credential: ${errorMessage}`,
-        );
-        accessCredentialResults.push({
-          success: false,
-          accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
-          error: errorMessage,
-        });
-        throw new BadRequestException(
-          `Failed to create PIN_CODE access-credential: ${errorMessage}. Stopping access-credential generation.`,
+        this.recordCredentialFailure(
+          accessCredentialResults,
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+          error,
         );
       }
     }
 
-    if (createAccessKeycardDataOnLock && keycardUid?.trim()) {
+    if (createPinCodeOffline) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating ACCESS_KEYCARD_DATA_ON_LOCK access-credential for access-policy ${accessPolicy.id} with access-keycardUid`,
+        `Creating PIN_CODE_OFFLINE access-credential for access-policy ${accessPolicy.id}`,
+      );
+      try {
+        const pinCodeOfflineResponse =
+          await this.createAccessCredentialUseCase.execute({
+            accessPolicyId: accessPolicy.id,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+          });
+        createdAccessCredentials.push(pinCodeOfflineResponse.data);
+        accessCredentialResults.push({
+          success: true,
+          accessCredentialId: pinCodeOfflineResponse.data.id,
+          accessCredentialType:
+            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+        });
+      } catch (error) {
+        this.recordCredentialFailure(
+          accessCredentialResults,
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+          error,
+        );
+      }
+    }
+
+    if (createKeycardOnline && keycardUid?.trim()) {
+      this.logger.info(
+        'StaffGenerateUserAccessCredentialsUseCase',
+        `Creating KEYCARD_ONLINE access-credential for access-policy ${accessPolicy.id} with keycardUid`,
       );
       try {
         const keycardDataOnLockResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
             value: keycardUid.trim(),
           });
         createdAccessCredentials.push(keycardDataOnLockResponse.data);
@@ -177,61 +201,51 @@ export class StaffGenerateUserAccessCredentialsUseCase {
           success: true,
           accessCredentialId: keycardDataOnLockResponse.data.id,
           accessCredentialType:
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
+            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
         });
       } catch (error) {
-        const errorMessage = error?.message || 'Unknown error';
-        this.logger.error(
-          'StaffGenerateUserAccessCredentialsUseCase',
-          `Failed to create ACCESS_KEYCARD_DATA_ON_LOCK access-credential: ${errorMessage}`,
-        );
-        accessCredentialResults.push({
-          success: false,
-          accessCredentialType:
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
-          error: errorMessage,
-        });
-        throw new BadRequestException(
-          `Failed to create ACCESS_KEYCARD_DATA_ON_LOCK access-credential: ${errorMessage}. Stopping access-credential generation.`,
+        this.recordCredentialFailure(
+          accessCredentialResults,
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
+          error,
         );
       }
     }
 
-    if (createAccessKeycardDataOnCard) {
+    if (createKeycardOffline) {
       this.logger.info(
         'StaffGenerateUserAccessCredentialsUseCase',
-        `Creating ACCESS_KEYCARD_DATA_ON_CARD access-credential for access-policy ${accessPolicy.id}`,
+        `Creating KEYCARD_OFFLINE access-credential for access-policy ${accessPolicy.id}`,
       );
       try {
         const keycardDataOnCardResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
           });
         createdAccessCredentials.push(keycardDataOnCardResponse.data);
         accessCredentialResults.push({
           success: true,
           accessCredentialId: keycardDataOnCardResponse.data.id,
           accessCredentialType:
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
         });
       } catch (error) {
-        const errorMessage = error?.message || 'Unknown error';
-        this.logger.error(
-          'StaffGenerateUserAccessCredentialsUseCase',
-          `Failed to create ACCESS_KEYCARD_DATA_ON_CARD access-credential: ${errorMessage}`,
-        );
-        accessCredentialResults.push({
-          success: false,
-          accessCredentialType:
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
-          error: errorMessage,
-        });
-        throw new BadRequestException(
-          `Failed to create ACCESS_KEYCARD_DATA_ON_CARD access-credential: ${errorMessage}. Stopping access-credential generation.`,
+        this.recordCredentialFailure(
+          accessCredentialResults,
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+          error,
         );
       }
+    }
+
+    const hasSuccess = accessCredentialResults.some(result => result.success);
+    const hasFailure = accessCredentialResults.some(result => !result.success);
+    if (!hasSuccess && hasFailure) {
+      throw new BadRequestException(
+        'Failed to create all requested access-credentials. See accessCredentialResults for details.',
+      );
     }
 
     return {
@@ -426,5 +440,23 @@ export class StaffGenerateUserAccessCredentialsUseCase {
       }
       throw error;
     }
+  }
+
+  private recordCredentialFailure(
+    accessCredentialResults: AccessCredentialResult[],
+    accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
+    error: unknown,
+  ): void {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    this.logger.warn(
+      'StaffGenerateUserAccessCredentialsUseCase',
+      `Failed to create ${accessCredentialType} access-credential: ${errorMessage}`,
+    );
+    accessCredentialResults.push({
+      success: false,
+      accessCredentialType,
+      error: errorMessage,
+    });
   }
 }

@@ -95,10 +95,38 @@
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
+const { resolveBuildingForTests } = require('./helpers/e2e-buildings');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
 const DEFAULT_EXTENSION = 'STAFF';
+
+function profileHasUser(data, userId) {
+  if (!data || userId == null) return false;
+  if (Array.isArray(data.users)) {
+    return data.users.some(u => u.id === userId);
+  }
+  return Array.isArray(data.userIds) && data.userIds.includes(userId);
+}
+
+function profileHasSpace(data, spaceId) {
+  if (!data || spaceId == null) return false;
+  if (Array.isArray(data.spaces)) {
+    return data.spaces.some(s => s.id === spaceId);
+  }
+  return Array.isArray(data.spaceIds) && data.spaceIds.includes(spaceId);
+}
+
+function profileRelationsEmpty(data) {
+  if (!data) return false;
+  const spacesEmpty =
+    (!data.spaces || data.spaces.length === 0) &&
+    (!data.spaceIds || data.spaceIds.length === 0);
+  const usersEmpty =
+    (!data.users || data.users.length === 0) &&
+    (!data.userIds || data.userIds.length === 0);
+  return spacesEmpty && usersEmpty;
+}
 
 async function runTests() {
   printHeader('Exhaustive Profiles E2E Tests');
@@ -156,28 +184,27 @@ async function runTests() {
   log('[SETUP] Create Zone, Floor, and Space', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
+  const building = await resolveBuildingForTests({
+    makeRequest,
+    authHeaders: token => ({
+      'x-tenant-id': TENANT_ID,
+      Authorization: `Bearer ${token}`,
+    }),
+    token: adminToken,
+    namePrefix: 'TestBuilding',
+  });
+
   // Create Building
   logTest('POST /v1/buildings - Create Building');
-  try {
-    const response = await makeRequest('POST', '/v1/buildings', {
-      headers: {
-        'x-tenant-id': TENANT_ID,
-        'Authorization': `Bearer ${adminToken}`,
-      },
-      body: {
-        name: `TestBuilding_${Date.now()}`,
-        description: 'Test building for profile testing',
-      },
-    });
-
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdBuildingId = response.body.data.id;
-      logPass(`Building created successfully with ID: ${createdBuildingId}`);
-    } else {
-      logFail('Create building', `Expected 201, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create building', error.message);
+  if (building.id) {
+    createdBuildingId = building.id;
+    logPass(
+      building.created
+        ? `Building created successfully with ID: ${createdBuildingId}`
+        : `Using existing building ID: ${createdBuildingId} (max active reached)`,
+    );
+  } else {
+    logFail('Create building', 'Expected 201 or reusable building, received none');
   }
 
   // Create Floor
@@ -322,8 +349,10 @@ async function runTests() {
           },
         });
 
-        if (getResponse.status === 200 && getResponse.body.data && getResponse.body.data.spaces) {
-          const spaceIds = getResponse.body.data.spaces.map(s => s.id);
+        if (getResponse.status === 200 && getResponse.body.data && createdSpaceId) {
+          const spaceIds = getResponse.body.data.spaces
+            ? getResponse.body.data.spaces.map(s => s.id)
+            : getResponse.body.data.spaceIds || [];
           if (spaceIds.includes(createdSpaceId)) {
             logPass(`Verified: Space ID ${createdSpaceId} is in profile`);
           } else {
@@ -371,8 +400,8 @@ async function runTests() {
         });
 
         if (getResponse.status === 200 && getResponse.body.data) {
-          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
-          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          const hasUser = profileHasUser(getResponse.body.data, createdUserId);
+          const hasSpace = profileHasSpace(getResponse.body.data, createdSpaceId);
           
           if (hasUser && hasSpace) {
             logPass(`Verified: User ID ${createdUserId} added, Space ID ${createdSpaceId} preserved`);
@@ -422,13 +451,10 @@ async function runTests() {
         });
 
         if (getResponse.status === 200 && getResponse.body.data) {
-          const spacesEmpty = !getResponse.body.data.spaces || getResponse.body.data.spaces.length === 0;
-          const usersEmpty = !getResponse.body.data.users || getResponse.body.data.users.length === 0;
-          
-          if (spacesEmpty && usersEmpty) {
+          if (profileRelationsEmpty(getResponse.body.data)) {
             logPass('Verified: Both space and user removed');
           } else {
-            logFail('Verify relations removed', `Spaces empty: ${spacesEmpty}, Users empty: ${usersEmpty}`);
+            logFail('Verify relations removed', 'Relations still present after clear');
           }
         }
       } else {
@@ -495,8 +521,8 @@ async function runTests() {
         });
 
         if (getResponse.status === 200 && getResponse.body.data) {
-          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
-          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          const hasUser = profileHasUser(getResponse.body.data, createdUserId);
+          const hasSpace = profileHasSpace(getResponse.body.data, createdSpaceId);
           
           if (hasUser && hasSpace) {
             logPass(`Verified: Both user and space persist after sequential updates`);
@@ -546,8 +572,8 @@ async function runTests() {
         });
 
         if (getResponse.status === 200 && getResponse.body.data) {
-          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
-          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          const hasUser = profileHasUser(getResponse.body.data, createdUserId);
+          const hasSpace = profileHasSpace(getResponse.body.data, createdSpaceId);
           
           if (hasUser && hasSpace) {
             logPass('Verified: User and space relations preserved after name update');
@@ -961,8 +987,8 @@ async function runTests() {
         });
 
         if (getResponse.status === 200 && getResponse.body.data) {
-          const hasUser = getResponse.body.data.users && getResponse.body.data.users.some(u => u.id === createdUserId);
-          const hasSpace = getResponse.body.data.spaces && getResponse.body.data.spaces.some(s => s.id === createdSpaceId);
+          const hasUser = profileHasUser(getResponse.body.data, createdUserId);
+          const hasSpace = profileHasSpace(getResponse.body.data, createdSpaceId);
           
           if (hasUser && hasSpace) {
             logPass('Verified: Relations preserved after description update');

@@ -60,20 +60,20 @@ export class CreateLockSlotRecordUseCase {
       case 3:
       case 12:
       case 128:
-        lockSlotRecordkeyType =
-          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY;
+        lockSlotRecordkeyType = ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY;
         break;
       case 4:
       case 104:
       case 112:
       case 138:
-        lockSlotRecordkeyType = ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE;
+        lockSlotRecordkeyType =
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE;
         break;
       case 7:
       case 117:
       case 139:
         lockSlotRecordkeyType =
-          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD;
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE;
         break;
       // Fingerprint and wristband are not in ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM
       // They will remain null and won't be linked to a accessKey
@@ -105,14 +105,29 @@ export class CreateLockSlotRecordUseCase {
     let key: AccessKey | null = null;
 
     if (lockSlotRecordkeyType && keyboardPwd) {
-      try {
-        const keyResponse = await this.getAccessKeyUseCase.execute({
-          type: lockSlotRecordkeyType,
-          value: keyboardPwd,
-        });
-        key = keyResponse.data;
-      } catch {
-        // AccessKey not found, continue without it
+      const pinCodeTypes = [
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+      ];
+
+      const typesToSearch =
+        lockSlotRecordkeyType ===
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
+          ? pinCodeTypes
+          : [lockSlotRecordkeyType];
+
+      for (const keyType of typesToSearch) {
+        try {
+          const keyResponse = await this.getAccessKeyUseCase.execute({
+            type: keyType,
+            value: keyboardPwd,
+          });
+          key = keyResponse.data;
+          lockSlotRecordkeyType = keyType;
+          break;
+        } catch {
+          // Try next pin code type or continue without key
+        }
       }
     }
 

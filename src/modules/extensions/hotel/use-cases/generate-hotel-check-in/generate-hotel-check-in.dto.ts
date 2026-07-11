@@ -110,7 +110,7 @@ export class GenerateHotelCheckInDto {
 
   @ApiPropertyOptional({
     description:
-      'Access access-credential types to create for this reservation (e.g. MOBILE_ACCESS_KEY, PIN_CODE).',
+      'Access access-credential types to create for this reservation (e.g. MOBILE_KEY, PIN_CODE_ONLINE, PIN_CODE_OFFLINE).',
     enum: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
     isArray: true,
   })
@@ -124,7 +124,7 @@ export class GenerateHotelCheckInDto {
 
   @ApiPropertyOptional({
     description:
-      'Card UID for ACCESS_KEYCARD_DATA_ON_LOCK. Required when that type is included in accessCredentialTypes.',
+      'Card UID for KEYCARD_ONLINE. Required when that type is included in accessCredentialTypes.',
     type: String,
     example: '3C65D3C2',
   })

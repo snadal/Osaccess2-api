@@ -34,8 +34,7 @@ export function findMobileAccessCredential(
   return (
     credentials?.find(
       credential =>
-        credential?.type ===
-          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY &&
+        credential?.type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY &&
         credential?.isActive !== false,
     ) ?? null
   );

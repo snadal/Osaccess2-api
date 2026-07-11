@@ -79,18 +79,23 @@ function makeAccessCredential(type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM): any {
   return { id: 5, type };
 }
 
+interface TypeUseCaseOverrides {
+  keycardOfflineFails?: boolean;
+  keycardOnlineFails?: boolean;
+  mobileKeyFails?: boolean;
+  pinCodeOnlineFails?: boolean;
+  pinCodeOfflineFails?: boolean;
+  deleteKeycardOfflineUseCase?: ReturnType<typeof makeTypeUseCase>;
+  deleteKeycardOnlineUseCase?: ReturnType<typeof makeTypeUseCase>;
+  deleteMobileKeyUseCase?: ReturnType<typeof makeTypeUseCase>;
+  deletePinCodeOnlineUseCase?: ReturnType<typeof makeTypeUseCase>;
+  deletePinCodeOfflineUseCase?: ReturnType<typeof makeTypeUseCase>;
+}
+
 function makeUseCase(
   key: any,
   accessCredential: any,
-  {
-    mobileAccessKeyFails = false,
-    keycardFails = false,
-    pinFails = false,
-  }: {
-    mobileAccessKeyFails?: boolean;
-    keycardFails?: boolean;
-    pinFails?: boolean;
-  } = {},
+  overrides: TypeUseCaseOverrides = {},
 ) {
   (RepositoryUtils.getEntityByFieldName as jest.Mock).mockResolvedValue(key);
   return new DeleteAccessKeyUseCase(
@@ -98,9 +103,16 @@ function makeUseCase(
     makeRepositoryService() as any,
     mockLogger,
     makeGetAccessCredentialUseCase(accessCredential) as any,
-    makeTypeUseCase(keycardFails) as any, // deleteAccessKeycardDataOnLockUseCase
-    makeTypeUseCase(mobileAccessKeyFails) as any, // deleteMobileAccessKeyUseCase
-    makeTypeUseCase(pinFails) as any, // deletePinCodeUseCase
+    (overrides.deleteKeycardOfflineUseCase ??
+      makeTypeUseCase(overrides.keycardOfflineFails)) as any,
+    (overrides.deleteKeycardOnlineUseCase ??
+      makeTypeUseCase(overrides.keycardOnlineFails)) as any,
+    (overrides.deleteMobileKeyUseCase ??
+      makeTypeUseCase(overrides.mobileKeyFails)) as any,
+    (overrides.deletePinCodeOnlineUseCase ??
+      makeTypeUseCase(overrides.pinCodeOnlineFails)) as any,
+    (overrides.deletePinCodeOfflineUseCase ??
+      makeTypeUseCase(overrides.pinCodeOfflineFails)) as any,
   );
 }
 
@@ -114,38 +126,28 @@ describe('DeleteAccessKeyUseCase.invokeExternalInvalidation', () => {
   it('returns remoteSucceeded: false immediately when access-key is not recorded', async () => {
     const useCase = makeUseCase(
       makeAccessKey({ isRecorded: false }),
-      makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      ),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
     );
     const key = makeAccessKey({ isRecorded: false });
     const result = await useCase.invokeExternalInvalidation(
       key,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     );
     expect(result).toEqual({ remoteSucceeded: false });
   });
 
-  it('calls deleteMobileAccessKeyUseCase for MOBILE_ACCESS_KEY and returns remoteSucceeded: true', async () => {
+  it('calls deleteMobileKeyUseCase for MOBILE_KEY and returns remoteSucceeded: true', async () => {
     const deleteMobile = makeTypeUseCase();
-    const useCase = new DeleteAccessKeyUseCase(
-      mockRequestContext,
-      makeRepositoryService() as any,
-      mockLogger,
-      makeGetAccessCredentialUseCase(
-        makeAccessCredential(
-          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-        ),
-      ) as any,
-      makeTypeUseCase() as any,
-      deleteMobile as any,
-      makeTypeUseCase() as any,
+    const useCase = makeUseCase(
+      makeAccessKey(),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
+      { deleteMobileKeyUseCase: deleteMobile },
     );
 
     const key = makeAccessKey();
     const result = await useCase.invokeExternalInvalidation(
       key,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     );
 
     expect(result.remoteSucceeded).toBe(true);
@@ -153,69 +155,89 @@ describe('DeleteAccessKeyUseCase.invokeExternalInvalidation', () => {
     expect(key.invalidationTime).toBeDefined();
   });
 
-  it('calls deleteAccessKeycardDataOnLockUseCase for ACCESS_KEYCARD_DATA_ON_LOCK', async () => {
-    const deleteAccessKeycard = makeTypeUseCase();
-    const useCase = new DeleteAccessKeyUseCase(
-      mockRequestContext,
-      makeRepositoryService() as any,
-      mockLogger,
-      makeGetAccessCredentialUseCase(
-        makeAccessCredential(
-          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
-        ),
-      ) as any,
-      deleteAccessKeycard as any,
-      makeTypeUseCase() as any,
-      makeTypeUseCase() as any,
+  it('calls deleteKeycardOfflineUseCase for KEYCARD_OFFLINE', async () => {
+    const deleteKeycardOffline = makeTypeUseCase();
+    const useCase = makeUseCase(
+      makeAccessKey(),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE),
+      { deleteKeycardOfflineUseCase: deleteKeycardOffline },
     );
 
     const key = makeAccessKey();
     const result = await useCase.invokeExternalInvalidation(
       key,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
     );
 
     expect(result.remoteSucceeded).toBe(true);
-    expect(deleteAccessKeycard.execute).toHaveBeenCalledWith({ id: key.id });
+    expect(deleteKeycardOffline.execute).toHaveBeenCalledWith({ id: key.id });
   });
 
-  it('calls deletePinCodeUseCase for PIN_CODE', async () => {
-    const deletePin = makeTypeUseCase();
-    const useCase = new DeleteAccessKeyUseCase(
-      mockRequestContext,
-      makeRepositoryService() as any,
-      mockLogger,
-      makeGetAccessCredentialUseCase(
-        makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE),
-      ) as any,
-      makeTypeUseCase() as any,
-      makeTypeUseCase() as any,
-      deletePin as any,
+  it('calls deleteKeycardOnlineUseCase for KEYCARD_ONLINE', async () => {
+    const deleteKeycardOnline = makeTypeUseCase();
+    const useCase = makeUseCase(
+      makeAccessKey(),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE),
+      { deleteKeycardOnlineUseCase: deleteKeycardOnline },
     );
 
     const key = makeAccessKey();
     const result = await useCase.invokeExternalInvalidation(
       key,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
     );
 
     expect(result.remoteSucceeded).toBe(true);
-    expect(deletePin.execute).toHaveBeenCalledWith({ id: key.id });
+    expect(deleteKeycardOnline.execute).toHaveBeenCalledWith({ id: key.id });
+  });
+
+  it('calls deletePinCodeOnlineUseCase for PIN_CODE_ONLINE', async () => {
+    const deletePinOnline = makeTypeUseCase();
+    const useCase = makeUseCase(
+      makeAccessKey(),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE),
+      { deletePinCodeOnlineUseCase: deletePinOnline },
+    );
+
+    const key = makeAccessKey();
+    const result = await useCase.invokeExternalInvalidation(
+      key,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+    );
+
+    expect(result.remoteSucceeded).toBe(true);
+    expect(deletePinOnline.execute).toHaveBeenCalledWith({ id: key.id });
+  });
+
+  it('calls deletePinCodeOfflineUseCase for PIN_CODE_OFFLINE', async () => {
+    const deletePinOffline = makeTypeUseCase();
+    const useCase = makeUseCase(
+      makeAccessKey(),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE),
+      { deletePinCodeOfflineUseCase: deletePinOffline },
+    );
+
+    const key = makeAccessKey();
+    const result = await useCase.invokeExternalInvalidation(
+      key,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+    );
+
+    expect(result.remoteSucceeded).toBe(true);
+    expect(deletePinOffline.execute).toHaveBeenCalledWith({ id: key.id });
   });
 
   it('returns remoteSucceeded: false with error when sub-use-case throws', async () => {
     const useCase = makeUseCase(
       makeAccessKey(),
-      makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      ),
-      { mobileAccessKeyFails: true },
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
+      { mobileKeyFails: true },
     );
 
     const key = makeAccessKey();
     const result = await useCase.invokeExternalInvalidation(
       key,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     );
 
     expect(result.remoteSucceeded).toBe(false);
@@ -225,9 +247,7 @@ describe('DeleteAccessKeyUseCase.invokeExternalInvalidation', () => {
   it('returns remoteSucceeded: false for unknown access-credential type', async () => {
     const useCase = makeUseCase(
       makeAccessKey(),
-      makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      ),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
     );
     const key = makeAccessKey();
     const result = await useCase.invokeExternalInvalidation(
@@ -253,9 +273,7 @@ describe('DeleteAccessKeyUseCase.execute', () => {
     (RepositoryUtils.getEntityByFieldName as jest.Mock).mockResolvedValue(null);
     const useCase = makeUseCase(
       null,
-      makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      ),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
     );
     await expect(useCase.execute({ id: 99 })).rejects.toThrow(
       BadRequestException,
@@ -277,6 +295,8 @@ describe('DeleteAccessKeyUseCase.execute', () => {
       makeTypeUseCase() as any,
       makeTypeUseCase() as any,
       makeTypeUseCase() as any,
+      makeTypeUseCase() as any,
+      makeTypeUseCase() as any,
     );
     await expect(useCase.execute({ id: 1 })).rejects.toThrow(
       'AccessCredential not found',
@@ -288,9 +308,7 @@ describe('DeleteAccessKeyUseCase.execute', () => {
     (RepositoryUtils.getEntityByFieldName as jest.Mock).mockResolvedValue(key);
     const useCase = makeUseCase(
       key,
-      makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      ),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
     );
 
     await useCase.execute({ id: 10 });
@@ -307,12 +325,8 @@ describe('DeleteAccessKeyUseCase.execute', () => {
     (RepositoryUtils.getEntityByFieldName as jest.Mock).mockResolvedValue(key);
     const useCase = makeUseCase(
       key,
-      makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      ),
-      {
-        mobileAccessKeyFails: true,
-      },
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
+      { mobileKeyFails: true },
     );
 
     await useCase.execute({ id: 10 });
@@ -328,9 +342,7 @@ describe('DeleteAccessKeyUseCase.execute', () => {
     (RepositoryUtils.getEntityByFieldName as jest.Mock).mockResolvedValue(key);
     const useCase = makeUseCase(
       key,
-      makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
-      ),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY),
     );
 
     const result = await useCase.execute({ id: 10 });

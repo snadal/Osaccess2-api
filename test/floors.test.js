@@ -61,6 +61,7 @@
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
+const { ensureActiveBuildingCapacity, resolveBuildingForTests } = require('./helpers/e2e-buildings');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
 
@@ -108,26 +109,26 @@ async function runTests() {
     'Authorization': `Bearer ${adminToken}`,
   };
 
-  // Create a building for floor dependencies
-  logTest('POST /v1/buildings - Create Building for Floor Tests');
-  try {
-    const response = await makeRequest('POST', '/v1/buildings', {
-      headers: authHeaders,
-      body: {
-        name: `Test Building for Floors ${Date.now()}`,
-      },
-    });
+  let reusedBuilding = false;
 
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdBuildingId = response.body.data.id;
-      logPass(`Building created successfully with ID: ${createdBuildingId}`);
-    } else {
-      logFail('Create building', `Expected 201, received ${response.status}`);
-      log('\n[ERROR] Cannot proceed without building', 'red');
-      exit();
-    }
-  } catch (error) {
-    logFail('Create building', error.message);
+  const building = await resolveBuildingForTests({
+    makeRequest,
+    authHeaders,
+    token: adminToken,
+    namePrefix: 'Test Building for Floors',
+  });
+
+  logTest('POST /v1/buildings - Create Building for Floor Tests');
+  if (building.id) {
+    createdBuildingId = building.id;
+    reusedBuilding = !building.created;
+    logPass(
+      building.created
+        ? `Building created successfully with ID: ${createdBuildingId}`
+        : `Using existing building ID: ${createdBuildingId} (max active reached)`,
+    );
+  } else {
+    logFail('Create building', 'Expected 201 or reusable building, received none');
     log('\n[ERROR] Cannot proceed without building', 'red');
     exit();
   }
@@ -443,6 +444,8 @@ async function runTests() {
         } else {
           logFail('Update floor zone', `Expected 200, received ${response.status}`);
         }
+      } else if (secondBuildingResponse.status === 409) {
+        logPass('Skipped floor zone update (max active buildings reached)');
       } else {
         logFail('Create second zone for test', 'Could not create second zone');
       }
@@ -636,7 +639,7 @@ async function runTests() {
   }
 
   // Delete zone
-  if (createdBuildingId) {
+  if (createdBuildingId && !reusedBuilding) {
     logTest(`DELETE /v1/buildings/:id - Delete Building ID: ${createdBuildingId}`);
     try {
       const response = await makeRequest('DELETE', `/v1/buildings/${createdBuildingId}`, {

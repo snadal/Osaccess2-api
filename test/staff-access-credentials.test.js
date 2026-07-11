@@ -2,7 +2,7 @@
  * Staff Management Access Credentials E2E Tests
  * Tests /v1/extensions/staff/access-credentials
  *
- * Types: ACCESS_KEYCARD_DATA_ON_CARD, ACCESS_KEYCARD_DATA_ON_LOCK, MOBILE_ACCESS_KEY, PIN_CODE
+ * Types: KEYCARD_OFFLINE, KEYCARD_ONLINE, MOBILE_KEY, PIN_CODE_ONLINE, PIN_CODE_OFFLINE
  *
  * Covers:
  *  - CRUD: create, get, update, delete
@@ -16,6 +16,14 @@
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
+
+const RELATION_ID_FIELDS = new Set([
+  'buildingIds',
+  'floorIds',
+  'spaceIds',
+  'subSpaceIds',
+  'keyIds',
+]);
 
 const {
   log,
@@ -89,7 +97,7 @@ async function runTests() {
     try {
       const r = await makeRequest('POST', BASE, {
         headers: auth(),
-        body: { accessPolicyId, type: 'PIN_CODE' },
+        body: { accessPolicyId, type: 'PIN_CODE_ONLINE' },
       });
       if (r.status === 201 && r.body.data?.id) {
         createdId = r.body.data.id;
@@ -105,60 +113,77 @@ async function runTests() {
       logFail('Create PIN_CODE', e.message);
     }
 
-    logTest(`POST ${BASE} - Create MOBILE_ACCESS_KEY credential`);
+    logTest(`POST ${BASE} - Create MOBILE_KEY credential`);
     try {
       const r = await makeRequest('POST', BASE, {
         headers: auth(),
-        body: { accessPolicyId, type: 'MOBILE_ACCESS_KEY' },
+        body: { accessPolicyId, type: 'MOBILE_KEY' },
       });
       if (r.status === 201 && r.body.data?.id) {
         if (!createdId) createdId = r.body.data.id;
-        logPass(`MOBILE_ACCESS_KEY created (id=${r.body.data.id})`);
+        logPass(`MOBILE_KEY created (id=${r.body.data.id})`);
       } else if (r.status === 422 || r.status === 400 || r.status === 409) {
-        logPass(`MOBILE_ACCESS_KEY rejected (${r.status})`);
+        logPass(`MOBILE_KEY rejected (${r.status})`);
       } else {
-        logFail('Create MOBILE_ACCESS_KEY', r, '201');
+        logFail('Create MOBILE_KEY', r, '201');
       }
     } catch (e) {
-      logFail('Create MOBILE_ACCESS_KEY', e.message);
+      logFail('Create MOBILE_KEY', e.message);
     }
 
-    logTest(`POST ${BASE} - Create ACCESS_KEYCARD_DATA_ON_CARD credential`);
+    logTest(`POST ${BASE} - Create KEYCARD_OFFLINE credential`);
     try {
       const r = await makeRequest('POST', BASE, {
         headers: auth(),
-        body: { accessPolicyId, type: 'ACCESS_KEYCARD_DATA_ON_CARD' },
+        body: { accessPolicyId, type: 'KEYCARD_OFFLINE' },
       });
       if (r.status === 201 && r.body.data?.id) {
-        logPass(`ACCESS_KEYCARD_DATA_ON_CARD created (id=${r.body.data.id})`);
+        logPass(`KEYCARD_OFFLINE created (id=${r.body.data.id})`);
       } else if (r.status === 422 || r.status === 400 || r.status === 409) {
-        logPass(`ACCESS_KEYCARD_DATA_ON_CARD rejected (${r.status})`);
+        logPass(`KEYCARD_OFFLINE rejected (${r.status})`);
       } else {
-        logFail('Create ACCESS_KEYCARD_DATA_ON_CARD', r, '201');
+        logFail('Create KEYCARD_OFFLINE', r, '201');
       }
     } catch (e) {
-      logFail('Create ACCESS_KEYCARD_DATA_ON_CARD', e.message);
+      logFail('Create KEYCARD_OFFLINE', e.message);
     }
 
-    logTest(`POST ${BASE} - Create ACCESS_KEYCARD_DATA_ON_LOCK with value`);
+    logTest(`POST ${BASE} - Create KEYCARD_ONLINE with value`);
     try {
       const r = await makeRequest('POST', BASE, {
         headers: auth(),
         body: {
           accessPolicyId,
-          type: 'ACCESS_KEYCARD_DATA_ON_LOCK',
+          type: 'KEYCARD_ONLINE',
           value: `UID_${Date.now().toString(16).toUpperCase()}`,
         },
       });
       if (r.status === 201 && r.body.data?.id) {
-        logPass(`ACCESS_KEYCARD_DATA_ON_LOCK created (id=${r.body.data.id})`);
+        logPass(`KEYCARD_ONLINE created (id=${r.body.data.id})`);
       } else if (r.status === 422 || r.status === 400 || r.status === 409) {
-        logPass(`ACCESS_KEYCARD_DATA_ON_LOCK rejected (${r.status})`);
+        logPass(`KEYCARD_ONLINE rejected (${r.status})`);
       } else {
-        logFail('Create ACCESS_KEYCARD_DATA_ON_LOCK', r, '201');
+        logFail('Create KEYCARD_ONLINE', r, '201');
       }
     } catch (e) {
-      logFail('Create ACCESS_KEYCARD_DATA_ON_LOCK', e.message);
+      logFail('Create KEYCARD_ONLINE', e.message);
+    }
+
+    logTest(`POST ${BASE} - Create PIN_CODE_OFFLINE credential`);
+    try {
+      const r = await makeRequest('POST', BASE, {
+        headers: auth(),
+        body: { accessPolicyId, type: 'PIN_CODE_OFFLINE' },
+      });
+      if (r.status === 201 && r.body.data?.id) {
+        logPass(`PIN_CODE_OFFLINE created (id=${r.body.data.id})`);
+      } else if (r.status === 422 || r.status === 400 || r.status === 409) {
+        logPass(`PIN_CODE_OFFLINE rejected (${r.status})`);
+      } else {
+        logFail('Create PIN_CODE_OFFLINE', r, '201');
+      }
+    } catch (e) {
+      logFail('Create PIN_CODE_OFFLINE', e.message);
     }
   }
 
@@ -210,7 +235,9 @@ async function runTests() {
     });
     if (r.status === 200 && Array.isArray(r.body.data)) {
       const allRestricted = r.body.data.every(item =>
-        Object.keys(item).every(k => k === 'id' || k === 'type'),
+        Object.keys(item).every(
+          k => k === 'id' || k === 'type' || RELATION_ID_FIELDS.has(k),
+        ),
       );
       if (r.body.data.length === 0 || allRestricted) {
         logPass(`fields=id,type: keys restricted`);
@@ -230,7 +257,7 @@ async function runTests() {
     if (r.status === 200 && Array.isArray(r.body.data)) {
       const allOnlyId = r.body.data.every(item => {
         const keys = Object.keys(item);
-        return keys.length === 1 && keys[0] === 'id';
+        return keys.every(k => k === 'id' || RELATION_ID_FIELDS.has(k));
       });
       if (r.body.data.length === 0 || allOnlyId) logPass('fields=id: only id returned');
       else logFail('Only id restriction', `Keys: [${Object.keys(r.body.data[0]).join(', ')}]`);
@@ -291,13 +318,13 @@ async function runTests() {
 
   // ── LIST — FILTER BY TYPE ──────────────────────────────────────────────────
 
-  logTest(`GET ${BASE}?types=PIN_CODE - Filter by type`);
+  logTest(`GET ${BASE}?types=PIN_CODE_ONLINE - Filter by type`);
   try {
-    const r = await makeRequest('GET', `${BASE}?types=PIN_CODE`, { headers: auth() });
+    const r = await makeRequest('GET', `${BASE}?types=PIN_CODE_ONLINE`, { headers: auth() });
     if (r.status === 200 && Array.isArray(r.body.data)) {
-      const allPinCode = r.body.data.every(item => !item.type || item.type === 'PIN_CODE');
-      if (allPinCode) logPass(`types=PIN_CODE: ${r.body.data.length} items`);
-      else logFail('Type filter not respected', `Found non-PIN_CODE items`);
+      const allPinCode = r.body.data.every(item => !item.type || item.type === 'PIN_CODE_ONLINE');
+      if (allPinCode) logPass(`types=PIN_CODE_ONLINE: ${r.body.data.length} items`);
+      else logFail('Type filter not respected', `Found non-PIN_CODE_ONLINE items`);
     } else {
       logFail('Filter by type', r, '200');
     }
@@ -305,9 +332,9 @@ async function runTests() {
     logFail('Filter by type', e.message);
   }
 
-  logTest(`GET ${BASE}?types=MOBILE_ACCESS_KEY&types=PIN_CODE - Filter by multiple types`);
+  logTest(`GET ${BASE}?types=MOBILE_KEY&types=PIN_CODE_ONLINE - Filter by multiple types`);
   try {
-    const r = await makeRequest('GET', `${BASE}?types=MOBILE_ACCESS_KEY&types=PIN_CODE`, {
+    const r = await makeRequest('GET', `${BASE}?types=MOBILE_KEY&types=PIN_CODE_ONLINE`, {
       headers: auth(),
     });
     if (r.status === 200 && Array.isArray(r.body.data)) {
@@ -362,11 +389,11 @@ async function runTests() {
       logFail('Get with fields', e.message);
     }
 
-    logTest(`GET ${BASE}/:id?include=accessPolicy&include=buildings - Get with include`);
+    logTest(`GET ${BASE}/:id?includeRelations=accessPolicy&includeRelations=buildings - Get with include`);
     try {
       const r = await makeRequest(
         'GET',
-        `${BASE}/${createdId}?include=accessPolicy&include=buildings`,
+        `${BASE}/${createdId}?includeRelations=accessPolicy&includeRelations=buildings`,
         { headers: auth() },
       );
       if (r.status === 200 && r.body.data?.id === createdId) {
@@ -411,7 +438,7 @@ async function runTests() {
   try {
     const r = await makeRequest('POST', BASE, {
       headers: auth(),
-      body: { type: 'PIN_CODE' },
+      body: { type: 'PIN_CODE_ONLINE' },
     });
     if (r.status === 400) {
       logPass('400 when accessPolicyId is missing');
@@ -441,7 +468,7 @@ async function runTests() {
   try {
     const r = await makeRequest('POST', BASE, {
       headers: auth(),
-      body: { accessPolicyId: 999999, type: 'PIN_CODE' },
+      body: { accessPolicyId: 999999, type: 'PIN_CODE_ONLINE' },
     });
     if (r.status === 422 || r.status === 404 || r.status === 400) {
       logPass(`Non-existent policy rejected (${r.status})`);
@@ -495,7 +522,7 @@ async function runTests() {
   try {
     const r = await makeRequest('POST', BASE, {
       headers: { 'x-tenant-id': TENANT_ID },
-      body: { accessPolicyId: 1, type: 'PIN_CODE' },
+      body: { accessPolicyId: 1, type: 'PIN_CODE_ONLINE' },
     });
     if (r.status === 401) {
       logPass('401 without token');

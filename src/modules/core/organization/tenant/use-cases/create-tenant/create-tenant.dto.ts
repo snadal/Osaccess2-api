@@ -62,6 +62,11 @@ export class CreateTenantDto {
   @IsString()
   externalLogServiceUrl?: string;
 
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useQueues?: boolean;
+
   // SETTINGS - OPTIONAL
 
   @IsOptional()

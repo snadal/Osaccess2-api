@@ -1,5 +1,57 @@
 # CHANGELOG
 
+## [1.3.3] 11/07/26
+
+### Added
+
+- **Colas online (`tenant.useQueues`):** aprovisionamiento asíncrono de credenciales `PIN_CODE_ONLINE` / `KEYCARD_ONLINE` vía `AccessProvisioningTask` (`online-access-key-provision`).
+- **Tenant API:** controladores `GetTenantController` y `UpdateTenantController` registrados en `TenantModule` (`GET/PUT /v1/tenant`).
+- **Protección IAM root/admin:** util `iam-root-protection.ts`; resolución de rol por `roleId` en delete/update user cuando la relación no viene cargada.
+- **Tests E2E:** `online-access-queues.test.js`; script `test/scripts/repair-root-user.js` para restaurar root parcial en dev.
+- **Helpers E2E:** `e2e-buildings.js` (`ensureActiveBuildingCapacity`, `resolveBuildingForTests`); preparación global de capacidad en `run-all.js`.
+
+### Changed
+
+- **`StaffCreateUserUseCase`:** respeta contraseña explícita en el DTO (no genera aleatoria ni envía email); auto-genera solo si falta password.
+- **`UpdateAccessPolicyUseCase`:** valida `validFrom < validTo` al actualizar fechas.
+- **`StaffGetAccessCredentialUseCase`:** resuelve `extension` cuando la respuesta usa field selection (evita 422 falso).
+- **`CreateSpaceUseCase`:** crea SubSpace DEFAULT inline (sin DI circular); re-lanza `ConflictException` correctamente.
+- **Tests E2E:** `rbac-rights` (40 tests, logins RBAC, wildcard building); `roles` (`includeUsers=true`); `users` (auto-password); field/`includeRelations` en staff access-*; `run-all` con `spawnSync` (Windows).
+
+### Fixed
+
+- **Root user:** no se puede borrar/actualizar sin rol cargado; mensaje 403 correcto en RBAC E2E.
+- **Facilities cascade delete/create:** inyección directa del use case hijo en la cadena delete (building → floor → space → sub-space → lock-slot → lock); SubSpace DEFAULT inline en `CreateSpaceUseCase`; validación duplicate DEFAULT vía count en BD.
+- **`ListSpacesUseCase`:** carga batch de nested children (`subSpaces.lockSlots.keys`) sin joins ambiguos.
+- **`run-all.js`:** suites no marcadas OK con 0 tests y fallos reales; exit code Windows post-`process.exit`.
+- **E2E staff create user:** login de usuarios de prueba con password conocida (`hasOSAccessAccount` + password explícita).
+- **E2E spaces/subspaces:** códigos de habitación dentro de rango `integer`; duplicate DEFAULT alineado con auto-creación en POST `/spaces`.
+
+## [1.3.2] 10/07/26
+
+### Added
+
+- **Access credentials — ONLINE/OFFLINE convention:** five types (`MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`, `KEYCARD_ONLINE`); type-specific models under `access-keys/models/` (create + delete per type).
+- **`DeletePinCodeOfflineUseCase`:** local invalidation for offline PIN keys (no Omnilock call).
+- **Migración `1779500000000`:** `MOBILE_ACCESS_KEY` → `MOBILE_KEY`; `SEND_MOBILE_ACCESS_KEYS` → `SEND_MOBILE_KEYS` en `email_template`.
+- **Documentación:** [`src/modules/core/access/ACCESS-CREDENTIALS.md`](src/modules/core/access/ACCESS-CREDENTIALS.md).
+- **Tests:** specs para `create/delete-pin-code-offline`, `hotel-generate-user-access-credentials`, routing ampliado en `delete-access-key` y `staff-generate`.
+
+### Changed
+
+- **Migración `1779400000000`:** `PIN_CODE` → `PIN_CODE_ONLINE`; keycard legacy types → `KEYCARD_OFFLINE` / `KEYCARD_ONLINE`; `down()` revierte sin colapsar `PIN_CODE_OFFLINE`.
+- **Generate DTOs (staff/hotel):** flags `createPinCodeOnline`, `createPinCodeOffline`, `createKeycardOnline`, `createKeycardOffline`, `createMobileKey`; alias deprecated `createPinCode`.
+- **Rutas HTTP:** `access-keys/mobile-key`, `access-keys/pin-code-online` (normalizadas).
+- **TT Lock offline lib:** mensajes de error y JSDoc en inglés.
+
+### Fixed
+
+- **`delete-access-key`:** cableado de `KEYCARD_OFFLINE` y `PIN_CODE_OFFLINE` en invalidación externa.
+- **Migración 177950:** registrada en `src/migrations/migrations.ts`.
+- **Staff generate:** reenvía `user.email` al crear `PIN_CODE_ONLINE` para envío de PIN por correo.
+- **create-access-credential:** email solo para `PIN_CODE_ONLINE` (no `PIN_CODE_OFFLINE` en check-in mixto).
+- **Staff generate:** continúa con tipos restantes ante fallo parcial; lanza error solo si fallan todos.
+
 ## [1.3.1] 07/07/26
 
 ### Added
@@ -69,7 +121,7 @@
 - **Credenciales / llaves:** fallos por `accessPolicy.isActive` undefined y `lockSlot.lock` no cargado en flujos de create key.
 - **Guest reservation:** página huésped sin puertas pese a reserva válida — filtrado de lock slots por llaves de la credencial móvil y enriquecimiento de `spaceId` en subespacios.
 - **Listados TypeORM:** referencias ambiguas (`column "X_id" is ambiguous`) y errores `missing FROM-clause` en queries con relaciones anidadas.
-- **Check-in hotel — credencial tarjeta vacía:** `ACCESS_KEYCARD_DATA_ON_CARD` fallaba con «There are no LockSlots with locks» al exigir `lock.externalId` sin relación hidratada; filtro alineado con `create-access-policy` / `create-ic-card` (`lockId`).
+- **Check-in hotel — credencial tarjeta vacía:** `KEYCARD_OFFLINE` fallaba con «There are no LockSlots with locks» al exigir `lock.externalId` sin relación hidratada; filtro alineado con `create-access-policy` / `create-ic-card` (`lockId`).
 - **Credenciales tarjeta (UPSM):** un único payload UPSM por credencial reutilizado en todas las keys (`create-access-credential`, `create-access-key`, `isCardUpsmPayloadJson`).
 - **`get-cardupsm-params`:** resolución de lock slots vía `GetLockSlotUseCase` en lugar de listado masivo (evita ambigüedad SQL tras carga diferida de `lock`).
 - **Locks — create:** PK duplicada y 500 al enlazar slot — no asignar `lockSlot` antes del `save`; limpieza de `lockId` obsoleto; conflicto solo con locks activos; reintentos tras fallo parcial podían dejar locks huérfanos en BD.

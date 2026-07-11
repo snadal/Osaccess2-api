@@ -72,7 +72,7 @@ function makeRepositoryService(repo = makeRepository()) {
 function makeAccessKey(overrides: Partial<any> = {}): any {
   return {
     id: 1,
-    type: 'MOBILE_ACCESS_KEY',
+    type: 'MOBILE_KEY',
     value: 'key-value',
     isActive: true,
     raw: 'sensitive-raw-data',
@@ -99,7 +99,7 @@ describe('GetAccessKeyUseCase — input validation', () => {
   it('throws BadRequestException when type is provided without value', async () => {
     const useCase = makeUseCase();
     await expect(
-      useCase.execute({ type: 'MOBILE_ACCESS_KEY' } as any),
+      useCase.execute({ type: 'MOBILE_KEY' } as any),
     ).rejects.toThrow(BadRequestException);
   });
 
@@ -126,7 +126,7 @@ describe('GetAccessKeyUseCase — input validation', () => {
     const useCase = makeUseCase();
     await expect(
       useCase.execute({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         value: 'key-value',
       }),
     ).resolves.toBeDefined();
@@ -163,7 +163,7 @@ describe('GetAccessKeyUseCase — key not found', () => {
     const useCase = makeUseCase();
     await expect(
       useCase.execute({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
         value: '1234',
       }),
     ).rejects.toThrow(NotFoundException);
@@ -176,10 +176,10 @@ describe('GetAccessKeyUseCase — key not found', () => {
     const useCase = makeUseCase();
     await expect(
       useCase.execute({
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
         value: '1234',
       }),
-    ).rejects.toThrow('PIN_CODE');
+    ).rejects.toThrow('PIN_CODE_ONLINE');
   });
 });
 

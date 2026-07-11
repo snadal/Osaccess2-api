@@ -1,4 +1,5 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import { GetTenantDto } from './get-tenant.dto';
@@ -11,6 +12,7 @@ export class GetTenantController {
 
   @Get('tenant')
   @Version('1')
+  @RequireRights('organization.tenant.read')
   async getTenant(@Query() getTenantDto: GetTenantDto): Promise<any> {
     const response = await this.getTenantUseCase.execute(getTenantDto);
 

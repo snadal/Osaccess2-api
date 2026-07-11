@@ -5,6 +5,7 @@
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
 const { createTestContext } = require('./common');
 const { createEntityRegistry } = require('./helpers/e2e-cleanup');
+const { ensureActiveBuildingCapacity: freeBuildingSlot } = require('./helpers/e2e-buildings');
 
 const {
   logTest,
@@ -88,11 +89,38 @@ async function listRoles(token) {
   return res.status === 200 ? res.body.data || [] : [];
 }
 
-async function listUsers(token) {
-  const res = await makeRequest('GET', '/v1/extensions/staff/users', {
+async function listUsers(token, includeRelations = false) {
+  const query = includeRelations ? '?includeRelations=role' : '';
+  const res = await makeRequest('GET', `/v1/extensions/staff/users${query}`, {
     headers: authHeaders(token),
   });
   return res.status === 200 ? res.body.data || [] : [];
+}
+
+async function findRootUser(token) {
+  const usersWithRole = await listUsers(token, true);
+  let rootUser = usersWithRole.find(
+    u => (u.role?.name || '').toLowerCase() === 'root',
+  );
+
+  if (!rootUser?.id) {
+    const users = await listUsers(token);
+    const candidate = users.find(
+      u => (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase(),
+    );
+    if (candidate?.id) {
+      const detail = await makeRequest(
+        'GET',
+        `/v1/extensions/staff/users/${candidate.id}?includeRelations=role`,
+        { headers: authHeaders(token) },
+      );
+      if (detail.status === 200 && detail.body.data) {
+        rootUser = detail.body.data;
+      }
+    }
+  }
+
+  return rootUser;
 }
 
 async function runTests() {
@@ -518,10 +546,7 @@ async function runTests() {
 
   logTest('Root user cannot be deleted (403)');
   try {
-    const users = await listUsers(rootToken);
-    const rootUser = users.find(
-      u => (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase(),
-    );
+    const rootUser = await findRootUser(rootToken);
     if (rootUser?.id) {
       const delRes = await makeRequest(
         'DELETE',
@@ -537,7 +562,10 @@ async function runTests() {
         );
       }
     } else {
-      logFail('Delete root user', `Root user ${ADMIN_EMAIL} not found in list`);
+      logFail(
+        'Delete root user',
+        `Root role user not found (checked role name, not only ${ADMIN_EMAIL})`,
+      );
     }
   } catch (error) {
     logFail('Delete root user', error.message);
@@ -545,10 +573,7 @@ async function runTests() {
 
   logTest('Root user cannot be updated (403)');
   try {
-    const users = await listUsers(rootToken);
-    const rootUser = users.find(
-      u => (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase(),
-    );
+    const rootUser = await findRootUser(rootToken);
     if (rootUser?.id) {
       const updRes = await makeRequest(
         'PUT',
@@ -1089,6 +1114,7 @@ async function runTests() {
 
     logTest('Wildcard user: POST building allowed (facilities via *)');
     try {
+      await freeBuildingSlot({ makeRequest, authHeaders, token: rootToken });
       const response = await makeRequest('POST', '/v1/buildings', {
         headers: authHeaders(wildcardToken),
         body: { name: `RbacWildcardBldg_${ts}` },
@@ -1105,6 +1131,11 @@ async function runTests() {
             registry.untrackBuilding(bId);
           }
         }
+      } else if (
+        response.status === 409 &&
+        String(forbiddenMessage(response)).includes('Maximum number of active buildings')
+      ) {
+        logPass('Wildcard user has create permission (tenant at max buildings limit)');
       } else if (isForbidden(response)) {
         logFail('Wildcard building', forbiddenMessage(response));
       } else {

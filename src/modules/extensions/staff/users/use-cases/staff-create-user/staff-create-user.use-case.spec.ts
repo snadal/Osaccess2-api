@@ -361,6 +361,34 @@ describe('StaffCreateUserUseCase — OSAccess account email', () => {
     );
   });
 
+  it('uses explicit password and skips credentials email when password is provided', async () => {
+    const createUserUseCase = makeCreateUserUseCase();
+    const selectEmailTemplateAndSendUseCase =
+      makeSelectEmailTemplateAndSendUseCase();
+    const postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase();
+    const useCase = makeUseCase(
+      undefined,
+      createUserUseCase,
+      makeCreateAccessPolicyUseCase(),
+      makeGetAccessProfileUseCase(),
+      selectEmailTemplateAndSendUseCase,
+      postEmailTemplateSendUseCase,
+    );
+
+    await useCase.execute({
+      name: 'Staff User',
+      email: 'staff@hotel.com',
+      password: 'KnownPassword123!',
+      hasOSAccessAccount: true,
+    });
+
+    expect(createUserUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ password: 'KnownPassword123!' }),
+    );
+    expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
+    expect(postEmailTemplateSendUseCase.execute).not.toHaveBeenCalled();
+  });
+
   it('throws BadRequestException when hasOSAccessAccount is true without email', async () => {
     const useCase = makeUseCase();
     await expect(

@@ -129,7 +129,7 @@ export class GenerateHotelCheckInUseCase {
     const spaceCode = spaces[0].code || subSpaces[0].space.code;
 
     const tenant = this.requestContext.tenant;
-    // Código simple tipo vuelo: 6 caracteres alfanuméricos (ej. AB3X9K).
+    // Flight-style reservation code: 6 alphanumeric characters (e.g. AB3X9K).
     const reservationCode =
       code ||
       (() => {
@@ -235,8 +235,8 @@ export class GenerateHotelCheckInUseCase {
     // CREATE REQUESTED ACCESS_CREDENTIALS
 
     const contactCredentialTypes = new Set([
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     ]);
 
     const createdAccessCredentials: AccessCredential[] = [];
@@ -252,8 +252,7 @@ export class GenerateHotelCheckInUseCase {
         }
 
         if (
-          type ===
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK &&
+          type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE &&
           !keycardUid?.trim()
         ) {
           this.logger.warn(
@@ -270,8 +269,7 @@ export class GenerateHotelCheckInUseCase {
               type,
               email: email || undefined,
               phoneNumber: phoneNumber || undefined,
-              ...(type ===
-                ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK &&
+              ...(type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE &&
               keycardUid?.trim()
                 ? { value: keycardUid.trim() }
                 : {}),

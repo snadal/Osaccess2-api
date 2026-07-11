@@ -29,7 +29,7 @@ export class GetAccessKeyController {
     @Param('value') value: string,
     @Query() getAccessKeyDto: GetAccessKeyDto,
   ): Promise<CommonSingleResponseDto<AccessKey>> {
-    getAccessKeyDto.type = ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE;
+    getAccessKeyDto.type = ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE;
     getAccessKeyDto.value = value;
     return await this.getAccessKeyUseCase.execute(getAccessKeyDto);
   }

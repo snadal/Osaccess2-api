@@ -81,12 +81,12 @@ export class CreateIcCardUseCase {
 
     if (
       accessCredential.type !==
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD &&
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE &&
       accessCredential.type !==
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK
+        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE
     ) {
       throw new BadRequestException(
-        'AccessCredential type must be access-keycardDataOnCard or access-keycardDataOnLock to create an IC card.',
+        'AccessCredential type must be keycardDataOnCard or keycardDataOnLock to create an IC card.',
       );
     }
 

@@ -208,7 +208,7 @@ function makeStubs({
 
 const BASE_DTO = {
   accessPolicyId: 1,
-  type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+  type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
 } as any;
 
 // ── required fields ───────────────────────────────────────────────────────────
@@ -296,7 +296,7 @@ describe('CreateAccessCredentialUseCase — entity loading', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
     });
 
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
@@ -373,7 +373,7 @@ describe('CreateAccessCredentialUseCase — access key creation', () => {
 describe('CreateAccessCredentialUseCase — email routing', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('sends email for Staff + PIN_CODE when email is provided in DTO', async () => {
+  it('sends email for Staff + PIN_CODE_ONLINE when email is provided in DTO', async () => {
     const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
@@ -387,7 +387,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       email: 'staff@test.com',
     });
 
@@ -396,7 +396,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     );
   });
 
-  it('sends email for Hotel + MOBILE_ACCESS_KEY when email is provided', async () => {
+  it('sends email for Hotel + MOBILE_KEY when email is provided', async () => {
     const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
@@ -410,7 +410,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
       email: 'guest@hotel.com',
     });
 
@@ -432,6 +432,27 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
   });
 
+  it('does not send email for PIN_CODE_OFFLINE even when email is provided', async () => {
+    const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'guest@hotel.com',
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+      email: 'guest@hotel.com',
+    });
+
+    expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
+  });
+
   it('does not fail credential creation when email sending throws', async () => {
     const { useCase } = makeStubs({ emailShouldThrow: true });
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
@@ -439,7 +460,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     await expect(
       useCase.execute({
         ...BASE_DTO,
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
         email: 'a@b.com',
       }),
     ).resolves.toBeDefined();
@@ -447,7 +468,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     expect(mockLogger.error).toHaveBeenCalled();
   });
 
-  it('falls back to owner email for Staff + MOBILE_ACCESS_KEY when dto email is missing', async () => {
+  it('falls back to owner email for Staff + MOBILE_KEY when dto email is missing', async () => {
     const ownerEmail = 'owner-staff@test.com';
     const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
@@ -462,7 +483,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
       email: null,
     });
 
@@ -471,7 +492,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     );
   });
 
-  it('does not send email for Hotel + MOBILE_ACCESS_KEY when dto email is missing', async () => {
+  it('does not send email for Hotel + MOBILE_KEY when dto email is missing', async () => {
     const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
@@ -485,14 +506,14 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
       email: null,
     });
 
     expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('uses generated PIN code (accessKey.value) in email content for PIN_CODE', async () => {
+  it('uses generated PIN code (accessKey.value) in email content for PIN_CODE_ONLINE', async () => {
     const generatedPin = '7777';
     const {
       useCase,
@@ -512,7 +533,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       email: 'staff@test.com',
     });
 
@@ -527,7 +548,65 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     );
   });
 
-  it('routes Hotel + PIN_CODE to HOTEL/SEND_PIN_CODES template', async () => {
+  it('uses dto value in email when PIN key has null value (queued provisioning)', async () => {
+    const dtoPin = '5555';
+    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+      keyResponse: { data: { id: 50, value: null, isRecorded: false } },
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner-staff@test.com',
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      email: 'staff@test.com',
+      value: dtoPin,
+    });
+
+    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          passwordApp: dtoPin,
+        }),
+      }),
+    );
+  });
+
+  it('sends empty passwordApp for PIN when key value is null and dto has no pin', async () => {
+    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+      keyResponse: { data: { id: 50, value: null, isRecorded: false } },
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner-staff@test.com',
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+        },
+      }),
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      email: 'staff@test.com',
+    });
+
+    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          passwordApp: '',
+        }),
+      }),
+    );
+  });
+
+  it('routes Hotel + PIN_CODE_ONLINE to HOTEL/SEND_PIN_CODES template', async () => {
     const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
@@ -541,7 +620,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       email: 'guest@hotel.com',
     });
 
@@ -562,7 +641,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     await expect(
       useCase.execute({
         ...BASE_DTO,
-        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
         email: 'staff@test.com',
       }),
     ).resolves.toBeDefined();
@@ -588,7 +667,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       email: 'x@test.com',
     });
 
@@ -612,7 +691,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
       email: 'owner-staff@test.com',
       value: fallbackValue,
     });
@@ -647,7 +726,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
 
     await useCase.execute({
       ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       email: 'owner-staff@test.com',
     });
 
@@ -700,7 +779,7 @@ describe('CreateAccessCredentialUseCase — template config helper', () => {
   it('returns null when no template mapping matches', () => {
     const { useCase } = makeStubs();
     const result = (useCase as any).getEmailTemplateConfig(
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
       true,
       false,
     );
@@ -711,7 +790,7 @@ describe('CreateAccessCredentialUseCase — template config helper', () => {
 
 // ── response ──────────────────────────────────────────────────────────────────
 
-describe('CreateAccessCredentialUseCase — ACCESS_KEYCARD_DATA_ON_CARD', () => {
+describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
   beforeEach(() => jest.clearAllMocks());
 
   const FULL_UPSM = {
@@ -738,7 +817,7 @@ describe('CreateAccessCredentialUseCase — ACCESS_KEYCARD_DATA_ON_CARD', () => 
 
     await useCase.execute({
       accessPolicyId: 1,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
     });
 
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledTimes(
@@ -763,6 +842,67 @@ describe('CreateAccessCredentialUseCase — ACCESS_KEYCARD_DATA_ON_CARD', () => 
   });
 });
 
+describe('CreateAccessCredentialUseCase — PIN_CODE_OFFLINE', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('creates one access key per lock slot without precomputed UPSM', async () => {
+    const {
+      useCase,
+      createAccessKeyUseCase,
+      getCardOsAccessCardUpsmParamsUseCase,
+    } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1), makeLockSlot(11, 2)],
+      keyResponse: { data: { id: 50, value: '4829103' } },
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      accessPolicyId: 1,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+    });
+
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).not.toHaveBeenCalled();
+    expect(createAccessKeyUseCase.execute).toHaveBeenCalledTimes(2);
+    expect(createAccessKeyUseCase.execute).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ lockSlotId: 10 }),
+    );
+    expect(createAccessKeyUseCase.execute).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ lockSlotId: 11 }),
+    );
+    expect(createAccessKeyUseCase.execute.mock.calls[0][0].value).toBeNull();
+    expect(createAccessKeyUseCase.execute.mock.calls[1][0].value).toBeNull();
+  });
+
+  it('collects keys with per-lock PIN values for multi-lock offline PIN', async () => {
+    const pinBySlot: Record<number, string> = { 10: '1111111', 11: '2222222' };
+    const { useCase, createAccessKeyUseCase } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1), makeLockSlot(11, 2)],
+    });
+    createAccessKeyUseCase.execute.mockImplementation(
+      ({ lockSlotId }: { lockSlotId: number }) =>
+        Promise.resolve({
+          data: { id: lockSlotId, value: pinBySlot[lockSlotId] },
+        }),
+    );
+    (RepositoryUtils.save as jest.Mock).mockImplementation(({ entity }) =>
+      Promise.resolve({ ...entity, id: 99 }),
+    );
+
+    const result = await useCase.execute({
+      accessPolicyId: 1,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+    });
+
+    expect(result.data.keys).toHaveLength(2);
+    expect(result.data.keys.map((k: { value: string }) => k.value)).toEqual([
+      '1111111',
+      '2222222',
+    ]);
+  });
+});
+
 describe('CreateAccessCredentialUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());
 
@@ -770,7 +910,7 @@ describe('CreateAccessCredentialUseCase — response', () => {
     const { useCase } = makeStubs();
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({
       id: 99,
-      type: 'PIN_CODE',
+      type: 'PIN_CODE_ONLINE',
     });
 
     const result = await useCase.execute(BASE_DTO);
@@ -790,5 +930,26 @@ describe('CreateAccessCredentialUseCase — response', () => {
 
     // Both keys have a value, so both are attached
     expect(result.data.keys).toHaveLength(2);
+  });
+
+  it('attaches keys with null value when online provisioning is pending', async () => {
+    const { useCase } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1), makeLockSlot(11, 2)],
+      keyResponse: {
+        data: { id: 50, value: null, isRecorded: false },
+      },
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    const result = await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+    });
+
+    expect(result.data.keys).toHaveLength(2);
+    expect(result.data.keys.every((key: any) => key.value === null)).toBe(true);
+    expect(result.data.keys.every((key: any) => key.isRecorded === false)).toBe(
+      true,
+    );
   });
 });

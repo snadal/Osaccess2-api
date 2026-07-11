@@ -9,6 +9,8 @@ Códigos HTTP esperados: **[HTTP_STATUS_CODES.md](./HTTP_STATUS_CODES.md)**.
 
 - Node.js 18+ (fetch nativo)
 - API en `http://localhost:56220` (o `API_URL`)
+- **OSAdmin** en `http://localhost:56210` (resolución de tenant)
+- PostgreSQL del tenant activo
 - Tenant y usuario root/admin según [`config.js`](./config.js)
 
 ## Comandos
@@ -48,7 +50,8 @@ test/
 ├── common.js              # makeRequest, logPass/Fail, resúmenes
 ├── run-all.js             # Orquestador + wait health + log/
 ├── helpers/
-│   └── e2e-cleanup.js     # Registry usuarios/roles/buildings → cleanup
+│   ├── e2e-buildings.js     # Capacidad edificios activos (max 5) + resolveBuildingForTests
+│   └── e2e-cleanup.js       # Registry usuarios/roles/buildings → cleanup
 ├── fixtures/
 │   └── e2e-role-rights.js # Rights válidos mínimos para POST roles
 ├── auth.test.js
@@ -64,8 +67,9 @@ test/
 ## `run-all.js`
 
 1. Espera `/v1/health` (hasta 30 s).
-2. Ejecuta suites en orden (spawn por archivo).
-3. Escribe resumen y `test/log/e2e-<timestamp>.txt`.
+2. Prepara capacidad de edificios activos (`ensureActiveBuildingCapacity`).
+3. Ejecuta suites en orden (`spawnSync` en Windows).
+4. Escribe resumen y `test/log/e2e-<timestamp>.txt`.
 
 **No incluye** (sin HTTP core activo): `incidence-reports.test.js`.
 
@@ -136,6 +140,9 @@ Los tests de “update con token del usuario creado” validan **403** si el rol
 | `staff-roles.test.js` | Roles + `rights` JSONB, protección Root/Admin |
 | `rbac-rights.test.js` | Enforcement 403, bypass, presets |
 | `staff-users.test.js` | Usuarios STAFF |
+| `staff-access-credentials.test.js` | Generación credenciales staff (`MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, keycards) |
+| `online-access-queues.test.js` | `tenant.useQueues`: keys online con `value=null`, tasks PENDING, offline sync |
+| `hotel-access-credentials.test.js` | Credenciales hotel / check-in |
 | `roles.test.js` | Core `/v1/roles` (requiere `rights` en POST) |
 | `buildings.test.js` / `spaces.test.js` | Facilities |
 
@@ -150,6 +157,9 @@ Los tests de “update con token del usuario creado” validan **403** si el rol
 | Síntoma | Causa habitual |
 |---------|----------------|
 | `fetch failed` | API caída o reiniciando (hot-reload); reintentar tras health 200 |
+| 503 login / tenant | OSAdmin caído o PostgreSQL inaccesible |
+| 409 max buildings (5) | Usar `resolveBuildingForTests` o liberar edificios inactivos |
+| 500 POST `/spaces` con `Date.now()` como code | `code` es `integer` PG — usar códigos &lt; 2^31 en tests |
 | 404 en CRUD usuarios | Ruta core; usar `/v1/extensions/staff/users` o hotel |
 | 404 en `.../staff/users/:id/password` | Usar `PUT /v1/users/:id/password` (core) |
 | 400 `property extension should not exist` | Quitar `extension` del body en endpoints Staff |
@@ -161,11 +171,29 @@ Los tests de “update con token del usuario creado” validan **403** si el rol
 | 404 tras test “change floor/space” | Revertir entidad antes de borrar floor/space temporal |
 | 403 update user con token propio | Falta `staff.users.update`; esperar 403 en test |
 | Health test falla forma | Usar `response.body`, no `response.data` |
+| Login 401 tras `npm run test:e2e` completo | `rbac-rights` pudo borrar root si la API no bloqueaba delete; restaurar tenant (ver abajo) |
 | Muchos fallos tras deploy | Ejecutar migraciones tenant; revisar `TENANT_ID` |
+
+### Restaurar tenant tras borrado accidental de root
+
+Si `POST /v1/extensions/iam/auth/login` devuelve `User not found` para `ADMIN_EMAIL`:
+
+1. Reinicia la API con el fix de protección root (`assertDeletableUserRole` + resolución por `roleId`).
+2. Re-seed del tenant (dev): `POST /v1/extensions/root/tenant/initialize` con el body del tenant (ver Swagger / `root-initialize-tenant.dto.ts`).
+3. Actualiza `ADMIN_PASSWORD` en `test/config.js` con la contraseña que devuelve el seed en logs de desarrollo.
+4. Vuelve a ejecutar `npm run test:e2e:online-queues:live` o la suite completa.
+
+Si el login **sí funciona** pero casi todo devuelve **403** (`Missing required rights`), el root quedó a medias en BD (`role_id` null y/o `deleted_at` set). Reparación rápida (local):
+
+```bash
+node test/scripts/repair-root-user.js
+```
+
+El script resuelve la BD del tenant vía OSAdmin (igual que runtime) y asigna rol `Root`, limpia `deleted_at` y activa el usuario.
 
 **Hallazgos detallados:** [RBAC-E2E.md — Hallazgos y trampas frecuentes](./RBAC-E2E.md#hallazgos-y-trampas-frecuentes-e2e).
 
-**Última pasada completa:** 28 archivos, 651 tests (`npm run test:e2e`).
+**Última pasada completa:** 29 archivos, 667 tests (`npm run test:e2e`).
 
 ## Tests Jest (no live)
 
@@ -177,5 +205,6 @@ npm run test:e2e:migrations     # alias migrations jest
 ## Enlaces
 
 - [RBAC en API](../src/modules/core/iam/rights/README.md)
+- [Access credentials](../src/modules/core/access/ACCESS-CREDENTIALS.md)
 - [RBAC E2E](./RBAC-E2E.md)
 - [README principal](../README.md)

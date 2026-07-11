@@ -23,6 +23,13 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 
 import { HotelGenerateUserAccessCredentialsDto } from './hotel-generate-user-access-credentials.dto';
 
+/**
+ * Generates access credentials for a hotel user.
+ *
+ * Similar to the staff flow but scoped to HOTEL extension users. Credential creation
+ * failures are logged as warnings and skipped rather than aborting the whole batch.
+ * `createPinCode` is a deprecated alias for `createPinCodeOnline`.
+ */
 @Injectable({ scope: Scope.REQUEST })
 export class HotelGenerateUserAccessCredentialsUseCase {
   constructor(
@@ -43,29 +50,34 @@ export class HotelGenerateUserAccessCredentialsUseCase {
     };
   }> {
     const {
-      createAccessKeycardDataOnCard,
-      createAccessKeycardDataOnLock,
-      createMobileAccessKey,
+      createKeycardOffline,
+      createKeycardOnline,
+      createMobileKey,
+      createPinCodeOnline: createPinCodeOnlineFlag,
       createPinCode,
+      createPinCodeOffline,
       keycardUid,
     } = dto;
+
+    const createPinCodeOnline = createPinCodeOnlineFlag || createPinCode;
 
     ValidationUtils.validateRequiredFields({ hotelUserId });
 
     if (
-      !createAccessKeycardDataOnCard &&
-      !createAccessKeycardDataOnLock &&
-      !createMobileAccessKey &&
-      !createPinCode
+      !createKeycardOffline &&
+      !createKeycardOnline &&
+      !createMobileKey &&
+      !createPinCodeOnline &&
+      !createPinCodeOffline
     ) {
       throw new UnprocessableEntityException(
-        'At least one access-credential type must be selected (createAccessKeycardDataOnCard, createAccessKeycardDataOnLock, createMobileAccessKey, createPinCode)',
+        'At least one access-credential type must be selected (createKeycardOffline, createKeycardOnline, createMobileKey, createPinCodeOnline, createPinCodeOffline)',
       );
     }
 
-    if (createAccessKeycardDataOnLock && !keycardUid?.trim()) {
+    if (createKeycardOnline && !keycardUid?.trim()) {
       throw new UnprocessableEntityException(
-        'access-keycardUid is required when createAccessKeycardDataOnLock is true. Obtain the card UID from the card reader (e.g. POST /card/uid) and send it as access-keycardUid.',
+        'keycardUid is required when createKeycardOnline is true. Obtain the card UID from the card reader (e.g. POST /card/uid) and send it as keycardUid.',
       );
     }
 
@@ -171,11 +183,11 @@ export class HotelGenerateUserAccessCredentialsUseCase {
 
     const createdAccessCredentials: AccessCredential[] = [];
 
-    if (createMobileAccessKey) {
+    if (createMobileKey) {
       try {
         const ekeyResponse = await this.createAccessCredentialUseCase.execute({
           accessPolicyId: user.ownedAccessPolicies[0].id,
-          type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+          type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
           extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
           email: user.email,
         });
@@ -188,46 +200,63 @@ export class HotelGenerateUserAccessCredentialsUseCase {
       }
     }
 
-    if (createPinCode) {
+    if (createPinCodeOnline) {
       try {
-        const passcodeResponse =
+        const pinCodeOnlineResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
-            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
           });
-        createdAccessCredentials.push(passcodeResponse.data);
+        createdAccessCredentials.push(pinCodeOnlineResponse.data);
       } catch (error) {
         this.logger.warn(
           'HotelGenerateUserAccessCredentialsUseCase',
-          `Failed to create Passcode access-credential: ${error.message}`,
+          `Failed to create PIN_CODE_ONLINE access-credential: ${error.message}`,
         );
       }
     }
 
-    if (createAccessKeycardDataOnCard) {
+    if (createPinCodeOffline) {
+      try {
+        const pinCodeOfflineResponse =
+          await this.createAccessCredentialUseCase.execute({
+            accessPolicyId: user.ownedAccessPolicies[0].id,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+          });
+        createdAccessCredentials.push(pinCodeOfflineResponse.data);
+      } catch (error) {
+        this.logger.warn(
+          'HotelGenerateUserAccessCredentialsUseCase',
+          `Failed to create PIN_CODE_OFFLINE access-credential: ${error.message}`,
+        );
+      }
+    }
+
+    if (createKeycardOffline) {
       try {
         const keycardDataOnCardResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
-            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
           });
         createdAccessCredentials.push(keycardDataOnCardResponse.data);
       } catch (error) {
         this.logger.warn(
           'HotelGenerateUserAccessCredentialsUseCase',
-          `Failed to create AccessKeycard Data On Card access-credential: ${error.message}`,
+          `Failed to create Keycard Offline access-credential: ${error.message}`,
         );
       }
     }
 
-    if (createAccessKeycardDataOnLock && keycardUid?.trim()) {
+    if (createKeycardOnline && keycardUid?.trim()) {
       try {
         const keycardDataOnLockResponse =
           await this.createAccessCredentialUseCase.execute({
             accessPolicyId: user.ownedAccessPolicies[0].id,
-            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
+            type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             value: keycardUid.trim(),
           });
@@ -235,7 +264,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
       } catch (error) {
         this.logger.warn(
           'HotelGenerateUserAccessCredentialsUseCase',
-          `Failed to create AccessKeycard Data On Lock access-credential: ${error.message}`,
+          `Failed to create Keycard Online access-credential: ${error.message}`,
         );
       }
     }

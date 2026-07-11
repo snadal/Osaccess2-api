@@ -72,7 +72,7 @@ function makeUseCase(repoService = makeRepositoryService()) {
 function makeCredential(overrides: Partial<any> = {}): any {
   return {
     id: 1,
-    type: 'ACCESS_KEYCARD_DATA_ON_CARD',
+    type: 'KEYCARD_OFFLINE',
     isActive: true,
     ...overrides,
   };
@@ -136,10 +136,10 @@ describe('ListAccessCredentialsUseCase — filters', () => {
       0,
     ]);
     const useCase = makeUseCase(repoService);
-    await useCase.execute({ types: ['PIN_CODE'] as any });
+    await useCase.execute({ types: ['PIN_CODE_ONLINE'] as any });
     expect(qb.andWhere).toHaveBeenCalledWith(
       expect.stringContaining('type IN'),
-      expect.objectContaining({ types: ['PIN_CODE'] }),
+      expect.objectContaining({ types: ['PIN_CODE_ONLINE'] }),
     );
   });
 

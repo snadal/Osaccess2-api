@@ -89,14 +89,15 @@ export class CreateAccessCredentialUseCase {
     }
 
     const supportedTypes = [
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     ];
     if (!supportedTypes.includes(type)) {
       throw new BadRequestException(
-        'Type not supported. Only ACCESS_KEYCARD_DATA_ON_CARD, ACCESS_KEYCARD_DATA_ON_LOCK, PIN_CODE and MOBILE_ACCESS_KEY are supported.',
+        'Type not supported. Only KEYCARD_OFFLINE, KEYCARD_ONLINE, PIN_CODE_ONLINE, PIN_CODE_OFFLINE and MOBILE_KEY are supported.',
       );
     }
 
@@ -211,9 +212,7 @@ export class CreateAccessCredentialUseCase {
     });
 
     let keycardUpsmValue: string | null = null;
-    if (
-      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD
-    ) {
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
       const upsmParams =
         await this.getCardOsAccessCardUpsmParamsUseCase.execute({
           lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
@@ -226,7 +225,7 @@ export class CreateAccessCredentialUseCase {
       savedAccessCredential.keyResult = keycardUpsmValue;
     }
 
-    // Create accessKeys for each lock slot
+    // Create one AccessKey per lock slot; CreateAccessKeyUseCase sets type + value per credential type.
     const keys: AccessKey[] = [];
     for (const lockSlot of lockSlotsWithLock) {
       try {
@@ -234,17 +233,11 @@ export class CreateAccessCredentialUseCase {
           accessCredentialId: savedAccessCredential.id,
           lockSlotId: lockSlot.id,
           value:
-            type ===
-            ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD
+            type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE
               ? keycardUpsmValue
               : value,
         });
-        // PIN codes need value for email; mobile keys are valid without lockData in response.
-        if (
-          keyResponse.data &&
-          (keyResponse.data.value ||
-            type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY)
-        ) {
+        if (keyResponse.data) {
           keys.push(keyResponse.data);
         }
       } catch (error) {
@@ -267,9 +260,9 @@ export class CreateAccessCredentialUseCase {
 
     // Email sending
     // Recipient rule:
-    // - PIN_CODE (Staff or Hotel): sent to DTO email (createAccessCredentialDto.email)
-    // - MOBILE_ACCESS_KEY + Staff: sent to accessPolicy owner email (accessPolicy.owner.email)
-    // - MOBILE_ACCESS_KEY + Hotel: sent to DTO email (createAccessCredentialDto.email)
+    // - PIN_CODE_ONLINE (Staff or Hotel): sent to DTO email
+    // - MOBILE_KEY + Staff: sent to DTO email or accessPolicy owner email
+    // - MOBILE_KEY + Hotel: sent to DTO email
     const ownerExtension = accessPolicy.owner?.extension;
     if (ownerExtension) {
       const isStaff =
@@ -277,15 +270,12 @@ export class CreateAccessCredentialUseCase {
       const isHotel =
         ownerExtension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL;
 
-      // Determine recipient () based on accessCredential type and user
       const emailToSend =
-        type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE
+        type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
           ? (email ?? null)
-          : type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY &&
-              isStaff
+          : type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY && isStaff
             ? (email ?? accessPolicy.owner?.email ?? null)
-            : type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY &&
-                isHotel
+            : type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY && isHotel
               ? (email ?? null)
               : null;
 
@@ -330,10 +320,10 @@ export class CreateAccessCredentialUseCase {
           }
 
           // Select template according to business rules:
-          // Staff + PIN_CODE -> STAFF/SEND_PIN_CODES
-          // Staff + MOBILE_ACCESS_KEY -> STAFF/SEND_MOBILE_ACCESS_KEYS
-          // Hotel + PIN_CODE -> HOTEL/SEND_PIN_CODES
-          // Hotel + MOBILE_ACCESS_KEY -> HOTEL/SEND_MOBILE_ACCESS_KEYS
+          // Staff + PIN_CODE_ONLINE -> STAFF/SEND_PIN_CODES
+          // Staff + MOBILE_KEY -> STAFF/SEND_MOBILE_KEYS
+          // Hotel + PIN_CODE_ONLINE -> HOTEL/SEND_PIN_CODES
+          // Hotel + MOBILE_KEY -> HOTEL/SEND_MOBILE_KEYS
           const emailTemplateConfig = this.getEmailTemplateConfig(
             type,
             isStaff,
@@ -369,24 +359,26 @@ export class CreateAccessCredentialUseCase {
 
             // Build email parameters
             // Separate logic for each accessCredential type:
-            // - MOBILE_ACCESS_KEY + Hotel: use accessPolicy.code
-            // - PIN_CODE: use accessKey.value (the generated PIN code)
+            // - MOBILE_KEY + Hotel: use accessPolicy.code
+            // - PIN_CODE_ONLINE: use accessKey.value (the generated PIN code)
             // - Other types: use accessKey.value or fallback to DTO value
             let passwordAppValue = '';
             if (
-              type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY &&
+              type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY &&
               isHotel
             ) {
-              // MOBILE_ACCESS_KEY for Hotel: use accessPolicy code
+              // MOBILE_KEY for Hotel: use accessPolicy code
               passwordAppValue = accessPolicy.code ?? '';
-            } else if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE) {
-              // PIN_CODE: use the generated PIN code from accessKey
+            } else if (
+              type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
+            ) {
+              // Online PIN: use the generated PIN code from accessKey
               passwordAppValue =
                 keys && keys.length > 0 && keys[0]?.value
                   ? keys[0].value
                   : (value ?? '');
             } else {
-              // Other types (MOBILE_ACCESS_KEY Staff, ACCESS_KEYCARD, etc.): use accessKey.value or DTO value
+              // Other types (MOBILE_KEY Staff, ACCESS_KEYCARD, etc.): use accessKey.value or DTO value
               passwordAppValue =
                 keys && keys.length > 0 && keys[0]?.value
                   ? keys[0].value
@@ -450,10 +442,10 @@ export class CreateAccessCredentialUseCase {
   /**
    * Determines email template configuration based on user type and accessCredential.
    * Business rules:
-   * - Staff + PIN_CODE -> STAFF/SEND_PIN_CODES
-   * - Staff + MOBILE_ACCESS_KEY -> STAFF/SEND_MOBILE_ACCESS_KEYS
-   * - Hotel + PIN_CODE -> HOTEL/SEND_PIN_CODES
-   * - Hotel + MOBILE_ACCESS_KEY -> HOTEL/SEND_MOBILE_ACCESS_KEYS
+   * - Staff + PIN_CODE_ONLINE -> STAFF/SEND_PIN_CODES
+   * - Staff + MOBILE_KEY -> STAFF/SEND_MOBILE_KEYS
+   * - Hotel + PIN_CODE_ONLINE -> HOTEL/SEND_PIN_CODES
+   * - Hotel + MOBILE_KEY -> HOTEL/SEND_MOBILE_KEYS
    */
   private getEmailTemplateConfig(
     type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
@@ -463,37 +455,37 @@ export class CreateAccessCredentialUseCase {
     extension: EMAIL_TEMPLATE_EXTENSION_ENUM;
     action: EMAIL_TEMPLATE_ACTION_ENUM;
   } | null {
-    if (isStaff && type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE) {
-      return {
-        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
-        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
-      };
-    }
-
     if (
       isStaff &&
-      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY
+      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
     ) {
       return {
         extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
-        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_ACCESS_KEYS,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
       };
     }
 
-    if (isHotel && type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE) {
+    if (isStaff && type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY) {
       return {
-        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
-        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_KEYS,
       };
     }
 
     if (
       isHotel &&
-      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY
+      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
     ) {
       return {
         extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
-        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_ACCESS_KEYS,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
+      };
+    }
+
+    if (isHotel && type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY) {
+      return {
+        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
+        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_KEYS,
       };
     }
 

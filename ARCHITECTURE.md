@@ -999,7 +999,7 @@ Los usuarios staff tienen reglas especiales (entidad `AccessPolicy`, no confundi
 3. Si existe política **ACCESS_PROFILE_BASED** y hay perfil → actualiza infra desde el perfil.
 4. Si no hay política y hay perfil → crea política con entidades del perfil.
 5. Si no hay política ni perfil → crea **INDIVIDUAL** vacía (1 año).
-6. Crea credenciales (MOBILE_ACCESS_KEY, PIN_CODE, tarjetas) sobre esa política.
+6. Crea credenciales sobre esa política. Tipos soportados: `MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`, `KEYCARD_ONLINE` (convención ONLINE/OFFLINE). Ver [`src/modules/core/access/ACCESS-CREDENTIALS.md`](src/modules/core/access/ACCESS-CREDENTIALS.md).
 
 **Controllers staff GET por id:** usar siempre el DTO completo en `@Query()` (p. ej. `StaffGetUserDto`, `StaffGetAccessPolicyDto`), **no** `Omit<Dto, 'id'>`, para que `ValidationPipe` transforme arrays (`includeRelations`, `ownerIds`, etc.).
 
@@ -1103,7 +1103,7 @@ Notas:
    - Generación de credenciales: soporta staff **sin** perfil (política INDIVIDUAL); sincroniza desde perfil solo en modo ACCESS_PROFILE_BASED.
 
 5. **Hotel extension**
-   - Check-in E2E (guest + policy + credenciales).
+   - Check-in E2E (guest + policy + credenciales): cinco métodos ONLINE/OFFLINE en UI y API.
    - Reuso de guest por email cuando aplica.
    - **Guest reservations (público)**: `GET/POST` bajo `/extensions/hotel/guest-reservations/*` — consulta por código de política reservada y apertura remota validada contra llaves de la credencial móvil. Ver [`src/modules/extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md`](src/modules/extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md).
 
@@ -1140,6 +1140,7 @@ Notas:
 - `src/modules/repository/repository.service.ts`
 - `src/modules/repository/tenant-datasource-registry.service.ts`
 - `src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case.ts`
+- `src/modules/core/access/ACCESS-CREDENTIALS.md` — tipos, modelos, migraciones, generate DTOs, tests
 - `src/modules/extensions/root/use-cases/root-initialize-tenant/root-initialize-tenant.use-case.ts`
 - `src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.use-case.ts`
 - `src/modules/extensions/staff/users/use-cases/staff-generate-user-access-credentials/staff-generate-user-access-credentials.use-case.ts`
@@ -1148,6 +1149,8 @@ Notas:
 - `src/modules/extensions/omnilock/use-cases/webhook/omnilock-extension-webhook.use-case.ts`
 
 **Web (staff UI):** [`osaccess2-web/src/modules/staff/README.md`](../osaccess2-web/src/modules/staff/README.md) — flujo formulario, bloques de detalle, credenciales reutilizables, i18n y tests.
+
+**Web (hotel check-in):** [`osaccess2-web/src/modules/hotel/README.md`](../osaccess2-web/src/modules/hotel/README.md).
 
 ---
 

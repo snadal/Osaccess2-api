@@ -66,6 +66,7 @@
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
+const { resolveBuildingForTests } = require('./helpers/e2e-buildings');
 const { createTestContext } = require('./common');
 
 const { log, logTest, logPass, logFail, makeRequest, printSummary, printHeader, exit, handleFatalError } = createTestContext();
@@ -117,29 +118,19 @@ async function runTests() {
     'Authorization': `Bearer ${adminToken}`,
   };
 
-  // Create building
-  logTest('POST /v1/buildings - Create Building for LockSlot Tests');
-  try {
-    const response = await makeRequest('POST', '/v1/buildings', {
-      headers: authHeaders,
-      body: {
-        name: `Test Building for LockSlots ${Date.now()}`,
-      },
-    });
-
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdBuildingId = response.body.data.id;
-      logPass(`Building created successfully with ID: ${createdBuildingId}`);
-    } else {
-      logFail('Create building', `Expected 201, received ${response.status}`);
-      log('\n[ERROR] Cannot proceed without building', 'red');
-      exit();
-    }
-  } catch (error) {
-    logFail('Create building', error.message);
+  const building = await resolveBuildingForTests({
+    makeRequest,
+    authHeaders,
+    logTest,
+    logPass,
+    logFail,
+    buildingNamePrefix: 'Test Building for LockSlots',
+  });
+  if (!building?.id) {
     log('\n[ERROR] Cannot proceed without building', 'red');
     exit();
   }
+  createdBuildingId = building.id;
 
   // Create floor
   logTest('POST /v1/floors - Create Floor for LockSlot Tests');
@@ -180,6 +171,13 @@ async function runTests() {
 
     if (response.status === 201 && response.body.data && response.body.data.id) {
       createdSpaceId = response.body.data.id;
+      const autoSubSpaceId =
+        response.body.data.subSpaceIds?.[0] ??
+        response.body.data.subSpaces?.[0]?.id ??
+        null;
+      if (autoSubSpaceId) {
+        createdSubSpaceId = autoSubSpaceId;
+      }
       logPass(`Space created successfully with ID: ${createdSpaceId}`);
     } else {
       logFail('Create space', `Expected 201, received ${response.status}`);
@@ -192,30 +190,34 @@ async function runTests() {
     exit();
   }
 
-  // Create sub-space
-  logTest('POST /v1/sub-spaces - Create SubSpace for LockSlot Tests');
-  try {
-    const response = await makeRequest('POST', '/v1/sub-spaces', {
-      headers: authHeaders,
-      body: {
-        spaceId: createdSpaceId,
-        type: 'DEFAULT',
-        name: `Test SubSpace for LockSlots ${Date.now()}`,
-      },
-    });
-
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdSubSpaceId = response.body.data.id;
-      logPass(`SubSpace created successfully with ID: ${createdSubSpaceId}`);
-    } else {
-      logFail('Create sub-space', `Expected 201, received ${response.status}`);
+  // Resolve auto-created DEFAULT sub-space from POST /spaces
+  if (!createdSubSpaceId) {
+    logTest('GET /v1/spaces/:id - Resolve auto-created SubSpace for LockSlot Tests');
+    try {
+      const response = await makeRequest(
+        'GET',
+        `/v1/spaces/${createdSpaceId}?includeRelations=subSpaces`,
+        { headers: authHeaders },
+      );
+      const defaultId =
+        response.body?.data?.subSpaces?.find(s => s.type === 'DEFAULT')?.id ??
+        response.body?.data?.subSpaceIds?.[0] ??
+        null;
+      if (response.status === 200 && defaultId) {
+        createdSubSpaceId = defaultId;
+        logPass(`SubSpace resolved successfully with ID: ${createdSubSpaceId}`);
+      } else {
+        logFail('Create sub-space', `Expected DEFAULT sub-space on space, received ${response.status}`);
+        log('\n[ERROR] Cannot proceed without sub-space', 'red');
+        exit();
+      }
+    } catch (error) {
+      logFail('Create sub-space', error.message);
       log('\n[ERROR] Cannot proceed without sub-space', 'red');
       exit();
     }
-  } catch (error) {
-    logFail('Create sub-space', error.message);
-    log('\n[ERROR] Cannot proceed without sub-space', 'red');
-    exit();
+  } else {
+    logPass(`Using auto-created SubSpace ID: ${createdSubSpaceId}`);
   }
 
   // ==========================================

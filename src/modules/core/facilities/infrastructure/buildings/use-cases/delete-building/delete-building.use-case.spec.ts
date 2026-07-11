@@ -78,8 +78,8 @@ function makeUseCase(
 ) {
   return new DeleteBuildingUseCase(
     makeRepositoryService(makeRepository(building)) as any,
-    deleteFloorUseCase,
     mockLogger,
+    deleteFloorUseCase,
   );
 }
 

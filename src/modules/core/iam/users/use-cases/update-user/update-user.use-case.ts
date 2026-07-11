@@ -1,7 +1,10 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { GetAccessSchedulerUseCase } from 'src/modules/core/access/access-schedulers/use-cases/get-access-scheduler/get-access-scheduler.use-case';
-import { assertRootUserNotMutable } from 'src/modules/core/iam/iam-root-protection';
+import {
+  assertRootUserNotMutable,
+  resolveUserRoleName,
+} from 'src/modules/core/iam/iam-root-protection';
 import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -51,7 +54,21 @@ export class UpdateUserUseCase {
       throw new NotFoundException(`User not found.`);
     }
 
-    assertRootUserNotMutable(existingUser, 'update');
+    let resolvedRole: { name?: string | null } | null =
+      existingUser.role ?? null;
+    if (!existingUser.role?.name && existingUser.roleId !== null) {
+      const roleResponse = await this.getRoleUseCase.execute({
+        id: existingUser.roleId,
+      });
+      resolvedRole = roleResponse.data ?? null;
+    }
+
+    assertRootUserNotMutable(
+      {
+        role: { name: resolveUserRoleName(existingUser, resolvedRole) ?? null },
+      },
+      'update',
+    );
 
     // EMAIL CONFLICT VALIDATION (DISABLED - Allow email conflicts)
 

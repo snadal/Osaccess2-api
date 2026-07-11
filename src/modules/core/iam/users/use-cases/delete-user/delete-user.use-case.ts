@@ -1,8 +1,9 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import {
-  assertAdminUserNotDeletable,
-  assertRootUserNotMutable,
+  assertDeletableUserRole,
+  resolveUserRoleName,
 } from 'src/modules/core/iam/iam-root-protection';
+import { GetRoleUseCase } from 'src/modules/core/iam/roles/use-cases/get-role/get-role.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonDeleteResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
@@ -19,6 +20,7 @@ export class DeleteUserUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
+    private readonly getRoleUseCase: GetRoleUseCase,
     //private readonly deleteAccessPolicyUseCase: DeleteAccessPolicyUseCase,
   ) {}
 
@@ -55,8 +57,17 @@ export class DeleteUserUseCase {
       throw new NotFoundException(`User with id ${id} not found.`);
     }
 
-    assertRootUserNotMutable(existingUser, 'delete');
-    assertAdminUserNotDeletable(existingUser);
+    let resolvedRole: { name?: string | null } | null =
+      existingUser.role ?? null;
+    if (!existingUser.role?.name && existingUser.roleId !== null) {
+      const roleResponse = await this.getRoleUseCase.execute({
+        id: existingUser.roleId,
+      });
+      resolvedRole = roleResponse.data ?? null;
+    }
+
+    const roleName = resolveUserRoleName(existingUser, resolvedRole);
+    assertDeletableUserRole(roleName);
 
     // SOFT DELETE USER'S ACCESS_POLICIES
 

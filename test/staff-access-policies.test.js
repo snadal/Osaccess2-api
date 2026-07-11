@@ -350,11 +350,11 @@ async function runTests() {
       logFail('Get with fields', e.message);
     }
 
-    logTest(`GET ${BASE}/:id?include=owner&include=buildings - Get with include`);
+    logTest(`GET ${BASE}/:id?includeRelations=owner&includeRelations=buildings - Get with include`);
     try {
       const r = await makeRequest(
         'GET',
-        `${BASE}/${createdId}?include=owner&include=buildings`,
+        `${BASE}/${createdId}?includeRelations=owner&includeRelations=buildings`,
         { headers: auth() },
       );
       if (r.status === 200 && r.body.data?.id === createdId) {

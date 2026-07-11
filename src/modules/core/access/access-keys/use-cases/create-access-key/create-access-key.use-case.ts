@@ -24,11 +24,19 @@ import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+import { AccessProvisioningTask } from '../../../access-provisioning-tasks/entities/access-provisioning-task.entity';
 import { AccessKey } from '../../entities/access-key.entity';
-import { CreateAccessKeycardDataOnCardUseCase } from '../../models/access-keycard-data-on-card/create-access-keycard-data-on-card/create-access-keycard-data-on-card.use-case';
-import { CreateAccessKeycardDataOnLockUseCase } from '../../models/access-keycard-data-on-lock/create-access-keycard-data-on-lock/create-access-keycard-data-on-lock.use-case';
-import { CreateMobileAccessKeyUseCase } from '../../models/mobile-access-key/create-mobile-access-key/create-mobile-access-key.use-case';
-import { CreatePinCodeUseCase } from '../../models/pin-code/create-pin-code/create-pin-code.use-case';
+import { CreateKeycardOfflineUseCase } from '../../models/keycard-offline/create-keycard-offline/create-keycard-offline.use-case';
+import { CreateKeycardOnlineUseCase } from '../../models/keycard-online/create-keycard-online/create-keycard-online.use-case';
+import { CreateMobileKeyUseCase } from '../../models/mobile-key/create-mobile-key/create-mobile-key.use-case';
+import { CreatePinCodeOfflineUseCase } from '../../models/pin-code-offline/create-pin-code-offline/create-pin-code-offline.use-case';
+import { CreatePinCodeOnlineUseCase } from '../../models/pin-code-online/create-pin-code-online/create-pin-code-online.use-case';
+import {
+  ACCESS_PROVISIONING_TASK_STATUS_PENDING,
+  buildOnlineProvisioningTaskName,
+  ONLINE_ACCESS_PROVISIONING_QUEUE_NAME,
+  tenantUsesOnlineAccessQueues,
+} from '../../shared/access-key-online-provisioning.util';
 import { CreateAccessKeyDto } from './create-access-key.dto';
 
 /*
@@ -47,10 +55,11 @@ export class CreateAccessKeyUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
-    private readonly createAccessKeycardDataOnCardUseCase: CreateAccessKeycardDataOnCardUseCase,
-    private readonly createAccessKeycardDataOnLockUseCase: CreateAccessKeycardDataOnLockUseCase,
-    private readonly createMobileAccessKeyUseCase: CreateMobileAccessKeyUseCase,
-    private readonly createPinCodeUseCase: CreatePinCodeUseCase,
+    private readonly createKeycardOfflineUseCase: CreateKeycardOfflineUseCase,
+    private readonly createKeycardOnlineUseCase: CreateKeycardOnlineUseCase,
+    private readonly createMobileKeyUseCase: CreateMobileKeyUseCase,
+    private readonly createPinCodeOnlineUseCase: CreatePinCodeOnlineUseCase,
+    private readonly createPinCodeOfflineUseCase: CreatePinCodeOfflineUseCase,
   ) {}
 
   async execute(
@@ -165,12 +174,27 @@ export class CreateAccessKeyUseCase {
     );
 
     // SWITCH CASE FOR EACH ACCESS_CREDENTIAL TYPE
+    //
+    // Each branch creates the remote/local credential and sets AccessKey.value:
+    // | Type              | value                         | externalId        |
+    // |-------------------|-------------------------------|-------------------|
+    // | PIN_CODE_ONLINE   | generated or provided PIN     | Omnilock pass id  |
+    // | PIN_CODE_OFFLINE  | TT Lock offline PIN           | —                 |
+    // | KEYCARD_ONLINE    | card UID (decimal string)     | Omnilock card id  |
+    // | KEYCARD_OFFLINE   | UPSM JSON for physical card   | —                 |
+    // | MOBILE_KEY        | Omnilock lockData             | Omnilock key id   |
+    //
+    // When tenant.useQueues=true (online types only): AccessKey.value stays null
+    // until the async callback; success sets value, failure sets error only.
 
     const updatedAccessKeyModel: AccessKey = savedAccessKey;
+    const useOnlineQueues = tenantUsesOnlineAccessQueues(
+      this.requestContext.tenant,
+    );
 
     try {
       switch (accessCredential.type) {
-        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_CARD:
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE:
           try {
             const providedUpsmValue =
               typeof value === 'string' && isCardUpsmPayloadJson(value)
@@ -189,18 +213,18 @@ export class CreateAccessKeyUseCase {
             } else {
               this.logger.debug(
                 'CreateAccessKeyUseCase',
-                `Creating access-keycard data on card for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
+                `Creating keycard offline for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
               );
 
               const upsmParamsResponse =
-                await this.createAccessKeycardDataOnCardUseCase.execute({
+                await this.createKeycardOfflineUseCase.execute({
                   accessCredentialId: accessCredential.id,
                   lockSlotId,
                 });
 
               this.logger.debug(
                 'CreateAccessKeyUseCase',
-                `AccessKeycard data on card generated successfully for access-key ${savedAccessKey.id}`,
+                `Keycard data on card generated successfully for access-key ${savedAccessKey.id}`,
               );
 
               updatedAccessKeyModel.isRecorded = false;
@@ -217,27 +241,43 @@ export class CreateAccessKeyUseCase {
               error.message,
               error.stack,
             );
-            throw new BadRequestException(
-              'Error creating access-keycard data on card.',
-            );
+            throw new BadRequestException('Error creating keycard offline.');
           }
           break;
-        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.ACCESS_KEYCARD_DATA_ON_LOCK:
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE:
           try {
             this.logger.debug(
               'CreateAccessKeyUseCase',
-              `Creating access-keycard data on lock for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
+              `Creating keycard online for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
             );
 
             const cardNumber = value;
             if (!cardNumber) {
               throw new BadRequestException(
-                'Card number is required to create access-keycard data on lock.',
+                'Card number is required to create keycard online.',
               );
             }
 
+            if (useOnlineQueues) {
+              await this.enqueueOnlineProvisioning(
+                savedAccessKey.id,
+                accessCredential.type,
+                {
+                  accessCredentialId: accessCredential.id,
+                  lockSlotId,
+                  cardNumber,
+                },
+              );
+              updatedAccessKeyModel.value = null;
+              updatedAccessKeyModel.isRecorded = false;
+              updatedAccessKeyModel.recordedAt = null;
+              break;
+            }
+
+            updatedAccessKeyModel.value = cardNumber;
+
             const cardAddResponse =
-              await this.createAccessKeycardDataOnLockUseCase.execute({
+              await this.createKeycardOnlineUseCase.execute({
                 accessCredentialId: accessCredential.id,
                 lockSlotId,
                 cardNumber,
@@ -245,7 +285,7 @@ export class CreateAccessKeyUseCase {
 
             this.logger.debug(
               'CreateAccessKeyUseCase',
-              `AccessKeycard data on lock created successfully for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
+              `Keycard data on lock created successfully for access-key ${savedAccessKey.id} with access-credential ${accessCredential.id} and lock slot ${lockSlot.id}`,
             );
 
             updatedAccessKeyModel.isRecorded = true;
@@ -253,7 +293,6 @@ export class CreateAccessKeyUseCase {
             updatedAccessKeyModel.raw = cardAddResponse.data;
             updatedAccessKeyModel.externalId =
               cardAddResponse.data?.cardId?.toString?.();
-            updatedAccessKeyModel.value = cardNumber;
             updatedAccessKeyModel.recordingTime =
               new Date().getTime() - timeStartRecording.getTime();
           } catch (error) {
@@ -262,12 +301,10 @@ export class CreateAccessKeyUseCase {
               error.message,
               error.stack,
             );
-            throw new BadRequestException(
-              'Error creating access-keycard data on lock.',
-            );
+            throw new BadRequestException('Error creating keycard online.');
           }
           break;
-        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_ACCESS_KEY:
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY:
           try {
             this.logger.debug(
               'CreateAccessKeyUseCase',
@@ -279,8 +316,25 @@ export class CreateAccessKeyUseCase {
                 'AccessCredential ownerId is required.',
               );
             }
+
+            if (useOnlineQueues) {
+              await this.enqueueOnlineProvisioning(
+                savedAccessKey.id,
+                accessCredential.type,
+                {
+                  accessCredentialId: accessCredential.id,
+                  lockSlotId,
+                  userId: ownerId,
+                },
+              );
+              updatedAccessKeyModel.value = null;
+              updatedAccessKeyModel.isRecorded = false;
+              updatedAccessKeyModel.recordedAt = null;
+              break;
+            }
+
             const mobileAccessKeyResponse =
-              await this.createMobileAccessKeyUseCase.execute({
+              await this.createMobileKeyUseCase.execute({
                 accessCredentialId: accessCredential.id,
                 lockSlotId,
                 userId: ownerId,
@@ -296,7 +350,13 @@ export class CreateAccessKeyUseCase {
             updatedAccessKeyModel.raw = mobileAccessKeyResponse.data;
             updatedAccessKeyModel.externalId =
               mobileAccessKeyResponse.data.keyId;
-            updatedAccessKeyModel.value = mobileAccessKeyResponse.data.lockData;
+            const lockData = mobileAccessKeyResponse.data.lockData;
+            if (!lockData) {
+              throw new UnprocessableEntityException(
+                'Mobile key lockData not returned by Omnilock.',
+              );
+            }
+            updatedAccessKeyModel.value = lockData;
             updatedAccessKeyModel.recordingTime =
               new Date().getTime() - timeStartRecording.getTime();
           } catch (error) {
@@ -308,14 +368,40 @@ export class CreateAccessKeyUseCase {
             throw new BadRequestException('Error creating mobile access-key.');
           }
           break;
-        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE:
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE:
           try {
             this.logger.debug(
               'CreateAccessKeyUseCase',
-              `Creating pin code for access-key ${savedAccessKey.id} and access-credential ${accessCredential.id}`,
+              `Creating online pin code for access-key ${savedAccessKey.id} and access-credential ${accessCredential.id}`,
             );
             const hasValue =
               value !== undefined && value !== null && value !== '';
+
+            if (useOnlineQueues) {
+              const payload: Record<string, unknown> = {
+                accessCredentialId: accessCredential.id,
+                lockSlotId,
+              };
+              if (hasValue) {
+                const pinCode = Number(value);
+                if (Number.isNaN(pinCode)) {
+                  throw new BadRequestException(
+                    'Pin code must be numeric to create pin code.',
+                  );
+                }
+                payload.pinCode = pinCode;
+              }
+              await this.enqueueOnlineProvisioning(
+                savedAccessKey.id,
+                accessCredential.type,
+                payload,
+              );
+              updatedAccessKeyModel.value = null;
+              updatedAccessKeyModel.isRecorded = false;
+              updatedAccessKeyModel.recordedAt = null;
+              break;
+            }
+
             const pinCode = hasValue
               ? Number(value)
               : Math.floor(Math.random() * 9000) + 1000;
@@ -330,11 +416,12 @@ export class CreateAccessKeyUseCase {
             updatedAccessKeyModel.value = pinCode.toString();
 
             try {
-              const pinCodeResponse = await this.createPinCodeUseCase.execute({
-                accessCredentialId: accessCredential.id,
-                lockSlotId,
-                pinCode,
-              });
+              const pinCodeResponse =
+                await this.createPinCodeOnlineUseCase.execute({
+                  accessCredentialId: accessCredential.id,
+                  lockSlotId,
+                  pinCode,
+                });
 
               this.logger.debug(
                 'CreateAccessKeyUseCase',
@@ -372,7 +459,34 @@ export class CreateAccessKeyUseCase {
               error.message,
               error.stack,
             );
-            throw new BadRequestException('Error creating pin code.');
+            throw new BadRequestException('Error creating online pin code.');
+          }
+          break;
+        case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE:
+          try {
+            this.logger.debug(
+              'CreateAccessKeyUseCase',
+              `Creating offline pin code for access-key ${savedAccessKey.id} and access-credential ${accessCredential.id}`,
+            );
+
+            const offlinePinCodeResponse =
+              await this.createPinCodeOfflineUseCase.execute({
+                accessCredentialId: accessCredential.id,
+                lockSlotId,
+              });
+
+            updatedAccessKeyModel.value = offlinePinCodeResponse.data.pinCode;
+            updatedAccessKeyModel.isRecorded = true;
+            updatedAccessKeyModel.recordedAt = new Date();
+            updatedAccessKeyModel.recordingTime =
+              new Date().getTime() - timeStartRecording.getTime();
+          } catch (error) {
+            this.logger.error(
+              'CreateAccessKeyUseCase',
+              error.message,
+              error.stack,
+            );
+            throw new BadRequestException('Error creating offline pin code.');
           }
           break;
         default:
@@ -418,5 +532,34 @@ export class CreateAccessKeyUseCase {
     // RESPONSE
 
     return { data: updatedAccessKey };
+  }
+
+  private async enqueueOnlineProvisioning(
+    accessKeyId: number,
+    credentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
+    payload: Record<string, unknown>,
+  ): Promise<void> {
+    const taskRepository: Repository<AccessProvisioningTask> =
+      await this.repositoryService.getRepository(AccessProvisioningTask);
+
+    const task = taskRepository.create({
+      key: { id: accessKeyId } as AccessKey,
+      name: buildOnlineProvisioningTaskName(credentialType),
+      queueName: ONLINE_ACCESS_PROVISIONING_QUEUE_NAME,
+      status: ACCESS_PROVISIONING_TASK_STATUS_PENDING,
+      payload,
+    });
+
+    await RepositoryUtils.save({
+      repository: taskRepository,
+      entity: task,
+      operation: 'creating',
+      logger: this.logger,
+    });
+
+    this.logger.debug(
+      'CreateAccessKeyUseCase',
+      `Enqueued online provisioning task for access-key ${accessKeyId} (${credentialType})`,
+    );
   }
 }

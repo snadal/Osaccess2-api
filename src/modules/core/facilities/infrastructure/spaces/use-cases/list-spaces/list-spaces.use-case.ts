@@ -1,9 +1,11 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import {
   Space,
   SPACE_ENTITY_INCLUDE_ENUM,
 } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { ListSpacesDto } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/list-spaces/list-spaces.dto';
+import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
@@ -12,7 +14,22 @@ import {
 } from 'src/shared/common/dto/common-pagination.dto';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { Repository } from 'typeorm';
+import { ObjectLiteral, Repository } from 'typeorm';
+
+async function loadRelationForParents<
+  T extends ObjectLiteral,
+  P extends ObjectLiteral,
+>(repository: Repository<T>, relation: string, parents: P[]): Promise<void> {
+  if (parents.length === 0) {
+    return;
+  }
+
+  await repository
+    .createQueryBuilder()
+    .relation(repository.target, relation)
+    .of(parents)
+    .loadMany();
+}
 
 @Injectable({ scope: Scope.REQUEST })
 export class ListSpacesUseCase {
@@ -88,15 +105,6 @@ export class ListSpacesUseCase {
       relations: includeRelations,
     });
 
-    // INCLUDE NESTED CHILDREN
-    if (
-      includeNestedChildren &&
-      includeRelations?.includes(SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES)
-    ) {
-      queryBuilder.leftJoinAndSelect('subSpaces.lockSlots', 'lockSlots');
-      queryBuilder.leftJoinAndSelect('lockSlots.keys', 'keys');
-    }
-
     // SORTING & ORDERING
     RepositoryUtils.applySorting({
       queryBuilder,
@@ -120,6 +128,13 @@ export class ListSpacesUseCase {
         logger: this.logger,
       });
 
+    if (
+      includeNestedChildren &&
+      includeRelations?.includes(SPACE_ENTITY_INCLUDE_ENUM.SUB_SPACES)
+    ) {
+      await this.loadNestedSpaceChildren(spaces);
+    }
+
     // VALIDATION
     if (ids?.length > 0) {
       const foundIds = spaces.map(item => item.id);
@@ -140,5 +155,30 @@ export class ListSpacesUseCase {
       sort,
       order,
     });
+  }
+
+  private async loadNestedSpaceChildren(spaces: Space[]): Promise<void> {
+    if (spaces.length === 0) {
+      return;
+    }
+
+    const subSpaceRepository =
+      await this.repositoryService.getRepository(SubSpace);
+    const lockSlotRepository =
+      await this.repositoryService.getRepository(LockSlot);
+
+    const subSpaces = spaces.flatMap(space => space.subSpaces ?? []);
+    if (subSpaces.length === 0) {
+      return;
+    }
+
+    await loadRelationForParents(subSpaceRepository, 'lockSlots', subSpaces);
+
+    const lockSlots = subSpaces.flatMap(subSpace => subSpace.lockSlots ?? []);
+    if (lockSlots.length === 0) {
+      return;
+    }
+
+    await loadRelationForParents(lockSlotRepository, 'keys', lockSlots);
   }
 }

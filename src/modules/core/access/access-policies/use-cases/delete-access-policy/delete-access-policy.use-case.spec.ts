@@ -14,7 +14,7 @@ import { DeleteAccessPolicyUseCase } from './delete-access-policy.use-case';
 // ---- helpers ----
 
 function makeAccessCredential(id: number, keys: any[] = []) {
-  return { id, isActive: true, type: 'MOBILE_ACCESS_KEY', keys };
+  return { id, isActive: true, type: 'MOBILE_KEY', keys };
 }
 
 function makeAccessKey(id: number) {
@@ -125,10 +125,10 @@ describe('DeleteAccessPolicyUseCase', () => {
     ).toHaveBeenCalledTimes(2);
     expect(
       deleteAccessKeyUseCase.invokeExternalInvalidation,
-    ).toHaveBeenCalledWith(key1, 'MOBILE_ACCESS_KEY');
+    ).toHaveBeenCalledWith(key1, 'MOBILE_KEY');
     expect(
       deleteAccessKeyUseCase.invokeExternalInvalidation,
-    ).toHaveBeenCalledWith(key2, 'MOBILE_ACCESS_KEY');
+    ).toHaveBeenCalledWith(key2, 'MOBILE_KEY');
   });
 
   it('soft-deletes access-keys, access-credentials and access-policy in a single transaction', async () => {
