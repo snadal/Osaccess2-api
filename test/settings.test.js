@@ -18,11 +18,8 @@
  * 
  * SECTION 1: CREATE OPERATIONS
  * -----------------------------
- * - POST /v1/settings - Create Extension Settings (Success - Minimal)
- * - POST /v1/settings - Create Extension Settings (Success - With Extensions)
- * - POST /v1/settings - Create Extension Settings (Success - All Fields)
- * - POST /v1/settings - Create Multiple Extension Settings
- * - POST /v1/settings - Create Extension Settings (Empty Body - Allowed)
+ * - POST /v1/settings - Create singleton (201 only when none exists)
+ * - POST /v1/settings - Reject duplicate create (409)
  * 
  * SECTION 2: READ OPERATIONS
  * ---------------------------
@@ -68,7 +65,18 @@ async function runTests() {
   printHeader('Extension Settings E2E Tests');
 
   let adminToken = null;
+  let activeSettingsId = null;
   const createdSettingsIds = [];
+
+  async function resolveActiveSettingsId(headers) {
+    const response = await makeRequest('GET', '/v1/settings?limit=1', {
+      headers,
+    });
+    if (response.status === 200 && response.body.data?.[0]?.id) {
+      return response.body.data[0].id;
+    }
+    return null;
+  }
 
   // ==========================================
   // SETUP: LOGIN
@@ -107,159 +115,70 @@ async function runTests() {
     'Authorization': `Bearer ${adminToken}`,
   };
 
+  activeSettingsId = await resolveActiveSettingsId(authHeaders);
+
   // ==========================================
-  // SECTION 1: CREATE OPERATIONS
+  // SECTION 1: CREATE OPERATIONS (singleton)
   // ==========================================
 
   log('\n═══════════════════════════════════════════════════════════', 'blue');
   log('[SECTION] Create Operations', 'blue');
   log('═══════════════════════════════════════════════════════════', 'blue');
 
-  // Test 1: Create extension settings - Success (Minimal)
-  // NOTE: Extension settings endpoints require ADMIN role
-  logTest('POST /v1/settings - Create Extension Settings (Success - Minimal)');
+  logTest('POST /v1/settings - Reject duplicate create when singleton exists (409)');
   try {
-    const response = await makeRequest('POST', '/v1/settings', {
-      headers: authHeaders,
-      body: {},
-    });
-
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdSettingsIds.push(response.body.data.id);
-      logPass(`Extension settings created successfully with ID: ${response.body.data.id}`);
-    } else if (response.status === 403) {
-      logPass('Create extension settings requires ADMIN role (403 Forbidden - expected)');
+    if (!activeSettingsId) {
+      logPass('Skipped — no active settings yet (will test create next)');
     } else {
-      logFail('Create extension settings', `Expected 201 or 403, received ${response.status}`);
+      const response = await makeRequest('POST', '/v1/settings', {
+        headers: authHeaders,
+        body: { hasHotelExtension: true },
+      });
+
+      if (response.status === 409) {
+        logPass('Duplicate create rejected with 409 Conflict');
+      } else if (response.status === 403) {
+        logPass('Create requires ADMIN role (403 Forbidden - expected)');
+      } else {
+        logFail(
+          'Duplicate create settings',
+          `Expected 409 or 403, received ${response.status}`,
+        );
+      }
     }
   } catch (error) {
-    logFail('Create extension settings', error.message);
+    logFail('Duplicate create settings', error.message);
   }
 
-  // Test 2: Create extension settings - With extensions
-  logTest('POST /v1/settings - Create Extension Settings (Success - With Extensions)');
+  logTest('POST /v1/settings - Create singleton when none exists (201)');
   try {
-    const response = await makeRequest('POST', '/v1/settings', {
-      headers: authHeaders,
-      body: {
-        hasStaffExtension: true,
-        hasHotelExtension: true,
-        hasPasscodeAccessCredentialExtension: true,
-        hasEmailNotificationExtension: true,
-      },
-    });
-
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdSettingsIds.push(response.body.data.id);
-      logPass(`Extension settings with extensions created successfully with ID: ${response.body.data.id}`);
-    } else if (response.status === 403) {
-      logPass('Create extension settings with extensions requires ADMIN role (403 Forbidden - expected)');
+    if (activeSettingsId) {
+      logPass(`Skipped — active settings already exist (id=${activeSettingsId})`);
     } else {
-      logFail('Create extension settings with extensions', `Expected 201 or 403, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create extension settings with extensions', error.message);
-  }
-
-  // Test 3: Create extension settings - All fields
-  logTest('POST /v1/settings - Create Extension Settings (Success - All Fields)');
-  try {
-    const response = await makeRequest('POST', '/v1/settings', {
-      headers: authHeaders,
-      body: {
-        hasStaffExtension: true,
-        hasHotelExtension: true,
-        hasOfficeExtension: true,
-        hasMifareClassicCardAccessCredentialExtension: true,
-        hasMifareDesfireCardAccessCredentialExtension: true,
-        hasPasscodeAccessCredentialExtension: true,
-        hasEkeyAccessCredentialExtension: true,
-        hasWalletAccessCredentialExtension: true,
-        hasEmailNotificationExtension: true,
-        hasWhatsappNotificationExtension: true,
-        hasSMSNotificationExtension: true,
-        hasCustomEmailTemplatesPluginExtension: true,
-        hasCardOSAccessV2PluginExtension: true,
-        hasNetEncoderPluginExtension: true,
-        hasMewsPmsIntegrationExtension: true,
-        hasCloudBedsPmsIntegrationExtension: true,
-        hotelCheckInDefaultReservationDays: 7,
-        hotelCheckInDefaultReservationCheckInTime: '14:00',
-        hotelCheckInDefaultReservationCheckOutTime: '11:00',
-        hotelCheckInShowPasscodesAfterGenerate: true,
-        hotelCheckInGuestDigitsForPasscode: 6,
-        staffMemberDigitsForPasscode: 6,
-        mifareClassicCardAccessCredentialShowFullCardUid: true,
-        mifareDesfireCardAccessCredentialShowFullCardUid: true,
-        ekeyAccessCredentialMovileAppIOSURL: 'https://apps.apple.com/app/test',
-        ekeyAccessCredentialMovileAppAndroidURL: 'https://play.google.com/store/apps/test',
-        cardOSAccessV2PluginURL: 'http://cardosaccess.example.com',
-        cardOSAccessV2PluginIsACR: true,
-        netCardEncoderPluginURL: 'http://netencoder.example.com',
-      },
-    });
-
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdSettingsIds.push(response.body.data.id);
-      logPass(`Extension settings with all fields created successfully with ID: ${response.body.data.id}`);
-    } else if (response.status === 403) {
-      logPass('Create extension settings with all fields requires ADMIN role (403 Forbidden - expected)');
-    } else {
-      logFail('Create extension settings with all fields', `Expected 201 or 403, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create extension settings with all fields', error.message);
-  }
-
-  // Test 4: Create multiple extension settings
-  logTest('POST /v1/settings - Create Multiple Extension Settings');
-  try {
-    let created = 0;
-    for (let i = 0; i < 2; i++) {
       const response = await makeRequest('POST', '/v1/settings', {
         headers: authHeaders,
         body: {
-          hasPasscodeAccessCredentialExtension: i % 2 === 0,
+          hasStaffExtension: true,
+          hasHotelExtension: true,
         },
       });
-      if (response.status === 201 && response.body.data && response.body.data.id) {
+
+      if (response.status === 201 && response.body.data?.id) {
+        activeSettingsId = response.body.data.id;
         createdSettingsIds.push(response.body.data.id);
-        created++;
+        logPass(`Singleton settings created with ID: ${response.body.data.id}`);
       } else if (response.status === 403) {
-        // ADMIN role required - skip creation
-        break;
+        logPass('Create settings requires ADMIN role (403 Forbidden - expected)');
+      } else {
+        logFail('Create singleton settings', `Expected 201 or 403, received ${response.status}`);
       }
     }
-    if (created === 2) {
-      logPass(`Created 2 extension settings successfully`);
-    } else if (created === 0) {
-      logPass('Create multiple extension settings requires ADMIN role (403 Forbidden - expected)');
-    } else {
-      logFail('Create multiple extension settings', `Expected 2, created ${created}`);
-    }
   } catch (error) {
-    logFail('Create multiple extension settings', error.message);
+    logFail('Create singleton settings', error.message);
   }
 
-  // Test 5: Create extension settings - Empty body (should be allowed since all fields are optional)
-  logTest('POST /v1/settings - Create Extension Settings (Empty Body)');
-  try {
-    const response = await makeRequest('POST', '/v1/settings', {
-      headers: authHeaders,
-      body: {},
-    });
-
-    // Empty body should be allowed since all fields are optional
-    if (response.status === 201 && response.body.data && response.body.data.id) {
-      createdSettingsIds.push(response.body.data.id);
-      logPass('Extension settings created with empty body (all fields optional)');
-    } else if (response.status === 403) {
-      logPass('Create extension settings with empty body requires ADMIN role (403 Forbidden - expected)');
-    } else {
-      logFail('Create extension settings with empty body', `Expected 201 or 403, received ${response.status}`);
-    }
-  } catch (error) {
-    logFail('Create extension settings with empty body', error.message);
+  if (!activeSettingsId) {
+    activeSettingsId = await resolveActiveSettingsId(authHeaders);
   }
 
   // ==========================================
@@ -278,7 +197,16 @@ async function runTests() {
     });
 
     if (response.status === 200 && Array.isArray(response.body.data)) {
-      logPass(`Extension settings list retrieved successfully (${response.body.data.length} settings)`);
+      if (response.body.data.length <= 1) {
+        logPass(
+          `Extension settings list retrieved successfully (${response.body.data.length} active row)`,
+        );
+      } else {
+        logFail(
+          'List extension settings',
+          `Expected at most 1 active settings row, received ${response.body.data.length}`,
+        );
+      }
     } else {
       logFail('List extension settings', `Expected 200 with array, received ${response.status}`);
     }
@@ -302,14 +230,16 @@ async function runTests() {
     logFail('List extension settings with pagination', error.message);
   }
 
-  // Test 8: List extension settings filtered by IDs
-  if (createdSettingsIds.length >= 2) {
+  if (activeSettingsId) {
     logTest('GET /v1/settings - List Extension Settings Filtered by IDs');
     try {
-      const ids = createdSettingsIds.slice(0, 2).join(',');
-      const response = await makeRequest('GET', `/v1/settings?ids=${ids}`, {
-        headers: authHeaders,
-      });
+      const response = await makeRequest(
+        'GET',
+        `/v1/settings?ids=${activeSettingsId}`,
+        {
+          headers: authHeaders,
+        },
+      );
 
       if (response.status === 200 && Array.isArray(response.body.data)) {
         logPass('Extension settings filtered by IDs retrieved successfully');
@@ -322,10 +252,10 @@ async function runTests() {
   }
 
   // Test 9: Get extension settings by ID - Success
-  if (createdSettingsIds.length > 0) {
+  if (activeSettingsId) {
     logTest('GET /v1/settings/:id - Get Extension Settings by ID (Success)');
     try {
-      const settingsId = createdSettingsIds[0];
+      const settingsId = activeSettingsId;
       const response = await makeRequest('GET', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
       });
@@ -365,10 +295,10 @@ async function runTests() {
   log('═══════════════════════════════════════════════════════════', 'blue');
 
   // Test 11: Update extension settings - Success
-  if (createdSettingsIds.length > 0) {
+  if (activeSettingsId) {
     logTest('PUT /v1/settings/:id - Update Extension Settings (Success)');
     try {
-      const settingsId = createdSettingsIds[0];
+      const settingsId = activeSettingsId;
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
@@ -392,10 +322,10 @@ async function runTests() {
   }
 
   // Test 12: Update extension settings - Toggle extensions
-  if (createdSettingsIds.length > 0) {
+  if (activeSettingsId) {
     logTest('PUT /v1/settings/:id - Update Extension Settings (Toggle Extensions)');
     try {
-      const settingsId = createdSettingsIds[0];
+      const settingsId = activeSettingsId;
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
@@ -422,10 +352,10 @@ async function runTests() {
   }
 
   // Test 13: Update extension settings - Hotel settings
-  if (createdSettingsIds.length > 0) {
+  if (activeSettingsId) {
     logTest('PUT /v1/settings/:id - Update Extension Settings (Hotel Settings)');
     try {
-      const settingsId = createdSettingsIds[0];
+      const settingsId = activeSettingsId;
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
@@ -453,10 +383,10 @@ async function runTests() {
   }
 
   // Test 14: Update extension settings - Multiple fields
-  if (createdSettingsIds.length > 0) {
+  if (activeSettingsId) {
     logTest('PUT /v1/settings/:id - Update Extension Settings (Multiple Fields)');
     try {
-      const settingsId = createdSettingsIds[0];
+      const settingsId = activeSettingsId;
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {

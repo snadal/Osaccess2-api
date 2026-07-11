@@ -5,6 +5,7 @@ import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';
+import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -29,6 +30,7 @@ import { CreatePinCodeOnlineUseCase } from './models/pin-code-online/create-pin-
 // import { DeletePinCodeOnlineController } from './models/pin-code-online/delete-pin-code-online/delete-pin-code-online.controller';
 import { DeletePinCodeOnlineUseCase } from './models/pin-code-online/delete-pin-code-online/delete-pin-code-online.use-case';
 // import { CreateAccessKeyController } from './use-cases/create-access-key/create-access-key.controller';
+import { AccessKeyPinOnlinePostUpdateService } from './shared/access-key-pin-online-post-update.service';
 import { CreateAccessKeyUseCase } from './use-cases/create-access-key/create-access-key.use-case';
 // import { DeleteAccessKeyController } from './use-cases/delete-access-key/delete-access-key.controller';
 import { DeleteAccessKeyUseCase } from './use-cases/delete-access-key/delete-access-key.use-case';
@@ -44,6 +46,7 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
     RepositoryModule,
     forwardRef(() => AccessCredentialsModule),
     LockSlotsModule,
+    CardOSAccessModule,
     OmnilockModule,
     AWSModule,
     ConsoleLoggerModule,
@@ -83,6 +86,7 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
     ListAccessKeysUseCase,
     UpdateAccessKeyUseCase,
     DeleteAccessKeyUseCase,
+    AccessKeyPinOnlinePostUpdateService,
   ],
   exports: [
     CreateMobileKeyUseCase,

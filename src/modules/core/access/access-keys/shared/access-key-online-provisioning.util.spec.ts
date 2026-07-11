@@ -5,6 +5,7 @@ import {
   buildOnlineProvisioningTaskName,
   isOnlineAccessCredentialType,
   ONLINE_ACCESS_PROVISIONING_QUEUE_NAME,
+  settingsUseOnlineAccessQueues,
   tenantUsesOnlineAccessQueues,
 } from './access-key-online-provisioning.util';
 
@@ -26,7 +27,20 @@ describe('access-key-online-provisioning.util', () => {
     });
   });
 
-  describe('tenantUsesOnlineAccessQueues', () => {
+  describe('settingsUseOnlineAccessQueues', () => {
+    it('returns true only when settings.useQueues is explicitly true', () => {
+      expect(settingsUseOnlineAccessQueues({ useQueues: true })).toBe(true);
+    });
+
+    it.each([{ useQueues: false }, { useQueues: undefined }, null, undefined])(
+      'returns false when settings is %j',
+      settings => {
+        expect(settingsUseOnlineAccessQueues(settings as any)).toBe(false);
+      },
+    );
+  });
+
+  describe('tenantUsesOnlineAccessQueues (deprecated)', () => {
     it('returns true only when tenant.useQueues is explicitly true', () => {
       expect(tenantUsesOnlineAccessQueues({ useQueues: true })).toBe(true);
     });

@@ -141,7 +141,7 @@ Los tests de “update con token del usuario creado” validan **403** si el rol
 | `rbac-rights.test.js` | Enforcement 403, bypass, presets |
 | `staff-users.test.js` | Usuarios STAFF |
 | `staff-access-credentials.test.js` | Generación credenciales staff (`MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, keycards) |
-| `online-access-queues.test.js` | `tenant.useQueues`: keys online con `value=null`, tasks PENDING, offline sync |
+| `online-access-queues.test.js` | `settings.useQueues`: keys online con `value=null`, tasks PENDING, offline sync |
 | `hotel-access-credentials.test.js` | Credenciales hotel / check-in |
 | `roles.test.js` | Core `/v1/roles` (requiere `rights` en POST) |
 | `buildings.test.js` / `spaces.test.js` | Facilities |

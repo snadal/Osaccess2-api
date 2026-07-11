@@ -207,6 +207,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
             accessPolicyId: user.ownedAccessPolicies[0].id,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+            email: user.email,
           });
         createdAccessCredentials.push(pinCodeOnlineResponse.data);
       } catch (error) {
@@ -224,6 +225,7 @@ export class HotelGenerateUserAccessCredentialsUseCase {
             accessPolicyId: user.ownedAccessPolicies[0].id,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+            email: user.email,
           });
         createdAccessCredentials.push(pinCodeOfflineResponse.data);
       } catch (error) {

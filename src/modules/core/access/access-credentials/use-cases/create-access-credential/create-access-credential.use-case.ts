@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { CreateAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/create-access-key/create-access-key.use-case';
+import { settingsUseOnlineAccessQueues } from 'src/modules/core/access/access-keys/shared/access-key-online-provisioning.util';
 import {
   ACCESS_POLICY_ENTITY_INCLUDE_ENUM,
   AccessPolicy,
@@ -37,6 +38,8 @@ import {
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   AccessCredential,
 } from '../../entities/access-credential.entity';
+import { shouldSendPinEmailImmediately } from '../../shared/access-credential-pin-email.util';
+import { SendAccessCredentialPinEmailUseCase } from '../send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { CreateAccessCredentialDto } from './create-access-credential.dto';
 
 /*
@@ -67,6 +70,7 @@ export class CreateAccessCredentialUseCase {
     private readonly listSettingsUseCase: ListSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
+    private readonly sendAccessCredentialPinEmailUseCase: SendAccessCredentialPinEmailUseCase,
   ) {}
 
   async execute(
@@ -259,38 +263,62 @@ export class CreateAccessCredentialUseCase {
     }
 
     // Email sending
-    // Recipient rule:
-    // - PIN_CODE_ONLINE (Staff or Hotel): sent to DTO email
-    // - MOBILE_KEY + Staff: sent to DTO email or accessPolicy owner email
-    // - MOBILE_KEY + Hotel: sent to DTO email
+    // PIN offline: send immediately once keys are calculated.
+    // PIN online: send only after Omnilock succeeds (sync) or queue callback (async).
+    let extensionSettings = null;
+    try {
+      extensionSettings = (
+        await this.listSettingsUseCase.execute({ limit: 1 })
+      ).data?.[0];
+    } catch {
+      // Extension settings optional
+    }
+
+    const useOnlineQueues = settingsUseOnlineAccessQueues(extensionSettings);
+
+    if (shouldSendPinEmailImmediately(type, useOnlineQueues, keys)) {
+      try {
+        await this.sendAccessCredentialPinEmailUseCase.execute({
+          accessCredential: savedAccessCredential,
+          accessPolicy,
+          keys,
+          email,
+        });
+      } catch (error) {
+        this.logger.error(
+          'CreateAccessCredentialUseCase',
+          `Failed to send PIN email: ${error instanceof Error ? error.message : String(error)}`,
+          error instanceof Error ? error.stack : undefined,
+        );
+      }
+    }
+
+    // MOBILE_KEY email (unchanged)
     const ownerExtension = accessPolicy.owner?.extension;
-    if (ownerExtension) {
+    if (
+      ownerExtension &&
+      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY
+    ) {
       const isStaff =
         ownerExtension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF;
       const isHotel =
         ownerExtension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL;
 
-      const emailToSend =
-        type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
+      const emailToSend = isStaff
+        ? (email ?? accessPolicy.owner?.email ?? null)
+        : isHotel
           ? (email ?? null)
-          : type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY && isStaff
-            ? (email ?? accessPolicy.owner?.email ?? null)
-            : type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY && isHotel
-              ? (email ?? null)
-              : null;
+          : null;
 
       if (emailToSend) {
         try {
-          // Prepare tenant and reservation data
           const tenant = this.requestContext.tenant;
           const hotelName = tenant?.name ?? tenant?.subdomain ?? 'Hotel';
 
-          // Extract room number: code + description from space
           const firstSpace = accessPolicy.spaces?.[0];
           const spaceCode = firstSpace?.code;
           const spaceDescription = firstSpace?.description;
 
-          // Build room number as: code + description
           const roomNumberParts: string[] = [];
           if (spaceCode !== null && spaceCode !== undefined) {
             roomNumberParts.push(String(spaceCode));
@@ -305,25 +333,12 @@ export class CreateAccessCredentialUseCase {
             .filter(Boolean)
             .join(', ');
 
-          // Get app URLs (optional)
           let appUrlIos = '';
           let appUrlAndroid = '';
-          try {
-            const extSettings = (
-              await this.listSettingsUseCase.execute({ limit: 1 })
-            ).data?.[0];
-            appUrlIos = extSettings?.ekeyAccessCredentialMovileAppIOSURL ?? '';
-            appUrlAndroid =
-              extSettings?.ekeyAccessCredentialMovileAppAndroidURL ?? '';
-          } catch {
-            // Extension settings optional
-          }
+          appUrlIos = extensionSettings?.ekeyAccessCredentialMovileAppIOSURL ?? '';
+          appUrlAndroid =
+            extensionSettings?.ekeyAccessCredentialMovileAppAndroidURL ?? '';
 
-          // Select template according to business rules:
-          // Staff + PIN_CODE_ONLINE -> STAFF/SEND_PIN_CODES
-          // Staff + MOBILE_KEY -> STAFF/SEND_MOBILE_KEYS
-          // Hotel + PIN_CODE_ONLINE -> HOTEL/SEND_PIN_CODES
-          // Hotel + MOBILE_KEY -> HOTEL/SEND_MOBILE_KEYS
           const emailTemplateConfig = this.getEmailTemplateConfig(
             type,
             isStaff,
@@ -347,7 +362,6 @@ export class CreateAccessCredentialUseCase {
               );
             }
 
-            // Format dates according to template language
             const formatReservationDate = (d?: Date | null): string =>
               d
                 ? new Date(d).toLocaleDateString(template.language, {
@@ -357,33 +371,11 @@ export class CreateAccessCredentialUseCase {
                   })
                 : '';
 
-            // Build email parameters
-            // Separate logic for each accessCredential type:
-            // - MOBILE_KEY + Hotel: use accessPolicy.code
-            // - PIN_CODE_ONLINE: use accessKey.value (the generated PIN code)
-            // - Other types: use accessKey.value or fallback to DTO value
-            let passwordAppValue = '';
-            if (
-              type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY &&
-              isHotel
-            ) {
-              // MOBILE_KEY for Hotel: use accessPolicy code
-              passwordAppValue = accessPolicy.code ?? '';
-            } else if (
-              type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
-            ) {
-              // Online PIN: use the generated PIN code from accessKey
-              passwordAppValue =
-                keys && keys.length > 0 && keys[0]?.value
-                  ? keys[0].value
-                  : (value ?? '');
-            } else {
-              // Other types (MOBILE_KEY Staff, ACCESS_KEYCARD, etc.): use accessKey.value or DTO value
-              passwordAppValue =
-                keys && keys.length > 0 && keys[0]?.value
-                  ? keys[0].value
-                  : (value ?? '');
-            }
+            const passwordAppValue = isHotel
+              ? (accessPolicy.code ?? '')
+              : keys && keys.length > 0 && keys[0]?.value
+                ? keys[0].value
+                : (value ?? '');
 
             const emailParams = {
               hotelName,
@@ -397,7 +389,6 @@ export class CreateAccessCredentialUseCase {
               appUrlAndroid,
             };
 
-            // Send email (PostEmailTemplateSendUseCase validates the parameters)
             await this.postEmailTemplateSendUseCase.execute({
               id: template.id,
               to: emailToSend,
@@ -410,7 +401,6 @@ export class CreateAccessCredentialUseCase {
             );
           }
         } catch (error) {
-          // Don't fail accessCredential creation if email fails
           this.logger.error(
             'CreateAccessCredentialUseCase',
             `Failed to send email: ${error instanceof Error ? error.message : String(error)}`,
@@ -442,9 +432,7 @@ export class CreateAccessCredentialUseCase {
   /**
    * Determines email template configuration based on user type and accessCredential.
    * Business rules:
-   * - Staff + PIN_CODE_ONLINE -> STAFF/SEND_PIN_CODES
    * - Staff + MOBILE_KEY -> STAFF/SEND_MOBILE_KEYS
-   * - Hotel + PIN_CODE_ONLINE -> HOTEL/SEND_PIN_CODES
    * - Hotel + MOBILE_KEY -> HOTEL/SEND_MOBILE_KEYS
    */
   private getEmailTemplateConfig(
@@ -455,30 +443,10 @@ export class CreateAccessCredentialUseCase {
     extension: EMAIL_TEMPLATE_EXTENSION_ENUM;
     action: EMAIL_TEMPLATE_ACTION_ENUM;
   } | null {
-    if (
-      isStaff &&
-      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
-    ) {
-      return {
-        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
-        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
-      };
-    }
-
     if (isStaff && type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY) {
       return {
         extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
         action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_MOBILE_KEYS,
-      };
-    }
-
-    if (
-      isHotel &&
-      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
-    ) {
-      return {
-        extension: EMAIL_TEMPLATE_EXTENSION_ENUM.HOTEL,
-        action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PIN_CODES,
       };
     }
 

@@ -14,6 +14,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { AccessKey } from '../../entities/access-key.entity';
+import { AccessKeyPinOnlinePostUpdateService } from '../../shared/access-key-pin-online-post-update.service';
 import { GetAccessKeyUseCase } from '../get-access-key/get-access-key.use-case';
 import { UpdateAccessKeyDto } from './update-access-key.dto';
 
@@ -23,6 +24,7 @@ export class UpdateAccessKeyUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getAccessKeyUseCase: GetAccessKeyUseCase,
+    private readonly accessKeyPinOnlinePostUpdateService: AccessKeyPinOnlinePostUpdateService,
   ) {}
 
   async execute(
@@ -238,6 +240,8 @@ export class UpdateAccessKeyUseCase {
       id,
     });
     const updated = updatedAccessKeyResponse.data;
+
+    await this.accessKeyPinOnlinePostUpdateService.handlePinOnlineKeyUpdate(id);
 
     // RESPONSE
 

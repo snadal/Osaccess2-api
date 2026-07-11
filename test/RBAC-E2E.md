@@ -113,6 +113,8 @@ Validación negativa: enviar `extension` en staff y esperar **400**, no un enum 
 
 ### Settings (`/v1/settings`)
 
+**Singleton:** una sola fila activa por tenant (`is_active = true`, `deleted_at IS NULL`). `POST` solo si no existe → **409** en duplicado. Ver [`SETTINGS.md`](../src/modules/core/organization/settings/SETTINGS.md).
+
 Tras renombrar *method* → *access credential* en la entidad, los tests deben usar los nombres del DTO/entity actuales, p. ej.:
 
 | Obsoleto (tests legacy) | Usar |

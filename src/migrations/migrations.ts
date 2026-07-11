@@ -7,6 +7,8 @@ import { DeviceOmnilockRawCoverage1779300000000 } from './1779300000000-device_o
 import { RenameAccessCredentialTypes1779400000000 } from './1779400000000-rename_pin_code_access_types';
 import { RenameMobileAccessKeyType1779500000000 } from './1779500000000-rename_mobile_access_key_type';
 import { AddTenantUseQueues1779600000000 } from './1779600000000-add_tenant_use_queues';
+import { MoveUseQueuesToSettings1779700000000 } from './1779700000000-move_use_queues_to_settings';
+import { EnforceSettingsSingleton1779800000000 } from './1779800000000-enforce_settings_singleton';
 
 /**
  * Migrations registered explicitly so they always load in `nest start` /
@@ -20,4 +22,6 @@ export const migrations: NonNullable<DataSourceOptions['migrations']> = [
   RenameAccessCredentialTypes1779400000000,
   RenameMobileAccessKeyType1779500000000,
   AddTenantUseQueues1779600000000,
+  MoveUseQueuesToSettings1779700000000,
+  EnforceSettingsSingleton1779800000000,
 ];

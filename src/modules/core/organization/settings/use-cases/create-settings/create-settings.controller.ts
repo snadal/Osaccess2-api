@@ -15,7 +15,7 @@ export class CreateSettingsController {
   @Post('settings')
   @Version('1')
   @ApiOperation({
-    summary: 'Create a new extension settings',
+    summary: 'Create extension settings (singleton — only when none exists)',
   })
   async createSettings(
     @Body() createSettingsDto: CreateSettingsDto,

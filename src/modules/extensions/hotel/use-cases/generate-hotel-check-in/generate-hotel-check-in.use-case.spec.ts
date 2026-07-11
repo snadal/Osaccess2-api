@@ -247,7 +247,7 @@ describe('GenerateHotelCheckInUseCase', () => {
     expect(createAccessCredentialUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('creates PIN_CODE_OFFLINE without contact info', async () => {
+  it('skips PIN_CODE_OFFLINE when contact info is missing', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
     const dto = {
       ...validDto(),
@@ -258,11 +258,7 @@ describe('GenerateHotelCheckInUseCase', () => {
 
     await useCase.execute(dto);
 
-    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: 'PIN_CODE_OFFLINE',
-      }),
-    );
+    expect(createAccessCredentialUseCase.execute).not.toHaveBeenCalled();
   });
 
   it('creates mixed offline and online PIN types when contact is provided', async () => {

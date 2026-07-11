@@ -117,6 +117,17 @@ export class CreateSettingsDto {
   @IsBoolean()
   hasCloudBedsPmsIntegrationExtension?: boolean;
 
+  // ACCESS PROVISIONING
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'When true, online access keys (MOBILE_KEY, PIN_CODE_ONLINE, KEYCARD_ONLINE) are provisioned via AccessProvisioningTask queues instead of synchronous Omnilock calls.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useQueues?: boolean;
+
   // HOTEL SETTINGS
   @ApiPropertyOptional({ type: Number })
   @IsOptional()

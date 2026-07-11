@@ -6,6 +6,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Settings } from '../../entities/settings.entity';
+import { applyActiveSettingsFilter } from '../../shared/settings-singleton.util';
 import { GetSettingsDto } from './get-settings.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -35,15 +36,20 @@ export class GetSettingsUseCase {
 
     if (id) {
       queryBuilder.where('settings.id = :id', { id });
+    } else {
+      applyActiveSettingsFilter(queryBuilder);
+      queryBuilder.orderBy('settings.id', 'ASC').take(1);
     }
 
-    // INCLUDE DELETED RECORDS
+    // INCLUDE DELETED RECORDS (only when fetching by id)
 
-    RepositoryUtils.applyActiveFilter({
-      queryBuilder,
-      alias: 'settings',
-      includeDeleted,
-    });
+    if (id) {
+      RepositoryUtils.applyActiveFilter({
+        queryBuilder,
+        alias: 'settings',
+        includeDeleted,
+      });
+    }
 
     // FIELD SELECTION
 

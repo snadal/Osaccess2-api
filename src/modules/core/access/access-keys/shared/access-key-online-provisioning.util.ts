@@ -1,5 +1,5 @@
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { type Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
+import { type Settings } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 export const ONLINE_ACCESS_PROVISIONING_QUEUE_NAME =
   'online-access-key-provision';
@@ -19,8 +19,15 @@ export function isOnlineAccessCredentialType(
 }
 
 /** When false, online keys are provisioned synchronously against Omnilock. */
+export function settingsUseOnlineAccessQueues(
+  settings: Pick<Settings, 'useQueues'> | null | undefined,
+): boolean {
+  return settings?.useQueues === true;
+}
+
+/** @deprecated Use settingsUseOnlineAccessQueues — useQueues lives on Settings, not Tenant. */
 export function tenantUsesOnlineAccessQueues(
-  tenant: Pick<Tenant, 'useQueues'> | null | undefined,
+  tenant: Pick<{ useQueues?: boolean }, 'useQueues'> | null | undefined,
 ): boolean {
   return tenant?.useQueues === true;
 }

@@ -10,18 +10,25 @@
 - **Config:** `METRICS_ENABLED` (default `true`), `METRICS_API_KEY` opcional.
 - **Util compartida:** `timing-safe-equal.util.ts` (reutilizada por Upkey guard).
 - **Tests:** `metrics.service`, `metrics.controller`, `metrics-auth.guard` (con/sin clave).
-
-### Changed
+- **PIN email:** `SendAccessCredentialPinEmailUseCase` + `access-credential-pin-email.util.ts`; envío diferido para `PIN_CODE_ONLINE` (cola/sync) e inmediato para `PIN_CODE_OFFLINE`; el correo espera a que **todas** las cerraduras estén listas y envía **todos** los PIN (`passwordApp` + `passcodes[]`).
+- **PIN online → offline fallback:** por cerradura en `create-access-key` (sync) y `AccessKeyPinOnlinePostUpdateService` (callback de cola).
+- **`Settings` singleton:** migración `1779800000000` consolida filas duplicadas y añade índice único parcial; `POST /v1/settings` devuelve **409** si ya existe una fila activa.
 
 - **Health:** `GET /health` sin prefijo `/v1` (`VERSION_NEUTRAL`), alineado con probes estándar (K8s, ALB).
 - **`ObservabilityModule` (shared):** expone `MetricsController`, interceptor HTTP de métricas y timeout global (30 s).
 - **Bootstrap:** warn si `METRICS_ENABLED=true` y `METRICS_API_KEY` vacío (endpoint público); ya no aborta en producción.
 - **Swagger / CORS:** header `x-metrics-api-key` documentado.
 - **E2E / docs:** rutas de health actualizadas a `/health` (`run-all.js`, `health.test.js`, `test/README.md`, `ARCHITECTURE.md`).
+- **`ACCESS-CREDENTIALS.md`:** PIN online = misma contraseña en todas las cerraduras (Omnilock); PIN offline y fallback offline = PIN **distinto por cerradura**; reglas de email y UPSM keycard documentadas; `useQueues` en **Settings** (`PUT /settings/:id`).
+- **Check-in / generate:** `PIN_CODE_OFFLINE` requiere contacto (email/teléfono) en hotel check-in; staff/hotel generate reenvían `email` al crear PIN offline.
+- **`create-access-credential`:** email PIN desacoplado de MOBILE_KEY; no envía PIN online mientras la cola o Omnilock no hayan terminado.
+- **`useQueues` en Settings:** la opción de colas online pasa de `tenant` a `settings` (migración `1779700000000`); `CreateAccessKeyUseCase` / `CreateAccessCredentialUseCase` leen `settings.useQueues` vía `ListSettingsUseCase`; `settingsUseOnlineAccessQueues()` sustituye la lectura desde tenant.
+- **E2E:** `online-access-queues.test.js` usa `GET/PUT /v1/settings` en lugar de tenant para `useQueues`.
 
 ### Fixed
 
 - **`MetricsAuthGuard`:** con `METRICS_API_KEY` vacío, `/metrics` accesible sin autenticación.
+- **`CreateKeycardOfflineUseCase`:** ya no genera UPSM con una sola cerradura; alinea con `get-cardupsm-params` / `create-access-credential`.
 
 ## [1.3.3] 11/07/26
 

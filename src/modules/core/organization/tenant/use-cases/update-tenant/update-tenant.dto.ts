@@ -132,16 +132,6 @@ export class UpdateTenantDto {
   @IsString()
   omnilockServiceUrl?: string;
 
-  @ApiPropertyOptional({
-    type: Boolean,
-    description:
-      'When true, online access keys (MOBILE_KEY, PIN_CODE_ONLINE, KEYCARD_ONLINE) are provisioned via AccessProvisioningTask queues instead of synchronous Omnilock calls.',
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
-  @IsBoolean()
-  useQueues?: boolean;
-
   // CARD ENCODER SECTORS
   @ApiProperty({
     type: String,

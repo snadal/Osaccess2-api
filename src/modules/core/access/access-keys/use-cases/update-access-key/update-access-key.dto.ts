@@ -127,6 +127,22 @@ export class UpdateAccessKeyDto {
   error?: string;
 
   @ApiPropertyOptional({
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isFailed?: boolean;
+
+  @ApiPropertyOptional({
+    type: Date,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  failedAt?: Date;
+
+  @ApiPropertyOptional({
     type: Object,
   })
   @IsOptional()

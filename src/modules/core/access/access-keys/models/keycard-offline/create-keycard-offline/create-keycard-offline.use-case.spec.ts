@@ -7,16 +7,6 @@ import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/acce
 
 import { CreateKeycardOfflineUseCase } from './create-keycard-offline.use-case';
 
-jest.mock('src/lib/cardosaccess/generate-card-upsm-params.lib', () => ({
-  generateCardUpsmParams: jest.fn().mockReturnValue({
-    useACR: '1',
-    hotelInfo: 'hotel',
-    signature: 'sig',
-  }),
-}));
-
-import { generateCardUpsmParams } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
-
 const mockLogger = {
   debug: jest.fn(),
   warn: jest.fn(),
@@ -27,54 +17,78 @@ const mockLogger = {
 const VALID_FROM = new Date('2025-03-20T00:00:00.000Z');
 const VALID_TO = new Date('2025-03-22T00:00:00.000Z');
 
+const FULL_UPSM = {
+  useACR: '1',
+  cHotel: null,
+  hotelInfo: 'hotel',
+  upkeySectors: 'sectors',
+  icKey: 'ic-key',
+  signature: 'sig',
+  upkeyList: [{ list: [{ mac: 'AA' }, { mac: 'BB' }] }],
+};
+
+function makeLockSlot(id: number, lockId: number | null = id) {
+  return {
+    id,
+    isActive: true,
+    lockId,
+    lock: lockId ? { id: lockId, externalId: String(lockId) } : null,
+  };
+}
+
 function makeUseCase({
-  tenant = { subdomain: 'hotel', name: 'Hotel' },
   accessCredential = {
     id: 5,
     type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
     validFrom: VALID_FROM,
     validTo: VALID_TO,
-    accessPolicy: { ownerId: 2 },
+    accessPolicy: { ownerId: 2, spaces: [{ id: 1 }], subSpaces: [] },
+    spaces: [{ id: 1 }],
+    subSpaces: [],
   },
-  lockSlot = {
-    id: 99,
-    isActive: true,
-    lockId: 7,
-    lock: { id: 7, externalId: '12345' },
-  },
+  lockSlots = [makeLockSlot(99, 7), makeLockSlot(100, 8)],
+  upsmResult = FULL_UPSM,
   getCredentialThrows = false,
+  listLockSlotsThrows = false,
 }: {
-  tenant?: any;
   accessCredential?: any;
-  lockSlot?: any;
+  lockSlots?: any[];
+  upsmResult?: any;
   getCredentialThrows?: boolean;
+  listLockSlotsThrows?: boolean;
 } = {}) {
-  return new CreateKeycardOfflineUseCase(
-    { tenant } as any,
-    {
-      execute: getCredentialThrows
-        ? jest.fn().mockRejectedValue(new Error('not found'))
-        : jest.fn().mockResolvedValue({ data: accessCredential }),
-    } as any,
-    {
-      execute: jest.fn().mockResolvedValue({ data: lockSlot }),
-    } as any,
-    mockLogger,
-  );
+  const getCardOsAccessCardUpsmParamsUseCase = {
+    execute: jest.fn().mockResolvedValue(upsmResult),
+  };
+  const listLockSlotsUseCase = {
+    execute: listLockSlotsThrows
+      ? jest.fn().mockRejectedValue(new Error('list fail'))
+      : jest.fn().mockResolvedValue({ data: lockSlots }),
+  };
+
+  return {
+    useCase: new CreateKeycardOfflineUseCase(
+      {
+        execute: getCredentialThrows
+          ? jest.fn().mockRejectedValue(new Error('not found'))
+          : jest.fn().mockResolvedValue({ data: accessCredential }),
+      } as any,
+      listLockSlotsUseCase as any,
+      getCardOsAccessCardUpsmParamsUseCase as any,
+      mockLogger,
+    ),
+    getCardOsAccessCardUpsmParamsUseCase,
+    listLockSlotsUseCase,
+  };
 }
 
 describe('CreateKeycardOfflineUseCase', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (generateCardUpsmParams as jest.Mock).mockReturnValue({
-      useACR: '1',
-      hotelInfo: 'hotel',
-      signature: 'sig',
-    });
   });
 
   it('throws BadRequestException when required ids are missing', async () => {
-    const useCase = makeUseCase();
+    const { useCase } = makeUseCase();
 
     await expect(
       useCase.execute({ accessCredentialId: 0, lockSlotId: 0 } as any),
@@ -82,7 +96,7 @@ describe('CreateKeycardOfflineUseCase', () => {
   });
 
   it('throws NotFoundException when access credential cannot be loaded', async () => {
-    const useCase = makeUseCase({ getCredentialThrows: true });
+    const { useCase } = makeUseCase({ getCredentialThrows: true });
 
     await expect(
       useCase.execute({ accessCredentialId: 5, lockSlotId: 99 }),
@@ -90,7 +104,7 @@ describe('CreateKeycardOfflineUseCase', () => {
   });
 
   it('throws BadRequestException when credential type is not KEYCARD_OFFLINE', async () => {
-    const useCase = makeUseCase({
+    const { useCase } = makeUseCase({
       accessCredential: {
         id: 5,
         type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
@@ -104,9 +118,9 @@ describe('CreateKeycardOfflineUseCase', () => {
     ).rejects.toThrow(/KEYCARD_OFFLINE/);
   });
 
-  it('throws UnprocessableEntityException when lock slot is invalid', async () => {
-    const useCase = makeUseCase({
-      lockSlot: { id: 99, isActive: false, lockId: null, lock: null },
+  it('throws UnprocessableEntityException when lock slot is not in credential scope', async () => {
+    const { useCase } = makeUseCase({
+      lockSlots: [makeLockSlot(100, 8)],
     });
 
     await expect(
@@ -114,23 +128,34 @@ describe('CreateKeycardOfflineUseCase', () => {
     ).rejects.toThrow(UnprocessableEntityException);
   });
 
-  it('generates UPSM params and returns them', async () => {
-    const useCase = makeUseCase();
+  it('throws UnprocessableEntityException when lock slot is inactive', async () => {
+    const { useCase } = makeUseCase({
+      lockSlots: [{ ...makeLockSlot(99, 7), isActive: false }],
+    });
+
+    await expect(
+      useCase.execute({ accessCredentialId: 5, lockSlotId: 99 }),
+    ).rejects.toThrow(UnprocessableEntityException);
+  });
+
+  it('generates one UPSM payload with every lock in credential scope', async () => {
+    const lockSlots = [makeLockSlot(99, 7), makeLockSlot(100, 8)];
+    const { useCase, getCardOsAccessCardUpsmParamsUseCase } = makeUseCase({
+      lockSlots,
+    });
 
     const result = await useCase.execute({
       accessCredentialId: 5,
       lockSlotId: 99,
     });
 
-    expect(generateCardUpsmParams).toHaveBeenCalledWith(
-      expect.objectContaining({
-        allowLockOut: true,
-        validFrom: VALID_FROM,
-        validTo: VALID_TO,
-      }),
-    );
-    expect(result.data).toEqual(
-      expect.objectContaining({ useACR: '1', signature: 'sig' }),
-    );
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith({
+      lockSlotIds: [99, 100],
+      validFrom: VALID_FROM,
+      validTo: VALID_TO,
+      allowLockOut: true,
+      skipWarning: true,
+    });
+    expect(result.data).toEqual(FULL_UPSM);
   });
 });

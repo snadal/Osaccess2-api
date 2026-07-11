@@ -166,6 +166,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+            email: user.email,
           });
         createdAccessCredentials.push(pinCodeOfflineResponse.data);
         accessCredentialResults.push({

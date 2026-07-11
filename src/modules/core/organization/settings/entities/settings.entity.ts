@@ -65,6 +65,8 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   // PMS EXTENSIONS
   HAS_MEWS_PMS_INTEGRATION_EXTENSION = 'hasMewsPmsIntegrationExtension',
   HAS_CLOUDBEDS_PMS_INTEGRATION_EXTENSION = 'hasCloudBedsPmsIntegrationExtension',
+  // ACCESS PROVISIONING
+  USE_QUEUES = 'useQueues',
   // HOTEL SETTINGS
   HOTEL_CHECK_IN_DEFAULT_RESERVATION_DAYS = 'hotelCheckInDefaultReservationDays',
   HOTEL_CHECK_IN_DEFAULT_RESERVATION_CHECK_IN_TIME = 'hotelCheckInDefaultReservationCheckInTime',
@@ -176,6 +178,13 @@ export class Settings {
   hasCloudBedsPmsIntegrationExtension: boolean;
 
   // CORE EXTENSION SETTINGS --------------------
+
+  // ACCESS PROVISIONING
+
+  // When true, MOBILE_KEY / PIN_CODE_ONLINE / KEYCARD_ONLINE provisioning is enqueued
+  // (AccessProvisioningTask) instead of calling Omnilock synchronously.
+  @Column({ type: 'boolean', nullable: false, default: false })
+  useQueues: boolean;
 
   // HOTEL SETTINGS
 

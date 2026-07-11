@@ -236,6 +236,7 @@ export class GenerateHotelCheckInUseCase {
 
     const contactCredentialTypes = new Set([
       ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
       ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     ]);
 

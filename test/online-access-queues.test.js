@@ -1,12 +1,12 @@
 /**
  * Online access provisioning queues E2E Tests
  *
- * Validates tenant.useQueues behavior end-to-end:
- *  - PUT /v1/tenant/:id enables queue mode
+ * Validates settings.useQueues behavior end-to-end:
+ *  - PUT /v1/settings/:id enables queue mode
  *  - Online credentials (PIN_CODE_ONLINE) create keys with value=null, isRecorded=false
  *  - AccessProvisioningTask rows are created (PENDING, online-access-key-provision)
  *  - Offline credentials (PIN_CODE_OFFLINE) stay synchronous (value set, no queue task)
- *  - Tenant useQueues is restored after the suite
+ *  - Settings useQueues is restored after the suite
  */
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, TENANT_ID } = require('./config');
@@ -46,7 +46,7 @@ async function runTests() {
   printHeader('Online Access Queues E2E Tests');
 
   let adminToken = null;
-  let tenantId = null;
+  let settingsId = null;
   let originalUseQueues = false;
   let accessPolicyId = null;
   const createdCredentialIds = [];
@@ -73,47 +73,45 @@ async function runTests() {
     exit();
   }
 
-  // ── TENANT SETUP ───────────────────────────────────────────────────────────
+  // ── SETTINGS SETUP ─────────────────────────────────────────────────────────
 
-  logTest('GET /v1/extensions/iam/session - Resolve tenant id');
+  logTest('GET /v1/extensions/iam/session - Resolve settings id');
   try {
     const r = await makeRequest('GET', '/v1/extensions/iam/session', {
       headers: auth(),
     });
-    if (r.status === 200 && r.body.data?.tenant?.id) {
-      tenantId = r.body.data.tenant.id;
-      originalUseQueues = r.body.data.tenant.useQueues === true;
-      logPass(`Tenant id=${tenantId}, useQueues=${originalUseQueues}`);
+    if (r.status === 200 && r.body.data?.settings?.id) {
+      settingsId = r.body.data.settings.id;
+      originalUseQueues = r.body.data.settings.useQueues === true;
+      logPass(`Settings id=${settingsId}, useQueues=${originalUseQueues}`);
     } else {
-      logFail('Session tenant', r, '200');
+      logFail('Session settings', r, '200');
       exit();
     }
   } catch (e) {
-    logFail('Session tenant', e.message);
+    logFail('Session settings', e.message);
     exit();
   }
 
-  logTest('GET /v1/tenant?fields=id&fields=useQueues - Read tenant config');
+  logTest('GET /v1/settings?limit=1&fields=id&fields=useQueues - Read settings');
   try {
     const r = await makeRequest(
       'GET',
-      '/v1/tenant?fields=id&fields=useQueues',
+      '/v1/settings?limit=1&fields=id&fields=useQueues',
       { headers: auth() },
     );
-    if (r.status === 200 && r.body.data?.id === tenantId) {
-      logPass(`Tenant config readable (useQueues=${r.body.data.useQueues})`);
-    } else if (r.status === 403) {
-      logFail('Tenant read forbidden — admin should have organization.tenant.read', r, '200');
+    if (r.status === 200 && r.body.data?.[0]?.id === settingsId) {
+      logPass(`Settings readable (useQueues=${r.body.data[0].useQueues})`);
     } else {
-      logFail('Get tenant', r, '200');
+      logFail('Get settings', r, '200');
     }
   } catch (e) {
-    logFail('Get tenant', e.message);
+    logFail('Get settings', e.message);
   }
 
-  logTest(`PUT /v1/tenant/${tenantId} - Enable useQueues`);
+  logTest(`PUT /v1/settings/${settingsId} - Enable useQueues`);
   try {
-    const r = await makeRequest('PUT', `/v1/tenant/${tenantId}`, {
+    const r = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
       headers: auth(),
       body: { useQueues: true },
     });
@@ -367,10 +365,10 @@ async function runTests() {
     }
   }
 
-  if (tenantId != null) {
-    logTest(`PUT /v1/tenant/${tenantId} - Restore original useQueues`);
+  if (settingsId != null) {
+    logTest(`PUT /v1/settings/${settingsId} - Restore original useQueues`);
     try {
-      const r = await makeRequest('PUT', `/v1/tenant/${tenantId}`, {
+      const r = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: auth(),
         body: { useQueues: originalUseQueues },
       });

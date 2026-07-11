@@ -17,6 +17,7 @@ import {
   LockSlot,
 } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+import { ListSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/list-settings/list-settings.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -35,7 +36,7 @@ import {
   ACCESS_PROVISIONING_TASK_STATUS_PENDING,
   buildOnlineProvisioningTaskName,
   ONLINE_ACCESS_PROVISIONING_QUEUE_NAME,
-  tenantUsesOnlineAccessQueues,
+  settingsUseOnlineAccessQueues,
 } from '../../shared/access-key-online-provisioning.util';
 import { CreateAccessKeyDto } from './create-access-key.dto';
 
@@ -60,6 +61,7 @@ export class CreateAccessKeyUseCase {
     private readonly createMobileKeyUseCase: CreateMobileKeyUseCase,
     private readonly createPinCodeOnlineUseCase: CreatePinCodeOnlineUseCase,
     private readonly createPinCodeOfflineUseCase: CreatePinCodeOfflineUseCase,
+    private readonly listSettingsUseCase: ListSettingsUseCase,
   ) {}
 
   async execute(
@@ -184,13 +186,11 @@ export class CreateAccessKeyUseCase {
     // | KEYCARD_OFFLINE   | UPSM JSON for physical card   | —                 |
     // | MOBILE_KEY        | Omnilock lockData             | Omnilock key id   |
     //
-    // When tenant.useQueues=true (online types only): AccessKey.value stays null
+    // When settings.useQueues=true (online types only): AccessKey.value stays null
     // until the async callback; success sets value, failure sets error only.
 
     const updatedAccessKeyModel: AccessKey = savedAccessKey;
-    const useOnlineQueues = tenantUsesOnlineAccessQueues(
-      this.requestContext.tenant,
-    );
+    const useOnlineQueues = await this.resolveUseOnlineQueues();
 
     try {
       switch (accessCredential.type) {
@@ -439,19 +439,36 @@ export class CreateAccessKeyUseCase {
               updatedAccessKeyModel.recordingTime =
                 new Date().getTime() - timeStartRecording.getTime();
             } catch (omnilockError) {
-              // If Omnilock creation fails, keep the PIN code value but mark as not recorded
               this.logger.warn(
                 'CreateAccessKeyUseCase',
-                `PIN code generated (${pinCode}) but failed to create in Omnilock for access-key ${savedAccessKey.id}: ${omnilockError.message}`,
+                `PIN code online failed for access-key ${savedAccessKey.id}, attempting offline fallback: ${omnilockError.message}`,
               );
-              updatedAccessKeyModel.isRecorded = false;
-              updatedAccessKeyModel.isFailed = true;
-              updatedAccessKeyModel.failedAt = new Date();
-              updatedAccessKeyModel.error =
-                omnilockError?.message ||
-                'Failed to create PIN code in Omnilock';
-              // Don't throw error - allow the accessKey to be saved with the PIN code value
-              // so it can be used in email even if Omnilock creation failed
+
+              try {
+                const offlinePinCodeResponse =
+                  await this.createPinCodeOfflineUseCase.execute({
+                    accessCredentialId: accessCredential.id,
+                    lockSlotId,
+                  });
+
+                updatedAccessKeyModel.value =
+                  offlinePinCodeResponse.data.pinCode;
+                updatedAccessKeyModel.isRecorded = true;
+                updatedAccessKeyModel.recordedAt = new Date();
+                updatedAccessKeyModel.isFailed = false;
+                updatedAccessKeyModel.failedAt = null;
+                updatedAccessKeyModel.error = `Online PIN failed; offline fallback used: ${omnilockError?.message || 'Unknown error'}`;
+                updatedAccessKeyModel.recordingTime =
+                  new Date().getTime() - timeStartRecording.getTime();
+              } catch (offlineError) {
+                updatedAccessKeyModel.isRecorded = false;
+                updatedAccessKeyModel.isFailed = true;
+                updatedAccessKeyModel.failedAt = new Date();
+                updatedAccessKeyModel.error =
+                  offlineError?.message ||
+                  omnilockError?.message ||
+                  'Failed to create PIN code in Omnilock and offline fallback';
+              }
             }
           } catch (error) {
             this.logger.error(
@@ -561,5 +578,20 @@ export class CreateAccessKeyUseCase {
       'CreateAccessKeyUseCase',
       `Enqueued online provisioning task for access-key ${accessKeyId} (${credentialType})`,
     );
+  }
+
+  private async resolveUseOnlineQueues(): Promise<boolean> {
+    try {
+      const response = await this.listSettingsUseCase.execute({ limit: 1 });
+      return settingsUseOnlineAccessQueues(response.data?.[0]);
+    } catch (error) {
+      this.logger.warn(
+        'CreateAccessKeyUseCase',
+        `Could not load settings for useQueues; defaulting to synchronous provisioning: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return false;
+    }
   }
 }

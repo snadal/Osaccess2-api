@@ -7,8 +7,8 @@ Reference for credential types, generation flows, and type-specific access-key h
 | Type | Channel | Description |
 | --- | --- | --- |
 | `MOBILE_KEY` | Online (Omnilock) | Digital key sent by email (hotel) or registered for staff |
-| `PIN_CODE_ONLINE` | Online (Omnilock) | Cloud PIN sent by email |
-| `PIN_CODE_OFFLINE` | Offline (TT Lock) | PIN computed locally from `lock.data`; no Omnilock password API |
+| `PIN_CODE_ONLINE` | Online (Omnilock) | Same guest PIN provisioned to every lock in scope via Omnilock; sent by email when ready |
+| `PIN_CODE_OFFLINE` | Offline (TT Lock) | PIN computed locally per lock from `lock.data`; values differ per lock slot |
 | `KEYCARD_OFFLINE` | Offline (CardOSAccess) | Encode access data onto a physical card (UPSM) |
 | `KEYCARD_ONLINE` | Online (Omnilock) | Register card UID on the lock |
 
@@ -48,32 +48,56 @@ delete-access-key.use-case.ts          → routes invalidation by type to models
 
 **Offline PIN create** (`CreatePinCodeOfflineUseCase`) reads `lock.data`, uses `generateScienerTTLockOfflinePasscode`, and returns the PIN. `CreateAccessKeyUseCase` persists it on `AccessKey.value`.
 
+**Offline PIN create** (`CreatePinCodeOfflineUseCase`) reads `lock.data`, uses `generateScienerTTLockOfflinePasscode`, and returns the PIN. `CreateAccessKeyUseCase` persists it on `AccessKey.value`.
+
+### PIN codes — same password online, different offline
+
+Hotel and staff flows can create **either** `PIN_CODE_ONLINE` **or** `PIN_CODE_OFFLINE` (or both as separate credentials). The PIN semantics differ:
+
+| Aspect | `PIN_CODE_ONLINE` | `PIN_CODE_OFFLINE` |
+| --- | --- | --- |
+| Goal | One **guest-facing PIN** (same digits) usable on every lock in the policy scope | One **lock-specific PIN** per slot |
+| Provisioning | Omnilock keyboard password API (sync or queue) | Local TT Lock algorithm from each lock's `lock.data` |
+| `AccessKey.value` across slots | **Same** PIN string on every key when online succeeds (DTO `value` or one generated PIN reused per slot) | **Different** PIN per key — expected; offline math depends on `lock.data` |
+| Email | After all keys are ready (see below) | Immediately once keys are calculated |
+
+**Online → offline fallback (per lock):** when `PIN_CODE_ONLINE` provisioning fails for a slot (Omnilock error or failed queue callback), the API generates an **offline PIN only for that lock** via `CreatePinCodeOfflineUseCase`. Those fallback values are **not** the same as the attempted online PIN and **differ from each other** across locks, for the same reason as a native `PIN_CODE_OFFLINE` credential.
+
+Orchestration:
+
+- Sync path: `create-access-key.use-case.ts` → Omnilock; on failure → offline fallback on that key.
+- Queue path: Lambda callback `PUT /access-keys/:id` → `AccessKeyPinOnlinePostUpdateService` → offline fallback on failure → email when every key on the credential is resolved.
+
+**Do not assume** one offline PIN works on multiple locks. The email waits until **every** access key on the credential is ready, then sends:
+- `passwordApp`: one PIN if all locks share the same code; otherwise all codes joined as `1111, 2222, …`
+- `passcodes`: array `{ pin, lockSlotId }` per lock for templates using `<<#passcodes>>…<</passcodes>>`
+
 ### AccessKey fields per credential type
 
 When `CreateAccessCredentialUseCase` runs, it creates **one `AccessKey` per lock slot** in the access policy scope. Each key inherits `type` from the credential and stores the usable payload in `value`:
 
 | Credential type | `AccessKey.type` | `AccessKey.value` | `AccessKey.externalId` |
 | --- | --- | --- | --- |
-| `PIN_CODE_ONLINE` | same | PIN (generated 4-digit or DTO) | Omnilock `keyboardPwdId` |
-| `PIN_CODE_OFFLINE` | same | TT Lock offline PIN | — |
+| `PIN_CODE_ONLINE` | same | Same PIN on every key when online succeeds (4-digit DTO or generated once per credential) | Omnilock `keyboardPwdId` |
+| `PIN_CODE_OFFLINE` | same | TT Lock offline PIN (**unique per lock slot**) | — |
 | `KEYCARD_ONLINE` | same | Card UID (decimal string from reader) | Omnilock card id |
 | `KEYCARD_OFFLINE` | same | UPSM JSON (shared across slots on one credential) | — |
 | `MOBILE_KEY` | same | Omnilock `lockData` | Omnilock `keyId` |
 
 Orchestrator: `create-access-key.use-case.ts` (switch by credential type → model use case → persist `value`).
 
-**PIN offline multi-lock:** each lock slot gets its own TT Lock offline PIN in `AccessKey.value`. That is expected — the algorithm depends on each lock's `lock.data`.
+**KEYCARD_OFFLINE multi-lock:** one UPSM JSON payload (all locks) is stored on every `AccessKey.value` for the same credential.
 
-### Online provisioning queues (`Tenant.useQueues`)
+### Online provisioning queues (`Settings.useQueues`)
 
 | `useQueues` | Behavior |
 | --- | --- |
 | `false` (default) | `MOBILE_KEY`, `PIN_CODE_ONLINE`, `KEYCARD_ONLINE` call Omnilock synchronously in the request. |
-| `true` | Online provisioning is deferred: an `AccessProvisioningTask` is created (`queueName`: `online-access-key-provision`, `status`: `PENDING`) with the Omnilock payload. The access key is saved with `isRecorded=false` and **`value=null`** until the async callback succeeds. On failure the callback sets `error` and leaves `value` null. |
+| `true` | Online provisioning is deferred: an `AccessProvisioningTask` is created (`queueName`: `online-access-key-provision`, `status`: `PENDING`) with the Omnilock payload. The access key is saved with `isRecorded=false` and **`value=null`** until the async callback succeeds. On failure the callback may trigger **offline PIN fallback for that lock only** (`AccessKeyPinOnlinePostUpdateService`). |
 
 Offline types (`PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`) are never queued.
 
-Configure via `PUT /tenant/:id` with `{ "useQueues": true | false }`.
+Configure via `PUT /settings/:id` with `{ "useQueues": true | false }`. Field lives on the singleton **Settings** row (not Tenant).
 
 **Target AWS flow (external to this API):**
 
@@ -83,7 +107,7 @@ CreateAccessKeyUseCase (useQueues=true)
   → [future] POST API Gateway ingest endpoint
   → SQS
   → Lambda (Omnilock provision)
-  → callback webhook to OSAccess API (success → set value + isRecorded; failure → set error, value stays null)
+  → callback PUT /access-keys/:id (success → value + isRecorded; failure → offline PIN for that slot → email when all slots ready)
 ```
 
 The API does **not** run an in-process consumer. Monitoring of pending tasks: `GET /v1/extensions/monitoring/queues/access-keys`. The callback handler on the Lambda side is out of scope here.
@@ -117,7 +141,7 @@ Use case: `hotel-generate-user-access-credentials.use-case.ts`.
 
 ### Hotel check-in — `POST /v1/extensions/hotel/check-in`
 
-Accepts `accessCredentialTypes[]` with the five enum values above. Guest contact: email **or** phone when online types are selected.
+Accepts `accessCredentialTypes[]` with the five enum values above. Guest contact: email **or** phone when `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, or `MOBILE_KEY` is selected.
 
 Use case: `generate-hotel-check-in.use-case.ts`.
 
@@ -140,16 +164,20 @@ When controllers are enabled, routes would follow:
 
 ## Email templates
 
-Online types that send email use `SelectEmailTemplateAndSendUseCase`:
+PIN emails use `SendAccessCredentialPinEmailUseCase` (`SEND_PIN_CODES` template). MOBILE_KEY keeps the existing inline flow in `CreateAccessCredentialUseCase`.
 
-| Extension | Credential type | `action` | Email sent? |
+| Extension | Credential type | `action` | When email is sent |
 | --- | --- | --- | --- |
-| STAFF | `PIN_CODE_ONLINE` | `SEND_PIN_CODES` | Yes (DTO `email`, forwarded by staff generate) |
-| STAFF | `MOBILE_KEY` | `SEND_MOBILE_KEYS` | Yes (DTO `email` or owner email) |
-| HOTEL | `PIN_CODE_ONLINE` | `SEND_PIN_CODES` | Yes |
-| HOTEL | `MOBILE_KEY` | `SEND_MOBILE_KEYS` | Yes |
+| STAFF | `PIN_CODE_ONLINE` | `SEND_PIN_CODES` | After Omnilock succeeds (sync), or when queue callback completes for all keys; offline fallback on failed slots first |
+| STAFF | `PIN_CODE_OFFLINE` | `SEND_PIN_CODES` | **Immediately** after keys are calculated (`user.email` forwarded by staff generate) |
+| STAFF | `MOBILE_KEY` | `SEND_MOBILE_KEYS` | On credential creation (DTO `email` or owner email) |
+| HOTEL | `PIN_CODE_ONLINE` | `SEND_PIN_CODES` | Same rules as staff (guest `email` from check-in / generate DTO) |
+| HOTEL | `PIN_CODE_OFFLINE` | `SEND_PIN_CODES` | **Immediately** after keys are calculated |
+| HOTEL | `MOBILE_KEY` | `SEND_MOBILE_KEYS` | On credential creation when DTO `email` is provided |
 
-Offline types (`PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`, `KEYCARD_ONLINE`) do not use these email actions.
+`KEYCARD_OFFLINE`, `KEYCARD_ONLINE` do not use these email actions.
+
+**Email content:** sent only when **all** keys have `value` + `isRecorded=true` (mixed online/offline included). `passwordApp` shows every code (comma-separated when they differ). `passcodes` lists each `{ pin, lockSlotId }` for Handlebars loops in the template.
 
 ## Web (osaccess2-web)
 
@@ -172,7 +200,10 @@ i18n keys: `common.access-credentials.*`, `components.common.generateAccessCrede
 
 ### API (Jest)
 
-- `create-access-key.use-case.spec.ts` — routing for all five types
+- `create-access-credential.use-case.spec.ts` — PIN email timing, KEYCARD_OFFLINE UPSM
+- `create-access-key.use-case.spec.ts` — routing for all five types; online PIN → offline fallback
+- `access-credential-pin-email.util.spec.ts` — PIN email readiness rules
+- `access-key-pin-online-post-update.service.ts` — queue callback fallback + deferred email
 - `delete-access-key.use-case.spec.ts` — invalidation routing
 - `staff-generate-user-access-credentials.use-case.spec.ts`
 - `hotel-generate-user-access-credentials.use-case.spec.ts`
@@ -191,7 +222,7 @@ i18n keys: `common.access-credentials.*`, `components.common.generateAccessCrede
 
 - `test/staff-access-credentials.test.js`
 - `test/hotel-access-credentials.test.js`
-- `test/online-access-queues.test.js` — `tenant.useQueues`, pending keys, provisioning tasks
+- `test/online-access-queues.test.js` — `settings.useQueues`, pending keys, provisioning tasks
 
 ## Related documentation
 

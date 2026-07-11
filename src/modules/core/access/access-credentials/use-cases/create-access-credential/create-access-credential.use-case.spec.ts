@@ -84,13 +84,14 @@ function makeStubs({
   accessPolicy = makeAccessPolicy(),
   lockSlots = [makeLockSlot(10, 1)],
   savedCredential = { id: 99, keys: [] },
-  keyResponse = { data: { id: 50, value: '1234' } },
+  keyResponse = { data: { id: 50, value: '1234', isRecorded: true } },
   templateResponse = { template: { id: 1, language: 'es' } },
   getUserShouldThrow = false,
   getPolicyShouldThrow = false,
   accessPolicyIsValid = true,
   keyCreateShouldThrow = false,
   emailShouldThrow = false,
+  requestSettings,
   requestTenant,
 }: {
   user?: any;
@@ -104,6 +105,7 @@ function makeStubs({
   accessPolicyIsValid?: boolean;
   keyCreateShouldThrow?: boolean;
   emailShouldThrow?: boolean;
+  requestSettings?: any;
   requestTenant?: any;
 } = {}) {
   const getUserUseCase = {
@@ -139,7 +141,9 @@ function makeStubs({
       : jest.fn().mockResolvedValue({}),
   };
   const listSettingsUseCase = {
-    execute: jest.fn().mockResolvedValue({ data: [] }),
+    execute: jest.fn().mockResolvedValue({
+      data: requestSettings ? [requestSettings] : [],
+    }),
   };
   const selectEmailTemplateAndSendUseCase = {
     execute: jest.fn().mockResolvedValue(templateResponse),
@@ -154,6 +158,9 @@ function makeStubs({
       signature: 'sig',
       upkeyList: [{ list: [{ mac: 'AA' }, { mac: 'BB' }] }],
     }),
+  };
+  const sendAccessCredentialPinEmailUseCase = {
+    execute: jest.fn().mockResolvedValue(undefined),
   };
 
   const repo = {
@@ -190,6 +197,7 @@ function makeStubs({
     listSettingsUseCase as any,
     selectEmailTemplateAndSendUseCase as any,
     getCardOsAccessCardUpsmParamsUseCase as any,
+    sendAccessCredentialPinEmailUseCase as any,
   );
 
   return {
@@ -203,6 +211,7 @@ function makeStubs({
     listSettingsUseCase,
     selectEmailTemplateAndSendUseCase,
     getCardOsAccessCardUpsmParamsUseCase,
+    sendAccessCredentialPinEmailUseCase,
   };
 }
 
@@ -231,6 +240,7 @@ describe('CreateAccessCredentialUseCase — required fields', () => {
       stubs.listSettingsUseCase as any,
       stubs.selectEmailTemplateAndSendUseCase as any,
       stubs.getCardOsAccessCardUpsmParamsUseCase as any,
+      { execute: jest.fn() } as any,
     );
     await expect(ucNoUser.execute(BASE_DTO)).rejects.toThrow(
       BadRequestException,
@@ -373,8 +383,8 @@ describe('CreateAccessCredentialUseCase — access key creation', () => {
 describe('CreateAccessCredentialUseCase — email routing', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('sends email for Staff + PIN_CODE_ONLINE when email is provided in DTO', async () => {
-    const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
+  it('sends PIN email for Staff + PIN_CODE_ONLINE when keys are ready', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
           id: 1,
@@ -391,8 +401,8 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       email: 'staff@test.com',
     });
 
-    expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ to: 'staff@test.com' }),
+    expect(sendAccessCredentialPinEmailUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'staff@test.com' }),
     );
   });
 
@@ -432,8 +442,8 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('does not send email for PIN_CODE_OFFLINE even when email is provided', async () => {
-    const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
+  it('sends PIN email immediately for PIN_CODE_OFFLINE when keys are ready', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
           id: 1,
@@ -450,11 +460,16 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       email: 'guest@hotel.com',
     });
 
-    expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
+    expect(sendAccessCredentialPinEmailUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'guest@hotel.com' }),
+    );
   });
 
-  it('does not fail credential creation when email sending throws', async () => {
-    const { useCase } = makeStubs({ emailShouldThrow: true });
+  it('does not fail credential creation when PIN email dispatch throws', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs();
+    sendAccessCredentialPinEmailUseCase.execute.mockRejectedValueOnce(
+      new Error('email failed'),
+    );
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
     await expect(
@@ -513,14 +528,12 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('uses generated PIN code (accessKey.value) in email content for PIN_CODE_ONLINE', async () => {
+  it('delegates PIN email sending to SendAccessCredentialPinEmailUseCase when keys are ready', async () => {
     const generatedPin = '7777';
-    const {
-      useCase,
-      postEmailTemplateSendUseCase,
-      selectEmailTemplateAndSendUseCase,
-    } = makeStubs({
-      keyResponse: { data: { id: 50, value: generatedPin } },
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs({
+      keyResponse: {
+        data: { id: 50, value: generatedPin, isRecorded: true },
+      },
       accessPolicy: makeAccessPolicy({
         owner: {
           id: 1,
@@ -537,20 +550,42 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       email: 'staff@test.com',
     });
 
-    expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalled();
-    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+    expect(sendAccessCredentialPinEmailUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        to: 'staff@test.com',
-        content: expect.objectContaining({
-          passwordApp: generatedPin,
-        }),
+        email: 'staff@test.com',
+        keys: expect.arrayContaining([
+          expect.objectContaining({ value: generatedPin, isRecorded: true }),
+        ]),
       }),
     );
   });
 
-  it('uses dto value in email when PIN key has null value (queued provisioning)', async () => {
-    const dtoPin = '5555';
-    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+  it('does not send PIN email when key is still queued (value null)', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs({
+      keyResponse: { data: { id: 50, value: null, isRecorded: false } },
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner-staff@test.com',
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+        },
+      }),
+      requestSettings: { useQueues: true },
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      email: 'staff@test.com',
+      value: '5555',
+    });
+
+    expect(sendAccessCredentialPinEmailUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('does not send PIN email when key has no recorded value yet', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs({
       keyResponse: { data: { id: 50, value: null, isRecorded: false } },
       accessPolicy: makeAccessPolicy({
         owner: {
@@ -566,48 +601,13 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       ...BASE_DTO,
       type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       email: 'staff@test.com',
-      value: dtoPin,
     });
 
-    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({
-        content: expect.objectContaining({
-          passwordApp: dtoPin,
-        }),
-      }),
-    );
+    expect(sendAccessCredentialPinEmailUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('sends empty passwordApp for PIN when key value is null and dto has no pin', async () => {
-    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
-      keyResponse: { data: { id: 50, value: null, isRecorded: false } },
-      accessPolicy: makeAccessPolicy({
-        owner: {
-          id: 1,
-          email: 'owner-staff@test.com',
-          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-        },
-      }),
-    });
-    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
-
-    await useCase.execute({
-      ...BASE_DTO,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
-      email: 'staff@test.com',
-    });
-
-    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({
-        content: expect.objectContaining({
-          passwordApp: '',
-        }),
-      }),
-    );
-  });
-
-  it('routes Hotel + PIN_CODE_ONLINE to HOTEL/SEND_PIN_CODES template', async () => {
-    const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
+  it('delegates Hotel + PIN_CODE_ONLINE email when keys are ready', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
           id: 1,
@@ -624,18 +624,13 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       email: 'guest@hotel.com',
     });
 
-    expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({
-        extension: 'HOTEL',
-        action: 'SEND_PIN_CODES',
-      }),
+    expect(sendAccessCredentialPinEmailUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'guest@hotel.com' }),
     );
   });
 
-  it('logs error and continues when selected template has no language', async () => {
-    const { useCase } = makeStubs({
-      templateResponse: { template: { id: 1, language: null } } as any,
-    });
+  it('still creates credential when PIN email use case is invoked', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs();
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
     await expect(
@@ -646,14 +641,15 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       }),
     ).resolves.toBeDefined();
 
-    expect(mockLogger.error).toHaveBeenCalled();
+    expect(sendAccessCredentialPinEmailUseCase.execute).toHaveBeenCalled();
   });
 
-  it('does not select template when owner extension is unknown (PIN with email)', async () => {
+  it('does not select mobile template when owner extension is unknown (PIN with email)', async () => {
     const {
       useCase,
       selectEmailTemplateAndSendUseCase,
       postEmailTemplateSendUseCase,
+      sendAccessCredentialPinEmailUseCase,
     } = makeStubs({
       accessPolicy: makeAccessPolicy({
         owner: {
@@ -671,6 +667,7 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       email: 'x@test.com',
     });
 
+    expect(sendAccessCredentialPinEmailUseCase.execute).toHaveBeenCalled();
     expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
     expect(postEmailTemplateSendUseCase.execute).not.toHaveBeenCalled();
   });
@@ -705,8 +702,8 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     );
   });
 
-  it('falls back hotelName to subdomain and empty roomNumber when space info missing', async () => {
-    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+  it('delegates PIN email content building to SendAccessCredentialPinEmailUseCase', async () => {
+    const { useCase, sendAccessCredentialPinEmailUseCase } = makeStubs({
       requestTenant: {
         subdomain: 'tenant-subdomain',
         address: '',
@@ -730,11 +727,11 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
       email: 'owner-staff@test.com',
     });
 
-    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+    expect(sendAccessCredentialPinEmailUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        content: expect.objectContaining({
-          hotelName: 'tenant-subdomain',
-          roomNumber: '',
+        email: 'owner-staff@test.com',
+        accessPolicy: expect.objectContaining({
+          spaces: [{ id: 5, code: undefined, description: '' }],
         }),
       }),
     );

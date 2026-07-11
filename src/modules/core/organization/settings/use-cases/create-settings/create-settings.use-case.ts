@@ -6,6 +6,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Settings } from '../../entities/settings.entity';
+import { assertNoActiveSettingsExist } from '../../shared/settings-singleton.util';
 import { CreateSettingsDto } from './create-settings.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -29,7 +30,7 @@ export class CreateSettingsUseCase {
     const settingsRepository: Repository<Settings> =
       await this.repositoryService.getRepository(Settings);
 
-    // CONFLICT VALIDATION
+    await assertNoActiveSettingsExist(settingsRepository);
 
     // CREATE MODEL
 

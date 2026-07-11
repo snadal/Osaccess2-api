@@ -25,7 +25,7 @@ import { CreateAccessKeyUseCase } from './create-access-key.use-case';
  *  8. PIN_CODE_ONLINE: saves value before Omnilock; marks isFailed without throwing when Omnilock fails
  *  9. Unknown type → BadRequestException
  * 10. raw field removed from response
- * 11. tenant.useQueues: online types enqueue task with value=null; offline types stay sync
+ * 11. settings.useQueues: online types enqueue task with value=null; offline types stay sync
  */
 
 // ── mocks ─────────────────────────────────────────────────────────────────────
@@ -130,7 +130,7 @@ function makeUseCase({
   getCredentialShouldThrow = false,
   getLockSlotShouldThrow = false,
   requestUser = { id: 1 },
-  tenant = { useQueues: false },
+  settings = { useQueues: false },
 }: {
   credential?: any;
   lockSlot?: any;
@@ -143,7 +143,7 @@ function makeUseCase({
   getCredentialShouldThrow?: boolean;
   getLockSlotShouldThrow?: boolean;
   requestUser?: any;
-  tenant?: any;
+  settings?: any;
 } = {}) {
   const {
     service: repositoryService,
@@ -185,8 +185,11 @@ function makeUseCase({
 
   const requestContext = {
     currentUser: requestUser,
-    tenant,
   } as any;
+
+  const listSettingsUseCase = {
+    execute: jest.fn().mockResolvedValue({ data: [settings] }),
+  };
 
   const useCase = new CreateAccessKeyUseCase(
     requestContext,
@@ -199,6 +202,7 @@ function makeUseCase({
     createMobileKeyUseCase as any,
     createPinCodeOnlineUseCase as any,
     createPinCodeOfflineUseCase as any,
+    listSettingsUseCase as any,
   );
 
   return {
@@ -559,24 +563,35 @@ describe('CreateAccessKeyUseCase — PIN_CODE_ONLINE', () => {
     expect(pinCode).toBeLessThanOrEqual(9999);
   });
 
-  it('marks isFailed without throwing when Omnilock PIN creation fails', async () => {
+  it('falls back to offline PIN when Omnilock PIN creation fails', async () => {
     const savedKey = makeSavedKey();
     (RepositoryUtils.save as jest.Mock)
       .mockResolvedValueOnce(savedKey)
       .mockResolvedValueOnce({ ...savedKey, raw: undefined });
 
-    const { useCase, createPinCodeOnlineUseCase } = makeUseCase({
-      credential: makeAccessCredential(
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
-      ),
-    });
+    const { useCase, createPinCodeOnlineUseCase, createPinCodeOfflineUseCase } =
+      makeUseCase({
+        credential: makeAccessCredential(
+          ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+        ),
+      });
     createPinCodeOnlineUseCase.execute.mockRejectedValueOnce(
       new UnprocessableEntityException('Omnilock down'),
     );
 
-    // Should NOT throw
     await expect(useCase.execute(BASE_DTO)).resolves.toBeDefined();
-    expect(mockLogger.warn).toHaveBeenCalled();
+    expect(createPinCodeOfflineUseCase.execute).toHaveBeenCalledWith({
+      accessCredentialId: 10,
+      lockSlotId: 20,
+    });
+    expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({
+          value: '3133859',
+          isRecorded: true,
+        }),
+      }),
+    );
   });
 
   it('throws BadRequestException when value is non-numeric', async () => {
@@ -628,7 +643,7 @@ describe('CreateAccessKeyUseCase — PIN_CODE_OFFLINE', () => {
   });
 });
 
-describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
+describe('CreateAccessKeyUseCase — online queues (settings.useQueues)', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('enqueues PIN_CODE_ONLINE without setting value until callback', async () => {
@@ -641,7 +656,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
       credential: makeAccessCredential(
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       ),
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     const result = await useCase.execute(BASE_DTO);
@@ -673,7 +688,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
       credential: makeAccessCredential(
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
       ),
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     const result = await useCase.execute({
@@ -706,7 +721,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         { accessPolicy: { id: 1, isActive: true, ownerId: 99 } },
       ),
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     const result = await useCase.execute(BASE_DTO);
@@ -743,7 +758,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
       credential: makeAccessCredential(
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       ),
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     await useCase.execute({ ...BASE_DTO, value: '4321' });
@@ -768,7 +783,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
       credential: makeAccessCredential(
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
       ),
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     await expect(
@@ -788,7 +803,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
       credential: makeAccessCredential(
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
       ),
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     await useCase.execute({ ...BASE_DTO, value: '9999888877' });
@@ -814,7 +829,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
       credential: makeAccessCredential(
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
       ),
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     const result = await useCase.execute(BASE_DTO);
@@ -850,7 +865,7 @@ describe('CreateAccessKeyUseCase — online queues (tenant.useQueues)', () => {
         ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
       ),
       keycardOnCardResponse: { data: upsmData },
-      tenant: { useQueues: true },
+      settings: { useQueues: true },
     });
 
     const result = await useCase.execute(BASE_DTO);

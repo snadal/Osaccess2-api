@@ -5,22 +5,16 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import {
-  generateCardUpsmParams,
-  GenerateCardUpsmParamsOutput,
-} from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
+import { GenerateCardUpsmParamsOutput } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 import {
   ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM,
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   AccessCredential,
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
-import {
-  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
-  LockSlot,
-} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
-import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
-import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreateKeycardOfflineDto } from './create-keycard-offline.dto';
@@ -28,18 +22,17 @@ import { CreateKeycardOfflineDto } from './create-keycard-offline.dto';
 /*
   Keycard Offline creation flow (step-by-step):
   1) Validate input.
-  2) Load accessCredential (with accessPolicy) and validate type is KEYCARD_OFFLINE.
-  3) Load lock slot (with lock) and validate it has a lock assigned.
-  4) Get tenant from request context.
-  5) Call generateCardUpsmParams() — pure library function, no injection needed.
-  6) Return the UPSM params — the card encoder writes these to the physical IC card.
+  2) Load accessCredential (with accessPolicy, spaces, subSpaces) and validate type is KEYCARD_OFFLINE.
+  3) Resolve all lock slots in the credential scope and validate the requested lockSlotId.
+  4) Generate one UPSM payload with every lock in scope (shared across all access-keys).
+  5) Return the UPSM params — the card encoder writes these to the physical IC card.
 */
 @Injectable({ scope: Scope.REQUEST })
 export class CreateKeycardOfflineUseCase {
   constructor(
-    private readonly requestContext: RequestContextService,
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
-    private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
+    private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -67,6 +60,8 @@ export class CreateKeycardOfflineUseCase {
           id: accessCredentialId,
           includeRelations: [
             ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.ACCESS_POLICY,
+            ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.SPACES,
+            ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.SUB_SPACES,
           ],
         });
       accessCredential = accessCredentialResponse?.data;
@@ -97,60 +92,86 @@ export class CreateKeycardOfflineUseCase {
       );
     }
 
-    // LOCK SLOT VALIDATION
+    // LOCK SLOTS IN CREDENTIAL SCOPE
 
-    let lockSlot: LockSlot;
+    const policySpaceIds =
+      accessCredential.spaces?.length > 0
+        ? accessCredential.spaces.map(space => space.id)
+        : (accessCredential.accessPolicy?.spaces?.map(space => space.id) ??
+          []);
+    const policySubSpaceIds =
+      accessCredential.subSpaces?.length > 0
+        ? accessCredential.subSpaces.map(subSpace => subSpace.id)
+        : (accessCredential.accessPolicy?.subSpaces?.map(
+            subSpace => subSpace.id,
+          ) ?? []);
+
+    let allLockSlots;
     try {
-      const lockSlotResponse = await this.getLockSlotUseCase.execute({
-        id: lockSlotId,
-        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
-        includeNestedParents: true, // loads subSpace → space → floor → building for buildNo/floorNo
-      });
-      lockSlot = lockSlotResponse?.data;
+      allLockSlots = (
+        await this.listLockSlotsUseCase.execute({
+          spaceIds: policySpaceIds,
+          subSpaceIds: policySubSpaceIds,
+          includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+          checkLockRelation: false,
+          limit: -1,
+        })
+      ).data;
     } catch (error) {
       this.logger.error(
         'CreateKeycardOfflineUseCase',
-        'Error getting lockSlot',
+        'Error listing lock slots for access-credential scope',
         error,
+      );
+      throw new UnprocessableEntityException(
+        'Failed to resolve lock slots for keycard offline.',
       );
     }
 
-    if (!lockSlot || !lockSlot.isActive || !lockSlot.lockId || !lockSlot.lock) {
+    const lockSlotsWithLock =
+      allLockSlots?.filter(
+        lockSlot =>
+          (lockSlot.lockId !== null && lockSlot.lockId !== undefined) ||
+          (lockSlot.lock !== null && lockSlot.lock !== undefined),
+      ) ?? [];
+
+    if (lockSlotsWithLock.length === 0) {
+      throw new UnprocessableEntityException(
+        allLockSlots?.length
+          ? 'There are no LockSlots with locks to generate keycard data.'
+          : 'There is no LockSlot in the access-credential scope to generate keycard data.',
+      );
+    }
+
+    const requestedLockSlot = lockSlotsWithLock.find(
+      lockSlot => lockSlot.id === lockSlotId,
+    );
+    if (!requestedLockSlot || !requestedLockSlot.isActive) {
       throw new UnprocessableEntityException('Lock slot not valid.');
     }
 
-    if (!lockSlot.lock.externalId) {
-      throw new UnprocessableEntityException(
-        'Lock externalId not valid. A lock is required to generate keycard data.',
-      );
-    }
+    const lockSlotIds = lockSlotsWithLock.map(lockSlot => lockSlot.id);
 
-    // TENANT CONTEXT
-
-    const tenant = this.requestContext.tenant;
-    if (!tenant) {
-      throw new BadRequestException('Tenant not found.');
-    }
-
-    // GENERATE UPSM PARAMS — pure library call, no injectable
+    // GENERATE UPSM PARAMS — one payload with every lock in credential scope
 
     this.logger.debug(
       'CreateKeycardOfflineUseCase',
-      `Generating UPSM params for lockSlot ${lockSlotId} and access-credential ${accessCredentialId}`,
+      `Generating UPSM params for access-credential ${accessCredentialId} with lock slots [${lockSlotIds.join(', ')}] (requested lockSlot ${lockSlotId})`,
     );
 
     try {
-      const upsmParams = generateCardUpsmParams({
-        lockSlots: [lockSlot],
-        tenant,
-        validFrom: accessCredential.validFrom,
-        validTo: accessCredential.validTo,
-        allowLockOut: true,
-      });
+      const upsmParams =
+        await this.getCardOsAccessCardUpsmParamsUseCase.execute({
+          lockSlotIds,
+          validFrom: accessCredential.validFrom,
+          validTo: accessCredential.validTo,
+          allowLockOut: true,
+          skipWarning: true,
+        });
 
       this.logger.debug(
         'CreateKeycardOfflineUseCase',
-        `UPSM params generated successfully for lockSlot ${lockSlotId}`,
+        `UPSM params generated successfully for access-credential ${accessCredentialId}`,
       );
 
       return { data: upsmParams };

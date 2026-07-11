@@ -25,6 +25,7 @@ import { GetAccessCredentialUseCase } from './use-cases/get-access-credential/ge
 // import { ListAccessCredentialsController } from './use-cases/list-access-credentials/list-access-credentials.controller';
 import { ListAccessCredentialsUseCase } from './use-cases/list-access-credentials/list-access-credentials.use-case';
 // import { UpdateAccessCredentialController } from './use-cases/update-access-credential/update-access-credential.controller';
+import { SendAccessCredentialPinEmailUseCase } from './use-cases/send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credential/update-access-credential.use-case';
 
 @Module({
@@ -60,6 +61,7 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
     UpdateAccessCredentialUseCase,
     DeleteAccessCredentialUseCase,
     CreateIcCardUseCase,
+    SendAccessCredentialPinEmailUseCase,
   ],
   exports: [
     CreateAccessCredentialUseCase,
@@ -68,6 +70,7 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
     UpdateAccessCredentialUseCase,
     DeleteAccessCredentialUseCase,
     CreateIcCardUseCase,
+    SendAccessCredentialPinEmailUseCase,
   ],
 })
 export class AccessCredentialsModule {}
