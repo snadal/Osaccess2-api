@@ -27,8 +27,8 @@ describe('Health (e2e)', () => {
     await app.close();
   });
 
-  it('GET /v1/health returns 200 with unified payload and terminus checks', async () => {
-    const response = await request(app.getHttpServer()).get('/v1/health');
+  it('GET /health returns 200 with unified payload and terminus checks', async () => {
+    const response = await request(app.getHttpServer()).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({

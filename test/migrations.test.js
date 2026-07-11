@@ -25,9 +25,9 @@ const {
 async function runTests() {
   printHeader('Migrations E2E Smoke (live server)');
 
-  logTest('GET /v1/health - API reachable for migration-enabled deploys');
+  logTest('GET /health - API reachable for migration-enabled deploys');
   try {
-    const response = await makeRequest('GET', '/v1/health');
+    const response = await makeRequest('GET', '/health');
 
     if (response.status === 200 && response.body?.status === 'ok') {
       logPass('API is up (migrations run on tenant DB connect at runtime)');

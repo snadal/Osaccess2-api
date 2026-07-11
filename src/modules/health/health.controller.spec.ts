@@ -37,8 +37,8 @@ describe('HealthController', () => {
     await app.close();
   });
 
-  it('GET /v1/health returns 200 and unified response shape', async () => {
-    const response = await request(app.getHttpServer()).get('/v1/health');
+  it('GET /health returns 200 and unified response shape', async () => {
+    const response = await request(app.getHttpServer()).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -50,7 +50,7 @@ describe('HealthController', () => {
     expect(execute).toHaveBeenCalledTimes(1);
   });
 
-  it('GET /v1/health returns 503 when checks fail', async () => {
+  it('GET /health returns 503 when checks fail', async () => {
     execute.mockResolvedValueOnce({
       isHealthy: false,
       service: 'OS Access 2 Service',
@@ -58,7 +58,7 @@ describe('HealthController', () => {
       checks: { memory_heap: { status: 'down' } },
     });
 
-    const response = await request(app.getHttpServer()).get('/v1/health');
+    const response = await request(app.getHttpServer()).get('/health');
 
     expect(response.status).toBe(503);
     expect(response.body.status).toBe('error');

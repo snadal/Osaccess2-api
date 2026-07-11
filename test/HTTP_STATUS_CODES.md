@@ -107,7 +107,7 @@ This document defines the expected HTTP status codes for all endpoints in the te
 
 ### Health Check Endpoints
 
-#### GET /v1/health
+#### GET /health
 - **200 OK**: Service is healthy
 
 ### User CRUD Endpoints

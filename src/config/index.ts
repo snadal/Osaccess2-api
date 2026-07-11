@@ -64,7 +64,7 @@ const envSchema = z.object({
   RATE_LIMIT_TTL_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX_PER_USER: z.coerce.number().int().positive().default(120),
 
-  // Prometheus metrics (GET /v1/metrics — público, sin tenant)
+  // Prometheus metrics (GET /metrics — sin versión, convención Prometheus)
   METRICS_ENABLED: z.enum(['true', 'false']).default('true'),
   METRICS_API_KEY: z.string().default(''),
 
@@ -243,7 +243,7 @@ export const swaggerConfig = new DocumentBuilder()
       name: 'x-metrics-api-key',
       in: 'header',
       description:
-        'Metrics scrape API key (GET /v1/metrics when METRICS_API_KEY is set)',
+        'Metrics scrape API key (GET /metrics when METRICS_API_KEY is set)',
     },
     'metrics-api-key',
   )

@@ -11,7 +11,7 @@ describe('MetricsService', () => {
     const service = new MetricsService();
     service.onModuleInit();
 
-    service.recordHttpRequest('GET', '/v1/health', 200, 0.012);
+    service.recordHttpRequest('GET', '/health', 200, 0.012);
 
     const metrics = await service.getMetrics();
 
@@ -19,7 +19,7 @@ describe('MetricsService', () => {
     expect(metrics).toContain('osaccess2_http_request_duration_seconds');
     expect(metrics).toContain('osaccess2_process_cpu_user_seconds_total');
     expect(metrics).toContain('method="GET"');
-    expect(metrics).toContain('route="/v1/health"');
+    expect(metrics).toContain('route="/health"');
     expect(metrics).toContain('status_code="200"');
   });
 });

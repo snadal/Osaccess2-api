@@ -7,7 +7,7 @@ const { BASE_URL } = require('./config');
 const { log } = createTestContext();
 
 async function waitForApi(maxAttempts = 30, delayMs = 1000) {
-    const url = `${BASE_URL}/v1/health`;
+    const url = `${BASE_URL}/health`;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
             const response = await fetch(url);

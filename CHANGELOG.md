@@ -4,17 +4,24 @@
 
 ### Added
 
-- **Métricas Prometheus:** `GET /v1/metrics` con `prom-client` — contador/latencia HTTP (`osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds`) y métricas default de proceso/Node.js.
-- **`HttpMetricsInterceptor`:** registro global de peticiones (excluye `/metrics`).
+- **Métricas Prometheus:** `GET /metrics` (`VERSION_NEUTRAL`, convención Prometheus) con `prom-client` — contador/latencia HTTP (`osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds`) y métricas default de proceso/Node.js (`osaccess2_process_*`, `osaccess2_nodejs_*`).
+- **`HttpMetricsInterceptor`:** registro global de peticiones HTTP (excluye `/health` y `/metrics`).
 - **`MetricsAuthGuard`:** protección opcional con `METRICS_API_KEY` (`x-metrics-api-key` o `Authorization: Bearer`).
-- **Config:** `METRICS_ENABLED` (default `true`), `METRICS_API_KEY`; fail-fast en producción si métricas activas sin clave.
+- **Config:** `METRICS_ENABLED` (default `true`), `METRICS_API_KEY` opcional.
 - **Util compartida:** `timing-safe-equal.util.ts` (reutilizada por Upkey guard).
-- **Tests:** `metrics.service`, `metrics.controller`, `metrics-auth.guard`.
+- **Tests:** `metrics.service`, `metrics.controller`, `metrics-auth.guard` (con/sin clave).
 
 ### Changed
 
-- **`ObservabilityModule`:** expone `MetricsController` e interceptor HTTP de métricas.
+- **Health:** `GET /health` sin prefijo `/v1` (`VERSION_NEUTRAL`), alineado con probes estándar (K8s, ALB).
+- **`ObservabilityModule` (shared):** expone `MetricsController`, interceptor HTTP de métricas y timeout global (30 s).
+- **Bootstrap:** warn si `METRICS_ENABLED=true` y `METRICS_API_KEY` vacío (endpoint público); ya no aborta en producción.
 - **Swagger / CORS:** header `x-metrics-api-key` documentado.
+- **E2E / docs:** rutas de health actualizadas a `/health` (`run-all.js`, `health.test.js`, `test/README.md`, `ARCHITECTURE.md`).
+
+### Fixed
+
+- **`MetricsAuthGuard`:** con `METRICS_API_KEY` vacío, `/metrics` accesible sin autenticación.
 
 ## [1.3.3] 11/07/26
 

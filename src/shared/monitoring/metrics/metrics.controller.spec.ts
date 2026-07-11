@@ -47,8 +47,8 @@ describe('MetricsController', () => {
     await app.close();
   });
 
-  it('GET /v1/metrics returns Prometheus exposition format', async () => {
-    const response = await request(app.getHttpServer()).get('/v1/metrics');
+  it('GET /metrics returns Prometheus exposition format', async () => {
+    const response = await request(app.getHttpServer()).get('/metrics');
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toContain('text/plain');
@@ -56,10 +56,10 @@ describe('MetricsController', () => {
     expect(metricsService.getMetrics).toHaveBeenCalledTimes(1);
   });
 
-  it('GET /v1/metrics returns 404 when metrics are disabled', async () => {
+  it('GET /metrics returns 404 when metrics are disabled', async () => {
     metricsService.isEnabled.mockReturnValueOnce(false);
 
-    const response = await request(app.getHttpServer()).get('/v1/metrics');
+    const response = await request(app.getHttpServer()).get('/metrics');
 
     expect(response.status).toBe(404);
     expect(metricsService.getMetrics).not.toHaveBeenCalled();

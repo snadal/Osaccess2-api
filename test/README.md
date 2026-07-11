@@ -66,7 +66,7 @@ test/
 
 ## `run-all.js`
 
-1. Espera `/v1/health` (hasta 30 s).
+1. Espera `GET /health` (hasta 30 s) en `${API_URL}/health` (sin `/v1`).
 2. Prepara capacidad de edificios activos (`ensureActiveBuildingCapacity`).
 3. Ejecuta suites en orden (`spawnSync` en Windows).
 4. Escribe resumen y `test/log/e2e-<timestamp>.txt`.
@@ -78,7 +78,7 @@ test/
 ### Respuestas HTTP
 
 ```javascript
-const response = await makeRequest('GET', '/v1/health');
+const response = await makeRequest('GET', '/health');
 // response.status — número HTTP
 // response.body   — JSON parseado (usar esto)
 // response.headers
@@ -136,7 +136,7 @@ Los tests de “update con token del usuario creado” validan **403** si el rol
 | Suite | Enfoque |
 |-------|---------|
 | `auth.test.js` | Login IAM, tenant, validación |
-| `health.test.js` | `GET /v1/health`, forma JSON |
+| `health.test.js` | `GET /health` (sin `/v1`), forma JSON |
 | `staff-roles.test.js` | Roles + `rights` JSONB, protección Root/Admin |
 | `rbac-rights.test.js` | Enforcement 403, bypass, presets |
 | `staff-users.test.js` | Usuarios STAFF |

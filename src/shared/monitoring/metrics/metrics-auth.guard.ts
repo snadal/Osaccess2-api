@@ -9,7 +9,8 @@ import { metricsApiKey } from 'src/config';
 import { timingSafeEqualString } from 'src/shared/common/utils/timing-safe-equal.util';
 
 /**
- * Protects GET /v1/metrics when METRICS_API_KEY is configured.
+ * Protects GET /metrics when METRICS_API_KEY is configured.
+ * When METRICS_API_KEY is empty, the endpoint is public (no key required).
  * Accepts Authorization: Bearer <key> or x-metrics-api-key header.
  */
 @Injectable()

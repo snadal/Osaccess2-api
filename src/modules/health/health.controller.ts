@@ -4,7 +4,7 @@ import {
   HttpCode,
   HttpStatus,
   Res,
-  Version,
+  VERSION_NEUTRAL,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -23,7 +23,7 @@ export interface HealthCheckResponse {
 }
 
 @SwaggerDecorator('Health')
-@Controller('health')
+@Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {
   constructor(private readonly checkHealthUseCase: CheckHealthUseCase) {}
 
@@ -31,7 +31,6 @@ export class HealthController {
   @Public()
   @SkipTenantValidation()
   @Get()
-  @Version('1')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Health check' })
   async check(

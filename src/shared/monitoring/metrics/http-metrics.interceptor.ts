@@ -43,7 +43,9 @@ export class HttpMetricsInterceptor implements NestInterceptor {
   }
 
   private shouldSkipRequest(request: Request): boolean {
-    return request.path.includes('/metrics');
+    return (
+      request.path.includes('/metrics') || request.path.includes('/health')
+    );
   }
 
   private recordRequest(

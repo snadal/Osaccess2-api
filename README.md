@@ -112,8 +112,8 @@ Tipos de credenciales y llaves (ONLINE/OFFLINE): [access/ACCESS-CREDENTIALS.md](
 
 Health check de infraestructura registrado directamente en `AppModule`. Usa `@nestjs/terminus`:
 
-- `GET /v1/health` — memoria heap, memoria RSS, espacio en disco
-- Público y sin validación de tenant
+- `GET /health` — sin `/v1`; memoria heap, memoria RSS, espacio en disco
+- Público, sin validación de tenant, excluido de rate limit
 
 #### **Extensions Module** (`src/modules/extensions/`)
 
@@ -324,9 +324,11 @@ Cada BD de tenant usa migraciones TypeORM (`DB_SYNCRONIZE=false`). Al conectar u
 
 ## Monitoreo y Logs
 
+Endpoints de observabilidad **sin prefijo `/v1`** (`VERSION_NEUTRAL`), convención estándar para probes y Prometheus. La API de negocio sigue en `/v1/*`.
+
 ### Health Checks
 
-`GET /v1/health` — endpoint público, sin autenticación ni tenant. Devuelve `200 OK` o `503 Service Unavailable`.
+`GET /health` — público, sin autenticación ni tenant. Devuelve `200 OK` o `503 Service Unavailable`.
 
 | Check | Descripción |
 |-------|-------------|
@@ -339,7 +341,7 @@ El límite de memoria se calcula en tiempo de arranque: en producción es `HEALT
 
 ### Métricas Prometheus
 
-`GET /v1/metrics` — endpoint sin tenant. Expone métricas en formato Prometheus (`prom-client`).
+`GET /metrics` — endpoint sin tenant ni versión (convención Prometheus). Expone métricas en formato `prom-client`.
 
 | Métrica | Descripción |
 |---------|-------------|
@@ -347,13 +349,20 @@ El límite de memoria se calcula en tiempo de arranque: en producción es `HEALT
 | `osaccess2_http_request_duration_seconds` | Histograma de latencia por ruta |
 | `osaccess2_process_*` / `osaccess2_nodejs_*` | Métricas default de proceso y runtime Node.js |
 
-Variables: `METRICS_ENABLED=true` (default), `METRICS_API_KEY` (obligatoria en producción).
+Variables: `METRICS_ENABLED=true` (default), `METRICS_API_KEY` (opcional).
 
-Autenticación del scrape (cuando `METRICS_API_KEY` está definida):
-- Header `x-metrics-api-key: <key>`
-- o `Authorization: Bearer <key>`
+- **`METRICS_API_KEY` vacío:** `/metrics` es público, sin autenticación.
+- **`METRICS_API_KEY` definido:** exige header `x-metrics-api-key` o `Authorization: Bearer <key>`.
 
-Sin `METRICS_API_KEY` en development el endpoint queda abierto; en production el servicio no arranca si falta la clave.
+Sin clave en development es habitual; en producción conviene definir `METRICS_API_KEY` y restringir acceso por red.
+
+**Ejemplo scrape (con clave):**
+
+```yaml
+metrics_path: /metrics
+authorization:
+  credentials: your-metrics-api-key
+```
 
 ### Logging
 

@@ -87,11 +87,11 @@ Pueden ejecutarse manualmente cuando se reactive el HTTP layer.
 
 `makeRequest` devuelve `{ status, body, headers }`. Los tests deben leer **`response.body`**, no `response.data`.
 
-Checks actuales en `/v1/health`: `memory_heap`, `memory_rss`, `process` (sin `disk` en todos los entornos).
+Checks actuales en `/health`: `memory_heap`, `memory_rss`, `process` (sin `disk` en todos los entornos).
 
 ## Informes
 
-`run-all.js` escribe reportes en `test/log/e2e-<timestamp>.txt` y espera hasta 30 s a que `/v1/health` responda antes de lanzar suites.
+`run-all.js` escribe reportes en `test/log/e2e-<timestamp>.txt` y espera hasta 30 s a que `/health` responda antes de lanzar suites.
 
 **Estado de referencia (mayo 2026):** `run-all.js` — **28 suites**, **651 tests** en verde con API en `localhost:56220` y tenant de `config.js`.
 

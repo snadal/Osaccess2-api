@@ -382,9 +382,10 @@ Módulo global que proporciona funcionalidades compartidas en toda la aplicació
   - Interceptores de request/response
   - Middleware de trace ID
   
-- **MonitoringModule**: Monitoreo y métricas
-  - Interceptores de tiempo de respuesta
-  - Timeouts de peticiones
+- **MonitoringModule** (`shared/monitoring`): Observabilidad de runtime
+  - Timeout global de peticiones (30 s)
+  - **`GET /metrics`** — Prometheus (`MetricsController`, `HttpMetricsInterceptor`)
+  - Protección opcional vía `METRICS_API_KEY`
   
 - **CommonModule**: Utilidades comunes
   - DTOs compartidos
@@ -395,7 +396,7 @@ Módulo global que proporciona funcionalidades compartidas en toda la aplicació
 
 Módulo de infraestructura registrado directamente en `AppModule`. Usa `@nestjs/terminus`.
 
-**Endpoint:** `GET /v1/health` — público, sin autenticación ni validación de tenant.  
+**Endpoint:** `GET /health` — `VERSION_NEUTRAL` (sin `/v1`), público, sin autenticación ni validación de tenant.  
 **Respuesta:** `200 OK` si todo está bien, `503 Service Unavailable` si algún check falla.
 
 **Checks:**
@@ -412,6 +413,34 @@ Módulo de infraestructura registrado directamente en `AppModule`. Usa `@nestjs/
 - `development`: 512 MB fijo (evita falsos positivos en máquinas de desarrollo con mucha RAM)
 
 `HEALTH_MEMORY_PERCENT` es una variable de entorno validada al arranque (default: 75).
+
+### 2.1 Métricas Prometheus (`shared/monitoring/metrics`)
+
+Expuesto por `ObservabilityModule` (shared), no versionado.
+
+**Endpoint:** `GET /metrics` — `VERSION_NEUTRAL`, sin tenant, `@SkipThrottle()`.
+
+| Variable | Default | Comportamiento |
+|----------|---------|----------------|
+| `METRICS_ENABLED` | `true` | `false` → endpoint responde `404` |
+| `METRICS_API_KEY` | vacío | Vacío → público; con valor → exige `x-metrics-api-key` o `Authorization: Bearer` |
+
+**Métricas custom:** `osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds` (labels: `method`, `route`, `status_code`).  
+**Métricas default:** `osaccess2_process_*`, `osaccess2_nodejs_*` (via `collectDefaultMetrics`).
+
+El interceptor HTTP **no** registra peticiones a `/health` ni `/metrics` (evita ruido en scrapes y probes).
+
+**Scrape Prometheus (con clave):**
+
+```yaml
+scrape_configs:
+  - job_name: osaccess2-api
+    metrics_path: /metrics
+    authorization:
+      credentials: ${METRICS_API_KEY}
+    static_configs:
+      - targets: ['localhost:56220']
+```
 
 ### 3. CoreModule
 
@@ -924,6 +953,9 @@ Una vez iniciado el servicio, la documentación Swagger está disponible en:
 - **Trace ID**: Cada petición tiene un ID único para rastreo
 - **Exception Filtering**: Captura y formatea todas las excepciones
 - **Performance Monitoring**: Medición de tiempos de respuesta
+- **Health:** `GET /health` (Terminus, sin `/v1`)
+- **Prometheus:** `GET /metrics` (`prom-client`, auth opcional con `METRICS_API_KEY`)
+- **Rate Limiting:** `RateLimitModule` global por tenant+usuario/IP
 
 ### Validación
 
@@ -934,8 +966,7 @@ Una vez iniciado el servicio, la documentación Swagger está disponible en:
 ### Seguridad
 
 - **CORS**: Configuración de dominios permitidos
-- **Helmet**: Headers de seguridad HTTP
-- **Rate Limiting**: (Puede ser agregado)
+- **Rate Limiting**: Por tenant+usuario/IP (`RATE_LIMIT_*`)
 - **Input Validation**: Validación estricta de todos los inputs
 
 ---

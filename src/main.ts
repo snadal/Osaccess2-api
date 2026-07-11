@@ -36,11 +36,10 @@ async function bootstrap(): Promise<void> {
     );
   }
 
-  if (isProduction && metricsEnabled && !metricsApiKey) {
-    logger.error(
-      'METRICS_API_KEY is not set. Set a strong secret when METRICS_ENABLED=true in production.',
+  if (metricsEnabled && !metricsApiKey) {
+    logger.warn(
+      'METRICS_API_KEY is not set — GET /metrics is exposed without authentication.',
     );
-    process.exit(1);
   }
 
   const app = await NestFactory.create(AppModule);

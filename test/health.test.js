@@ -25,9 +25,9 @@ const REQUIRED_CHECK_KEYS = ['memory_heap', 'memory_rss', 'process'];
 async function runTests() {
   printHeader('Health Check E2E Tests (live server)');
 
-  logTest('GET /v1/health - Health Check');
+  logTest('GET /health - Health Check');
   try {
-    const response = await makeRequest('GET', '/v1/health');
+    const response = await makeRequest('GET', '/health');
 
     if (response.status === 200) {
       logPass('Health check returns 200');

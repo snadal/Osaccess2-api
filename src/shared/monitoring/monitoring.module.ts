@@ -14,7 +14,7 @@ import {
  *
  * Centralized monitoring and control module providing:
  * - Request timeout management
- * - Prometheus metrics (GET /v1/metrics)
+ * - Prometheus metrics (GET /metrics)
  * - Performance monitoring
  * - Service availability control
  *
