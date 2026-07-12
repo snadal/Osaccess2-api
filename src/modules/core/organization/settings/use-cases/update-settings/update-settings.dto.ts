@@ -64,7 +64,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasMifareClassicCardAccessCredentialExtension?: boolean;
+  hasMobileKeyAccessCredentialExtension?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -73,7 +73,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasMifareDesfireCardAccessCredentialExtension?: boolean;
+  hasPinCodeOnlineAccessCredentialExtension?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -82,7 +82,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasPasscodeAccessCredentialExtension?: boolean;
+  hasPinCodeOfflineAccessCredentialExtension?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -91,7 +91,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasEkeyAccessCredentialExtension?: boolean;
+  hasKeycardOfflineAccessCredentialExtension?: boolean;
 
   @ApiProperty({
     type: Boolean,
@@ -100,7 +100,7 @@ export class UpdateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasWalletAccessCredentialExtension?: boolean;
+  hasKeycardOnlineAccessCredentialExtension?: boolean;
 
   // EXTENSIONS - NOTIFICATIONS
   @ApiProperty({

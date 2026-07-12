@@ -24,6 +24,46 @@ Reference for credential types, generation flows, and type-specific access-key h
 
 `PIN_CODE_OFFLINE` is a **new** type with no legacy rows.
 
+## Tenant extension flags (settings)
+
+Each supported credential **method** has a boolean flag on the singleton `settings` row. The web marketplace and credential dialogs only show methods whose flag is `true`. `CreateAccessCredentialUseCase` returns **422** when the type is disabled.
+
+| Credential type    | Settings flag                                   | Marketplace id                      |
+| ------------------ | ----------------------------------------------- | ----------------------------------- |
+| `MOBILE_KEY`       | `hasMobileKeyAccessCredentialExtension`         | `MOBILE_KEY_ACCESS_CREDENTIAL`      |
+| `PIN_CODE_ONLINE`  | `hasPinCodeOnlineAccessCredentialExtension`     | `PIN_CODE_ONLINE_ACCESS_CREDENTIAL` |
+| `PIN_CODE_OFFLINE` | `hasPinCodeOfflineAccessCredentialExtension`    | `PIN_CODE_OFFLINE_ACCESS_CREDENTIAL`|
+| `KEYCARD_OFFLINE`  | `hasKeycardOfflineAccessCredentialExtension`    | `KEYCARD_OFFLINE_ACCESS_CREDENTIAL` |
+| `KEYCARD_ONLINE`   | `hasKeycardOnlineAccessCredentialExtension`     | `KEYCARD_ONLINE_ACCESS_CREDENTIAL`  |
+
+Migration `1779500000000-feature_154_access_credential_extensions` maps legacy flags:
+
+| Legacy flag                                         | New flag(s)                                                                 |
+| --------------------------------------------------- | --------------------------------------------------------------------------- |
+| `hasEkeyAccessCredentialExtension`                  | `hasMobileKeyAccessCredentialExtension`                                     |
+| `hasPasscodeAccessCredentialExtension`              | `hasPinCodeOnlineAccessCredentialExtension` + `hasPinCodeOffline…`          |
+| `hasMifareClassicCard…` or `hasMifareDesfireCard…` | `hasKeycardOffline…` + `hasKeycardOnline…` (OR of both legacy card flags) |
+
+Shared util: `access-credentials/shared/access-credential-extension.util.ts`.
+
+### Card chip technology (MIFARE Classic vs DESFire)
+
+**Credential method** (online/offline keycard) and **card chip technology** are separate concerns:
+
+- **Method flags** — whether `KEYCARD_OFFLINE` / `KEYCARD_ONLINE` appear and can be created.
+- **Chip technology** — which physical card family is encoded (MIFARE Classic, DESFire, etc.).
+
+**Current product scope:** deployments use **MIFARE Classic only**. Keycard flows assume Classic via CardOSAccess (offline) and Omnilock UID registration (online). No separate DESFire extension or UI selector is implemented yet.
+
+Remaining Classic-specific settings (not marketplace extensions):
+
+| Setting                                           | Purpose                          |
+| ------------------------------------------------- | -------------------------------- |
+| `mifareClassicCardAccessCredentialShowFullCardUid`| Show full UID in UI when reading |
+| `mifareDesfireCardAccessCredentialShowFullCardUid`| Reserved for future DESFire UI   |
+
+**Deferred:** DESFire / DESFire Light as a second technology layer (`hasMifareDesfireCardTechnology`, optional `cardTechnology` on keycard DTOs, sub-selector in credential dialogs). Revisit when hardware and licensing require it.
+
 ## Architecture
 
 ```text

@@ -142,7 +142,16 @@ function makeStubs({
   };
   const listSettingsUseCase = {
     execute: jest.fn().mockResolvedValue({
-      data: requestSettings ? [requestSettings] : [],
+      data: [
+        {
+          hasMobileKeyAccessCredentialExtension: true,
+          hasPinCodeOnlineAccessCredentialExtension: true,
+          hasPinCodeOfflineAccessCredentialExtension: true,
+          hasKeycardOfflineAccessCredentialExtension: true,
+          hasKeycardOnlineAccessCredentialExtension: true,
+          ...requestSettings,
+        },
+      ],
     }),
   };
   const selectEmailTemplateAndSendUseCase = {

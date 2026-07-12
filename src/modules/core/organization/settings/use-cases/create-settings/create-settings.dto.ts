@@ -40,31 +40,31 @@ export class CreateSettingsDto {
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasMifareClassicCardAccessCredentialExtension?: boolean;
+  hasMobileKeyAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasMifareDesfireCardAccessCredentialExtension?: boolean;
+  hasPinCodeOnlineAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasPasscodeAccessCredentialExtension?: boolean;
+  hasPinCodeOfflineAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasEkeyAccessCredentialExtension?: boolean;
+  hasKeycardOfflineAccessCredentialExtension?: boolean;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
-  hasWalletAccessCredentialExtension?: boolean;
+  hasKeycardOnlineAccessCredentialExtension?: boolean;
 
   // EXTENSIONS - NOTIFICATIONS
   @ApiPropertyOptional({ type: Boolean })

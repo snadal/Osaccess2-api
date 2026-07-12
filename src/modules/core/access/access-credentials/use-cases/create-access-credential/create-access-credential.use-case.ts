@@ -39,6 +39,10 @@ import {
   AccessCredential,
 } from '../../entities/access-credential.entity';
 import {
+  isAccessCredentialTypeExtensionEnabled,
+  SUPPORTED_ACCESS_CREDENTIAL_TYPES,
+} from '../../shared/access-credential-extension.util';
+import {
   resolvePinEmailRecipientName,
   shouldSendPinEmailImmediately,
 } from '../../shared/access-credential-pin-email.util';
@@ -102,16 +106,24 @@ export class CreateAccessCredentialUseCase {
       );
     }
 
-    const supportedTypes = [
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
-    ];
+    const supportedTypes = [...SUPPORTED_ACCESS_CREDENTIAL_TYPES];
     if (!supportedTypes.includes(type)) {
       throw new BadRequestException(
         'Type not supported. Only KEYCARD_OFFLINE, KEYCARD_ONLINE, PIN_CODE_ONLINE, PIN_CODE_OFFLINE and MOBILE_KEY are supported.',
+      );
+    }
+
+    let extensionSettings = null;
+    try {
+      extensionSettings = (await this.listSettingsUseCase.execute({ limit: 1 }))
+        .data?.[0];
+    } catch {
+      // Extension settings optional for validation fallback
+    }
+
+    if (!isAccessCredentialTypeExtensionEnabled(extensionSettings, type)) {
+      throw new UnprocessableEntityException(
+        `Access credential type ${type} is not enabled for this tenant.`,
       );
     }
 
@@ -285,14 +297,6 @@ export class CreateAccessCredentialUseCase {
     // Email sending
     // PIN offline: send immediately once keys are calculated.
     // PIN online: send only after Omnilock succeeds (sync) or queue callback (async).
-    let extensionSettings = null;
-    try {
-      extensionSettings = (await this.listSettingsUseCase.execute({ limit: 1 }))
-        .data?.[0];
-    } catch {
-      // Extension settings optional
-    }
-
     const useOnlineQueues = settingsUseOnlineAccessQueues(extensionSettings);
 
     if (shouldSendPinEmailImmediately(type, useOnlineQueues, keys)) {

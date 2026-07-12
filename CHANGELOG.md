@@ -8,10 +8,12 @@
 - **Reservation conflicts:** `access-policy-reservation-conflict.util.ts`, `CONFLICTING_RESERVATIONS` error code, check-in flags `skipWarningForConflictingAccessPolicies` / `invalidateConflictingAccessPolicies`.
 - **Open reservations filter:** `ListAccessPolicyDto.openReservationsOnly` — active stays without checkout and not past `validTo`.
 - **Closed reservations count:** `meta.counts.closedReservations` on hotel list when `openReservationsOnly=true`.
+- **Access credential extensions:** five settings flags aligned 1:1 with `MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`, and `KEYCARD_ONLINE`; migration `1779500000000-feature_154_access_credential_extensions`.
+- **Extension gating:** `CreateAccessCredentialUseCase` rejects disabled credential types (422).
 - **Problem Details extensions:** `HttpExceptionFilter` forwards `extensions` on 422 (e.g. `conflictingAccessPolicyIds`).
 - **Email template language:** `resolveAccessCredentialEmailLanguage()`; optional `emailLanguage` on hotel check-in and create-access-credential DTOs; tenant language fallback.
-- **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`; `ACCESS-CREDENTIALS.md` email language and PIN email params.
-- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` in `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; email language and PIN email specs.
+- **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`; `ACCESS-CREDENTIALS.md` extension flags, MIFARE Classic default, PIN email params.
+- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` in `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; email language and PIN email specs.
 
 ### Changed
 

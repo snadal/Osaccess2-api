@@ -302,7 +302,11 @@ async function runTests() {
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
-          hasPasscodeAccessCredentialExtension: true,
+          hasMobileKeyAccessCredentialExtension: true,
+          hasPinCodeOnlineAccessCredentialExtension: true,
+          hasPinCodeOfflineAccessCredentialExtension: true,
+          hasKeycardOfflineAccessCredentialExtension: true,
+          hasKeycardOnlineAccessCredentialExtension: true,
         },
       });
 
@@ -390,7 +394,11 @@ async function runTests() {
       const response = await makeRequest('PUT', `/v1/settings/${settingsId}`, {
         headers: authHeaders,
         body: {
-          hasPasscodeAccessCredentialExtension: true,
+          hasMobileKeyAccessCredentialExtension: true,
+          hasPinCodeOnlineAccessCredentialExtension: true,
+          hasPinCodeOfflineAccessCredentialExtension: true,
+          hasKeycardOfflineAccessCredentialExtension: true,
+          hasKeycardOnlineAccessCredentialExtension: true,
           staffMemberDigitsForPasscode: 8,
           mifareClassicCardAccessCredentialShowFullCardUid: false,
           ekeyAccessCredentialMovileAppIOSURL: 'https://updated.ios.example.com',
@@ -419,7 +427,11 @@ async function runTests() {
     const response = await makeRequest('PUT', '/v1/settings/999999', {
       headers: authHeaders,
       body: {
-        hasPasscodeAccessCredentialExtension: true,
+        hasMobileKeyAccessCredentialExtension: true,
+        hasPinCodeOnlineAccessCredentialExtension: true,
+        hasPinCodeOfflineAccessCredentialExtension: true,
+        hasKeycardOfflineAccessCredentialExtension: true,
+        hasKeycardOnlineAccessCredentialExtension: true,
       },
     });
 
@@ -474,7 +486,11 @@ async function runTests() {
     const response = await makeRequest('POST', '/v1/settings', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
-        hasPasscodeAccessCredentialExtension: true,
+        hasMobileKeyAccessCredentialExtension: true,
+        hasPinCodeOnlineAccessCredentialExtension: true,
+        hasPinCodeOfflineAccessCredentialExtension: true,
+        hasKeycardOfflineAccessCredentialExtension: true,
+        hasKeycardOnlineAccessCredentialExtension: true,
       },
     });
 
@@ -509,7 +525,11 @@ async function runTests() {
     const response = await makeRequest('PUT', '/v1/settings/1', {
       headers: { 'x-tenant-id': TENANT_ID },
       body: {
-        hasPasscodeAccessCredentialExtension: true,
+        hasMobileKeyAccessCredentialExtension: true,
+        hasPinCodeOnlineAccessCredentialExtension: true,
+        hasPinCodeOfflineAccessCredentialExtension: true,
+        hasKeycardOfflineAccessCredentialExtension: true,
+        hasKeycardOnlineAccessCredentialExtension: true,
       },
     });
 

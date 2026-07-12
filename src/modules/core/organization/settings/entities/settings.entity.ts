@@ -13,11 +13,11 @@ export enum SETTINGS_ENTITY_EXTENSION_LIST_ENUM {
 }
 
 export enum EXTENSION_SETTINGS_ACCESS_CREDENTIALS_LIST_ENUM {
-  MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL = 'MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL',
-  MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL = 'MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL',
-  PASSCODE_ACCESS_CREDENTIAL = 'PASSCODE_ACCESS_CREDENTIAL',
-  EACCESS_KEY_ACCESS_CREDENTIAL = 'EACCESS_KEY_ACCESS_CREDENTIAL',
-  WALLET_ACCESS_CREDENTIAL = 'WALLET_ACCESS_CREDENTIAL',
+  MOBILE_KEY_ACCESS_CREDENTIAL = 'MOBILE_KEY_ACCESS_CREDENTIAL',
+  PIN_CODE_ONLINE_ACCESS_CREDENTIAL = 'PIN_CODE_ONLINE_ACCESS_CREDENTIAL',
+  PIN_CODE_OFFLINE_ACCESS_CREDENTIAL = 'PIN_CODE_OFFLINE_ACCESS_CREDENTIAL',
+  KEYCARD_OFFLINE_ACCESS_CREDENTIAL = 'KEYCARD_OFFLINE_ACCESS_CREDENTIAL',
+  KEYCARD_ONLINE_ACCESS_CREDENTIAL = 'KEYCARD_ONLINE_ACCESS_CREDENTIAL',
 }
 
 export enum EXTENSION_SETTINGS_NOTIFICATIONS_LIST_ENUM {
@@ -49,11 +49,11 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   HAS_HOTEL_EXTENSION = 'hasHotelExtension',
   HAS_OFFICE_EXTENSION = 'hasOfficeExtension',
   // ACCESS_CREDENTIALS EXTENSIONS
-  HAS_MIFARE_CLASSIC_CARD_ACCESS_CREDENTIAL_EXTENSION = 'hasMifareClassicCardAccessCredentialExtension',
-  HAS_MIFARE_DESFIRE_CARD_ACCESS_CREDENTIAL_EXTENSION = 'hasMifareDesfireCardAccessCredentialExtension',
-  HAS_PASSCODE_ACCESS_CREDENTIAL_EXTENSION = 'hasPasscodeAccessCredentialExtension',
-  HAS_EKEY_ACCESS_CREDENTIAL_EXTENSION = 'hasEkeyAccessCredentialExtension',
-  HAS_WALLET_ACCESS_CREDENTIAL_EXTENSION = 'hasWalletAccessCredentialExtension',
+  HAS_MOBILE_KEY_ACCESS_CREDENTIAL_EXTENSION = 'hasMobileKeyAccessCredentialExtension',
+  HAS_PIN_CODE_ONLINE_ACCESS_CREDENTIAL_EXTENSION = 'hasPinCodeOnlineAccessCredentialExtension',
+  HAS_PIN_CODE_OFFLINE_ACCESS_CREDENTIAL_EXTENSION = 'hasPinCodeOfflineAccessCredentialExtension',
+  HAS_KEYCARD_OFFLINE_ACCESS_CREDENTIAL_EXTENSION = 'hasKeycardOfflineAccessCredentialExtension',
+  HAS_KEYCARD_ONLINE_ACCESS_CREDENTIAL_EXTENSION = 'hasKeycardOnlineAccessCredentialExtension',
   // NOTIFICATIONS EXTENSIONS
   HAS_EMAIL_NOTIFICATION_EXTENSION = 'hasEmailNotificationExtension',
   HAS_WHATSAPP_NOTIFICATION_EXTENSION = 'hasWhatsappNotificationExtension',
@@ -133,19 +133,19 @@ export class Settings {
   // ACCESS_CREDENTIALS EXTENSIONS
 
   @Column({ type: 'boolean', nullable: false, default: false })
-  hasMifareClassicCardAccessCredentialExtension: boolean;
+  hasMobileKeyAccessCredentialExtension: boolean;
 
   @Column({ type: 'boolean', nullable: false, default: false })
-  hasMifareDesfireCardAccessCredentialExtension: boolean;
+  hasPinCodeOnlineAccessCredentialExtension: boolean;
 
   @Column({ type: 'boolean', nullable: false, default: false })
-  hasPasscodeAccessCredentialExtension: boolean;
+  hasPinCodeOfflineAccessCredentialExtension: boolean;
 
   @Column({ type: 'boolean', nullable: false, default: false })
-  hasEkeyAccessCredentialExtension: boolean;
+  hasKeycardOfflineAccessCredentialExtension: boolean;
 
   @Column({ type: 'boolean', nullable: false, default: false })
-  hasWalletAccessCredentialExtension: boolean;
+  hasKeycardOnlineAccessCredentialExtension: boolean;
 
   // NOTIFICATIONS EXTENSIONS
 
