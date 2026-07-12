@@ -24,3 +24,4 @@ E2E `settings.test.js` no longer creates multiple rows per run. Legacy duplicate
 ## Related
 
 - Tenant profile singleton — see [`TENANT.md`](../tenant/TENANT.md).
+- Internal reads use `GetSettingsUseCase` (singleton) via `get-active-settings.util.ts` — not `ListSettingsUseCase` (HTTP list only).

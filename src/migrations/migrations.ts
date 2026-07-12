@@ -6,6 +6,7 @@ import { AddLockSlotIsSecurityDevice1779200000000 } from './1779200000000-add_lo
 import { DeviceOmnilockRawCoverage1779300000000 } from './1779300000000-device_omnilock_raw_coverage';
 import { Feature154AccessTypesUseQueuesSingletons1779400000000 } from './1779400000000-feature_154_access_types_use_queues_singletons';
 import { Feature154AccessCredentialExtensions1779500000000 } from './1779500000000-feature_154_access_credential_extensions';
+import { Feature154MoveTenantFieldsToSettings1779600000000 } from './1779600000000-feature_154_move_tenant_fields_to_settings';
 
 /**
  * Migrations registered explicitly so they always load in `nest start` /
@@ -18,4 +19,5 @@ export const migrations: NonNullable<DataSourceOptions['migrations']> = [
   DeviceOmnilockRawCoverage1779300000000,
   Feature154AccessTypesUseQueuesSingletons1779400000000,
   Feature154AccessCredentialExtensions1779500000000,
+  Feature154MoveTenantFieldsToSettings1779600000000,
 ];

@@ -17,7 +17,8 @@ import {
   LockSlot,
 } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
-import { ListSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/list-settings/list-settings.use-case';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -61,7 +62,7 @@ export class CreateAccessKeyUseCase {
     private readonly createMobileKeyUseCase: CreateMobileKeyUseCase,
     private readonly createPinCodeOnlineUseCase: CreatePinCodeOnlineUseCase,
     private readonly createPinCodeOfflineUseCase: CreatePinCodeOfflineUseCase,
-    private readonly listSettingsUseCase: ListSettingsUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
   ) {}
 
   async execute(
@@ -581,17 +582,7 @@ export class CreateAccessKeyUseCase {
   }
 
   private async resolveUseOnlineQueues(): Promise<boolean> {
-    try {
-      const response = await this.listSettingsUseCase.execute({ limit: 1 });
-      return settingsUseOnlineAccessQueues(response.data?.[0]);
-    } catch (error) {
-      this.logger.warn(
-        'CreateAccessKeyUseCase',
-        `Could not load settings for useQueues; defaulting to synchronous provisioning: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      );
-      return false;
-    }
+    const settings = await getActiveSettings(this.getSettingsUseCase);
+    return settingsUseOnlineAccessQueues(settings);
   }
 }

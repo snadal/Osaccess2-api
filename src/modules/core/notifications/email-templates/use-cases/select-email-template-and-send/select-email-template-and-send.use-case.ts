@@ -6,8 +6,9 @@ import {
 } from '@nestjs/common';
 import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { resolveAccessCredentialEmailLanguage } from 'src/modules/core/access/access-credentials/shared/resolve-access-credential-email-language.util';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
-import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -34,8 +35,8 @@ import { SelectEmailTemplateAndSendDto } from './select-email-template-and-send.
 export class SelectEmailTemplateAndSendUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
-    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
   ) {}
 
   async execute(
@@ -47,9 +48,10 @@ export class SelectEmailTemplateAndSendUseCase {
     const { language, extension, action, version, params } =
       selectEmailTemplateAndSendDto;
 
+    const activeSettings = await getActiveSettings(this.getSettingsUseCase);
     const effectiveLanguage = resolveAccessCredentialEmailLanguage(
       language,
-      this.requestContext.tenant?.preferredLanguage,
+      activeSettings?.preferredLanguage,
     );
 
     this.logger.info(

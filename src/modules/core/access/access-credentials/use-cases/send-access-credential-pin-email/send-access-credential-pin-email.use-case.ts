@@ -16,7 +16,8 @@ import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
-import { ListSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/list-settings/list-settings.use-case';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -48,7 +49,7 @@ export class SendAccessCredentialPinEmailUseCase {
   constructor(
     private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
-    private readonly listSettingsUseCase: ListSettingsUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly listSpacesUseCase: ListSpacesUseCase,
@@ -62,9 +63,10 @@ export class SendAccessCredentialPinEmailUseCase {
     const { accessCredential, accessPolicy, keys, email, emailLanguage } =
       sendAccessCredentialPinEmailDto;
 
+    const activeSettings = await getActiveSettings(this.getSettingsUseCase);
     const resolvedEmailLanguage = resolveAccessCredentialEmailLanguage(
       emailLanguage,
-      this.requestContext.tenant?.preferredLanguage,
+      activeSettings?.preferredLanguage,
     );
 
     if (!accessCredentialHasResolvablePin(accessCredential, keys)) {
@@ -139,18 +141,10 @@ export class SendAccessCredentialPinEmailUseCase {
         .filter(Boolean)
         .join(', ');
 
-      let appUrlIos = '';
-      let appUrlAndroid = '';
-      try {
-        const extSettings = (
-          await this.listSettingsUseCase.execute({ limit: 1 })
-        ).data?.[0];
-        appUrlIos = extSettings?.ekeyAccessCredentialMovileAppIOSURL ?? '';
-        appUrlAndroid =
-          extSettings?.ekeyAccessCredentialMovileAppAndroidURL ?? '';
-      } catch {
-        // Extension settings optional
-      }
+      const extSettings = await getActiveSettings(this.getSettingsUseCase);
+      const appUrlIos = extSettings?.ekeyAccessCredentialMovileAppIOSURL ?? '';
+      const appUrlAndroid =
+        extSettings?.ekeyAccessCredentialMovileAppAndroidURL ?? '';
 
       const { extension, action } = emailTemplateConfig;
 

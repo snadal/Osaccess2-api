@@ -73,7 +73,7 @@ export class RootInitializeTenantDto {
   @IsString()
   externalLogServiceUrl?: string;
 
-  // SETTINGS - OPTIONAL
+  // SETTINGS - OPTIONAL (applied to settings singleton during seed)
 
   @IsOptional()
   @IsEnum(TENANT_ENTITY_LANG_ENUM)

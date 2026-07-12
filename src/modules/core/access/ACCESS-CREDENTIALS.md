@@ -228,17 +228,17 @@ Credential notification emails (`SEND_PIN_CODES`, `SEND_MOBILE_KEYS`, staff logi
 
 | Source                             | When                                                                            |
 | ---------------------------------- | ------------------------------------------------------------------------------- |
-| `emailLanguage` on the request DTO | Hotel check-in — guest selects language in the UI (defaults to tenant language) |
-| `tenant.preferredLanguage`         | Staff generate and any flow without an explicit `emailLanguage`                 |
+| `emailLanguage` on the request DTO | Hotel check-in — guest selects language in the UI (defaults to settings language) |
+| `settings.preferredLanguage`         | Staff generate and any flow without an explicit `emailLanguage`                 |
 | `EN`                               | Last resort when neither is set                                                 |
 
 `SelectEmailTemplateAndSendUseCase` filters active templates by `extension` + `action` + language. If no template exists for the resolved language, it **falls back to English** (latest version).
 
-`emailLanguage` is **not stored** on `AccessCredential`. It is resolved at send time from the request DTO (same HTTP request) or from `tenant.preferredLanguage`. Deferred PIN emails (online queues) use the tenant language when the queue callback runs — there is no per-credential language snapshot.
+`emailLanguage` is **not stored** on `AccessCredential`. It is resolved at send time from the request DTO (same HTTP request) or from `settings.preferredLanguage`. Deferred PIN emails (online queues) use the settings language when the queue callback runs — there is no per-credential language snapshot.
 
 **Hotel check-in DTO:** optional `emailLanguage` (`LANG_ENUM`: `EN`, `ES`, `IT`, `FR`, `DE`).
 
-**Staff generate:** no UI language picker — always uses `tenant.preferredLanguage` when creating credentials.
+**Staff generate:** no UI language picker — always uses `settings.preferredLanguage` when creating credentials.
 
 ## Web (osaccess2-web)
 
@@ -253,8 +253,8 @@ Shared UI module: `src/shared/presentation/access-credentials/`
 | `map-staff-generate-credentials-dto.ts`   | Selected types → staff generate DTO flags                           |
 | `email-language-options.ts`               | Check-in email language dropdown options (aligned with `LANG_ENUM`) |
 
-Staff flow: `generate-access-credentials-form.tsx` + `use-staff-users-page.ts` (email language = tenant config, no picker).  
-Hotel flow: `hotel-checkin-credentials-dialog.tsx` + `use-hotel-checkin-page.ts` (email + language dropdown; default = tenant `preferredLanguage`).
+Staff flow: `generate-access-credentials-form.tsx` + `use-staff-users-page.ts` (email language = settings config, no picker).  
+Hotel flow: `hotel-checkin-credentials-dialog.tsx` + `use-hotel-checkin-page.ts` (email + language dropdown; default = settings `preferredLanguage`).
 
 i18n keys: `common.access-credentials.*`, `components.common.generateAccessCredentialsForm.*`, `checkinPage.form.guestEmailLanguage`.
 

@@ -4,6 +4,7 @@ import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/ac
 import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
+import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 import { GenerateHotelCheckInController } from './generate-hotel-check-in/generate-hotel-check-in.controller';
@@ -19,6 +20,7 @@ import { GetHotelCheckInOccupancyUseCase } from './get-hotel-check-in-occupancy/
     AccessCredentialsModule,
     SpacesModule,
     SubSpacesModule,
+    SettingsModule,
   ],
   controllers: [
     GenerateHotelCheckInController,

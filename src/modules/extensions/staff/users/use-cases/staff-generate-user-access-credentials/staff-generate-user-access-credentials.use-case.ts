@@ -23,7 +23,8 @@ import {
 } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
-import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -51,12 +52,12 @@ const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 @Injectable({ scope: Scope.REQUEST })
 export class StaffGenerateUserAccessCredentialsUseCase {
   constructor(
-    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
     private readonly updateAccessPolicyUseCase: UpdateAccessPolicyUseCase,
     private readonly createAccessCredentialUseCase: CreateAccessCredentialUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
   ) {}
 
   async execute(dto: StaffGenerateUserAccessCredentialsDto): Promise<{
@@ -97,9 +98,10 @@ export class StaffGenerateUserAccessCredentialsUseCase {
 
     const user = await this.loadStaffUser(staffUserId);
     const accessPolicy = await this.ensureAccessPolicyForCredentials(user);
+    const activeSettings = await getActiveSettings(this.getSettingsUseCase);
     const emailLanguage = resolveAccessCredentialEmailLanguage(
       undefined,
-      this.requestContext.tenant?.preferredLanguage,
+      activeSettings?.preferredLanguage,
     );
 
     const createdAccessCredentials: AccessCredential[] = [];

@@ -2,11 +2,13 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
   IsUrl,
 } from 'class-validator';
+import { TENANT_ENTITY_LANG_ENUM } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 export class CreateSettingsDto {
@@ -127,6 +129,23 @@ export class CreateSettingsDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   useQueues?: boolean;
+
+  // GENERAL SETTINGS
+  @ApiPropertyOptional({ enum: TENANT_ENTITY_LANG_ENUM })
+  @IsOptional()
+  @IsEnum(TENANT_ENTITY_LANG_ENUM)
+  preferredLanguage?: TENANT_ENTITY_LANG_ENUM;
+
+  @ApiPropertyOptional({ type: Number })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
+  @IsNumber()
+  infrastructureCodeDigitsForRoomSpaces?: number;
+
+  @ApiPropertyOptional({ type: String })
+  @IsOptional()
+  @IsString()
+  cardEncoderSectors?: string;
 
   // HOTEL SETTINGS
   @ApiPropertyOptional({ type: Number })

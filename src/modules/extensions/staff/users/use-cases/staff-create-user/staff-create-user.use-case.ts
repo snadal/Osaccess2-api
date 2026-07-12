@@ -9,6 +9,7 @@ import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-u
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -28,6 +29,7 @@ export class StaffCreateUserUseCase {
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -135,6 +137,7 @@ export class StaffCreateUserUseCase {
             postEmailTemplateSendUseCase: this.postEmailTemplateSendUseCase,
             postSESSendEmailUseCase: this.postSESSendEmailUseCase,
             requestContext: this.requestContext,
+            getSettingsUseCase: this.getSettingsUseCase,
             logger: this.logger,
           },
           {

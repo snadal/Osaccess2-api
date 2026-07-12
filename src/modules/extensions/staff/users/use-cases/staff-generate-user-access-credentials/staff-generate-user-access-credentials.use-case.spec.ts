@@ -138,15 +138,19 @@ function makeUseCase({
       ),
   };
 
+  const getSettingsUseCase = {
+    execute: jest.fn().mockResolvedValue({
+      data: { preferredLanguage: tenantPreferredLanguage },
+    }),
+  };
+
   const useCase = new StaffGenerateUserAccessCredentialsUseCase(
-    {
-      tenant: { preferredLanguage: tenantPreferredLanguage },
-    } as any,
     mockLogger,
     getUserUseCase as any,
     createAccessPolicyUseCase as any,
     updateAccessPolicyUseCase as any,
     createAccessCredentialUseCase as any,
+    getSettingsUseCase as any,
   );
 
   return {

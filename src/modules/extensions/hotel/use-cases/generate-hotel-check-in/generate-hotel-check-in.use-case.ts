@@ -27,14 +27,14 @@ import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-u
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { GenerateHotelCheckInDto } from 'src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.dto';
-import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GenerateHotelCheckInUseCase {
   constructor(
-    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createUserUseCase: CreateUserUseCase,
@@ -43,6 +43,7 @@ export class GenerateHotelCheckInUseCase {
     private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
     private readonly createAccessCredentialUseCase: CreateAccessCredentialUseCase,
     private readonly listUsersUseCase: ListUsersUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
   ) {}
 
   async execute(
@@ -129,7 +130,9 @@ export class GenerateHotelCheckInUseCase {
 
     const spaceCode = spaces[0].code || subSpaces[0].space.code;
 
-    const tenant = this.requestContext.tenant;
+    const activeSettings = await getActiveSettings(this.getSettingsUseCase);
+    const infrastructureCodeDigits =
+      activeSettings?.infrastructureCodeDigitsForRoomSpaces ?? 4;
     // Flight-style reservation code: 6 alphanumeric characters (e.g. AB3X9K).
     const reservationCode =
       code ||
@@ -154,12 +157,7 @@ export class GenerateHotelCheckInUseCase {
     // TypeScript's limited inference on conditional spreads.
     const baseGuestPayload: CreateUserDto = {
       extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
-      name:
-        'Guest@' +
-        formatCodeWithZeros(
-          tenant.infrastructureCodeDigitsForRoomSpaces,
-          spaceCode,
-        ),
+      name: 'Guest@' + formatCodeWithZeros(infrastructureCodeDigits, spaceCode),
     };
     // If email is provided, attach it so the guest can be re-used on future check-ins.
     if (email) {

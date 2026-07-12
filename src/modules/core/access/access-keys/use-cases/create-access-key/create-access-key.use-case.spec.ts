@@ -187,8 +187,8 @@ function makeUseCase({
     currentUser: requestUser,
   } as any;
 
-  const listSettingsUseCase = {
-    execute: jest.fn().mockResolvedValue({ data: [settings] }),
+  const getSettingsUseCase = {
+    execute: jest.fn().mockResolvedValue({ data: settings }),
   };
 
   const useCase = new CreateAccessKeyUseCase(
@@ -202,7 +202,7 @@ function makeUseCase({
     createMobileKeyUseCase as any,
     createPinCodeOnlineUseCase as any,
     createPinCodeOfflineUseCase as any,
-    listSettingsUseCase as any,
+    getSettingsUseCase as any,
   );
 
   return {

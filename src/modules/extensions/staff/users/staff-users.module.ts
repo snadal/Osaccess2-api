@@ -4,6 +4,7 @@ import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/ac
 import { AccessProfilesModule } from 'src/modules/core/access/access-profiles/access-profiles.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { EmailTemplatesModule } from 'src/modules/core/notifications/email-templates/email-templates.module';
+import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
 import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -31,6 +32,7 @@ import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-upda
     AccessProfilesModule,
     ConsoleLoggerModule,
     EmailTemplatesModule,
+    SettingsModule,
     RepositoryModule,
     SESModule,
   ],

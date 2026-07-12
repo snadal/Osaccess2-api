@@ -25,7 +25,8 @@ import {
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
-import { ListSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/list-settings/list-settings.use-case';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -75,7 +76,7 @@ export class CreateAccessCredentialUseCase {
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly createAccessKeyUseCase: CreateAccessKeyUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
-    private readonly listSettingsUseCase: ListSettingsUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
     private readonly sendAccessCredentialPinEmailUseCase: SendAccessCredentialPinEmailUseCase,
@@ -94,9 +95,11 @@ export class CreateAccessCredentialUseCase {
       invalidatePreviousAccessCredentials = false,
     } = createAccessCredentialDto;
 
+    const extensionSettings = await getActiveSettings(this.getSettingsUseCase);
+
     const resolvedEmailLanguage = resolveAccessCredentialEmailLanguage(
       emailLanguage,
-      this.requestContext.tenant?.preferredLanguage,
+      extensionSettings?.preferredLanguage,
     );
 
     const userCreatorId = this.requestContext.currentUser?.id;
@@ -111,14 +114,6 @@ export class CreateAccessCredentialUseCase {
       throw new BadRequestException(
         'Type not supported. Only KEYCARD_OFFLINE, KEYCARD_ONLINE, PIN_CODE_ONLINE, PIN_CODE_OFFLINE and MOBILE_KEY are supported.',
       );
-    }
-
-    let extensionSettings = null;
-    try {
-      extensionSettings = (await this.listSettingsUseCase.execute({ limit: 1 }))
-        .data?.[0];
-    } catch {
-      // Extension settings optional for validation fallback
     }
 
     if (!isAccessCredentialTypeExtensionEnabled(extensionSettings, type)) {

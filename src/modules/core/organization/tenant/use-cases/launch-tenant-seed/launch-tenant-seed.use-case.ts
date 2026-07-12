@@ -221,6 +221,20 @@ export class LaunchTenantSeedUseCase {
 
       // 5. Tenant settings (singleton).
 
+      const settingsOverrides: Record<string, unknown> = {};
+      if (launchTenantSeedDto.preferredLanguage) {
+        settingsOverrides.preferredLanguage =
+          launchTenantSeedDto.preferredLanguage;
+      }
+      if (
+        launchTenantSeedDto.infrastructureCodeDigitsForRoomSpaces !==
+          undefined &&
+        launchTenantSeedDto.infrastructureCodeDigitsForRoomSpaces !== null
+      ) {
+        settingsOverrides.infrastructureCodeDigitsForRoomSpaces =
+          launchTenantSeedDto.infrastructureCodeDigitsForRoomSpaces;
+      }
+
       let settingsResponse: any;
 
       try {
@@ -231,6 +245,7 @@ export class LaunchTenantSeedUseCase {
         settingsResponse = await this.updateSettingsUseCase.execute({
           id: existingSettings.data.id,
           ...this.defaultTenantExtensionSettings,
+          ...settingsOverrides,
         });
 
         this.logger.info(
@@ -241,6 +256,7 @@ export class LaunchTenantSeedUseCase {
         if (error instanceof NotFoundException) {
           settingsResponse = await this.createSettingsUseCase.execute({
             ...this.defaultTenantExtensionSettings,
+            ...settingsOverrides,
           });
 
           this.logger.info(

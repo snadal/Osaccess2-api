@@ -4,8 +4,6 @@ import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
-import { TENANT_ENTITY_LANG_ENUM } from '../../entities/tenant.entity';
-
 export class UpdateTenantDto {
   @ApiProperty({
     type: Number,
@@ -92,14 +90,6 @@ export class UpdateTenantDto {
   @IsString()
   city?: string;
 
-  @ApiProperty({
-    type: String,
-    required: false,
-  })
-  @IsOptional()
-  @IsEnum(TENANT_ENTITY_LANG_ENUM)
-  preferredLanguage?: TENANT_ENTITY_LANG_ENUM;
-
   // OSACCESS URLs
   @ApiProperty({
     type: String,
@@ -125,23 +115,4 @@ export class UpdateTenantDto {
   @IsOptional()
   @IsString()
   omnilockServiceUrl?: string;
-
-  // CARD ENCODER SECTORS
-  @ApiProperty({
-    type: String,
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  cardEncoderSectors?: string;
-
-  // INFRASTRUCTURE CODE DIGITS
-  @ApiProperty({
-    type: Number,
-    required: false,
-  })
-  @IsOptional()
-  @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))
-  @IsNumber()
-  infrastructureCodeDigitsForRoomSpaces?: number;
 }

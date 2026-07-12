@@ -1,3 +1,4 @@
+import { TENANT_ENTITY_LANG_ENUM } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 import {
   Column,
   CreateDateColumn,
@@ -67,6 +68,10 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   HAS_CLOUDBEDS_PMS_INTEGRATION_EXTENSION = 'hasCloudBedsPmsIntegrationExtension',
   // ACCESS PROVISIONING
   USE_QUEUES = 'useQueues',
+  // GENERAL SETTINGS
+  PREFERRED_LANGUAGE = 'preferredLanguage',
+  INFRASTRUCTURE_CODE_DIGITS_FOR_ROOM_SPACES = 'infrastructureCodeDigitsForRoomSpaces',
+  CARD_ENCODER_SECTORS = 'cardEncoderSectors',
   // HOTEL SETTINGS
   HOTEL_CHECK_IN_DEFAULT_RESERVATION_DAYS = 'hotelCheckInDefaultReservationDays',
   HOTEL_CHECK_IN_DEFAULT_RESERVATION_CHECK_IN_TIME = 'hotelCheckInDefaultReservationCheckInTime',
@@ -185,6 +190,19 @@ export class Settings {
   // (AccessProvisioningTask) instead of calling Omnilock synchronously.
   @Column({ type: 'boolean', nullable: false, default: false })
   useQueues: boolean;
+
+  // GENERAL SETTINGS
+
+  @Column({ nullable: true, default: TENANT_ENTITY_LANG_ENUM.ENGLISH })
+  preferredLanguage: TENANT_ENTITY_LANG_ENUM;
+
+  @Column({ nullable: true, default: 4 })
+  infrastructureCodeDigitsForRoomSpaces: number;
+
+  // Default value is for 16 sectors, the first sector is the default sector for the card encoder.
+  // Used for initialize locks and encode cards. 0111111111111111 is the default value.
+  @Column({ nullable: true, default: '0111111111111111' })
+  cardEncoderSectors: string;
 
   // HOTEL SETTINGS
 

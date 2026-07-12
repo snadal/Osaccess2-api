@@ -69,7 +69,6 @@ function makeTenant(overrides: Partial<any> = {}): any {
       icKey: 'abc',
       aesKey: 'def',
     }),
-    cardEncoderSectors: 'SECTORS',
     ...overrides,
   };
 }
@@ -80,6 +79,7 @@ function makeInput(
   return {
     lockSlots: [makeLockSlot()],
     tenant: makeTenant(),
+    cardEncoderSectors: 'SECTORS',
     validFrom: FUTURE_FROM,
     validTo: FUTURE_TO,
     allowLockOut: false,
@@ -124,7 +124,7 @@ describe('generateCardUpsmParams — happy path', () => {
 
   it('uses cardEncoderSectors as upkeySectors', () => {
     const result = generateCardUpsmParams(
-      makeInput({ tenant: makeTenant({ cardEncoderSectors: 'MY_SECTORS' }) }),
+      makeInput({ cardEncoderSectors: 'MY_SECTORS' }),
     );
     expect(result.upkeySectors).toBe('MY_SECTORS');
   });
@@ -232,16 +232,14 @@ describe('generateCardUpsmParams — tenant validation', () => {
   it('throws when cardEncoderSectors is missing', () => {
     expect(() =>
       generateCardUpsmParams(
-        makeInput({ tenant: makeTenant({ cardEncoderSectors: null }) }),
+        makeInput({ cardEncoderSectors: null as unknown as string }),
       ),
     ).toThrow(CardUpsmParamsError);
   });
 
   it('throws when cardEncoderSectors is an empty string', () => {
     expect(() =>
-      generateCardUpsmParams(
-        makeInput({ tenant: makeTenant({ cardEncoderSectors: '   ' }) }),
-      ),
+      generateCardUpsmParams(makeInput({ cardEncoderSectors: '   ' })),
     ).toThrow(CardUpsmParamsError);
   });
 
@@ -418,9 +416,7 @@ describe('generateCardUpsmParams — upkey output values', () => {
 
   it('encrypts cardEncoderSectors (not a hardcoded string) for upkeyList signature', () => {
     const sectors = 'MY_CUSTOM_SECTORS';
-    generateCardUpsmParams(
-      makeInput({ tenant: makeTenant({ cardEncoderSectors: sectors }) }),
-    );
+    generateCardUpsmParams(makeInput({ cardEncoderSectors: sectors }));
     // The mock encrypt returns `enc(<input>)`, so the signature must be enc(MY_CUSTOM_SECTORS)
     expect(OmnitecEncryptor.encrypt).toHaveBeenCalledWith(sectors);
   });
@@ -428,7 +424,7 @@ describe('generateCardUpsmParams — upkey output values', () => {
   it('upkeyList[0].signature matches encrypt(cardEncoderSectors)', () => {
     const sectors = 'TENANT_SECTORS';
     const result = generateCardUpsmParams(
-      makeInput({ tenant: makeTenant({ cardEncoderSectors: sectors }) }),
+      makeInput({ cardEncoderSectors: sectors }),
     );
     expect(result.upkeyList[0].signature).toBe(`enc(${sectors})`);
   });

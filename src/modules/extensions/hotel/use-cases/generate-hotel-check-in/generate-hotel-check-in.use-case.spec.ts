@@ -16,15 +16,14 @@ const mockLogger = {
 } as any;
 
 function makeUseCase({
-  tenant = { infrastructureCodeDigitsForRoomSpaces: 4 },
+  infrastructureCodeDigits = 4,
   existingGuest = null,
   createCredentialFails = false,
 }: {
-  tenant?: any;
+  infrastructureCodeDigits?: number;
   existingGuest?: any;
   createCredentialFails?: boolean;
 } = {}) {
-  const requestContext = { tenant } as any;
   const getUserUseCase = {
     execute: jest.fn().mockResolvedValue({
       data: { id: 1, name: 'Admin Creator' },
@@ -57,9 +56,13 @@ function makeUseCase({
       .fn()
       .mockResolvedValue({ data: existingGuest ? [existingGuest] : [] }),
   };
+  const getSettingsUseCase = {
+    execute: jest.fn().mockResolvedValue({
+      data: { infrastructureCodeDigitsForRoomSpaces: infrastructureCodeDigits },
+    }),
+  };
 
   const useCase = new GenerateHotelCheckInUseCase(
-    requestContext,
     mockLogger,
     getUserUseCase as any,
     createUserUseCase as any,
@@ -68,6 +71,7 @@ function makeUseCase({
     createAccessPolicyUseCase as any,
     createAccessCredentialUseCase as any,
     listUsersUseCase as any,
+    getSettingsUseCase as any,
   );
 
   return {

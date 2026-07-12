@@ -1,22 +1,19 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.lib';
-import { RepositoryService } from 'src/modules/repository/repository.service';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
-import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetLockParamsUseCase {
   constructor(
     private readonly requestContext: RequestContextService,
-    private readonly logger: ConsoleLoggerService,
-    private readonly repositoryService: RepositoryService,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
   ) {}
 
   async execute(): Promise<{
     data: { hotelInfo: string; cardEncoderSectors: string };
   }> {
-    // GET Tenant
-
     const tenant = this.requestContext.tenant;
     if (!tenant) {
       throw new NotFoundException('Tenant not found on request.');
@@ -29,16 +26,18 @@ export class GetLockParamsUseCase {
     hotel.newInstanceByHotelData(tenant.omnilockHotelData);
 
     const hotelInfo = hotel.getHotelInfoFromHotelData(tenant.omnilockHotelData);
-    if (!tenant.cardEncoderSectors) {
-      throw new NotFoundException('Card encoder sectors not found on tenant.');
-    }
 
-    // RESPONSE
+    const activeSettings = await getActiveSettings(this.getSettingsUseCase);
+    if (!activeSettings?.cardEncoderSectors) {
+      throw new NotFoundException(
+        'Card encoder sectors not found on settings.',
+      );
+    }
 
     return {
       data: {
         hotelInfo: hotelInfo,
-        cardEncoderSectors: tenant.cardEncoderSectors,
+        cardEncoderSectors: activeSettings.cardEncoderSectors,
       },
     };
   }

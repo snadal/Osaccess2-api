@@ -9,8 +9,6 @@ import {
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
-import { TENANT_ENTITY_LANG_ENUM } from '../../entities/tenant.entity';
-
 export class CreateTenantDto {
   // MAIN PROPERTIES
 
@@ -61,15 +59,4 @@ export class CreateTenantDto {
   @IsOptional()
   @IsString()
   externalLogServiceUrl?: string;
-
-  // SETTINGS - OPTIONAL
-
-  @IsOptional()
-  @IsEnum(TENANT_ENTITY_LANG_ENUM)
-  preferredLanguage?: TENANT_ENTITY_LANG_ENUM;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  infrastructureCodeDigitsForRoomSpaces?: number;
 }

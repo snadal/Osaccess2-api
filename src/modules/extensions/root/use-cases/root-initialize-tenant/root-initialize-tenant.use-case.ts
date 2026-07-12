@@ -204,6 +204,9 @@ export class RootInitializeTenantUseCase {
         rootUserEmail,
         adminUserName,
         adminUserEmail,
+        preferredLanguage: rootInitializeTenantDto.preferredLanguage,
+        infrastructureCodeDigitsForRoomSpaces:
+          rootInitializeTenantDto.infrastructureCodeDigitsForRoomSpaces,
       });
     } catch (error) {
       const errorMessage =

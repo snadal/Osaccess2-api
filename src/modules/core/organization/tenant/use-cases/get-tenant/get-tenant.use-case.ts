@@ -56,7 +56,6 @@ export class GetTenantUseCase {
         'omnilockUsername',
         'omnilockPassword',
         'omnilockHotelData',
-        'cardEncoderSectors',
       ]; // Define per entity
       RepositoryUtils.applySensitiveFields({
         queryBuilder,

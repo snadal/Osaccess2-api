@@ -3,6 +3,7 @@ import { GetEmailTemplateController } from 'src/modules/core/notifications/email
 import { GetEmailTemplateUseCase } from 'src/modules/core/notifications/email-templates/use-cases/get-email-template/get-email-template.use-case';
 import { ListEmailTemplatesController } from 'src/modules/core/notifications/email-templates/use-cases/list-email-templates/list-email-templates.controller';
 import { ListEmailTemplatesUseCase } from 'src/modules/core/notifications/email-templates/use-cases/list-email-templates/list-email-templates.use-case';
+import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
 import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
 import { OSAdminOsaccessDefaultEmailTemplatesModule } from 'src/modules/integrations/osadmin/osaccess-default-email-templates/osadmin-osaccess-default-email-templates.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
@@ -17,6 +18,7 @@ import { SelectEmailTemplateAndSendUseCase } from './use-cases/select-email-temp
   imports: [
     RepositoryModule,
     ConsoleLoggerModule,
+    SettingsModule,
     SESModule,
     OSAdminOsaccessDefaultEmailTemplatesModule,
   ],

@@ -13,6 +13,7 @@ import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-u
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -37,6 +38,7 @@ export class StaffUpdateUserUseCase {
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -115,6 +117,7 @@ export class StaffUpdateUserUseCase {
           postEmailTemplateSendUseCase: this.postEmailTemplateSendUseCase,
           postSESSendEmailUseCase: this.postSESSendEmailUseCase,
           requestContext: this.requestContext,
+          getSettingsUseCase: this.getSettingsUseCase,
           logger: this.logger,
         },
         {

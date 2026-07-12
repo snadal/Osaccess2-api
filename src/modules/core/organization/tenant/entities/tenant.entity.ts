@@ -35,9 +35,6 @@ export enum TENANT_ENTITY_FIELDS_ENUM {
   USE_LOCAL_LOG_SERVICE = 'useLocalLogService',
   USE_EXTERNAL_LOG_SERVICE = 'useExternalLogService',
   EXTERNAL_LOG_SERVICE_URL = 'externalLogServiceUrl',
-  PREFERRED_LANGUAGE = 'preferredLanguage',
-  INFRASTRUCTURE_CODE_DIGITS_FOR_ROOM_SPACES = 'infrastructureCodeDigitsForRoomSpaces',
-  CARD_ENCODER_SECTORS = 'cardEncoderSectors',
 }
 
 @Entity()
@@ -133,16 +130,4 @@ export class Tenant {
 
   @Column({ nullable: true })
   zipCode: string;
-
-  // SETTINGS - OPTIONAL
-  @Column({ nullable: true, default: TENANT_ENTITY_LANG_ENUM.ENGLISH })
-  preferredLanguage: TENANT_ENTITY_LANG_ENUM;
-
-  @Column({ nullable: true, default: 4 })
-  infrastructureCodeDigitsForRoomSpaces: number;
-
-  // Default value is for 16 sectors, the first sector is the default sector for the card encoder.
-  // Used for initialize locks and encode cards. 0111111111111111 is the default value.
-  @Column({ nullable: true, default: '0111111111111111' })
-  cardEncoderSectors: string;
 }

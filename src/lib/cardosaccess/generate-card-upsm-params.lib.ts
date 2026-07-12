@@ -53,7 +53,6 @@ export interface CardUpsmFloor {
 
 export interface CardUpsmTenant {
   omnilockHotelData: string | object;
-  cardEncoderSectors: string;
 }
 
 export interface GenerateCardUpsmParamsInput {
@@ -61,6 +60,7 @@ export interface GenerateCardUpsmParamsInput {
   floors?: CardUpsmFloor[];
   lockSlots?: CardUpsmLockSlot[];
   tenant: CardUpsmTenant;
+  cardEncoderSectors: string;
   validFrom: Date;
   validTo: Date;
   allowLockOut: boolean;
@@ -111,15 +111,22 @@ export function isCardUpsmPayloadJson(value: string): boolean {
 export function generateCardUpsmParams(
   input: GenerateCardUpsmParamsInput,
 ): GenerateCardUpsmParamsOutput {
-  const { lockSlots, tenant, validFrom, validTo, allowLockOut } = input;
+  const {
+    lockSlots,
+    tenant,
+    cardEncoderSectors,
+    validFrom,
+    validTo,
+    allowLockOut,
+  } = input;
 
   validateDates(validFrom, validTo);
   validateAllowLockOut(allowLockOut);
   validateTenant(tenant);
+  validateCardEncoderSectors(cardEncoderSectors);
   validateLockSlots(lockSlots);
 
   const { hotelInfo, icKey } = resolveHotelInfo(tenant);
-  const { cardEncoderSectors } = tenant;
 
   return {
     useACR: '1',
@@ -185,7 +192,10 @@ function validateTenant(tenant: CardUpsmTenant): void {
       'omnilockHotelData is not defined in tenant.',
     );
   }
-  if (!tenant.cardEncoderSectors || tenant.cardEncoderSectors.trim() === '') {
+}
+
+function validateCardEncoderSectors(cardEncoderSectors: string): void {
+  if (!cardEncoderSectors || cardEncoderSectors.trim() === '') {
     throw new CardUpsmParamsError(
       'cardEncoderSectors must be a non-empty string.',
     );

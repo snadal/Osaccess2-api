@@ -85,6 +85,14 @@ function makeLogger() {
   };
 }
 
+function makeGetSettingsUseCase() {
+  return {
+    execute: jest.fn().mockResolvedValue({
+      data: { preferredLanguage: 'ENGLISH' },
+    }),
+  };
+}
+
 function makeUseCase(
   requestContext: any = makeRequestContext(),
   createUserUseCase = makeCreateUserUseCase(),
@@ -93,6 +101,7 @@ function makeUseCase(
   selectEmailTemplateAndSendUseCase = makeSelectEmailTemplateAndSendUseCase(),
   postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase(),
   postSESSendEmailUseCase = makePostSESSendEmailUseCase(),
+  getSettingsUseCase = makeGetSettingsUseCase(),
   logger = makeLogger(),
 ) {
   return new StaffCreateUserUseCase(
@@ -103,6 +112,7 @@ function makeUseCase(
     selectEmailTemplateAndSendUseCase as any,
     postEmailTemplateSendUseCase as any,
     postSESSendEmailUseCase as any,
+    getSettingsUseCase as any,
     logger as any,
   );
 }

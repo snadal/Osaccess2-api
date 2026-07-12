@@ -15,6 +15,8 @@ import {
   LockSlot,
 } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -32,6 +34,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
   constructor(
     private readonly requestContext: RequestContextService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -95,10 +98,18 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         );
       }
 
+      const activeSettings = await getActiveSettings(this.getSettingsUseCase);
+      if (!activeSettings?.cardEncoderSectors) {
+        throw new NotFoundException(
+          'Card encoder sectors not found on settings.',
+        );
+      }
+
       // Delegate pure computation to library
       return generateCardUpsmParams({
         lockSlots,
         tenant,
+        cardEncoderSectors: activeSettings.cardEncoderSectors,
         validFrom,
         validTo,
         allowLockOut,

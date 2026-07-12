@@ -6,6 +6,8 @@ import {
 } from 'src/modules/core/notifications/email-templates/entities/email-template.entity';
 import { type PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { type SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
+import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { type GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { type PostSESSendEmailUseCase } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.use-case';
 import { type RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { type ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -22,6 +24,7 @@ export interface SendStaffOsaccessAccountCredentialsDeps {
   postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase;
   postSESSendEmailUseCase: PostSESSendEmailUseCase;
   requestContext: RequestContextService;
+  getSettingsUseCase: GetSettingsUseCase;
   logger?: ConsoleLoggerService;
 }
 
@@ -34,6 +37,7 @@ export async function sendStaffOsaccessAccountCredentialsEmail(
     postEmailTemplateSendUseCase,
     postSESSendEmailUseCase,
     requestContext,
+    getSettingsUseCase,
     logger,
   } = deps;
   const { to, name, password, isPasswordReset = false } = params;
@@ -41,10 +45,11 @@ export async function sendStaffOsaccessAccountCredentialsEmail(
   try {
     const tenant = requestContext.tenant;
     const hotelName = tenant?.name ?? tenant?.subdomain ?? 'OSAccess';
+    const activeSettings = await getActiveSettings(getSettingsUseCase);
 
     const emailLanguage = resolveAccessCredentialEmailLanguage(
       undefined,
-      tenant?.preferredLanguage,
+      activeSettings?.preferredLanguage,
     );
 
     const { template } = await selectEmailTemplateAndSendUseCase.execute({

@@ -140,18 +140,16 @@ function makeStubs({
       ? jest.fn().mockRejectedValue(new Error('email failed'))
       : jest.fn().mockResolvedValue({}),
   };
-  const listSettingsUseCase = {
+  const getSettingsUseCase = {
     execute: jest.fn().mockResolvedValue({
-      data: [
-        {
-          hasMobileKeyAccessCredentialExtension: true,
-          hasPinCodeOnlineAccessCredentialExtension: true,
-          hasPinCodeOfflineAccessCredentialExtension: true,
-          hasKeycardOfflineAccessCredentialExtension: true,
-          hasKeycardOnlineAccessCredentialExtension: true,
-          ...requestSettings,
-        },
-      ],
+      data: {
+        hasMobileKeyAccessCredentialExtension: true,
+        hasPinCodeOnlineAccessCredentialExtension: true,
+        hasPinCodeOfflineAccessCredentialExtension: true,
+        hasKeycardOfflineAccessCredentialExtension: true,
+        hasKeycardOnlineAccessCredentialExtension: true,
+        ...requestSettings,
+      },
     }),
   };
   const selectEmailTemplateAndSendUseCase = {
@@ -203,7 +201,7 @@ function makeStubs({
     listLockSlotsUseCase as any,
     createAccessKeyUseCase as any,
     postEmailTemplateSendUseCase as any,
-    listSettingsUseCase as any,
+    getSettingsUseCase as any,
     selectEmailTemplateAndSendUseCase as any,
     getCardOsAccessCardUpsmParamsUseCase as any,
     sendAccessCredentialPinEmailUseCase as any,
@@ -217,7 +215,7 @@ function makeStubs({
     listLockSlotsUseCase,
     createAccessKeyUseCase,
     postEmailTemplateSendUseCase,
-    listSettingsUseCase,
+    getSettingsUseCase,
     selectEmailTemplateAndSendUseCase,
     getCardOsAccessCardUpsmParamsUseCase,
     sendAccessCredentialPinEmailUseCase,
@@ -246,7 +244,7 @@ describe('CreateAccessCredentialUseCase — required fields', () => {
       stubs.listLockSlotsUseCase as any,
       stubs.createAccessKeyUseCase as any,
       stubs.postEmailTemplateSendUseCase as any,
-      stubs.listSettingsUseCase as any,
+      stubs.getSettingsUseCase as any,
       stubs.selectEmailTemplateAndSendUseCase as any,
       stubs.getCardOsAccessCardUpsmParamsUseCase as any,
       { execute: jest.fn() } as any,

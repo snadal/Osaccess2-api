@@ -21,6 +21,7 @@ import { UpdateLockUseCase } from 'src/modules/core/facilities/devices/locks/use
 import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/facilities/infrastructure/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock-slots/lock-slots.module';
+import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -36,6 +37,7 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     forwardRef(() => GatewaysModule),
     ConsoleLoggerModule,
     OmnilockModule,
+    SettingsModule,
   ],
   controllers: [
     CreateLockController,

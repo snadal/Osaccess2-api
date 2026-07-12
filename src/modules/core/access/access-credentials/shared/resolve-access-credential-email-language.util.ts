@@ -13,8 +13,8 @@ const TENANT_LANG_TO_TEMPLATE_LANG: Record<TENANT_ENTITY_LANG_ENUM, LANG_ENUM> =
 /**
  * Resolves the email template language for access-credential notifications.
  *
- * - Hotel check-in: explicit `emailLanguage` from the UI (defaults to tenant language).
- * - Staff generate and similar flows: tenant `preferredLanguage` when no explicit value.
+ * - Hotel check-in: explicit `emailLanguage` from the UI (defaults to settings language).
+ * - Staff generate and similar flows: settings `preferredLanguage` when no explicit value.
  * - Last resort when nothing is configured: English.
  *
  * Template lookup then tries this language first; if no active template exists,
@@ -24,7 +24,7 @@ const TENANT_LANG_TO_TEMPLATE_LANG: Record<TENANT_ENTITY_LANG_ENUM, LANG_ENUM> =
  */
 export function resolveAccessCredentialEmailLanguage(
   explicitLanguage?: LANG_ENUM | string | null,
-  tenantPreferredLanguage?: TENANT_ENTITY_LANG_ENUM | string | null,
+  settingsPreferredLanguage?: TENANT_ENTITY_LANG_ENUM | string | null,
 ): LANG_ENUM {
   if (
     explicitLanguage &&
@@ -34,11 +34,11 @@ export function resolveAccessCredentialEmailLanguage(
   }
 
   if (
-    tenantPreferredLanguage &&
-    tenantPreferredLanguage in TENANT_LANG_TO_TEMPLATE_LANG
+    settingsPreferredLanguage &&
+    settingsPreferredLanguage in TENANT_LANG_TO_TEMPLATE_LANG
   ) {
     return TENANT_LANG_TO_TEMPLATE_LANG[
-      tenantPreferredLanguage as TENANT_ENTITY_LANG_ENUM
+      settingsPreferredLanguage as TENANT_ENTITY_LANG_ENUM
     ];
   }
 
