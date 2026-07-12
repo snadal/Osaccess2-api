@@ -8,7 +8,7 @@ import { CommonListResponseDto } from 'src/shared/common/dto/common-response.dto
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
-import { Repository } from 'typeorm';
+import { Brackets, Repository } from 'typeorm';
 
 import { AccessPolicy } from '../../entities/access-policy.entity';
 import { ListAccessPolicyDto } from './list-access-policy.dto';
@@ -80,9 +80,21 @@ export class ListAccessPolicyUseCase {
 
     const searchTerm = search?.trim();
     if (searchTerm) {
-      queryBuilder.andWhere('accessPolicy.code ILIKE :searchTerm', {
-        searchTerm: `%${searchTerm}%`,
-      });
+      const searchPattern = `%${searchTerm}%`;
+
+      queryBuilder.leftJoin('accessPolicy.owner', 'searchOwner');
+      queryBuilder.leftJoin('accessPolicy.spaces', 'searchSpace');
+      queryBuilder.andWhere(
+        new Brackets(qb => {
+          qb.where('accessPolicy.code ILIKE :searchPattern', { searchPattern });
+          qb.orWhere('searchOwner.email ILIKE :searchPattern', {
+            searchPattern,
+          });
+          qb.orWhere('CAST(searchSpace.code AS TEXT) ILIKE :searchPattern', {
+            searchPattern,
+          });
+        }),
+      );
     }
 
     // INCLUDE DELETED RECORDS

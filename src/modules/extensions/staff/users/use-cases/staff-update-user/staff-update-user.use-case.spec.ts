@@ -46,7 +46,11 @@ function makeUseCase(
     { execute: jest.fn() } as any,
     { execute: jest.fn() } as any,
     { execute: jest.fn() } as any,
-    { execute: jest.fn().mockResolvedValue({ data: { preferredLanguage: 'ENGLISH' } }) } as any,
+    {
+      execute: jest
+        .fn()
+        .mockResolvedValue({ data: { preferredLanguage: 'ENGLISH' } }),
+    } as any,
     { error: jest.fn(), info: jest.fn(), warn: jest.fn() } as any,
   );
 }

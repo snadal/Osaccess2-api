@@ -43,6 +43,11 @@ function makeUseCase({
   const createAccessPolicyUseCase = {
     execute: jest.fn().mockResolvedValue({ data: { id: 100 } }),
   };
+  const updateAccessPolicyUseCase = {
+    execute: jest.fn().mockResolvedValue({
+      data: { id: 100, checkInAt: new Date('2026-01-01T10:00:00.000Z') },
+    }),
+  };
   const createAccessCredentialUseCase = {
     execute: jest.fn().mockImplementation(async () => {
       if (createCredentialFails) {
@@ -69,6 +74,7 @@ function makeUseCase({
     listSpacesUseCase as any,
     listSubSpacesUseCase as any,
     createAccessPolicyUseCase as any,
+    updateAccessPolicyUseCase as any,
     createAccessCredentialUseCase as any,
     listUsersUseCase as any,
     getSettingsUseCase as any,

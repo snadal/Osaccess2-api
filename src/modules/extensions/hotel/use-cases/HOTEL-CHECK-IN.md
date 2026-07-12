@@ -19,7 +19,7 @@ Response:
 { "spaceIds": [1, 3, 12] }
 ```
 
-Returns active HOTEL stays whose validity range overlaps `[validFrom, validTo)` on at least one space. Includes legacy rows where the guest owner has `extension: HOTEL` but `accessPolicy.extension` was not persisted.
+Returns active HOTEL stays (without checkout) whose validity range overlaps `[validFrom, validTo)` on at least one space. Includes legacy rows where the guest owner has `extension: HOTEL` but `accessPolicy.extension` was not persisted. Policies with `checkOutAt` set are excluded so rooms become available again after checkout.
 
 ### Check-in body flags (conflict handling)
 
@@ -61,7 +61,7 @@ Sub-spaces inherit eligibility from their parent space.
 ## Conflict detection
 
 1. Resolve target `spaceIds` / `subSpaceIds` from the new check-in (eligible spaces only).
-2. Load overlapping active policies in the date range (hotel scope when `extension = HOTEL`).
+2. Load overlapping active policies in the date range without checkout (hotel scope when `extension = HOTEL`).
 3. Keep policies that share at least one target space or sub-space.
 
 Hotel scope (tighter than generic reserved policies):

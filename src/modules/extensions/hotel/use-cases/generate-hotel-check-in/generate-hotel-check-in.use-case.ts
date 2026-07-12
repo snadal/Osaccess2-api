@@ -14,6 +14,7 @@ import {
 import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
+import { UpdateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
 import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
 import { ListSpacesUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
 import {
@@ -41,6 +42,7 @@ export class GenerateHotelCheckInUseCase {
     private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
+    private readonly updateAccessPolicyUseCase: UpdateAccessPolicyUseCase,
     private readonly createAccessCredentialUseCase: CreateAccessCredentialUseCase,
     private readonly listUsersUseCase: ListUsersUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
@@ -289,6 +291,15 @@ export class GenerateHotelCheckInUseCase {
           }
         }
       }
+    }
+
+    if (createdAccessCredentials.length > 0) {
+      const updatedPolicyResponse =
+        await this.updateAccessPolicyUseCase.execute({
+          id: guestAccessPolicy.id,
+          checkInAt: validFrom,
+        });
+      guestAccessPolicy = updatedPolicyResponse.data ?? guestAccessPolicy;
     }
 
     // EXTENSION LOG

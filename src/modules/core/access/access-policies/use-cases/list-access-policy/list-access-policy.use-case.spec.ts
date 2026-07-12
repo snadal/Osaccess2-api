@@ -1,3 +1,5 @@
+import { Brackets } from 'typeorm';
+
 import { ListAccessPolicyUseCase } from './list-access-policy.use-case';
 
 /**
@@ -42,6 +44,7 @@ function makeQueryBuilder() {
     where: jest.fn().mockReturnThis(),
     andWhere: jest.fn().mockReturnThis(),
     innerJoin: jest.fn().mockReturnThis(),
+    leftJoin: jest.fn().mockReturnThis(),
     select: jest.fn().mockReturnThis(),
     addSelect: jest.fn().mockReturnThis(),
     leftJoinAndSelect: jest.fn().mockReturnThis(),
@@ -200,6 +203,28 @@ describe('ListAccessPolicyUseCase — filters', () => {
       '(accessPolicy.validTo IS NULL OR accessPolicy.validTo >= :openNow)',
       expect.objectContaining({ openNow: expect.any(Date) }),
     );
+  });
+
+  it('searches by reservation code, guest email, and room code', async () => {
+    const repoService = makeRepositoryService();
+    const qb = repoService._repo._qb;
+    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
+      [],
+      0,
+    ]);
+    const useCase = makeUseCase(repoService);
+
+    await useCase.execute({ search: '101' });
+
+    expect(qb.leftJoin).toHaveBeenCalledWith(
+      'accessPolicy.owner',
+      'searchOwner',
+    );
+    expect(qb.leftJoin).toHaveBeenCalledWith(
+      'accessPolicy.spaces',
+      'searchSpace',
+    );
+    expect(qb.andWhere).toHaveBeenCalledWith(expect.any(Brackets));
   });
 });
 

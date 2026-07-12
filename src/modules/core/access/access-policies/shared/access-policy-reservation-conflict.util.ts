@@ -118,6 +118,7 @@ function applyOverlappingDateFilters(
 ): void {
   queryBuilder
     .where('accessPolicy.isActive = :isActive', { isActive: true })
+    .andWhere('accessPolicy.checkOutAt IS NULL')
     .andWhere('accessPolicy.validFrom IS NOT NULL')
     .andWhere('accessPolicy.validTo IS NOT NULL')
     .andWhere('accessPolicy.validFrom < :validTo', { validTo })
@@ -148,7 +149,7 @@ function applyHotelReservationScope(
   );
 }
 
-/** Loads active reserved policies whose validity range overlaps the given window. */
+/** Loads active reserved policies (without checkout) whose validity range overlaps the given window. */
 export async function findOverlappingReservedAccessPolicies(
   accessPolicyRepository: Repository<AccessPolicy>,
   params: FindOverlappingReservedAccessPoliciesParams,

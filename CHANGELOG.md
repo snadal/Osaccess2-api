@@ -4,7 +4,8 @@
 
 ### Added
 
-- **Ocupación en check-in hotel:** `GET /v1/extensions/hotel/check-in/occupancy` — `spaceIds` solapados con `validFrom`/`validTo`; permiso `hotel.checkin.list`.
+- **Checkout hotel:** `POST /v1/extensions/hotel/access-policies/:id/checkout` — registra `checkOutAt`, revoca credenciales y conserva el historial de la estancia (sin `deletedAt`).
+- **Check-in con credenciales:** `POST /check-in` fija `checkInAt` al `validFrom` de la estancia cuando se crean credenciales.
 - **Conflictos de reserva:** `access-policy-reservation-conflict.util.ts`, código de error `CONFLICTING_RESERVATIONS`, flags de check-in `skipWarningForConflictingAccessPolicies` / `invalidateConflictingAccessPolicies`.
 - **Filtro reservas abiertas:** `ListAccessPolicyDto.openReservationsOnly` — estancias activas sin checkout y no vencidas respecto a `validTo`.
 - **Contador reservas cerradas:** `meta.counts.closedReservations` en el listado hotel cuando `openReservationsOnly=true`.
@@ -15,10 +16,12 @@
 - **Extensiones en Problem Details:** `HttpExceptionFilter` reenvía `extensions` en 422 (p. ej. `conflictingAccessPolicyIds`).
 - **Idioma de plantillas de email:** `resolveAccessCredentialEmailLanguage()`; `emailLanguage` opcional en DTOs de check-in hotel y create-access-credential; fallback a `settings.preferredLanguage`.
 - **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`, `SETTINGS.md`; `ACCESS-CREDENTIALS.md` — flags de extensión, MIFARE Classic por defecto, parámetros de email PIN, `settings.preferredLanguage`.
-- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; specs de idioma de email y PIN.
+- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` y búsqueda ampliada en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `generate-hotel-check-in.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; specs de idioma de email y PIN.
 
 ### Changed
 
+- **Ocupación y conflictos tras checkout:** `findOverlappingReservedAccessPolicies` excluye políticas con `checkOutAt`; las habitaciones vuelven a estar disponibles en check-in después del checkout.
+- **Búsqueda de reservas:** el parámetro `search` del listado también filtra por email del huésped y código de habitación vinculada, además del código de reserva.
 - **Alcance de conflictos hotel:** ocupación e invalidación consultan solo estancias HOTEL (más filas legacy de propietario invitado); evita borrar políticas no relacionadas.
 - **Create access-policy:** persiste `isReserved` y `extension` desde el DTO.
 - **Migración unificada `1779400000000-feature_154_access_types_use_queues_singletons`:** squash 177940–177990 para despliegue desde `production` (177930).
@@ -34,6 +37,7 @@
 
 ### Fixed
 
+- **Ocupación check-in tras checkout:** estancias con `checkOutAt` ya no bloquean habitaciones en `GET /check-in/occupancy` ni en conflictos de reserva.
 - **Módulo check-in hotel:** import de `RepositoryModule` (use-case de ocupación devolvía 500).
 - **Email PIN staff:** Handlebars `"recipientName" not defined`.
 - **Etiquetas de habitación en email PIN:** `passwordApp` incluye código + nombre de habitación.
