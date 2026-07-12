@@ -1,7 +1,4 @@
 import { Injectable, Scope } from '@nestjs/common';
-import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
-import { CreatePinCodeOfflineUseCase } from 'src/modules/core/access/access-keys/models/pin-code-offline/create-pin-code-offline/create-pin-code-offline.use-case';
-import { ListAccessKeysUseCase } from 'src/modules/core/access/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
 import {
   ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM,
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
@@ -9,6 +6,9 @@ import {
 import { credentialPinKeysAreReady } from 'src/modules/core/access/access-credentials/shared/access-credential-pin-email.util';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
 import { SendAccessCredentialPinEmailUseCase } from 'src/modules/core/access/access-credentials/use-cases/send-access-credential-pin-email/send-access-credential-pin-email.use-case';
+import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import { CreatePinCodeOfflineUseCase } from 'src/modules/core/access/access-keys/models/pin-code-offline/create-pin-code-offline/create-pin-code-offline.use-case';
+import { ListAccessKeysUseCase } from 'src/modules/core/access/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -121,7 +121,7 @@ export class AccessKeyPinOnlinePostUpdateService {
       });
       const keys = keysResponse.data ?? accessCredential.keys ?? [];
 
-      if (!credentialPinKeysAreReady(keys)) {
+      if (!credentialPinKeysAreReady(keys, accessCredential.type)) {
         return;
       }
 

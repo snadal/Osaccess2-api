@@ -261,6 +261,20 @@ describe('GenerateHotelCheckInUseCase', () => {
     expect(createAccessCredentialUseCase.execute).not.toHaveBeenCalled();
   });
 
+  it('skips PIN_CODE_OFFLINE when only phone is provided', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const dto = {
+      ...validDto(),
+      email: undefined,
+      phoneNumber: '+34600111222',
+      accessCredentialTypes: ['PIN_CODE_OFFLINE'],
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).not.toHaveBeenCalled();
+  });
+
   it('creates mixed offline and online PIN types when contact is provided', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
     const dto = {

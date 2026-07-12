@@ -7,6 +7,7 @@ jest.mock('src/shared/common/utils', () => ({
 }));
 
 import { RepositoryUtils } from 'src/shared/common/utils';
+
 import { CreateSettingsUseCase } from './create-settings.use-case';
 
 describe('CreateSettingsUseCase — singleton', () => {

@@ -10,6 +10,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
@@ -33,6 +34,15 @@ export class GenerateHotelCheckInDto {
   @IsOptional()
   @IsString()
   phoneNumber: string;
+
+  @ApiPropertyOptional({
+    enum: LANG_ENUM,
+    description:
+      'Email template language for guest credential notifications. Defaults to tenant preferred language, then English.',
+  })
+  @IsOptional()
+  @IsEnum(LANG_ENUM)
+  emailLanguage?: LANG_ENUM;
 
   @ApiProperty({
     type: Date,

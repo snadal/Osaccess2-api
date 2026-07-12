@@ -5,7 +5,9 @@ import {
   Scope,
 } from '@nestjs/common';
 import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
+import { resolveAccessCredentialEmailLanguage } from 'src/modules/core/access/access-credentials/shared/resolve-access-credential-email-language.util';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -22,16 +24,17 @@ import {
 import { SelectEmailTemplateAndSendDto } from './select-email-template-and-send.dto';
 
 /**
- * Middleware de selección de plantillas de email.
+ * Email template selection middleware.
  *
- * Selecciona automáticamente la plantilla de email adecuada según extensión, acción
- * y opcionalmente idioma y versión. Solo realiza selección y validación,
- * NO envía el email. El envío real lo gestiona el caso de uso invocador.
+ * Picks the active template by extension, action, language, and optional version.
+ * Performs selection and param validation only — delivery is handled by the caller.
+ * When the requested language has no active template, falls back to English.
  */
 @Injectable({ scope: Scope.REQUEST })
 export class SelectEmailTemplateAndSendUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
+    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -44,18 +47,20 @@ export class SelectEmailTemplateAndSendUseCase {
     const { language, extension, action, version, params } =
       selectEmailTemplateAndSendDto;
 
-    this.logger.info(
-      'SelectEmailTemplateAndSendUseCase',
-      `Selecting email template: extension=${extension}, action=${action}, language=${language || 'any'}, version=${version || 'latest'}`,
+    const effectiveLanguage = resolveAccessCredentialEmailLanguage(
+      language,
+      this.requestContext.tenant?.preferredLanguage,
     );
 
-    // Select template by extension, action, optional language and optional version
-    // If language is not provided, searches for any available template
-    // If version is not provided, selects the latest version
-    const selectedTemplate = await this.selectTemplateByCriteria(
+    this.logger.info(
+      'SelectEmailTemplateAndSendUseCase',
+      `Selecting email template: extension=${extension}, action=${action}, language=${effectiveLanguage}, version=${version || 'latest'}`,
+    );
+
+    const selectedTemplate = await this.selectTemplateWithLanguageFallback(
       extension,
       action,
-      language,
+      effectiveLanguage,
       version,
     );
 
@@ -121,6 +126,43 @@ export class SelectEmailTemplateAndSendUseCase {
   }
 
   /**
+   * Selects a template for the requested language. Falls back to English when
+   * no active template exists for the requested language.
+   */
+  private async selectTemplateWithLanguageFallback(
+    extension: EMAIL_TEMPLATE_EXTENSION_ENUM,
+    action: EMAIL_TEMPLATE_ACTION_ENUM,
+    language: LANG_ENUM,
+    version?: string,
+  ): Promise<EmailTemplate> {
+    try {
+      return await this.selectTemplateByCriteria(
+        extension,
+        action,
+        language,
+        version,
+      );
+    } catch (error) {
+      if (
+        error instanceof NotFoundException &&
+        language !== LANG_ENUM.ENGLISH
+      ) {
+        this.logger.warn(
+          'SelectEmailTemplateAndSendUseCase',
+          `No template for language ${language}; falling back to ${LANG_ENUM.ENGLISH}`,
+        );
+        return await this.selectTemplateByCriteria(
+          extension,
+          action,
+          LANG_ENUM.ENGLISH,
+          version,
+        );
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Selects a template by extension, action, optional language and optional version.
    * If language is not provided, searches for any available template.
    * If version is not provided, selects the latest version.
@@ -131,7 +173,6 @@ export class SelectEmailTemplateAndSendUseCase {
     language?: LANG_ENUM,
     version?: string,
   ): Promise<EmailTemplate | null> {
-    // REPOSITORIO
     const emailTemplateRepository: Repository<EmailTemplate> =
       await this.repositoryService.getRepository(EmailTemplate);
 
@@ -159,7 +200,6 @@ export class SelectEmailTemplateAndSendUseCase {
       alias: 'emailTemplate',
     });
 
-    // EXECUTION
     const templates = await queryBuilder.getMany();
 
     if (!templates || templates.length === 0) {
@@ -211,8 +251,8 @@ export class SelectEmailTemplateAndSendUseCase {
   // }
 
   /**
-   * Compara dos cadenas de versión.
-   * Retorna: 1 si firstVersion > secondVersion, -1 si firstVersion < secondVersion, 0 si son iguales
+   * Compares two version strings.
+   * Returns 1 if first > second, -1 if first < second, 0 if equal.
    */
   private compareVersionStrings(
     firstVersion?: string,
@@ -237,9 +277,7 @@ export class SelectEmailTemplateAndSendUseCase {
     return 0;
   }
 
-  /**
-   * Extrae las partes numéricas de una cadena de versión
-   */
+  /** Extracts numeric parts from a version string. */
   private extractVersionParts(version?: string): number[] {
     const parts = version?.match(/\d+/g);
     if (!parts || parts.length === 0) {

@@ -11,11 +11,16 @@ Each **tenant database** holds exactly **one** active `settings` row (singleton)
 | Read (session) | `GetSessionUseCase` loads the singleton via `GetSettingsUseCase` without `id`. |
 | Update | `PUT /v1/settings/:id` on the canonical row. |
 | Delete | Soft-delete; a new row may be created only after the active one is deleted. |
+| `useQueues` | Online access provisioning queues (`PIN_CODE_ONLINE`, `KEYCARD_ONLINE`). Configure via `PUT /v1/settings/:id` with `{ "useQueues": true \| false }`. |
 
 ## Migrations
 
-- `1779800000000-enforce_settings_singleton`: soft-deletes duplicate active rows (keeps the most recently updated), adds the partial unique index.
+- `1779400000000-feature_154_access_types_use_queues_singletons` (unified production release since `177930`): adds `settings.use_queues`, soft-deletes duplicate active rows, adds partial unique index `IDX_settings_singleton_active`.
 
 ## Avoiding duplicates in dev
 
 E2E `settings.test.js` no longer creates multiple rows per run. Legacy duplicates are cleaned by the migration above.
+
+## Related
+
+- Tenant profile singleton — see [`TENANT.md`](../tenant/TENANT.md).

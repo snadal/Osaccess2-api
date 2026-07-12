@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from '../../../../organization/settings/entities/settings.entity';
@@ -54,6 +55,15 @@ export class CreateAccessCredentialDto {
   @IsOptional()
   @IsString()
   phoneNumber?: string;
+
+  @ApiPropertyOptional({
+    enum: LANG_ENUM,
+    description:
+      'Email template language for credential notifications. Defaults to tenant preferred language, then English.',
+  })
+  @IsOptional()
+  @IsEnum(LANG_ENUM)
+  emailLanguage?: LANG_ENUM;
 
   @ApiPropertyOptional({
     type: Boolean,

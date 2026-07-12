@@ -9,6 +9,7 @@ import {
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   AccessCredential,
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { resolveAccessCredentialEmailLanguage } from 'src/modules/core/access/access-credentials/shared/resolve-access-credential-email-language.util';
 import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
 import {
   ACCESS_POLICY_ENTITY_TYPE_ENUM,
@@ -22,6 +23,7 @@ import {
 } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -49,6 +51,7 @@ const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 @Injectable({ scope: Scope.REQUEST })
 export class StaffGenerateUserAccessCredentialsUseCase {
   constructor(
+    private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
     private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
@@ -94,6 +97,10 @@ export class StaffGenerateUserAccessCredentialsUseCase {
 
     const user = await this.loadStaffUser(staffUserId);
     const accessPolicy = await this.ensureAccessPolicyForCredentials(user);
+    const emailLanguage = resolveAccessCredentialEmailLanguage(
+      undefined,
+      this.requestContext.tenant?.preferredLanguage,
+    );
 
     const createdAccessCredentials: AccessCredential[] = [];
     const accessCredentialResults: AccessCredentialResult[] = [];
@@ -110,6 +117,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
             email: user.email,
+            emailLanguage,
           });
         createdAccessCredentials.push(mobileAccessKeyResponse.data);
         accessCredentialResults.push({
@@ -138,6 +146,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
             email: user.email,
+            emailLanguage,
           });
         createdAccessCredentials.push(pinCodeResponse.data);
         accessCredentialResults.push({
@@ -167,6 +176,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
             email: user.email,
+            emailLanguage,
           });
         createdAccessCredentials.push(pinCodeOfflineResponse.data);
         accessCredentialResults.push({
@@ -196,6 +206,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
             value: keycardUid.trim(),
+            emailLanguage,
           });
         createdAccessCredentials.push(keycardDataOnLockResponse.data);
         accessCredentialResults.push({
@@ -224,6 +235,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+            emailLanguage,
           });
         createdAccessCredentials.push(keycardDataOnCardResponse.data);
         accessCredentialResults.push({

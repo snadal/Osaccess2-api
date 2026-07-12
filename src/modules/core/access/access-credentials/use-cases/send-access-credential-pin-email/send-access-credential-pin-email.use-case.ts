@@ -4,8 +4,15 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import {
+  SUB_SPACE_ENTITY_INCLUDE_ENUM,
+  SubSpace,
+} from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
+import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
@@ -17,16 +24,21 @@ import { AccessCredential } from '../../entities/access-credential.entity';
 import {
   accessCredentialHasResolvablePin,
   buildPasscodesForEmail,
+  enrichPasscodesForEmail,
+  formatPasscodesHtml,
+  formatPasswordAppFromEnrichedPasscodes,
   getPinEmailTemplateConfig,
-  pickPinValueForEmail,
+  type PasscodeLockSlotLookup,
   resolvePinEmailRecipient,
 } from '../../shared/access-credential-pin-email.util';
+import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
 
 export interface SendAccessCredentialPinEmailDto {
   accessCredential: AccessCredential;
   accessPolicy: AccessPolicy;
   keys: AccessKey[];
   email?: string | null;
+  emailLanguage?: LANG_ENUM | null;
 }
 
 @Injectable({ scope: Scope.REQUEST })
@@ -35,6 +47,8 @@ export class SendAccessCredentialPinEmailUseCase {
     private readonly requestContext: RequestContextService,
     private readonly logger: ConsoleLoggerService,
     private readonly listSettingsUseCase: ListSettingsUseCase,
+    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
+    private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
   ) {}
@@ -42,15 +56,28 @@ export class SendAccessCredentialPinEmailUseCase {
   async execute(
     sendAccessCredentialPinEmailDto: SendAccessCredentialPinEmailDto,
   ): Promise<void> {
-    const { accessCredential, accessPolicy, keys, email } =
+    const { accessCredential, accessPolicy, keys, email, emailLanguage } =
       sendAccessCredentialPinEmailDto;
 
+    const resolvedEmailLanguage = resolveAccessCredentialEmailLanguage(
+      emailLanguage,
+      this.requestContext.tenant?.preferredLanguage,
+    );
+
     if (!accessCredentialHasResolvablePin(accessCredential, keys)) {
+      this.logger.warn(
+        'SendAccessCredentialPinEmailUseCase',
+        `Skipping PIN email for access-credential ${accessCredential.id}: keys are not ready`,
+      );
       return;
     }
 
     const ownerExtension = accessPolicy.owner?.extension;
     if (!ownerExtension) {
+      this.logger.warn(
+        'SendAccessCredentialPinEmailUseCase',
+        `Skipping PIN email for access-credential ${accessCredential.id}: access-policy owner extension is missing`,
+      );
       return;
     }
 
@@ -63,11 +90,13 @@ export class SendAccessCredentialPinEmailUseCase {
       accessCredential.type,
       email,
       accessPolicy,
-      isStaff,
-      isHotel,
     );
 
     if (!emailToSend) {
+      this.logger.warn(
+        'SendAccessCredentialPinEmailUseCase',
+        `Skipping PIN email for access-credential ${accessCredential.id}: no recipient email (PIN emails require an email address; phone-only check-ins are not emailed yet)`,
+      );
       return;
     }
 
@@ -78,6 +107,10 @@ export class SendAccessCredentialPinEmailUseCase {
     );
 
     if (!emailTemplateConfig) {
+      this.logger.warn(
+        'SendAccessCredentialPinEmailUseCase',
+        `Skipping PIN email for access-credential ${accessCredential.id}: no email template config for owner extension ${ownerExtension}`,
+      );
       return;
     }
 
@@ -122,6 +155,7 @@ export class SendAccessCredentialPinEmailUseCase {
         {
           extension,
           action,
+          language: resolvedEmailLanguage,
           params: {},
           to: emailToSend,
         },
@@ -142,8 +176,24 @@ export class SendAccessCredentialPinEmailUseCase {
             })
           : '';
 
-      const passwordAppValue = pickPinValueForEmail(keys);
-      const passcodes = buildPasscodesForEmail(keys);
+      const rawPasscodes = buildPasscodesForEmail(keys, accessCredential.type);
+      const passcodeLookup = await this.buildPasscodeLockSlotLookup(
+        rawPasscodes.map(entry => entry.lockSlotId),
+      );
+      const enrichedPasscodes = enrichPasscodesForEmail(
+        rawPasscodes,
+        passcodeLookup,
+      );
+
+      const passwordAppValue = formatPasswordAppFromEnrichedPasscodes(
+        enrichedPasscodes,
+        template.language,
+      );
+      const passcodes = enrichedPasscodes;
+      const passcodesHtml = formatPasscodesHtml(
+        enrichedPasscodes,
+        template.language,
+      );
 
       if (!passwordAppValue || passcodes.length === 0) {
         throw new UnprocessableEntityException(
@@ -155,6 +205,7 @@ export class SendAccessCredentialPinEmailUseCase {
         hotelName,
         passwordApp: passwordAppValue,
         passcodes,
+        passcodesHtml,
         recipientEmail: emailToSend,
         roomNumber,
         reservationFrom: formatReservationDate(accessPolicy.validFrom),
@@ -181,5 +232,50 @@ export class SendAccessCredentialPinEmailUseCase {
         error instanceof Error ? error.stack : undefined,
       );
     }
+  }
+
+  private async buildPasscodeLockSlotLookup(
+    lockSlotIds: number[],
+  ): Promise<PasscodeLockSlotLookup> {
+    const uniqueIds = [
+      ...new Set(lockSlotIds.filter(id => Number.isFinite(id) && id > 0)),
+    ];
+
+    if (!uniqueIds.length) {
+      return { lockSlotsById: new Map(), subSpacesById: new Map() };
+    }
+
+    const { data: lockSlots } = await this.listLockSlotsUseCase.execute({
+      ids: uniqueIds,
+      limit: -1,
+    });
+
+    const lockSlotsById = new Map(
+      lockSlots.map(lockSlot => [lockSlot.id, lockSlot]),
+    );
+
+    const subSpaceIds = [
+      ...new Set(
+        lockSlots
+          .map(lockSlot => lockSlot.subSpaceId ?? lockSlot.subSpace?.id)
+          .filter((id): id is number => id !== null && id !== undefined),
+      ),
+    ];
+
+    const subSpacesById = new Map<number, SubSpace>();
+
+    if (subSpaceIds.length > 0) {
+      const { data: subSpaces } = await this.listSubSpacesUseCase.execute({
+        ids: subSpaceIds,
+        includeRelations: [SUB_SPACE_ENTITY_INCLUDE_ENUM.SPACE],
+        limit: -1,
+      });
+
+      for (const subSpace of subSpaces) {
+        subSpacesById.set(subSpace.id, subSpace);
+      }
+    }
+
+    return { lockSlotsById, subSpacesById };
   }
 }

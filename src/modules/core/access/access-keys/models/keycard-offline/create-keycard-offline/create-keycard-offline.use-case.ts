@@ -97,8 +97,7 @@ export class CreateKeycardOfflineUseCase {
     const policySpaceIds =
       accessCredential.spaces?.length > 0
         ? accessCredential.spaces.map(space => space.id)
-        : (accessCredential.accessPolicy?.spaces?.map(space => space.id) ??
-          []);
+        : (accessCredential.accessPolicy?.spaces?.map(space => space.id) ?? []);
     const policySubSpaceIds =
       accessCredential.subSpaces?.length > 0
         ? accessCredential.subSpaces.map(subSpace => subSpace.id)
@@ -146,7 +145,7 @@ export class CreateKeycardOfflineUseCase {
     const requestedLockSlot = lockSlotsWithLock.find(
       lockSlot => lockSlot.id === lockSlotId,
     );
-    if (!requestedLockSlot || !requestedLockSlot.isActive) {
+    if (!requestedLockSlot?.isActive) {
       throw new UnprocessableEntityException('Lock slot not valid.');
     }
 

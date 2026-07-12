@@ -17,7 +17,7 @@ export class CreateTenantController {
   @Post('tenant')
   @Version('1')
   @ApiOperation({
-    summary: 'Create tenant',
+    summary: 'Create tenant (singleton — only when none exists)',
   })
   async createTenant(
     @Body() createTenantDto: CreateTenantDto,

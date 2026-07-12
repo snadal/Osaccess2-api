@@ -1,17 +1,12 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  Scope,
-} from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
-import { GetTenantUseCase } from 'src/modules/core/organization/tenant/use-cases/get-tenant/get-tenant.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+import { assertNoActiveTenantExist } from '../../shared/tenant-singleton.util';
 import { CreateTenantDto } from './create-tenant.dto';
 
 /**
@@ -24,7 +19,6 @@ export class CreateTenantUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
-    private readonly getTenantUseCase: GetTenantUseCase,
   ) {}
 
   async execute(
@@ -66,30 +60,19 @@ export class CreateTenantUseCase {
       omnilockPassword,
     });
 
-    // CONFLICT VALIDATION
-
-    let tenant: Tenant = null;
-
-    try {
-      const response = await this.getTenantUseCase.execute({});
-      tenant = response.data;
-    } catch (error) {
-      if (!(error instanceof NotFoundException)) {
-        throw error;
-      }
-    }
-    if (tenant) {
-      throw new ConflictException(`Tenant already exist.`);
-    }
-
     // REPOSITORY
 
     const tenantRepository: Repository<Tenant> =
       await this.repositoryService.getRepository(Tenant);
 
+    await assertNoActiveTenantExist(tenantRepository);
+
     // CREATE MODEL
 
-    const createdTenantModel = tenantRepository.create(createTenantDto);
+    const createdTenantModel = tenantRepository.create({
+      ...createTenantDto,
+      isActive: true,
+    });
 
     // SAVE MODEL TO DATABASE
 

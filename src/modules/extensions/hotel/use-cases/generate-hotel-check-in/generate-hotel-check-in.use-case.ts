@@ -64,6 +64,7 @@ export class GenerateHotelCheckInUseCase {
       invalidateConflictingAccessPolicies = false,
       accessCredentialTypes = [],
       keycardUid,
+      emailLanguage,
     } = generateHotelCheckInDto;
 
     // INPUT VALIDATION
@@ -244,10 +245,10 @@ export class GenerateHotelCheckInUseCase {
     if (accessCredentialTypes.length > 0) {
       for (const type of accessCredentialTypes) {
         const requiresContact = contactCredentialTypes.has(type);
-        if (requiresContact && !email && !phoneNumber) {
+        if (requiresContact && !email?.trim()) {
           this.logger.warn(
             'POST /hotel/check-in',
-            `Skipping access-credential ${type}: email or phoneNumber required`,
+            `Skipping access-credential ${type}: guest email is required`,
           );
           continue;
         }
@@ -270,6 +271,7 @@ export class GenerateHotelCheckInUseCase {
               type,
               email: email || undefined,
               phoneNumber: phoneNumber || undefined,
+              emailLanguage,
               ...(type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE &&
               keycardUid?.trim()
                 ? { value: keycardUid.trim() }

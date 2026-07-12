@@ -95,12 +95,14 @@ function makeUseCase({
     ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
     any
   >(),
+  tenantPreferredLanguage = 'ES',
 }: {
   staffUser?: any;
   userNotFound?: boolean;
   createdPolicy?: any;
   updatedPolicy?: any;
   createAccessCredentialResults?: Map<ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM, any>;
+  tenantPreferredLanguage?: string;
 } = {}) {
   const getUserUseCase = {
     execute: jest.fn().mockImplementation(async () => {
@@ -137,6 +139,9 @@ function makeUseCase({
   };
 
   const useCase = new StaffGenerateUserAccessCredentialsUseCase(
+    {
+      tenant: { preferredLanguage: tenantPreferredLanguage },
+    } as any,
     mockLogger,
     getUserUseCase as any,
     createAccessPolicyUseCase as any,
@@ -338,6 +343,19 @@ describe('StaffGenerateUserAccessCredentialsUseCase — credential creation', ()
       expect.objectContaining({
         type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+        emailLanguage: 'ES',
+      }),
+    );
+  });
+
+  it('uses tenant preferred language for credential emails when no UI selector exists', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase({
+      tenantPreferredLanguage: 'FR',
+    });
+    await useCase.execute({ userId: 1, createPinCodeOnline: true });
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        emailLanguage: 'FR',
       }),
     );
   });

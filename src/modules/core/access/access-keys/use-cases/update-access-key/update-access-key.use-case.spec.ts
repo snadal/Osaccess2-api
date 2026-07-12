@@ -123,7 +123,9 @@ function makeUseCase({
       repoService,
       mockLogger,
       getAccessKeyUseCase as any,
-      { handlePinOnlineKeyUpdate: jest.fn().mockResolvedValue(undefined) } as any,
+      {
+        handlePinOnlineKeyUpdate: jest.fn().mockResolvedValue(undefined),
+      } as any,
     ),
     getAccessKeyUseCase,
     repoService,

@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import { resolveAccessCredentialEmailLanguage } from 'src/modules/core/access/access-credentials/shared/resolve-access-credential-email-language.util';
 import {
   EMAIL_TEMPLATE_ACTION_ENUM,
   EMAIL_TEMPLATE_EXTENSION_ENUM,
@@ -41,9 +42,15 @@ export async function sendStaffOsaccessAccountCredentialsEmail(
     const tenant = requestContext.tenant;
     const hotelName = tenant?.name ?? tenant?.subdomain ?? 'OSAccess';
 
+    const emailLanguage = resolveAccessCredentialEmailLanguage(
+      undefined,
+      tenant?.preferredLanguage,
+    );
+
     const { template } = await selectEmailTemplateAndSendUseCase.execute({
       extension: EMAIL_TEMPLATE_EXTENSION_ENUM.STAFF,
       action: EMAIL_TEMPLATE_ACTION_ENUM.SEND_PROVISIONAL_LOGIN_CREDENTIALS,
+      language: emailLanguage,
       params: {},
       to,
     });

@@ -6,8 +6,8 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
-import { CreateAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/create-access-key/create-access-key.use-case';
 import { settingsUseOnlineAccessQueues } from 'src/modules/core/access/access-keys/shared/access-key-online-provisioning.util';
+import { CreateAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/create-access-key/create-access-key.use-case';
 import {
   ACCESS_POLICY_ENTITY_INCLUDE_ENUM,
   AccessPolicy,
@@ -39,6 +39,7 @@ import {
   AccessCredential,
 } from '../../entities/access-credential.entity';
 import { shouldSendPinEmailImmediately } from '../../shared/access-credential-pin-email.util';
+import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
 import { SendAccessCredentialPinEmailUseCase } from '../send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { CreateAccessCredentialDto } from './create-access-credential.dto';
 
@@ -82,8 +83,14 @@ export class CreateAccessCredentialUseCase {
       value = null,
       email = null,
       phoneNumber = null,
+      emailLanguage = null,
       invalidatePreviousAccessCredentials = false,
     } = createAccessCredentialDto;
+
+    const resolvedEmailLanguage = resolveAccessCredentialEmailLanguage(
+      emailLanguage,
+      this.requestContext.tenant?.preferredLanguage,
+    );
 
     const userCreatorId = this.requestContext.currentUser?.id;
     if (!userCreatorId || !accessPolicyId) {
@@ -198,8 +205,18 @@ export class CreateAccessCredentialUseCase {
     const accessCredentialRepository: Repository<AccessCredential> =
       await this.repositoryService.getRepository(AccessCredential);
 
+    const {
+      emailLanguage: _emailLanguage,
+      email: _email,
+      phoneNumber: _phoneNumber,
+      value: _value,
+      skipWarningForInvalidLockSlots: _skipInvalidLockSlots,
+      skipWarningForSameAccessKeyCardUID: _skipDuplicateCardUid,
+      ...credentialEntityFields
+    } = createAccessCredentialDto;
+
     const createdAccessCredentialModel = accessCredentialRepository.create({
-      ...createAccessCredentialDto,
+      ...credentialEntityFields,
       accessPolicy,
       validFrom: accessPolicy.validFrom,
       validTo: accessPolicy.validTo,
@@ -267,9 +284,8 @@ export class CreateAccessCredentialUseCase {
     // PIN online: send only after Omnilock succeeds (sync) or queue callback (async).
     let extensionSettings = null;
     try {
-      extensionSettings = (
-        await this.listSettingsUseCase.execute({ limit: 1 })
-      ).data?.[0];
+      extensionSettings = (await this.listSettingsUseCase.execute({ limit: 1 }))
+        .data?.[0];
     } catch {
       // Extension settings optional
     }
@@ -283,6 +299,7 @@ export class CreateAccessCredentialUseCase {
           accessPolicy,
           keys,
           email,
+          emailLanguage: resolvedEmailLanguage,
         });
       } catch (error) {
         this.logger.error(
@@ -335,7 +352,8 @@ export class CreateAccessCredentialUseCase {
 
           let appUrlIos = '';
           let appUrlAndroid = '';
-          appUrlIos = extensionSettings?.ekeyAccessCredentialMovileAppIOSURL ?? '';
+          appUrlIos =
+            extensionSettings?.ekeyAccessCredentialMovileAppIOSURL ?? '';
           appUrlAndroid =
             extensionSettings?.ekeyAccessCredentialMovileAppAndroidURL ?? '';
 
@@ -352,6 +370,7 @@ export class CreateAccessCredentialUseCase {
               await this.selectEmailTemplateAndSendUseCase.execute({
                 extension,
                 action,
+                language: resolvedEmailLanguage,
                 params: {},
                 to: emailToSend,
               });

@@ -6,6 +6,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Tenant } from '../../entities/tenant.entity';
+import { applyActiveTenantFilter } from '../../shared/tenant-singleton.util';
 import { GetTenantDto } from './get-tenant.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -33,17 +34,10 @@ export class GetTenantUseCase {
 
     const queryBuilder = tenantRepository.createQueryBuilder('tenant');
 
-    // WHERE CONDITIONS
+    // WHERE CONDITIONS — singleton: one active row per tenant DB
 
-    // No specific where conditions - get the single tenant
-
-    // INCLUDE DELETED RECORDS
-
-    RepositoryUtils.applyActiveFilter({
-      queryBuilder,
-      alias: 'tenant',
-      includeDeleted: false, // Tenant is always active
-    });
+    applyActiveTenantFilter(queryBuilder);
+    queryBuilder.orderBy('tenant.id', 'ASC').take(1);
 
     // FIELD SELECTION
 
@@ -81,7 +75,7 @@ export class GetTenantUseCase {
 
     if (!tenant) {
       throw new NotFoundException(
-        `Tenant not found. Please provide a valid identifier.`,
+        `Tenant singleton record not found. Please ensure a default record exists.`,
       );
     }
 

@@ -195,8 +195,8 @@ Facilities subdomain semantics (physical site vs logical access, devices vs infr
 | **audit** | `lock-slot-records` | `LockSlotRecord` | History of lock slot state changes |
 | **observability** | `http-logs` | `HttpLog` | Audit log of HTTP requests |
 | **notifications** | `email-templates` | `EmailTemplate` | Tenant-scoped email templates |
-| **organization** | `tenant` | `Tenant` | Tenant (organization) definitions |
-| **organization** | `settings` | `Settings` | Per-tenant feature flag configuration |
+| **organization** | `tenant` | `Tenant` | Tenant (organization) definitions — singleton per DB ([`TENANT.md`](organization/tenant/TENANT.md)) |
+| **organization** | `settings` | `Settings` | Per-tenant feature flag configuration — singleton per DB ([`SETTINGS.md`](organization/settings/SETTINGS.md)) |
 | **support** | `incidence-reports` | `IncidenceReport` | Access incident records |
 
 ### Naming Conventions

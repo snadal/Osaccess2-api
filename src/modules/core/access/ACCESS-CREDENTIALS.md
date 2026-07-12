@@ -12,16 +12,17 @@ Reference for credential types, generation flows, and type-specific access-key h
 | `KEYCARD_OFFLINE` | Offline (CardOSAccess) | Encode access data onto a physical card (UPSM) |
 | `KEYCARD_ONLINE` | Online (Omnilock) | Register card UID on the lock |
 
-### Legacy renames (migrations)
+### Legacy renames (migration `1779400000000-feature_154_access_types_use_queues_singletons`)
 
-| Legacy value | Current value | Migration |
+| Legacy value | Current value | Notes |
 | --- | --- | --- |
-| `PIN_CODE` | `PIN_CODE_ONLINE` | `1779400000000-rename_pin_code_access_types` |
-| `ACCESS_KEYCARD_DATA_ON_CARD` | `KEYCARD_OFFLINE` | same |
-| `ACCESS_KEYCARD_DATA_ON_LOCK` | `KEYCARD_ONLINE` | same |
-| `MOBILE_ACCESS_KEY` | `MOBILE_KEY` | `1779500000000-rename_mobile_access_key_type` |
+| `PIN_CODE` | `PIN_CODE_ONLINE` | `access_credential` and `access_key` |
+| `ACCESS_KEYCARD_DATA_ON_CARD` | `KEYCARD_OFFLINE` | same tables |
+| `ACCESS_KEYCARD_DATA_ON_LOCK` | `KEYCARD_ONLINE` | same tables |
+| `MOBILE_ACCESS_KEY` | `MOBILE_KEY` | same tables |
+| `SEND_MOBILE_ACCESS_KEYS` | `SEND_MOBILE_KEYS` | `email_template.action` |
 
-`PIN_CODE_OFFLINE` is a **new** type with no legacy rows. Email template action `SEND_MOBILE_ACCESS_KEYS` was renamed to `SEND_MOBILE_KEYS` in migration 177950.
+`PIN_CODE_OFFLINE` is a **new** type with no legacy rows.
 
 ## Architecture
 
@@ -48,8 +49,6 @@ delete-access-key.use-case.ts          → routes invalidation by type to models
 
 **Offline PIN create** (`CreatePinCodeOfflineUseCase`) reads `lock.data`, uses `generateScienerTTLockOfflinePasscode`, and returns the PIN. `CreateAccessKeyUseCase` persists it on `AccessKey.value`.
 
-**Offline PIN create** (`CreatePinCodeOfflineUseCase`) reads `lock.data`, uses `generateScienerTTLockOfflinePasscode`, and returns the PIN. `CreateAccessKeyUseCase` persists it on `AccessKey.value`.
-
 ### PIN codes — same password online, different offline
 
 Hotel and staff flows can create **either** `PIN_CODE_ONLINE` **or** `PIN_CODE_OFFLINE` (or both as separate credentials). The PIN semantics differ:
@@ -69,8 +68,11 @@ Orchestration:
 - Queue path: Lambda callback `PUT /access-keys/:id` → `AccessKeyPinOnlinePostUpdateService` → offline fallback on failure → email when every key on the credential is resolved.
 
 **Do not assume** one offline PIN works on multiple locks. The email waits until **every** access key on the credential is ready, then sends:
-- `passwordApp`: one PIN if all locks share the same code; otherwise all codes joined as `1111, 2222, …`
-- `passcodes`: array `{ pin, lockSlotId }` per lock for templates using `<<#passcodes>>…<</passcodes>>`
+- `passwordApp`: human-readable string for the default `<<passwordApp>>` placeholder in tenant templates. When codes differ per lock, each entry is labeled with **room** and **lock slot** (e.g. `Room 001 Suite · Lock slot Main door: 0548848 | Room 002 Suite · Lock slot Bathroom: 3041703`). Labels use the **email template language** (`EN`, `ES`, `IT`, `FR`, `DE`). If every lock shares the same PIN and labels cannot be resolved, a single PIN is shown.
+- `passcodes`: array `{ pin, lockSlotId, roomLabel?, lockSlotName? }` per lock — for Handlebars loops (`<<#passcodes>>…<</passcodes>>`) in custom templates.
+- `passcodesHtml`: same entries joined with `<br/>` — use `<<&passcodesHtml>>` in templates that need one PIN per HTML line (unescaped).
+
+Room/slot resolution: `SendAccessCredentialPinEmailUseCase` loads lock slots and sub-spaces (`ListLockSlotsUseCase`, `ListSubSpacesUseCase` with `SPACE`) and maps each `lockSlotId` → sub-space → space (`formatRoomLabelForEmail`, same padding as hotel check-in UI).
 
 ### AccessKey fields per credential type
 
@@ -141,7 +143,7 @@ Use case: `hotel-generate-user-access-credentials.use-case.ts`.
 
 ### Hotel check-in — `POST /v1/extensions/hotel/check-in`
 
-Accepts `accessCredentialTypes[]` with the five enum values above. Guest contact: email **or** phone when `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, or `MOBILE_KEY` is selected.
+Accepts `accessCredentialTypes[]` with the five enum values above. Guest **email is required** when `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, or `MOBILE_KEY` is selected. `phoneNumber` is optional and does not replace email (SMS is not implemented).
 
 Use case: `generate-hotel-check-in.use-case.ts`.
 
@@ -177,7 +179,25 @@ PIN emails use `SendAccessCredentialPinEmailUseCase` (`SEND_PIN_CODES` template)
 
 `KEYCARD_OFFLINE`, `KEYCARD_ONLINE` do not use these email actions.
 
-**Email content:** sent only when **all** keys have `value` + `isRecorded=true` (mixed online/offline included). `passwordApp` shows every code (comma-separated when they differ). `passcodes` lists each `{ pin, lockSlotId }` for Handlebars loops in the template.
+**Email content:** sent only when **all** keys have `value` + `isRecorded=true` for online paths (offline PIN sends when every key has `value`). `passwordApp` includes room and lock-slot labels when multiple distinct PINs exist. `passcodes` lists each `{ pin, lockSlotId, roomLabel?, lockSlotName? }` for Handlebars loops. `passcodesHtml` is available for unescaped multi-line HTML (`<<&passcodesHtml>>`).
+
+### Email template language
+
+Credential notification emails (`SEND_PIN_CODES`, `SEND_MOBILE_KEYS`, staff login credentials) resolve language via `resolveAccessCredentialEmailLanguage()`:
+
+| Source | When |
+| --- | --- |
+| `emailLanguage` on the request DTO | Hotel check-in — guest selects language in the UI (defaults to tenant language) |
+| `tenant.preferredLanguage` | Staff generate and any flow without an explicit `emailLanguage` |
+| `EN` | Last resort when neither is set |
+
+`SelectEmailTemplateAndSendUseCase` filters active templates by `extension` + `action` + language. If no template exists for the resolved language, it **falls back to English** (latest version).
+
+`emailLanguage` is **not stored** on `AccessCredential`. It is resolved at send time from the request DTO (same HTTP request) or from `tenant.preferredLanguage`. Deferred PIN emails (online queues) use the tenant language when the queue callback runs — there is no per-credential language snapshot.
+
+**Hotel check-in DTO:** optional `emailLanguage` (`LANG_ENUM`: `EN`, `ES`, `IT`, `FR`, `DE`).
+
+**Staff generate:** no UI language picker — always uses `tenant.preferredLanguage` when creating credentials.
 
 ## Web (osaccess2-web)
 
@@ -190,11 +210,12 @@ Shared UI module: `src/shared/presentation/access-credentials/`
 | `access-credential-type-display.ts` | Labels, icons, colors for detail views |
 | `normalize-keycard-uid.ts` | Hex UID → decimal string for `keycardUid` |
 | `map-staff-generate-credentials-dto.ts` | Selected types → staff generate DTO flags |
+| `email-language-options.ts` | Check-in email language dropdown options (aligned with `LANG_ENUM`) |
 
-Staff flow: `generate-access-credentials-form.tsx` + `use-staff-users-page.ts`.  
-Hotel flow: `hotel-checkin-credentials-dialog.tsx` + `use-hotel-checkin-page.ts`.
+Staff flow: `generate-access-credentials-form.tsx` + `use-staff-users-page.ts` (email language = tenant config, no picker).  
+Hotel flow: `hotel-checkin-credentials-dialog.tsx` + `use-hotel-checkin-page.ts` (email + language dropdown; default = tenant `preferredLanguage`).
 
-i18n keys: `common.access-credentials.*`, `components.common.generateAccessCredentialsForm.*`.
+i18n keys: `common.access-credentials.*`, `components.common.generateAccessCredentialsForm.*`, `checkinPage.form.guestEmailLanguage`.
 
 ## Tests
 
@@ -202,7 +223,8 @@ i18n keys: `common.access-credentials.*`, `components.common.generateAccessCrede
 
 - `create-access-credential.use-case.spec.ts` — PIN email timing, KEYCARD_OFFLINE UPSM
 - `create-access-key.use-case.spec.ts` — routing for all five types; online PIN → offline fallback
-- `access-credential-pin-email.util.spec.ts` — PIN email readiness rules
+- `access-credential-pin-email.util.spec.ts` — PIN email readiness rules; enriched `passwordApp` with room / lock-slot labels
+- `resolve-access-credential-email-language.util.spec.ts` — language resolution priority
 - `access-key-pin-online-post-update.service.ts` — queue callback fallback + deferred email
 - `delete-access-key.use-case.spec.ts` — invalidation routing
 - `staff-generate-user-access-credentials.use-case.spec.ts`

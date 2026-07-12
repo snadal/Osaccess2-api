@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { type Repository } from 'typeorm';
 
-import { Settings } from '../entities/settings.entity';
+import { type Settings } from '../entities/settings.entity';
 
 /** Active row predicate used across settings use-cases (singleton per tenant DB). */
 export function applyActiveSettingsFilter(
@@ -9,7 +9,9 @@ export function applyActiveSettingsFilter(
   alias = 'settings',
 ): void {
   queryBuilder
-    .andWhere(`${alias}.isActive = :settingsIsActive`, { settingsIsActive: true })
+    .andWhere(`${alias}.isActive = :settingsIsActive`, {
+      settingsIsActive: true,
+    })
     .andWhere(`${alias}.deletedAt IS NULL`);
 }
 

@@ -7,6 +7,29 @@ import {
 } from 'src/config';
 import { PostSESSendEmailDto } from 'src/modules/integrations/aws/ses/post-ses-send-email/post-ses-send-email.dto';
 
+function formatSesError(error: unknown): string {
+  if (error instanceof Error) {
+    const awsError = error as Error & {
+      Code?: string;
+      name?: string;
+      $metadata?: { httpStatusCode?: number };
+    };
+    const parts = [
+      awsError.name,
+      awsError.Code,
+      awsError.message,
+      awsError.$metadata?.httpStatusCode !== null &&
+      awsError.$metadata?.httpStatusCode !== undefined
+        ? `HTTP ${awsError.$metadata.httpStatusCode}`
+        : undefined,
+    ].filter(Boolean);
+
+    return parts.join(' — ') || 'Failed to send email';
+  }
+
+  return String(error);
+}
+
 @Injectable({ scope: Scope.REQUEST })
 export class PostSESSendEmailUseCase {
   private sesClient: SESClient;
@@ -24,9 +47,9 @@ export class PostSESSendEmailUseCase {
   async execute(
     postSESSendEmailDto: PostSESSendEmailDto,
   ): Promise<{ status: string }> {
-    try {
-      const { to, subject, content } = postSESSendEmailDto;
+    const { to, subject, content } = postSESSendEmailDto;
 
+    try {
       // Default plain text message.
       const plainTextMessage =
         'This email requires an HTML-compatible email client.';
@@ -65,8 +88,8 @@ export class PostSESSendEmailUseCase {
       await this.sesClient.send(new SendRawEmailCommand(params));
 
       return { status: 'ok' };
-    } catch {
-      throw new Error('Failed to send email');
+    } catch (error) {
+      throw new Error(formatSesError(error));
     }
   }
 }
