@@ -11,6 +11,7 @@ import {
   formatRoomLabelForEmail,
   isPinKeyReadyForEmail,
   pickPinValueForEmail,
+  resolvePinEmailRecipientName,
   shouldSendPinEmailImmediately,
 } from './access-credential-pin-email.util';
 
@@ -141,6 +142,7 @@ describe('access-credential-pin-email.util', () => {
             } as any,
           ],
         ]),
+        spacesById: new Map(),
       },
     );
 
@@ -156,6 +158,45 @@ describe('access-credential-pin-email.util', () => {
       formatPasswordAppFromEnrichedPasscodes(passcodes, LANG_ENUM.ENGLISH),
     ).toBe(
       'Room 001 Suite · Lock slot Main door: 0548848 | Room 002 Suite · Lock slot Bathroom: 3041703',
+    );
+  });
+
+  it('resolves room label from spacesById when sub-space has no nested space', () => {
+    const lookup = {
+      lockSlotsById: new Map([
+        [1, { id: 1, name: 'Entrance 1', subSpaceId: 10 } as any],
+      ]),
+      subSpacesById: new Map([[10, { id: 10, spaceId: 100 } as any]]),
+      spacesById: new Map([
+        [100, { id: 100, code: 3, description: 'Double', name: '' }],
+      ]),
+    };
+
+    const passcodes = enrichPasscodesForEmail(
+      [{ pin: '63875024', lockSlotId: 1 }],
+      lookup,
+    );
+
+    expect(passcodes[0].roomLabel).toBe('003 Double');
+    expect(
+      formatPasswordAppFromEnrichedPasscodes(passcodes, LANG_ENUM.ENGLISH),
+    ).toBe('Room 003 Double · Lock slot Entrance 1: 63875024');
+  });
+
+  it('resolves recipientName from access-policy owner or email fallback', () => {
+    expect(
+      resolvePinEmailRecipientName(
+        { owner: { name: 'Jane Staff' } } as any,
+        'jane@hotel.com',
+      ),
+    ).toBe('Jane Staff');
+
+    expect(
+      resolvePinEmailRecipientName({ owner: {} } as any, 'john.doe@hotel.com'),
+    ).toBe('john.doe');
+
+    expect(resolvePinEmailRecipientName({ owner: {} } as any, null)).toBe(
+      'User',
     );
   });
 });

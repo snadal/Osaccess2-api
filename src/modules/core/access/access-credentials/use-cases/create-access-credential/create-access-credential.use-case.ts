@@ -38,7 +38,10 @@ import {
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   AccessCredential,
 } from '../../entities/access-credential.entity';
-import { shouldSendPinEmailImmediately } from '../../shared/access-credential-pin-email.util';
+import {
+  resolvePinEmailRecipientName,
+  shouldSendPinEmailImmediately,
+} from '../../shared/access-credential-pin-email.util';
 import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
 import { SendAccessCredentialPinEmailUseCase } from '../send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { CreateAccessCredentialDto } from './create-access-credential.dto';
@@ -400,6 +403,10 @@ export class CreateAccessCredentialUseCase {
               hotelName,
               passwordApp: passwordAppValue,
               recipientEmail: emailToSend,
+              recipientName: resolvePinEmailRecipientName(
+                accessPolicy,
+                emailToSend,
+              ),
               roomNumber,
               reservationFrom: formatReservationDate(accessPolicy.validFrom),
               reservationTo: formatReservationDate(accessPolicy.validTo),

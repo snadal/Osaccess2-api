@@ -9,21 +9,25 @@
 - **`SelectEmailTemplateAndSendUseCase`:** filters by language; falls back to English when no active template exists for the requested language.
 - **Staff generate:** passes tenant `preferredLanguage` as `emailLanguage` on every credential create (no UI picker).
 - **Staff OSAccess account email:** uses tenant language for `SEND_PROVISIONAL_LOGIN_CREDENTIALS` template.
-- **Tests:** `resolve-access-credential-email-language.util.spec.ts`; staff generate asserts `emailLanguage`; hotel check-in spec for `emailLanguage`; `access-credential-pin-email.util.spec.ts` — room / lock-slot labels in `passwordApp`.
+- **Tests:** `resolve-access-credential-email-language.util.spec.ts`; staff generate asserts `emailLanguage`; hotel check-in spec for `emailLanguage`; `access-credential-pin-email.util.spec.ts` — room / lock-slot labels, `recipientName`, `spacesById`.
 
 ### Changed
 
 - **Migración unificada `1779400000000-feature_154_access_types_use_queues_singletons`:** squash de las migraciones 177940–177990 para despliegue desde `production` (177930): renombres de tipos de acceso, `settings.use_queues`, singletons de `settings` y `tenant`.
 - **`Tenant` singleton:** `POST /v1/tenant` devuelve **409** si ya existe una fila activa; índice `IDX_tenant_singleton_active`.
 - **`SelectEmailTemplateAndSendUseCase`:** no longer picks an arbitrary template when language is omitted; resolves language from request context before lookup.
-- **`SendAccessCredentialPinEmailUseCase`:** improved skip logging; propagates `language` to template selection; queue callbacks resolve language from tenant config; enriches PIN emails with **room** and **lock slot** labels per code (`passwordApp`, `passcodes`, `passcodesHtml`).
+- **`SendAccessCredentialPinEmailUseCase`:** improved skip logging; language for template selection; enriches PIN emails with room, lock slot, and `recipientName` (staff); loads lock slots with `subSpace`, resolves rooms via `ListSpacesUseCase`, merges policy/credential spaces (`passwordApp`, `passcodes`, `passcodesHtml`).
+- **`access-credential-pin-email.util`:** `resolvePinEmailRecipientName`, `resolveSpaceForLockSlot`, `mergePolicySpacesIntoLookup`.
+- **`CreateAccessCredentialUseCase`:** MOBILE_KEY staff email includes `recipientName`.
+- **`AccessKeyPinOnlinePostUpdateService`:** deferred PIN email loads credential `spaces` for room labels.
 - **`PostSESSendEmailUseCase`:** surfaces real AWS SES error messages instead of a generic failure.
 - **`package.json`:** `start:*` scripts set `NODE_OPTIONS=--use-system-ca` (Windows TLS interceptors e.g. Avast).
-- **`ACCESS-CREDENTIALS.md`:** email language rules, staff vs hotel flows, unified migration note, PIN email params (`passwordApp` / `passcodes` / `passcodesHtml`).
-- **`TENANT.md` / `SETTINGS.md`:** singleton rules and migration reference updated.
+- **`ACCESS-CREDENTIALS.md`:** email language rules, PIN email params, room resolution chain.
 
 ### Fixed
 
+- **Staff PIN email:** Handlebars error `"recipientName" not defined` on `SEND_PIN_CODES` templates.
+- **PIN email room labels:** `passwordApp` showed lock slot only; now includes **room** (code + name) for staff and hotel.
 - **Hotel check-in:** guest email required for PIN / mobile key (phone alone does not satisfy contact validation).
 - **PIN offline email readiness:** sends when all keys have `value` (does not require strict `isRecorded` on offline keys).
 - **Email template selection:** wrong-language emails when multiple templates existed (e.g. Polish body with `language=any`).

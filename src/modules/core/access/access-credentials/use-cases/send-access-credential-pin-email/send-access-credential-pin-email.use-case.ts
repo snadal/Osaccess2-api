@@ -7,11 +7,11 @@ import {
 import { LANG_ENUM } from 'src/lib/constants/entity-enum.constant';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
-import {
-  SUB_SPACE_ENTITY_INCLUDE_ENUM,
-  SubSpace,
-} from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
+import { Space } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
+import { ListSpacesUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/list-spaces/list-spaces.use-case';
+import { SubSpace } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { PostEmailTemplateSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/post-email-template-send/post-email-template-send.use-case';
 import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notifications/email-templates/use-cases/select-email-template-and-send/select-email-template-and-send.use-case';
@@ -28,8 +28,10 @@ import {
   formatPasscodesHtml,
   formatPasswordAppFromEnrichedPasscodes,
   getPinEmailTemplateConfig,
+  mergePolicySpacesIntoLookup,
   type PasscodeLockSlotLookup,
   resolvePinEmailRecipient,
+  resolvePinEmailRecipientName,
 } from '../../shared/access-credential-pin-email.util';
 import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
 
@@ -49,6 +51,7 @@ export class SendAccessCredentialPinEmailUseCase {
     private readonly listSettingsUseCase: ListSettingsUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
+    private readonly listSpacesUseCase: ListSpacesUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
   ) {}
@@ -177,8 +180,11 @@ export class SendAccessCredentialPinEmailUseCase {
           : '';
 
       const rawPasscodes = buildPasscodesForEmail(keys, accessCredential.type);
-      const passcodeLookup = await this.buildPasscodeLockSlotLookup(
-        rawPasscodes.map(entry => entry.lockSlotId),
+      const passcodeLookup = mergePolicySpacesIntoLookup(
+        await this.buildPasscodeLockSlotLookup(
+          rawPasscodes.map(entry => entry.lockSlotId),
+        ),
+        [...(accessPolicy.spaces ?? []), ...(accessCredential.spaces ?? [])],
       );
       const enrichedPasscodes = enrichPasscodesForEmail(
         rawPasscodes,
@@ -207,6 +213,7 @@ export class SendAccessCredentialPinEmailUseCase {
         passcodes,
         passcodesHtml,
         recipientEmail: emailToSend,
+        recipientName: resolvePinEmailRecipientName(accessPolicy, emailToSend),
         roomNumber,
         reservationFrom: formatReservationDate(accessPolicy.validFrom),
         reservationTo: formatReservationDate(accessPolicy.validTo),
@@ -242,11 +249,16 @@ export class SendAccessCredentialPinEmailUseCase {
     ];
 
     if (!uniqueIds.length) {
-      return { lockSlotsById: new Map(), subSpacesById: new Map() };
+      return {
+        lockSlotsById: new Map(),
+        subSpacesById: new Map(),
+        spacesById: new Map(),
+      };
     }
 
     const { data: lockSlots } = await this.listLockSlotsUseCase.execute({
       ids: uniqueIds,
+      includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.SUB_SPACE],
       limit: -1,
     });
 
@@ -254,28 +266,61 @@ export class SendAccessCredentialPinEmailUseCase {
       lockSlots.map(lockSlot => [lockSlot.id, lockSlot]),
     );
 
-    const subSpaceIds = [
+    const subSpacesById = new Map<number, SubSpace>();
+    const spaceIds = new Set<number>();
+
+    for (const lockSlot of lockSlots) {
+      const subSpace = lockSlot.subSpace;
+      const subSpaceId = lockSlot.subSpaceId ?? subSpace?.id;
+      if (subSpaceId !== null && subSpaceId !== undefined) {
+        if (subSpace) {
+          subSpacesById.set(subSpaceId, subSpace);
+        }
+        const spaceId = subSpace?.spaceId ?? subSpace?.space?.id;
+        if (spaceId !== null && spaceId !== undefined) {
+          spaceIds.add(spaceId);
+        }
+      }
+    }
+
+    const missingSubSpaceIds = [
       ...new Set(
         lockSlots
           .map(lockSlot => lockSlot.subSpaceId ?? lockSlot.subSpace?.id)
-          .filter((id): id is number => id !== null && id !== undefined),
+          .filter(
+            (id): id is number =>
+              id !== null && id !== undefined && !subSpacesById.has(id),
+          ),
       ),
     ];
 
-    const subSpacesById = new Map<number, SubSpace>();
-
-    if (subSpaceIds.length > 0) {
+    if (missingSubSpaceIds.length > 0) {
       const { data: subSpaces } = await this.listSubSpacesUseCase.execute({
-        ids: subSpaceIds,
-        includeRelations: [SUB_SPACE_ENTITY_INCLUDE_ENUM.SPACE],
+        ids: missingSubSpaceIds,
         limit: -1,
       });
 
       for (const subSpace of subSpaces) {
         subSpacesById.set(subSpace.id, subSpace);
+        if (subSpace.spaceId !== null && subSpace.spaceId !== undefined) {
+          spaceIds.add(subSpace.spaceId);
+        }
       }
     }
 
-    return { lockSlotsById, subSpacesById };
+    const spacesById = new Map<number, Space>();
+
+    if (spaceIds.size > 0) {
+      const { data: spaces } = await this.listSpacesUseCase.execute({
+        ids: [...spaceIds],
+        limit: -1,
+      });
+
+      for (const space of spaces) {
+        spacesById.set(space.id, space);
+      }
+    }
+
+    return { lockSlotsById, subSpacesById, spacesById };
   }
 }

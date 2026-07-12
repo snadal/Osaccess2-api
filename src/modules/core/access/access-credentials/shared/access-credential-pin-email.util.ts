@@ -30,6 +30,7 @@ export interface PasscodeLockSlotLookup {
     number,
     Pick<SubSpace, 'id' | 'spaceId'> & { space?: Space }
   >;
+  spacesById: Map<number, Pick<Space, 'id' | 'code' | 'description' | 'name'>>;
 }
 
 export function isPinCredentialType(
@@ -118,6 +119,46 @@ export function formatRoomLabelForEmail(
   return name ? `${code} ${name}` : code;
 }
 
+export function resolveSpaceForLockSlot(
+  lockSlot:
+    | (Pick<LockSlot, 'subSpaceId'> & { subSpace?: SubSpace })
+    | undefined,
+  lookup: PasscodeLockSlotLookup,
+): Pick<Space, 'id' | 'code' | 'description' | 'name'> | undefined {
+  const subSpaceId = lockSlot?.subSpaceId ?? lockSlot?.subSpace?.id;
+  if (subSpaceId === null || subSpaceId === undefined) {
+    return undefined;
+  }
+
+  const subSpace =
+    lookup.subSpacesById.get(subSpaceId) ?? lockSlot?.subSpace ?? undefined;
+  const spaceId = subSpace?.spaceId ?? subSpace?.space?.id;
+  if (spaceId === null || spaceId === undefined) {
+    return undefined;
+  }
+
+  return lookup.spacesById.get(spaceId) ?? subSpace?.space ?? undefined;
+}
+
+export function mergePolicySpacesIntoLookup(
+  lookup: PasscodeLockSlotLookup,
+  policySpaces?: Array<
+    Pick<Space, 'id' | 'code' | 'description' | 'name'> | null | undefined
+  >,
+): PasscodeLockSlotLookup {
+  if (!policySpaces?.length) {
+    return lookup;
+  }
+
+  for (const space of policySpaces) {
+    if (space?.id !== null && space?.id !== undefined) {
+      lookup.spacesById.set(space.id, space);
+    }
+  }
+
+  return lookup;
+}
+
 export function enrichPasscodesForEmail(
   passcodes: Array<{ pin: string; lockSlotId: number }>,
   lookup: PasscodeLockSlotLookup,
@@ -125,13 +166,9 @@ export function enrichPasscodesForEmail(
   return passcodes.map(({ pin, lockSlotId }) => {
     const lockSlot = lookup.lockSlotsById.get(lockSlotId);
     const lockSlotName = lockSlot?.name?.trim() || `#${lockSlotId}`;
-
-    let roomLabel: string | undefined;
-    const subSpaceId = lockSlot?.subSpaceId ?? lockSlot?.subSpace?.id;
-    if (subSpaceId !== null && subSpaceId !== undefined) {
-      const subSpace = lookup.subSpacesById.get(subSpaceId);
-      roomLabel = formatRoomLabelForEmail(subSpace?.space);
-    }
+    const roomLabel = formatRoomLabelForEmail(
+      resolveSpaceForLockSlot(lockSlot, lookup),
+    );
 
     return {
       pin,
@@ -239,6 +276,26 @@ export function resolvePinEmailRecipient(
   }
 
   return null;
+}
+
+export function resolvePinEmailRecipientName(
+  accessPolicy: AccessPolicy,
+  emailToSend?: string | null,
+): string {
+  const ownerName = accessPolicy.owner?.name?.trim();
+  if (ownerName) {
+    return ownerName;
+  }
+
+  const email = emailToSend?.trim();
+  if (email) {
+    const localPart = email.split('@')[0]?.trim();
+    if (localPart) {
+      return localPart;
+    }
+  }
+
+  return 'User';
 }
 
 export function getPinEmailTemplateConfig(

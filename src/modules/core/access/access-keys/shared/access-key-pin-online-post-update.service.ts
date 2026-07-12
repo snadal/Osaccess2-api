@@ -112,6 +112,7 @@ export class AccessKeyPinOnlinePostUpdateService {
         includeRelations: [
           ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.ACCESS_POLICY,
           ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.ACCESS_KEYS,
+          ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.SPACES,
         ],
       });
       const accessCredential = credentialResponse.data;
