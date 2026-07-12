@@ -31,6 +31,7 @@ interface ProblemDetails {
   instance: string;
   traceId?: string;
   errors?: Record<string, string[]>;
+  extensions?: Record<string, unknown>;
 }
 
 /**
@@ -260,11 +261,12 @@ export class LoggingExceptionFilter implements ExceptionFilter {
           ? exceptionResponse
           : exceptionResponse.message;
 
-      return { statusCode, message };
+      return { statusCode, message, exceptionResponse };
     } else {
       return {
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         message: 'Internal server error',
+        exceptionResponse: undefined,
       };
     }
   }
@@ -305,7 +307,7 @@ export class LoggingExceptionFilter implements ExceptionFilter {
     errorContext: any,
   ): ProblemDetails {
     const { url, traceId } = requestContext;
-    const { statusCode, message } = errorContext;
+    const { statusCode, message, exceptionResponse } = errorContext;
 
     const problemType = getProblemType(statusCode);
     const problem: ProblemDetails = {
@@ -316,6 +318,14 @@ export class LoggingExceptionFilter implements ExceptionFilter {
       instance: url,
       traceId,
     };
+
+    if (
+      typeof exceptionResponse === 'object' &&
+      exceptionResponse?.extensions &&
+      typeof exceptionResponse.extensions === 'object'
+    ) {
+      problem.extensions = exceptionResponse.extensions;
+    }
 
     // Add structured validation errors if applicable
     if (

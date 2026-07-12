@@ -149,6 +149,10 @@ function makeUseCase({
     execute: jest.fn().mockResolvedValue({ data: lockSlots }),
   };
 
+  const deleteAccessPolicyUseCase = {
+    execute: jest.fn().mockResolvedValue({ success: true }),
+  };
+
   const savedPolicyModel = {
     ...savedPolicy,
     buildings: [],
@@ -160,6 +164,12 @@ function makeUseCase({
   const repo = {
     create: jest.fn().mockReturnValue(savedPolicyModel),
     findOne: jest.fn().mockResolvedValue(savedPolicyModel),
+    createQueryBuilder: jest.fn().mockReturnValue({
+      leftJoinAndSelect: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getMany: jest.fn().mockResolvedValue([]),
+    }),
     metadata: { columns: [], relations: [] },
   };
 
@@ -176,6 +186,7 @@ function makeUseCase({
     listSubSpacesUseCase as any,
     listLockSlotsUseCase as any,
     getAccessProfileUseCase as any,
+    deleteAccessPolicyUseCase as any,
   );
 
   return {

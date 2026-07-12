@@ -4,20 +4,27 @@ import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/ac
 import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
+import { RepositoryModule } from 'src/modules/repository/repository.module';
 
 import { GenerateHotelCheckInController } from './generate-hotel-check-in/generate-hotel-check-in.controller';
 import { GenerateHotelCheckInUseCase } from './generate-hotel-check-in/generate-hotel-check-in.use-case';
+import { GetHotelCheckInOccupancyController } from './get-hotel-check-in-occupancy/get-hotel-check-in-occupancy.controller';
+import { GetHotelCheckInOccupancyUseCase } from './get-hotel-check-in-occupancy/get-hotel-check-in-occupancy.use-case';
 
 @Module({
   imports: [
+    RepositoryModule,
     UsersModule,
     AccessPoliciesModule,
     AccessCredentialsModule,
     SpacesModule,
     SubSpacesModule,
   ],
-  controllers: [GenerateHotelCheckInController],
-  providers: [GenerateHotelCheckInUseCase],
-  exports: [GenerateHotelCheckInUseCase],
+  controllers: [
+    GenerateHotelCheckInController,
+    GetHotelCheckInOccupancyController,
+  ],
+  providers: [GenerateHotelCheckInUseCase, GetHotelCheckInOccupancyUseCase],
+  exports: [GenerateHotelCheckInUseCase, GetHotelCheckInOccupancyUseCase],
 })
 export class HotelCheckInModule {}

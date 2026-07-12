@@ -22,11 +22,32 @@ export class HotelListAccessPoliciesUseCase {
       throw new BadRequestException('Tenant not found');
     }
 
-    const { extensions, ...rest } = dto;
+    const { extensions, openReservationsOnly, ...rest } = dto;
 
-    return this.listAccessPolicyUseCase.execute({
+    const response = await this.listAccessPolicyUseCase.execute({
       ...rest,
+      openReservationsOnly,
       extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL],
     });
+
+    if (openReservationsOnly) {
+      const allReservationsResponse =
+        await this.listAccessPolicyUseCase.execute({
+          ...rest,
+          page: 1,
+          limit: 1,
+          extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL],
+        });
+
+      const openTotal = response.meta.pagination?.total ?? 0;
+      const allTotal =
+        allReservationsResponse.meta.pagination?.total ?? openTotal;
+
+      response.meta.counts = {
+        closedReservations: Math.max(0, allTotal - openTotal),
+      };
+    }
+
+    return response;
   }
 }

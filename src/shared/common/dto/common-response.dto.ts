@@ -15,11 +15,17 @@ interface PaginationMeta {
   totalPages: number;
 }
 
+/** Optional aggregate counts returned alongside list pagination meta. */
+interface ListMetaCounts {
+  closedReservations?: number;
+}
+
 /**
  * Interfaz para metadatos generales
  */
 interface MetaData {
   pagination?: PaginationMeta;
+  counts?: ListMetaCounts;
   timestamp: string; // ISO 8601
   version?: string; // Versión de la API
   sort?: string; // Campo de ordenamiento

@@ -37,6 +37,16 @@ export class ListAccessPolicyDto extends CommonPaginationDto {
   includeDeleted?: boolean;
 
   @ApiPropertyOptional({
+    description:
+      'When true, returns only open hotel reservations: active, not checked out, and not past validTo.',
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  openReservationsOnly?: boolean;
+
+  @ApiPropertyOptional({
     enum: ACCESS_POLICY_ENTITY_FIELDS_ENUM,
     isArray: true,
   })

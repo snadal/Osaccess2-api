@@ -8,7 +8,13 @@ import {
   ACCESS_POLICY_ENTITY_TYPE_ENUM,
   AccessPolicy,
 } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import {
+  CONFLICTING_RESERVATIONS_ERROR_CODE,
+  findConflictingReservedAccessPolicies,
+  resolveConflictTargetIds,
+} from 'src/modules/core/access/access-policies/shared/access-policy-reservation-conflict.util';
 import { CreateAccessPolicyDto } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.dto';
+import { DeleteAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/delete-access-policy/delete-access-policy.use-case';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import { Building } from 'src/modules/core/facilities/infrastructure/buildings/entities/building.entity';
@@ -74,6 +80,7 @@ export class CreateAccessPolicyUseCase {
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
+    private readonly deleteAccessPolicyUseCase: DeleteAccessPolicyUseCase,
   ) {}
 
   async execute(
@@ -97,6 +104,8 @@ export class CreateAccessPolicyUseCase {
       skipWarningForInvalidLockSlots = false,
       skipWarningForConflictingAccessPolicies = false,
       invalidateConflictingAccessPolicies = false,
+      isReserved = false,
+      extension,
       type = ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
       // DTO-only fields — must not be passed to repository.create (breaks M2M persistence).
       createdById: _createdByIdFromDto,
@@ -325,41 +334,63 @@ export class CreateAccessPolicyUseCase {
       }
     }
 
-    // CONFLICT VALIDATION
-
-    // Premise: All accessPolicies with isReserved = true are always reviewed. Where Space and SubSpace with canBeReserved = true are analyzed.
-    // SubSpaces inherit the canBeReserved value from Space.
-    // In case of Space type room with canBeReserved = false, it is omitted from the list of available rooms in Check-in, similar to "private room" in OSAccess 1.
-    // In case of Space type commonarea with canBeReserved = true, it is omitted from the list of available common areas in Check-in. It is added to a special case of commonarea reservation where a Staff could reserve a common area. This being an extra accessPolicy to the normal one with isReserved = true.
-
-    const conflictingAccessPolicies: AccessPolicy[] = [];
-
-    // Check if the accessPolicy is conflicting with an existing accessPolicy.
-    // TODO: Implement this.
-    if (
-      conflictingAccessPolicies.length > 0 &&
-      skipWarningForConflictingAccessPolicies === false
-    ) {
-      throw new UnprocessableEntityException(
-        `Conflicting access-policies found, skipping access-policy creation. `,
-      );
-    }
-
-    // INVALIDATE PREVIOUS ACCESS_POLICIES
-
-    // Premise: If it is decided to invalidate, all accessPolicies with isReserved = true are invalidated. Where Space and SubSpace with canBeReserved = true that enter into conflict are analyzed.
-    if (invalidateConflictingAccessPolicies === true) {
-      this.logger.debug(
-        'CreateAccessPolicyUseCase',
-        `Invalidate conflicting access-policies is true, invalidating previous access-policies. `,
-      );
-      // TODO: Implement this.
-    }
-
-    // REPOSITORY
+    // Reservation conflict check (hotel check-in): overlapping HOTEL stays on the same spaces.
 
     const accessPolicyRepository: Repository<AccessPolicy> =
       await this.repositoryService.getRepository(AccessPolicy);
+
+    let conflictingAccessPolicies: AccessPolicy[] = [];
+
+    if (isReserved && validFrom && validTo) {
+      const { spaceIds: conflictSpaceIds, subSpaceIds: conflictSubSpaceIds } =
+        resolveConflictTargetIds(spaces, subSpaces);
+
+      conflictingAccessPolicies = await findConflictingReservedAccessPolicies(
+        accessPolicyRepository,
+        {
+          validFrom,
+          validTo,
+          targetSpaceIds: conflictSpaceIds,
+          targetSubSpaceIds: conflictSubSpaceIds,
+          extension,
+          includeHotelGuestOwners:
+            extension === SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+        },
+      );
+    }
+
+    if (
+      conflictingAccessPolicies.length > 0 &&
+      skipWarningForConflictingAccessPolicies === false &&
+      invalidateConflictingAccessPolicies === false
+    ) {
+      throw new UnprocessableEntityException({
+        message:
+          'Conflicting access-policies found, skipping access-policy creation.',
+        extensions: {
+          code: CONFLICTING_RESERVATIONS_ERROR_CODE,
+          conflictingAccessPolicyIds: conflictingAccessPolicies.map(
+            policy => policy.id,
+          ),
+        },
+      });
+    }
+
+    if (
+      invalidateConflictingAccessPolicies === true &&
+      conflictingAccessPolicies.length > 0
+    ) {
+      this.logger.debug(
+        'CreateAccessPolicyUseCase',
+        `Invalidate conflicting access-policies is true, invalidating previous access-policies.`,
+      );
+
+      for (const conflictingAccessPolicy of conflictingAccessPolicies) {
+        await this.deleteAccessPolicyUseCase.execute({
+          id: conflictingAccessPolicy.id,
+        });
+      }
+    }
 
     // CREATE MODEL
 
@@ -377,6 +408,8 @@ export class CreateAccessPolicyUseCase {
     createdAccessPolicyModel.type = type;
     createdAccessPolicyModel.validFrom = validFrom;
     createdAccessPolicyModel.validTo = validTo;
+    createdAccessPolicyModel.isReserved = isReserved;
+    createdAccessPolicyModel.extension = extension;
 
     // SAVE NEW MODEL TO DATABASE
 

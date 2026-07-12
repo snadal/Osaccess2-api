@@ -1,4 +1,4 @@
 import { GetUserDto } from 'src/modules/core/iam/users/use-cases/get-user/get-user.dto';
 
-// DTO específico de la extensión para obtener un usuario de hotel por id.
+// Hotel extension DTO for getting a hotel user by id.
 export class HotelGetUserDto extends GetUserDto {}

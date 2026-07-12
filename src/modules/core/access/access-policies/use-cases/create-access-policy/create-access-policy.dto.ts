@@ -138,10 +138,6 @@ export class CreateAccessPolicyDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   skipWarningForConflictingAccessPolicies?: boolean;
-  // Premisa: Siempre se revisan todo los permisos con isReserved = true. Donde se analizan los Space y SubSpace con canBeReserved = true.
-  // Los SubSpace heredan el valor de canBeReserved del Space.
-  // En caso de Space type room con canBeReserved = false, se omite de la lista de rooms disponibles en Check-in, similar a "habitación privada" en OSAccess 1.
-  // En caso de Space type commonarea con canBeReserved = true, se omite de la lista de areas comunes disponibles en Check-in. Se agrega a caso especial de reserva de commonarea donde un Staff podria reservar una area comun. Siendo esto un permiso extra al normal con isReserved = true.
 
   @ApiPropertyOptional({
     description:
@@ -152,7 +148,6 @@ export class CreateAccessPolicyDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   invalidateConflictingAccessPolicies?: boolean;
-  // Premisa: Si se decide invalidar, se invalidan todos los permisos con isReserved = true. Donde se analizan los Space y SubSpace con canBeReserved = true que entran en el conflicto.
 
   @ApiPropertyOptional({
     description:

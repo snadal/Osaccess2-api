@@ -1,0 +1,86 @@
+# Hotel check-in — reservation availability and conflicts
+
+Private hotel check-in creates a reserved `AccessPolicy` (`isReserved: true`, `extension: HOTEL`) and issues access credentials for the selected spaces.
+
+## Endpoints
+
+| Method | Path | Permission | Purpose |
+|--------|------|------------|---------|
+| `POST` | `/v1/extensions/hotel/check-in` | `hotel.checkin.create` | Create stay + credentials |
+| `GET` | `/v1/extensions/hotel/check-in/occupancy` | `hotel.checkin.list` | Occupied space ids for a date range |
+
+### Occupancy
+
+Query params: `validFrom`, `validTo` (ISO dates).
+
+Response:
+
+```json
+{ "spaceIds": [1, 3, 12] }
+```
+
+Returns active HOTEL stays whose validity range overlaps `[validFrom, validTo)` on at least one space. Includes legacy rows where the guest owner has `extension: HOTEL` but `accessPolicy.extension` was not persisted.
+
+### Check-in body flags (conflict handling)
+
+Forwarded to `CreateAccessPolicyUseCase`:
+
+| Field | Default | Behaviour |
+|-------|---------|-----------|
+| `skipWarningForConflictingAccessPolicies` | `false` | When `false` and overlaps exist → **422** without creating |
+| `invalidateConflictingAccessPolicies` | `false` | When `true`, deletes overlapping HOTEL stays before creating the new one |
+
+On conflict without invalidation, the API returns **422** with RFC 7807 Problem Details:
+
+```json
+{
+  "status": 422,
+  "detail": "Conflicting access-policies found, skipping access-policy creation.",
+  "extensions": {
+    "code": "CONFLICTING_RESERVATIONS",
+    "conflictingAccessPolicyIds": [24, 318]
+  }
+}
+```
+
+The web client shows a confirmation dialog; on confirm it retries with both flags set to `true`.
+
+## Space eligibility
+
+Shared util: `access-policy-reservation-conflict.util.ts`
+
+| Rule | Included in check-in / conflict check |
+|------|---------------------------------------|
+| `isActive = false` | No |
+| `isPrivate = true` | No |
+| `type = COMMON_AREA` and `canBeReserved = true` | No (office staff booking) |
+| Rooms with `canBeReserved = false` | Yes (default for hotel rooms) |
+
+Sub-spaces inherit eligibility from their parent space.
+
+## Conflict detection
+
+1. Resolve target `spaceIds` / `subSpaceIds` from the new check-in (eligible spaces only).
+2. Load overlapping active policies in the date range (hotel scope when `extension = HOTEL`).
+3. Keep policies that share at least one target space or sub-space.
+
+Hotel scope (tighter than generic reserved policies):
+
+- `isReserved = true` AND (`accessPolicy.extension = HOTEL` OR `owner.extension = HOTEL`)
+- OR legacy: `owner.extension = HOTEL` AND `accessPolicy.extension IS NULL`
+
+## Persistence
+
+`CreateAccessPolicyUseCase` must persist `isReserved` and `extension` from the DTO before `save`. Without these fields, occupancy and conflict queries miss new stays.
+
+## Tests
+
+```bash
+npm test -- access-policy-reservation-conflict.util.spec.ts
+```
+
+## Related
+
+- Reservations list: [`HOTEL-RESERVATIONS.md`](../access-policies/HOTEL-RESERVATIONS.md)
+- Web flow: `osaccess2-web/src/modules/hotel/README.md`
+- Access credentials: [`ACCESS-CREDENTIALS.md`](../../core/access/ACCESS-CREDENTIALS.md)

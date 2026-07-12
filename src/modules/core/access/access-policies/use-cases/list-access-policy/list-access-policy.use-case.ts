@@ -29,6 +29,7 @@ export class ListAccessPolicyUseCase {
       ids: rawIds,
       ownerIds: rawOwnerIds,
       includeDeleted,
+      openReservationsOnly,
       fields,
       include,
       extensions: rawExtensions,
@@ -91,6 +92,17 @@ export class ListAccessPolicyUseCase {
       alias: 'accessPolicy',
       includeDeleted,
     });
+
+    if (openReservationsOnly) {
+      queryBuilder.andWhere('accessPolicy.isActive = :openIsActive', {
+        openIsActive: true,
+      });
+      queryBuilder.andWhere('accessPolicy.checkOutAt IS NULL');
+      queryBuilder.andWhere(
+        '(accessPolicy.validTo IS NULL OR accessPolicy.validTo >= :openNow)',
+        { openNow: new Date() },
+      );
+    }
 
     // FIELD SELECTION
 

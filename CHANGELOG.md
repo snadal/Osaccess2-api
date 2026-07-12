@@ -4,33 +4,33 @@
 
 ### Added
 
-- **Email template language:** `resolveAccessCredentialEmailLanguage()` — explicit `emailLanguage` (hotel check-in) → `tenant.preferredLanguage` (staff / queue callbacks) → `EN`.
-- **Hotel check-in DTO:** optional `emailLanguage` (`LANG_ENUM`).
-- **`SelectEmailTemplateAndSendUseCase`:** filters by language; falls back to English when no active template exists for the requested language.
-- **Staff generate:** passes tenant `preferredLanguage` as `emailLanguage` on every credential create (no UI picker).
-- **Staff OSAccess account email:** uses tenant language for `SEND_PROVISIONAL_LOGIN_CREDENTIALS` template.
-- **Tests:** `resolve-access-credential-email-language.util.spec.ts`; staff generate asserts `emailLanguage`; hotel check-in spec for `emailLanguage`; `access-credential-pin-email.util.spec.ts` — room / lock-slot labels, `recipientName`, `spacesById`.
+- **Hotel check-in occupancy:** `GET /v1/extensions/hotel/check-in/occupancy` — `spaceIds` overlapping `validFrom`/`validTo`; permission `hotel.checkin.list`.
+- **Reservation conflicts:** `access-policy-reservation-conflict.util.ts`, `CONFLICTING_RESERVATIONS` error code, check-in flags `skipWarningForConflictingAccessPolicies` / `invalidateConflictingAccessPolicies`.
+- **Open reservations filter:** `ListAccessPolicyDto.openReservationsOnly` — active stays without checkout and not past `validTo`.
+- **Closed reservations count:** `meta.counts.closedReservations` on hotel list when `openReservationsOnly=true`.
+- **Problem Details extensions:** `HttpExceptionFilter` forwards `extensions` on 422 (e.g. `conflictingAccessPolicyIds`).
+- **Email template language:** `resolveAccessCredentialEmailLanguage()`; optional `emailLanguage` on hotel check-in and create-access-credential DTOs; tenant language fallback.
+- **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`; `ACCESS-CREDENTIALS.md` email language and PIN email params.
+- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` in `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; email language and PIN email specs.
 
 ### Changed
 
-- **Migración unificada `1779400000000-feature_154_access_types_use_queues_singletons`:** squash de las migraciones 177940–177990 para despliegue desde `production` (177930): renombres de tipos de acceso, `settings.use_queues`, singletons de `settings` y `tenant`.
-- **`Tenant` singleton:** `POST /v1/tenant` devuelve **409** si ya existe una fila activa; índice `IDX_tenant_singleton_active`.
-- **`SelectEmailTemplateAndSendUseCase`:** no longer picks an arbitrary template when language is omitted; resolves language from request context before lookup.
-- **`SendAccessCredentialPinEmailUseCase`:** improved skip logging; language for template selection; enriches PIN emails with room, lock slot, and `recipientName` (staff); loads lock slots with `subSpace`, resolves rooms via `ListSpacesUseCase`, merges policy/credential spaces (`passwordApp`, `passcodes`, `passcodesHtml`).
-- **`access-credential-pin-email.util`:** `resolvePinEmailRecipientName`, `resolveSpaceForLockSlot`, `mergePolicySpacesIntoLookup`.
-- **`CreateAccessCredentialUseCase`:** MOBILE_KEY staff email includes `recipientName`.
-- **`AccessKeyPinOnlinePostUpdateService`:** deferred PIN email loads credential `spaces` for room labels.
-- **`PostSESSendEmailUseCase`:** surfaces real AWS SES error messages instead of a generic failure.
-- **`package.json`:** `start:*` scripts set `NODE_OPTIONS=--use-system-ca` (Windows TLS interceptors e.g. Avast).
-- **`ACCESS-CREDENTIALS.md`:** email language rules, PIN email params, room resolution chain.
+- **Hotel conflict scope:** occupancy and invalidation query HOTEL stays only (plus legacy guest-owner rows); avoids unrelated policy deletion.
+- **Create access-policy:** persists `isReserved` and `extension` from DTO.
+- **Migración unificada `1779400000000-feature_154_access_types_use_queues_singletons`:** squash 177940–177990 for deploy from `production` (177930).
+- **`Tenant` singleton:** `POST /v1/tenant` returns **409** when active row exists; partial unique index `IDX_tenant_singleton_active`.
+- **`SelectEmailTemplateAndSendUseCase`:** language-aware template lookup with English fallback.
+- **`SendAccessCredentialPinEmailUseCase`:** room + lock-slot labels, `recipientName`, tenant language.
+- **`package.json`:** `start:*` sets `NODE_OPTIONS=--use-system-ca`.
 
 ### Fixed
 
-- **Staff PIN email:** Handlebars error `"recipientName" not defined` on `SEND_PIN_CODES` templates.
-- **PIN email room labels:** `passwordApp` showed lock slot only; now includes **room** (code + name) for staff and hotel.
-- **Hotel check-in:** guest email required for PIN / mobile key (phone alone does not satisfy contact validation).
-- **PIN offline email readiness:** sends when all keys have `value` (does not require strict `isRecorded` on offline keys).
-- **Email template selection:** wrong-language emails when multiple templates existed (e.g. Polish body with `language=any`).
+- **Hotel check-in module:** `RepositoryModule` import (occupancy use-case 500).
+- **Staff PIN email:** Handlebars `"recipientName" not defined`.
+- **PIN email room labels:** `passwordApp` now includes room code + name.
+- **Hotel check-in:** guest email required for PIN / mobile key (phone alone insufficient).
+- **PIN offline email:** sends when all keys have `value`.
+- **Email template selection:** wrong language when multiple templates existed.
 
 ## [1.3.4] 11/07/26
 

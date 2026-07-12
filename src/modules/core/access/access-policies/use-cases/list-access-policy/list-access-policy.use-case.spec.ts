@@ -181,6 +181,26 @@ describe('ListAccessPolicyUseCase — filters', () => {
     const hasIds = calls.some(([q]: [string]) => q.includes('id IN'));
     expect(hasIds).toBe(false);
   });
+
+  it('applies openReservationsOnly filter when provided', async () => {
+    const repoService = makeRepositoryService();
+    const qb = repoService._repo._qb;
+    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
+      [],
+      0,
+    ]);
+    const useCase = makeUseCase(repoService);
+    await useCase.execute({ openReservationsOnly: true });
+    expect(qb.andWhere).toHaveBeenCalledWith(
+      'accessPolicy.isActive = :openIsActive',
+      { openIsActive: true },
+    );
+    expect(qb.andWhere).toHaveBeenCalledWith('accessPolicy.checkOutAt IS NULL');
+    expect(qb.andWhere).toHaveBeenCalledWith(
+      '(accessPolicy.validTo IS NULL OR accessPolicy.validTo >= :openNow)',
+      expect.objectContaining({ openNow: expect.any(Date) }),
+    );
+  });
 });
 
 // ── response ──────────────────────────────────────────────────────────────────
