@@ -29,6 +29,7 @@ import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/ge
 import { ListUsersUseCase } from 'src/modules/core/iam/users/use-cases/list-users/list-users.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
+import { SETTINGS_DEFAULTS } from 'src/modules/core/organization/settings/shared/settings-defaults.util';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { GenerateHotelCheckInDto } from 'src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
@@ -134,7 +135,8 @@ export class GenerateHotelCheckInUseCase {
 
     const activeSettings = await getActiveSettings(this.getSettingsUseCase);
     const infrastructureCodeDigits =
-      activeSettings?.infrastructureCodeDigitsForRoomSpaces ?? 4;
+      activeSettings?.infrastructureCodeDigitsForRoomSpaces ??
+      SETTINGS_DEFAULTS.infrastructureCodeDigitsForRoomSpaces;
     // Flight-style reservation code: 6 alphanumeric characters (e.g. AB3X9K).
     const reservationCode =
       code ||

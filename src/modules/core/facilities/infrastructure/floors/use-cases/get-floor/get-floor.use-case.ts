@@ -70,6 +70,14 @@ export class GetFloorUseCase {
       fields,
     });
 
+    RepositoryUtils.ensureDeferredRelationJoinColumns({
+      queryBuilder,
+      repository: floorRepository,
+      alias: 'floor',
+      relations: includeRelations,
+      fields,
+    });
+
     // INCLUDE RELATIONS
 
     RepositoryUtils.applyRelations({

@@ -7,6 +7,7 @@ import { DeviceOmnilockRawCoverage1779300000000 } from './1779300000000-device_o
 import { Feature154AccessTypesUseQueuesSingletons1779400000000 } from './1779400000000-feature_154_access_types_use_queues_singletons';
 import { Feature154AccessCredentialExtensions1779500000000 } from './1779500000000-feature_154_access_credential_extensions';
 import { Feature154MoveTenantFieldsToSettings1779600000000 } from './1779600000000-feature_154_move_tenant_fields_to_settings';
+import { Feature154SettingsOperationalDefaults1779700000000 } from './1779700000000-feature_154_settings_operational_defaults';
 
 /**
  * Migrations registered explicitly so they always load in `nest start` /
@@ -20,4 +21,5 @@ export const migrations: NonNullable<DataSourceOptions['migrations']> = [
   Feature154AccessTypesUseQueuesSingletons1779400000000,
   Feature154AccessCredentialExtensions1779500000000,
   Feature154MoveTenantFieldsToSettings1779600000000,
+  Feature154SettingsOperationalDefaults1779700000000,
 ];

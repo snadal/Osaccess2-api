@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [1.4.0] 13/07/26
+
+### Added
+
+- **Migración `1779700000000-feature_154_settings_operational_defaults`:** backfill de dígitos de habitación y sectores de tarjeta; default de `hasStaffSchedulersExtension` en false.
+- **Util `settings-defaults.util.ts`:** única fuente de defaults operativos; aplicados al leer en `GetSettingsUseCase`.
+- **`list-spaces` floor/building context:** batch-loads floor and building for every listed space from `floorId` (independent of `includeRelations`).
+- **Tests:** `settings-defaults.util.spec.ts`, `list-spaces.use-case.spec.ts`.
+
+### Changed
+
+- **`GetSettingsUseCase`:** aplica `applySettingsDefaults()` en lecturas (session, PUT, use cases internos).
+- **`launch-tenant-seed`:** usa `TENANT_SEED_SETTINGS_DEFAULTS`; habitación de ejemplo `Single bed`; lock slot `Entrance`.
+- **`list-floors` / `get-floor`:** `ensureDeferredRelationJoinColumns` when partial `fields` are requested with relations.
+
+### Fixed
+
+- **Infrastructure rooms table:** building and floor columns populate in list and edit dialog (API always returns `floor.building`; web enriches as fallback).
+
 ## [1.3.5] 12/07/26
 
 ### Added
@@ -11,12 +30,14 @@
 - **Contador reservas cerradas:** `meta.counts.closedReservations` en el listado hotel cuando `openReservationsOnly=true`.
 - **Extensiones de credenciales de acceso:** cinco flags en settings alineados 1:1 con `MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE` y `KEYCARD_ONLINE`; migración `1779500000000-feature_154_access_credential_extensions`.
 - **Migración tenant → settings:** `1779600000000-feature_154_move_tenant_fields_to_settings` — `preferredLanguage`, `infrastructureCodeDigitsForRoomSpaces` y `cardEncoderSectors` pasan de `tenant` a `settings`.
+- **Migración `1779700000000-feature_154_settings_operational_defaults`:** backfill de dígitos de habitación y sectores de tarjeta; default de `hasStaffSchedulersExtension` en false.
+- **Util `settings-defaults.util.ts`:** única fuente de defaults operativos; se aplican al leer en `GetSettingsUseCase` (session, use cases internos, PUT).
 - **Util `get-active-settings.util.ts`:** `getActiveSettings()` carga el singleton activo vía `GetSettingsUseCase` (lecturas internas; `ListSettingsUseCase` queda solo para HTTP list).
 - **Bloqueo por extensión:** `CreateAccessCredentialUseCase` rechaza tipos de credencial deshabilitados (422).
 - **Extensiones en Problem Details:** `HttpExceptionFilter` reenvía `extensions` en 422 (p. ej. `conflictingAccessPolicyIds`).
 - **Idioma de plantillas de email:** `resolveAccessCredentialEmailLanguage()`; `emailLanguage` opcional en DTOs de check-in hotel y create-access-credential; fallback a `settings.preferredLanguage`.
 - **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`, `SETTINGS.md`; `ACCESS-CREDENTIALS.md` — flags de extensión, MIFARE Classic por defecto, parámetros de email PIN, `settings.preferredLanguage`.
-- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` y búsqueda ampliada en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `generate-hotel-check-in.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; `marketplace-extension-flags.util.spec.ts`; `update-settings.use-case.spec.ts`; `launch-tenant-seed.use-case.spec.ts`; specs de idioma de email y PIN.
+- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` y búsqueda ampliada en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `generate-hotel-check-in.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; `marketplace-extension-flags.util.spec.ts`; `update-settings.use-case.spec.ts`; `launch-tenant-seed.use-case.spec.ts`; `settings-defaults.util.spec.ts`; specs de idioma de email y PIN.
 
 ### Changed
 
@@ -33,13 +54,14 @@
 - **`generate-hotel-check-in`:** dígitos de código de habitación desde `settings.infrastructureCodeDigitsForRoomSpaces`.
 - **DTOs / entidades:** `preferredLanguage`, `infrastructureCodeDigitsForRoomSpaces` y `cardEncoderSectors` eliminados de tenant; añadidos a settings y DTOs create/update.
 - **`launch-tenant-seed` / root initialize:** seed de settings con idioma preferido y dígitos de infraestructura.
-- **`launch-tenant-seed`:** perfil Master Access solo al admin (Root es inmutable tras asignación de rol).
+- **`launch-tenant-seed`:** seed con dígitos de habitación (4), sectores de tarjeta y `hasStaffSchedulersExtension` false por defecto.
 - **`PUT /v1/settings`:** flags de marketplace (`has*Extension`) solo persisten si el usuario es Root; Admin y demás roles con `organization.tenant.update` solo actualizan configuración operativa.
 - **`package.json`:** `start:*` define `NODE_OPTIONS=--use-system-ca`.
 
 ### Fixed
 
 - **Tenant seed:** asignación del rol Root vía relación TypeORM (no `roleId` directo) y Master Access solo al admin (Root inmutable).
+- **Settings operativos NULL:** dígitos de habitación y sectores de tarjeta devuelven defaults en GET/list/session; seed persiste valores por defecto.
 - **Ocupación check-in tras checkout:** estancias con `checkOutAt` ya no bloquean habitaciones en `GET /check-in/occupancy` ni en conflictos de reserva.
 - **Módulo check-in hotel:** import de `RepositoryModule` (use-case de ocupación devolvía 500).
 - **Email PIN staff:** Handlebars `"recipientName" not defined`.

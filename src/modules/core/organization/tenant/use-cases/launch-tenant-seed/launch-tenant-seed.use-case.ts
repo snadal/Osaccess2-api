@@ -25,6 +25,7 @@ import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/ge
 import { UpdateUserUseCase } from 'src/modules/core/iam/users/use-cases/update-user/update-user.use-case';
 import { PullEmailTemplateUseCase } from 'src/modules/core/notifications/email-templates/use-cases/pull-email-template/pull-email-template.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { TENANT_SEED_SETTINGS_DEFAULTS } from 'src/modules/core/organization/settings/shared/settings-defaults.util';
 import { CreateSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/create-settings/create-settings.use-case';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { UpdateSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/update-settings/update-settings.use-case';
@@ -51,12 +52,8 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 export class LaunchTenantSeedUseCase {
   private readonly masterAccessProfileName = 'Master Access';
 
-  private readonly defaultTenantExtensionSettings = {
-    hasStaffExtension: true,
-    hasStaffSchedulersExtension: true,
-    hasHotelExtension: true,
-    hasEmailNotificationExtension: true,
-  } as const;
+  private readonly defaultTenantExtensionSettings =
+    TENANT_SEED_SETTINGS_DEFAULTS;
 
   private readonly seedCardReader = {
     name: 'Card Reader ACR122',
@@ -335,7 +332,7 @@ export class LaunchTenantSeedUseCase {
           await this.postSpaceUseCase.execute({
             type: SPACE_ENTITY_TYPE_ENUM.ROOM,
             code: 1,
-            name: 'Comfort room - Double bed',
+            name: 'Single bed',
             floorId: exampleFloor.id,
           });
         const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
@@ -370,6 +367,7 @@ export class LaunchTenantSeedUseCase {
         const exampleLockSlotResponse =
           await this.createLockSlotUseCase.execute({
             subSpaceId: exampleSubSpace.id,
+            name: 'Entrance',
           });
         const exampleLockSlot = exampleLockSlotResponse.data;
 
@@ -424,6 +422,7 @@ export class LaunchTenantSeedUseCase {
         const exampleLockSlotResponse2 =
           await this.createLockSlotUseCase.execute({
             subSpaceId: exampleSubSpace2.id,
+            name: 'Entrance',
           });
         const exampleLockSlot2 = exampleLockSlotResponse2.data;
 

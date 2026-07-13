@@ -14,7 +14,7 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(56220),
-  API_VERSION: z.string().default('1.3.1'),
+  API_VERSION: z.string().default('1.4.0'),
 
   // OSAdmin integration
   OSADMIN_SERVICE_ENV: z.enum(['local', 'production']).default('local'),

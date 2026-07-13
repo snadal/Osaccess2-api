@@ -126,7 +126,7 @@ export class Settings {
   @Column({ type: 'boolean', nullable: false, default: true })
   hasStaffExtension: boolean;
 
-  @Column({ type: 'boolean', nullable: false, default: true })
+  @Column({ type: 'boolean', nullable: false, default: false })
   hasStaffSchedulersExtension: boolean;
 
   @Column({ type: 'boolean', nullable: false, default: false })
@@ -196,11 +196,10 @@ export class Settings {
   @Column({ nullable: true, default: TENANT_ENTITY_LANG_ENUM.ENGLISH })
   preferredLanguage: TENANT_ENTITY_LANG_ENUM;
 
+  // Defaults: see `settings-defaults.util.ts` (mirrored in DB migration 177970).
   @Column({ nullable: true, default: 4 })
   infrastructureCodeDigitsForRoomSpaces: number;
 
-  // Default value is for 16 sectors, the first sector is the default sector for the card encoder.
-  // Used for initialize locks and encode cards. 0111111111111111 is the default value.
   @Column({ nullable: true, default: '0111111111111111' })
   cardEncoderSectors: string;
 

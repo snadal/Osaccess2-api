@@ -6,6 +6,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { Settings } from '../../entities/settings.entity';
+import { applySettingsDefaults } from '../../shared/settings-defaults.util';
 import { applyActiveSettingsFilter } from '../../shared/settings-singleton.util';
 import { GetSettingsDto } from './get-settings.dto';
 
@@ -86,6 +87,6 @@ export class GetSettingsUseCase {
 
     // RESPONSE
 
-    return { data: settings };
+    return { data: applySettingsDefaults(settings) };
   }
 }
