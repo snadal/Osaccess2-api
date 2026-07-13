@@ -1,5 +1,6 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 
@@ -14,6 +15,7 @@ export class ListSettingsController {
 
   @Get('settings')
   @Version('1')
+  @RequireRights('organization.tenant.read')
   @ApiOperation({
     summary: 'List extension settings',
   })

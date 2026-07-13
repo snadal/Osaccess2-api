@@ -1,11 +1,17 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  isRootRoleName,
+  resolveUserRoleName,
+} from 'src/modules/core/iam/iam-root-protection';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
 import { Settings } from '../../entities/settings.entity';
+import { stripMarketplaceExtensionFlags } from '../../shared/marketplace-extension-flags.util';
 import { GetSettingsUseCase } from '../get-settings/get-settings.use-case';
 import { UpdateSettingsDto } from './update-settings.dto';
 
@@ -15,6 +21,7 @@ export class UpdateSettingsUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
     private readonly getSettingsUseCase: GetSettingsUseCase,
+    private readonly requestContext: RequestContextService,
   ) {}
 
   async execute(
@@ -44,6 +51,12 @@ export class UpdateSettingsUseCase {
     // CHECK THAT THERE IS DATA TO UPDATE
 
     const { id: _, ...updateData } = updateSettingsDto;
+
+    const roleName = resolveUserRoleName(this.requestContext.currentUser ?? {});
+    if (!isRootRoleName(roleName)) {
+      stripMarketplaceExtensionFlags(updateData);
+    }
+
     if (Object.keys(updateData).length === 0) {
       return {
         data: existingSettings,

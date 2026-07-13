@@ -25,3 +25,5 @@ E2E `settings.test.js` no longer creates multiple rows per run. Legacy duplicate
 
 - Tenant profile singleton — see [`TENANT.md`](../tenant/TENANT.md).
 - Internal reads use `GetSettingsUseCase` (singleton) via `get-active-settings.util.ts` — not `ListSettingsUseCase` (HTTP list only).
+- HTTP `GET/PUT /v1/settings` requires `organization.tenant.read` / `organization.tenant.update` (Root/Admin bypass).
+- **Marketplace extension flags** (`hasHotelExtension`, `hasStaffExtension`, etc.): only **Root** may change them on `PUT /v1/settings`. Admin and other roles with `organization.tenant.update` may update operational config (`useQueues`, hotel passcodes, infra digits, etc.) only. Non-root marketplace flag fields are stripped server-side (`marketplace-extension-flags.util.ts`).

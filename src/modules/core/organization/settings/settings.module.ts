@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
+import { CommonModule } from 'src/shared/common/common.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { CreateSettingsController } from './use-cases/create-settings/create-settings.controller';
@@ -14,7 +15,7 @@ import { UpdateSettingsController } from './use-cases/update-settings/update-set
 import { UpdateSettingsUseCase } from './use-cases/update-settings/update-settings.use-case';
 
 @Module({
-  imports: [RepositoryModule, ConsoleLoggerModule],
+  imports: [RepositoryModule, ConsoleLoggerModule, CommonModule],
   controllers: [
     CreateSettingsController,
     GetSettingsController,
