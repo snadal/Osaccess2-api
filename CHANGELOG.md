@@ -16,7 +16,7 @@
 - **Extensiones en Problem Details:** `HttpExceptionFilter` reenvía `extensions` en 422 (p. ej. `conflictingAccessPolicyIds`).
 - **Idioma de plantillas de email:** `resolveAccessCredentialEmailLanguage()`; `emailLanguage` opcional en DTOs de check-in hotel y create-access-credential; fallback a `settings.preferredLanguage`.
 - **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`, `SETTINGS.md`; `ACCESS-CREDENTIALS.md` — flags de extensión, MIFARE Classic por defecto, parámetros de email PIN, `settings.preferredLanguage`.
-- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` y búsqueda ampliada en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `generate-hotel-check-in.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; `marketplace-extension-flags.util.spec.ts`; `update-settings.use-case.spec.ts`; specs de idioma de email y PIN.
+- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` y búsqueda ampliada en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `generate-hotel-check-in.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; `marketplace-extension-flags.util.spec.ts`; `update-settings.use-case.spec.ts`; `launch-tenant-seed.use-case.spec.ts`; specs de idioma de email y PIN.
 
 ### Changed
 
@@ -33,11 +33,13 @@
 - **`generate-hotel-check-in`:** dígitos de código de habitación desde `settings.infrastructureCodeDigitsForRoomSpaces`.
 - **DTOs / entidades:** `preferredLanguage`, `infrastructureCodeDigitsForRoomSpaces` y `cardEncoderSectors` eliminados de tenant; añadidos a settings y DTOs create/update.
 - **`launch-tenant-seed` / root initialize:** seed de settings con idioma preferido y dígitos de infraestructura.
+- **`launch-tenant-seed`:** perfil Master Access solo al admin (Root es inmutable tras asignación de rol).
 - **`PUT /v1/settings`:** flags de marketplace (`has*Extension`) solo persisten si el usuario es Root; Admin y demás roles con `organization.tenant.update` solo actualizan configuración operativa.
 - **`package.json`:** `start:*` define `NODE_OPTIONS=--use-system-ca`.
 
 ### Fixed
 
+- **Tenant seed:** asignación del rol Root vía relación TypeORM (no `roleId` directo) y Master Access solo al admin (Root inmutable).
 - **Ocupación check-in tras checkout:** estancias con `checkOutAt` ya no bloquean habitaciones en `GET /check-in/occupancy` ni en conflictos de reserva.
 - **Módulo check-in hotel:** import de `RepositoryModule` (use-case de ocupación devolvía 500).
 - **Email PIN staff:** Handlebars `"recipientName" not defined`.

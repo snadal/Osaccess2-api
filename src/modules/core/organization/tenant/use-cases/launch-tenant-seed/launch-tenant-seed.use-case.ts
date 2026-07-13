@@ -36,15 +36,15 @@ import { Repository } from 'typeorm';
 import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 
 /**
- * Tenant seed:
- * 1. Create Root user (sin rol).
- * 2. Roles por defecto via `CreateDefaultRolesUseCase` (Root, Admin, Operator, Guest).
- * 3. Asignar rol Root al usuario root.
- * 4. Crear usuario Admin con rol Admin.
- * 5. Crear settings del tenant (Staff, Hotel y email notifications activos por defecto).
- * 6-10. Infraestructura de ejemplo (building, floor, spaces, lock slots).
- * 11. Perfil de acceso "Master Access" (por edificio) y asignación a root/admin.
- * 12. Card reader de ejemplo (ACR122 USB).
+ * Tenant seed bootstrap:
+ * 1. Create Root user (no role yet).
+ * 2. Default roles via `CreateDefaultRolesUseCase` (Root, Admin, Operator, Guest).
+ * 3. Assign Root role via `UpdateUserUseCase` (user is not immutable until role is set).
+ * 4. Create Admin user with Admin role.
+ * 5. Create tenant settings (Staff, Hotel and email notifications enabled by default).
+ * 6-10. Sample infrastructure (building, floor, spaces, lock slots).
+ * 11. "Master Access" profile (per building) assigned to admin only (Root stays immutable).
+ * 12. Sample card reader (ACR122 USB).
  */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -110,7 +110,7 @@ export class LaunchTenantSeedUseCase {
       const userRepository: Repository<User> =
         await this.repositoryService.getRepository(User);
 
-      // 1. Root user (sin rol hasta crear roles por defecto).
+      // 1. Root user (no role until default roles exist).
 
       const rootUserPassword: string | null = this.generateRandomPassword();
       let rootUser: any;
@@ -171,7 +171,12 @@ export class LaunchTenantSeedUseCase {
         roleId: rootRoleId,
       });
 
-      // 2. Admin user (rol Admin).
+      this.logger.info(
+        this.constructor.name,
+        `Root user id=${rootUser.data.id} assigned roleId=${rootRoleId}.`,
+      );
+
+      // 2. Admin user (Admin role).
 
       const adminUserPassword: string | null = this.generateRandomPassword();
       let adminUser: any;
@@ -448,14 +453,18 @@ export class LaunchTenantSeedUseCase {
           masterAccessProfile?.id !== null &&
           masterAccessProfile?.id !== undefined
         ) {
-          await this.assignMasterAccessProfileToUser(
-            rootUser.data.id,
-            masterAccessProfile.id,
-          );
-          await this.assignMasterAccessProfileToUser(
-            adminUser.data.id,
-            masterAccessProfile.id,
-          );
+          // Root user is immutable after role assignment; staff access profiles apply to admin only.
+          try {
+            await this.assignMasterAccessProfileToUser(
+              adminUser.data.id,
+              masterAccessProfile.id,
+            );
+          } catch (error) {
+            this.logger.error(
+              'Error assigning Master Access profile to admin user',
+              error,
+            );
+          }
         }
       } catch (error) {
         this.logger.error('Error creating Master Access profile', error);
