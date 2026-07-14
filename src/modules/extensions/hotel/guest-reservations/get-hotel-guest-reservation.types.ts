@@ -5,6 +5,8 @@ import { type SubSpaceWithLockSlots } from './guest-reservation.shared';
 
 export interface GetHotelGuestReservationResponseData {
   accessPolicy: AccessPolicy;
+  /** IANA timezone for displaying UTC validity dates in the guest UI. */
+  timeZone: string;
   mobileAccessKey: {
     hasCredential: boolean;
     credentialId: number | null;

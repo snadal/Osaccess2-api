@@ -21,6 +21,7 @@ import {
 } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
+import { toTtLockOfflinePasscodeValidityEpochs } from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreatePinCodeOfflineDto } from './create-pin-code-offline.dto';
@@ -33,6 +34,7 @@ import { CreatePinCodeOfflineDto } from './create-pin-code-offline.dto';
   4) Return the PIN to the caller — it is not persisted on the access key here.
 
   The PIN is computed locally from lock data; no cloud/Omnilock password API is used.
+  See src/lib/sciener/tt-lock/README.md for the date/time contract with PasswordManager.
 */
 @Injectable({ scope: Scope.REQUEST })
 export class CreatePinCodeOfflineUseCase {
@@ -105,14 +107,18 @@ export class CreatePinCodeOfflineUseCase {
       );
     }
 
-    const begin = accessCredential.validFrom?.getTime?.();
-    const end = accessCredential.validTo?.getTime?.();
+    const validity = toTtLockOfflinePasscodeValidityEpochs(
+      accessCredential.validFrom,
+      accessCredential.validTo,
+    );
 
-    if (!begin || !end) {
+    if (!validity) {
       throw new BadRequestException(
         'Start date and end date are required to generate an offline pin code.',
       );
     }
+
+    const { startDate: begin, endDate: end } = validity;
 
     this.logger.debug(
       'CreatePinCodeOfflineUseCase',
@@ -121,7 +127,7 @@ export class CreatePinCodeOfflineUseCase {
 
     try {
       const pinCode = generateScienerTTLockOfflinePasscode(
-        lock.data,
+        lock.data.trim(),
         ScienerTTLockOfflinePasscodeType.PERIOD,
         begin,
         end,

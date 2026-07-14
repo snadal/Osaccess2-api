@@ -20,6 +20,7 @@ import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/ge
 import { OmnilockCreatePasswordUseCase } from 'src/modules/integrations/omnilock/modules/passwords/use-cases/omnilock-create-password/omnilock-create-password.use-case';
 import { OmnilockGetCredentialsUseCase } from 'src/modules/integrations/omnilock/shared/omnilock-get-credentials/omnilock-get-credentials.use-case';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { toExternalServiceValidityEpochs } from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreatePinCodeOnlineDto } from './create-pin-code-online.dto';
@@ -147,14 +148,19 @@ export class CreatePinCodeOnlineUseCase {
     // SEND PASSWORD ADD TO OMNILOCK
 
     const externalId = lockSlot.lock.externalId;
-    const startDate = accessCredential.validFrom?.getTime?.();
-    const endDate = accessCredential.validTo?.getTime?.();
+    const validity = toExternalServiceValidityEpochs(
+      accessCredential.validFrom,
+      accessCredential.validTo,
+      tenant.timeZone,
+    );
 
-    if (!startDate || !endDate) {
+    if (!validity) {
       throw new BadRequestException(
         'Start date and end date are required to create a pin code online.',
       );
     }
+
+    const { startDate, endDate } = validity;
 
     this.logger.debug(
       'CreatePinCodeOnlineUseCase',
@@ -167,8 +173,8 @@ export class CreatePinCodeOnlineUseCase {
           ID: parseInt(externalId, 10),
           password: pinCode.toString(),
           name: `${tenant.subdomain}-user-${ownerUser.id}`,
-          startDate: startDate ? startDate.toString() : undefined,
-          endDate: endDate ? endDate.toString() : undefined,
+          startDate: startDate.toString(),
+          endDate: endDate.toString(),
           type: 2,
           reference: `${tenant.subdomain}-user-${ownerUser.id}`,
         });

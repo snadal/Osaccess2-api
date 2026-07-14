@@ -670,10 +670,12 @@ describe('CreateAccessKeyUseCase — online queues (settings.useQueues)', () => 
     expect(lastSaveCall.entity.value).toBeNull();
     expect(taskRepo.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        payload: {
+        payload: expect.objectContaining({
           accessCredentialId: 10,
           lockSlotId: 20,
-        },
+          startDate: new Date('2025-01-01').getTime().toString(),
+          endDate: new Date('2026-01-01').getTime().toString(),
+        }),
       }),
     );
   });
@@ -742,6 +744,8 @@ describe('CreateAccessKeyUseCase — online queues (settings.useQueues)', () => 
           accessCredentialId: 10,
           lockSlotId: 20,
           userId: 99,
+          startDate: new Date('2025-01-01').getTime().toString(),
+          endDate: new Date('2026-01-01').getTime().toString(),
         },
       }),
     );

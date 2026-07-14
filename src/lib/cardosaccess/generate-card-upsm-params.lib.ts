@@ -1,5 +1,6 @@
 import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor.lib';
 import { ScienerTTLockHotel } from 'src/lib/sciener/tt-lock/scienet-tt-lock-hotel-data.lib';
+import { toExternalServiceEpochMs } from 'src/shared/common/utils/tenant-timezone.util';
 
 // ---------------------------------------------------------------------------
 // Error
@@ -53,6 +54,7 @@ export interface CardUpsmFloor {
 
 export interface CardUpsmTenant {
   omnilockHotelData: string | object;
+  timeZone?: string | null;
 }
 
 export interface GenerateCardUpsmParamsInput {
@@ -144,6 +146,7 @@ export function generateCardUpsmParams(
       validTo,
       allowLockOut ? 1 : 0,
       cardEncoderSectors,
+      tenant.timeZone,
     ),
   };
 }
@@ -325,8 +328,12 @@ function buildUpkeyList(
   validTo: Date,
   allowLockOut: 0 | 1,
   cardEncoderSectors: string,
+  timeZone?: string | null,
 ): any[] {
-  const endDate = validTo.getTime();
+  const endDate = toExternalServiceEpochMs(validTo, timeZone);
+  if (endDate === null) {
+    throw new CardUpsmParamsError('validTo must be a valid date.');
+  }
 
   return [
     {

@@ -31,11 +31,13 @@ export class HotelListAccessPoliciesUseCase {
     });
 
     if (openReservationsOnly) {
+      // Total count includes soft-deleted stays (cancelled / conflict-replaced).
       const allReservationsResponse =
         await this.listAccessPolicyUseCase.execute({
           ...rest,
           page: 1,
           limit: 1,
+          includeDeleted: true,
           extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL],
         });
 

@@ -23,6 +23,7 @@ import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils, ValidationUtils } from 'src/shared/common/utils';
+import { toUtcValidityEpochStrings } from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
@@ -267,6 +268,7 @@ export class CreateAccessKeyUseCase {
                   accessCredentialId: accessCredential.id,
                   lockSlotId,
                   cardNumber,
+                  ...this.buildProvisioningDatePayload(accessCredential),
                 },
               );
               updatedAccessKeyModel.value = null;
@@ -326,6 +328,7 @@ export class CreateAccessKeyUseCase {
                   accessCredentialId: accessCredential.id,
                   lockSlotId,
                   userId: ownerId,
+                  ...this.buildProvisioningDatePayload(accessCredential),
                 },
               );
               updatedAccessKeyModel.value = null;
@@ -382,6 +385,7 @@ export class CreateAccessKeyUseCase {
               const payload: Record<string, unknown> = {
                 accessCredentialId: accessCredential.id,
                 lockSlotId,
+                ...this.buildProvisioningDatePayload(accessCredential),
               };
               if (hasValue) {
                 const pinCode = Number(value);
@@ -550,6 +554,24 @@ export class CreateAccessKeyUseCase {
     // RESPONSE
 
     return { data: updatedAccessKey };
+  }
+
+  /** UTC epoch strings for persisted queue payloads; Lambda applies tenant timezone before Omnilock. */
+  private buildProvisioningDatePayload(
+    accessCredential: AccessCredential,
+  ): { startDate: string; endDate: string } {
+    const range = toUtcValidityEpochStrings(
+      accessCredential.validFrom,
+      accessCredential.validTo,
+    );
+
+    if (!range) {
+      throw new BadRequestException(
+        'Start date and end date are required for online access-key provisioning.',
+      );
+    }
+
+    return range;
   }
 
   private async enqueueOnlineProvisioning(

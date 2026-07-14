@@ -31,6 +31,7 @@ import { CreatePinCodeOnlineUseCase } from './models/pin-code-online/create-pin-
 import { DeletePinCodeOnlineUseCase } from './models/pin-code-online/delete-pin-code-online/delete-pin-code-online.use-case';
 // import { CreateAccessKeyController } from './use-cases/create-access-key/create-access-key.controller';
 import { AccessKeyPinOnlinePostUpdateService } from './shared/access-key-pin-online-post-update.service';
+import { LookupAccessKeyByCardUidService } from './shared/lookup-access-key-by-card-uid.service';
 import { CreateAccessKeyUseCase } from './use-cases/create-access-key/create-access-key.use-case';
 // import { DeleteAccessKeyController } from './use-cases/delete-access-key/delete-access-key.controller';
 import { DeleteAccessKeyUseCase } from './use-cases/delete-access-key/delete-access-key.use-case';
@@ -87,6 +88,7 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
     UpdateAccessKeyUseCase,
     DeleteAccessKeyUseCase,
     AccessKeyPinOnlinePostUpdateService,
+    LookupAccessKeyByCardUidService,
   ],
   exports: [
     CreateMobileKeyUseCase,
@@ -104,6 +106,7 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
     ListAccessKeysUseCase,
     UpdateAccessKeyUseCase,
     DeleteAccessKeyUseCase,
+    LookupAccessKeyByCardUidService,
   ],
 })
 export class AccessKeysModule {}

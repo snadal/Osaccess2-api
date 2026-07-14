@@ -89,6 +89,27 @@ delete-access-key.use-case.ts          → routes invalidation by type to models
 
 **Offline PIN create** (`CreatePinCodeOfflineUseCase`) reads `lock.data`, uses `generateScienerTTLockOfflinePasscode`, and returns the PIN. `CreateAccessKeyUseCase` persists it on `AccessKey.value`.
 
+#### TT Lock offline — conditions and limitations
+
+Full reference: [`src/lib/sciener/tt-lock/README.md`](../../../lib/sciener/tt-lock/README.md).
+
+**Must have:**
+
+- Non-empty `lock.data` (Sciener Base64 from APIOnPremise) on the linked lock
+- Active lock slot with `lockId`
+- `validFrom` / `validTo` on the credential
+- `pwdInfo` year entry matching the stay start year (inside `lockData`)
+- API process timezone matching `tenant.timeZone` (Sciener `PasswordManager` uses local `Date` parts, not UTC)
+- PERIOD window accepted by Sciener (hotel: whole-hour check-in/out in tenant local time)
+
+**Product limits:**
+
+- Always type `PERIOD`, `isExclusive=false` — one **different** PIN per lock slot; not the same as online PIN
+- Computed locally — not pushed to Omnilock; not queued
+- Fallback from failed online provisioning generates a **new** offline PIN for that slot only
+
+**Do not** pass `validFrom`/`validTo` through `toExternalServiceValidityEpochs` for TT Lock — use `toTtLockOfflinePasscodeValidityEpochs` (raw UTC ms from DB).
+
 ### PIN codes — same password online, different offline
 
 Hotel and staff flows can create **either** `PIN_CODE_ONLINE` **or** `PIN_CODE_OFFLINE` (or both as separate credentials). The PIN semantics differ:
@@ -131,6 +152,19 @@ Orchestrator: `create-access-key.use-case.ts` (switch by credential type → mod
 
 **KEYCARD_OFFLINE multi-lock:** one UPSM JSON payload (all locks) is stored on every `AccessKey.value` for the same credential.
 
+### Card UID lookup (read card)
+
+Physical keycard lookup resolves an NFC UID to the linked access key, credential, and policy (hotel reservation or staff user).
+
+| Endpoint | Extension | Permission |
+| -------- | --------- | ---------- |
+| `GET /v1/extensions/hotel/access-keys/lookup-by-card-uid?value=` | HOTEL | `hotel.reservations.list` |
+| `GET /v1/extensions/staff/access-keys/lookup-by-card-uid?value=` | STAFF | `staff.users.list` |
+
+**Matching:** `LookupAccessKeyByCardUidService` queries `KEYCARD_ONLINE` and `KEYCARD_OFFLINE` keys for the extension (including inactive / reissued cards). The `value` query param is normalized into multiple candidate strings (`buildCardUidLookupCandidates`): raw input, decimal ↔ hex, and byte-reversed 4-byte UIDs (MIFARE). When several keys share the same UID, the service returns the **most recently used** row (`recordedAt`, then `updatedAt`, then `createdAt`).
+
+**Web:** `ReadCardButton` polls CardOsaccess, converts hex UID to decimal (`normalize-keycard-uid.ts`), then calls the scoped lookup API. The dialog shows a validity badge (valid / expired / cancelled / pending / revoked). See `osaccess2-web/src/shared/presentation/access-credentials/read-card/README.md`.
+
 ### Online provisioning queues (`Settings.useQueues`)
 
 | `useQueues`       | Behavior                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -141,6 +175,39 @@ Orchestrator: `create-access-key.use-case.ts` (switch by credential type → mod
 Offline types (`PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`) are never queued.
 
 Configure via `PUT /settings/:id` with `{ "useQueues": true | false }`. Field lives on the singleton **Settings** row (not Tenant).
+
+### Timezone (`tenant.timeZone`)
+
+Dates are **always stored and exposed via REST in UTC** (`timestamptz` columns, ISO 8601 with `Z`, queue payload epoch UTC). Conversion to the tenant IANA timezone happens only at outbound boundaries:
+
+| Layer | UTC | Tenant local |
+| ----- | --- | ------------ |
+| PostgreSQL `validFrom` / `validTo` | ✓ stored as-is | — |
+| REST API request/response | ✓ | — |
+| `AccessProvisioningTask.payload` (`startDate` / `endDate`) | ✓ persisted | Lambda converts before Omnilock |
+| Omnilock (mobile key, PIN online, keycard online) | read from DB | ✓ at live API call (`toExternalServiceValidityEpochs`) |
+| TT Lock offline PIN generation | ✓ raw UTC instants (`toTtLockOfflinePasscodeValidityEpochs`) | process TZ must match tenant (PasswordManager local Date parts) |
+| CardOSAccess UPSM `endDate` | read from DB | ✓ in device payload |
+| Email `reservationFrom` / `reservationTo` | read from DB | ✓ display string only |
+
+Shared util: `shared/common/utils/tenant-timezone.util.ts`
+
+- `toUtcEpochMs` / `toUtcValidityEpochStrings` — DB and queue payloads
+- `toExternalServiceValidityEpochs` — Omnilock, CardOSAccess UPSM (tenant wall-clock as UTC epoch components)
+- `toTtLockOfflinePasscodeValidityEpochs` — TT Lock offline PIN (raw UTC instants; no tenant conversion)
+- `formatReservationDateForEmail` — email templates (datetime in template language)
+
+Configure via `tenant.timeZone` (IANA, e.g. `Europe/Madrid`). When unset or `UTC`, Omnilock/CardOSAccess local conversion is a no-op. **TT Lock offline additionally requires the API process timezone to match the tenant** — see [`src/lib/sciener/tt-lock/README.md`](../../../lib/sciener/tt-lock/README.md).
+
+**End-to-end check-in example** (tenant `Europe/Madrid`, check-in 10 Jul 2026 15:30 local):
+
+1. Web: `buildCheckinValidityRange` → `2026-07-10T13:30:00.000Z`
+2. API / DB: same UTC instant on `accessPolicy.validFrom`
+3. Omnilock PIN: `toExternalServiceValidityEpochs` → local epoch for 15:30 Madrid
+4. TT Lock offline PIN: `toTtLockOfflinePasscodeValidityEpochs` → raw UTC instants; PasswordManager reads process-local Date parts (runtime TZ = `Europe/Madrid`)
+5. Email: `formatReservationDateForEmail` → `"10 de julio de 2026, 15:30"` (display only)
+
+**Web UI:** authenticated pages use `useTenantDateTime()` (`osaccess2-web/src/shared/timezone/README.md`); public guest reservation uses `timeZone` from the guest-reservation API response.
 
 **Target AWS flow (external to this API):**
 
@@ -250,6 +317,7 @@ Shared UI module: `src/shared/presentation/access-credentials/`
 | `access-credential-type-selector.tsx`     | Reusable type picker (staff + hotel)                                |
 | `access-credential-type-display.ts`       | Labels, icons, colors for detail views                              |
 | `normalize-keycard-uid.ts`                | Hex UID → decimal string for `keycardUid`                           |
+| `read-card/` (web)                        | NFC lookup UI — see `osaccess2-web/.../read-card/README.md`       |
 | `map-staff-generate-credentials-dto.ts`   | Selected types → staff generate DTO flags                           |
 | `email-language-options.ts`               | Check-in email language dropdown options (aligned with `LANG_ENUM`) |
 
@@ -262,6 +330,7 @@ i18n keys: `common.access-credentials.*`, `components.common.generateAccessCrede
 
 ### API (Jest)
 
+- `tenant-timezone.util.spec.ts`
 - `create-access-credential.use-case.spec.ts` — PIN email timing, KEYCARD_OFFLINE UPSM
 - `create-access-key.use-case.spec.ts` — routing for all five types; online PIN → offline fallback
 - `access-credential-pin-email.util.spec.ts` — PIN email readiness rules; enriched `passwordApp` with room / lock-slot labels
@@ -271,7 +340,8 @@ i18n keys: `common.access-credentials.*`, `components.common.generateAccessCrede
 - `staff-generate-user-access-credentials.use-case.spec.ts`
 - `hotel-generate-user-access-credentials.use-case.spec.ts`
 - `create-pin-code-offline.use-case.spec.ts` / `delete-pin-code-offline.use-case.spec.ts`
-- `scienet-tt-lock-offline-passcode.lib.spec.ts`
+- `scienet-tt-lock-offline-passcode.lib.spec.ts` — golden values + two hardware-verified locks (`TZ=Europe/Madrid`)
+- `src/lib/sciener/tt-lock/README.md` — offline PIN date contract and CLI usage
 
 ### Web (Vitest)
 

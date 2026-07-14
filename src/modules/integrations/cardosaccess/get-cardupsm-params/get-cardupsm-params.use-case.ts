@@ -19,6 +19,10 @@ import { getActiveSettings } from 'src/modules/core/organization/settings/shared
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import {
+  toExternalServiceEpochMs,
+  toUtcEpochMs,
+} from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 /**
@@ -105,8 +109,38 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         );
       }
 
-      // Delegate pure computation to library
-      return generateCardUpsmParams({
+      const tenantTimeZone = tenant.timeZone ?? 'UTC';
+      const validToLocalEpoch = toExternalServiceEpochMs(validTo, tenantTimeZone);
+
+      const lockSlotSummaries = lockSlots.map(lockSlot => ({
+        lockSlotId: lockSlot.id,
+        lockId: lockSlot.lock?.id ?? lockSlot.lockId ?? null,
+        externalId: lockSlot.lock?.externalId ?? null,
+        macAddress: lockSlot.lock?.macAddress ?? null,
+        buildNo: lockSlot.subSpace?.space?.floor?.building?.buildNo ?? null,
+        floorNo: lockSlot.subSpace?.space?.floor?.floorNo ?? null,
+        timezoneOffset: lockSlot.lock?.timezoneOffset ?? null,
+      }));
+
+      this.logger.debug(
+        'GetCardOsAccessCardUpsmParamsUseCase',
+        `CardUPSM input: ${JSON.stringify({
+          lockSlotIds,
+          lockSlotCount: lockSlots.length,
+          validFromUtc: validFrom?.toISOString?.() ?? null,
+          validToUtc: validTo?.toISOString?.() ?? null,
+          validToUtcEpoch: toUtcEpochMs(validTo),
+          validToLocalEpoch,
+          allowLockOut,
+          skipWarning,
+          tenantTimeZone,
+          cardEncoderSectors: activeSettings.cardEncoderSectors,
+          hasOmnilockHotelData: Boolean(tenant.omnilockHotelData),
+          lockSlots: lockSlotSummaries,
+        })}`,
+      );
+
+      const result = generateCardUpsmParams({
         lockSlots,
         tenant,
         cardEncoderSectors: activeSettings.cardEncoderSectors,
@@ -114,8 +148,38 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         validTo,
         allowLockOut,
       });
+
+      const upkeyEntries =
+        result.upkeyList?.[0]?.list?.map((entry: Record<string, unknown>) => ({
+          buildNo: entry.buildNo,
+          floorNo: entry.floorNo,
+          mac: entry.mac,
+          endDate: entry.endDate,
+          allowLockOut: entry.allowLockOut,
+          timezoneRawOffset: entry.timezoneRawOffset,
+        })) ?? [];
+
+      this.logger.debug(
+        'GetCardOsAccessCardUpsmParamsUseCase',
+        `CardUPSM output summary: ${JSON.stringify({
+          useACR: result.useACR,
+          upkeyListCount: result.upkeyList?.length ?? 0,
+          lockEntryCount: upkeyEntries.length,
+          upkeySectors: result.upkeySectors,
+          hotelInfoLength: result.hotelInfo?.length ?? 0,
+          icKeyLength: result.icKey?.length ?? 0,
+          signatureLength: result.signature?.length ?? 0,
+          locks: upkeyEntries,
+        })}`,
+      );
+
+      return result;
     } catch (error) {
-      this.logger.error('Error generating CardUpsm params', error);
+      this.logger.error(
+        'GetCardOsAccessCardUpsmParamsUseCase',
+        'Error generating CardUpsm params',
+        error,
+      );
       if (error instanceof CardUpsmParamsError) {
         throw new UnprocessableEntityException(error.message);
       }

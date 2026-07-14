@@ -32,6 +32,7 @@ import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
+import { formatReservationDateForEmail } from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
@@ -383,15 +384,6 @@ export class CreateAccessCredentialUseCase {
               );
             }
 
-            const formatReservationDate = (d?: Date | null): string =>
-              d
-                ? new Date(d).toLocaleDateString(template.language, {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : '';
-
             const passwordAppValue = isHotel
               ? (accessPolicy.code ?? '')
               : keys && keys.length > 0 && keys[0]?.value
@@ -407,8 +399,16 @@ export class CreateAccessCredentialUseCase {
                 emailToSend,
               ),
               roomNumber,
-              reservationFrom: formatReservationDate(accessPolicy.validFrom),
-              reservationTo: formatReservationDate(accessPolicy.validTo),
+              reservationFrom: formatReservationDateForEmail(
+                accessPolicy.validFrom,
+                this.requestContext.tenant?.timeZone,
+                template.language,
+              ),
+              reservationTo: formatReservationDateForEmail(
+                accessPolicy.validTo,
+                this.requestContext.tenant?.timeZone,
+                template.language,
+              ),
               locator: locator || undefined,
               appUrlIos,
               appUrlAndroid,

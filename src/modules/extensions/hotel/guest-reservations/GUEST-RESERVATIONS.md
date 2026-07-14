@@ -30,6 +30,7 @@ Ambos requieren contexto de tenant vía cabecera **`x-tenant-id`** (o resolució
 ```ts
 {
   accessPolicy: AccessPolicy;
+  timeZone: string;            // IANA tenant zone for UI display (dates stay UTC)
   mobileAccessKey: {
     hasCredential: boolean;
     credentialId: number | null;
@@ -43,7 +44,8 @@ Ambos requieren contexto de tenant vía cabecera **`x-tenant-id`** (o resolució
 }
 ```
 
-- `validFrom` / `validTo` se copian desde la política de acceso.
+- `validFrom` / `validTo` se copian desde la política de acceso (UTC en JSON).
+- `timeZone`: IANA del tenant (`Europe/Madrid`, etc.) para que la UI pública formatee fechas en hora local del hotel.
 - No se expone un array plano top-level `lockSlots`; la UI agrupa por espacio → subespacio → puertas.
 
 ### Apertura remota `POST`

@@ -21,6 +21,7 @@ import { OmnilockLoginUseCase } from 'src/modules/integrations/omnilock/modules/
 import { OmnilockCreateUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-create-user/omnilock-create-user.use-case';
 import { OmnilockDeleteUserUseCase } from 'src/modules/integrations/omnilock/modules/users/use-cases/omnilock-delete-user/omnilock-delete-user.use-case';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { toExternalServiceValidityEpochs } from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { AccessCredential } from '../../../../access-credentials/entities/access-credential.entity';
@@ -375,12 +376,24 @@ export class CreateMobileKeyUseCase {
     const externalId = lockSlot.lock.externalId;
     let keySendResult: any = null;
 
+    const validity = toExternalServiceValidityEpochs(
+      accessCredential.validFrom,
+      accessCredential.validTo,
+      tenant.timeZone,
+    );
+
+    if (!validity) {
+      throw new BadRequestException(
+        'Start date and end date are required to create a mobile key.',
+      );
+    }
+
     try {
       const keySendResponse = await this.omnilockSendKeyUseCase.execute({
         ID: parseInt(externalId),
         user: ownerOmnilockUsername,
-        startDate: accessCredential.validFrom?.getTime?.() ?? null,
-        endDate: accessCredential.validTo?.getTime?.() ?? null,
+        startDate: validity.startDate,
+        endDate: validity.endDate,
         remote: true,
       });
       keySendResult = keySendResponse.data;

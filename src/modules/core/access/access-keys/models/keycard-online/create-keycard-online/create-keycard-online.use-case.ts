@@ -19,6 +19,7 @@ import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
 import { OmnilockCreateCardUseCase } from 'src/modules/integrations/omnilock/modules/cards/use-cases/omnilock-create-card/omnilock-create-card.use-case';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { toExternalServiceValidityEpochs } from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { CreateKeycardOnlineDto } from './create-keycard-online.dto';
@@ -144,14 +145,19 @@ export class CreateKeycardOnlineUseCase {
     // SEND CARD ADD TO OMNILOCK
 
     const externalId = lockSlot.lock.externalId;
-    const startDate = accessCredential.validFrom?.getTime?.();
-    const endDate = accessCredential.validTo?.getTime?.();
+    const validity = toExternalServiceValidityEpochs(
+      accessCredential.validFrom,
+      accessCredential.validTo,
+      tenant.timeZone,
+    );
 
-    if (!startDate || !endDate) {
+    if (!validity) {
       throw new BadRequestException(
         'Start date and end date are required to create a keycard online.',
       );
     }
+
+    const { startDate, endDate } = validity;
 
     this.logger.debug(
       'CreateKeycardOnlineUseCase',

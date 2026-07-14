@@ -20,6 +20,7 @@ import {
   generateScienerTTLockOfflinePasscode,
   ScienerTTLockOfflinePasscodeType,
 } from 'src/lib/sciener/tt-lock/scienet-tt-lock-offline-passcode.lib';
+import { toTtLockOfflinePasscodeValidityEpochs } from 'src/shared/common/utils/tenant-timezone.util';
 
 const mockLogger = {
   debug: jest.fn(),
@@ -31,12 +32,6 @@ const mockLogger = {
 
 const VALID_FROM = new Date('2025-03-20T00:00:00.000Z');
 const VALID_TO = new Date('2025-03-22T00:00:00.000Z');
-
-function makeGetAccessCredentialUseCase(accessCredential: any) {
-  return {
-    execute: jest.fn().mockResolvedValue({ data: accessCredential }),
-  };
-}
 
 function makeGetLockSlotUseCase(lockSlot: any) {
   return {
@@ -146,6 +141,10 @@ describe('CreatePinCodeOfflineUseCase', () => {
 
   it('generates and returns an offline PIN code', async () => {
     const useCase = makeUseCase();
+    const validity = toTtLockOfflinePasscodeValidityEpochs(
+      VALID_FROM,
+      VALID_TO,
+    );
 
     const result = await useCase.execute({
       accessCredentialId: 5,
@@ -155,10 +154,34 @@ describe('CreatePinCodeOfflineUseCase', () => {
     expect(generateScienerTTLockOfflinePasscode).toHaveBeenCalledWith(
       'base64-lock-data',
       ScienerTTLockOfflinePasscodeType.PERIOD,
-      VALID_FROM.getTime(),
-      VALID_TO.getTime(),
+      validity!.startDate,
+      validity!.endDate,
       false,
     );
     expect(result.data.pinCode).toBe('3133859');
+  });
+
+  it('passes raw UTC instants from the credential without tenant conversion', async () => {
+    const validFrom = new Date('2025-07-10T13:30:00.000Z');
+    const validTo = new Date('2025-07-12T10:00:00.000Z');
+    const validity = toTtLockOfflinePasscodeValidityEpochs(validFrom, validTo);
+    const useCase = makeUseCase({
+      accessCredential: {
+        id: 5,
+        validFrom,
+        validTo,
+      },
+    });
+
+    await useCase.execute({ accessCredentialId: 5, lockSlotId: 99 });
+
+    expect(generateScienerTTLockOfflinePasscode).toHaveBeenCalledWith(
+      'base64-lock-data',
+      ScienerTTLockOfflinePasscodeType.PERIOD,
+      validity!.startDate,
+      validity!.endDate,
+      false,
+    );
+    expect(validity!.startDate).toBe(validFrom.getTime());
   });
 });

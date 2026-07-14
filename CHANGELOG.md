@@ -1,8 +1,42 @@
 # CHANGELOG
 
+## [1.4.1] 14/07/26
+
+### Added
+
+- **`LookupAccessKeyByCardUidService`:** shared lookup for physical keycard UIDs; matches `KEYCARD_ONLINE` and `KEYCARD_OFFLINE` access keys using decimal, hex, and byte-reversed UID candidates (`card-uid-lookup-candidates.util.ts`).
+- **Tests:** `card-uid-lookup-candidates.util.spec.ts`, `hotel-lookup-access-by-card-uid.use-case.spec.ts` (lookup service integration), `pick-latest-access-key-by-card-uid.util.spec.ts`.
+
+### Fixed
+
+- **Hotel reservations list — `closedReservations` count:** total query uses `includeDeleted=true` so soft-deleted (cancelled) stays are included in the closed count shown on the “Show all reservations” toggle hint.
+- **Hotel reservation detail GET:** `hotel-get-access-policy` controller typed query as `Omit<Dto, 'id'>`, which skipped DTO transforms; `includeDeleted=true` was ignored and soft-deleted stays returned 404. Query now uses `HotelGetAccessPolicyDto` (aligned with staff/core get endpoints).
+- **Hotel access-credential detail GET:** same `Omit<Dto, 'id'>` issue on query typing; fixed to `HotelGetAccessCredentialDto` so `includeDeleted` works for revoked child credentials.
+
+### Changed
+
+- **Card UID lookup endpoints:** hotel and staff `lookup-by-card-uid` use `LookupAccessKeyByCardUidService` instead of exact `value` match only (fixes cards stored as hex or offline-encoded decimal UIDs).
+- **Card UID lookup — latest key:** when a physical card UID was reused, lookup returns the most recently recorded/updated access key (not the oldest active online key).
+
 ## [1.4.0] 13/07/26
 
 ### Added
+
+- **`GET /v1/extensions/hotel/access-keys/lookup-by-card-uid`:** resolves hotel access by physical keycard UID (decimal string on KEYCARD_ONLINE access keys); returns access key, credential, reservation (policy + owner + spaces). Right: `hotel.reservations.list`.
+- **`GET /v1/extensions/staff/access-keys/lookup-by-card-uid`:** staff card UID lookup (mirror of hotel endpoint). Right: `staff.users.list`.
+- **Tests:** `staff-lookup-access-by-card-uid.use-case.spec.ts`.
+- **Util `tenant-timezone.util.ts`:** conversión UTC ↔ hora local del tenant (`tenant.timeZone`) en límites de integración (Omnilock, CardOSAccess UPSM) y formateo de fechas en emails (`reservationFrom` / `reservationTo`).
+- **Tests:** `tenant-timezone.util.spec.ts`.
+- **TT Lock offline:** golden tests con dos cerraduras verificadas en hardware (`2120375`, `4810229`); documentación en `src/lib/sciener/tt-lock/README.md`.
+
+### Changed
+
+- **Modelos de access-key (online/offline):** `validFrom` / `validTo` se convierten a epoch local al llamar Omnilock o generar UPSM; TT Lock offline usa los instantes UTC de BD sin conversión. La BD y la API siguen en UTC.
+- **Colas online (`useQueues`):** el payload de `AccessProvisioningTask` persiste `startDate` / `endDate` en epoch UTC; el consumidor Lambda debe aplicar `tenant.timeZone` antes de Omnilock.
+- **Emails PIN / MOBILE_KEY:** `formatReservationDateForEmail()` muestra check-in/check-out en hora local del tenant e idioma de plantilla.
+- **Check-in hotel (web):** `buildCheckinValidityRange` sends UTC from tenant-local wall clock; see `osaccess2-web/src/shared/timezone/README.md`.
+- **Guest reservation `GET`:** response includes `timeZone` (IANA) alongside UTC `validFrom`/`validTo` for public UI formatting.
+- **Docs:** timezone sections in `ACCESS-CREDENTIALS.md`, `HOTEL-CHECK-IN.md`, `GUEST-RESERVATIONS.md`; TT Lock limitations and deployment conditions in `src/lib/sciener/tt-lock/README.md`; check-in flow in `hotel/README.md` (web).
 
 - **Migración `1779700000000-feature_154_settings_operational_defaults`:** backfill de dígitos de habitación y sectores de tarjeta; default de `hasStaffSchedulersExtension` en false.
 - **Util `settings-defaults.util.ts`:** única fuente de defaults operativos; aplicados al leer en `GetSettingsUseCase`.

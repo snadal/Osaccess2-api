@@ -13,15 +13,22 @@ Private hotel reservations are `AccessPolicy` rows with `extension: HOTEL`. The 
 
 ## List filter — open reservations only
 
-Query param on `GET /v1/extensions/hotel/access-policies` (via `ListAccessPolicyDto`):
+Query params on `GET /v1/extensions/hotel/access-policies` (via `ListAccessPolicyDto`):
 
 | Param | Default (web) | Behaviour |
 |-------|---------------|-----------|
 | `openReservationsOnly` | `true` when toggle is off | `isActive = true`, `checkOutAt IS NULL`, and (`validTo IS NULL` OR `validTo >= now`) |
+| `includeDeleted` | `true` when toggle is on | Omits the default `isActive = true` filter so soft-deleted stays appear |
 
-When the web toggle **Show all reservations** is enabled, `openReservationsOnly` is omitted so ended, checked-out, and soft-deleted stays appear.
+When the web toggle **Show all reservations** is enabled, `openReservationsOnly` is omitted and `includeDeleted=true` is sent so ended, checked-out, and cancelled (soft-deleted) stays appear.
 
-When `openReservationsOnly=true`, list responses include `meta.counts.closedReservations` (total hotel reservations minus open count, same search/filters). The web uses this for the toggle hint instead of a second list request.
+When `openReservationsOnly=true`, list responses include `meta.counts.closedReservations` (total hotel reservations minus open count, same search/filters; the total query uses `includeDeleted=true` so cancelled stays are counted). The web uses this for the toggle hint instead of a second list request.
+
+## Detail — soft-deleted stays
+
+`GET /v1/extensions/hotel/access-policies/:id` accepts `includeDeleted=true`. Required for cancelled stays (`isActive = false`), including those replaced during check-in conflict resolution. The web reservations page always passes this on detail and credential fallback requests so a selected cancelled row does not return 404.
+
+The controller must type the query as `HotelGetAccessPolicyDto` (not `Omit<…>`) so the global `ValidationPipe` runs `@Transform` on booleans; otherwise `includeDeleted` stays the string `"true"` and the active filter is still applied.
 
 ## Search
 

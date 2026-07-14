@@ -58,7 +58,7 @@ describe('HotelListAccessPoliciesUseCase', () => {
     expect(result).toBe(response);
   });
 
-  it('adds closedReservations count when openReservationsOnly is true', async () => {
+  it('adds closedReservations count including soft-deleted stays when openReservationsOnly is true', async () => {
     const openResponse = {
       data: [],
       meta: {
@@ -96,6 +96,7 @@ describe('HotelListAccessPoliciesUseCase', () => {
       page: 1,
       limit: 1,
       search: '101',
+      includeDeleted: true,
       extensions: [SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL],
     });
     expect(result.meta.counts).toEqual({ closedReservations: 5 });

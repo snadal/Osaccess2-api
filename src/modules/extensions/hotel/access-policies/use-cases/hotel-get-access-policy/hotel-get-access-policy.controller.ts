@@ -30,10 +30,10 @@ export class HotelGetAccessPolicyController {
   })
   async getAccessPolicyById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<HotelGetAccessPolicyDto, 'id'>,
+    @Query() query: HotelGetAccessPolicyDto,
   ): Promise<CommonSingleResponseDto<AccessPolicy>> {
     return this.hotelGetAccessPolicyUseCase.execute({
-      ...(query as any),
+      ...query,
       id,
     });
   }

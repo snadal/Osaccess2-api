@@ -28,7 +28,7 @@ export class HotelGetAccessCredentialController {
   })
   async getAccessCredentialById(
     @Param('id', ParseIntPipe) id: number,
-    @Query() query: Omit<HotelGetAccessCredentialDto, 'id'>,
+    @Query() query: HotelGetAccessCredentialDto,
   ): Promise<CommonSingleResponseDto<AccessCredential>> {
     return await this.hotelGetAccessCredentialUseCase.execute({
       ...query,

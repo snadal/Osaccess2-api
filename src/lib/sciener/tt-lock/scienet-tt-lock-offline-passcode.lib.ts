@@ -22,9 +22,14 @@ export enum ScienerTTLockOfflinePasscodeType {
  *
  * @param lockData - Base64-encoded lock payload.
  * @param type - Passcode type (see ScienerTTLockOfflinePasscodeType).
- * @param begin - Start timestamp in milliseconds.
- * @param end - End timestamp in milliseconds.
+ * @param begin - Start timestamp in milliseconds (UTC instant from DB).
+ * @param end - End timestamp in milliseconds (UTC instant from DB).
  * @param isExclusive - When true, generates an exclusive passcode variant.
+ *
+ * PasswordManager interprets begin/end using the Node.js process timezone.
+ * The runtime TZ must match tenant.timeZone.
+ *
+ * @see README.md — Operational conditions, Limitations, PERIOD windows, Error conditions
  */
 export function generateScienerTTLockOfflinePasscode(
   lockData: string,

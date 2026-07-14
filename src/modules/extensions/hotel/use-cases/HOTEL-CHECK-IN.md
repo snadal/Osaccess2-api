@@ -11,7 +11,9 @@ Private hotel check-in creates a reserved `AccessPolicy` (`isReserved: true`, `e
 
 ### Occupancy
 
-Query params: `validFrom`, `validTo` (ISO dates).
+Query params: `validFrom`, `validTo` (ISO 8601 **UTC** instants).
+
+The web check-in UI composes these from the calendar day and check-in/out **clock times in `tenant.timeZone`**, then sends UTC via `toISOString()`. The API stores them unchanged in `timestamptz`. Omnilock provisioning converts to tenant-local epoch at the integration boundary; TT Lock offline uses the raw UTC instants (see [`ACCESS-CREDENTIALS.md`](../../core/access/ACCESS-CREDENTIALS.md) — Timezone).
 
 Response:
 

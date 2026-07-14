@@ -19,6 +19,7 @@ import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organizati
 import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
+import { formatReservationDateForEmail } from 'src/shared/common/utils/tenant-timezone.util';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { AccessCredential } from '../../entities/access-credential.entity';
@@ -164,15 +165,6 @@ export class SendAccessCredentialPinEmailUseCase {
         );
       }
 
-      const formatReservationDate = (d?: Date | null): string =>
-        d
-          ? new Date(d).toLocaleDateString(template.language, {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })
-          : '';
-
       const rawPasscodes = buildPasscodesForEmail(keys, accessCredential.type);
       const passcodeLookup = mergePolicySpacesIntoLookup(
         await this.buildPasscodeLockSlotLookup(
@@ -209,8 +201,16 @@ export class SendAccessCredentialPinEmailUseCase {
         recipientEmail: emailToSend,
         recipientName: resolvePinEmailRecipientName(accessPolicy, emailToSend),
         roomNumber,
-        reservationFrom: formatReservationDate(accessPolicy.validFrom),
-        reservationTo: formatReservationDate(accessPolicy.validTo),
+        reservationFrom: formatReservationDateForEmail(
+          accessPolicy.validFrom,
+          tenant?.timeZone,
+          template.language,
+        ),
+        reservationTo: formatReservationDateForEmail(
+          accessPolicy.validTo,
+          tenant?.timeZone,
+          template.language,
+        ),
         locator: locator || undefined,
         appUrlIos,
         appUrlAndroid,
