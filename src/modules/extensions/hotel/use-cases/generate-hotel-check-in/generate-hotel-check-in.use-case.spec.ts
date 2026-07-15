@@ -196,18 +196,16 @@ describe('GenerateHotelCheckInUseCase', () => {
   });
 
   it('rethrows UnprocessableEntityException when KEYCARD_OFFLINE uid is blacklisted', async () => {
-    const assertCardUidNotBlacklisted = jest
-      .fn()
-      .mockRejectedValue(
-        new UnprocessableEntityException({
-          message:
-            'The card UID is blocked on these locks from a prior KEYCARD_OFFLINE stay with overlapping validity.',
-          extensions: {
-            code: KEYCARD_UID_BLACKLISTED_ERROR_CODE,
-            blockedUntil: '2026-01-05T10:00:00.000Z',
-          },
-        }),
-      );
+    const assertCardUidNotBlacklisted = jest.fn().mockRejectedValue(
+      new UnprocessableEntityException({
+        message:
+          'The card UID is blocked on these locks from a prior KEYCARD_OFFLINE stay with overlapping validity.',
+        extensions: {
+          code: KEYCARD_UID_BLACKLISTED_ERROR_CODE,
+          blockedUntil: '2026-01-05T10:00:00.000Z',
+        },
+      }),
+    );
     const { useCase, createAccessPolicyUseCase, createUserUseCase } =
       makeUseCase({ assertCardUidNotBlacklisted });
 

@@ -657,9 +657,7 @@ describe('generateCardUpsmParams — blackList output', () => {
 describe('findBlackListEntryForCardUid', () => {
   it('returns matching entry for decimal UID', () => {
     const entry = { uid: 'C61A8B3A', validTo: FUTURE_TO };
-    expect(
-      findBlackListEntryForCardUid([entry], '3323628346'),
-    ).toEqual(entry);
+    expect(findBlackListEntryForCardUid([entry], '3323628346')).toEqual(entry);
   });
 
   it('returns null when UID is not blacklisted', () => {

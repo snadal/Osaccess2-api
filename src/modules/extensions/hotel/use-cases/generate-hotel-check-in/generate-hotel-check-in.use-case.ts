@@ -12,6 +12,7 @@ import {
   AccessCredential,
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { CreateAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/create-access-credential/create-access-credential.use-case';
+import { ResolveKeycardOfflineBlackListUidsService } from 'src/modules/core/access/access-keys/shared/resolve-keycard-offline-blacklist-uids.service';
 import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
 import { UpdateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
@@ -31,7 +32,6 @@ import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organizati
 import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
 import { SETTINGS_DEFAULTS } from 'src/modules/core/organization/settings/shared/settings-defaults.util';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
-import { ResolveKeycardOfflineBlackListUidsService } from 'src/modules/core/access/access-keys/shared/resolve-keycard-offline-blacklist-uids.service';
 import { GenerateHotelCheckInDto } from 'src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 

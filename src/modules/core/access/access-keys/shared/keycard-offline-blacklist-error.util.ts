@@ -1,5 +1,5 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-import { CardUpsmBlackListInputEntry } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
+import { type CardUpsmBlackListInputEntry } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 
 export const KEYCARD_UID_BLACKLISTED_ERROR_CODE = 'KEYCARD_UID_BLACKLISTED';
 

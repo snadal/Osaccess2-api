@@ -3,7 +3,7 @@ import type { Request } from 'express';
 import { resolveRateLimitTracker } from './resolve-rate-limit-tracker.util';
 
 function buildRequest(
-  overrides: Partial<Request> & {
+  overrides: Partial<Omit<Request, 'user'>> & {
     user?: { id?: number | string };
   } = {},
 ): Request {

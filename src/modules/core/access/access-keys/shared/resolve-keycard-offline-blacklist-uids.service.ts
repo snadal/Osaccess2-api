@@ -4,8 +4,8 @@ import {
   findBlackListEntryForCardUid,
   mergeBlackListEntriesByUid,
 } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
-import { throwKeycardUidBlacklistedException } from 'src/modules/core/access/access-keys/shared/keycard-offline-blacklist-error.util';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { throwKeycardUidBlacklistedException } from 'src/modules/core/access/access-keys/shared/keycard-offline-blacklist-error.util';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';

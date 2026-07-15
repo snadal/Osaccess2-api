@@ -256,9 +256,8 @@ export function findBlackListEntryForCardUid(
   }
 
   return (
-    entries.find(
-      entry => normalizeHexUid(entry.uid) === normalizedCardUid,
-    ) ?? null
+    entries.find(entry => normalizeHexUid(entry.uid) === normalizedCardUid) ??
+    null
   );
 }
 
