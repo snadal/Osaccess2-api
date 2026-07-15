@@ -4,187 +4,187 @@
 
 ### Added
 
-- **`LookupAccessKeyByCardUidService`:** shared lookup for physical keycard UIDs; matches `KEYCARD_ONLINE` and `KEYCARD_OFFLINE` access keys using decimal, hex, and byte-reversed UID candidates (`card-uid-lookup-candidates.util.ts`).
+- feature/154. **`LookupAccessKeyByCardUidService`:** shared lookup for physical keycard UIDs; matches `KEYCARD_ONLINE` and `KEYCARD_OFFLINE` access keys using decimal, hex, and byte-reversed UID candidates (`card-uid-lookup-candidates.util.ts`).
 - **Tests:** `card-uid-lookup-candidates.util.spec.ts`, `hotel-lookup-access-by-card-uid.use-case.spec.ts` (lookup service integration), `pick-latest-access-key-by-card-uid.util.spec.ts`.
 
 ### Fixed
 
-- **Hotel reservations list — `closedReservations` count:** total query uses `includeDeleted=true` so soft-deleted (cancelled) stays are included in the closed count shown on the “Show all reservations” toggle hint.
-- **Hotel reservation detail GET:** `hotel-get-access-policy` controller typed query as `Omit<Dto, 'id'>`, which skipped DTO transforms; `includeDeleted=true` was ignored and soft-deleted stays returned 404. Query now uses `HotelGetAccessPolicyDto` (aligned with staff/core get endpoints).
-- **Hotel access-credential detail GET:** same `Omit<Dto, 'id'>` issue on query typing; fixed to `HotelGetAccessCredentialDto` so `includeDeleted` works for revoked child credentials.
+- feature/154. **Hotel reservations list — `closedReservations` count:** total query uses `includeDeleted=true` so soft-deleted (cancelled) stays are included in the closed count shown on the “Show all reservations” toggle hint.
+- feature/154. **Hotel reservation detail GET:** `hotel-get-access-policy` controller typed query as `Omit<Dto, 'id'>`, which skipped DTO transforms; `includeDeleted=true` was ignored and soft-deleted stays returned 404. Query now uses `HotelGetAccessPolicyDto` (aligned with staff/core get endpoints).
+- feature/154. **Hotel access-credential detail GET:** same `Omit<Dto, 'id'>` issue on query typing; fixed to `HotelGetAccessCredentialDto` so `includeDeleted` works for revoked child credentials.
 
 ### Changed
 
-- **Card UID lookup endpoints:** hotel and staff `lookup-by-card-uid` use `LookupAccessKeyByCardUidService` instead of exact `value` match only (fixes cards stored as hex or offline-encoded decimal UIDs).
-- **Card UID lookup — latest key:** when a physical card UID was reused, lookup returns the most recently recorded/updated access key (not the oldest active online key).
+- feature/154. **Card UID lookup endpoints:** hotel and staff `lookup-by-card-uid` use `LookupAccessKeyByCardUidService` instead of exact `value` match only (fixes cards stored as hex or offline-encoded decimal UIDs).
+- feature/154. **Card UID lookup — latest key:** when a physical card UID was reused, lookup returns the most recently recorded/updated access key (not the oldest active online key).
 
 ## [1.4.0] 13/07/26
 
 ### Added
 
-- **`GET /v1/extensions/hotel/access-keys/lookup-by-card-uid`:** resolves hotel access by physical keycard UID (decimal string on KEYCARD_ONLINE access keys); returns access key, credential, reservation (policy + owner + spaces). Right: `hotel.reservations.list`.
-- **`GET /v1/extensions/staff/access-keys/lookup-by-card-uid`:** staff card UID lookup (mirror of hotel endpoint). Right: `staff.users.list`.
-- **Tests:** `staff-lookup-access-by-card-uid.use-case.spec.ts`.
-- **Util `tenant-timezone.util.ts`:** conversión UTC ↔ hora local del tenant (`tenant.timeZone`) en límites de integración (Omnilock, CardOSAccess UPSM) y formateo de fechas en emails (`reservationFrom` / `reservationTo`).
-- **Tests:** `tenant-timezone.util.spec.ts`.
-- **TT Lock offline:** golden tests con dos cerraduras verificadas en hardware (`2120375`, `4810229`); documentación en `src/lib/sciener/tt-lock/README.md`.
+- feature/154. **`GET /v1/extensions/hotel/access-keys/lookup-by-card-uid`:** resolves hotel access by physical keycard UID (decimal string on KEYCARD_ONLINE access keys); returns access key, credential, reservation (policy + owner + spaces). Right: `hotel.reservations.list`.
+- feature/154. **`GET /v1/extensions/staff/access-keys/lookup-by-card-uid`:** staff card UID lookup (mirror of hotel endpoint). Right: `staff.users.list`.
+- feature/154. **Tests:** `staff-lookup-access-by-card-uid.use-case.spec.ts`.
+- feature/154. **Util `tenant-timezone.util.ts`:** conversión UTC ↔ hora local del tenant (`tenant.timeZone`) en límites de integración (Omnilock, CardOSAccess UPSM) y formateo de fechas en emails (`reservationFrom` / `reservationTo`).
+- feature/154. **Tests:** `tenant-timezone.util.spec.ts`.
+- feature/154. **TT Lock offline:** golden tests con dos cerraduras verificadas en hardware (`2120375`, `4810229`); documentación en `src/lib/sciener/tt-lock/README.md`.
 
 ### Changed
 
-- **Modelos de access-key (online/offline):** `validFrom` / `validTo` se convierten a epoch local al llamar Omnilock o generar UPSM; TT Lock offline usa los instantes UTC de BD sin conversión. La BD y la API siguen en UTC.
-- **Colas online (`useQueues`):** el payload de `AccessProvisioningTask` persiste `startDate` / `endDate` en epoch UTC; el consumidor Lambda debe aplicar `tenant.timeZone` antes de Omnilock.
-- **Emails PIN / MOBILE_KEY:** `formatReservationDateForEmail()` muestra check-in/check-out en hora local del tenant e idioma de plantilla.
-- **Check-in hotel (web):** `buildCheckinValidityRange` sends UTC from tenant-local wall clock; see `osaccess2-web/src/shared/timezone/README.md`.
-- **Guest reservation `GET`:** response includes `timeZone` (IANA) alongside UTC `validFrom`/`validTo` for public UI formatting.
-- **Docs:** timezone sections in `ACCESS-CREDENTIALS.md`, `HOTEL-CHECK-IN.md`, `GUEST-RESERVATIONS.md`; TT Lock limitations and deployment conditions in `src/lib/sciener/tt-lock/README.md`; check-in flow in `hotel/README.md` (web).
+- feature/154. **Modelos de access-key (online/offline):** `validFrom` / `validTo` se convierten a epoch local al llamar Omnilock o generar UPSM; TT Lock offline usa los instantes UTC de BD sin conversión. La BD y la API siguen en UTC.
+- feature/154. **Colas online (`useQueues`):** el payload de `AccessProvisioningTask` persiste `startDate` / `endDate` en epoch UTC; el consumidor Lambda debe aplicar `tenant.timeZone` antes de Omnilock.
+- feature/154. **Emails PIN / MOBILE_KEY:** `formatReservationDateForEmail()` muestra check-in/check-out en hora local del tenant e idioma de plantilla.
+- feature/154. **Check-in hotel (web):** `buildCheckinValidityRange` sends UTC from tenant-local wall clock; see `osaccess2-web/src/shared/timezone/README.md`.
+- feature/154. **Guest reservation `GET`:** response includes `timeZone` (IANA) alongside UTC `validFrom`/`validTo` for public UI formatting.
+- feature/154. **Docs:** timezone sections in `ACCESS-CREDENTIALS.md`, `HOTEL-CHECK-IN.md`, `GUEST-RESERVATIONS.md`; TT Lock limitations and deployment conditions in `src/lib/sciener/tt-lock/README.md`; check-in flow in `hotel/README.md` (web).
 
-- **Migración `1779700000000-feature_154_settings_operational_defaults`:** backfill de dígitos de habitación y sectores de tarjeta; default de `hasStaffSchedulersExtension` en false.
-- **Util `settings-defaults.util.ts`:** única fuente de defaults operativos; aplicados al leer en `GetSettingsUseCase`.
-- **`list-spaces` floor/building context:** batch-loads floor and building for every listed space from `floorId` (independent of `includeRelations`).
-- **Tests:** `settings-defaults.util.spec.ts`, `list-spaces.use-case.spec.ts`.
+- feature/154. **Migración `1779700000000-feature_154_settings_operational_defaults`:** backfill de dígitos de habitación y sectores de tarjeta; default de `hasStaffSchedulersExtension` en false.
+- feature/154. **Util `settings-defaults.util.ts`:** única fuente de defaults operativos; aplicados al leer en `GetSettingsUseCase`.
+- feature/154. **`list-spaces` floor/building context:** batch-loads floor and building for every listed space from `floorId` (independent of `includeRelations`).
+- feature/154. **Tests:** `settings-defaults.util.spec.ts`, `list-spaces.use-case.spec.ts`.
 
 ### Changed
 
-- **`GetSettingsUseCase`:** aplica `applySettingsDefaults()` en lecturas (session, PUT, use cases internos).
-- **`launch-tenant-seed`:** usa `TENANT_SEED_SETTINGS_DEFAULTS`; habitación de ejemplo `Single bed`; lock slot `Entrance`.
-- **`list-floors` / `get-floor`:** `ensureDeferredRelationJoinColumns` when partial `fields` are requested with relations.
+- feature/154. **`GetSettingsUseCase`:** aplica `applySettingsDefaults()` en lecturas (session, PUT, use cases internos).
+- feature/154. **`launch-tenant-seed`:** usa `TENANT_SEED_SETTINGS_DEFAULTS`; habitación de ejemplo `Single bed`; lock slot `Entrance`.
+- feature/154. **`list-floors` / `get-floor`:** `ensureDeferredRelationJoinColumns` when partial `fields` are requested with relations.
 
 ### Fixed
 
-- **Infrastructure rooms table:** building and floor columns populate in list and edit dialog (API always returns `floor.building`; web enriches as fallback).
+- feature/154. **Infrastructure rooms table:** building and floor columns populate in list and edit dialog (API always returns `floor.building`; web enriches as fallback).
 
 ## [1.3.5] 12/07/26
 
 ### Added
 
-- **Checkout hotel:** `POST /v1/extensions/hotel/access-policies/:id/checkout` — registra `checkOutAt`, revoca credenciales y conserva el historial de la estancia (sin `deletedAt`).
-- **Check-in con credenciales:** `POST /check-in` fija `checkInAt` al `validFrom` de la estancia cuando se crean credenciales.
-- **Conflictos de reserva:** `access-policy-reservation-conflict.util.ts`, código de error `CONFLICTING_RESERVATIONS`, flags de check-in `skipWarningForConflictingAccessPolicies` / `invalidateConflictingAccessPolicies`.
-- **Filtro reservas abiertas:** `ListAccessPolicyDto.openReservationsOnly` — estancias activas sin checkout y no vencidas respecto a `validTo`.
-- **Contador reservas cerradas:** `meta.counts.closedReservations` en el listado hotel cuando `openReservationsOnly=true`.
-- **Extensiones de credenciales de acceso:** cinco flags en settings alineados 1:1 con `MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE` y `KEYCARD_ONLINE`; migración `1779500000000-feature_154_access_credential_extensions`.
-- **Migración tenant → settings:** `1779600000000-feature_154_move_tenant_fields_to_settings` — `preferredLanguage`, `infrastructureCodeDigitsForRoomSpaces` y `cardEncoderSectors` pasan de `tenant` a `settings`.
-- **Migración `1779700000000-feature_154_settings_operational_defaults`:** backfill de dígitos de habitación y sectores de tarjeta; default de `hasStaffSchedulersExtension` en false.
-- **Util `settings-defaults.util.ts`:** única fuente de defaults operativos; se aplican al leer en `GetSettingsUseCase` (session, use cases internos, PUT).
-- **Util `get-active-settings.util.ts`:** `getActiveSettings()` carga el singleton activo vía `GetSettingsUseCase` (lecturas internas; `ListSettingsUseCase` queda solo para HTTP list).
-- **Bloqueo por extensión:** `CreateAccessCredentialUseCase` rechaza tipos de credencial deshabilitados (422).
-- **Extensiones en Problem Details:** `HttpExceptionFilter` reenvía `extensions` en 422 (p. ej. `conflictingAccessPolicyIds`).
-- **Idioma de plantillas de email:** `resolveAccessCredentialEmailLanguage()`; `emailLanguage` opcional en DTOs de check-in hotel y create-access-credential; fallback a `settings.preferredLanguage`.
-- **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`, `SETTINGS.md`; `ACCESS-CREDENTIALS.md` — flags de extensión, MIFARE Classic por defecto, parámetros de email PIN, `settings.preferredLanguage`.
-- **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` y búsqueda ampliada en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `generate-hotel-check-in.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; `marketplace-extension-flags.util.spec.ts`; `update-settings.use-case.spec.ts`; `launch-tenant-seed.use-case.spec.ts`; `settings-defaults.util.spec.ts`; specs de idioma de email y PIN.
+- feature/154. **Checkout hotel:** `POST /v1/extensions/hotel/access-policies/:id/checkout` — registra `checkOutAt`, revoca credenciales y conserva el historial de la estancia (sin `deletedAt`).
+- feature/154. **Check-in con credenciales:** `POST /check-in` fija `checkInAt` al `validFrom` de la estancia cuando se crean credenciales.
+- feature/154. **Conflictos de reserva:** `access-policy-reservation-conflict.util.ts`, código de error `CONFLICTING_RESERVATIONS`, flags de check-in `skipWarningForConflictingAccessPolicies` / `invalidateConflictingAccessPolicies`.
+- feature/154. **Filtro reservas abiertas:** `ListAccessPolicyDto.openReservationsOnly` — estancias activas sin checkout y no vencidas respecto a `validTo`.
+- feature/154. **Contador reservas cerradas:** `meta.counts.closedReservations` en el listado hotel cuando `openReservationsOnly=true`.
+- feature/154. **Extensiones de credenciales de acceso:** cinco flags en settings alineados 1:1 con `MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE` y `KEYCARD_ONLINE`; migración `1779500000000-feature_154_access_credential_extensions`.
+- feature/154. **Migración tenant → settings:** `1779600000000-feature_154_move_tenant_fields_to_settings` — `preferredLanguage`, `infrastructureCodeDigitsForRoomSpaces` y `cardEncoderSectors` pasan de `tenant` a `settings`.
+- feature/154. **Migración `1779700000000-feature_154_settings_operational_defaults`:** backfill de dígitos de habitación y sectores de tarjeta; default de `hasStaffSchedulersExtension` en false.
+- feature/154. **Util `settings-defaults.util.ts`:** única fuente de defaults operativos; se aplican al leer en `GetSettingsUseCase` (session, use cases internos, PUT).
+- feature/154. **Util `get-active-settings.util.ts`:** `getActiveSettings()` carga el singleton activo vía `GetSettingsUseCase` (lecturas internas; `ListSettingsUseCase` queda solo para HTTP list).
+- feature/154. **Bloqueo por extensión:** `CreateAccessCredentialUseCase` rechaza tipos de credencial deshabilitados (422).
+- feature/154. **Extensiones en Problem Details:** `HttpExceptionFilter` reenvía `extensions` en 422 (p. ej. `conflictingAccessPolicyIds`).
+- feature/154. **Idioma de plantillas de email:** `resolveAccessCredentialEmailLanguage()`; `emailLanguage` opcional en DTOs de check-in hotel y create-access-credential; fallback a `settings.preferredLanguage`.
+- feature/154. **Docs:** `HOTEL-CHECK-IN.md`, `HOTEL-RESERVATIONS.md`, `SETTINGS.md`; `ACCESS-CREDENTIALS.md` — flags de extensión, MIFARE Classic por defecto, parámetros de email PIN, `settings.preferredLanguage`.
+- feature/154. **Tests:** `access-policy-reservation-conflict.util.spec.ts`; `openReservationsOnly` y búsqueda ampliada en `list-access-policy.use-case.spec.ts`; `hotel-list-access-policies.use-case.spec.ts`; `generate-hotel-check-in.use-case.spec.ts`; `access-credential-extension.util.spec.ts`; `marketplace-extension-flags.util.spec.ts`; `update-settings.use-case.spec.ts`; `launch-tenant-seed.use-case.spec.ts`; `settings-defaults.util.spec.ts`; specs de idioma de email y PIN.
 
 ### Changed
 
-- **Ocupación y conflictos tras checkout:** `findOverlappingReservedAccessPolicies` excluye políticas con `checkOutAt`; las habitaciones vuelven a estar disponibles en check-in después del checkout.
-- **Búsqueda de reservas:** el parámetro `search` del listado también filtra por email del huésped y código de habitación vinculada, además del código de reserva.
-- **Alcance de conflictos hotel:** ocupación e invalidación consultan solo estancias HOTEL (más filas legacy de propietario invitado); evita borrar políticas no relacionadas.
-- **Create access-policy:** persiste `isReserved` y `extension` desde el DTO.
-- **Migración unificada `1779400000000-feature_154_access_types_use_queues_singletons`:** squash 177940–177990 para despliegue desde `production` (177930).
-- **`Tenant` singleton:** `POST /v1/tenant` devuelve **409** si ya existe fila activa; índice único parcial `IDX_tenant_singleton_active`.
-- **Lecturas internas de settings:** use cases de credenciales, email, locks, card UPSM, check-in hotel y staff usan `GetSettingsUseCase` + `getActiveSettings` (no `ListSettingsUseCase`).
-- **`SelectEmailTemplateAndSendUseCase`:** búsqueda de plantilla por idioma con fallback a inglés.
-- **`SendAccessCredentialPinEmailUseCase`:** etiquetas de habitación + lock slot, `recipientName`, idioma desde settings.
-- **`get-lock-params` / `get-cardupsm-params`:** `cardEncoderSectors` desde settings.
-- **`generate-hotel-check-in`:** dígitos de código de habitación desde `settings.infrastructureCodeDigitsForRoomSpaces`.
-- **DTOs / entidades:** `preferredLanguage`, `infrastructureCodeDigitsForRoomSpaces` y `cardEncoderSectors` eliminados de tenant; añadidos a settings y DTOs create/update.
-- **`launch-tenant-seed` / root initialize:** seed de settings con idioma preferido y dígitos de infraestructura.
-- **`launch-tenant-seed`:** seed con dígitos de habitación (4), sectores de tarjeta y `hasStaffSchedulersExtension` false por defecto.
-- **`PUT /v1/settings`:** flags de marketplace (`has*Extension`) solo persisten si el usuario es Root; Admin y demás roles con `organization.tenant.update` solo actualizan configuración operativa.
-- **`package.json`:** `start:*` define `NODE_OPTIONS=--use-system-ca`.
+- feature/154. **Ocupación y conflictos tras checkout:** `findOverlappingReservedAccessPolicies` excluye políticas con `checkOutAt`; las habitaciones vuelven a estar disponibles en check-in después del checkout.
+- feature/154. **Búsqueda de reservas:** el parámetro `search` del listado también filtra por email del huésped y código de habitación vinculada, además del código de reserva.
+- feature/154. **Alcance de conflictos hotel:** ocupación e invalidación consultan solo estancias HOTEL (más filas legacy de propietario invitado); evita borrar políticas no relacionadas.
+- feature/154. **Create access-policy:** persiste `isReserved` y `extension` desde el DTO.
+- feature/154. **Migración unificada `1779400000000-feature_154_access_types_use_queues_singletons`:** squash 177940–177990 para despliegue desde `production` (177930).
+- feature/154. **`Tenant` singleton:** `POST /v1/tenant` devuelve **409** si ya existe fila activa; índice único parcial `IDX_tenant_singleton_active`.
+- feature/154. **Lecturas internas de settings:** use cases de credenciales, email, locks, card UPSM, check-in hotel y staff usan `GetSettingsUseCase` + `getActiveSettings` (no `ListSettingsUseCase`).
+- feature/154. **`SelectEmailTemplateAndSendUseCase`:** búsqueda de plantilla por idioma con fallback a inglés.
+- feature/154. **`SendAccessCredentialPinEmailUseCase`:** etiquetas de habitación + lock slot, `recipientName`, idioma desde settings.
+- feature/154. **`get-lock-params` / `get-cardupsm-params`:** `cardEncoderSectors` desde settings.
+- feature/154. **`generate-hotel-check-in`:** dígitos de código de habitación desde `settings.infrastructureCodeDigitsForRoomSpaces`.
+- feature/154. **DTOs / entidades:** `preferredLanguage`, `infrastructureCodeDigitsForRoomSpaces` y `cardEncoderSectors` eliminados de tenant; añadidos a settings y DTOs create/update.
+- feature/154. **`launch-tenant-seed` / root initialize:** seed de settings con idioma preferido y dígitos de infraestructura.
+- feature/154. **`launch-tenant-seed`:** seed con dígitos de habitación (4), sectores de tarjeta y `hasStaffSchedulersExtension` false por defecto.
+- feature/154. **`PUT /v1/settings`:** flags de marketplace (`has*Extension`) solo persisten si el usuario es Root; Admin y demás roles con `organization.tenant.update` solo actualizan configuración operativa.
+- feature/154. **`package.json`:** `start:*` define `NODE_OPTIONS=--use-system-ca`.
 
 ### Fixed
 
-- **Tenant seed:** asignación del rol Root vía relación TypeORM (no `roleId` directo) y Master Access solo al admin (Root inmutable).
-- **Settings operativos NULL:** dígitos de habitación y sectores de tarjeta devuelven defaults en GET/list/session; seed persiste valores por defecto.
-- **Ocupación check-in tras checkout:** estancias con `checkOutAt` ya no bloquean habitaciones en `GET /check-in/occupancy` ni en conflictos de reserva.
-- **Módulo check-in hotel:** import de `RepositoryModule` (use-case de ocupación devolvía 500).
-- **Email PIN staff:** Handlebars `"recipientName" not defined`.
-- **Etiquetas de habitación en email PIN:** `passwordApp` incluye código + nombre de habitación.
-- **Check-in hotel:** email de huésped obligatorio para PIN / mobile key (teléfono solo no basta).
-- **Email PIN offline:** envía cuando todas las keys tienen `value`.
-- **Selección de plantilla de email:** idioma incorrecto cuando existían varias plantillas.
+- feature/154. **Tenant seed:** asignación del rol Root vía relación TypeORM (no `roleId` directo) y Master Access solo al admin (Root inmutable).
+- feature/154. **Settings operativos NULL:** dígitos de habitación y sectores de tarjeta devuelven defaults en GET/list/session; seed persiste valores por defecto.
+- feature/154. **Ocupación check-in tras checkout:** estancias con `checkOutAt` ya no bloquean habitaciones en `GET /check-in/occupancy` ni en conflictos de reserva.
+- feature/154. **Módulo check-in hotel:** import de `RepositoryModule` (use-case de ocupación devolvía 500).
+- feature/154. **Email PIN staff:** Handlebars `"recipientName" not defined`.
+- feature/154. **Etiquetas de habitación en email PIN:** `passwordApp` incluye código + nombre de habitación.
+- feature/154. **Check-in hotel:** email de huésped obligatorio para PIN / mobile key (teléfono solo no basta).
+- feature/154. **Email PIN offline:** envía cuando todas las keys tienen `value`.
+- feature/154. **Selección de plantilla de email:** idioma incorrecto cuando existían varias plantillas.
 
 ## [1.3.4] 11/07/26
 
 ### Added
 
-- **Métricas Prometheus:** `GET /metrics` (`VERSION_NEUTRAL`, convención Prometheus) con `prom-client` — contador/latencia HTTP (`osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds`) y métricas default de proceso/Node.js (`osaccess2_process_*`, `osaccess2_nodejs_*`).
-- **`HttpMetricsInterceptor`:** registro global de peticiones HTTP (excluye `/health` y `/metrics`).
-- **`MetricsAuthGuard`:** protección opcional con `METRICS_API_KEY` (`x-metrics-api-key` o `Authorization: Bearer`).
-- **Config:** `METRICS_ENABLED` (default `true`), `METRICS_API_KEY` opcional.
-- **Util compartida:** `timing-safe-equal.util.ts` (reutilizada por Upkey guard).
-- **Tests:** `metrics.service`, `metrics.controller`, `metrics-auth.guard` (con/sin clave).
-- **PIN email:** `SendAccessCredentialPinEmailUseCase` + `access-credential-pin-email.util.ts`; envío diferido para `PIN_CODE_ONLINE` (cola/sync) e inmediato para `PIN_CODE_OFFLINE`; el correo espera a que **todas** las cerraduras estén listas y envía **todos** los PIN (`passwordApp` + `passcodes[]`).
-- **PIN online → offline fallback:** por cerradura en `create-access-key` (sync) y `AccessKeyPinOnlinePostUpdateService` (callback de cola).
-- **`Settings` singleton:** migración `1779800000000` consolida filas duplicadas y añade índice único parcial; `POST /v1/settings` devuelve **409** si ya existe una fila activa.
+- feature/154. **Métricas Prometheus:** `GET /metrics` (`VERSION_NEUTRAL`, convención Prometheus) con `prom-client` — contador/latencia HTTP (`osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds`) y métricas default de proceso/Node.js (`osaccess2_process_*`, `osaccess2_nodejs_*`).
+- feature/154. **`HttpMetricsInterceptor`:** registro global de peticiones HTTP (excluye `/health` y `/metrics`).
+- feature/154. **`MetricsAuthGuard`:** protección opcional con `METRICS_API_KEY` (`x-metrics-api-key` o `Authorization: Bearer`).
+- feature/154. **Config:** `METRICS_ENABLED` (default `true`), `METRICS_API_KEY` opcional.
+- feature/154. **Util compartida:** `timing-safe-equal.util.ts` (reutilizada por Upkey guard).
+- feature/154. **Tests:** `metrics.service`, `metrics.controller`, `metrics-auth.guard` (con/sin clave).
+- feature/154. **PIN email:** `SendAccessCredentialPinEmailUseCase` + `access-credential-pin-email.util.ts`; envío diferido para `PIN_CODE_ONLINE` (cola/sync) e inmediato para `PIN_CODE_OFFLINE`; el correo espera a que **todas** las cerraduras estén listas y envía **todos** los PIN (`passwordApp` + `passcodes[]`).
+- feature/154. **PIN online → offline fallback:** por cerradura en `create-access-key` (sync) y `AccessKeyPinOnlinePostUpdateService` (callback de cola).
+- feature/154. **`Settings` singleton:** migración `1779800000000` consolida filas duplicadas y añade índice único parcial; `POST /v1/settings` devuelve **409** si ya existe una fila activa.
 
-- **Health:** `GET /health` sin prefijo `/v1` (`VERSION_NEUTRAL`), alineado con probes estándar (K8s, ALB).
-- **`ObservabilityModule` (shared):** expone `MetricsController`, interceptor HTTP de métricas y timeout global (30 s).
-- **Bootstrap:** warn si `METRICS_ENABLED=true` y `METRICS_API_KEY` vacío (endpoint público); ya no aborta en producción.
-- **Swagger / CORS:** header `x-metrics-api-key` documentado.
-- **E2E / docs:** rutas de health actualizadas a `/health` (`run-all.js`, `health.test.js`, `test/README.md`, `ARCHITECTURE.md`).
-- **`ACCESS-CREDENTIALS.md`:** PIN online = misma contraseña en todas las cerraduras (Omnilock); PIN offline y fallback offline = PIN **distinto por cerradura**; reglas de email y UPSM keycard documentadas; `useQueues` en **Settings** (`PUT /settings/:id`).
-- **Check-in / generate:** `PIN_CODE_OFFLINE` requiere contacto (email/teléfono) en hotel check-in; staff/hotel generate reenvían `email` al crear PIN offline.
-- **`create-access-credential`:** email PIN desacoplado de MOBILE_KEY; no envía PIN online mientras la cola o Omnilock no hayan terminado.
-- **`useQueues` en Settings:** la opción de colas online pasa de `tenant` a `settings`; `CreateAccessKeyUseCase` / `CreateAccessCredentialUseCase` leen `settings.useQueues` vía `GetSettingsUseCase`; `settingsUseOnlineAccessQueues()` sustituye la lectura desde tenant.
-- **E2E:** `online-access-queues.test.js` usa `GET/PUT /v1/settings` en lugar de tenant para `useQueues`.
+- feature/154. **Health:** `GET /health` sin prefijo `/v1` (`VERSION_NEUTRAL`), alineado con probes estándar (K8s, ALB).
+- feature/154. **`ObservabilityModule` (shared):** expone `MetricsController`, interceptor HTTP de métricas y timeout global (30 s).
+- feature/154. **Bootstrap:** warn si `METRICS_ENABLED=true` y `METRICS_API_KEY` vacío (endpoint público); ya no aborta en producción.
+- feature/154. **Swagger / CORS:** header `x-metrics-api-key` documentado.
+- feature/154. **E2E / docs:** rutas de health actualizadas a `/health` (`run-all.js`, `health.test.js`, `test/README.md`, `ARCHITECTURE.md`).
+- feature/154. **`ACCESS-CREDENTIALS.md`:** PIN online = misma contraseña en todas las cerraduras (Omnilock); PIN offline y fallback offline = PIN **distinto por cerradura**; reglas de email y UPSM keycard documentadas; `useQueues` en **Settings** (`PUT /settings/:id`).
+- feature/154. **Check-in / generate:** `PIN_CODE_OFFLINE` requiere contacto (email/teléfono) en hotel check-in; staff/hotel generate reenvían `email` al crear PIN offline.
+- feature/154. **`create-access-credential`:** email PIN desacoplado de MOBILE_KEY; no envía PIN online mientras la cola o Omnilock no hayan terminado.
+- feature/154. **`useQueues` en Settings:** la opción de colas online pasa de `tenant` a `settings`; `CreateAccessKeyUseCase` / `CreateAccessCredentialUseCase` leen `settings.useQueues` vía `GetSettingsUseCase`; `settingsUseOnlineAccessQueues()` sustituye la lectura desde tenant.
+- feature/154. **E2E:** `online-access-queues.test.js` usa `GET/PUT /v1/settings` en lugar de tenant para `useQueues`.
 
 ### Fixed
 
-- **`MetricsAuthGuard`:** con `METRICS_API_KEY` vacío, `/metrics` accesible sin autenticación.
-- **`CreateKeycardOfflineUseCase`:** ya no genera UPSM con una sola cerradura; alinea con `get-cardupsm-params` / `create-access-credential`.
+- feature/154. **`MetricsAuthGuard`:** con `METRICS_API_KEY` vacío, `/metrics` accesible sin autenticación.
+- feature/154. **`CreateKeycardOfflineUseCase`:** ya no genera UPSM con una sola cerradura; alinea con `get-cardupsm-params` / `create-access-credential`.
 
 ## [1.3.3] 11/07/26
 
 ### Added
 
-- **Colas online (`tenant.useQueues`):** aprovisionamiento asíncrono de credenciales `PIN_CODE_ONLINE` / `KEYCARD_ONLINE` vía `AccessProvisioningTask` (`online-access-key-provision`).
+- feature/154. **Colas online (`tenant.useQueues`):** aprovisionamiento asíncrono de credenciales `PIN_CODE_ONLINE` / `KEYCARD_ONLINE` vía `AccessProvisioningTask` (`online-access-key-provision`).
 - **Tenant API:** controladores `GetTenantController` y `UpdateTenantController` registrados en `TenantModule` (`GET/PUT /v1/tenant`).
-- **Protección IAM root/admin:** util `iam-root-protection.ts`; resolución de rol por `roleId` en delete/update user cuando la relación no viene cargada.
-- **Tests E2E:** `online-access-queues.test.js`; script `test/scripts/repair-root-user.js` para restaurar root parcial en dev.
-- **Helpers E2E:** `e2e-buildings.js` (`ensureActiveBuildingCapacity`, `resolveBuildingForTests`); preparación global de capacidad en `run-all.js`.
+- feature/154. **Protección IAM root/admin:** util `iam-root-protection.ts`; resolución de rol por `roleId` en delete/update user cuando la relación no viene cargada.
+- feature/154. **Tests E2E:** `online-access-queues.test.js`; script `test/scripts/repair-root-user.js` para restaurar root parcial en dev.
+- feature/154. **Helpers E2E:** `e2e-buildings.js` (`ensureActiveBuildingCapacity`, `resolveBuildingForTests`); preparación global de capacidad en `run-all.js`.
 
 ### Changed
 
-- **`StaffCreateUserUseCase`:** respeta contraseña explícita en el DTO (no genera aleatoria ni envía email); auto-genera solo si falta password.
-- **`UpdateAccessPolicyUseCase`:** valida `validFrom < validTo` al actualizar fechas.
-- **`StaffGetAccessCredentialUseCase`:** resuelve `extension` cuando la respuesta usa field selection (evita 422 falso).
-- **`CreateSpaceUseCase`:** crea SubSpace DEFAULT inline (sin DI circular); re-lanza `ConflictException` correctamente.
-- **Tests E2E:** `rbac-rights` (40 tests, logins RBAC, wildcard building); `roles` (`includeUsers=true`); `users` (auto-password); field/`includeRelations` en staff access-*; `run-all` con `spawnSync` (Windows).
+- feature/154. **`StaffCreateUserUseCase`:** respeta contraseña explícita en el DTO (no genera aleatoria ni envía email); auto-genera solo si falta password.
+- feature/154. **`UpdateAccessPolicyUseCase`:** valida `validFrom < validTo` al actualizar fechas.
+- feature/154. **`StaffGetAccessCredentialUseCase`:** resuelve `extension` cuando la respuesta usa field selection (evita 422 falso).
+- feature/154. **`CreateSpaceUseCase`:** crea SubSpace DEFAULT inline (sin DI circular); re-lanza `ConflictException` correctamente.
+- feature/154. **Tests E2E:** `rbac-rights` (40 tests, logins RBAC, wildcard building); `roles` (`includeUsers=true`); `users` (auto-password); field/`includeRelations` en staff access-\*; `run-all` con `spawnSync` (Windows).
 
 ### Fixed
 
-- **Root user:** no se puede borrar/actualizar sin rol cargado; mensaje 403 correcto en RBAC E2E.
-- **Facilities cascade delete/create:** inyección directa del use case hijo en la cadena delete (building → floor → space → sub-space → lock-slot → lock); SubSpace DEFAULT inline en `CreateSpaceUseCase`; validación duplicate DEFAULT vía count en BD.
-- **`ListSpacesUseCase`:** carga batch de nested children (`subSpaces.lockSlots.keys`) sin joins ambiguos.
-- **`run-all.js`:** suites no marcadas OK con 0 tests y fallos reales; exit code Windows post-`process.exit`.
-- **E2E staff create user:** login de usuarios de prueba con password conocida (`hasOSAccessAccount` + password explícita).
-- **E2E spaces/subspaces:** códigos de habitación dentro de rango `integer`; duplicate DEFAULT alineado con auto-creación en POST `/spaces`.
+- feature/154. **Root user:** no se puede borrar/actualizar sin rol cargado; mensaje 403 correcto en RBAC E2E.
+- feature/154. **Facilities cascade delete/create:** inyección directa del use case hijo en la cadena delete (building → floor → space → sub-space → lock-slot → lock); SubSpace DEFAULT inline en `CreateSpaceUseCase`; validación duplicate DEFAULT vía count en BD.
+- feature/154. **`ListSpacesUseCase`:** carga batch de nested children (`subSpaces.lockSlots.keys`) sin joins ambiguos.
+- feature/154. **`run-all.js`:** suites no marcadas OK con 0 tests y fallos reales; exit code Windows post-`process.exit`.
+- feature/154. **E2E staff create user:** login de usuarios de prueba con password conocida (`hasOSAccessAccount` + password explícita).
+- feature/154. **E2E spaces/subspaces:** códigos de habitación dentro de rango `integer`; duplicate DEFAULT alineado con auto-creación en POST `/spaces`.
 
 ## [1.3.2] 10/07/26
 
 ### Added
 
-- **Credenciales de acceso — convención ONLINE/OFFLINE:** cinco tipos (`MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`, `KEYCARD_ONLINE`); modelos por tipo bajo `access-keys/models/` (create + delete por tipo).
-- **`DeletePinCodeOfflineUseCase`:** invalidación local de keys PIN offline (sin llamada a Omnilock).
-- **Migración `1779500000000`:** `MOBILE_ACCESS_KEY` → `MOBILE_KEY`; `SEND_MOBILE_ACCESS_KEYS` → `SEND_MOBILE_KEYS` en `email_template`.
-- **Documentación:** [`src/modules/core/access/ACCESS-CREDENTIALS.md`](src/modules/core/access/ACCESS-CREDENTIALS.md).
-- **Tests:** specs para `create/delete-pin-code-offline`, `hotel-generate-user-access-credentials`, routing ampliado en `delete-access-key` y `staff-generate`.
+- feature/154. **Credenciales de acceso — convención ONLINE/OFFLINE:** cinco tipos (`MOBILE_KEY`, `PIN_CODE_ONLINE`, `PIN_CODE_OFFLINE`, `KEYCARD_OFFLINE`, `KEYCARD_ONLINE`); modelos por tipo bajo `access-keys/models/` (create + delete por tipo).
+- feature/154. **`DeletePinCodeOfflineUseCase`:** invalidación local de keys PIN offline (sin llamada a Omnilock).
+- feature/154. **Migración `1779500000000`:** `MOBILE_ACCESS_KEY` → `MOBILE_KEY`; `SEND_MOBILE_ACCESS_KEYS` → `SEND_MOBILE_KEYS` en `email_template`.
+- feature/154. **Documentación:** [`src/modules/core/access/ACCESS-CREDENTIALS.md`](src/modules/core/access/ACCESS-CREDENTIALS.md).
+- feature/154. **Tests:** specs para `create/delete-pin-code-offline`, `hotel-generate-user-access-credentials`, routing ampliado en `delete-access-key` y `staff-generate`.
 
 ### Changed
 
-- **Migración `1779400000000`:** `PIN_CODE` → `PIN_CODE_ONLINE`; tipos legacy de keycard → `KEYCARD_OFFLINE` / `KEYCARD_ONLINE`; `down()` revierte sin colapsar `PIN_CODE_OFFLINE`.
-- **DTOs generate (staff/hotel):** flags `createPinCodeOnline`, `createPinCodeOffline`, `createKeycardOnline`, `createKeycardOffline`, `createMobileKey`; alias deprecated `createPinCode`.
-- **Rutas HTTP:** `access-keys/mobile-key`, `access-keys/pin-code-online` (normalizadas).
-- **Lib TT Lock offline:** mensajes de error y JSDoc en inglés.
+- feature/154. **Migración `1779400000000`:** `PIN_CODE` → `PIN_CODE_ONLINE`; tipos legacy de keycard → `KEYCARD_OFFLINE` / `KEYCARD_ONLINE`; `down()` revierte sin colapsar `PIN_CODE_OFFLINE`.
+- feature/154. **DTOs generate (staff/hotel):** flags `createPinCodeOnline`, `createPinCodeOffline`, `createKeycardOnline`, `createKeycardOffline`, `createMobileKey`; alias deprecated `createPinCode`.
+- feature/154. **Rutas HTTP:** `access-keys/mobile-key`, `access-keys/pin-code-online` (normalizadas).
+- feature/154. **Lib TT Lock offline:** mensajes de error y JSDoc en inglés.
 
 ### Fixed
 
-- **`delete-access-key`:** cableado de `KEYCARD_OFFLINE` y `PIN_CODE_OFFLINE` en invalidación externa.
-- **Migración 177950:** registrada en `src/migrations/migrations.ts`.
-- **Staff generate:** reenvía `user.email` al crear `PIN_CODE_ONLINE` para envío de PIN por correo.
-- **create-access-credential:** email solo para `PIN_CODE_ONLINE` (no `PIN_CODE_OFFLINE` en check-in mixto).
-- **Staff generate:** continúa con tipos restantes ante fallo parcial; lanza error solo si fallan todos.
+- feature/154. **`delete-access-key`:** cableado de `KEYCARD_OFFLINE` y `PIN_CODE_OFFLINE` en invalidación externa.
+- feature/154. **Migración 177950:** registrada en `src/migrations/migrations.ts`.
+- feature/154. **Staff generate:** reenvía `user.email` al crear `PIN_CODE_ONLINE` para envío de PIN por correo.
+- feature/154. **create-access-credential:** email solo para `PIN_CODE_ONLINE` (no `PIN_CODE_OFFLINE` en check-in mixto).
+- feature/154. **Staff generate:** continúa con tipos restantes ante fallo parcial; lanza error solo si fallan todos.
 
 ## [1.3.1] 07/07/26
 
