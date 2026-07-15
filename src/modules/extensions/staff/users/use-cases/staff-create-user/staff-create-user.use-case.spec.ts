@@ -10,11 +10,7 @@ import { StaffCreateUserUseCase } from './staff-create-user.use-case';
  * Business rules:
  *  1. Requires name (BadRequestException)
  *  2. Forces STAFF extension
- *  3. Access policy type: INDIVIDUAL if no accessProfile, or accessProfile has no entities
- *  4. Access policy type: ACCESS_PROFILE_BASED if accessProfile has entities
- *  5. Creates access policy with 1-year validity
- *  6. createdById from requestContext.currentUser or falls back to createdUser.id
- *  7. Returns the created user
+ *  3. Always creates empty INDIVIDUAL access policy on staff create
  */
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -97,7 +93,6 @@ function makeUseCase(
   requestContext: any = makeRequestContext(),
   createUserUseCase = makeCreateUserUseCase(),
   createAccessPolicyUseCase = makeCreateAccessPolicyUseCase(),
-  getAccessProfileUseCase = makeGetAccessProfileUseCase(),
   selectEmailTemplateAndSendUseCase = makeSelectEmailTemplateAndSendUseCase(),
   postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase(),
   postSESSendEmailUseCase = makePostSESSendEmailUseCase(),
@@ -108,7 +103,6 @@ function makeUseCase(
     requestContext,
     createUserUseCase as any,
     createAccessPolicyUseCase as any,
-    getAccessProfileUseCase as any,
     selectEmailTemplateAndSendUseCase as any,
     postEmailTemplateSendUseCase as any,
     postSESSendEmailUseCase as any,
@@ -159,7 +153,7 @@ describe('StaffCreateUserUseCase — extension enforcement', () => {
 describe('StaffCreateUserUseCase — access policy type', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('uses INDIVIDUAL type when user has no accessProfileId', async () => {
+  it('always uses INDIVIDUAL type when creating staff', async () => {
     const user = makeUser({ accessProfileId: null });
     const createUserUseCase = makeCreateUserUseCase(user);
     const createAccessPolicyUseCase = makeCreateAccessPolicyUseCase();
@@ -176,70 +170,14 @@ describe('StaffCreateUserUseCase — access policy type', () => {
     );
   });
 
-  it('uses INDIVIDUAL type when accessProfile has no entities', async () => {
+  it('uses INDIVIDUAL type even when user has accessProfileId', async () => {
     const user = makeUser({ accessProfileId: 5 });
-    const profileNoEntities = makeAccessProfile({
-      buildings: [],
-      floors: [],
-      spaces: [],
-      subSpaces: [],
-    });
     const createUserUseCase = makeCreateUserUseCase(user);
     const createAccessPolicyUseCase = makeCreateAccessPolicyUseCase();
-    const getAccessProfileUseCase =
-      makeGetAccessProfileUseCase(profileNoEntities);
     const useCase = makeUseCase(
       undefined,
       createUserUseCase,
       createAccessPolicyUseCase,
-      getAccessProfileUseCase,
-    );
-    await useCase.execute({ name: 'Staff User' });
-    expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
-      }),
-    );
-  });
-
-  it('uses ACCESS_PROFILE_BASED type when accessProfile has buildings', async () => {
-    const user = makeUser({ accessProfileId: 5 });
-    const profileWithEntities = makeAccessProfile({
-      buildings: [{ id: 1 }],
-      floors: [],
-      spaces: [],
-      subSpaces: [],
-    });
-    const createUserUseCase = makeCreateUserUseCase(user);
-    const createAccessPolicyUseCase = makeCreateAccessPolicyUseCase();
-    const getAccessProfileUseCase =
-      makeGetAccessProfileUseCase(profileWithEntities);
-    const useCase = makeUseCase(
-      undefined,
-      createUserUseCase,
-      createAccessPolicyUseCase,
-      getAccessProfileUseCase,
-    );
-    await useCase.execute({ name: 'Staff User' });
-    expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: ACCESS_POLICY_ENTITY_TYPE_ENUM.ACCESS_PROFILE_BASED,
-      }),
-    );
-  });
-
-  it('uses INDIVIDUAL when getAccessProfileUseCase throws', async () => {
-    const user = makeUser({ accessProfileId: 5 });
-    const createUserUseCase = makeCreateUserUseCase(user);
-    const createAccessPolicyUseCase = makeCreateAccessPolicyUseCase();
-    const getAccessProfileUseCase = {
-      execute: jest.fn().mockRejectedValue(new Error('Profile not found')),
-    };
-    const useCase = makeUseCase(
-      undefined,
-      createUserUseCase,
-      createAccessPolicyUseCase,
-      getAccessProfileUseCase as any,
     );
     await useCase.execute({ name: 'Staff User' });
     expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(
@@ -348,7 +286,6 @@ describe('StaffCreateUserUseCase — OSAccess account email', () => {
       { currentUser: { id: 99 }, tenant: { name: 'Demo Hotel' } },
       makeCreateUserUseCase(),
       makeCreateAccessPolicyUseCase(),
-      makeGetAccessProfileUseCase(),
       selectEmailTemplateAndSendUseCase,
       postEmailTemplateSendUseCase,
     );
@@ -380,7 +317,6 @@ describe('StaffCreateUserUseCase — OSAccess account email', () => {
       undefined,
       createUserUseCase,
       makeCreateAccessPolicyUseCase(),
-      makeGetAccessProfileUseCase(),
       selectEmailTemplateAndSendUseCase,
       postEmailTemplateSendUseCase,
     );

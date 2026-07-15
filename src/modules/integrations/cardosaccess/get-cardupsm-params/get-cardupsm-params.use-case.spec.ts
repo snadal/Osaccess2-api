@@ -211,3 +211,59 @@ describe('GetCardOsAccessCardUpsmParamsUseCase — blackList', () => {
     );
   });
 });
+
+describe('GetCardOsAccessCardUpsmParamsUseCase — entry limit', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (getActiveSettings as jest.Mock).mockResolvedValue({
+      cardEncoderSectors: '0111111111111111',
+    });
+    (generateCardUpsmParams as jest.Mock).mockReturnValue({
+      useACR: '1',
+      cHotel: null,
+      hotelInfo: 'hotel',
+      upkeySectors: '0111111111111111',
+      icKey: 'ic',
+      signature: 'sig',
+      upkeyList: [{ list: [], blackList: [] }],
+    });
+  });
+
+  it('throws UnprocessableEntityException when list + blackList exceeds 40', async () => {
+    const { useCase, getLockSlotUseCase } = makeUseCase();
+    const lockSlotIds = Array.from({ length: 25 }, (_, index) => index + 1);
+
+    await expect(
+      useCase.execute({
+        ...baseDto,
+        lockSlotIds,
+        blackListUids: Array.from({ length: 16 }, (_, index) =>
+          (index + 1).toString(16).padStart(8, '0').toUpperCase(),
+        ),
+      }),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
+
+    expect(mockLogger.warn).toHaveBeenCalledWith(
+      'GetCardOsAccessCardUpsmParamsUseCase',
+      expect.stringContaining('CardUPSM entry limit exceeded'),
+    );
+    expect(getLockSlotUseCase.execute).not.toHaveBeenCalled();
+    expect(generateCardUpsmParams).not.toHaveBeenCalled();
+  });
+
+  it('allows exactly 40 combined list and blackList entries', async () => {
+    const { useCase, getLockSlotUseCase } = makeUseCase();
+    const lockSlotIds = Array.from({ length: 20 }, (_, index) => index + 1);
+
+    await useCase.execute({
+      ...baseDto,
+      lockSlotIds,
+      blackListUids: Array.from({ length: 20 }, (_, index) =>
+        (100 + index).toString(16).padStart(8, '0').toUpperCase(),
+      ),
+    });
+
+    expect(getLockSlotUseCase.execute).toHaveBeenCalledTimes(20);
+    expect(generateCardUpsmParams).toHaveBeenCalled();
+  });
+});

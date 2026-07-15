@@ -17,6 +17,7 @@ import {
 } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { CreateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/create-access-policy/create-access-policy.use-case';
 import { UpdateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/update-access-policy/update-access-policy.use-case';
+import { GetAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/get-access-profile/get-access-profile.use-case';
 import {
   User,
   USER_ENTITY_INCLUDE_ENUM,
@@ -28,6 +29,7 @@ import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-c
 import { ValidationUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
+import { EnsureStaffUserAccessPolicyService } from '../../shared/ensure-staff-user-access-policy.service';
 import {
   StaffGenerateUserAccessCredentialsDto,
   StaffGenerateUserAccessCredentialsResponseDto,
@@ -54,8 +56,10 @@ export class StaffGenerateUserAccessCredentialsUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly getUserUseCase: GetUserUseCase,
+    private readonly ensureStaffUserAccessPolicyService: EnsureStaffUserAccessPolicyService,
     private readonly createAccessPolicyUseCase: CreateAccessPolicyUseCase,
     private readonly updateAccessPolicyUseCase: UpdateAccessPolicyUseCase,
+    private readonly getAccessProfileUseCase: GetAccessProfileUseCase,
     private readonly createAccessCredentialUseCase: CreateAccessCredentialUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
   ) {}
@@ -72,6 +76,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
       createPinCode,
       createPinCodeOffline,
       keycardUid,
+      invalidatePreviousAccessCredentials = false,
     } = dto;
 
     const createPinCodeOnline = createPinCodeOnlineFlag || createPinCode;
@@ -103,7 +108,9 @@ export class StaffGenerateUserAccessCredentialsUseCase {
     }
 
     const user = await this.loadStaffUser(staffUserId);
-    const accessPolicy = await this.ensureAccessPolicyForCredentials(user);
+    const hydratedUser = await this.hydrateAccessProfileIfNeeded(user);
+    const accessPolicy =
+      await this.ensureAccessPolicyForCredentials(hydratedUser);
     const activeSettings = await getActiveSettings(this.getSettingsUseCase);
     const emailLanguage = resolveAccessCredentialEmailLanguage(
       undefined,
@@ -215,6 +222,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
             value: keycardUid.trim(),
             emailLanguage,
+            invalidatePreviousAccessCredentials,
           });
         createdAccessCredentials.push(keycardDataOnLockResponse.data);
         accessCredentialResults.push({
@@ -245,6 +253,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
             keycardUid: keycardUid.trim(),
             emailLanguage,
+            invalidatePreviousAccessCredentials,
           });
         createdAccessCredentials.push(keycardDataOnCardResponse.data);
         accessCredentialResults.push({
@@ -318,39 +327,72 @@ export class StaffGenerateUserAccessCredentialsUseCase {
 
   /**
    * Resolves the access policy used for credential generation.
-   * - INDIVIDUAL: uses existing policy as-is (infrastructure already on the policy).
+   * - Ensures an active policy exists (creates empty INDIVIDUAL when missing).
    * - ACCESS_PROFILE_BASED: syncs infrastructure from the user's access profile.
-   * - Missing policy: creates from profile or an empty INDIVIDUAL policy.
+   * - INDIVIDUAL with access profile but no infrastructure: syncs from profile for credentials.
    */
   private async ensureAccessPolicyForCredentials(
     user: User,
   ): Promise<AccessPolicy> {
-    const existingPolicy = this.resolveActiveOwnedAccessPolicy(user);
+    const hydratedUser = await this.hydrateAccessProfileIfNeeded(user);
+    const policy =
+      await this.ensureStaffUserAccessPolicyService.ensureForUser(hydratedUser);
 
-    if (existingPolicy) {
-      if (this.shouldSyncPolicyFromAccessProfile(user, existingPolicy)) {
-        return this.syncPolicyFromAccessProfile(user, existingPolicy);
-      }
-
-      this.logger.info(
-        'StaffGenerateUserAccessCredentialsUseCase',
-        `Using existing access-policy ${existingPolicy.id} for user ${user.id}`,
-      );
-      return existingPolicy;
+    if (this.shouldSyncPolicyFromAccessProfile(hydratedUser, policy)) {
+      return this.syncPolicyFromAccessProfile(hydratedUser, policy);
     }
 
-    if (user.accessProfileId && user.accessProfile) {
-      return this.createPolicyFromAccessProfile(user);
+    if (this.shouldPopulatePolicyFromAccessProfile(hydratedUser, policy)) {
+      return this.syncPolicyFromAccessProfile(hydratedUser, policy);
     }
 
-    return this.createEmptyIndividualPolicy(user);
+    this.logger.info(
+      'StaffGenerateUserAccessCredentialsUseCase',
+      `Using existing access-policy ${policy.id} for user ${hydratedUser.id}`,
+    );
+    return policy;
   }
 
-  private resolveActiveOwnedAccessPolicy(user: User): AccessPolicy | null {
-    const policies = user.ownedAccessPolicies ?? [];
+  private shouldPopulatePolicyFromAccessProfile(
+    user: User,
+    policy: AccessPolicy,
+  ): boolean {
+    if (!user.accessProfileId || !user.accessProfile) {
+      return false;
+    }
+
+    return !this.policyHasInfrastructure(policy);
+  }
+
+  private policyHasInfrastructure(policy: AccessPolicy): boolean {
     return (
-      policies.find(policy => policy.isActive !== false) ?? policies[0] ?? null
+      (policy.buildingIds?.length ?? 0) > 0 ||
+      (policy.floorIds?.length ?? 0) > 0 ||
+      (policy.spaceIds?.length ?? 0) > 0 ||
+      (policy.subSpaceIds?.length ?? 0) > 0
     );
+  }
+
+  private async hydrateAccessProfileIfNeeded(user: User): Promise<User> {
+    if (!user.accessProfileId || user.accessProfile) {
+      return user;
+    }
+
+    try {
+      const profileResponse = await this.getAccessProfileUseCase.execute({
+        id: user.accessProfileId,
+      });
+      return { ...user, accessProfile: profileResponse.data };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        this.logger.warn(
+          'StaffGenerateUserAccessCredentialsUseCase',
+          `Access profile ${user.accessProfileId} not found for user ${user.id}`,
+        );
+        return user;
+      }
+      throw error;
+    }
   }
 
   private shouldSyncPolicyFromAccessProfile(
@@ -406,27 +448,6 @@ export class StaffGenerateUserAccessCredentialsUseCase {
         validFrom,
         validTo,
         ...infrastructure,
-      });
-
-    return createAccessPolicyResponse.data;
-  }
-
-  private async createEmptyIndividualPolicy(user: User): Promise<AccessPolicy> {
-    this.logger.info(
-      'StaffGenerateUserAccessCredentialsUseCase',
-      `Creating empty INDIVIDUAL access-policy for user ${user.id}`,
-    );
-
-    const { validFrom, validTo } = this.defaultPolicyValidity();
-
-    const createAccessPolicyResponse =
-      await this.createAccessPolicyUseCase.execute({
-        createdById: user.id,
-        ownerId: user.id,
-        type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
-        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-        validFrom,
-        validTo,
       });
 
     return createAccessPolicyResponse.data;

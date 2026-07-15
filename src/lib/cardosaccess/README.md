@@ -24,6 +24,8 @@ CardOSAccess uses two arrays inside each `upkeyList` entry. Do **not** confuse t
 | **`list`** | Lock access rows for the **new** card — one entry per lock slot (MAC, `buildNo`, `floorNo`, `endDate`, …). Grants opening rights on those locks until `endDate`. |
 | **`blackList`** | Physical card UIDs (hex) to **revoke** on those locks when the new card is encoded. Does not grant access. |
 
+**Encoder limit:** CardOSAccess accepts at most **40 combined** `list` + `blackList` rows per upkey entry. `generateCardUpsmParams` and `GET .../cardupsm-params` reject requests above that total (422).
+
 The card being created is **not** listed in either array until it is physically recorded; after encoding, its decimal UID is stored on `AccessKey.value`.
 
 ## `blackList` generation (KEYCARD_OFFLINE)

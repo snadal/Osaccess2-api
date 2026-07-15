@@ -180,12 +180,19 @@ function makeStubs({
       validFrom: Date;
       validTo: Date;
       excludeAccessCredentialId?: number;
+      excludeCardUid?: string;
       extension?: string;
     }) => {
       const blackList =
         await resolveKeycardOfflineBlackListUidsService.resolve(params);
       const entry = findBlackListEntryForCardUid(blackList, params.keycardUid);
-      if (entry) {
+      if (
+        entry &&
+        !(
+          params.excludeCardUid &&
+          findBlackListEntryForCardUid([entry], params.excludeCardUid)
+        )
+      ) {
         throwKeycardUidBlacklistedException(entry);
       }
       return blackList;
@@ -196,6 +203,15 @@ function makeStubs({
   };
   const reconcilePinOnlineCredentialTypeService = {
     execute: jest.fn().mockResolvedValue(undefined),
+  };
+  const deleteAccessCredentialUseCase = {
+    execute: jest.fn().mockResolvedValue({ data: { message: 'deleted' } }),
+  };
+  const getAccessCredentialUseCase = {
+    execute: jest.fn().mockResolvedValue({ data: { id: 1, keys: [] } }),
+  };
+  const lookupAccessKeyByCardUidService = {
+    findByCardUid: jest.fn().mockResolvedValue(null),
   };
 
   const repo = {
@@ -240,6 +256,9 @@ function makeStubs({
     resolveKeycardOfflineBlackListUidsService as any,
     sendAccessCredentialPinEmailUseCase as any,
     reconcilePinOnlineCredentialTypeService as any,
+    deleteAccessCredentialUseCase as any,
+    getAccessCredentialUseCase as any,
+    lookupAccessKeyByCardUidService as any,
   );
 
   return {
@@ -256,6 +275,9 @@ function makeStubs({
     resolveKeycardOfflineBlackListUidsService,
     sendAccessCredentialPinEmailUseCase,
     reconcilePinOnlineCredentialTypeService,
+    deleteAccessCredentialUseCase,
+    getAccessCredentialUseCase,
+    lookupAccessKeyByCardUidService,
   };
 }
 
@@ -287,6 +309,9 @@ describe('CreateAccessCredentialUseCase — required fields', () => {
       { resolve: jest.fn() } as any,
       { execute: jest.fn() } as any,
       { execute: jest.fn() } as any,
+      { execute: jest.fn() } as any,
+      { execute: jest.fn() } as any,
+      { findByCardUid: jest.fn() } as any,
     );
     await expect(ucNoUser.execute(BASE_DTO)).rejects.toThrow(
       BadRequestException,
@@ -803,19 +828,39 @@ describe('CreateAccessCredentialUseCase — optional flags/logging', () => {
     );
   });
 
-  it('logs debug when invalidatePreviousAccessCredentials is true', async () => {
-    const { useCase } = makeStubs();
+  it('deletes previous active keycard credentials when invalidatePreviousAccessCredentials is true', async () => {
+    const existingKeycard = {
+      id: 55,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+      isActive: true,
+    };
+    const {
+      useCase,
+      deleteAccessCredentialUseCase,
+      getAccessCredentialUseCase,
+    } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        accessCredentials: [existingKeycard],
+      }),
+    });
+    getAccessCredentialUseCase.execute.mockResolvedValue({
+      data: {
+        ...existingKeycard,
+        keys: [{ id: 1, value: '9999999999', isRecorded: true }],
+      },
+    });
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
     await useCase.execute({
       ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+      keycardUid: '1234567890',
       invalidatePreviousAccessCredentials: true,
     });
 
-    expect(mockLogger.debug).toHaveBeenCalledWith(
-      'CreateAccessCredentialUseCase',
-      'Previous access-credentials invalidation not implemented',
-    );
+    expect(deleteAccessCredentialUseCase.execute).toHaveBeenCalledWith({
+      id: 55,
+    });
   });
 });
 

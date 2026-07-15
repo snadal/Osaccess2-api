@@ -9,6 +9,7 @@ import { SESModule } from 'src/modules/integrations/aws/ses/ses.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
+import { EnsureStaffUserAccessPolicyService } from './shared/ensure-staff-user-access-policy.service';
 import { StaffCreateUserController } from './use-cases/staff-create-user/staff-create-user.controller';
 import { StaffCreateUserUseCase } from './use-cases/staff-create-user/staff-create-user.use-case';
 import { StaffDeleteUserController } from './use-cases/staff-delete-user/staff-delete-user.controller';
@@ -46,6 +47,7 @@ import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-upda
     StaffDeleteUserController,
   ],
   providers: [
+    EnsureStaffUserAccessPolicyService,
     StaffGenerateUserAccessCredentialsUseCase,
     StaffGetUserUseCase,
     StaffListUsersUseCase,
@@ -55,6 +57,7 @@ import { StaffUpdateUserUseCase } from './use-cases/staff-update-user/staff-upda
     StaffDeleteUserUseCase,
   ],
   exports: [
+    EnsureStaffUserAccessPolicyService,
     StaffGenerateUserAccessCredentialsUseCase,
     StaffGetUserUseCase,
     StaffListUsersUseCase,

@@ -6,6 +6,9 @@
 
 - feature/153. **KEYCARD_OFFLINE CardOSAccess `blackList`:** new offline keycards embed hex UIDs of prior **recorded** cards to revoke on the same locks. Each UID uses its source stay `validTo` as `blackList` `endDate` (duplicate UIDs → latest `validTo`). Pure lib support (`GenerateCardUpsmParamsInput.blackList`, `excludeBlackListUids`), optional `GET .../cardupsm-params?blackListUids=` + `excludeCardUid`, and automatic resolution via `ResolveKeycardOfflineBlackListUidsService` (active + invalidated keys; credential or policy space scope). **`KEYCARD_UID_BLACKLISTED` (422):** `extensions.code` + `extensions.blockedUntil`; `assertCardUidNotBlacklisted()` on the resolver.
 - feature/153. **Utils:** `card-uid-to-hex.util.ts`, `resolve-access-scope-ids.util.ts`; typed UPSM entries and `normalizeCardUidToHex` / `excludeUidsFromBlackList` in `generate-card-upsm-params.lib.ts`.
+- feature/153. **Staff access policy provisioning:** `EnsureStaffUserAccessPolicyService` guarantees every staff user has an active policy (creates empty **INDIVIDUAL** when missing). Used on staff create, update, and generate credentials.
+- feature/153. **CardUPSM entry limit:** at most **40 combined** `upkeyList` + `blackList` rows per encode (`CARD_UPSM_MAX_UPKEY_LIST_AND_BLACKLIST_ENTRIES`); early 422 in `get-cardupsm-params` with warn log.
+- feature/153. **Utils:** `card-uids-match.util.ts`, `active-keycard-credentials.util.ts`, `existing-keycard-credential-error.util.ts`, `access-credential-matches-card-uid.util.ts`.
 - feature/153. **Docs:** [`src/lib/cardosaccess/README.md`](src/lib/cardosaccess/README.md) — UPSM `list` vs `blackList`, encode-time same-card exclusion, multi-reservation worked example, known limitations.
 - feature/153. **Tests:** `generate-card-upsm-params.lib.spec.ts`, `resolve-keycard-offline-blacklist-uids.service.spec.ts`, `get-cardupsm-params.use-case.spec.ts`, `card-uid-to-hex.util.spec.ts`, `create-keycard-offline.use-case.spec.ts`, `create-access-credential.use-case.spec.ts`, `resolve-access-scope-ids.util.spec.ts`.
 
@@ -16,7 +19,9 @@
 
 ### Fixed
 
-- feature/153. **KEYCARD_OFFLINE UID validation order:** `GenerateHotelCheckInUseCase` validates `keycardUid` against the resolved `blackList` **before** creating the guest, access-policy, or invalidating conflicting reservations — a blocked card no longer triggers auto-cancellation of overlapping stays. `CreateAccessCredentialUseCase` validates before persisting the credential row (no orphan credentials on 422). `UnprocessableEntityException` (`KEYCARD_UID_BLACKLISTED`) propagates from hotel check-in and staff credential generation instead of being swallowed as partial success.
+- feature/153. **Staff generate credentials — access policy resolution:** ignores inactive or missing embedded policies (e.g. admin/root legacy rows), verifies policy via GET, lists by owner as fallback, and creates a new INDIVIDUAL or profile-based policy when none is active.
+- feature/153. **Staff always has access policy:** create staff always provisions empty INDIVIDUAL policy; update staff ensures active policy on save; generate credentials syncs profile infrastructure when policy is empty.
+- feature/153. **Staff single keycard:** `CreateAccessCredentialUseCase` enforces one active KEYCARD_OFFLINE/ONLINE per policy — **422 `EXISTING_KEYCARD_CREDENTIAL`** unless `invalidatePreviousAccessCredentials=true`. Same-card re-issue skips blacklist self-block.
 - feature/153. **KEYCARD_OFFLINE `blackList` resolver:** includes still-**active** recorded keys with overlapping validity (not only invalidated rows) and matches spaces on credential **or** access policy — fixes hotel check-in where the conflicting policy delete had no access-key rows but the physical UID remained active elsewhere.
 - feature/153. **Same-card re-issue:** `excludeBlackListUids` / `excludeCardUid` on UPSM generation; web client filters `blackList` at encode time when the reader UID is known (see `osaccess2-web`).
 
@@ -30,7 +35,9 @@
 - feature/154. **Docs:** `ACCESS-CREDENTIALS.md` — mixed PIN online/offline key types and delete routing.
 
 - feature/153. **KEYCARD_OFFLINE create flow:** invalidation of previous physical cards happens at **credential create** (UPSM `blackList`), not in `DeleteKeycardOfflineUseCase`.
+- feature/153. **CardUPSM validation:** replaced lock-slot-only cap with combined `list` + `blackList` limit (see Added).
 - feature/153. **Docs:** `ACCESS-CREDENTIALS.md`, `HOTEL-CHECK-IN.md` — blackList behaviour, `KEYCARD_UID_BLACKLISTED`, hotel conflict ordering, and early UID validation.
+- feature/153. **Docs:** [`src/lib/cardosaccess/README.md`](src/lib/cardosaccess/README.md) — 40-entry encoder limit.
 
 - feature/154. **Card UID lookup endpoints:** hotel and staff `lookup-by-card-uid` use `LookupAccessKeyByCardUidService` instead of exact `value` match only (fixes cards stored as hex or offline-encoded decimal UIDs).
 - feature/154. **Card UID lookup — latest key:** when a physical card UID was reused, lookup returns the most recently recorded/updated access key (not the oldest active online key).

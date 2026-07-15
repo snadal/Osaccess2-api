@@ -86,6 +86,18 @@ export class StaffGenerateUserAccessCredentialsDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   createPinCodeOffline?: boolean = false;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'When creating a keycard credential, soft-delete the previous active keycard credential on the user policy before creating the new one.',
+    example: false,
+    default: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  invalidatePreviousAccessCredentials?: boolean = false;
 }
 
 export interface AccessCredentialResultResponse {

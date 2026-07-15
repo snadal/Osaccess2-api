@@ -22,6 +22,7 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
+import { EnsureStaffUserAccessPolicyService } from '../../shared/ensure-staff-user-access-policy.service';
 import { sendStaffOsaccessAccountCredentialsEmail } from '../../utils/send-staff-osaccess-account-credentials-email.util';
 import { StaffUpdateUserDto } from './staff-update-user.dto';
 
@@ -40,6 +41,7 @@ export class StaffUpdateUserUseCase {
     private readonly postSESSendEmailUseCase: PostSESSendEmailUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly logger: ConsoleLoggerService,
+    private readonly ensureStaffUserAccessPolicyService: EnsureStaffUserAccessPolicyService,
   ) {}
 
   async execute(
@@ -91,7 +93,7 @@ export class StaffUpdateUserUseCase {
     const updateResponse = await this.updateUserUseCase.execute(updateFields);
 
     if (!trimmedPassword) {
-      return updateResponse;
+      return this.attachEnsuredAccessPolicy(updateResponse.data);
     }
 
     const email = (dto.email ?? user.email).trim();
@@ -137,6 +139,20 @@ export class StaffUpdateUserUseCase {
       );
     }
 
-    return updateResponse;
+    return this.attachEnsuredAccessPolicy(updateResponse.data);
+  }
+
+  private async attachEnsuredAccessPolicy(
+    user: User,
+  ): Promise<CommonSingleResponseDto<User>> {
+    const accessPolicy =
+      await this.ensureStaffUserAccessPolicyService.ensureForUser(user);
+
+    return {
+      data: {
+        ...user,
+        ownedAccessPolicies: [accessPolicy],
+      },
+    };
   }
 }

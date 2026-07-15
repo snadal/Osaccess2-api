@@ -7,6 +7,7 @@ import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/acce
 import { ACCESS_POLICY_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
+import { EnsureStaffUserAccessPolicyService } from '../../shared/ensure-staff-user-access-policy.service';
 import { StaffGenerateUserAccessCredentialsUseCase } from './staff-generate-user-access-credentials.use-case';
 
 /**
@@ -117,8 +118,30 @@ function makeUseCase({
     execute: jest.fn().mockResolvedValue({ data: createdPolicy }),
   };
 
+  const getAccessPolicyUseCase = {
+    execute: jest.fn().mockImplementation(async ({ id }: { id: number }) => {
+      const embedded = staffUser.ownedAccessPolicies?.find(
+        (policy: { id: number }) => policy.id === id,
+      );
+      if (embedded) {
+        return { data: embedded };
+      }
+      throw new NotFoundException(`AccessPolicy ${id} not found`);
+    }),
+  };
+
+  const listAccessPolicyUseCase = {
+    execute: jest.fn().mockResolvedValue({ data: [] }),
+  };
+
   const updateAccessPolicyUseCase = {
     execute: jest.fn().mockResolvedValue({ data: updatedPolicy }),
+  };
+
+  const getAccessProfileUseCase = {
+    execute: jest.fn().mockResolvedValue({
+      data: staffUser.accessProfile ?? makeAccessProfile(),
+    }),
   };
 
   const createAccessCredentialUseCase = {
@@ -144,11 +167,24 @@ function makeUseCase({
     }),
   };
 
+  const requestContext = { currentUser: { id: staffUser.id } };
+
+  const ensureStaffUserAccessPolicyService =
+    new EnsureStaffUserAccessPolicyService(
+      mockLogger,
+      requestContext as any,
+      createAccessPolicyUseCase as any,
+      getAccessPolicyUseCase as any,
+      listAccessPolicyUseCase as any,
+    );
+
   const useCase = new StaffGenerateUserAccessCredentialsUseCase(
     mockLogger,
     getUserUseCase as any,
+    ensureStaffUserAccessPolicyService,
     createAccessPolicyUseCase as any,
     updateAccessPolicyUseCase as any,
+    getAccessProfileUseCase as any,
     createAccessCredentialUseCase as any,
     getSettingsUseCase as any,
   );
@@ -157,6 +193,8 @@ function makeUseCase({
     useCase,
     getUserUseCase,
     createAccessPolicyUseCase,
+    getAccessPolicyUseCase,
+    listAccessPolicyUseCase,
     updateAccessPolicyUseCase,
     createAccessCredentialUseCase,
   };
@@ -301,6 +339,7 @@ describe('StaffGenerateUserAccessCredentialsUseCase — access policy creation',
     const individualPolicy = makePolicy({
       id: 30,
       type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+      isActive: true,
     });
     const user = makeStaffUser({
       accessProfileId: null,
@@ -314,6 +353,53 @@ describe('StaffGenerateUserAccessCredentialsUseCase — access policy creation',
 
     expect(updateAccessPolicyUseCase.execute).not.toHaveBeenCalled();
     expect(createAccessPolicyUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('creates a new policy when embedded owned policy is inactive', async () => {
+    const inactivePolicy = makePolicy({
+      id: 57,
+      isActive: false,
+      type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+    });
+    const user = makeStaffUser({
+      accessProfileId: null,
+      accessProfile: null,
+      ownedAccessPolicies: [inactivePolicy],
+    });
+    const { useCase, createAccessPolicyUseCase } = makeUseCase({
+      staffUser: user,
+    });
+
+    await useCase.execute(BASE_DTO);
+
+    expect(createAccessPolicyUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ownerId: user.id,
+        type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+      }),
+    );
+  });
+
+  it('creates a new policy when embedded policy id is not loadable', async () => {
+    const stalePolicy = makePolicy({
+      id: 70,
+      isActive: true,
+      type: ACCESS_POLICY_ENTITY_TYPE_ENUM.INDIVIDUAL,
+    });
+    const user = makeStaffUser({
+      accessProfileId: null,
+      accessProfile: null,
+      ownedAccessPolicies: [stalePolicy],
+    });
+    const { useCase, getAccessPolicyUseCase, createAccessPolicyUseCase } =
+      makeUseCase({ staffUser: user });
+    getAccessPolicyUseCase.execute.mockRejectedValueOnce(
+      new NotFoundException('AccessPolicy 70 not found'),
+    );
+
+    await useCase.execute(BASE_DTO);
+
+    expect(createAccessPolicyUseCase.execute).toHaveBeenCalled();
   });
 
   it('rethrows error when updateAccessPolicy fails with non-NotFoundException', async () => {
@@ -499,8 +585,13 @@ describe('StaffGenerateUserAccessCredentialsUseCase — response', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('returns accessPolicy and accessCredentials in response', async () => {
-    const policy = makePolicy({ id: 20 });
-    const { useCase } = makeUseCase({ createdPolicy: policy });
+    const policy = makePolicy({ id: 20, buildingIds: [1] });
+    const user = makeStaffUser({
+      accessProfileId: null,
+      accessProfile: null,
+      ownedAccessPolicies: [policy],
+    });
+    const { useCase } = makeUseCase({ staffUser: user, createdPolicy: policy });
     const result = await useCase.execute({
       userId: 1,
       createMobileKey: true,

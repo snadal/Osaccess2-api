@@ -13,6 +13,9 @@ export class CardUpsmParamsError extends Error {
   }
 }
 
+/** CardOSAccess encoder limit: combined `list` + `blackList` rows per upkey entry. */
+export const CARD_UPSM_MAX_UPKEY_LIST_AND_BLACKLIST_ENTRIES = 40;
+
 // ---------------------------------------------------------------------------
 // Interfaces
 // ---------------------------------------------------------------------------
@@ -172,6 +175,11 @@ export function generateCardUpsmParams(
     excludeBlackListUids,
   );
 
+  assertCardUpsmUpkeyListAndBlackListEntryLimit(
+    lockSlots.length,
+    normalizedBlackList.length,
+  );
+
   const { hotelInfo, icKey } = resolveHotelInfo(tenant);
 
   return {
@@ -281,6 +289,34 @@ export function excludeUidsFromBlackList(
   }
 
   return entries.filter(entry => !excluded.has(normalizeHexUid(entry.uid)));
+}
+
+/** Counts blackList rows after normalization and exclude-card filtering. */
+export function resolveEffectiveBlackListEntryCount(
+  blackList: CardUpsmBlackListInputEntry[] | undefined | null,
+  excludeBlackListUids?: string[],
+): number {
+  if (!blackList?.length) {
+    return 0;
+  }
+
+  return excludeUidsFromBlackList(
+    validateBlackList(blackList),
+    excludeBlackListUids,
+  ).length;
+}
+
+/** Throws when combined upkey `list` + `blackList` rows exceed the CardOSAccess limit. */
+export function assertCardUpsmUpkeyListAndBlackListEntryLimit(
+  listCount: number,
+  blackListCount: number,
+): void {
+  const total = listCount + blackListCount;
+  if (total > CARD_UPSM_MAX_UPKEY_LIST_AND_BLACKLIST_ENTRIES) {
+    throw new CardUpsmParamsError(
+      `CardUPSM supports at most ${CARD_UPSM_MAX_UPKEY_LIST_AND_BLACKLIST_ENTRIES} combined upkey list and blackList entries (got ${listCount} lock slot(s) + ${blackListCount} blackList UID(s) = ${total}). Reduce lock slots or revoked card UIDs.`,
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

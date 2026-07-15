@@ -14,6 +14,7 @@ import { Repository } from 'typeorm';
 
 import { AccessKey } from '../entities/access-key.entity';
 import { cardUidValueToHex } from './card-uid-to-hex.util';
+import { cardUidsMatch } from './card-uids-match.util';
 
 export interface ResolveKeycardOfflineBlackListUidsParams {
   spaceIds: number[];
@@ -169,9 +170,14 @@ export class ResolveKeycardOfflineBlackListUidsService {
    * Returns the resolved blackList for reuse (e.g. UPSM generation).
    */
   async assertCardUidNotBlacklisted(
-    params: ResolveKeycardOfflineBlackListUidsParams & { keycardUid: string },
+    params: ResolveKeycardOfflineBlackListUidsParams & {
+      keycardUid: string;
+      /** Same physical card being re-issued — do not treat as blocked. */
+      excludeCardUid?: string;
+    },
   ): Promise<CardUpsmBlackListInputEntry[]> {
     const cardUid = params.keycardUid.trim();
+    const excludeCardUid = params.excludeCardUid?.trim();
     const blackList = await this.resolve(params);
 
     if (!cardUid) {
@@ -180,6 +186,14 @@ export class ResolveKeycardOfflineBlackListUidsService {
 
     const blacklistedEntry = findBlackListEntryForCardUid(blackList, cardUid);
     if (blacklistedEntry) {
+      if (
+        excludeCardUid &&
+        cardUidsMatch(blacklistedEntry.uid, excludeCardUid) &&
+        cardUidsMatch(cardUid, excludeCardUid)
+      ) {
+        return blackList;
+      }
+
       throwKeycardUidBlacklistedException(blacklistedEntry);
     }
 

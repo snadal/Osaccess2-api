@@ -6,11 +6,14 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  assertCardUpsmUpkeyListAndBlackListEntryLimit,
+  CARD_UPSM_MAX_UPKEY_LIST_AND_BLACKLIST_ENTRIES,
   CardUpsmBlackListEntry,
   CardUpsmLockListEntry,
   CardUpsmParamsError,
   generateCardUpsmParams,
   GenerateCardUpsmParamsOutput,
+  resolveEffectiveBlackListEntryCount,
 } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
@@ -68,10 +71,41 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
           'No lock slots provided, assuming zone/floor approach - not implemented',
         );
       }
-      if (lockSlotIds.length > 40) {
-        throw new NotFoundException(
-          'Too many lockSlotIds provided. Maximum 40 lockSlots allowed per request.',
+
+      const blackList =
+        resolvedBlackList ??
+        (blackListUids?.length > 0
+          ? blackListUids.map(uid => ({ uid, validTo }))
+          : undefined);
+
+      let blackListEntryCount = 0;
+      try {
+        blackListEntryCount = resolveEffectiveBlackListEntryCount(
+          blackList,
+          excludeCardUid ? [excludeCardUid] : undefined,
         );
+      } catch (error) {
+        if (error instanceof CardUpsmParamsError) {
+          throw new UnprocessableEntityException(error.message);
+        }
+        throw error;
+      }
+
+      try {
+        assertCardUpsmUpkeyListAndBlackListEntryLimit(
+          lockSlotIds.length,
+          blackListEntryCount,
+        );
+      } catch (error) {
+        if (error instanceof CardUpsmParamsError) {
+          const total = lockSlotIds.length + blackListEntryCount;
+          this.logger.warn(
+            'GetCardOsAccessCardUpsmParamsUseCase',
+            `CardUPSM entry limit exceeded: ${lockSlotIds.length} lock slot(s) + ${blackListEntryCount} blackList UID(s) = ${total} (max ${CARD_UPSM_MAX_UPKEY_LIST_AND_BLACKLIST_ENTRIES}).`,
+          );
+          throw new UnprocessableEntityException(error.message);
+        }
+        throw error;
       }
 
       const invalidIds = lockSlotIds.filter(
@@ -150,15 +184,11 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         })}`,
       );
 
-      const blackList =
-        resolvedBlackList ??
-        (blackListUids?.length > 0
-          ? blackListUids.map(uid => ({ uid, validTo }))
-          : undefined);
+      const blackListForGeneration = blackList;
 
       const result = generateCardUpsmParams({
         lockSlots,
-        blackList,
+        blackList: blackListForGeneration,
         excludeBlackListUids: excludeCardUid ? [excludeCardUid] : undefined,
         tenant,
         cardEncoderSectors: activeSettings.cardEncoderSectors,

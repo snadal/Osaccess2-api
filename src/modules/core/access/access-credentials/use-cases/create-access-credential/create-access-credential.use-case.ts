@@ -5,9 +5,14 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { CardUpsmBlackListInputEntry } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
+import {
+  CardUpsmBlackListInputEntry,
+  excludeUidsFromBlackList,
+} from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { settingsUseOnlineAccessQueues } from 'src/modules/core/access/access-keys/shared/access-key-online-provisioning.util';
+import { cardUidsMatch } from 'src/modules/core/access/access-keys/shared/card-uids-match.util';
+import { LookupAccessKeyByCardUidService } from 'src/modules/core/access/access-keys/shared/lookup-access-key-by-card-uid.service';
 import { ReconcilePinOnlineCredentialTypeService } from 'src/modules/core/access/access-keys/shared/reconcile-pin-online-credential-type.service';
 import { ResolveKeycardOfflineBlackListUidsService } from 'src/modules/core/access/access-keys/shared/resolve-keycard-offline-blacklist-uids.service';
 import { CreateAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/create-access-key/create-access-key.use-case';
@@ -40,6 +45,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import {
+  ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM,
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   AccessCredential,
 } from '../../entities/access-credential.entity';
@@ -47,12 +53,20 @@ import {
   isAccessCredentialTypeExtensionEnabled,
   SUPPORTED_ACCESS_CREDENTIAL_TYPES,
 } from '../../shared/access-credential-extension.util';
+import { accessCredentialMatchesCardUid } from '../../shared/access-credential-matches-card-uid.util';
 import {
   resolvePinEmailRecipientName,
   shouldSendPinEmailImmediately,
 } from '../../shared/access-credential-pin-email.util';
+import {
+  findActiveKeycardCredentials,
+  isKeycardAccessCredentialType,
+} from '../../shared/active-keycard-credentials.util';
+import { throwExistingKeycardCredentialException } from '../../shared/existing-keycard-credential-error.util';
 import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
 import { resolveAccessScopeIds } from '../../shared/resolve-access-scope-ids.util';
+import { DeleteAccessCredentialUseCase } from '../delete-access-credential/delete-access-credential.use-case';
+import { GetAccessCredentialUseCase } from '../get-access-credential/get-access-credential.use-case';
 import { SendAccessCredentialPinEmailUseCase } from '../send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { CreateAccessCredentialDto } from './create-access-credential.dto';
 
@@ -87,6 +101,9 @@ export class CreateAccessCredentialUseCase {
     private readonly resolveKeycardOfflineBlackListUidsService: ResolveKeycardOfflineBlackListUidsService,
     private readonly sendAccessCredentialPinEmailUseCase: SendAccessCredentialPinEmailUseCase,
     private readonly reconcilePinOnlineCredentialTypeService: ReconcilePinOnlineCredentialTypeService,
+    private readonly deleteAccessCredentialUseCase: DeleteAccessCredentialUseCase,
+    private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
+    private readonly lookupAccessKeyByCardUidService: LookupAccessKeyByCardUidService,
   ) {}
 
   async execute(
@@ -101,6 +118,11 @@ export class CreateAccessCredentialUseCase {
       phoneNumber = null,
       emailLanguage = null,
       invalidatePreviousAccessCredentials = false,
+    } = createAccessCredentialDto;
+
+    const {
+      skipWarningForInvalidLockSlots: _skipInvalidLockSlots,
+      skipWarningForSameAccessKeyCardUID = false,
     } = createAccessCredentialDto;
 
     const extensionSettings = await getActiveSettings(this.getSettingsUseCase);
@@ -214,6 +236,25 @@ export class CreateAccessCredentialUseCase {
     }
 
     let keycardOfflineBlackList: CardUpsmBlackListInputEntry[] | undefined;
+    let excludeSameCardUidFromBlackList: string | undefined;
+
+    const submittedCardUid = this.resolveSubmittedKeycardUid(
+      type,
+      keycardUid,
+      value,
+    );
+
+    if (isKeycardAccessCredentialType(type) && submittedCardUid) {
+      const keycardResolution = await this.resolveKeycardCredentialConflict({
+        accessPolicy,
+        submittedCardUid,
+        invalidatePreviousAccessCredentials,
+        skipWarningForSameAccessKeyCardUID,
+        extension: accessPolicy.extension,
+      });
+      excludeSameCardUidFromBlackList =
+        keycardResolution.excludeSameCardUidFromBlackList;
+    }
 
     if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
       const cardUidForValidation = keycardUid?.trim();
@@ -232,8 +273,16 @@ export class CreateAccessCredentialUseCase {
             validTo: accessPolicy.validTo,
             extension: accessPolicy.extension,
             keycardUid: cardUidForValidation,
+            excludeCardUid: excludeSameCardUidFromBlackList,
           },
         );
+
+      if (excludeSameCardUidFromBlackList) {
+        keycardOfflineBlackList = excludeUidsFromBlackList(
+          keycardOfflineBlackList,
+          [excludeSameCardUidFromBlackList],
+        );
+      }
     }
 
     // Create and save AccessCredential
@@ -245,8 +294,8 @@ export class CreateAccessCredentialUseCase {
       email: _email,
       phoneNumber: _phoneNumber,
       value: _value,
-      skipWarningForInvalidLockSlots: _skipInvalidLockSlots,
-      skipWarningForSameAccessKeyCardUID: _skipDuplicateCardUid,
+      skipWarningForInvalidLockSlots: _skipInvalidLockSlotsFromDto,
+      skipWarningForSameAccessKeyCardUID: _skipDuplicateCardUidFromDto,
       ...credentialEntityFields
     } = createAccessCredentialDto;
 
@@ -483,15 +532,139 @@ export class CreateAccessCredentialUseCase {
       );
     }
 
-    // TODO: Implement previous accessCredentials invalidation
-    if (invalidatePreviousAccessCredentials) {
-      this.logger.debug(
-        'CreateAccessCredentialUseCase',
-        'Previous access-credentials invalidation not implemented',
+    return { data: savedAccessCredential };
+  }
+
+  private resolveSubmittedKeycardUid(
+    type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
+    keycardUidValue: string | null,
+    credentialValue: string | null,
+  ): string | null {
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
+      return keycardUidValue?.trim() || null;
+    }
+
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE) {
+      return credentialValue?.trim() || null;
+    }
+
+    return null;
+  }
+
+  private async loadActiveKeycardCredentialsWithKeys(
+    accessPolicy: AccessPolicy,
+  ): Promise<AccessCredential[]> {
+    const activeKeycards = findActiveKeycardCredentials(
+      accessPolicy.accessCredentials,
+    );
+    const hydrated: AccessCredential[] = [];
+
+    for (const credential of activeKeycards) {
+      if (credential.id === null || credential.id === undefined) {
+        continue;
+      }
+
+      const response = await this.getAccessCredentialUseCase.execute({
+        id: credential.id,
+        includeRelations: [ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM.ACCESS_KEYS],
+      });
+      hydrated.push(response.data);
+    }
+
+    return hydrated;
+  }
+
+  private async resolveKeycardCredentialConflict(params: {
+    accessPolicy: AccessPolicy;
+    submittedCardUid: string;
+    invalidatePreviousAccessCredentials: boolean;
+    skipWarningForSameAccessKeyCardUID: boolean;
+    extension?: SETTINGS_ENTITY_EXTENSION_LIST_ENUM | null;
+  }): Promise<{ excludeSameCardUidFromBlackList?: string }> {
+    const {
+      accessPolicy,
+      submittedCardUid,
+      invalidatePreviousAccessCredentials,
+      skipWarningForSameAccessKeyCardUID,
+      extension,
+    } = params;
+
+    const policyOwnerId =
+      accessPolicy.ownerId ?? accessPolicy.owner?.id ?? null;
+
+    if (extension && !skipWarningForSameAccessKeyCardUID) {
+      const existingKey =
+        await this.lookupAccessKeyByCardUidService.findByCardUid({
+          cardUid: submittedCardUid,
+          extension,
+        });
+      const existingOwnerId =
+        existingKey?.accessCredential?.accessPolicy?.ownerId ??
+        existingKey?.accessCredential?.accessPolicy?.owner?.id ??
+        null;
+
+      if (
+        existingKey &&
+        existingOwnerId !== null &&
+        existingOwnerId !== undefined &&
+        policyOwnerId !== null &&
+        policyOwnerId !== undefined &&
+        existingOwnerId !== policyOwnerId
+      ) {
+        throw new UnprocessableEntityException(
+          'This card UID is already assigned to another active access key.',
+        );
+      }
+
+      if (
+        existingKey &&
+        policyOwnerId !== null &&
+        policyOwnerId !== undefined &&
+        existingOwnerId === policyOwnerId &&
+        cardUidsMatch(existingKey.value, submittedCardUid)
+      ) {
+        return { excludeSameCardUidFromBlackList: submittedCardUid };
+      }
+    }
+
+    const activeKeycards =
+      await this.loadActiveKeycardCredentialsWithKeys(accessPolicy);
+
+    const isSameUidReissue = activeKeycards.some(credential =>
+      accessCredentialMatchesCardUid(credential, submittedCardUid),
+    );
+
+    if (isSameUidReissue) {
+      for (const credential of activeKeycards) {
+        if (credential.id !== null && credential.id !== undefined) {
+          await this.deleteAccessCredentialUseCase.execute({
+            id: credential.id,
+          });
+        }
+      }
+
+      return { excludeSameCardUidFromBlackList: submittedCardUid };
+    }
+
+    if (activeKeycards.length === 0) {
+      return {};
+    }
+
+    if (!invalidatePreviousAccessCredentials) {
+      throwExistingKeycardCredentialException(
+        activeKeycards
+          .map(credential => credential.id)
+          .filter((id): id is number => id !== null && id !== undefined),
       );
     }
 
-    return { data: savedAccessCredential };
+    for (const credential of activeKeycards) {
+      if (credential.id !== null && credential.id !== undefined) {
+        await this.deleteAccessCredentialUseCase.execute({ id: credential.id });
+      }
+    }
+
+    return {};
   }
 
   /**

@@ -731,6 +731,65 @@ describe('generateCardUpsmParams — blackList validation', () => {
   });
 });
 
+describe('generateCardUpsmParams — list + blackList entry limit', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  function makeLockSlots(count: number) {
+    return Array.from({ length: count }, (_, index) => makeLockSlot(index + 1));
+  }
+
+  function makeBlackList(count: number) {
+    return Array.from({ length: count }, (_, index) => ({
+      uid: (index + 1).toString(16).padStart(8, '0').toUpperCase(),
+      validTo: FUTURE_TO,
+    }));
+  }
+
+  it('allows exactly 40 combined list and blackList entries', () => {
+    const result = generateCardUpsmParams(
+      makeInput({
+        lockSlots: makeLockSlots(25),
+        blackList: makeBlackList(15),
+      }),
+    );
+
+    expect(result.upkeyList[0].list).toHaveLength(25);
+    expect(result.upkeyList[0].blackList).toHaveLength(15);
+  });
+
+  it('throws when combined list and blackList entries exceed 40', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          lockSlots: makeLockSlots(25),
+          blackList: makeBlackList(16),
+        }),
+      ),
+    ).toThrow(/at most 40 combined upkey list and blackList entries/);
+  });
+
+  it('counts blackList after excludeBlackListUids for the limit', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          lockSlots: makeLockSlots(40),
+          blackList: [{ uid: '8D18DFF0', validTo: FUTURE_TO }],
+          excludeBlackListUids: ['8D18DFF0'],
+        }),
+      ),
+    ).not.toThrow();
+
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          lockSlots: makeLockSlots(40),
+          blackList: [{ uid: 'AABBCCDD', validTo: FUTURE_TO }],
+        }),
+      ),
+    ).toThrow(/at most 40 combined upkey list and blackList entries/);
+  });
+});
+
 // ── CardUpsmParamsError ───────────────────────────────────────────────────────
 
 describe('CardUpsmParamsError', () => {
