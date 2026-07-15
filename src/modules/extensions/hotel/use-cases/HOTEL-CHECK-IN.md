@@ -99,7 +99,7 @@ When check-in confirms conflict resolution (`invalidateConflictingAccessPolicies
 ### Physical card encoding (web)
 
 1. Check-in returns UPSM JSON in `keyResult` / `AccessKey.value` (includes `blackList` when applicable).
-2. `CardRecordingAssistant` polls the reader for the card UID, then calls `excludeCardUidFromUpsmKeyResult()` on the cached payload (in-memory — no second OSAccess API call).
-3. Filtered payload is sent to CardOSAccess `POST /card/cardupsm`; on success the UID is persisted on the access key.
+2. **Before check-in:** the web client reads the card UID and sends it as `keycardUid`. The API rejects the request if that UID appears in the resolved `blackList` (e.g. cancelled card still blocked on the lock until its source `validTo`). This validation runs **before** creating the guest, access-policy, or invalidating conflicting reservations — a blocked card never triggers auto-cancellation of overlapping stays.
+3. `CardRecordingAssistant` encodes immediately with the pre-read UID — no second reader poll; UPSM is sent to CardOSAccess `POST /card/cardupsm` as returned by the API; on success the UID is persisted on the access key.
 
 See the multi-reservation table and limitation list in [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md).

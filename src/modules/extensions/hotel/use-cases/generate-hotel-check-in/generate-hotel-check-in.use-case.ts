@@ -31,6 +31,7 @@ import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organizati
 import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
 import { SETTINGS_DEFAULTS } from 'src/modules/core/organization/settings/shared/settings-defaults.util';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
+import { ResolveKeycardOfflineBlackListUidsService } from 'src/modules/core/access/access-keys/shared/resolve-keycard-offline-blacklist-uids.service';
 import { GenerateHotelCheckInDto } from 'src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.dto';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -47,6 +48,7 @@ export class GenerateHotelCheckInUseCase {
     private readonly createAccessCredentialUseCase: CreateAccessCredentialUseCase,
     private readonly listUsersUseCase: ListUsersUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
+    private readonly resolveKeycardOfflineBlackListUidsService: ResolveKeycardOfflineBlackListUidsService,
   ) {}
 
   async execute(
@@ -128,6 +130,22 @@ export class GenerateHotelCheckInUseCase {
     if (spaces.length === 0 && subSpaces.length === 0) {
       throw new UnprocessableEntityException(
         `Spaces or SubSpaces provided are not valid. Please provide at least one space or sub space. `,
+      );
+    }
+
+    const requestsKeycardOffline = accessCredentialTypes.includes(
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+    );
+    if (requestsKeycardOffline && keycardUid?.trim()) {
+      await this.resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted(
+        {
+          spaceIds: spaceIds ?? [],
+          subSpaceIds: subSpaceIds ?? [],
+          validFrom,
+          validTo,
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+          keycardUid: keycardUid.trim(),
+        },
       );
     }
 
@@ -256,7 +274,8 @@ export class GenerateHotelCheckInUseCase {
         }
 
         if (
-          type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE &&
+          (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE ||
+            type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) &&
           !keycardUid?.trim()
         ) {
           this.logger.warn(
@@ -278,6 +297,10 @@ export class GenerateHotelCheckInUseCase {
               keycardUid?.trim()
                 ? { value: keycardUid.trim() }
                 : {}),
+              ...(type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE &&
+              keycardUid?.trim()
+                ? { keycardUid: keycardUid.trim() }
+                : {}),
               invalidatePreviousAccessCredentials: false,
               extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
             });
@@ -285,6 +308,9 @@ export class GenerateHotelCheckInUseCase {
             createdAccessCredentials.push(accessCredentialResponse.data);
           }
         } catch (err) {
+          if (err instanceof UnprocessableEntityException) {
+            throw err;
+          }
           if (!(err instanceof NotFoundException)) {
             this.logger.warn(
               'POST /hotel/check-in',

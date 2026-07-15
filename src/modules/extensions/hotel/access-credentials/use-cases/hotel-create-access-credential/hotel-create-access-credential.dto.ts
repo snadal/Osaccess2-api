@@ -33,6 +33,15 @@ export class HotelCreateAccessCredentialDto {
   value?: string;
 
   @ApiPropertyOptional({
+    description:
+      'Physical card UID (decimal or hex). Required for KEYCARD_OFFLINE before UPSM generation.',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  keycardUid?: string;
+
+  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()

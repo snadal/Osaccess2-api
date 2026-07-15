@@ -96,6 +96,12 @@ export class StaffGenerateUserAccessCredentialsUseCase {
       );
     }
 
+    if (createKeycardOffline && !keycardUid?.trim()) {
+      throw new UnprocessableEntityException(
+        'keycardUid is required when createKeycardOffline is true. Obtain the card UID from the card reader (e.g. POST /card/uid) and send it as keycardUid.',
+      );
+    }
+
     const user = await this.loadStaffUser(staffUserId);
     const accessPolicy = await this.ensureAccessPolicyForCredentials(user);
     const activeSettings = await getActiveSettings(this.getSettingsUseCase);
@@ -128,7 +134,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
           accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
         });
       } catch (error) {
-        this.recordCredentialFailure(
+        this.handleCredentialCreationError(
           accessCredentialResults,
           ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
           error,
@@ -158,7 +164,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
         });
       } catch (error) {
-        this.recordCredentialFailure(
+        this.handleCredentialCreationError(
           accessCredentialResults,
           ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
           error,
@@ -188,7 +194,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
         });
       } catch (error) {
-        this.recordCredentialFailure(
+        this.handleCredentialCreationError(
           accessCredentialResults,
           ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
           error,
@@ -218,7 +224,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
         });
       } catch (error) {
-        this.recordCredentialFailure(
+        this.handleCredentialCreationError(
           accessCredentialResults,
           ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_ONLINE,
           error,
@@ -237,6 +243,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             accessPolicyId: accessPolicy.id,
             extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
             type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+            keycardUid: keycardUid.trim(),
             emailLanguage,
           });
         createdAccessCredentials.push(keycardDataOnCardResponse.data);
@@ -247,7 +254,7 @@ export class StaffGenerateUserAccessCredentialsUseCase {
             ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
         });
       } catch (error) {
-        this.recordCredentialFailure(
+        this.handleCredentialCreationError(
           accessCredentialResults,
           ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
           error,
@@ -455,6 +462,22 @@ export class StaffGenerateUserAccessCredentialsUseCase {
       }
       throw error;
     }
+  }
+
+  private handleCredentialCreationError(
+    accessCredentialResults: AccessCredentialResult[],
+    accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
+    error: unknown,
+  ): void {
+    if (error instanceof UnprocessableEntityException) {
+      throw error;
+    }
+
+    this.recordCredentialFailure(
+      accessCredentialResults,
+      accessCredentialType,
+      error,
+    );
   }
 
   private recordCredentialFailure(

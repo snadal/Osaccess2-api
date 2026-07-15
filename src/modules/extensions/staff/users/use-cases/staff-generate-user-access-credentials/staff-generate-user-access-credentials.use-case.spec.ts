@@ -392,12 +392,24 @@ describe('StaffGenerateUserAccessCredentialsUseCase — credential creation', ()
 
   it('creates KEYCARD_OFFLINE credential when createKeycardOffline=true', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
-    await useCase.execute({ userId: 1, createKeycardOffline: true });
+    await useCase.execute({
+      userId: 1,
+      createKeycardOffline: true,
+      keycardUid: '3323628346',
+    });
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+        keycardUid: '3323628346',
       }),
     );
+  });
+
+  it('throws UnprocessableEntityException when createKeycardOffline=true but keycardUid missing', async () => {
+    const { useCase } = makeUseCase();
+    await expect(
+      useCase.execute({ userId: 1, createKeycardOffline: true }),
+    ).rejects.toThrow(UnprocessableEntityException);
   });
 
   it('creates PIN_CODE_OFFLINE credential when createPinCodeOffline=true', async () => {

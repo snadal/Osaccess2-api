@@ -4,6 +4,8 @@ import {
 } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { findBlackListEntryForCardUid } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
+import { throwKeycardUidBlacklistedException } from 'src/modules/core/access/access-keys/shared/keycard-offline-blacklist-error.util';
 
 import { CreateAccessCredentialUseCase } from './create-access-credential.use-case';
 
@@ -168,7 +170,27 @@ function makeStubs({
   };
   const resolveKeycardOfflineBlackListUidsService = {
     resolve: jest.fn().mockResolvedValue([]),
+    assertCardUidNotBlacklisted: jest.fn(),
   };
+  resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted.mockImplementation(
+    async (params: {
+      keycardUid: string;
+      spaceIds: number[];
+      subSpaceIds: number[];
+      validFrom: Date;
+      validTo: Date;
+      excludeAccessCredentialId?: number;
+      extension?: string;
+    }) => {
+      const blackList =
+        await resolveKeycardOfflineBlackListUidsService.resolve(params);
+      const entry = findBlackListEntryForCardUid(blackList, params.keycardUid);
+      if (entry) {
+        throwKeycardUidBlacklistedException(entry);
+      }
+      return blackList;
+    },
+  );
   const sendAccessCredentialPinEmailUseCase = {
     execute: jest.fn().mockResolvedValue(undefined),
   };
@@ -331,6 +353,7 @@ describe('CreateAccessCredentialUseCase — entity loading', () => {
     await useCase.execute({
       ...BASE_DTO,
       type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+      keycardUid: '9998887776',
     });
 
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
@@ -811,6 +834,12 @@ describe('CreateAccessCredentialUseCase — template config helper', () => {
 
 // ── response ──────────────────────────────────────────────────────────────────
 
+const KEYCARD_OFFLINE_DTO = {
+  accessPolicyId: 1,
+  type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+  keycardUid: '9998887776',
+};
+
 describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
   beforeEach(() => jest.clearAllMocks());
 
@@ -836,10 +865,7 @@ describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
     });
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
-    await useCase.execute({
-      accessPolicyId: 1,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
-    });
+    await useCase.execute(KEYCARD_OFFLINE_DTO);
 
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledTimes(
       1,
@@ -875,18 +901,15 @@ describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
     ]);
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
-    await useCase.execute({
-      accessPolicyId: 1,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
-    });
+    await useCase.execute(KEYCARD_OFFLINE_DTO);
 
     expect(
-      resolveKeycardOfflineBlackListUidsService.resolve,
+      resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted,
     ).toHaveBeenCalledWith(
       expect.objectContaining({
         spaceIds: [5],
         subSpaceIds: [],
-        excludeAccessCredentialId: 99,
+        keycardUid: KEYCARD_OFFLINE_DTO.keycardUid,
       }),
     );
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
@@ -909,16 +932,50 @@ describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
     resolveKeycardOfflineBlackListUidsService.resolve.mockResolvedValue([]);
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
-    await useCase.execute({
-      accessPolicyId: 1,
-      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
-    });
+    await useCase.execute(KEYCARD_OFFLINE_DTO);
 
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         blackList: undefined,
       }),
     );
+  });
+
+  it('throws UnprocessableEntityException when keycardUid is missing', async () => {
+    const { useCase } = makeStubs({ lockSlots: [makeLockSlot(10, 1)] });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await expect(
+      useCase.execute({
+        accessPolicyId: 1,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+      }),
+    ).rejects.toThrow(UnprocessableEntityException);
+  });
+
+  it('throws KEYCARD_UID_BLACKLISTED when keycardUid matches a blackList entry', async () => {
+    const { useCase, resolveKeycardOfflineBlackListUidsService } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    resolveKeycardOfflineBlackListUidsService.resolve.mockResolvedValue([
+      { uid: 'C61A8B3A', validTo: new Date('2026-06-01T00:00:00.000Z') },
+    ]);
+
+    await expect(
+      useCase.execute({
+        ...KEYCARD_OFFLINE_DTO,
+        keycardUid: '3323628346',
+      }),
+    ).rejects.toMatchObject({
+      response: {
+        message: expect.stringContaining('blocked on these locks'),
+        extensions: {
+          code: 'KEYCARD_UID_BLACKLISTED',
+          blockedUntil: '2026-06-01T00:00:00.000Z',
+        },
+      },
+    });
+    expect(RepositoryUtils.save).not.toHaveBeenCalled();
   });
 });
 

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AccessCredentialsModule } from 'src/modules/core/access/access-credentials/access-credentials.module';
+import { AccessKeysModule } from 'src/modules/core/access/access-keys/access-keys.module';
 import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
 import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/spaces.module';
 import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
@@ -18,6 +19,7 @@ import { GetHotelCheckInOccupancyUseCase } from './get-hotel-check-in-occupancy/
     UsersModule,
     AccessPoliciesModule,
     AccessCredentialsModule,
+    AccessKeysModule,
     SpacesModule,
     SubSpacesModule,
     SettingsModule,

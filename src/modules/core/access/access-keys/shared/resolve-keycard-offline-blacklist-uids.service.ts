@@ -1,8 +1,10 @@
 import { Injectable, Scope } from '@nestjs/common';
 import {
   CardUpsmBlackListInputEntry,
+  findBlackListEntryForCardUid,
   mergeBlackListEntriesByUid,
 } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
+import { throwKeycardUidBlacklistedException } from 'src/modules/core/access/access-keys/shared/keycard-offline-blacklist-error.util';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -159,5 +161,28 @@ export class ResolveKeycardOfflineBlackListUidsService {
     }
 
     return result;
+  }
+
+  /**
+   * Rejects the card UID when it appears in the resolved blackList for the scope.
+   * Call before destructive steps (e.g. invalidating conflicting reservations).
+   * Returns the resolved blackList for reuse (e.g. UPSM generation).
+   */
+  async assertCardUidNotBlacklisted(
+    params: ResolveKeycardOfflineBlackListUidsParams & { keycardUid: string },
+  ): Promise<CardUpsmBlackListInputEntry[]> {
+    const cardUid = params.keycardUid.trim();
+    const blackList = await this.resolve(params);
+
+    if (!cardUid) {
+      return blackList;
+    }
+
+    const blacklistedEntry = findBlackListEntryForCardUid(blackList, cardUid);
+    if (blacklistedEntry) {
+      throwKeycardUidBlacklistedException(blacklistedEntry);
+    }
+
+    return blackList;
   }
 }

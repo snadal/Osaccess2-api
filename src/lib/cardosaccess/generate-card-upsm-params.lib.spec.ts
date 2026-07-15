@@ -26,6 +26,7 @@ import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor
 import {
   CardUpsmParamsError,
   excludeUidsFromBlackList,
+  findBlackListEntryForCardUid,
   generateCardUpsmParams,
   type GenerateCardUpsmParamsInput,
   mergeBlackListEntriesByUid,
@@ -650,6 +651,24 @@ describe('generateCardUpsmParams — blackList output', () => {
     );
 
     expect(result.upkeyList[0].blackList).toBeUndefined();
+  });
+});
+
+describe('findBlackListEntryForCardUid', () => {
+  it('returns matching entry for decimal UID', () => {
+    const entry = { uid: 'C61A8B3A', validTo: FUTURE_TO };
+    expect(
+      findBlackListEntryForCardUid([entry], '3323628346'),
+    ).toEqual(entry);
+  });
+
+  it('returns null when UID is not blacklisted', () => {
+    expect(
+      findBlackListEntryForCardUid(
+        [{ uid: 'C61A8B3A', validTo: FUTURE_TO }],
+        '1234567890',
+      ),
+    ).toBeNull();
   });
 });
 

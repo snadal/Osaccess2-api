@@ -327,3 +327,65 @@ describe('ResolveKeycardOfflineBlackListUidsService', () => {
     );
   });
 });
+
+describe('ResolveKeycardOfflineBlackListUidsService — assertCardUidNotBlacklisted', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('throws KEYCARD_UID_BLACKLISTED when the card UID matches a resolved entry', async () => {
+    const validTo = new Date('2026-07-16T00:00:00.000Z');
+    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
+      [
+        {
+          id: 9,
+          value: '3323628346',
+          validTo,
+          accessCredential: { validTo },
+        },
+      ],
+    ]);
+
+    const { service } = makeService();
+
+    await expect(
+      service.assertCardUidNotBlacklisted({
+        spaceIds: [10],
+        subSpaceIds: [],
+        validFrom: NEW_FROM,
+        validTo: NEW_TO,
+        keycardUid: '3323628346',
+      }),
+    ).rejects.toMatchObject({
+      response: {
+        extensions: {
+          code: 'KEYCARD_UID_BLACKLISTED',
+          blockedUntil: validTo.toISOString(),
+        },
+      },
+    });
+  });
+
+  it('returns the resolved blackList when the card UID is allowed', async () => {
+    const validTo = new Date('2026-07-16T00:00:00.000Z');
+    (RepositoryUtils.getEntitiesByQueryBuilder as jest.Mock).mockResolvedValue([
+      [
+        {
+          id: 9,
+          value: '8D18DFF0',
+          validTo,
+          accessCredential: { validTo },
+        },
+      ],
+    ]);
+
+    const { service } = makeService();
+    const blackList = await service.assertCardUidNotBlacklisted({
+      spaceIds: [10],
+      subSpaceIds: [],
+      validFrom: NEW_FROM,
+      validTo: NEW_TO,
+      keycardUid: 'AABBCCDD',
+    });
+
+    expect(blackList).toEqual([{ uid: '8D18DFF0', validTo }]);
+  });
+});

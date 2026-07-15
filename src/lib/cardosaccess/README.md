@@ -45,9 +45,13 @@ When creating a new offline keycard, the API may attach `blackList` so previousl
 
 Both **invalidated/cancelled** keys and **still-active** recorded keys are included. Active keys matter for hotel check-in when a conflicting reservation is deleted but the physical card UID remains on another key row that was not marked invalidated.
 
-**Same physical card:** when the encoder already knows the card UID (decimal or hex), pass `excludeCardUid` / `excludeBlackListUids` so that UID is **not** blacklisted — re-encoding the same card must not revoke itself.
+**Card UID validation (hotel / staff):** `keycardUid` is required when creating KEYCARD_OFFLINE. `ResolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted()` resolves `blackList` and **rejects** with **`KEYCARD_UID_BLACKLISTED` (422)** when the UID matches any entry — a cancelled card blocked on the lock until its source `validTo` cannot be reused for the same room even if re-encoded.
 
-**Hotel web app:** check-in stores the full UPSM (including `blackList`) before the UID exists. `CardRecordingAssistant` reads the UID from the reader and calls `excludeCardUidFromUpsmKeyResult()` in-memory immediately before `POST /card/cardupsm` — no extra OSAccess API call.
+**Hotel check-in:** validation runs **before** guest user creation, access-policy creation, and conflicting-reservation invalidation — a blocked card never triggers auto-cancellation.
+
+**Integrator manual UPSM:** `GET .../cardupsm-params?excludeCardUid=` still omits a UID from the output when generating params outside the credential-create flow.
+
+**Hotel web app:** the UID is read **before** check-in and sent as `keycardUid`. On 422, `KeycardUidBlacklistedRetryDialog` lets the operator try another card. `CardRecordingAssistant` encodes immediately with that UID (`knownCardUid`) — no second reader poll.
 
 Stored decimal UIDs (post-encoding) are converted to uppercase hex via `cardUidValueToHex` (`normalizeCardUidToHex` in the pure lib).
 
@@ -63,11 +67,10 @@ Each `blackList` entry is signed as: `hotelInfo + endDate + uid` where `endDate`
 
 ## Hotel check-in ordering
 
-With `invalidateConflictingAccessPolicies = true`:
-
-1. `CreateAccessPolicyUseCase` deletes overlapping stays (`DeleteAccessPolicyUseCase`) → prior keys marked invalidated
-2. New policy + credential are created
-3. UPSM is built → resolver sees invalidated keys from step 1
+1. **Early UID validation:** when `KEYCARD_OFFLINE` is requested with `keycardUid`, `GenerateHotelCheckInUseCase` calls `assertCardUidNotBlacklisted()` **before** creating the guest, access-policy, or invalidating conflicts.
+2. With `invalidateConflictingAccessPolicies = true`, `CreateAccessPolicyUseCase` deletes overlapping stays (`DeleteAccessPolicyUseCase`) → prior keys marked invalidated.
+3. New policy + credential are created.
+4. UPSM is built → resolver includes invalidated keys from step 2 in `blackList`.
 
 Conflict detection uses **date overlap on the same spaces**, not “currently checked in”. A future stay two months ahead is **not** auto-cancelled when booking three days starting today.
 

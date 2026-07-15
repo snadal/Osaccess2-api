@@ -241,6 +241,27 @@ export function normalizeCardUidToHex(
   return hexNormalized.toUpperCase();
 }
 
+/** Returns the blackList row matching the card UID, if any. */
+export function findBlackListEntryForCardUid(
+  entries: CardUpsmBlackListInputEntry[],
+  cardUid: string,
+): CardUpsmBlackListInputEntry | null {
+  if (!entries.length) {
+    return null;
+  }
+
+  const normalizedCardUid = normalizeCardUidToHex(cardUid);
+  if (!normalizedCardUid) {
+    return null;
+  }
+
+  return (
+    entries.find(
+      entry => normalizeHexUid(entry.uid) === normalizedCardUid,
+    ) ?? null
+  );
+}
+
 /** Removes blackList rows whose UID matches the card being encoded. */
 export function excludeUidsFromBlackList(
   entries: CardUpsmBlackListInputEntry[],

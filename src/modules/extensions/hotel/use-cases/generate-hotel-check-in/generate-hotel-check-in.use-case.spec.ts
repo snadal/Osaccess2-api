@@ -3,6 +3,7 @@ import {
   ConflictException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { KEYCARD_UID_BLACKLISTED_ERROR_CODE } from 'src/modules/core/access/access-keys/shared/keycard-offline-blacklist-error.util';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 
 import { GenerateHotelCheckInUseCase } from './generate-hotel-check-in.use-case';
@@ -19,10 +20,12 @@ function makeUseCase({
   infrastructureCodeDigits = 4,
   existingGuest = null,
   createCredentialFails = false,
+  assertCardUidNotBlacklisted = jest.fn().mockResolvedValue([]),
 }: {
   infrastructureCodeDigits?: number;
   existingGuest?: any;
   createCredentialFails?: boolean;
+  assertCardUidNotBlacklisted?: jest.Mock;
 } = {}) {
   const getUserUseCase = {
     execute: jest.fn().mockResolvedValue({
@@ -66,6 +69,9 @@ function makeUseCase({
       data: { infrastructureCodeDigitsForRoomSpaces: infrastructureCodeDigits },
     }),
   };
+  const resolveKeycardOfflineBlackListUidsService = {
+    assertCardUidNotBlacklisted,
+  };
 
   const useCase = new GenerateHotelCheckInUseCase(
     mockLogger,
@@ -78,6 +84,7 @@ function makeUseCase({
     createAccessCredentialUseCase as any,
     listUsersUseCase as any,
     getSettingsUseCase as any,
+    resolveKeycardOfflineBlackListUidsService as any,
   );
 
   return {
@@ -89,6 +96,7 @@ function makeUseCase({
     createAccessPolicyUseCase,
     createAccessCredentialUseCase,
     listUsersUseCase,
+    resolveKeycardOfflineBlackListUidsService,
   };
 }
 
@@ -187,6 +195,45 @@ describe('GenerateHotelCheckInUseCase', () => {
     expect(result.accessCredentials).toHaveLength(0);
   });
 
+  it('rethrows UnprocessableEntityException when KEYCARD_OFFLINE uid is blacklisted', async () => {
+    const assertCardUidNotBlacklisted = jest
+      .fn()
+      .mockRejectedValue(
+        new UnprocessableEntityException({
+          message:
+            'The card UID is blocked on these locks from a prior KEYCARD_OFFLINE stay with overlapping validity.',
+          extensions: {
+            code: KEYCARD_UID_BLACKLISTED_ERROR_CODE,
+            blockedUntil: '2026-01-05T10:00:00.000Z',
+          },
+        }),
+      );
+    const { useCase, createAccessPolicyUseCase, createUserUseCase } =
+      makeUseCase({ assertCardUidNotBlacklisted });
+
+    const dto = {
+      ...validDto(),
+      email: undefined,
+      phoneNumber: undefined,
+      accessCredentialTypes: ['KEYCARD_OFFLINE'],
+      keycardUid: '3323628346',
+      invalidateConflictingAccessPolicies: true,
+    };
+
+    await expect(useCase.execute(dto)).rejects.toThrow(
+      UnprocessableEntityException,
+    );
+    expect(assertCardUidNotBlacklisted).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keycardUid: '3323628346',
+        spaceIds: [10],
+        extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+      }),
+    );
+    expect(createUserUseCase.execute).not.toHaveBeenCalled();
+    expect(createAccessPolicyUseCase.execute).not.toHaveBeenCalled();
+  });
+
   it('creates keycard credentials without email or phone', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
     const dto = {
@@ -194,6 +241,7 @@ describe('GenerateHotelCheckInUseCase', () => {
       email: undefined,
       phoneNumber: undefined,
       accessCredentialTypes: ['KEYCARD_OFFLINE'],
+      keycardUid: '3323628346',
     };
 
     await useCase.execute(dto);
@@ -201,6 +249,7 @@ describe('GenerateHotelCheckInUseCase', () => {
     expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'KEYCARD_OFFLINE',
+        keycardUid: '3323628346',
       }),
     );
   });

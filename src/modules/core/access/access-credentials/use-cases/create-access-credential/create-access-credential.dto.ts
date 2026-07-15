@@ -43,6 +43,16 @@ export class CreateAccessCredentialDto {
   value?: string;
 
   @ApiPropertyOptional({
+    description:
+      'Physical card UID (decimal or hex). Required for KEYCARD_OFFLINE before UPSM generation — validated against overlapping blackList entries.',
+    type: String,
+    example: '3323628346',
+  })
+  @IsOptional()
+  @IsString()
+  keycardUid?: string;
+
+  @ApiPropertyOptional({
     type: String,
   })
   @IsOptional()

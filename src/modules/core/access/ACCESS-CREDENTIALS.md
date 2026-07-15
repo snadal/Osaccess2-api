@@ -175,6 +175,8 @@ When a new offline keycard is issued, CardOSAccess can embed a **`blackList`** o
 
 **Same physical card at encode:** the API generates `blackList` at check-in without knowing the card UID. The web `CardRecordingAssistant` strips the matching UID from the cached UPSM payload synchronously before calling CardOSAccess — re-encoding the same card must not blacklist itself. Integrators may pass `excludeCardUid` on `GET .../cardupsm-params` when regenerating UPSM with a known UID.
 
+**Blocked card rejection (`KEYCARD_UID_BLACKLISTED`):** HTTP **422** with `extensions.code = KEYCARD_UID_BLACKLISTED` and `extensions.blockedUntil` (source stay `validTo`, ISO). Thrown by `assertCardUidNotBlacklisted()` when the submitted `keycardUid` matches a resolved blackList entry. Hotel check-in validates **before** policy creation and conflict invalidation; reservations and staff validate in `CreateAccessCredentialUseCase` **before** persisting the credential row (no orphan credentials on rejection).
+
 Full payload spec, worked multi-reservation example, and **known limitations**: [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md).
 
 ### Card UID lookup (read card)

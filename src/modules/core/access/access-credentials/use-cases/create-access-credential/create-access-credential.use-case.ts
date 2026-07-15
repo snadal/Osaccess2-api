@@ -5,6 +5,7 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { CardUpsmBlackListInputEntry } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { settingsUseOnlineAccessQueues } from 'src/modules/core/access/access-keys/shared/access-key-online-provisioning.util';
 import { ReconcilePinOnlineCredentialTypeService } from 'src/modules/core/access/access-keys/shared/reconcile-pin-online-credential-type.service';
@@ -95,6 +96,7 @@ export class CreateAccessCredentialUseCase {
       accessPolicyId,
       type,
       value = null,
+      keycardUid = null,
       email = null,
       phoneNumber = null,
       emailLanguage = null,
@@ -211,6 +213,29 @@ export class CreateAccessCredentialUseCase {
       );
     }
 
+    let keycardOfflineBlackList: CardUpsmBlackListInputEntry[] | undefined;
+
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
+      const cardUidForValidation = keycardUid?.trim();
+      if (!cardUidForValidation) {
+        throw new UnprocessableEntityException(
+          'keycardUid is required for KEYCARD_OFFLINE. Read the card UID before creating the credential.',
+        );
+      }
+
+      keycardOfflineBlackList =
+        await this.resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted(
+          {
+            spaceIds: policySpaceIds,
+            subSpaceIds: policySubSpaceIds,
+            validFrom: accessPolicy.validFrom,
+            validTo: accessPolicy.validTo,
+            extension: accessPolicy.extension,
+            keycardUid: cardUidForValidation,
+          },
+        );
+    }
+
     // Create and save AccessCredential
     const accessCredentialRepository: Repository<AccessCredential> =
       await this.repositoryService.getRepository(AccessCredential);
@@ -244,20 +269,13 @@ export class CreateAccessCredentialUseCase {
 
     let keycardUpsmValue: string | null = null;
     if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
-      const blackList =
-        await this.resolveKeycardOfflineBlackListUidsService.resolve({
-          spaceIds: policySpaceIds,
-          subSpaceIds: policySubSpaceIds,
-          validFrom: accessPolicy.validFrom,
-          validTo: accessPolicy.validTo,
-          excludeAccessCredentialId: savedAccessCredential.id,
-          extension: accessPolicy.extension,
-        });
-
       const upsmParams =
         await this.getCardOsAccessCardUpsmParamsUseCase.execute({
           lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
-          blackList: blackList.length > 0 ? blackList : undefined,
+          blackList:
+            keycardOfflineBlackList && keycardOfflineBlackList.length > 0
+              ? keycardOfflineBlackList
+              : undefined,
           validFrom: accessPolicy.validFrom,
           validTo: accessPolicy.validTo,
           allowLockOut: true,

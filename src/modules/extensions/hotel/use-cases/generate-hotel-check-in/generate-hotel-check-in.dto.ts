@@ -134,7 +134,7 @@ export class GenerateHotelCheckInDto {
 
   @ApiPropertyOptional({
     description:
-      'Card UID for KEYCARD_ONLINE. Required when that type is included in accessCredentialTypes.',
+      'Card UID for KEYCARD_ONLINE and KEYCARD_OFFLINE (decimal or hex from the card reader). Required when either type is included in accessCredentialTypes.',
     type: String,
     example: '3C65D3C2',
   })
