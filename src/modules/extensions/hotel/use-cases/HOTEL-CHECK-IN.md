@@ -45,7 +45,13 @@ On conflict without invalidation, the API returns **422** with RFC 7807 Problem 
 }
 ```
 
-The web client shows a confirmation dialog; on confirm it retries with both flags set to `true`.
+The web client shows a three-option dialog:
+
+| Action | Retry flags |
+|--------|-------------|
+| **Cancel overlapping and continue** | `skipWarningForConflictingAccessPolicies=true`, `invalidateConflictingAccessPolicies=true` — **all** overlapping stays on the same room(s) are soft-deleted |
+| **Keep overlapping and continue** | `skipWarningForConflictingAccessPolicies=true` only — overlapping stays remain active; new stay and credentials are created |
+| **Cancel** | No retry; user returns to the credentials form |
 
 ## Space eligibility
 
