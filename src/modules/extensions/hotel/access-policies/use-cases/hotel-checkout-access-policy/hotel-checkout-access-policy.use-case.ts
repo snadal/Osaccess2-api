@@ -124,7 +124,7 @@ export class HotelCheckoutAccessPolicyUseCase {
         const { error } =
           await this.deleteAccessKeyUseCase.invokeExternalInvalidation(
             key,
-            accessCredential.type,
+            key.type,
           );
         if (error) {
           this.logger.warn(

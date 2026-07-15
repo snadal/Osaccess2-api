@@ -4,16 +4,32 @@
 
 ### Added
 
+- feature/153. **KEYCARD_OFFLINE CardOSAccess `blackList`:** new offline keycards embed hex UIDs of prior **recorded** cards to revoke on the same locks. Each UID uses its source stay `validTo` as `blackList` `endDate` (duplicate UIDs → latest `validTo`). Pure lib support (`GenerateCardUpsmParamsInput.blackList`, `excludeBlackListUids`), optional `GET .../cardupsm-params?blackListUids=` + `excludeCardUid`, and automatic resolution via `ResolveKeycardOfflineBlackListUidsService` (active + invalidated keys; credential or policy space scope).
+- feature/153. **Utils:** `card-uid-to-hex.util.ts`, `resolve-access-scope-ids.util.ts`; typed UPSM entries and `normalizeCardUidToHex` / `excludeUidsFromBlackList` in `generate-card-upsm-params.lib.ts`.
+- feature/153. **Docs:** [`src/lib/cardosaccess/README.md`](src/lib/cardosaccess/README.md) — UPSM `list` vs `blackList`, encode-time same-card exclusion, multi-reservation worked example, known limitations.
+- feature/153. **Tests:** `generate-card-upsm-params.lib.spec.ts`, `resolve-keycard-offline-blacklist-uids.service.spec.ts`, `get-cardupsm-params.use-case.spec.ts`, `card-uid-to-hex.util.spec.ts`, `create-keycard-offline.use-case.spec.ts`, `create-access-credential.use-case.spec.ts`, `resolve-access-scope-ids.util.spec.ts`.
+
+- feature/154. **Tests:** `pin-online-offline-fallback.util.spec.ts`; `create-access-key.use-case.spec.ts` asserts fallback key type.
+
 - feature/154. **`LookupAccessKeyByCardUidService`:** shared lookup for physical keycard UIDs; matches `KEYCARD_ONLINE` and `KEYCARD_OFFLINE` access keys using decimal, hex, and byte-reversed UID candidates (`card-uid-lookup-candidates.util.ts`).
 - **Tests:** `card-uid-lookup-candidates.util.spec.ts`, `hotel-lookup-access-by-card-uid.use-case.spec.ts` (lookup service integration), `pick-latest-access-key-by-card-uid.util.spec.ts`.
 
 ### Fixed
+
+- feature/153. **KEYCARD_OFFLINE `blackList` resolver:** includes still-**active** recorded keys with overlapping validity (not only invalidated rows) and matches spaces on credential **or** access policy — fixes hotel check-in where the conflicting policy delete had no access-key rows but the physical UID remained active elsewhere.
+- feature/153. **Same-card re-issue:** `excludeBlackListUids` / `excludeCardUid` on UPSM generation; web client filters `blackList` at encode time when the reader UID is known (see `osaccess2-web`).
 
 - feature/154. **Hotel reservations list — `closedReservations` count:** total query uses `includeDeleted=true` so soft-deleted (cancelled) stays are included in the closed count shown on the “Show all reservations” toggle hint.
 - feature/154. **Hotel reservation detail GET:** `hotel-get-access-policy` controller typed query as `Omit<Dto, 'id'>`, which skipped DTO transforms; `includeDeleted=true` was ignored and soft-deleted stays returned 404. Query now uses `HotelGetAccessPolicyDto` (aligned with staff/core get endpoints).
 - feature/154. **Hotel access-credential detail GET:** same `Omit<Dto, 'id'>` issue on query typing; fixed to `HotelGetAccessCredentialDto` so `includeDeleted` works for revoked child credentials.
 
 ### Changed
+
+- feature/154. **PIN online → offline fallback typing:** successful per-lock fallback re-types `AccessKey` to `PIN_CODE_OFFLINE`; mixed credentials keep `PIN_CODE_ONLINE` at credential level; full offline promotes credential to `PIN_CODE_OFFLINE`. Delete/cascade invalidation routes by `AccessKey.type`. Shared helpers: `pin-online-offline-fallback.util.ts`, `ReconcilePinOnlineCredentialTypeService`.
+- feature/154. **Docs:** `ACCESS-CREDENTIALS.md` — mixed PIN online/offline key types and delete routing.
+
+- feature/153. **KEYCARD_OFFLINE create flow:** invalidation of previous physical cards happens at **credential create** (UPSM `blackList`), not in `DeleteKeycardOfflineUseCase`.
+- feature/153. **Docs:** `ACCESS-CREDENTIALS.md`, `HOTEL-CHECK-IN.md` — blackList behaviour and hotel conflict ordering.
 
 - feature/154. **Card UID lookup endpoints:** hotel and staff `lookup-by-card-uid` use `LookupAccessKeyByCardUidService` instead of exact `value` match only (fixes cards stored as hex or offline-encoded decimal UIDs).
 - feature/154. **Card UID lookup — latest key:** when a physical card UID was reused, lookup returns the most recently recorded/updated access key (not the oldest active online key).

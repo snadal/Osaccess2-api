@@ -166,12 +166,23 @@ function makeStubs({
       upkeyList: [{ list: [{ mac: 'AA' }, { mac: 'BB' }] }],
     }),
   };
+  const resolveKeycardOfflineBlackListUidsService = {
+    resolve: jest.fn().mockResolvedValue([]),
+  };
   const sendAccessCredentialPinEmailUseCase = {
+    execute: jest.fn().mockResolvedValue(undefined),
+  };
+  const reconcilePinOnlineCredentialTypeService = {
     execute: jest.fn().mockResolvedValue(undefined),
   };
 
   const repo = {
     create: jest.fn().mockImplementation((dto: any) => ({ ...dto })),
+    findOne: jest
+      .fn()
+      .mockImplementation(({ where }: any) =>
+        where?.id === savedCredential.id ? { ...savedCredential } : null,
+      ),
     metadata: { columns: [], relations: [] },
   };
   const repositoryService = {
@@ -204,7 +215,9 @@ function makeStubs({
     getSettingsUseCase as any,
     selectEmailTemplateAndSendUseCase as any,
     getCardOsAccessCardUpsmParamsUseCase as any,
+    resolveKeycardOfflineBlackListUidsService as any,
     sendAccessCredentialPinEmailUseCase as any,
+    reconcilePinOnlineCredentialTypeService as any,
   );
 
   return {
@@ -218,7 +231,9 @@ function makeStubs({
     getSettingsUseCase,
     selectEmailTemplateAndSendUseCase,
     getCardOsAccessCardUpsmParamsUseCase,
+    resolveKeycardOfflineBlackListUidsService,
     sendAccessCredentialPinEmailUseCase,
+    reconcilePinOnlineCredentialTypeService,
   };
 }
 
@@ -247,6 +262,8 @@ describe('CreateAccessCredentialUseCase — required fields', () => {
       stubs.getSettingsUseCase as any,
       stubs.selectEmailTemplateAndSendUseCase as any,
       stubs.getCardOsAccessCardUpsmParamsUseCase as any,
+      { resolve: jest.fn() } as any,
+      { execute: jest.fn() } as any,
       { execute: jest.fn() } as any,
     );
     await expect(ucNoUser.execute(BASE_DTO)).rejects.toThrow(
@@ -842,6 +859,65 @@ describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
     expect(createAccessKeyUseCase.execute).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({ lockSlotId: 11, value: upsmJson }),
+    );
+  });
+
+  it('passes prior invalidated card UIDs as blackList when creating KEYCARD_OFFLINE', async () => {
+    const {
+      useCase,
+      getCardOsAccessCardUpsmParamsUseCase,
+      resolveKeycardOfflineBlackListUidsService,
+    } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    resolveKeycardOfflineBlackListUidsService.resolve.mockResolvedValue([
+      { uid: '8D18DFF0', validTo: new Date('2026-06-01T00:00:00.000Z') },
+    ]);
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      accessPolicyId: 1,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+    });
+
+    expect(
+      resolveKeycardOfflineBlackListUidsService.resolve,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spaceIds: [5],
+        subSpaceIds: [],
+        excludeAccessCredentialId: 99,
+      }),
+    );
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        blackList: [
+          { uid: '8D18DFF0', validTo: new Date('2026-06-01T00:00:00.000Z') },
+        ],
+      }),
+    );
+  });
+
+  it('omits blackList from UPSM request when resolver returns no prior UIDs', async () => {
+    const {
+      useCase,
+      getCardOsAccessCardUpsmParamsUseCase,
+      resolveKeycardOfflineBlackListUidsService,
+    } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    resolveKeycardOfflineBlackListUidsService.resolve.mockResolvedValue([]);
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      accessPolicyId: 1,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+    });
+
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        blackList: undefined,
+      }),
     );
   });
 });

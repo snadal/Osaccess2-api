@@ -86,3 +86,20 @@ npm test -- access-policy-reservation-conflict.util.spec.ts
 - Reservations list: [`HOTEL-RESERVATIONS.md`](../access-policies/HOTEL-RESERVATIONS.md)
 - Web flow: `osaccess2-web/src/modules/hotel/README.md`
 - Access credentials: [`ACCESS-CREDENTIALS.md`](../../core/access/ACCESS-CREDENTIALS.md)
+- CardOSAccess UPSM + blackList scenarios: [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md)
+
+## KEYCARD_OFFLINE after conflict invalidation
+
+When check-in confirms conflict resolution (`invalidateConflictingAccessPolicies = true`):
+
+1. Overlapping stays on the same room are soft-deleted; their KEYCARD_OFFLINE keys are invalidated when present on the deleted policy.
+2. The new stay’s KEYCARD_OFFLINE UPSM includes overlapping **recorded** card UIDs in **`blackList`** (active or invalidated keys in the same space scope).
+3. Stays that do **not** overlap the new date range (e.g. a booking two months ahead) are **not** auto-cancelled and their UIDs are **not** blacklisted on the new card.
+
+### Physical card encoding (web)
+
+1. Check-in returns UPSM JSON in `keyResult` / `AccessKey.value` (includes `blackList` when applicable).
+2. `CardRecordingAssistant` polls the reader for the card UID, then calls `excludeCardUidFromUpsmKeyResult()` on the cached payload (in-memory — no second OSAccess API call).
+3. Filtered payload is sent to CardOSAccess `POST /card/cardupsm`; on success the UID is persisted on the access key.
+
+See the multi-reservation table and limitation list in [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md).

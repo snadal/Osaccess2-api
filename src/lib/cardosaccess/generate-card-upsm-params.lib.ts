@@ -57,10 +57,48 @@ export interface CardUpsmTenant {
   timeZone?: string | null;
 }
 
+export interface CardUpsmLockListEntry {
+  hotelInfo: string;
+  buildNo: number;
+  floorNo: number;
+  mac: string;
+  endDate: number;
+  allowLockOut: 0 | 1;
+  timezoneRawOffset: number;
+  signature: string;
+}
+
+export interface CardUpsmBlackListInputEntry {
+  uid: string;
+  /** Source access key / credential validTo for this UID (converted to device epoch in output). */
+  validTo: Date;
+}
+
+export interface CardUpsmBlackListEntry {
+  hotelInfo: string;
+  endDate: number;
+  uid: string;
+  signature: string;
+}
+
+export interface CardUpsmUpkeyListEntry {
+  upkeySectors: string;
+  signature: string;
+  list: CardUpsmLockListEntry[];
+  blackList?: CardUpsmBlackListEntry[];
+}
+
 export interface GenerateCardUpsmParamsInput {
   buildings?: CardUpsmBuilding[];
   floors?: CardUpsmFloor[];
   lockSlots?: CardUpsmLockSlot[];
+  /** Hex UIDs to ban, each with the source stay validTo as blackList endDate. */
+  blackList?: CardUpsmBlackListInputEntry[];
+  /**
+   * Card UID(s) being encoded (decimal or hex). Matching entries are removed from
+   * blackList so re-encoding the same physical card does not revoke itself.
+   */
+  excludeBlackListUids?: string[];
   tenant: CardUpsmTenant;
   cardEncoderSectors: string;
   validFrom: Date;
@@ -78,7 +116,7 @@ export interface GenerateCardUpsmParamsOutput {
   upkeySectors: string;
   icKey: string;
   signature: string;
-  upkeyList: any[];
+  upkeyList: CardUpsmUpkeyListEntry[];
 }
 
 export function isCardUpsmPayloadJson(value: string): boolean {
@@ -115,6 +153,8 @@ export function generateCardUpsmParams(
 ): GenerateCardUpsmParamsOutput {
   const {
     lockSlots,
+    blackList,
+    excludeBlackListUids,
     tenant,
     cardEncoderSectors,
     validFrom,
@@ -127,6 +167,10 @@ export function generateCardUpsmParams(
   validateTenant(tenant);
   validateCardEncoderSectors(cardEncoderSectors);
   validateLockSlots(lockSlots);
+  const normalizedBlackList = excludeUidsFromBlackList(
+    validateBlackList(blackList),
+    excludeBlackListUids,
+  );
 
   const { hotelInfo, icKey } = resolveHotelInfo(tenant);
 
@@ -147,8 +191,76 @@ export function generateCardUpsmParams(
       allowLockOut ? 1 : 0,
       cardEncoderSectors,
       tenant.timeZone,
+      normalizedBlackList,
     ),
   };
+}
+
+/**
+ * When the same UID appears more than once, keep the entry with the latest validTo
+ * (most critical — longest remaining validity on the physical card).
+ */
+export function mergeBlackListEntriesByUid(
+  entries: CardUpsmBlackListInputEntry[],
+): CardUpsmBlackListInputEntry[] {
+  const byUid = new Map<string, Date>();
+
+  for (const entry of entries) {
+    const uid = normalizeHexUid(entry.uid);
+    const existing = byUid.get(uid);
+    if (!existing || entry.validTo.getTime() > existing.getTime()) {
+      byUid.set(uid, entry.validTo);
+    }
+  }
+
+  return [...byUid.entries()].map(([uid, validTo]) => ({ uid, validTo }));
+}
+
+/** Normalizes a card UID (decimal or hex) to uppercase hex for comparisons. */
+export function normalizeCardUidToHex(
+  rawUid: string | null | undefined,
+): string | null {
+  const trimmed = rawUid?.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  if (/^\d+$/.test(trimmed)) {
+    try {
+      return BigInt(trimmed).toString(16).toUpperCase();
+    } catch {
+      return null;
+    }
+  }
+
+  const hexNormalized = trimmed.replace(/[\s\-:]/g, '');
+  if (!HEX_UID_PATTERN.test(hexNormalized)) {
+    return null;
+  }
+
+  return hexNormalized.toUpperCase();
+}
+
+/** Removes blackList rows whose UID matches the card being encoded. */
+export function excludeUidsFromBlackList(
+  entries: CardUpsmBlackListInputEntry[],
+  excludeUids?: string[],
+): CardUpsmBlackListInputEntry[] {
+  if (!excludeUids?.length || entries.length === 0) {
+    return entries;
+  }
+
+  const excluded = new Set(
+    excludeUids
+      .map(normalizeCardUidToHex)
+      .filter((uid): uid is string => uid !== null && uid !== undefined),
+  );
+
+  if (excluded.size === 0) {
+    return entries;
+  }
+
+  return entries.filter(entry => !excluded.has(normalizeHexUid(entry.uid)));
 }
 
 // ---------------------------------------------------------------------------
@@ -203,6 +315,60 @@ function validateCardEncoderSectors(cardEncoderSectors: string): void {
       'cardEncoderSectors must be a non-empty string.',
     );
   }
+}
+
+const HEX_UID_PATTERN = /^[0-9A-Fa-f]+$/;
+
+function normalizeHexUid(rawUid: string): string {
+  return rawUid
+    .trim()
+    .replace(/[\s\-:]/g, '')
+    .toUpperCase();
+}
+
+function validateBlackList(
+  blackList?: CardUpsmBlackListInputEntry[],
+): CardUpsmBlackListInputEntry[] {
+  if (blackList === undefined || blackList === null) {
+    return [];
+  }
+
+  if (!Array.isArray(blackList)) {
+    throw new CardUpsmParamsError('blackList must be an array.');
+  }
+
+  if (blackList.length === 0) {
+    throw new CardUpsmParamsError(
+      'blackList must contain at least one entry when provided.',
+    );
+  }
+
+  const normalizedEntries: CardUpsmBlackListInputEntry[] = [];
+
+  blackList.forEach((entry, index) => {
+    if (!entry || typeof entry.uid !== 'string' || entry.uid.trim() === '') {
+      throw new CardUpsmParamsError(
+        `blackList[${index}].uid must be a non-empty hex UID string.`,
+      );
+    }
+
+    const uid = normalizeHexUid(entry.uid);
+    if (!HEX_UID_PATTERN.test(uid)) {
+      throw new CardUpsmParamsError(
+        `blackList[${index}].uid must be a valid hex UID (got "${entry.uid}").`,
+      );
+    }
+
+    if (!(entry.validTo instanceof Date) || isNaN(entry.validTo.getTime())) {
+      throw new CardUpsmParamsError(
+        `blackList[${index}].validTo must be a valid Date.`,
+      );
+    }
+
+    normalizedEntries.push({ uid, validTo: entry.validTo });
+  });
+
+  return mergeBlackListEntriesByUid(normalizedEntries);
 }
 
 function validateLockSlots(lockSlots: CardUpsmLockSlot[]): void {
@@ -329,42 +495,64 @@ function buildUpkeyList(
   allowLockOut: 0 | 1,
   cardEncoderSectors: string,
   timeZone?: string | null,
-): any[] {
-  const endDate = toExternalServiceEpochMs(validTo, timeZone);
-  if (endDate === null) {
+  blackList: CardUpsmBlackListInputEntry[] = [],
+): CardUpsmUpkeyListEntry[] {
+  const listEndDate = toExternalServiceEpochMs(validTo, timeZone);
+  if (listEndDate === null) {
     throw new CardUpsmParamsError('validTo must be a valid date.');
   }
 
-  return [
-    {
-      upkeySectors: cardEncoderSectors,
-      signature: encrypt(cardEncoderSectors, 'upkeySectors'),
-      list: lockSlots.map(({ id, lock, subSpace }) => {
-        const buildNo = subSpace.space.floor.building.buildNo;
-        const floorNo = subSpace.space.floor.floorNo;
+  const upkeyEntry: CardUpsmUpkeyListEntry = {
+    upkeySectors: cardEncoderSectors,
+    signature: encrypt(cardEncoderSectors, 'upkeySectors'),
+    list: lockSlots.map(({ id, lock, subSpace }) => {
+      const buildNo = subSpace.space.floor.building.buildNo;
+      const floorNo = subSpace.space.floor.floorNo;
 
-        return {
-          hotelInfo,
-          buildNo,
-          floorNo,
-          mac: lock.macAddress,
-          endDate,
-          allowLockOut,
-          timezoneRawOffset: lock.timezoneOffset,
-          signature: encrypt(
-            hotelInfo +
-              buildNo +
-              floorNo +
-              lock.macAddress +
-              endDate +
-              allowLockOut +
-              lock.timezoneOffset,
-            `LockSlot ${id}`,
-          ),
-        };
-      }),
-    },
-  ];
+      return {
+        hotelInfo,
+        buildNo,
+        floorNo,
+        mac: lock.macAddress,
+        endDate: listEndDate,
+        allowLockOut,
+        timezoneRawOffset: lock.timezoneOffset,
+        signature: encrypt(
+          hotelInfo +
+            buildNo +
+            floorNo +
+            lock.macAddress +
+            listEndDate +
+            allowLockOut +
+            lock.timezoneOffset,
+          `LockSlot ${id}`,
+        ),
+      };
+    }),
+  };
+
+  if (blackList.length > 0) {
+    upkeyEntry.blackList = blackList.map(({ uid, validTo: uidValidTo }) => {
+      const uidEndDate = toExternalServiceEpochMs(uidValidTo, timeZone);
+      if (uidEndDate === null) {
+        throw new CardUpsmParamsError(
+          `blackList uid ${uid} has an invalid validTo date.`,
+        );
+      }
+
+      return {
+        hotelInfo,
+        endDate: uidEndDate,
+        uid,
+        signature: encrypt(
+          hotelInfo + uidEndDate + uid,
+          `blackList uid ${uid}`,
+        ),
+      };
+    });
+  }
+
+  return [upkeyEntry];
 }
 
 // ---------------------------------------------------------------------------

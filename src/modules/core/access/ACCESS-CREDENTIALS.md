@@ -123,6 +123,14 @@ Hotel and staff flows can create **either** `PIN_CODE_ONLINE` **or** `PIN_CODE_O
 
 **Online → offline fallback (per lock):** when `PIN_CODE_ONLINE` provisioning fails for a slot (Omnilock error or failed queue callback), the API generates an **offline PIN only for that lock** via `CreatePinCodeOfflineUseCase`. Those fallback values are **not** the same as the attempted online PIN and **differ from each other** across locks, for the same reason as a native `PIN_CODE_OFFLINE` credential.
 
+On successful fallback the affected `AccessKey` is **re-typed** to `PIN_CODE_OFFLINE` (the credential may stay `PIN_CODE_ONLINE` when keys are mixed). `AccessKey.error` keeps a trace: `Online PIN failed; offline fallback used: …`. External invalidation on delete, checkout, and policy cascade uses **`AccessKey.type`**, not the parent credential type.
+
+| Outcome | `AccessCredential.type` | `AccessKey.type` per slot |
+| ------- | ----------------------- | ------------------------- |
+| All slots online | `PIN_CODE_ONLINE` | `PIN_CODE_ONLINE` (same PIN value) |
+| All slots fell back offline | promoted to `PIN_CODE_OFFLINE` | `PIN_CODE_OFFLINE` (unique PIN per slot) |
+| Mixed (some online, some offline) | stays `PIN_CODE_ONLINE` | online slots → `PIN_CODE_ONLINE`; fallback slots → `PIN_CODE_OFFLINE` |
+
 Orchestration:
 
 - Sync path: `create-access-key.use-case.ts` → Omnilock; on failure → offline fallback on that key.
@@ -142,7 +150,7 @@ When `CreateAccessCredentialUseCase` runs, it creates **one `AccessKey` per lock
 
 | Credential type    | `AccessKey.type` | `AccessKey.value`                                                                         | `AccessKey.externalId`   |
 | ------------------ | ---------------- | ----------------------------------------------------------------------------------------- | ------------------------ |
-| `PIN_CODE_ONLINE`  | same             | Same PIN on every key when online succeeds (4-digit DTO or generated once per credential) | Omnilock `keyboardPwdId` |
+| `PIN_CODE_ONLINE`  | same (or `PIN_CODE_OFFLINE` after per-lock fallback) | Same PIN on every **online** key; unique PIN per **offline-fallback** key | Omnilock `keyboardPwdId` on online keys only |
 | `PIN_CODE_OFFLINE` | same             | TT Lock offline PIN (**unique per lock slot**)                                            | —                        |
 | `KEYCARD_ONLINE`   | same             | Card UID (decimal string from reader)                                                     | Omnilock card id         |
 | `KEYCARD_OFFLINE`  | same             | UPSM JSON (shared across slots on one credential)                                         | —                        |
@@ -151,6 +159,23 @@ When `CreateAccessCredentialUseCase` runs, it creates **one `AccessKey` per lock
 Orchestrator: `create-access-key.use-case.ts` (switch by credential type → model use case → persist `value`).
 
 **KEYCARD_OFFLINE multi-lock:** one UPSM JSON payload (all locks) is stored on every `AccessKey.value` for the same credential.
+
+#### KEYCARD_OFFLINE — prior card invalidation (`blackList`)
+
+When a new offline keycard is issued, CardOSAccess can embed a **`blackList`** of hex UIDs so previously encoded cards for the same spaces stop working on the locks written in this pass.
+
+| UPSM field | Role |
+| ---------- | ---- |
+| `list` | Lock access for the **new** stay (MAC, floor, building, `endDate`) |
+| `blackList` | Hex UIDs of **prior recorded** cards to revoke on those locks |
+
+**Automatic resolution:** `ResolveKeycardOfflineBlackListUidsService` runs in `CreateKeycardOfflineUseCase` and `CreateAccessCredentialUseCase` (KEYCARD_OFFLINE). It selects recorded `KEYCARD_OFFLINE` keys (invalidated **or still active**) with the same space scope and overlapping validity with the new credential. Each UID carries its source stay `validTo` as `blackList` `endDate`; duplicate UIDs keep the latest `validTo`.
+
+**Hotel check-in:** overlapping stays cancelled via `invalidateConflictingAccessPolicies` run **before** credential creation. The resolver also matches **still-active** recorded keys (not only soft-deleted rows) and scopes spaces via credential **or** access policy.
+
+**Same physical card at encode:** the API generates `blackList` at check-in without knowing the card UID. The web `CardRecordingAssistant` strips the matching UID from the cached UPSM payload synchronously before calling CardOSAccess — re-encoding the same card must not blacklist itself. Integrators may pass `excludeCardUid` on `GET .../cardupsm-params` when regenerating UPSM with a known UID.
+
+Full payload spec, worked multi-reservation example, and **known limitations**: [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md).
 
 ### Card UID lookup (read card)
 
@@ -331,11 +356,16 @@ i18n keys: `common.access-credentials.*`, `components.common.generateAccessCrede
 ### API (Jest)
 
 - `tenant-timezone.util.spec.ts`
-- `create-access-credential.use-case.spec.ts` — PIN email timing, KEYCARD_OFFLINE UPSM
-- `create-access-key.use-case.spec.ts` — routing for all five types; online PIN → offline fallback
+- `create-access-credential.use-case.spec.ts` — PIN email timing, KEYCARD_OFFLINE UPSM + blackList
+- `create-keycard-offline.use-case.spec.ts` — scope locks + blackList forwarding
+- `generate-card-upsm-params.lib.spec.ts` — `blackList` / per-UID endDate / merge by latest validTo
+- `card-uid-to-hex.util.spec.ts` — decimal UID → hex for blackList
+- `resolve-keycard-offline-blacklist-uids.service.spec.ts` — prior recorded UID query (active + invalidated; see `src/lib/cardosaccess/README.md`)
+- `create-access-key.use-case.spec.ts` — routing for all five types; online PIN → offline fallback (`AccessKey.type` → `PIN_CODE_OFFLINE`)
+- `pin-online-offline-fallback.util.spec.ts` — mixed vs full-offline credential type resolution
 - `access-credential-pin-email.util.spec.ts` — PIN email readiness rules; enriched `passwordApp` with room / lock-slot labels
 - `resolve-access-credential-email-language.util.spec.ts` — language resolution priority
-- `access-key-pin-online-post-update.service.ts` — queue callback fallback + deferred email
+- `access-key-pin-online-post-update.service.ts` — queue callback fallback + deferred email + `ReconcilePinOnlineCredentialTypeService`
 - `delete-access-key.use-case.spec.ts` — invalidation routing
 - `staff-generate-user-access-credentials.use-case.spec.ts`
 - `hotel-generate-user-access-credentials.use-case.spec.ts`

@@ -18,7 +18,7 @@ function makeAccessCredential(id: number, keys: any[] = []) {
 }
 
 function makeAccessKey(id: number) {
-  return { id, isActive: true, isRecorded: true };
+  return { id, isActive: true, isRecorded: true, type: 'MOBILE_KEY' };
 }
 
 function makeAccessPolicy(id: number, accessCredentials: any[] = []) {
@@ -125,10 +125,10 @@ describe('DeleteAccessPolicyUseCase', () => {
     ).toHaveBeenCalledTimes(2);
     expect(
       deleteAccessKeyUseCase.invokeExternalInvalidation,
-    ).toHaveBeenCalledWith(key1, 'MOBILE_KEY');
+    ).toHaveBeenCalledWith(key1, key1.type);
     expect(
       deleteAccessKeyUseCase.invokeExternalInvalidation,
-    ).toHaveBeenCalledWith(key2, 'MOBILE_KEY');
+    ).toHaveBeenCalledWith(key2, key2.type);
   });
 
   it('soft-deletes access-keys, access-credentials and access-policy in a single transaction', async () => {

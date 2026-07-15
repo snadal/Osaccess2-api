@@ -24,10 +24,7 @@ describe('tenant-timezone.util', () => {
 
     it('converts UTC instant to Madrid wall-clock epoch (winter UTC+1)', () => {
       const date = new Date('2025-03-20T13:00:00.000Z');
-      const localEpoch = utcInstantToTenantLocalEpochMs(
-        date,
-        'Europe/Madrid',
-      );
+      const localEpoch = utcInstantToTenantLocalEpochMs(date, 'Europe/Madrid');
 
       expect(localEpoch).toBe(Date.UTC(2025, 2, 20, 14, 0, 0));
       expect(localEpoch - date.getTime()).toBe(3_600_000);
@@ -35,10 +32,7 @@ describe('tenant-timezone.util', () => {
 
     it('converts UTC instant to Madrid wall-clock epoch (summer UTC+2)', () => {
       const date = new Date('2025-07-20T12:00:00.000Z');
-      const localEpoch = utcInstantToTenantLocalEpochMs(
-        date,
-        'Europe/Madrid',
-      );
+      const localEpoch = utcInstantToTenantLocalEpochMs(date, 'Europe/Madrid');
 
       expect(localEpoch).toBe(Date.UTC(2025, 6, 20, 14, 0, 0));
       expect(localEpoch - date.getTime()).toBe(7_200_000);
@@ -89,7 +83,7 @@ describe('tenant-timezone.util', () => {
         endDate: validTo.getTime(),
       });
 
-      const begin = new Date(result!.startDate);
+      const begin = new Date(result.startDate);
       expect(begin.getUTCHours()).toBe(13);
       expect(begin.getUTCMinutes()).toBe(30);
     });
@@ -110,7 +104,7 @@ describe('tenant-timezone.util', () => {
         endDate: Date.UTC(2025, 6, 12, 12, 0, 0),
       });
 
-      const begin = new Date(result!.startDate);
+      const begin = new Date(result.startDate);
       expect(begin.getUTCHours()).toBe(15);
       expect(begin.getUTCDate()).toBe(10);
     });

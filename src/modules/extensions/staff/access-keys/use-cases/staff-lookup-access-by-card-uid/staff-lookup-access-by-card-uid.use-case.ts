@@ -5,9 +5,7 @@ import {
   Scope,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import {
-  ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM,
-} from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
 import { LookupAccessKeyByCardUidService } from 'src/modules/core/access/access-keys/shared/lookup-access-key-by-card-uid.service';
 import { ACCESS_POLICY_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
@@ -49,7 +47,7 @@ export class StaffLookupAccessByCardUidUseCase {
 
     const accessCredentialId = accessKey.accessCredentialId;
 
-    if (accessCredentialId == null) {
+    if (accessCredentialId === null || accessCredentialId === undefined) {
       throw new UnprocessableEntityException(
         'AccessKey is not linked to an access credential.',
       );
@@ -77,7 +75,7 @@ export class StaffLookupAccessByCardUidUseCase {
 
     const accessPolicyId = accessCredential.accessPolicyId;
 
-    if (accessPolicyId == null) {
+    if (accessPolicyId === null || accessPolicyId === undefined) {
       throw new UnprocessableEntityException(
         'AccessCredential is not linked to an access policy.',
       );

@@ -48,17 +48,24 @@ function makeUseCase({
   },
   lockSlots = [makeLockSlot(99, 7), makeLockSlot(100, 8)],
   upsmResult = FULL_UPSM,
+  blackListUids = [] as string[],
+  blackList = [] as Array<{ uid: string; validTo: Date }>,
   getCredentialThrows = false,
   listLockSlotsThrows = false,
 }: {
   accessCredential?: any;
   lockSlots?: any[];
   upsmResult?: any;
+  blackListUids?: string[];
+  blackList?: Array<{ uid: string; validTo: Date }>;
   getCredentialThrows?: boolean;
   listLockSlotsThrows?: boolean;
 } = {}) {
   const getCardOsAccessCardUpsmParamsUseCase = {
     execute: jest.fn().mockResolvedValue(upsmResult),
+  };
+  const resolveKeycardOfflineBlackListUidsService = {
+    resolve: jest.fn().mockResolvedValue(blackList),
   };
   const listLockSlotsUseCase = {
     execute: listLockSlotsThrows
@@ -75,9 +82,11 @@ function makeUseCase({
       } as any,
       listLockSlotsUseCase as any,
       getCardOsAccessCardUpsmParamsUseCase as any,
+      resolveKeycardOfflineBlackListUidsService as any,
       mockLogger,
     ),
     getCardOsAccessCardUpsmParamsUseCase,
+    resolveKeycardOfflineBlackListUidsService,
     listLockSlotsUseCase,
   };
 }
@@ -157,5 +166,55 @@ describe('CreateKeycardOfflineUseCase', () => {
       skipWarning: true,
     });
     expect(result.data).toEqual(FULL_UPSM);
+  });
+
+  it('includes blackList UIDs from prior invalidated cards in the same spaces', async () => {
+    const priorValidTo = new Date('2026-07-16T00:00:00.000Z');
+    const {
+      useCase,
+      getCardOsAccessCardUpsmParamsUseCase,
+      resolveKeycardOfflineBlackListUidsService,
+    } = makeUseCase({
+      blackList: [{ uid: '8D18DFF0', validTo: priorValidTo }],
+    });
+
+    await useCase.execute({
+      accessCredentialId: 5,
+      lockSlotId: 99,
+    });
+
+    expect(
+      resolveKeycardOfflineBlackListUidsService.resolve,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spaceIds: [1],
+        subSpaceIds: [],
+        validFrom: VALID_FROM,
+        validTo: VALID_TO,
+        excludeAccessCredentialId: 5,
+      }),
+    );
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        blackList: [{ uid: '8D18DFF0', validTo: priorValidTo }],
+      }),
+    );
+  });
+
+  it('omits blackList from UPSM request when resolver returns no matches', async () => {
+    const { useCase, getCardOsAccessCardUpsmParamsUseCase } = makeUseCase({
+      blackList: [],
+    });
+
+    await useCase.execute({
+      accessCredentialId: 5,
+      lockSlotId: 99,
+    });
+
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        blackList: undefined,
+      }),
+    );
   });
 });

@@ -40,6 +40,7 @@ import {
   ONLINE_ACCESS_PROVISIONING_QUEUE_NAME,
   settingsUseOnlineAccessQueues,
 } from '../../shared/access-key-online-provisioning.util';
+import { buildOfflineFallbackAccessKeyFields } from '../../shared/pin-online-offline-fallback.util';
 import { CreateAccessKeyDto } from './create-access-key.dto';
 
 /*
@@ -456,13 +457,14 @@ export class CreateAccessKeyUseCase {
                     lockSlotId,
                   });
 
-                updatedAccessKeyModel.value =
-                  offlinePinCodeResponse.data.pinCode;
-                updatedAccessKeyModel.isRecorded = true;
-                updatedAccessKeyModel.recordedAt = new Date();
-                updatedAccessKeyModel.isFailed = false;
-                updatedAccessKeyModel.failedAt = null;
-                updatedAccessKeyModel.error = `Online PIN failed; offline fallback used: ${omnilockError?.message || 'Unknown error'}`;
+                Object.assign(
+                  updatedAccessKeyModel,
+                  buildOfflineFallbackAccessKeyFields(
+                    updatedAccessKeyModel,
+                    offlinePinCodeResponse.data.pinCode,
+                    omnilockError?.message || 'Unknown error',
+                  ),
+                );
                 updatedAccessKeyModel.recordingTime =
                   new Date().getTime() - timeStartRecording.getTime();
               } catch (offlineError) {
@@ -557,9 +559,10 @@ export class CreateAccessKeyUseCase {
   }
 
   /** UTC epoch strings for persisted queue payloads; Lambda applies tenant timezone before Omnilock. */
-  private buildProvisioningDatePayload(
-    accessCredential: AccessCredential,
-  ): { startDate: string; endDate: string } {
+  private buildProvisioningDatePayload(accessCredential: AccessCredential): {
+    startDate: string;
+    endDate: string;
+  } {
     const range = toUtcValidityEpochStrings(
       accessCredential.validFrom,
       accessCredential.validTo,

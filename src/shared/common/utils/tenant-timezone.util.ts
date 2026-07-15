@@ -222,8 +222,7 @@ export function formatDateInTenantTimeZone(
     return '';
   }
 
-  const date =
-    dateInput instanceof Date ? dateInput : new Date(dateInput as string);
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
   if (isNaN(date.getTime())) {
     return '';
   }

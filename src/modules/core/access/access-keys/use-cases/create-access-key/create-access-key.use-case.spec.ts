@@ -587,6 +587,7 @@ describe('CreateAccessKeyUseCase — PIN_CODE_ONLINE', () => {
     expect(RepositoryUtils.save).toHaveBeenLastCalledWith(
       expect.objectContaining({
         entity: expect.objectContaining({
+          type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
           value: '3133859',
           isRecorded: true,
         }),

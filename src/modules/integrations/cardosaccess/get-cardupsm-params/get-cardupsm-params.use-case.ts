@@ -6,6 +6,8 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  CardUpsmBlackListEntry,
+  CardUpsmLockListEntry,
   CardUpsmParamsError,
   generateCardUpsmParams,
   GenerateCardUpsmParamsOutput,
@@ -48,6 +50,9 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
     try {
       const {
         lockSlotIds,
+        blackListUids,
+        blackList: resolvedBlackList,
+        excludeCardUid,
         validFrom,
         validTo,
         allowLockOut,
@@ -110,7 +115,10 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
       }
 
       const tenantTimeZone = tenant.timeZone ?? 'UTC';
-      const validToLocalEpoch = toExternalServiceEpochMs(validTo, tenantTimeZone);
+      const validToLocalEpoch = toExternalServiceEpochMs(
+        validTo,
+        tenantTimeZone,
+      );
 
       const lockSlotSummaries = lockSlots.map(lockSlot => ({
         lockSlotId: lockSlot.id,
@@ -133,6 +141,8 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
           validToLocalEpoch,
           allowLockOut,
           skipWarning,
+          blackListUids,
+          excludeCardUid: excludeCardUid ?? null,
           tenantTimeZone,
           cardEncoderSectors: activeSettings.cardEncoderSectors,
           hasOmnilockHotelData: Boolean(tenant.omnilockHotelData),
@@ -140,8 +150,16 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         })}`,
       );
 
+      const blackList =
+        resolvedBlackList ??
+        (blackListUids?.length > 0
+          ? blackListUids.map(uid => ({ uid, validTo }))
+          : undefined);
+
       const result = generateCardUpsmParams({
         lockSlots,
+        blackList,
+        excludeBlackListUids: excludeCardUid ? [excludeCardUid] : undefined,
         tenant,
         cardEncoderSectors: activeSettings.cardEncoderSectors,
         validFrom,
@@ -150,7 +168,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
       });
 
       const upkeyEntries =
-        result.upkeyList?.[0]?.list?.map((entry: Record<string, unknown>) => ({
+        result.upkeyList?.[0]?.list?.map((entry: CardUpsmLockListEntry) => ({
           buildNo: entry.buildNo,
           floorNo: entry.floorNo,
           mac: entry.mac,
@@ -159,17 +177,27 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
           timezoneRawOffset: entry.timezoneRawOffset,
         })) ?? [];
 
+      const blackListEntries =
+        result.upkeyList?.[0]?.blackList?.map(
+          (entry: CardUpsmBlackListEntry) => ({
+            uid: entry.uid,
+            endDate: entry.endDate,
+          }),
+        ) ?? [];
+
       this.logger.debug(
         'GetCardOsAccessCardUpsmParamsUseCase',
         `CardUPSM output summary: ${JSON.stringify({
           useACR: result.useACR,
           upkeyListCount: result.upkeyList?.length ?? 0,
           lockEntryCount: upkeyEntries.length,
+          blackListEntryCount: blackListEntries.length,
           upkeySectors: result.upkeySectors,
           hotelInfoLength: result.hotelInfo?.length ?? 0,
           icKeyLength: result.icKey?.length ?? 0,
           signatureLength: result.signature?.length ?? 0,
           locks: upkeyEntries,
+          blackList: blackListEntries,
         })}`,
       );
 
@@ -178,7 +206,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
       this.logger.error(
         'GetCardOsAccessCardUpsmParamsUseCase',
         'Error generating CardUpsm params',
-        error,
+        error instanceof Error ? (error.stack ?? error.message) : String(error),
       );
       if (error instanceof CardUpsmParamsError) {
         throw new UnprocessableEntityException(error.message);

@@ -1,4 +1,4 @@
-import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import { type AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 
 /**
  * Resolves the best timestamp for "last time this UID was associated with a key".
@@ -8,7 +8,7 @@ export function resolveAccessKeyLastUsedAt(key: AccessKey): Date | null {
   const candidates = [key.recordedAt, key.updatedAt, key.createdAt];
 
   for (const value of candidates) {
-    if (value == null) {
+    if (value === null || value === undefined) {
       continue;
     }
 

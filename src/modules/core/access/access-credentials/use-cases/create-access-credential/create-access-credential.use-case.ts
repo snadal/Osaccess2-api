@@ -7,6 +7,8 @@ import {
 } from '@nestjs/common';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { settingsUseOnlineAccessQueues } from 'src/modules/core/access/access-keys/shared/access-key-online-provisioning.util';
+import { ReconcilePinOnlineCredentialTypeService } from 'src/modules/core/access/access-keys/shared/reconcile-pin-online-credential-type.service';
+import { ResolveKeycardOfflineBlackListUidsService } from 'src/modules/core/access/access-keys/shared/resolve-keycard-offline-blacklist-uids.service';
 import { CreateAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/create-access-key/create-access-key.use-case';
 import {
   ACCESS_POLICY_ENTITY_INCLUDE_ENUM,
@@ -49,6 +51,7 @@ import {
   shouldSendPinEmailImmediately,
 } from '../../shared/access-credential-pin-email.util';
 import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
+import { resolveAccessScopeIds } from '../../shared/resolve-access-scope-ids.util';
 import { SendAccessCredentialPinEmailUseCase } from '../send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { CreateAccessCredentialDto } from './create-access-credential.dto';
 
@@ -80,7 +83,9 @@ export class CreateAccessCredentialUseCase {
     private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
+    private readonly resolveKeycardOfflineBlackListUidsService: ResolveKeycardOfflineBlackListUidsService,
     private readonly sendAccessCredentialPinEmailUseCase: SendAccessCredentialPinEmailUseCase,
+    private readonly reconcilePinOnlineCredentialTypeService: ReconcilePinOnlineCredentialTypeService,
   ) {}
 
   async execute(
@@ -179,14 +184,8 @@ export class CreateAccessCredentialUseCase {
     // Get lock slots with associated locks (same criteria as create-access-policy / create-ic-card).
     // externalId and lock health are validated when generating UPSM params, not here — lock may be
     // deferred-loaded and is not required on the list row for lockId-based filtering.
-    const policySpaceIds =
-      accessPolicy.spaces?.length > 0
-        ? accessPolicy.spaces.map(space => space.id)
-        : (accessPolicy.spaceIds ?? []);
-    const policySubSpaceIds =
-      accessPolicy.subSpaces?.length > 0
-        ? accessPolicy.subSpaces.map(subSpace => subSpace.id)
-        : (accessPolicy.subSpaceIds ?? []);
+    const { spaceIds: policySpaceIds, subSpaceIds: policySubSpaceIds } =
+      resolveAccessScopeIds(accessPolicy);
 
     const allLockSlots = (
       await this.listLockSlotsUseCase.execute({
@@ -245,9 +244,20 @@ export class CreateAccessCredentialUseCase {
 
     let keycardUpsmValue: string | null = null;
     if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
+      const blackList =
+        await this.resolveKeycardOfflineBlackListUidsService.resolve({
+          spaceIds: policySpaceIds,
+          subSpaceIds: policySubSpaceIds,
+          validFrom: accessPolicy.validFrom,
+          validTo: accessPolicy.validTo,
+          excludeAccessCredentialId: savedAccessCredential.id,
+          extension: accessPolicy.extension,
+        });
+
       const upsmParams =
         await this.getCardOsAccessCardUpsmParamsUseCase.execute({
           lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
+          blackList: blackList.length > 0 ? blackList : undefined,
           validFrom: accessPolicy.validFrom,
           validTo: accessPolicy.validTo,
           allowLockOut: true,
@@ -280,6 +290,18 @@ export class CreateAccessCredentialUseCase {
       }
     }
     savedAccessCredential.keys = keys;
+
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE) {
+      await this.reconcilePinOnlineCredentialTypeService.execute(
+        savedAccessCredential.id,
+      );
+      const refreshedCredential = await accessCredentialRepository.findOne({
+        where: { id: savedAccessCredential.id },
+      });
+      if (refreshedCredential) {
+        savedAccessCredential.type = refreshedCredential.type;
+      }
+    }
 
     if (keycardUpsmValue) {
       await RepositoryUtils.save({

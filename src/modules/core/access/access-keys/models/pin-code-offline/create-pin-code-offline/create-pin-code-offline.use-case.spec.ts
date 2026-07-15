@@ -154,8 +154,8 @@ describe('CreatePinCodeOfflineUseCase', () => {
     expect(generateScienerTTLockOfflinePasscode).toHaveBeenCalledWith(
       'base64-lock-data',
       ScienerTTLockOfflinePasscodeType.PERIOD,
-      validity!.startDate,
-      validity!.endDate,
+      validity.startDate,
+      validity.endDate,
       false,
     );
     expect(result.data.pinCode).toBe('3133859');
@@ -178,10 +178,10 @@ describe('CreatePinCodeOfflineUseCase', () => {
     expect(generateScienerTTLockOfflinePasscode).toHaveBeenCalledWith(
       'base64-lock-data',
       ScienerTTLockOfflinePasscodeType.PERIOD,
-      validity!.startDate,
-      validity!.endDate,
+      validity.startDate,
+      validity.endDate,
       false,
     );
-    expect(validity!.startDate).toBe(validFrom.getTime());
+    expect(validity.startDate).toBe(validFrom.getTime());
   });
 });

@@ -11,12 +11,14 @@ import {
   ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   AccessCredential,
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
+import { resolveAccessScopeIds } from 'src/modules/core/access/access-credentials/shared/resolve-access-scope-ids.util';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
+import { ResolveKeycardOfflineBlackListUidsService } from '../../../shared/resolve-keycard-offline-blacklist-uids.service';
 import { CreateKeycardOfflineDto } from './create-keycard-offline.dto';
 
 /*
@@ -24,8 +26,9 @@ import { CreateKeycardOfflineDto } from './create-keycard-offline.dto';
   1) Validate input.
   2) Load accessCredential (with accessPolicy, spaces, subSpaces) and validate type is KEYCARD_OFFLINE.
   3) Resolve all lock slots in the credential scope and validate the requested lockSlotId.
-  4) Generate one UPSM payload with every lock in scope (shared across all access-keys).
-  5) Return the UPSM params — the card encoder writes these to the physical IC card.
+  4) Resolve invalidated prior card UIDs for the same spaces with overlapping validity.
+  5) Generate one UPSM payload with every lock in scope and optional blackList UIDs.
+  6) Return the UPSM params — the card encoder writes these to the physical IC card.
 */
 @Injectable({ scope: Scope.REQUEST })
 export class CreateKeycardOfflineUseCase {
@@ -33,6 +36,7 @@ export class CreateKeycardOfflineUseCase {
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
+    private readonly resolveKeycardOfflineBlackListUidsService: ResolveKeycardOfflineBlackListUidsService,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -69,7 +73,7 @@ export class CreateKeycardOfflineUseCase {
       this.logger.error(
         'CreateKeycardOfflineUseCase',
         'Error getting access-credential',
-        error,
+        error instanceof Error ? (error.stack ?? error.message) : String(error),
       );
     }
 
@@ -94,16 +98,8 @@ export class CreateKeycardOfflineUseCase {
 
     // LOCK SLOTS IN CREDENTIAL SCOPE
 
-    const policySpaceIds =
-      accessCredential.spaces?.length > 0
-        ? accessCredential.spaces.map(space => space.id)
-        : (accessCredential.accessPolicy?.spaces?.map(space => space.id) ?? []);
-    const policySubSpaceIds =
-      accessCredential.subSpaces?.length > 0
-        ? accessCredential.subSpaces.map(subSpace => subSpace.id)
-        : (accessCredential.accessPolicy?.subSpaces?.map(
-            subSpace => subSpace.id,
-          ) ?? []);
+    const { spaceIds: policySpaceIds, subSpaceIds: policySubSpaceIds } =
+      resolveAccessScopeIds(accessCredential, accessCredential.accessPolicy);
 
     let allLockSlots;
     try {
@@ -120,7 +116,7 @@ export class CreateKeycardOfflineUseCase {
       this.logger.error(
         'CreateKeycardOfflineUseCase',
         'Error listing lock slots for access-credential scope',
-        error,
+        error instanceof Error ? (error.stack ?? error.message) : String(error),
       );
       throw new UnprocessableEntityException(
         'Failed to resolve lock slots for keycard offline.',
@@ -151,17 +147,28 @@ export class CreateKeycardOfflineUseCase {
 
     const lockSlotIds = lockSlotsWithLock.map(lockSlot => lockSlot.id);
 
+    const blackList =
+      await this.resolveKeycardOfflineBlackListUidsService.resolve({
+        spaceIds: policySpaceIds,
+        subSpaceIds: policySubSpaceIds,
+        validFrom: accessCredential.validFrom,
+        validTo: accessCredential.validTo,
+        excludeAccessCredentialId: accessCredentialId,
+        extension: accessCredential.extension,
+      });
+
     // GENERATE UPSM PARAMS — one payload with every lock in credential scope
 
     this.logger.debug(
       'CreateKeycardOfflineUseCase',
-      `Generating UPSM params for access-credential ${accessCredentialId} with lock slots [${lockSlotIds.join(', ')}] (requested lockSlot ${lockSlotId})`,
+      `Generating UPSM params for access-credential ${accessCredentialId} with lock slots [${lockSlotIds.join(', ')}] (requested lockSlot ${lockSlotId})${blackList.length > 0 ? ` and blackList [${blackList.map(entry => `${entry.uid}@${entry.validTo.toISOString()}`).join(', ')}]` : ''}`,
     );
 
     try {
       const upsmParams =
         await this.getCardOsAccessCardUpsmParamsUseCase.execute({
           lockSlotIds,
+          blackList: blackList.length > 0 ? blackList : undefined,
           validFrom: accessCredential.validFrom,
           validTo: accessCredential.validTo,
           allowLockOut: true,
@@ -178,10 +185,10 @@ export class CreateKeycardOfflineUseCase {
       this.logger.error(
         'CreateKeycardOfflineUseCase',
         'Error generating UPSM params',
-        error,
+        error instanceof Error ? (error.stack ?? error.message) : String(error),
       );
       throw new UnprocessableEntityException(
-        `Failed to generate keycard offline. Error: ${error?.message}`,
+        `Failed to generate keycard offline. Error: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }

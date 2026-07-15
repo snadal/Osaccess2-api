@@ -115,7 +115,7 @@ export class DeleteAccessPolicyUseCase {
         const { error } =
           await this.deleteAccessKeyUseCase.invokeExternalInvalidation(
             key,
-            accessCredential.type,
+            key.type,
           );
         if (error) {
           this.logger.warn(

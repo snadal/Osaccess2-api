@@ -64,6 +64,7 @@ function makeAccessKey(overrides: Partial<any> = {}): any {
     id: 10,
     isActive: true,
     isRecorded: true,
+    type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
     accessCredentialId: 5,
     lockSlotId: 99,
     isInvalidated: false,
@@ -222,6 +223,25 @@ describe('DeleteAccessKeyUseCase.invokeExternalInvalidation', () => {
       key,
       ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
     );
+
+    expect(result.remoteSucceeded).toBe(true);
+    expect(deletePinOffline.execute).toHaveBeenCalledWith({ id: key.id });
+  });
+
+  it('routes offline-fallback keys by AccessKey.type even when credential is PIN_CODE_ONLINE', async () => {
+    const deletePinOffline = makeTypeUseCase();
+    const useCase = makeUseCase(
+      makeAccessKey({
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+      }),
+      makeAccessCredential(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE),
+      { deletePinCodeOfflineUseCase: deletePinOffline },
+    );
+
+    const key = makeAccessKey({
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+    });
+    const result = await useCase.invokeExternalInvalidation(key, key.type);
 
     expect(result.remoteSucceeded).toBe(true);
     expect(deletePinOffline.execute).toHaveBeenCalledWith({ id: key.id });

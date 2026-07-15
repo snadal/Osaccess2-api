@@ -8,6 +8,11 @@ import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-crede
 import { SendAccessCredentialPinEmailUseCase } from 'src/modules/core/access/access-credentials/use-cases/send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { CreatePinCodeOfflineUseCase } from 'src/modules/core/access/access-keys/models/pin-code-offline/create-pin-code-offline/create-pin-code-offline.use-case';
+import {
+  buildOfflineFallbackAccessKeyFields,
+  isPinOnlineOfflineFallbackKey,
+} from 'src/modules/core/access/access-keys/shared/pin-online-offline-fallback.util';
+import { ReconcilePinOnlineCredentialTypeService } from 'src/modules/core/access/access-keys/shared/reconcile-pin-online-credential-type.service';
 import { ListAccessKeysUseCase } from 'src/modules/core/access/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -23,6 +28,7 @@ export class AccessKeyPinOnlinePostUpdateService {
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
     private readonly listAccessKeysUseCase: ListAccessKeysUseCase,
     private readonly sendAccessCredentialPinEmailUseCase: SendAccessCredentialPinEmailUseCase,
+    private readonly reconcilePinOnlineCredentialTypeService: ReconcilePinOnlineCredentialTypeService,
   ) {}
 
   async handlePinOnlineKeyUpdate(accessKeyId: number): Promise<void> {
@@ -44,12 +50,14 @@ export class AccessKeyPinOnlinePostUpdateService {
 
     if (
       !accessKey ||
-      accessKey.type !== ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
+      (accessKey.type !== ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE &&
+        !isPinOnlineOfflineFallbackKey(accessKey))
     ) {
       return;
     }
 
     const needsOfflineFallback =
+      accessKey.type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE &&
       (!accessKey.value || accessKey.value === '') &&
       (accessKey.isFailed === true || !!accessKey.error);
 
@@ -61,6 +69,9 @@ export class AccessKeyPinOnlinePostUpdateService {
       }
     }
 
+    await this.reconcilePinOnlineCredentialTypeService.execute(
+      accessKey.accessCredentialId,
+    );
     await this.trySendCredentialPinEmail(accessKey.accessCredentialId);
   }
 
@@ -79,12 +90,11 @@ export class AccessKeyPinOnlinePostUpdateService {
         repository: keyRepository,
         entity: {
           ...accessKey,
-          value: offlinePinCodeResponse.data.pinCode,
-          isRecorded: true,
-          recordedAt: new Date(),
-          isFailed: false,
-          failedAt: null,
-          error: `Online PIN failed; offline fallback used: ${accessKey.error || 'queue provisioning failed'}`,
+          ...buildOfflineFallbackAccessKeyFields(
+            accessKey,
+            offlinePinCodeResponse.data.pinCode,
+            accessKey.error || 'queue provisioning failed',
+          ),
         },
         operation: 'updating',
         logger: this.logger,

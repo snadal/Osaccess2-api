@@ -14,8 +14,6 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-// import { CreateIcCardController } from './models/ic-card/create-ic-card/create-ic-card.controller';
-import { CreateIcCardUseCase } from './models/ic-card/create-ic-card/create-ic-card.use-case';
 // import { CreateAccessCredentialController } from './use-cases/create-access-credential/create-access-credential.controller';
 import { CreateAccessCredentialUseCase } from './use-cases/create-access-credential/create-access-credential.use-case';
 // import { DeleteAccessCredentialController } from './use-cases/delete-access-credential/delete-access-credential.controller';
@@ -60,7 +58,6 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
     ListAccessCredentialsUseCase,
     UpdateAccessCredentialUseCase,
     DeleteAccessCredentialUseCase,
-    CreateIcCardUseCase,
     SendAccessCredentialPinEmailUseCase,
   ],
   exports: [
@@ -69,7 +66,6 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
     ListAccessCredentialsUseCase,
     UpdateAccessCredentialUseCase,
     DeleteAccessCredentialUseCase,
-    CreateIcCardUseCase,
     SendAccessCredentialPinEmailUseCase,
   ],
 })

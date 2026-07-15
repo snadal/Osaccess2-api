@@ -85,7 +85,7 @@ export class DeleteAccessKeyUseCase {
 
     const { remoteSucceeded, error } = await this.invokeExternalInvalidation(
       existingAccessKey,
-      accessCredential.type,
+      existingAccessKey.type,
     );
 
     if (error) {
@@ -123,7 +123,8 @@ export class DeleteAccessKeyUseCase {
   }
 
   /**
-   * Calls the remote (external) invalidation for a accessKey based on its accessCredential type.
+   * Calls the remote (external) invalidation for an accessKey.
+   * Pass `key.type` so offline-fallback PIN keys route to TT Lock invalidation.
    * Does NOT write to the database — callers are responsible for local soft-delete.
    *
    * Used by cascade-delete flows (DeleteAccessPolicyUseCase) that need to separate
@@ -131,7 +132,7 @@ export class DeleteAccessKeyUseCase {
    */
   async invokeExternalInvalidation(
     key: AccessKey,
-    accessCredentialType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
+    keyType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM,
   ): Promise<{ remoteSucceeded: boolean; error?: string }> {
     if (!key.isRecorded) {
       return { remoteSucceeded: false };
@@ -140,7 +141,7 @@ export class DeleteAccessKeyUseCase {
     const timeStart = new Date();
 
     try {
-      switch (accessCredentialType) {
+      switch (keyType) {
         case ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE:
           await this.deleteKeycardOfflineUseCase.execute({ id: key.id });
           break;

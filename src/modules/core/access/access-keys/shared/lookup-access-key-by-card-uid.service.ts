@@ -1,7 +1,9 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { ACCESS_KEY_ENTITY_INCLUDE_ENUM } from 'src/modules/core/access/access-keys/entities/access-key.entity';
-import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import {
+  ACCESS_KEY_ENTITY_INCLUDE_ENUM,
+  AccessKey,
+} from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';

@@ -25,8 +25,10 @@ import { OmnitecEncryptor } from 'src/lib/omnitec/cryptography/omnitec-encryptor
 
 import {
   CardUpsmParamsError,
+  excludeUidsFromBlackList,
   generateCardUpsmParams,
   type GenerateCardUpsmParamsInput,
+  mergeBlackListEntriesByUid,
 } from './generate-card-upsm-params.lib';
 
 // ── fixtures ──────────────────────────────────────────────────────────────────
@@ -139,6 +141,84 @@ describe('generateCardUpsmParams — happy path', () => {
   it('calls OmnitecEncryptor.encrypt at least once', () => {
     generateCardUpsmParams(makeInput());
     expect(OmnitecEncryptor.encrypt).toHaveBeenCalled();
+  });
+
+  it('does not include blackList when blackList is omitted', () => {
+    const result = generateCardUpsmParams(makeInput());
+    expect(result.upkeyList[0].blackList).toBeUndefined();
+  });
+
+  it('builds blackList entries with endDate from each entry validTo', () => {
+    const uidValidTo = new Date(FUTURE_TO.getTime() + 86_400_000);
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [{ uid: '8d18dff0', validTo: uidValidTo }],
+      }),
+    );
+
+    const blackList = result.upkeyList[0].blackList;
+    expect(blackList).toHaveLength(1);
+    expect(blackList?.[0]).toMatchObject({
+      hotelInfo: 'HOTELINFO',
+      uid: '8D18DFF0',
+    });
+    expect(blackList?.[0].endDate).not.toBe(
+      result.upkeyList[0].list[0].endDate,
+    );
+    expect(blackList?.[0].signature).toMatch(/^enc\(HOTELINFO\d+8D18DFF0\)$/);
+  });
+
+  it('uses the latest validTo when the same UID appears more than once', () => {
+    const earlier = FUTURE_TO;
+    const later = new Date(FUTURE_TO.getTime() + 7 * 86_400_000);
+
+    const mergedOnly = mergeBlackListEntriesByUid([
+      { uid: '8D18DFF0', validTo: earlier },
+      { uid: '8d18dff0', validTo: later },
+    ]);
+
+    const expected = generateCardUpsmParams(
+      makeInput({ blackList: mergedOnly }),
+    );
+
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [
+          { uid: '8D18DFF0', validTo: earlier },
+          { uid: '8d18dff0', validTo: later },
+        ],
+      }),
+    );
+
+    expect(result.upkeyList[0].blackList?.[0].endDate).toBe(
+      expected.upkeyList[0].blackList?.[0].endDate,
+    );
+  });
+
+  it('normalizes blackList UIDs to uppercase hex without separators', () => {
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [{ uid: '8d:18-df f0', validTo: FUTURE_TO }],
+      }),
+    );
+
+    expect(result.upkeyList[0].blackList?.[0].uid).toBe('8D18DFF0');
+  });
+
+  it('encrypts blackList signature from hotelInfo + entry endDate + uid', () => {
+    generateCardUpsmParams(
+      makeInput({
+        blackList: [{ uid: '8D18DFF0', validTo: FUTURE_TO }],
+      }),
+    );
+
+    const blackListCall = (
+      OmnitecEncryptor.encrypt as jest.Mock
+    ).mock.calls.find(([payload]) =>
+      /^HOTELINFO\d+8D18DFF0$/.test(String(payload)),
+    );
+
+    expect(blackListCall).toBeDefined();
   });
 });
 
@@ -427,6 +507,210 @@ describe('generateCardUpsmParams — upkey output values', () => {
       makeInput({ cardEncoderSectors: sectors }),
     );
     expect(result.upkeyList[0].signature).toBe(`enc(${sectors})`);
+  });
+});
+
+// ── blackList validation ──────────────────────────────────────────────────
+
+describe('mergeBlackListEntriesByUid', () => {
+  it('keeps the latest validTo for duplicate UIDs', () => {
+    const earlier = new Date('2026-01-01T00:00:00.000Z');
+    const later = new Date('2026-06-01T00:00:00.000Z');
+
+    expect(
+      mergeBlackListEntriesByUid([
+        { uid: '8D18DFF0', validTo: earlier },
+        { uid: '8d18dff0', validTo: later },
+      ]),
+    ).toEqual([{ uid: '8D18DFF0', validTo: later }]);
+  });
+
+  it('returns an empty array for empty input', () => {
+    expect(mergeBlackListEntriesByUid([])).toEqual([]);
+  });
+
+  it('preserves distinct UIDs with their own validTo values', () => {
+    const first = new Date('2026-07-16T00:00:00.000Z');
+    const second = new Date('2026-07-20T00:00:00.000Z');
+
+    expect(
+      mergeBlackListEntriesByUid([
+        { uid: '8D18DFF0', validTo: first },
+        { uid: 'AABBCCDD', validTo: second },
+      ]),
+    ).toEqual([
+      { uid: '8D18DFF0', validTo: first },
+      { uid: 'AABBCCDD', validTo: second },
+    ]);
+  });
+
+  it('normalizes UID casing before deduplication', () => {
+    const earlier = new Date('2026-07-16T00:00:00.000Z');
+    const later = new Date('2026-07-20T00:00:00.000Z');
+
+    expect(
+      mergeBlackListEntriesByUid([
+        { uid: 'aa:bb-cc dd', validTo: earlier },
+        { uid: 'AABBCCDD', validTo: later },
+      ]),
+    ).toEqual([{ uid: 'AABBCCDD', validTo: later }]);
+  });
+});
+
+describe('generateCardUpsmParams — blackList output', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('assigns a different endDate to each blackList UID based on its validTo', () => {
+    const firstValidTo = new Date(FUTURE_TO.getTime() + 86_400_000);
+    const secondValidTo = new Date(FUTURE_TO.getTime() + 3 * 86_400_000);
+
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [
+          { uid: '8D18DFF0', validTo: firstValidTo },
+          { uid: 'AABBCCDD', validTo: secondValidTo },
+        ],
+      }),
+    );
+
+    const blackList = result.upkeyList[0].blackList ?? [];
+    expect(blackList).toHaveLength(2);
+    expect(blackList[0].endDate).not.toBe(blackList[1].endDate);
+    expect(blackList[0].endDate).not.toBe(result.upkeyList[0].list[0].endDate);
+  });
+
+  it('signs each blackList row with its own endDate', () => {
+    const uidValidTo = new Date(FUTURE_TO.getTime() + 5 * 86_400_000);
+
+    generateCardUpsmParams(
+      makeInput({
+        blackList: [{ uid: '8D18DFF0', validTo: uidValidTo }],
+      }),
+    );
+
+    const signatures = (OmnitecEncryptor.encrypt as jest.Mock).mock.calls.map(
+      ([payload]) => String(payload),
+    );
+
+    const blackListSignature = signatures.find(payload =>
+      /HOTELINFO\d+8D18DFF0$/.test(payload),
+    );
+    const listSignature = signatures.find(payload =>
+      /HOTELINFO\d+[12]AA:BB:CC:DD:EE:FF/.test(payload),
+    );
+
+    expect(blackListSignature).toBeDefined();
+    expect(listSignature).toBeDefined();
+    expect(blackListSignature).not.toBe(listSignature);
+  });
+
+  it('includes list and blackList together in the same upkeyList entry', () => {
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [{ uid: '8D18DFF0', validTo: FUTURE_TO }],
+      }),
+    );
+
+    expect(result.upkeyList[0].list).toHaveLength(1);
+    expect(result.upkeyList[0].blackList).toHaveLength(1);
+  });
+
+  it('omits blackList when the only entry matches excludeBlackListUids', () => {
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [{ uid: '8D18DFF0', validTo: FUTURE_TO }],
+        excludeBlackListUids: ['8d18dff0'],
+      }),
+    );
+
+    expect(result.upkeyList[0].blackList).toBeUndefined();
+  });
+
+  it('keeps other blackList UIDs when excludeBlackListUids matches one card', () => {
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [
+          { uid: '8D18DFF0', validTo: FUTURE_TO },
+          { uid: 'AABBCCDD', validTo: FUTURE_TO },
+        ],
+        excludeBlackListUids: ['8D18DFF0'],
+      }),
+    );
+
+    expect(result.upkeyList[0].blackList).toHaveLength(1);
+    expect(result.upkeyList[0].blackList?.[0].uid).toBe('AABBCCDD');
+  });
+
+  it('excludes blackList entry when excludeBlackListUids uses decimal UID', () => {
+    const result = generateCardUpsmParams(
+      makeInput({
+        blackList: [{ uid: 'C61A8B3A', validTo: FUTURE_TO }],
+        excludeBlackListUids: ['3323628346'],
+      }),
+    );
+
+    expect(result.upkeyList[0].blackList).toBeUndefined();
+  });
+});
+
+describe('excludeUidsFromBlackList', () => {
+  it('returns entries unchanged when exclude list is empty', () => {
+    const entries = [{ uid: '8D18DFF0', validTo: FUTURE_TO }];
+    expect(excludeUidsFromBlackList(entries, [])).toEqual(entries);
+  });
+
+  it('filters matching hex UIDs', () => {
+    expect(
+      excludeUidsFromBlackList(
+        [
+          { uid: '8D18DFF0', validTo: FUTURE_TO },
+          { uid: 'AABBCCDD', validTo: FUTURE_TO },
+        ],
+        ['8d:18-df f0'],
+      ),
+    ).toEqual([{ uid: 'AABBCCDD', validTo: FUTURE_TO }]);
+  });
+});
+
+describe('generateCardUpsmParams — blackList validation', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('throws when blackList is an empty array', () => {
+    expect(() => generateCardUpsmParams(makeInput({ blackList: [] }))).toThrow(
+      CardUpsmParamsError,
+    );
+  });
+
+  it('throws when a blackList UID is not hex', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({ blackList: [{ uid: 'not-hex', validTo: FUTURE_TO }] }),
+      ),
+    ).toThrow(CardUpsmParamsError);
+  });
+
+  it('throws when a blackList entry has an invalid validTo', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({
+          blackList: [{ uid: '8D18DFF0', validTo: 'invalid' as any }],
+        }),
+      ),
+    ).toThrow(CardUpsmParamsError);
+  });
+
+  it('throws when blackList is not an array', () => {
+    expect(() =>
+      generateCardUpsmParams(makeInput({ blackList: 'bad' as any })),
+    ).toThrow(CardUpsmParamsError);
+  });
+
+  it('throws when a blackList UID is blank', () => {
+    expect(() =>
+      generateCardUpsmParams(
+        makeInput({ blackList: [{ uid: '   ', validTo: FUTURE_TO }] }),
+      ),
+    ).toThrow(CardUpsmParamsError);
   });
 });
 

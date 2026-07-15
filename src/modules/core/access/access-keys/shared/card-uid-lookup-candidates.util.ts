@@ -50,10 +50,7 @@ function appendReversedFourByteCandidates(
     return;
   }
 
-  const reversed = hex
-    .match(/.{2}/g)
-    ?.reverse()
-    .join('');
+  const reversed = hex.match(/.{2}/g)?.reverse().join('');
 
   if (!reversed) {
     return;
