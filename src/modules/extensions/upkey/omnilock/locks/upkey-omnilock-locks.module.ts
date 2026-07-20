@@ -5,6 +5,8 @@ import { OmnilockSharedModule } from 'src/modules/integrations/omnilock/shared/o
 
 import { UpkeyGetLockInitializeParamsController } from './use-cases/upkey-get-lock-initialize-params/upkey-get-lock-initialize-params.controller';
 import { UpkeyGetLockInitializeParamsUseCase } from './use-cases/upkey-get-lock-initialize-params/upkey-get-lock-initialize-params.use-case';
+import { UpkeyListOmnilockLockHistoryController } from './use-cases/upkey-list-omnilock-lock-history/upkey-list-omnilock-lock-history.controller';
+import { UpkeyListOmnilockLockHistoryUseCase } from './use-cases/upkey-list-omnilock-lock-history/upkey-list-omnilock-lock-history.use-case';
 import { UpkeyListOmnilockLocksController } from './use-cases/upkey-list-omnilock-locks/upkey-list-omnilock-locks.controller';
 import { UpkeyListOmnilockLocksUseCase } from './use-cases/upkey-list-omnilock-locks/upkey-list-omnilock-locks.use-case';
 
@@ -13,11 +15,17 @@ import { UpkeyListOmnilockLocksUseCase } from './use-cases/upkey-list-omnilock-l
   controllers: [
     UpkeyListOmnilockLocksController,
     UpkeyGetLockInitializeParamsController,
+    UpkeyListOmnilockLockHistoryController,
   ],
   providers: [
     UpkeyListOmnilockLocksUseCase,
     UpkeyGetLockInitializeParamsUseCase,
+    UpkeyListOmnilockLockHistoryUseCase,
   ],
-  exports: [UpkeyListOmnilockLocksUseCase, UpkeyGetLockInitializeParamsUseCase],
+  exports: [
+    UpkeyListOmnilockLocksUseCase,
+    UpkeyGetLockInitializeParamsUseCase,
+    UpkeyListOmnilockLockHistoryUseCase,
+  ],
 })
 export class UpkeyOmnilockLocksModule {}

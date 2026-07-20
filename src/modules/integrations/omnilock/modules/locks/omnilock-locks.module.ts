@@ -9,6 +9,8 @@ import { OmnilockGetLockDetailController } from './use-cases/omnilock-get-lock-d
 import { OmnilockGetLockDetailUseCase } from './use-cases/omnilock-get-lock-detail/omnilock-get-lock-detail.use-case';
 // import { OmnilockInitializeLockController } from './use-cases/omnilock-initialize-lock/omnilock-initialize-lock.controller';
 import { OmnilockInitializeLockUseCase } from './use-cases/omnilock-initialize-lock/omnilock-initialize-lock.use-case';
+import { OmnilockListLockHistoryController } from './use-cases/omnilock-list-lock-history/omnilock-list-lock-history.controller';
+import { OmnilockListLockHistoryUseCase } from './use-cases/omnilock-list-lock-history/omnilock-list-lock-history.use-case';
 import { OmnilockListLockPasswordsController } from './use-cases/omnilock-list-lock-passwords/omnilock-list-lock-passwords.controller';
 import { OmnilockListLockPasswordsUseCase } from './use-cases/omnilock-list-lock-passwords/omnilock-list-lock-passwords.use-case';
 import { OmnilockListLocksController } from './use-cases/omnilock-list-locks/omnilock-list-locks.controller';
@@ -22,11 +24,13 @@ import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omni
     OmnilockListLocksController,
     OmnilockGetLockDetailController,
     OmnilockListLockPasswordsController,
+    OmnilockListLockHistoryController,
     OmnilockDeleteLockController,
   ],
   providers: [
     OmnilockListLocksUseCase,
     OmnilockListLockPasswordsUseCase,
+    OmnilockListLockHistoryUseCase,
     OmnilockGetLockDetailUseCase,
     OmnilockGetLockDateUseCase,
     OmnilockInitializeLockUseCase,
@@ -36,6 +40,7 @@ import { OmnilockUnlockLockUseCase } from './use-cases/omnilock-unlock-lock/omni
   exports: [
     OmnilockListLocksUseCase,
     OmnilockListLockPasswordsUseCase,
+    OmnilockListLockHistoryUseCase,
     OmnilockGetLockDetailUseCase,
     OmnilockGetLockDateUseCase,
     OmnilockInitializeLockUseCase,
