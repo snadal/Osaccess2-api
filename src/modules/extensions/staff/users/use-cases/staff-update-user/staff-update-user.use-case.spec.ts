@@ -34,9 +34,18 @@ function makeUpdateUserUseCase(user: any = makeUser()) {
   return { execute: jest.fn().mockResolvedValue({ data: user }) };
 }
 
+function makeEnsureStaffUserAccessPolicyService(
+  accessPolicy: any = { id: 10, type: 'INDIVIDUAL' },
+) {
+  return {
+    ensureForUser: jest.fn().mockResolvedValue(accessPolicy),
+  };
+}
+
 function makeUseCase(
   getUserUseCase = makeGetUserUseCase(),
   updateUserUseCase = makeUpdateUserUseCase(),
+  ensureStaffUserAccessPolicyService = makeEnsureStaffUserAccessPolicyService(),
 ) {
   return new StaffUpdateUserUseCase(
     getUserUseCase as any,
@@ -52,6 +61,7 @@ function makeUseCase(
         .mockResolvedValue({ data: { preferredLanguage: 'ENGLISH' } }),
     } as any,
     { error: jest.fn(), info: jest.fn(), warn: jest.fn() } as any,
+    ensureStaffUserAccessPolicyService as any,
   );
 }
 
@@ -123,13 +133,30 @@ describe('StaffUpdateUserUseCase — delegation', () => {
     );
   });
 
-  it('returns result from updateUserUseCase', async () => {
+  it('returns updated user with ensured access policy attached', async () => {
     const updatedUser = makeUser({ name: 'New Name' });
     const updateUserUseCase = {
       execute: jest.fn().mockResolvedValue({ data: updatedUser }),
     };
-    const useCase = makeUseCase(makeGetUserUseCase(), updateUserUseCase as any);
+    const ensureStaffUserAccessPolicyService =
+      makeEnsureStaffUserAccessPolicyService({
+        id: 10,
+        type: 'INDIVIDUAL',
+      });
+    const useCase = makeUseCase(
+      makeGetUserUseCase(),
+      updateUserUseCase as any,
+      ensureStaffUserAccessPolicyService,
+    );
     const result = await useCase.execute({ id: 1, name: 'New Name' });
-    expect(result).toEqual({ data: updatedUser });
+    expect(
+      ensureStaffUserAccessPolicyService.ensureForUser,
+    ).toHaveBeenCalledWith(updatedUser);
+    expect(result).toEqual({
+      data: {
+        ...updatedUser,
+        ownedAccessPolicies: [{ id: 10, type: 'INDIVIDUAL' }],
+      },
+    });
   });
 });
