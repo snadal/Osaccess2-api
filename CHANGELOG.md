@@ -6,7 +6,9 @@
 
 - feature/151. **Omnilock lock history:** `GET /v1/integrations/omnilock/lock/history` (`OmnilockListLockHistoryUseCase`) proxy a `lock/history` con `ID` y paginación opcional `pageNo` / `pageSize`. Right: `debugTools.omnilock.list`.
 - feature/151. **Upkey lock history:** `GET /v1/extensions/upkey/omnilock/locks/history` (`UpkeyListOmnilockLockHistoryUseCase`) — login Omnilock del tenant y delega; query `lockId`, opcional `pageNo` / `pageSize`. Auth `@UpkeyAuth()`.
-- feature/151. **Tests:** `omnilock-list-lock-history.use-case.spec.ts`, `omnilock-list-lock-history.controller.spec.ts`.
+- feature/151. **Omnilock lock synchronize:** `PUT /v1/integrations/omnilock/lock/synchronize` (`OmnilockSynchronizeLockUseCase`) proxy a `lock/synchronize` con `ID` y `records[]` (se serializan a JSON string en form-urlencoded). Right: `debugTools.omnilock.list`.
+- feature/151. **Upkey lock synchronize:** `PUT /v1/extensions/upkey/omnilock/locks/synchronize` (`UpkeySynchronizeOmnilockLockUseCase`) — login Omnilock del tenant y delega; body `lockId` + `records[]`. Auth `@UpkeyAuth()`.
+- feature/151. **Tests:** `omnilock-list-lock-history.use-case.spec.ts`, `omnilock-list-lock-history.controller.spec.ts`, `omnilock-synchronize-lock.use-case.spec.ts`, `omnilock-synchronize-lock.controller.spec.ts`.
 
 ## [1.4.1] 20/07/26
 
