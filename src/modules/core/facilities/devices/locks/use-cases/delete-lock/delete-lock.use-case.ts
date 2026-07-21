@@ -64,21 +64,14 @@ export class DeleteLockUseCase {
       }
     }
 
-    // UNLINK LOCKSLOT (owning side holds lockId — clear by FK, not inverse relation)
+    // UNLINK LOCKSLOT (owning side holds lock_id FK)
     const lockSlotRepository: Repository<LockSlot> =
       await this.repositoryService.getRepository(LockSlot);
 
-    const linkedLockSlots = await lockSlotRepository.find({
-      where: { lock: { id } },
-    });
-
-    for (const lockSlot of linkedLockSlots) {
-      await lockSlotRepository
-        .createQueryBuilder()
-        .relation(LockSlot, 'lock')
-        .of(lockSlot.id)
-        .set(null);
-    }
+    await lockSlotRepository.query(
+      `UPDATE lock_slot SET lock_id = NULL WHERE lock_id = $1`,
+      [id],
+    );
 
     // SOFT DELETE LOCK
 
