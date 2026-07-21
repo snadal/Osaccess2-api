@@ -9,6 +9,7 @@ import { ListBuildingsUseCase } from 'src/modules/core/facilities/infrastructure
 import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/list-floors/list-floors.use-case';
 import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ReconcileLockSlotLockRelationUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/reconcile-lock-slot-lock-relation/reconcile-lock-slot-lock-relation.use-case';
 import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
@@ -29,6 +30,7 @@ export class ListLockSlotsUseCase {
     private readonly listBuildingsUseCase: ListBuildingsUseCase,
     private readonly listFloorsUseCase: ListFloorsUseCase,
     private readonly listSubSpacesUseCase: ListSubSpacesUseCase,
+    private readonly reconcileLockSlotLockRelationUseCase: ReconcileLockSlotLockRelationUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -243,6 +245,10 @@ export class ListLockSlotsUseCase {
         );
       }
     }
+
+    // CLEAR STALE LOCK RELATIONS (soft-deleted / missing / no externalId)
+
+    await this.reconcileLockSlotLockRelationUseCase.execute({ lockSlots });
 
     // CHECK LOCK RELATION IF CHECK LOCK RELATION IS TRUE
     if (checkLockRelation) {

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  HttpException,
   Injectable,
   NotFoundException,
   Scope,
@@ -156,6 +157,7 @@ export class CreateLockUseCase {
     // POST OMNILLOCK LOCK INITIALIZE
 
     let externalId = null;
+    let omnilockInitializeError: string | null = null;
 
     if (manualExternalId) {
       externalId = manualExternalId;
@@ -167,13 +169,23 @@ export class CreateLockUseCase {
         });
 
         externalId = response.data.lockId;
+        if (!externalId) {
+          omnilockInitializeError =
+            'Omnilock lock/initialize succeeded but did not return lockId.';
+        }
       } catch (error) {
-        this.logger.warn('POST /locks', error.message);
+        omnilockInitializeError = this.resolveOmnilockErrorMessage(error);
+        this.logger.warn(
+          'POST /locks',
+          `Omnilock lock/initialize failed: ${omnilockInitializeError}`,
+        );
       }
     }
     if (!externalId) {
       throw new UnprocessableEntityException(
-        `Failed to initialize lock on Omnilock.`,
+        omnilockInitializeError
+          ? `Failed to initialize lock on Omnilock: ${omnilockInitializeError}`
+          : 'Failed to initialize lock on Omnilock.',
       );
     }
 
@@ -257,5 +269,29 @@ export class CreateLockUseCase {
     // RESPONSE
 
     return { data: savedLock };
+  }
+
+  private resolveOmnilockErrorMessage(error: unknown): string {
+    if (error instanceof HttpException) {
+      const response = error.getResponse();
+      if (typeof response === 'string' && response.trim()) {
+        return response;
+      }
+      if (response && typeof response === 'object') {
+        const message = (response as { message?: string | string[] }).message;
+        if (Array.isArray(message) && message.length > 0) {
+          return message.join('; ');
+        }
+        if (typeof message === 'string' && message.trim()) {
+          return message;
+        }
+      }
+    }
+
+    if (error instanceof Error && error.message?.trim()) {
+      return error.message;
+    }
+
+    return 'Unknown Omnilock error.';
   }
 }

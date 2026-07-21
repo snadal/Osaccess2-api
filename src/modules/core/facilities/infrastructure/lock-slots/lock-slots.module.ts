@@ -19,6 +19,7 @@ import { GetLockSlotController } from './use-cases/get-lock-slot/get-lock-slot.c
 import { GetLockSlotUseCase } from './use-cases/get-lock-slot/get-lock-slot.use-case';
 import { ListLockSlotsController } from './use-cases/list-lock-slots/list-lock-slots.controller';
 import { ListLockSlotsUseCase } from './use-cases/list-lock-slots/list-lock-slots.use-case';
+import { ReconcileLockSlotLockRelationUseCase } from './use-cases/reconcile-lock-slot-lock-relation/reconcile-lock-slot-lock-relation.use-case';
 import { UnlinkLockSlotLockController } from './use-cases/unlink-lock-slot-lock/unlink-lock-slot-lock.controller';
 import { UnlinkLockSlotLockUseCase } from './use-cases/unlink-lock-slot-lock/unlink-lock-slot-lock.use-case';
 import { UpdateLockSlotController } from './use-cases/update-lock-slot/update-lock-slot.controller';
@@ -46,6 +47,7 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     RemoteOpeningLockSlotController,
   ],
   providers: [
+    ReconcileLockSlotLockRelationUseCase,
     CreateLockSlotUseCase,
     GetLockSlotUseCase,
     ListLockSlotsUseCase,
@@ -55,6 +57,7 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     ExecuteLockSlotRemoteOpeningUseCase,
   ],
   exports: [
+    ReconcileLockSlotLockRelationUseCase,
     CreateLockSlotUseCase,
     GetLockSlotUseCase,
     ListLockSlotsUseCase,

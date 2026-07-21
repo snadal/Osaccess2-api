@@ -8,6 +8,7 @@ import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
 } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { ReconcileLockSlotLockRelationUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/reconcile-lock-slot-lock-relation/reconcile-lock-slot-lock-relation.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -21,6 +22,7 @@ export class GetLockSlotUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly reconcileLockSlotLockRelationUseCase: ReconcileLockSlotLockRelationUseCase,
   ) {}
 
   async execute(
@@ -130,6 +132,12 @@ export class GetLockSlotUseCase {
         `LockSlot with ${identifier} not found. Please provide a valid identifier.`,
       );
     }
+
+    // CLEAR STALE LOCK RELATION (soft-deleted / missing / no externalId)
+
+    await this.reconcileLockSlotLockRelationUseCase.execute({
+      lockSlots: [lockSlot],
+    });
 
     // RESPONSE
 
