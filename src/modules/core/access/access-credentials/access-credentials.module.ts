@@ -22,6 +22,8 @@ import { DeleteAccessCredentialUseCase } from './use-cases/delete-access-credent
 import { GetAccessCredentialUseCase } from './use-cases/get-access-credential/get-access-credential.use-case';
 // import { ListAccessCredentialsController } from './use-cases/list-access-credentials/list-access-credentials.controller';
 import { ListAccessCredentialsUseCase } from './use-cases/list-access-credentials/list-access-credentials.use-case';
+import { CreateMigrationAccessCredentialController } from './use-cases/migration-access-credential/create-migration-access-credential.controller';
+import { CreateMigrationAccessCredentialUseCase } from './use-cases/migration-access-credential/create-migration-access-credential.use-case';
 // import { UpdateAccessCredentialController } from './use-cases/update-access-credential/update-access-credential.controller';
 import { SendAccessCredentialPinEmailUseCase } from './use-cases/send-access-credential-pin-email/send-access-credential-pin-email.use-case';
 import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credential/update-access-credential.use-case';
@@ -51,9 +53,10 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
   //   DeleteAccessCredentialController,
   //   CreateIcCardController,
   // ],
-  controllers: [],
+  controllers: [CreateMigrationAccessCredentialController],
   providers: [
     CreateAccessCredentialUseCase,
+    CreateMigrationAccessCredentialUseCase,
     GetAccessCredentialUseCase,
     ListAccessCredentialsUseCase,
     UpdateAccessCredentialUseCase,
@@ -62,6 +65,7 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
   ],
   exports: [
     CreateAccessCredentialUseCase,
+    CreateMigrationAccessCredentialUseCase,
     GetAccessCredentialUseCase,
     ListAccessCredentialsUseCase,
     UpdateAccessCredentialUseCase,

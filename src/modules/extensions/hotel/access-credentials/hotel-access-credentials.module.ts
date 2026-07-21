@@ -4,6 +4,8 @@ import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/ac
 
 import { HotelCreateAccessCredentialController } from './use-cases/hotel-create-access-credential/hotel-create-access-credential.controller';
 import { HotelCreateAccessCredentialUseCase } from './use-cases/hotel-create-access-credential/hotel-create-access-credential.use-case';
+import { HotelCreateMigrationAccessCredentialController } from './use-cases/hotel-create-migration-access-credential/hotel-create-migration-access-credential.controller';
+import { HotelCreateMigrationAccessCredentialUseCase } from './use-cases/hotel-create-migration-access-credential/hotel-create-migration-access-credential.use-case';
 import { HotelDeleteAccessCredentialController } from './use-cases/hotel-delete-access-credential/hotel-delete-access-credential.controller';
 import { HotelDeleteAccessCredentialUseCase } from './use-cases/hotel-delete-access-credential/hotel-delete-access-credential.use-case';
 import { HotelGetAccessCredentialController } from './use-cases/hotel-get-access-credential/hotel-get-access-credential.controller';
@@ -19,6 +21,7 @@ import { HotelUpdateAccessCredentialUseCase } from './use-cases/hotel-update-acc
     HotelListAccessCredentialsController,
     HotelGetAccessCredentialController,
     HotelCreateAccessCredentialController,
+    HotelCreateMigrationAccessCredentialController,
     HotelUpdateAccessCredentialController,
     HotelDeleteAccessCredentialController,
   ],
@@ -26,6 +29,7 @@ import { HotelUpdateAccessCredentialUseCase } from './use-cases/hotel-update-acc
     HotelListAccessCredentialsUseCase,
     HotelGetAccessCredentialUseCase,
     HotelCreateAccessCredentialUseCase,
+    HotelCreateMigrationAccessCredentialUseCase,
     HotelUpdateAccessCredentialUseCase,
     HotelDeleteAccessCredentialUseCase,
   ],
@@ -33,6 +37,7 @@ import { HotelUpdateAccessCredentialUseCase } from './use-cases/hotel-update-acc
     HotelListAccessCredentialsUseCase,
     HotelGetAccessCredentialUseCase,
     HotelCreateAccessCredentialUseCase,
+    HotelCreateMigrationAccessCredentialUseCase,
     HotelUpdateAccessCredentialUseCase,
     HotelDeleteAccessCredentialUseCase,
   ],
