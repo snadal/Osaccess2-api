@@ -16,6 +16,8 @@ export enum COMMON_PAGINATION_SORT_ENUM {
   NAME = 'name',
   CREATED_AT = 'createdAt',
   UPDATED_AT = 'updatedAt',
+  /** Opening / event timestamp (e.g. lock-slot-records). */
+  LOCK_DATE = 'lockDate',
 }
 
 export enum COMMON_PAGINATION_ORDER_ENUM {

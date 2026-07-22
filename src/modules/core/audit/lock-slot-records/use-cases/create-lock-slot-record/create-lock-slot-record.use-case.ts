@@ -1,7 +1,10 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { LOCK_RECORDS_TYPE_ENUM } from 'src/lib/constants/lock-records-type-enum.constant';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
-import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import {
+  ACCESS_KEY_ENTITY_INCLUDE_ENUM,
+  AccessKey,
+} from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/get-access-key/get-access-key.use-case';
 import {
   Lock,
@@ -17,6 +20,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
+import { buildLockSlotRecordExternalId } from '../../utils/build-lock-slot-record-external-id.util';
 import { CreateLockSlotRecordDto } from './create-lock-slot-record.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -32,8 +36,6 @@ export class CreateLockSlotRecordUseCase {
   async execute(
     createLockSlotRecordDto: CreateLockSlotRecordDto,
   ): Promise<CommonSingleResponseDto<LockSlotRecord>> {
-    // INPUT DESTRUCTURING
-
     const {
       lockId,
       serverDate,
@@ -44,22 +46,19 @@ export class CreateLockSlotRecordUseCase {
       username,
     } = createLockSlotRecordDto;
 
-    // INPUT VALIDATION
-
-    // Determine record type and accessKey type based on record type
-    // Use LOCK_RECORDS_TYPE_ENUM to map recordType to type string
     const lockSlotRecordType =
       LOCK_RECORDS_TYPE_ENUM[
         recordType as keyof typeof LOCK_RECORDS_TYPE_ENUM
       ] || 'Unknown';
 
-    // Determine accessKey type based on record type
-    let lockSlotRecordkeyType = null;
+    let lockSlotRecordkeyType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM | null = null;
 
     switch (recordType) {
+      case 1:
       case 3:
       case 12:
       case 128:
+      case 141:
         lockSlotRecordkeyType = ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY;
         break;
       case 4:
@@ -75,97 +74,54 @@ export class CreateLockSlotRecordUseCase {
         lockSlotRecordkeyType =
           ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE;
         break;
-      // Fingerprint and wristband are not in ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM
-      // They will remain null and won't be linked to a accessKey
+      // Fingerprint / wristband are not in ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM
       default:
         break;
     }
 
-    // REPOSITORY
-
     const lockSlotRecordRepository: Repository<LockSlotRecord> =
       await this.repositoryService.getRepository(LockSlotRecord);
 
-    // GET LOCK BY EXTERNAL ID
-
-    let lock: Lock | null = null;
-
-    try {
-      const lockResponse = await this.getLockUseCase.execute({
-        externalId: lockId,
-        include: [LOCK_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
-      });
-      lock = lockResponse.data;
-    } catch {
-      // Lock not found, continue without it
+    const lock = await this.resolveLock(lockId);
+    const key = await this.resolveAccessKey(lockSlotRecordkeyType, keyboardPwd);
+    if (key?.type) {
+      lockSlotRecordkeyType = key.type;
     }
 
-    // GET ACCESS_KEY BY TYPE AND VALUE
-
-    let key: AccessKey | null = null;
-
-    if (lockSlotRecordkeyType && keyboardPwd) {
-      const pinCodeTypes = [
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
-      ];
-
-      const typesToSearch =
-        lockSlotRecordkeyType ===
-        ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
-          ? pinCodeTypes
-          : [lockSlotRecordkeyType];
-
-      for (const keyType of typesToSearch) {
-        try {
-          const keyResponse = await this.getAccessKeyUseCase.execute({
-            type: keyType,
-            value: keyboardPwd,
-          });
-          key = keyResponse.data;
-          lockSlotRecordkeyType = keyType;
-          break;
-        } catch {
-          // Try next pin code type or continue without key
-        }
-      }
-    }
-
-    // GET USER BY omnilockUsername USING USERNAME
-    // Process username: Omnilock username arrives prefixed (e.g., "omnioparj_danielbarreto")
-    // Extract the part after the first underscore
+    // Omnilock username is often prefixed (e.g. "omnioparj_danielbarreto")
     const processedUsername = username
       ? username.split('_').slice(1).join('_') || username
       : null;
 
-    let user: User | null = null;
-
-    // Search user by omnilockUsername for GATEWAY_UNLOCK record types (3, 12, 128)
-    if (
-      processedUsername &&
-      (recordType === 3 || recordType === 12 || recordType === 128)
-    ) {
-      try {
-        const userResponse = await this.getUserUseCase.execute({
-          omnilockUsername: processedUsername,
-        });
-        user = userResponse.data;
-      } catch {
-        // User not found, continue without it (log as warning, not error)
-        this.logger.warn(
-          'POST /lock-slot-records',
-          `User not found by omnilockUsername '${processedUsername}' for lock ${lockId} and record type ${recordType}. Continuing without user relation.`,
-        );
-      }
+    let user = await this.resolveUser(processedUsername, recordType);
+    if (!user && key) {
+      user = this.resolveUserFromAccessKey(key);
     }
 
-    // CREATE MODEL
-
-    const externalId = [
+    const externalId = buildLockSlotRecordExternalId({
       lockId,
-      new Date(lockDate).getTime(), // Save in Timestamp
+      lockDate,
       recordType,
-    ].join(':');
+    });
+
+    const existing = await lockSlotRecordRepository.findOne({
+      where: { externalId },
+      relations: ['lockSlot', 'key', 'user'],
+    });
+    if (existing) {
+      const enriched = await this.enrichExistingRecord({
+        existing,
+        repository: lockSlotRecordRepository,
+        lock,
+        key,
+        user,
+        processedUsername,
+        lockSlotRecordkeyType,
+        keyboardPwd,
+      });
+      delete enriched.raw;
+      return { data: enriched };
+    }
 
     const createdLockSlotRecordModel = lockSlotRecordRepository.create({
       externalId,
@@ -175,9 +131,7 @@ export class CreateLockSlotRecordUseCase {
       type: lockSlotRecordType,
       isSuccess: success === 1,
       keyType: lockSlotRecordkeyType,
-      // If accessKeyboardPwd is 0, set null.
       keyValue: keyboardPwd ? (keyboardPwd === '0' ? null : keyboardPwd) : null,
-      // Omnilock username arrives prefixed (e.g., "omnioparj_danielbarreto"); keep the segment after the first underscore.
       username: processedUsername,
       raw: createLockSlotRecordDto,
       lockSlot: lock?.lockSlot || null,
@@ -185,7 +139,27 @@ export class CreateLockSlotRecordUseCase {
       user: user || null,
     });
 
-    // SAVE NEW MODEL TO DATABASE
+    if (!lock?.lockSlot) {
+      this.logger.debug(
+        'CreateLockSlotRecordUseCase',
+        `No lockSlot linked for Omnilock lockId ${lockId}` +
+          (lock
+            ? ` (local lock ${lock.id} has no slot)`
+            : ' (local lock not found)') +
+          '.',
+      );
+    }
+    if (!user) {
+      this.logger.debug(
+        'CreateLockSlotRecordUseCase',
+        `No user resolved for lock ${lockId} recordType ${recordType}` +
+          (processedUsername
+            ? ` username="${processedUsername}"`
+            : ' (no username)') +
+          (keyboardPwd ? ' (access-key lookup used when applicable)' : '') +
+          '.',
+      );
+    }
 
     const savedLockSlotRecord = await RepositoryUtils.save({
       repository: lockSlotRecordRepository,
@@ -194,12 +168,148 @@ export class CreateLockSlotRecordUseCase {
       logger: this.logger,
     });
 
-    // REMOVE SENSITIVE DATA FROM RESPONSE
-
     delete savedLockSlotRecord.raw;
 
-    // RESPONSE
-
     return { data: savedLockSlotRecord };
+  }
+
+  private async resolveLock(omnilockLockId: number): Promise<Lock | null> {
+    try {
+      // Lock.externalId is stored as string; GetLockDto accepts number — pass numeric id.
+      const lockResponse = await this.getLockUseCase.execute({
+        externalId: Number(omnilockLockId),
+        include: [LOCK_ENTITY_INCLUDE_ENUM.LOCK_SLOT],
+      });
+      return lockResponse.data;
+    } catch {
+      this.logger.debug(
+        'CreateLockSlotRecordUseCase',
+        `Local lock not found for Omnilock externalId ${omnilockLockId}.`,
+      );
+      return null;
+    }
+  }
+
+  private async resolveAccessKey(
+    keyType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM | null,
+    keyboardPwd?: string,
+  ): Promise<AccessKey | null> {
+    if (!keyType || !keyboardPwd || keyboardPwd === '0') {
+      return null;
+    }
+
+    const pinCodeTypes = [
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE,
+      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_OFFLINE,
+    ];
+
+    const typesToSearch =
+      keyType === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.PIN_CODE_ONLINE
+        ? pinCodeTypes
+        : [keyType];
+
+    for (const type of typesToSearch) {
+      try {
+        const keyResponse = await this.getAccessKeyUseCase.execute({
+          type,
+          value: keyboardPwd,
+          includeRelations: [ACCESS_KEY_ENTITY_INCLUDE_ENUM.ACCESS_CREDENTIAL],
+        });
+        return keyResponse.data;
+      } catch {
+        // Try next type
+      }
+    }
+
+    return null;
+  }
+
+  private async resolveUser(
+    processedUsername: string | null,
+    recordType: number,
+  ): Promise<User | null> {
+    if (!processedUsername) {
+      return null;
+    }
+
+    try {
+      const userResponse = await this.getUserUseCase.execute({
+        omnilockUsername: processedUsername,
+      });
+      return userResponse.data;
+    } catch {
+      this.logger.debug(
+        'CreateLockSlotRecordUseCase',
+        `User not found by omnilockUsername "${processedUsername}" (recordType ${recordType}).`,
+      );
+      return null;
+    }
+  }
+
+  /**
+   * Best-effort: credential policy owner when the opening matched an access key.
+   * GetAccessKey currently loads `accessCredential` only (no nested policy/owner),
+   * so this usually returns null until nested includes are available.
+   */
+  private resolveUserFromAccessKey(key: AccessKey): User | null {
+    const owner = key.accessCredential?.accessPolicy?.owner;
+    return owner ?? null;
+  }
+
+  /**
+   * Idempotent re-sync path: fill missing lockSlot / key / user when we can
+   * resolve them now (records created before the lock was linked, etc.).
+   */
+  private async enrichExistingRecord(params: {
+    existing: LockSlotRecord;
+    repository: Repository<LockSlotRecord>;
+    lock: Lock | null;
+    key: AccessKey | null;
+    user: User | null;
+    processedUsername: string | null;
+    lockSlotRecordkeyType: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM | null;
+    keyboardPwd?: string;
+  }): Promise<LockSlotRecord> {
+    const { existing, repository, lock, key, user, processedUsername } = params;
+    let dirty = false;
+
+    if (!existing.lockSlot && lock?.lockSlot) {
+      existing.lockSlot = lock.lockSlot;
+      dirty = true;
+    }
+
+    if (!existing.key && key) {
+      existing.key = key;
+      if (!existing.keyType && key.type) {
+        existing.keyType = key.type;
+      }
+      dirty = true;
+    }
+
+    if (!existing.user && user) {
+      existing.user = user;
+      dirty = true;
+    }
+
+    if (!existing.username && processedUsername) {
+      existing.username = processedUsername;
+      dirty = true;
+    }
+
+    if (!dirty) {
+      return existing;
+    }
+
+    this.logger.debug(
+      'CreateLockSlotRecordUseCase',
+      `Backfilling relations on existing lock-slot-record ${existing.id} (externalId ${existing.externalId}).`,
+    );
+
+    return RepositoryUtils.save({
+      repository,
+      entity: existing,
+      operation: 'updating',
+      logger: this.logger,
+    });
   }
 }

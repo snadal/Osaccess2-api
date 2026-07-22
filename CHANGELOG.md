@@ -4,11 +4,26 @@
 
 ### Added
 
+- feature/256. **Auditoría — sync aperturas Omnilock:** `POST /v1/lock-slot-records/sync-omnilock` (`SyncLockSlotRecordsOmnilockUseCase`) acepta la petición de inmediato (**202 Accepted**, `{ accepted, alreadyRunning }`) y descarga `lock/history` en background vía `SyncLockSlotRecordsOmnilockDispatcher` (**cola in-process**: `Set` + Promise en el mismo Node; no Redis/SQS/tabla/cron). Contexto de request sintético con tenant. Una job activa por tenant (por instancia). Right: `audit.openings.list`.
+- feature/256. **Docs:** [`src/modules/core/audit/AUDIT.md`](src/modules/core/audit/AUDIT.md) — lock-slot-records, sync async, límites frente a `AccessProvisioningTask`; enlace desde [`CORE.md`](src/modules/core/CORE.md).
+- feature/256. **Lock-slot-records — idempotencia:** `CreateLockSlotRecordUseCase` reutiliza el registro existente si ya hay `externalId` (`{lockId}:{lockDateMs}:{recordType}`); util compartido `buildLockSlotRecordExternalId`.
+- feature/256. **Webhook Omnilock:** campo opcional `accessKeyboardPwd` en `OmnilockWebhookRecordDto` (fallback de pin junto a `keyboardPwd`).
+- feature/256. **Lock slots — reconcile:** `ReconcileLockSlotLockRelationUseCase` desvincula `lockId` huérfano (cerradura ausente, soft-deleted o sin `externalId`) en list/get de lock-slots.
+- feature/256. **Tests:** `sync-lock-slot-records-omnilock.use-case.spec.ts`, `sync-lock-slot-records-omnilock.controller.spec.ts`, `sync-lock-slot-records-omnilock.dispatcher.spec.ts`, `build-lock-slot-record-external-id.util.spec.ts`, `reconcile-lock-slot-lock-relation.use-case.spec.ts`.
+
 - feature/151. **Omnilock lock history:** `GET /v1/integrations/omnilock/lock/history` (`OmnilockListLockHistoryUseCase`) proxy a `lock/history` con `ID` y paginación opcional `pageNo` / `pageSize`. Right: `debugTools.omnilock.list`.
 - feature/151. **Upkey lock history:** `GET /v1/extensions/upkey/omnilock/locks/history` (`UpkeyListOmnilockLockHistoryUseCase`) — login Omnilock del tenant y delega; query `lockId`, opcional `pageNo` / `pageSize`. Auth `@UpkeyAuth()`.
 - feature/151. **Omnilock lock synchronize:** `PUT /v1/integrations/omnilock/lock/synchronize` (`OmnilockSynchronizeLockUseCase`) proxy a `lock/synchronize` con `ID` y `records[]` (se serializan a JSON string en form-urlencoded). Right: `debugTools.omnilock.list`.
 - feature/151. **Upkey lock synchronize:** `PUT /v1/extensions/upkey/omnilock/locks/synchronize` (`UpkeySynchronizeOmnilockLockUseCase`) — login Omnilock del tenant y delega; body `lockId` + `records[]`. Auth `@UpkeyAuth()`.
 - feature/151. **Tests:** `omnilock-list-lock-history.use-case.spec.ts`, `omnilock-list-lock-history.controller.spec.ts`, `omnilock-synchronize-lock.use-case.spec.ts`, `omnilock-synchronize-lock.controller.spec.ts`.
+
+### Fixed
+
+- feature/256. **List lock-slot-records 500:** JOINs anidados + `fields` parciales rompían el SQL (`missing FROM-clause entry for table "lockslotrecord"`). Relaciones en diferido + hidratación nested de `lockSlot` tras el fetch; filtro `keyValue` corregido. Con `includeRelations`, se selecciona la fila completa (las FK `userId`/`lockSlotId` como `fields` rompían la carga diferida).
+- feature/256. **Delete lock:** Omnilock `lock/delete` es best-effort; siempre desvincula el `lock_slot` (`lock_id = NULL`) y soft-delete local aunque falle Omnilock.
+- feature/256. **Lock-slot-records — relations:** create/sync resuelve `user` por `omnilockUsername` en cualquier `recordType` (antes solo gateway 3/12/128); `APP_UNLOCK` (1/141) mapea a `MOBILE_KEY`; al reencontrar un `externalId` existente **backfill** de `lockSlot`/`key`/`user` si faltaban. `GetLock` normaliza `externalId` a string.
+- feature/256. **Sync Omnilock — backfill en re-sync:** `processHistoryItem` siempre llama a `CreateLockSlotRecordUseCase` (métricas created/skipped vía pre-check); antes un skip temprano impedía el enrich. **Tests:** `recordsFailed` (item malformado / create error) y skip+create.
+- feature/256. **List lock-slot-records — orden por defecto:** `lockDate DESC` (más reciente primero); `sort`/`order` del cliente se respetan. Enum `COMMON_PAGINATION_SORT_ENUM.LOCK_DATE`.
 
 ## [1.4.1] 20/07/26
 

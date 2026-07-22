@@ -8,7 +8,11 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { CommonPaginationDto } from 'src/shared/common/dto/common-pagination.dto';
+import {
+  COMMON_PAGINATION_ORDER_ENUM,
+  COMMON_PAGINATION_SORT_ENUM,
+  CommonPaginationDto,
+} from 'src/shared/common/dto/common-pagination.dto';
 import { ClassTransformerUtils } from 'src/shared/common/utils/class-transformer.utils';
 
 import {
@@ -18,6 +22,23 @@ import {
 } from '../../entities/lock-slot-record.entity';
 
 export class ListLockSlotRecordsDto extends CommonPaginationDto {
+  /** Default: newest opening first. Client may still override via query. */
+  @ApiPropertyOptional({
+    enum: COMMON_PAGINATION_SORT_ENUM,
+    example: COMMON_PAGINATION_SORT_ENUM.LOCK_DATE,
+  })
+  @IsOptional()
+  @IsEnum(COMMON_PAGINATION_SORT_ENUM)
+  sort?: COMMON_PAGINATION_SORT_ENUM = COMMON_PAGINATION_SORT_ENUM.LOCK_DATE;
+
+  @ApiPropertyOptional({
+    enum: COMMON_PAGINATION_ORDER_ENUM,
+    example: COMMON_PAGINATION_ORDER_ENUM.DESC,
+  })
+  @IsOptional()
+  @IsEnum(COMMON_PAGINATION_ORDER_ENUM)
+  order?: COMMON_PAGINATION_ORDER_ENUM = COMMON_PAGINATION_ORDER_ENUM.DESC;
+
   @ApiPropertyOptional({
     type: Number,
     isArray: true,

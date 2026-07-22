@@ -17,7 +17,10 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
-import { applyLockSlotRecordRelations } from '../../utils/apply-lock-slot-record-relations';
+import {
+  applyLockSlotRecordRelations,
+  hydrateLockSlotRecordNestedChildren,
+} from '../../utils/apply-lock-slot-record-relations';
 import { ListLockSlotRecordsDto } from './list-lock-slot-records.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -32,8 +35,6 @@ export class ListLockSlotRecordsUseCase {
   async execute(
     listLockSlotRecordsDto: ListLockSlotRecordsDto,
   ): Promise<CommonListResponseDto<LockSlotRecord>> {
-    // INPUT DESTRUCTURING
-
     const {
       ids,
       lockIds,
@@ -58,21 +59,15 @@ export class ListLockSlotRecordsUseCase {
       includeNestedChildren,
       page = 1,
       limit = 10,
-      sort = COMMON_PAGINATION_SORT_ENUM.UPDATED_AT,
-      order = COMMON_PAGINATION_ORDER_ENUM.ASC,
+      sort = COMMON_PAGINATION_SORT_ENUM.LOCK_DATE,
+      order = COMMON_PAGINATION_ORDER_ENUM.DESC,
     } = listLockSlotRecordsDto;
-
-    // REPOSITORY
 
     const lockSlotRecordRepository: Repository<LockSlotRecord> =
       await this.repositoryService.getRepository(LockSlotRecord);
 
-    // BUILD QUERY
-
     const queryBuilder =
       lockSlotRecordRepository.createQueryBuilder('lockSlotRecord');
-
-    // WHERE CONDITIONS
 
     if (ids?.length > 0) {
       queryBuilder.andWhere('lockSlotRecord.id IN (:...ids)', { ids });
@@ -83,8 +78,6 @@ export class ListLockSlotRecordsUseCase {
         lockIds,
       });
     }
-
-    // FILTER BY LOCK SLOT (via buildingIds, spacesIds, subSpacesIds, lockSlotIds)
 
     if (
       [lockSlotIds, buildingIds, spacesIds, subSpacesIds].some(
@@ -111,8 +104,6 @@ export class ListLockSlotRecordsUseCase {
       }
     }
 
-    // FILTER BY ACCESS_KEY (via userIds, accessPolicyIds, accessCredentialIds, accessKeyIds)
-
     if (
       [userIds, accessPolicyIds, accessCredentialIds].some(
         arr => arr?.length > 0,
@@ -130,18 +121,23 @@ export class ListLockSlotRecordsUseCase {
         (key: AccessKey) => key.id,
       );
       if (consultedAccessKeyIds?.length) {
-        queryBuilder.andWhere(
-          'lockSlotRecord.keyId IN (:...consultedAccessKeyIds)',
-          {
-            consultedAccessKeyIds,
-          },
-        );
+        RepositoryUtils.applyManyToOneIdFilter({
+          queryBuilder,
+          repository: lockSlotRecordRepository,
+          alias: 'lockSlotRecord',
+          relation: 'key',
+          ids: consultedAccessKeyIds,
+        });
       }
     }
 
     if (keyIds?.length > 0) {
-      queryBuilder.andWhere('lockSlotRecord.keyId IN (:...keyIds)', {
-        keyIds,
+      RepositoryUtils.applyManyToOneIdFilter({
+        queryBuilder,
+        repository: lockSlotRecordRepository,
+        alias: 'lockSlotRecord',
+        relation: 'key',
+        ids: keyIds,
       });
     }
 
@@ -158,15 +154,10 @@ export class ListLockSlotRecordsUseCase {
     }
 
     if (keyboardPwd) {
-      queryBuilder.andWhere(
-        'lockSlotRecord.access-keyValue = :access-keyboardPwd',
-        {
-          keyboardPwd,
-        },
-      );
+      queryBuilder.andWhere('lockSlotRecord.keyValue = :keyboardPwd', {
+        keyboardPwd,
+      });
     }
-
-    // DATE RANGE FILTERS
 
     if (createdAtStart) {
       queryBuilder.andWhere('lockSlotRecord.createdAt >= :createdAtStart', {
@@ -192,24 +183,22 @@ export class ListLockSlotRecordsUseCase {
       });
     }
 
-    // FIELD SELECTION
-
+    // Partial `fields` + RelationId names (userId, lockSlotId) break deferred relation
+    // loading: TypeORM misparses `alias.userId` as relation `user`. When includes are
+    // requested, select the full root row so FK columns are present for loadPendingRelations.
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
       repository: lockSlotRecordRepository,
       alias: 'lockSlotRecord',
-      fields,
+      fields: includeRelations?.length ? undefined : fields,
     });
 
-    // INCLUDE SENSITIVE FIELDS
-
     if (includeSensitiveFields) {
-      const sensitiveFields = ['raw']; // Define per entity
       RepositoryUtils.applySensitiveFields({
         queryBuilder,
         repository: lockSlotRecordRepository,
         alias: 'lockSlotRecord',
-        sensitiveFields,
+        sensitiveFields: ['raw'],
       });
     }
 
@@ -217,10 +206,9 @@ export class ListLockSlotRecordsUseCase {
       queryBuilder,
       repository: lockSlotRecordRepository,
       includeRelations,
+      fields,
       includeNestedChildren,
     });
-
-    // SORTING & ORDERING
 
     RepositoryUtils.applySorting({
       queryBuilder,
@@ -230,15 +218,11 @@ export class ListLockSlotRecordsUseCase {
       order,
     });
 
-    // PAGINATION
-
     RepositoryUtils.applyPagination({
       queryBuilder,
       page,
       limit,
     });
-
-    // QUERY EXECUTION
 
     const [lockSlotRecords, total] =
       await RepositoryUtils.getEntitiesByQueryBuilder<LockSlotRecord>({
@@ -246,7 +230,15 @@ export class ListLockSlotRecordsUseCase {
         logger: this.logger,
       });
 
-    // VALIDATION
+    const lockSlotRepository: Repository<LockSlot> =
+      await this.repositoryService.getRepository(LockSlot);
+
+    await hydrateLockSlotRecordNestedChildren({
+      records: lockSlotRecords,
+      includeRelations,
+      includeNestedChildren,
+      lockSlotRepository,
+    });
 
     if (ids?.length > 0) {
       const foundIds = lockSlotRecords.map(item => item.id);
@@ -257,8 +249,6 @@ export class ListLockSlotRecordsUseCase {
         );
       }
     }
-
-    // BUILD RESPONSE
 
     return buildListResponse<LockSlotRecord>({
       data: lockSlotRecords,

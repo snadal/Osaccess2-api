@@ -54,6 +54,8 @@ export interface OmnilockLockHistoryListItem {
   recordType?: number;
   success?: number;
   keyboardPwd?: string;
+  /** Some Omnilock payloads use this alias instead of `keyboardPwd`. */
+  accessKeyboardPwd?: string;
   username?: string;
   lockDate?: number;
   owner?: string;

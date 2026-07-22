@@ -60,6 +60,14 @@ export class OmnilockWebhookRecordDto {
   @IsString()
   keyboardPwd?: string;
 
+  /** Alternate pin field used by some Omnilock history / webhook payloads. */
+  @ApiPropertyOptional({
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  accessKeyboardPwd?: string;
+
   @ApiPropertyOptional({
     type: String,
   })
