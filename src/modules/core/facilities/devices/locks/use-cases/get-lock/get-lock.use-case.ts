@@ -48,7 +48,10 @@ export class GetLockUseCase {
     } else if (alias) {
       queryBuilder.where('Lock.alias = :alias', { alias });
     } else if (externalId) {
-      queryBuilder.where('Lock.externalId = :externalId', { externalId });
+      // Column is varchar; normalize so numeric Omnilock IDs still match.
+      queryBuilder.where('Lock.externalId = :externalId', {
+        externalId: String(externalId),
+      });
     }
 
     // INCLUDE DELETED RECORDS

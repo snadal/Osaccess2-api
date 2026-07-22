@@ -23,10 +23,8 @@ export class OmnilockExtensionWebhookUseCase {
   ): Promise<CommonSingleResponseDto<LockSlotRecord[]>> {
     const results: LockSlotRecord[] = [];
 
-    // Procesar cada record en el objeto records
     for (const [key, record] of Object.entries(omnilockWebhookDto.records)) {
       try {
-        // Validar y transformar el record
         const recordDto = plainToClass(OmnilockWebhookRecordDto, record, {
           enableImplicitConversion: true,
         });
@@ -50,18 +48,17 @@ export class OmnilockExtensionWebhookUseCase {
           );
         }
 
-        // Transformar el record del webhook al formato de CreateLockSlotRecordDto
         const createLockSlotRecordDto = {
           lockId: recordDto.lockId,
           serverDate: new Date(recordDto.serverDate),
           lockDate: new Date(recordDto.lockDate),
           recordType: recordDto.recordType,
           success: recordDto.success,
-          keyboardPwd: recordDto.keyboardPwd,
+          // Omnilock may send the pin as keyboardPwd or accessKeyboardPwd
+          keyboardPwd: recordDto.keyboardPwd ?? recordDto.accessKeyboardPwd,
           username: recordDto.username,
         };
 
-        // Llamar al use case para crear el lock slot record
         const response = await this.createLockSlotRecordUseCase.execute(
           createLockSlotRecordDto,
         );
@@ -70,11 +67,14 @@ export class OmnilockExtensionWebhookUseCase {
           results.push(response.data);
         }
       } catch (error) {
+        const message =
+          error instanceof Error ? error.message : 'Unknown error.';
+        const stack = error instanceof Error ? error.stack : undefined;
         this.logger.error(
-          `Error procesando record ${key} del webhook de Omnilock: ${error.message}`,
-          error.stack,
+          `Error processing Omnilock webhook record ${key}: ${message}`,
+          stack,
         );
-        // Continuar procesando otros records aunque uno falle
+        // Continue with remaining records when one fails
       }
     }
 

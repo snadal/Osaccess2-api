@@ -128,7 +128,8 @@ src/modules/core/
 │       ├── space-groups/
 │       └── lock-slots/
 │
-├── audit/                      # Traceability
+├── audit/                      # Traceability — see [`audit/AUDIT.md`](./audit/AUDIT.md)
+│   ├── AUDIT.md
 │   ├── audit.module.ts
 │   └── lock-slot-records/
 │
@@ -170,6 +171,8 @@ Each feature module inside a group follows the standard structure:
 
 Facilities subdomain semantics (physical site vs logical access, devices vs infrastructure): see [`facilities/FACILITIES.md`](./facilities/FACILITIES.md).
 
+Audit openings / Omnilock history sync: see [`audit/AUDIT.md`](./audit/AUDIT.md).
+
 ### Current Core Features
 
 | Group | Feature | Entity | Description |
@@ -192,7 +195,7 @@ Facilities subdomain semantics (physical site vs logical access, devices vs infr
 | **facilities** | `devices/card-readers` | `CardReader` | Card reader equipment registry |
 | **facilities** | `devices/locks` | `Lock` | Lock equipment registry |
 | **facilities** | `devices/gateways` | `Gateway` | Gateway equipment registry |
-| **audit** | `lock-slot-records` | `LockSlotRecord` | History of lock slot state changes |
+| **audit** | `lock-slot-records` | `LockSlotRecord` | History of lock openings — see [`audit/AUDIT.md`](./audit/AUDIT.md) |
 | **observability** | `http-logs` | `HttpLog` | Audit log of HTTP requests |
 | **notifications** | `email-templates` | `EmailTemplate` | Tenant-scoped email templates |
 | **organization** | `tenant` | `Tenant` | Tenant (organization) definitions — singleton per DB ([`TENANT.md`](organization/tenant/TENANT.md)) |

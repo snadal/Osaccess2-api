@@ -4,6 +4,7 @@ import {
   NotFoundException,
   Scope,
 } from '@nestjs/common';
+import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -11,7 +12,10 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
-import { applyLockSlotRecordRelations } from '../../utils/apply-lock-slot-record-relations';
+import {
+  applyLockSlotRecordRelations,
+  hydrateLockSlotRecordNestedChildren,
+} from '../../utils/apply-lock-slot-record-relations';
 import { GetLockSlotRecordDto } from './get-lock-slot-record.dto';
 
 @Injectable({ scope: Scope.REQUEST })
@@ -24,8 +28,6 @@ export class GetLockSlotRecordUseCase {
   async execute(
     getLockSlotRecordDto: GetLockSlotRecordDto,
   ): Promise<CommonSingleResponseDto<LockSlotRecord>> {
-    // INPUT DESTRUCTURING
-
     const {
       id,
       externalId,
@@ -35,26 +37,17 @@ export class GetLockSlotRecordUseCase {
       includeNestedChildren,
     } = getLockSlotRecordDto;
 
-    // INPUT VALIDATION
-
-    // At least one of id or externalId must be provided
     if (!id && !externalId) {
       throw new BadRequestException(
         'Missing required fields. Please provide id or externalId.',
       );
     }
 
-    // REPOSITORY
-
     const lockSlotRecordRepository: Repository<LockSlotRecord> =
       await this.repositoryService.getRepository(LockSlotRecord);
 
-    // BUILD QUERY
-
     const queryBuilder =
       lockSlotRecordRepository.createQueryBuilder('lockSlotRecord');
-
-    // WHERE CONDITIONS
 
     if (id) {
       queryBuilder.where('lockSlotRecord.id = :id', { id });
@@ -64,37 +57,29 @@ export class GetLockSlotRecordUseCase {
       });
     }
 
-    // FIELD SELECTION
-
     RepositoryUtils.applyFieldSelection({
       queryBuilder,
       repository: lockSlotRecordRepository,
       alias: 'lockSlotRecord',
-      fields,
+      fields: includeRelations?.length ? undefined : fields,
     });
 
-    // INCLUDE SENSITIVE FIELDS
-
     if (includeSensitiveFields) {
-      const sensitiveFields = ['raw']; // Define per entity
       RepositoryUtils.applySensitiveFields({
         queryBuilder,
         repository: lockSlotRecordRepository,
         alias: 'lockSlotRecord',
-        sensitiveFields,
+        sensitiveFields: ['raw'],
       });
     }
-
-    // INCLUDE RELATIONS
 
     applyLockSlotRecordRelations({
       queryBuilder,
       repository: lockSlotRecordRepository,
       includeRelations,
+      fields,
       includeNestedChildren,
     });
-
-    // QUERY EXECUTION
 
     const lockSlotRecord =
       await RepositoryUtils.getEntityByQueryBuilder<LockSlotRecord>({
@@ -109,13 +94,19 @@ export class GetLockSlotRecordUseCase {
       );
     }
 
-    // REMOVE SENSITIVE DATA FROM RESPONSE
+    const lockSlotRepository: Repository<LockSlot> =
+      await this.repositoryService.getRepository(LockSlot);
+
+    await hydrateLockSlotRecordNestedChildren({
+      records: [lockSlotRecord],
+      includeRelations,
+      includeNestedChildren,
+      lockSlotRepository,
+    });
 
     if (!includeSensitiveFields) {
       delete lockSlotRecord.raw;
     }
-
-    // RESPONSE
 
     return { data: lockSlotRecord };
   }
