@@ -144,6 +144,7 @@ describe('StaffCreateUserUseCase — extension enforcement', () => {
       expect.objectContaining({
         extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
       }),
+      expect.any(Object),
     );
   });
 });
@@ -332,6 +333,7 @@ describe('StaffCreateUserUseCase — OSAccess account email', () => {
 
     expect(createUserUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({ password: 'KnownPassword123!' }),
+      { passwordAlreadyHashed: false },
     );
     expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
     expect(postEmailTemplateSendUseCase.execute).not.toHaveBeenCalled();
@@ -363,6 +365,71 @@ describe('StaffCreateUserUseCase — OSAccess account email', () => {
     const useCase = makeUseCase();
     await expect(
       useCase.execute({ name: 'Staff User', hasOSAccessAccount: true }),
+    ).rejects.toThrow(BadRequestException);
+  });
+});
+
+// ── fromMigration (OSA1 bcrypt hash) ──────────────────────────────────────────
+
+describe('StaffCreateUserUseCase — fromMigration', () => {
+  const osa1Hash =
+    '$2a$10$qvN3RZH/vJQXgy579V0BPOVoNgZnA06OonatPprV0AKhr4rNQ.lIC';
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('persists OSA1 bcrypt hash without re-hashing and skips email', async () => {
+    const createUserUseCase = makeCreateUserUseCase();
+    const selectEmailTemplateAndSendUseCase =
+      makeSelectEmailTemplateAndSendUseCase();
+    const postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase();
+    const useCase = makeUseCase(
+      undefined,
+      createUserUseCase,
+      makeCreateAccessPolicyUseCase(),
+      selectEmailTemplateAndSendUseCase,
+      postEmailTemplateSendUseCase,
+    );
+
+    await useCase.execute({
+      name: 'Migrated User',
+      email: 'staff@hotel.com',
+      password: osa1Hash,
+      fromMigration: true,
+      sendCredentialsEmail: true,
+    });
+
+    expect(createUserUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        password: osa1Hash,
+        hasOSAccessAccount: true,
+        email: 'staff@hotel.com',
+      }),
+      { passwordAlreadyHashed: true },
+    );
+    expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
+    expect(postEmailTemplateSendUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('rejects fromMigration without bcrypt password', async () => {
+    const useCase = makeUseCase();
+    await expect(
+      useCase.execute({
+        name: 'Migrated User',
+        email: 'staff@hotel.com',
+        fromMigration: true,
+      }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejects fromMigration with plaintext password', async () => {
+    const useCase = makeUseCase();
+    await expect(
+      useCase.execute({
+        name: 'Migrated User',
+        email: 'staff@hotel.com',
+        password: 'PlainText123!',
+        fromMigration: true,
+      }),
     ).rejects.toThrow(BadRequestException);
   });
 });

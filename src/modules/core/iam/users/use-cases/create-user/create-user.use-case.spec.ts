@@ -219,6 +219,48 @@ describe('CreateUserUseCase — password handling', () => {
     expect(saved.password).toBe('hashed-password');
   });
 
+  it('stores password as-is when passwordAlreadyHashed is true', async () => {
+    const { useCase } = makeUseCase();
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({
+      id: 1,
+      name: 'John',
+    });
+    const osa1Hash =
+      '$2a$10$qvN3RZH/vJQXgy579V0BPOVoNgZnA06OonatPprV0AKhr4rNQ.lIC';
+
+    await useCase.execute(
+      {
+        ...BASE_DTO,
+        email: 'a@b.com',
+        password: osa1Hash,
+        hasOSAccessAccount: true,
+      },
+      { passwordAlreadyHashed: true },
+    );
+
+    expect(bcrypt.hash).not.toHaveBeenCalled();
+    const saved = (RepositoryUtils.save as jest.Mock).mock.calls[0][0].entity;
+    expect(saved.password).toBe(osa1Hash);
+  });
+
+  it('rejects invalid hash when passwordAlreadyHashed is true', async () => {
+    const { useCase } = makeUseCase();
+
+    await expect(
+      useCase.execute(
+        {
+          ...BASE_DTO,
+          email: 'a@b.com',
+          password: 'not-a-bcrypt-hash',
+          hasOSAccessAccount: true,
+        },
+        { passwordAlreadyHashed: true },
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(bcrypt.hash).not.toHaveBeenCalled();
+  });
+
   it('does not hash when no password is provided', async () => {
     const { useCase } = makeUseCase();
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({

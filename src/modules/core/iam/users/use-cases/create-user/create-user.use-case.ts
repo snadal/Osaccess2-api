@@ -17,7 +17,17 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 import { Repository } from 'typeorm';
 
 import { User } from '../../entities/user.entity';
+import { isBcryptHash } from '../../shared/is-bcrypt-hash.util';
 import { CreateUserDto } from './create-user.dto';
+
+export type CreateUserOptions = {
+  /**
+   * Solo uso interno (StaffCreateUser fromMigration).
+   * Persiste `password` sin bcrypt.hash — el valor ya es un hash bcrypt de OSA1.
+   * No exponer en el DTO HTTP de CreateUser (evita que un cliente fuerce un hash arbitrario).
+   */
+  passwordAlreadyHashed?: boolean;
+};
 
 @Injectable({ scope: Scope.REQUEST })
 export class CreateUserUseCase {
@@ -31,6 +41,7 @@ export class CreateUserUseCase {
 
   async execute(
     createUserDto: CreateUserDto,
+    options: CreateUserOptions = {},
   ): Promise<CommonSingleResponseDto<User>> {
     // INPUT DESTRUCTURING
 
@@ -162,10 +173,18 @@ export class CreateUserUseCase {
     }
 
     // ENCRYPTION (only if password is provided)
-
     let hashedPassword: string | undefined = undefined;
     if (password) {
-      hashedPassword = await bcrypt.hash(password, 10);
+      if (options.passwordAlreadyHashed) {
+        if (!isBcryptHash(password)) {
+          throw new BadRequestException(
+            'passwordAlreadyHashed requires a valid bcrypt hash ($2a$/$2b$/$2y$).',
+          );
+        }
+        hashedPassword = password;
+      } else {
+        hashedPassword = await bcrypt.hash(password, 10);
+      }
     }
 
     if (userToRestore) {

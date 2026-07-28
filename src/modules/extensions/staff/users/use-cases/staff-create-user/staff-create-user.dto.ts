@@ -78,11 +78,22 @@ export class StaffCreateUserDto {
 
   @ApiPropertyOptional({
     description:
-      'When true, sends the welcome credentials email if the password is auto-generated. Defaults to false (no email). Opt in for interactive UI creates.',
+      'When true, sends the welcome credentials email if the password is auto-generated. Defaults to false (no email). Opt in for interactive UI creates. Ignored when fromMigration is true.',
     type: Boolean,
     default: false,
   })
   @IsOptional()
   @IsBoolean()
   sendCredentialsEmail?: boolean;
+
+  // Migración OSA1→OSA2: ver StaffCreateUserUseCase (hash bcrypt sin re-hashear)
+  @ApiPropertyOptional({
+    description:
+      'OSA1→OSA2 migration: `password` must be the existing bcrypt hash ($2a$/$2b$/$2y$). Stores it without re-hashing, forces hasOSAccessAccount, never sends email.',
+    type: Boolean,
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  fromMigration?: boolean;
 }
