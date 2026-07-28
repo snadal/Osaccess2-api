@@ -278,7 +278,7 @@ describe('StaffCreateUserUseCase — access policy extension', () => {
 describe('StaffCreateUserUseCase — OSAccess account email', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('sends welcome credentials email when hasOSAccessAccount is true', async () => {
+  it('sends welcome credentials email only when sendCredentialsEmail is true', async () => {
     const selectEmailTemplateAndSendUseCase =
       makeSelectEmailTemplateAndSendUseCase();
     const postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase();
@@ -294,6 +294,7 @@ describe('StaffCreateUserUseCase — OSAccess account email', () => {
       name: 'Staff User',
       email: 'staff@hotel.com',
       hasOSAccessAccount: true,
+      sendCredentialsEmail: true,
     });
 
     expect(selectEmailTemplateAndSendUseCase.execute).toHaveBeenCalled();
@@ -326,11 +327,34 @@ describe('StaffCreateUserUseCase — OSAccess account email', () => {
       email: 'staff@hotel.com',
       password: 'KnownPassword123!',
       hasOSAccessAccount: true,
+      sendCredentialsEmail: true,
     });
 
     expect(createUserUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({ password: 'KnownPassword123!' }),
     );
+    expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
+    expect(postEmailTemplateSendUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('does not send credentials email by default', async () => {
+    const selectEmailTemplateAndSendUseCase =
+      makeSelectEmailTemplateAndSendUseCase();
+    const postEmailTemplateSendUseCase = makePostEmailTemplateSendUseCase();
+    const useCase = makeUseCase(
+      { currentUser: { id: 99 }, tenant: { name: 'Demo Hotel' } },
+      makeCreateUserUseCase(),
+      makeCreateAccessPolicyUseCase(),
+      selectEmailTemplateAndSendUseCase,
+      postEmailTemplateSendUseCase,
+    );
+
+    await useCase.execute({
+      name: 'Staff User',
+      email: 'staff@hotel.com',
+      hasOSAccessAccount: true,
+    });
+
     expect(selectEmailTemplateAndSendUseCase.execute).not.toHaveBeenCalled();
     expect(postEmailTemplateSendUseCase.execute).not.toHaveBeenCalled();
   });

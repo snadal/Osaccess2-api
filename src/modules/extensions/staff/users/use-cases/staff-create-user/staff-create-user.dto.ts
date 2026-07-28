@@ -75,4 +75,14 @@ export class StaffCreateUserDto {
   @IsOptional()
   @IsBoolean()
   hasUpkeyAccount?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'When true, sends the welcome credentials email if the password is auto-generated. Defaults to false (no email). Opt in for interactive UI creates.',
+    type: Boolean,
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  sendCredentialsEmail?: boolean;
 }
