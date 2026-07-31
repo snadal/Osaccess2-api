@@ -16,6 +16,7 @@ export const TENANT_SEED_SETTINGS_DEFAULTS = {
   hasStaffSchedulersExtension: false,
   hasHotelExtension: true,
   hasEmailNotificationExtension: true,
+  hasKeycardOfflineAccessCredentialExtension: true,
   ...SETTINGS_DEFAULTS,
 } as const;
 

@@ -11,13 +11,6 @@ import { ListAccessProfilesUseCase } from 'src/modules/core/access/access-profil
 import { UpdateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/update-access-profile/update-access-profile.use-case';
 import { CreateCardReaderUseCase } from 'src/modules/core/facilities/devices/card-readers/use-cases/create-card-reader/create-card-reader.use-case';
 import { GetCardReaderUseCase } from 'src/modules/core/facilities/devices/card-readers/use-cases/get-card-reader/get-card-reader.use-case';
-import { CreateBuildingUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/create-building/create-building.use-case';
-import { ListBuildingsUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/list-buildings/list-buildings.use-case';
-import { CreateFloorUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/create-floor/create-floor.use-case';
-import { CreateLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/create-lock-slot/create-lock-slot.use-case';
-import { SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
-import { CreateSpaceUseCase } from 'src/modules/core/facilities/infrastructure/spaces/use-cases/create-space/create-space.use-case';
-import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 import { CreateDefaultRolesUseCase } from 'src/modules/core/iam/roles/use-cases/default-role/default-role.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { CreateUserUseCase } from 'src/modules/core/iam/users/use-cases/create-user/create-user.use-case';
@@ -37,15 +30,14 @@ import { Repository } from 'typeorm';
 import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
 
 /**
- * Tenant seed bootstrap:
+ * Tenant seed bootstrap (minimal — no demo infrastructure):
  * 1. Create Root user (no role yet).
  * 2. Default roles via `CreateDefaultRolesUseCase` (Root, Admin, Operator, Guest).
  * 3. Assign Root role via `UpdateUserUseCase` (user is not immutable until role is set).
  * 4. Create Admin user with Admin role.
  * 5. Create tenant settings (Staff, Hotel and email notifications enabled by default).
- * 6-10. Sample infrastructure (building, floor, spaces, lock slots).
- * 11. "Master Access" profile (per building) assigned to admin only (Root stays immutable).
- * 12. Sample card reader (ACR122 USB).
+ * 6. Empty "Master Access" profile assigned to admin only (Root stays immutable).
+ * 7. Sample card reader (ACR122 USB).
  */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -69,11 +61,6 @@ export class LaunchTenantSeedUseCase {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly getUserUseCase: GetUserUseCase,
-    private readonly createBuildingUseCase: CreateBuildingUseCase,
-    private readonly listBuildingsUseCase: ListBuildingsUseCase,
-    private readonly createFloorUseCase: CreateFloorUseCase,
-    private readonly postSpaceUseCase: CreateSpaceUseCase,
-    private readonly createLockSlotUseCase: CreateLockSlotUseCase,
     private readonly createSettingsUseCase: CreateSettingsUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly updateSettingsUseCase: UpdateSettingsUseCase,
@@ -285,168 +272,19 @@ export class LaunchTenantSeedUseCase {
         );
       }
 
-      // INFRASTRUCTURE
-
-      const infrastructureResponse: any = {
+      // No demo infrastructure — hotel starts empty (migration / real setup fills it).
+      const infrastructureResponse = {
         spaces: [],
         subSpaces: [],
         lockSlots: [],
       };
 
-      try {
-        // 3. Create Example Building.
-
-        const exampleBuildingResponse =
-          await this.createBuildingUseCase.execute({
-            name: 'Building',
-            description: 'Main',
-          });
-        const exampleBuilding = exampleBuildingResponse.data;
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example building created: ${JSON.stringify(exampleBuilding)}`,
-        );
-
-        infrastructureResponse.building = exampleBuilding;
-
-        // 4. Create Example Floor.
-
-        const exampleFloorResponse = await this.createFloorUseCase.execute({
-          name: 'Basement',
-          description: 'Access floor',
-          buildingId: exampleBuilding.id,
-        });
-        const exampleFloor = exampleFloorResponse.data;
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example floor created: ${JSON.stringify(exampleFloor)}`,
-        );
-
-        infrastructureResponse.floor = exampleFloor;
-
-        // 5. Create Example Space Type Room.
-
-        const exampleSpaceTypeRoomResponse =
-          await this.postSpaceUseCase.execute({
-            type: SPACE_ENTITY_TYPE_ENUM.ROOM,
-            code: 1,
-            name: 'Single bed',
-            floorId: exampleFloor.id,
-          });
-        const exampleSpaceTypeRoom = exampleSpaceTypeRoomResponse.data;
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example space type room created: ${JSON.stringify(exampleSpaceTypeRoom)}`,
-        );
-
-        infrastructureResponse.spaces.push(exampleSpaceTypeRoom);
-
-        // 5. Default sub-space (already created by CreateSpaceUseCase).
-
-        const exampleSubSpace = (exampleSpaceTypeRoom.subSpaces ?? []).find(
-          subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-        );
-        if (!exampleSubSpace) {
-          throw new NotFoundException(
-            `Default sub-space not found for space id ${exampleSpaceTypeRoom.id}.`,
-          );
-        }
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example sub space created: ${JSON.stringify(exampleSubSpace)}`,
-        );
-
-        infrastructureResponse.subSpaces.push(exampleSubSpace);
-
-        // 6. Create Lock Slot for Example Sub Space.
-
-        const exampleLockSlotResponse =
-          await this.createLockSlotUseCase.execute({
-            subSpaceId: exampleSubSpace.id,
-            name: 'Entrance',
-          });
-        const exampleLockSlot = exampleLockSlotResponse.data;
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example lock slot created: ${JSON.stringify(exampleLockSlot)}`,
-        );
-
-        infrastructureResponse.lockSlots.push(exampleLockSlot);
-
-        // 7. Create Example Space Type CommonArea.
-
-        const exampleSpaceTypeCommonAreaResponse =
-          await this.postSpaceUseCase.execute({
-            type: SPACE_ENTITY_TYPE_ENUM.COMMON_AREA,
-            code: 1,
-            name: 'Reception',
-            floorId: exampleFloor.id,
-          });
-        const exampleSpaceTypeCommonArea =
-          exampleSpaceTypeCommonAreaResponse.data;
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example space type common area created: ${JSON.stringify(exampleSpaceTypeCommonArea)}`,
-        );
-
-        infrastructureResponse.spaces.push(exampleSpaceTypeCommonArea);
-
-        // 8. Default sub-space (already created by CreateSpaceUseCase).
-
-        const exampleSubSpace2 = (
-          exampleSpaceTypeCommonArea.subSpaces ?? []
-        ).find(
-          subSpace => subSpace.type === SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-        );
-        if (!exampleSubSpace2) {
-          throw new NotFoundException(
-            `Default sub-space not found for space id ${exampleSpaceTypeCommonArea.id}.`,
-          );
-        }
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example sub space 2 created: ${JSON.stringify(exampleSubSpace2)}`,
-        );
-
-        infrastructureResponse.subSpaces.push(exampleSubSpace2);
-
-        // 9. Create Lock Slot for Example Sub Space.
-
-        const exampleLockSlotResponse2 =
-          await this.createLockSlotUseCase.execute({
-            subSpaceId: exampleSubSpace2.id,
-            name: 'Entrance',
-          });
-        const exampleLockSlot2 = exampleLockSlotResponse2.data;
-
-        this.logger.info(
-          'POST /tenant-seed',
-          `Example lock slot 2 created: ${JSON.stringify(exampleLockSlot2)}`,
-        );
-
-        infrastructureResponse.lockSlots.push(exampleLockSlot2);
-      } catch (error) {
-        this.logger.error('Error creating example infrastructure', error);
-      }
-
-      // MASTER ACCESS PROFILE
+      // MASTER ACCESS PROFILE (empty — no buildings/floors/spaces)
 
       let masterAccessProfile: AccessProfile | null = null;
 
       try {
-        const buildingsResponse = await this.listBuildingsUseCase.execute({
-          limit: 1000,
-        });
-        const buildingIds = buildingsResponse.data.map(building => building.id);
-
-        masterAccessProfile = await this.ensureMasterAccessProfile(buildingIds);
+        masterAccessProfile = await this.ensureMasterAccessProfile();
 
         if (
           masterAccessProfile?.id !== null &&
@@ -533,17 +371,7 @@ export class LaunchTenantSeedUseCase {
     );
   }
 
-  private async ensureMasterAccessProfile(
-    buildingIds: number[],
-  ): Promise<AccessProfile | null> {
-    if (buildingIds.length === 0) {
-      this.logger.warn(
-        this.constructor.name,
-        'No buildings available to create Master Access profile.',
-      );
-      return null;
-    }
-
+  private async ensureMasterAccessProfile(): Promise<AccessProfile | null> {
     try {
       const createdProfileResponse =
         await this.createAccessProfileUseCase.execute({
@@ -551,12 +379,12 @@ export class LaunchTenantSeedUseCase {
           name: this.masterAccessProfileName,
           description:
             'Full access across selected buildings (all floors and spaces).',
-          buildingIds,
+          buildingIds: [],
         });
 
       this.logger.info(
         this.constructor.name,
-        `Master Access profile created (id=${createdProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
+        `Master Access profile created empty (id=${createdProfileResponse.data.id}).`,
       );
 
       return createdProfileResponse.data;
@@ -575,12 +403,12 @@ export class LaunchTenantSeedUseCase {
       const updatedProfileResponse =
         await this.updateAccessProfileUseCase.execute({
           id: existingProfile.id,
-          buildingIds,
+          buildingIds: [],
         });
 
       this.logger.info(
         this.constructor.name,
-        `Master Access profile updated (id=${updatedProfileResponse.data.id}, buildings=${buildingIds.join(',')}).`,
+        `Master Access profile reset empty (id=${updatedProfileResponse.data.id}).`,
       );
 
       return updatedProfileResponse.data;

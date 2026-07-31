@@ -1,5 +1,4 @@
 import { NotFoundException } from '@nestjs/common';
-import { SUB_SPACE_ENTITY_TYPE_ENUM } from 'src/modules/core/facilities/infrastructure/sub-spaces/entities/sub-space.entity';
 
 jest.mock('src/shared/common/utils', () => ({
   RepositoryUtils: {
@@ -24,19 +23,6 @@ const seedDto = {
   adminUserEmail: 'admin@example.com',
 };
 
-const defaultSubSpace = {
-  id: 10,
-  type: SUB_SPACE_ENTITY_TYPE_ENUM.DEFAULT,
-  name: 'Default',
-};
-
-function makeSpace(id: number) {
-  return {
-    id,
-    subSpaces: [defaultSubSpace],
-  };
-}
-
 function makeUseCase() {
   const rootUser = {
     id: 1,
@@ -60,6 +46,16 @@ function makeUseCase() {
       .mockResolvedValueOnce({ data: adminUser }),
   };
 
+  const createAccessProfileUseCase = {
+    execute: jest
+      .fn()
+      .mockResolvedValue({ data: { id: 99, name: 'Master Access' } }),
+  };
+
+  const createCardReaderUseCase = {
+    execute: jest.fn().mockResolvedValue({ data: { id: 1, name: 'Card Reader ACR122' } }),
+  };
+
   const useCase = new LaunchTenantSeedUseCase(
     mockLogger,
     {
@@ -75,24 +71,6 @@ function makeUseCase() {
       execute: jest.fn().mockResolvedValue({ data: { id: 1 } }),
     } as any,
     {
-      execute: jest.fn().mockResolvedValue({ data: [{ id: 1 }] }),
-    } as any,
-    {
-      execute: jest.fn().mockResolvedValue({ data: { id: 1 } }),
-    } as any,
-    {
-      execute: jest
-        .fn()
-        .mockResolvedValueOnce({ data: makeSpace(1) })
-        .mockResolvedValueOnce({ data: makeSpace(2) }),
-    } as any,
-    {
-      execute: jest.fn().mockResolvedValue({ data: { id: 1 } }),
-    } as any,
-    {
-      execute: jest.fn().mockResolvedValue({ data: { id: 1 } }),
-    } as any,
-    {
       execute: jest.fn().mockRejectedValue(new NotFoundException()),
     } as any,
     {
@@ -103,15 +81,9 @@ function makeUseCase() {
         .fn()
         .mockResolvedValue({ inserted: 0, skipped: 0, invalid: 0 }),
     } as any,
-    {
-      execute: jest.fn().mockResolvedValue({ data: { id: 1 } }),
-    } as any,
+    createCardReaderUseCase as any,
     { execute: jest.fn() } as any,
-    {
-      execute: jest
-        .fn()
-        .mockResolvedValue({ data: { id: 99, name: 'Master Access' } }),
-    } as any,
+    createAccessProfileUseCase as any,
     { execute: jest.fn() } as any,
     { execute: jest.fn() } as any,
   );
@@ -119,6 +91,8 @@ function makeUseCase() {
   return {
     useCase,
     updateUserUseCase,
+    createAccessProfileUseCase,
+    createCardReaderUseCase,
     rootUser,
     adminUser,
   };
@@ -149,10 +123,23 @@ describe('LaunchTenantSeedUseCase', () => {
       });
     });
 
-    it('assigns Master Access profile to admin only, never to root', async () => {
-      const { useCase, updateUserUseCase, rootUser, adminUser } = makeUseCase();
+    it('creates Master Access empty (no buildings) and assigns it to admin only', async () => {
+      const {
+        useCase,
+        updateUserUseCase,
+        createAccessProfileUseCase,
+        rootUser,
+        adminUser,
+      } = makeUseCase();
 
       await useCase.execute(seedDto as any);
+
+      expect(createAccessProfileUseCase.execute).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Master Access',
+          buildingIds: [],
+        }),
+      );
 
       const updateCalls = updateUserUseCase.execute.mock.calls.map(
         ([payload]) => payload,
@@ -169,16 +156,25 @@ describe('LaunchTenantSeedUseCase', () => {
       expect(rootAccessProfileUpdates).toHaveLength(0);
     });
 
-    it('returns seed credentials and master access profile in the response', async () => {
-      const { useCase } = makeUseCase();
+    it('creates card reader and returns empty infrastructure in the response', async () => {
+      const { useCase, createCardReaderUseCase } = makeUseCase();
 
       const result = await useCase.execute(seedDto as any);
 
+      expect(createCardReaderUseCase.execute).toHaveBeenCalled();
       expect(result.message).toBe('Tenant seed created');
       expect(result.data.rootUserPassword).toHaveLength(8);
       expect(result.data.adminUserPassword).toHaveLength(8);
       expect(result.data.masterAccessProfile).toEqual(
         expect.objectContaining({ id: 99, name: 'Master Access' }),
+      );
+      expect(result.data.infrastructure).toEqual({
+        spaces: [],
+        subSpaces: [],
+        lockSlots: [],
+      });
+      expect(result.data.cardReader).toEqual(
+        expect.objectContaining({ name: 'Card Reader ACR122' }),
       );
     });
   });

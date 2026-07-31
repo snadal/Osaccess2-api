@@ -235,7 +235,7 @@ export class RootInitializeTenantUseCase {
 
     this.logger.info(
       this.constructor.name,
-      `Tenant fully initialized with root user, admin user and infrastructure samples.`,
+      `Tenant fully initialized with root user, admin user, Master Access and card reader.`,
     );
 
     if (NODE_ENV === 'development' && seedData?.rootUserPassword) {
@@ -247,7 +247,7 @@ export class RootInitializeTenantUseCase {
 
     return {
       message:
-        'Tenant fully initialized with root user, admin user and infrastructure samples.',
+        'Tenant fully initialized with root user, admin user, Master Access and card reader.',
       tenant,
       seedResponse,
     };
