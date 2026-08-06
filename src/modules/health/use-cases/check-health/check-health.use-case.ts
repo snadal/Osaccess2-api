@@ -4,9 +4,9 @@ import {
   HealthCheckService,
   HealthIndicatorResult,
 } from '@nestjs/terminus';
-import { HEALTH_MEMORY_LIMIT_BYTES } from 'src/config';
+import { API_VERSION, HEALTH_MEMORY_LIMIT_BYTES } from 'src/config';
 
-export const HEALTH_SERVICE_NAME = 'OS Access 2 Service';
+export const HEALTH_SERVICE_NAME = 'osaccess-2-api';
 
 const DISK_THRESHOLD = 0.9;
 
@@ -14,6 +14,7 @@ export interface CheckHealthResult {
   /** When false, callers should respond with a 5xx-level status */
   isHealthy: boolean;
   service: string;
+  version: string;
   timestamp: string;
   checks: Record<string, unknown>;
 }
@@ -97,6 +98,7 @@ export class CheckHealthUseCase {
     return {
       isHealthy,
       service: HEALTH_SERVICE_NAME,
+      version: API_VERSION,
       timestamp: new Date().toISOString(),
       checks: details,
     };

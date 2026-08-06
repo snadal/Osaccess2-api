@@ -12,7 +12,8 @@ describe('HealthController', () => {
   beforeEach(async () => {
     execute.mockResolvedValue({
       isHealthy: true,
-      service: 'OS Access 2 Service',
+      service: 'osaccess-2-api',
+      version: '1.5.1',
       timestamp: '2026-05-17T12:00:00.000Z',
       checks: {
         memory_heap: { status: 'up' },
@@ -43,7 +44,8 @@ describe('HealthController', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       status: 'ok',
-      service: 'OS Access 2 Service',
+      service: 'osaccess-2-api',
+      version: '1.5.1',
       timestamp: '2026-05-17T12:00:00.000Z',
       checks: expect.any(Object),
     });
@@ -53,7 +55,8 @@ describe('HealthController', () => {
   it('GET /health returns 503 when checks fail', async () => {
     execute.mockResolvedValueOnce({
       isHealthy: false,
-      service: 'OS Access 2 Service',
+      service: 'osaccess-2-api',
+      version: '1.5.1',
       timestamp: '2026-05-17T12:00:00.000Z',
       checks: { memory_heap: { status: 'down' } },
     });

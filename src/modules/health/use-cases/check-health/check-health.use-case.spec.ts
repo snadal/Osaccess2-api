@@ -1,5 +1,6 @@
 jest.mock('src/config', () => ({
   HEALTH_MEMORY_LIMIT_BYTES: 512 * 1024 * 1024,
+  API_VERSION: '1.5.1',
 }));
 
 import { DiskHealthIndicator, HealthCheckService } from '@nestjs/terminus';
@@ -49,6 +50,7 @@ describe('CheckHealthUseCase', () => {
 
     expect(result.isHealthy).toBe(true);
     expect(result.service).toBe(HEALTH_SERVICE_NAME);
+    expect(result.version).toBe('1.5.1');
     expect(new Date(result.timestamp).toString()).not.toBe('Invalid Date');
     expect(result.checks).toMatchObject({
       memory_heap: expect.objectContaining({ status: 'up' }),

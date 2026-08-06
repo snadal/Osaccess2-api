@@ -18,6 +18,7 @@ import { CheckHealthUseCase } from './use-cases/check-health/check-health.use-ca
 export interface HealthCheckResponse {
   status: 'ok' | 'error';
   service: string;
+  version: string;
   timestamp: string;
   checks: Record<string, unknown>;
 }
@@ -36,7 +37,7 @@ export class HealthController {
   async check(
     @Res({ passthrough: true }) res: Response,
   ): Promise<HealthCheckResponse> {
-    const { isHealthy, service, timestamp, checks } =
+    const { isHealthy, service, version, timestamp, checks } =
       await this.checkHealthUseCase.execute();
 
     res.status(isHealthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE);
@@ -44,6 +45,7 @@ export class HealthController {
     return {
       status: isHealthy ? 'ok' : 'error',
       service,
+      version,
       timestamp,
       checks,
     };

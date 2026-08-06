@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [1.5.1] 06/08/2026
+
+### Added
+
+- `GET /health` incluye `version` (misma que `package.json`).
+
+### Changed
+
+- `API_VERSION` se lee de `package.json` (única fuente: health, Swagger, bootstrap log, meta de respuestas, metrics). Ya no se usa `API_VERSION` del `.env`.
+
 ## [1.5.0] 20/07/26
 
 ### Added

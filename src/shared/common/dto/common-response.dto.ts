@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { API_VERSION } from 'src/config';
 import { COMMON_PAGINATION_ORDER_ENUM } from 'src/shared/common/dto/common-pagination.dto';
 
 // ============================================================================
@@ -71,7 +72,7 @@ export class CommonResponseDto<T> {
         totalPages: 8,
       },
       timestamp: '2024-01-15T10:30:00Z',
-      version: '1.0.0',
+      version: API_VERSION,
     },
   })
   meta?: MetaData;
@@ -123,7 +124,7 @@ export class CommonListResponseDto<T> extends CommonResponseDto<T[]> {
         totalPages: 8,
       },
       timestamp: '2024-01-15T10:30:00Z',
-      version: '1.0.0',
+      version: API_VERSION,
     },
   })
   meta: MetaData;

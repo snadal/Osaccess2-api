@@ -1,11 +1,32 @@
 import { type CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { DocumentBuilder, type SwaggerDocumentOptions } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
+import { existsSync, readFileSync } from 'fs';
 import * as os from 'os';
+import { join } from 'path';
 import { z } from 'zod';
 
 // Load environment variables from .env file
 dotenv.config();
+
+// Single source of truth: package.json (health, Swagger, bootstrap log, response meta)
+// Resolve from cwd (npm scripts) or relative to this file (src/config vs dist/src/config).
+function readApiVersion(): string {
+  const candidates = [
+    join(process.cwd(), 'package.json'),
+    join(__dirname, '..', '..', '..', 'package.json'), // dist/src/config
+    join(__dirname, '..', '..', 'package.json'), // src/config
+  ];
+  for (const path of candidates) {
+    if (existsSync(path)) {
+      return (JSON.parse(readFileSync(path, 'utf8')) as { version: string })
+        .version;
+    }
+  }
+  throw new Error('Unable to resolve package.json for API_VERSION');
+}
+
+export const API_VERSION = readApiVersion();
 
 // ---------------------------------------------------------------------------
 // Environment schema — validated at startup, fails fast on misconfiguration
@@ -14,7 +35,6 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(56220),
-  API_VERSION: z.string().default('1.5.0'),
 
   // OSAdmin integration
   OSADMIN_SERVICE_ENV: z.enum(['local', 'production']).default('local'),
@@ -94,7 +114,6 @@ const env = _parsed.data;
 export const {
   NODE_ENV,
   PORT,
-  API_VERSION,
   OSADMIN_SERVICE_ENV,
   OSADMIN_SERVICE_URL_PRODUCTION,
   OSADMIN_SERVICE_URL_LOCAL,
@@ -199,7 +218,7 @@ export const corsOptions: CorsOptions = {
 export const swaggerConfig = new DocumentBuilder()
   .setTitle('OSAccess API Documentation')
   .setDescription('The API description')
-  .setVersion('1.0')
+  .setVersion(API_VERSION)
   .addBearerAuth(
     {
       type: 'http',

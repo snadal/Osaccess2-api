@@ -21,7 +21,7 @@ OS Access 2 Service es un servicio backend propiedad de Omnitec Systems desarrol
 # Básico
 NODE_ENV=development        # 'production' activa reglas de seguridad estrictas
 PORT=56220
-API_VERSION=0.37.0
+# Version comes from package.json (API_VERSION in code). Do not set here.
 
 # OSAdmin
 OSADMIN_SERVICE_ENV=local   # 'local' | 'production'

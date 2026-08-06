@@ -1,5 +1,6 @@
 jest.mock('src/config', () => ({
   HEALTH_MEMORY_LIMIT_BYTES: 4 * 1024 * 1024 * 1024,
+  API_VERSION: '1.5.1',
 }));
 
 import { type INestApplication, VersioningType } from '@nestjs/common';
@@ -33,7 +34,8 @@ describe('Health (e2e)', () => {
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
       status: 'ok',
-      service: 'OS Access 2 Service',
+      service: 'osaccess-2-api',
+      version: '1.5.1',
       timestamp: expect.any(String),
     });
 
