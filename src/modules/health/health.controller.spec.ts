@@ -13,7 +13,7 @@ describe('HealthController', () => {
     execute.mockResolvedValue({
       isHealthy: true,
       service: 'osaccess-2-api',
-      version: '1.5.1',
+      version: '1.5.2',
       timestamp: '2026-05-17T12:00:00.000Z',
       checks: {
         memory_heap: { status: 'up' },
@@ -45,7 +45,7 @@ describe('HealthController', () => {
     expect(response.body).toEqual({
       status: 'ok',
       service: 'osaccess-2-api',
-      version: '1.5.1',
+      version: '1.5.2',
       timestamp: '2026-05-17T12:00:00.000Z',
       checks: expect.any(Object),
     });
@@ -56,7 +56,7 @@ describe('HealthController', () => {
     execute.mockResolvedValueOnce({
       isHealthy: false,
       service: 'osaccess-2-api',
-      version: '1.5.1',
+      version: '1.5.2',
       timestamp: '2026-05-17T12:00:00.000Z',
       checks: { memory_heap: { status: 'down' } },
     });

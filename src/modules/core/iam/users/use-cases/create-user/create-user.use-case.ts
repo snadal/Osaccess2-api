@@ -20,14 +20,14 @@ import { User } from '../../entities/user.entity';
 import { isBcryptHash } from '../../shared/is-bcrypt-hash.util';
 import { CreateUserDto } from './create-user.dto';
 
-export type CreateUserOptions = {
+export interface CreateUserOptions {
   /**
    * Solo uso interno (StaffCreateUser fromMigration).
    * Persiste `password` sin bcrypt.hash — el valor ya es un hash bcrypt de OSA1.
    * No exponer en el DTO HTTP de CreateUser (evita que un cliente fuerce un hash arbitrario).
    */
   passwordAlreadyHashed?: boolean;
-};
+}
 
 @Injectable({ scope: Scope.REQUEST })
 export class CreateUserUseCase {

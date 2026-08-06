@@ -67,8 +67,7 @@ export class CreateMigrationAccessCredentialUseCase {
       skipWarningForInvalidLockSlots = false,
     } = dto;
 
-    const type =
-      dto.type ?? ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE;
+    const type = dto.type ?? ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE;
 
     if (type !== ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
       throw new BadRequestException(

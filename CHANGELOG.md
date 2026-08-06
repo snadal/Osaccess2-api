@@ -1,14 +1,16 @@
 # CHANGELOG
 
-## [1.5.1] 06/08/2026
+## [1.5.2] 06/08/2026
 
 ### Added
 
-- `GET /health` incluye `version` (misma que `package.json`).
+- feature/294. `GET /health` incluye `version` (misma que `package.json`).
 
 ### Changed
 
-- `API_VERSION` se lee de `package.json` (única fuente: health, Swagger, bootstrap log, meta de respuestas, metrics). Ya no se usa `API_VERSION` del `.env`.
+- feature/294. `API_VERSION` se lee de `package.json` (única fuente: health, Swagger, bootstrap log, meta de respuestas, metrics). Ya no se usa `API_VERSION` del `.env`. Versión de release: `package.json` → `1.5.2`.
+- feature/294. **Tenant seed vacío:** `LaunchTenantSeedUseCase` ya no crea infraestructura demo (building/floor/spaces/lock slots); hotel arranca vacío (Master Access sin scope + card reader ACR122).
+- feature/294. **Email de credenciales off por defecto:** `StaffCreateUser` solo envía el email de bienvenida si `sendCredentialsEmail=true`; flujos de migración (`fromMigration` / `CreateMigrationAccessCredential`) no envían email.
 
 ## [1.5.0] 20/07/26
 

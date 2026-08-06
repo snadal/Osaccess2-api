@@ -53,7 +53,9 @@ function makeUseCase() {
   };
 
   const createCardReaderUseCase = {
-    execute: jest.fn().mockResolvedValue({ data: { id: 1, name: 'Card Reader ACR122' } }),
+    execute: jest
+      .fn()
+      .mockResolvedValue({ data: { id: 1, name: 'Card Reader ACR122' } }),
   };
 
   const useCase = new LaunchTenantSeedUseCase(
