@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [1.5.3] 07/08/2026
+
+### Added
+
+- feature/299. **Upkey — Omnilock client hotel info:** `GET /v1/extensions/upkey/omnilock/client/hotel-info` (`UpkeyGetOmnilockClientHotelInfoUseCase`) proxy a Omnilock `clients/hotelInfo` con credenciales del tenant. Auth `@UpkeyAuth()`.
+
 ## [1.5.2] 06/08/2026
 
 ### Added
