@@ -3,6 +3,7 @@ import { ApiOperation } from '@nestjs/swagger';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
+import { GetLockParamsResponseDto } from './get-lock-params.dto';
 import { GetLockParamsUseCase } from './get-lock-params.use-case';
 
 @SwaggerDecorator('Core - Locks')
@@ -16,7 +17,7 @@ export class GetLockParamsController {
     summary: 'Get lock params',
   })
   async getLockParams(): Promise<
-    CommonSingleResponseDto<{ hotelInfo: string; cardEncoderSectors: string }>
+    CommonSingleResponseDto<GetLockParamsResponseDto>
   > {
     return await this.getLockParamsUseCase.execute();
   }

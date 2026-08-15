@@ -2,4 +2,5 @@
 export interface UpkeyGetLockInitializeParamsResponseDto {
   hotelInfo: string;
   cardEncoderSectors: string;
+  isFromOmnilock: boolean;
 }
