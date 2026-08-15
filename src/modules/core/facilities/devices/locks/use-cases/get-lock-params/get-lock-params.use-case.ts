@@ -93,7 +93,7 @@ export class GetLockParamsUseCase {
         icKeyFromData === icKeyFromOmnilock &&
         aesKeyFromData === aesKeyFromOmnilock;
 
-      this.logger.info(
+      this.logger.debug(
         this.constructor.name,
         `hotelInfo decode comparison: match=${fieldsMatch}; fromHotelData=${decodedFromHotelData}; fromOmnilock=${decodedFromOmnilock}`,
       );
