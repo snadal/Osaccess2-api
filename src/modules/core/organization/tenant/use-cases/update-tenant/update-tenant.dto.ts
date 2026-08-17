@@ -1,6 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsDate,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { TIME_ZONE_ENUM } from 'src/lib/constants/time-zones.constant';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
@@ -37,6 +44,26 @@ export class UpdateTenantDto {
   @IsOptional()
   @IsEnum(TIME_ZONE_ENUM)
   timeZone?: TIME_ZONE_ENUM;
+
+  @ApiProperty({
+    type: Date,
+    required: false,
+    description:
+      'When set, tenant originates from OSA1→OSA2 migration (no admin/seed).',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  migratedAt?: Date | null;
+
+  @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  isFullInitialized?: boolean;
 
   // OMNILOCK
 

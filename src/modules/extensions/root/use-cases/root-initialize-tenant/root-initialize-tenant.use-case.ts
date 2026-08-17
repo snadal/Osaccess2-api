@@ -52,11 +52,14 @@ export class RootInitializeTenantUseCase {
       rootUserEmail,
       adminUserName,
       adminUserEmail,
+      migratedAt,
     } = rootInitializeTenantDto;
+
+    const isFromMigration = Boolean(migratedAt);
 
     this.logger.info(
       this.constructor.name,
-      `Starting root tenant initialization. name=${name}, subdomain=${subdomain}, timeZone=${timeZone}, hasOmnilockServiceUrl=${Boolean(
+      `Starting root tenant initialization. name=${name}, subdomain=${subdomain}, timeZone=${timeZone}, migratedAt=${migratedAt ? new Date(migratedAt).toISOString() : 'null'}, hasOmnilockServiceUrl=${Boolean(
         omnilockServiceUrl,
       )}, hasOmnilockId=${Boolean(omnilockId)}, hasOmnilockUsername=${Boolean(
         omnilockUsername,
@@ -77,8 +80,7 @@ export class RootInitializeTenantUseCase {
       !osaccessWebUrl ||
       !rootUserName ||
       !rootUserEmail ||
-      !adminUserName ||
-      !adminUserEmail
+      (!isFromMigration && (!adminUserName || !adminUserEmail))
     ) {
       this.logger.warn(
         this.constructor.name,
@@ -196,6 +198,29 @@ export class RootInitializeTenantUseCase {
     }
 
     let seedResponse: any = null;
+
+    if (isFromMigration) {
+      this.logger.info(
+        this.constructor.name,
+        `Migration origin (migratedAt=${new Date(migratedAt).toISOString()}): skipping admin/seed.`,
+      );
+      tenant.migratedAt = migratedAt;
+      tenant.isFullInitialized = true;
+      await this.updateTenantUseCase.execute(tenant);
+
+      return {
+        message:
+          'Tenant initialized from migration (no admin user or sample seed).',
+        tenant,
+        seedResponse: {
+          message: 'Seed skipped: tenant originates from migration',
+          data: {
+            rootUserPassword: null,
+            adminUserPassword: null,
+          },
+        },
+      };
+    }
 
     try {
       this.logger.info(this.constructor.name, `Launching tenant seed process.`);

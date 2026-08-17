@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [1.5.4] 17/08/2026
+
+### Added
+
+- feature/302. **Tenant `migratedAt`:** marca de origen en create/initialize/update. Fecha presente = instancia migrada desde OSA1 (sin admin ni seed de ejemplo); omitida/`null` = instancia nueva (admin + seed). Columna `migrated_at` + migración `Feature302TenantMigratedAt1779800000000`.
+- feature/302. **Root initialize:** `RootInitializeTenantDto.migratedAt` opcional; si viene fecha, salta `LaunchTenantSeedUseCase`, persiste `migratedAt` y marca `isFullInitialized`. Admin name/email solo obligatorios si no hay migración.
+
 ## [1.5.3] 07/08/2026
 
 ### Added

@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsDate,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -20,6 +21,12 @@ export class CreateTenantDto {
 
   @IsEnum(TIME_ZONE_ENUM)
   timeZone: TIME_ZONE_ENUM;
+
+  /** Set when created from OSA1→OSA2 migration; null/omitted = new instance. */
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToDate(value))
+  @IsDate()
+  migratedAt?: Date | null;
 
   // OSACCESS
 
