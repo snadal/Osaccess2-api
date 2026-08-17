@@ -22,6 +22,7 @@ export enum TENANT_ENTITY_FIELDS_ENUM {
   DELETED_AT = 'deletedAt',
   IS_ACTIVE = 'isActive',
   IS_FULL_INITIALIZED = 'isFullInitialized',
+  MIGRATED_AT = 'migratedAt',
   NAME = 'name',
   SUBDOMAIN = 'subdomain',
   TIME_ZONE = 'timeZone',
@@ -64,6 +65,10 @@ export class Tenant {
 
   @Column({ nullable: false, default: false })
   isFullInitialized: boolean;
+
+  /** When set, tenant originates from OSA1→OSA2 migration (no admin/seed). */
+  @Column({ type: 'timestamptz', nullable: true })
+  migratedAt: Date | null;
 
   // MAIN PROPERTIES
 
