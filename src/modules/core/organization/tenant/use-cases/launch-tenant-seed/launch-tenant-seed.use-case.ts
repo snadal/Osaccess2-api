@@ -160,52 +160,64 @@ export class LaunchTenantSeedUseCase {
         `Root user id=${rootUser.data.id} assigned roleId=${rootRoleId}.`,
       );
 
-      // 2. Admin user (Admin role).
+      // 2. Admin user (Admin role). Skipped when tenant originates from migration.
 
-      const adminUserPassword: string | null = this.generateRandomPassword();
-      let adminUser: any;
+      const skipAdminAndSample = Boolean(
+        launchTenantSeedDto.skipAdminAndSample,
+      );
+      let adminUserPassword: string | null = null;
+      let adminUser: any = null;
 
-      try {
-        adminUser = await this.createUserUseCase.execute({
-          roleId: adminRoleId,
-          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
-          name: launchTenantSeedDto.adminUserName,
-          email: launchTenantSeedDto.adminUserEmail,
-          password: adminUserPassword,
-          hasOSAccessAccount: true,
-          hasUpkeyAccount: true,
-        });
-      } catch (error) {
-        if (error instanceof ConflictException) {
-          this.logger.warn(
-            this.constructor.name,
-            `Admin user already exists (${launchTenantSeedDto.adminUserEmail}). Reusing existing user and continuing seed.`,
-          );
-          const existingAdminUser = await this.getUserUseCase.execute({
-            email: launchTenantSeedDto.adminUserEmail,
-            includeSensitiveFields: true,
-          });
-          const adminUserId = existingAdminUser.data.id;
-          const hashedAdminPassword = await bcrypt.hash(adminUserPassword, 10);
-          await RepositoryUtils.update({
-            repository: userRepository,
-            criteria: adminUserId,
-            partialEntity: { password: hashedAdminPassword },
-            operation: 'updating',
-            logger: this.logger,
-          });
-          this.logger.info(
-            this.constructor.name,
-            `Admin user password regenerated for existing user id=${adminUserId}.`,
-          );
-          adminUser = existingAdminUser;
-          await this.updateUserUseCase.execute({
-            id: adminUserId,
+      if (!skipAdminAndSample) {
+        adminUserPassword = this.generateRandomPassword();
+
+        try {
+          adminUser = await this.createUserUseCase.execute({
             roleId: adminRoleId,
+            extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.STAFF,
+            name: launchTenantSeedDto.adminUserName,
+            email: launchTenantSeedDto.adminUserEmail,
+            password: adminUserPassword,
+            hasOSAccessAccount: true,
+            hasUpkeyAccount: true,
           });
-        } else {
-          throw error;
+        } catch (error) {
+          if (error instanceof ConflictException) {
+            this.logger.warn(
+              this.constructor.name,
+              `Admin user already exists (${launchTenantSeedDto.adminUserEmail}). Reusing existing user and continuing seed.`,
+            );
+            const existingAdminUser = await this.getUserUseCase.execute({
+              email: launchTenantSeedDto.adminUserEmail,
+              includeSensitiveFields: true,
+            });
+            const adminUserId = existingAdminUser.data.id;
+            const hashedAdminPassword = await bcrypt.hash(adminUserPassword, 10);
+            await RepositoryUtils.update({
+              repository: userRepository,
+              criteria: adminUserId,
+              partialEntity: { password: hashedAdminPassword },
+              operation: 'updating',
+              logger: this.logger,
+            });
+            this.logger.info(
+              this.constructor.name,
+              `Admin user password regenerated for existing user id=${adminUserId}.`,
+            );
+            adminUser = existingAdminUser;
+            await this.updateUserUseCase.execute({
+              id: adminUserId,
+              roleId: adminRoleId,
+            });
+          } else {
+            throw error;
+          }
         }
+      } else {
+        this.logger.info(
+          this.constructor.name,
+          'Migration origin: skipping example admin user.',
+        );
       }
 
       // 5. Tenant settings (singleton).
@@ -288,7 +300,8 @@ export class LaunchTenantSeedUseCase {
 
         if (
           masterAccessProfile?.id !== null &&
-          masterAccessProfile?.id !== undefined
+          masterAccessProfile?.id !== undefined &&
+          adminUser?.data?.id
         ) {
           // Root user is immutable after role assignment; staff access profiles apply to admin only.
           try {
@@ -307,30 +320,37 @@ export class LaunchTenantSeedUseCase {
         this.logger.error('Error creating Master Access profile', error);
       }
 
-      // CARD READER
+      // CARD READER (example seed — skipped for migrated tenants)
 
       let cardReaderResponse: any = null;
 
-      try {
-        cardReaderResponse = await this.createCardReaderUseCase.execute({
-          ...this.seedCardReader,
-        });
-
+      if (skipAdminAndSample) {
         this.logger.info(
-          'POST /tenant-seed',
-          `Example card reader created: ${JSON.stringify(cardReaderResponse.data)}`,
+          this.constructor.name,
+          'Migration origin: skipping sample card reader.',
         );
-      } catch (error) {
-        if (error instanceof ConflictException) {
-          this.logger.warn(
-            this.constructor.name,
-            `Card reader already exists (${this.seedCardReader.name}). Reusing existing card reader and continuing seed.`,
-          );
-          cardReaderResponse = await this.getCardReaderUseCase.execute({
-            name: this.seedCardReader.name,
+      } else {
+        try {
+          cardReaderResponse = await this.createCardReaderUseCase.execute({
+            ...this.seedCardReader,
           });
-        } else {
-          this.logger.error('Error creating example card reader', error);
+
+          this.logger.info(
+            'POST /tenant-seed',
+            `Example card reader created: ${JSON.stringify(cardReaderResponse.data)}`,
+          );
+        } catch (error) {
+          if (error instanceof ConflictException) {
+            this.logger.warn(
+              this.constructor.name,
+              `Card reader already exists (${this.seedCardReader.name}). Reusing existing card reader and continuing seed.`,
+            );
+            cardReaderResponse = await this.getCardReaderUseCase.execute({
+              name: this.seedCardReader.name,
+            });
+          } else {
+            this.logger.error('Error creating example card reader', error);
+          }
         }
       }
 
@@ -342,7 +362,7 @@ export class LaunchTenantSeedUseCase {
           rootUserPassword: rootUserPassword,
           adminUserPassword: adminUserPassword,
           rootUser: rootUser.data,
-          adminUser: adminUser.data,
+          adminUser: adminUser?.data ?? null,
           settings: settingsResponse.data,
           infrastructure: infrastructureResponse,
           cardReader: cardReaderResponse?.data ?? null,
