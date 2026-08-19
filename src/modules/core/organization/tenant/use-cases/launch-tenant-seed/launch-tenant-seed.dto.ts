@@ -1,5 +1,12 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateIf,
+} from 'class-validator';
 import { TENANT_ENTITY_LANG_ENUM } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 import { ClassTransformerUtils } from 'src/shared/common/utils';
 
@@ -10,11 +17,19 @@ export class LaunchTenantSeedDto {
   @IsString()
   rootUserEmail: string;
 
-  @IsString()
-  adminUserName: string;
+  /** Migration origin: create root/roles/settings, skip example admin and card reader. */
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipAdminAndSample?: boolean;
 
+  @ValidateIf((o: LaunchTenantSeedDto) => !o.skipAdminAndSample)
   @IsString()
-  adminUserEmail: string;
+  adminUserName?: string;
+
+  @ValidateIf((o: LaunchTenantSeedDto) => !o.skipAdminAndSample)
+  @IsString()
+  adminUserEmail?: string;
 
   @IsOptional()
   @IsEnum(TENANT_ENTITY_LANG_ENUM)

@@ -199,36 +199,19 @@ export class RootInitializeTenantUseCase {
 
     let seedResponse: any = null;
 
-    if (isFromMigration) {
+    try {
       this.logger.info(
         this.constructor.name,
-        `Migration origin (migratedAt=${new Date(migratedAt).toISOString()}): skipping admin/seed.`,
+        isFromMigration
+          ? `Launching tenant seed for migration origin (root only, no admin/sample).`
+          : `Launching tenant seed process.`,
       );
-      tenant.migratedAt = migratedAt;
-      tenant.isFullInitialized = true;
-      await this.updateTenantUseCase.execute(tenant);
-
-      return {
-        message:
-          'Tenant initialized from migration (no admin user or sample seed).',
-        tenant,
-        seedResponse: {
-          message: 'Seed skipped: tenant originates from migration',
-          data: {
-            rootUserPassword: null,
-            adminUserPassword: null,
-          },
-        },
-      };
-    }
-
-    try {
-      this.logger.info(this.constructor.name, `Launching tenant seed process.`);
       seedResponse = await this.launchTenantSeedUseCase.execute({
         rootUserName,
         rootUserEmail,
         adminUserName,
         adminUserEmail,
+        skipAdminAndSample: isFromMigration,
         preferredLanguage: rootInitializeTenantDto.preferredLanguage,
         infrastructureCodeDigitsForRoomSpaces:
           rootInitializeTenantDto.infrastructureCodeDigitsForRoomSpaces,
@@ -244,11 +227,18 @@ export class RootInitializeTenantUseCase {
     }
 
     const seedData = seedResponse?.data;
-    if (
-      seedData?.rootUserPassword &&
-      seedData?.adminUserPassword &&
-      seedData?.infrastructure
-    ) {
+    const seedComplete = isFromMigration
+      ? Boolean(seedData?.rootUserPassword && seedData?.infrastructure)
+      : Boolean(
+          seedData?.rootUserPassword &&
+            seedData?.adminUserPassword &&
+            seedData?.infrastructure,
+        );
+
+    if (seedComplete) {
+      if (isFromMigration) {
+        tenant.migratedAt = migratedAt;
+      }
       tenant.isFullInitialized = true;
       await this.updateTenantUseCase.execute(tenant);
     } else {
@@ -260,7 +250,9 @@ export class RootInitializeTenantUseCase {
 
     this.logger.info(
       this.constructor.name,
-      `Tenant fully initialized with root user, admin user, Master Access and card reader.`,
+      isFromMigration
+        ? `Tenant initialized from migration (root user, no example admin/seed).`
+        : `Tenant fully initialized with root user, admin user, Master Access and card reader.`,
     );
 
     if (NODE_ENV === 'development' && seedData?.rootUserPassword) {
@@ -271,8 +263,9 @@ export class RootInitializeTenantUseCase {
     }
 
     return {
-      message:
-        'Tenant fully initialized with root user, admin user, Master Access and card reader.',
+      message: isFromMigration
+        ? 'Tenant initialized from migration (no admin user or sample seed).'
+        : 'Tenant fully initialized with root user, admin user, Master Access and card reader.',
       tenant,
       seedResponse,
     };
