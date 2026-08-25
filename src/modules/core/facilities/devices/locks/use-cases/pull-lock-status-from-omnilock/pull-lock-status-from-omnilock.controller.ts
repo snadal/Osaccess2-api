@@ -13,26 +13,26 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { Lock } from '../../entities/lock.entity';
-import { SyncLockOmnilockUseCase } from './sync-lock-omnilock.use-case';
+import { PullLockStatusFromOmnilockUseCase } from './pull-lock-status-from-omnilock.use-case';
 
 @SwaggerDecorator('Core - Locks')
 @Controller()
-export class SyncLockOmnilockController {
+export class PullLockStatusFromOmnilockController {
   constructor(
-    private readonly syncLockOmnilockUseCase: SyncLockOmnilockUseCase,
+    private readonly pullLockStatusFromOmnilockUseCase: PullLockStatusFromOmnilockUseCase,
   ) {}
 
-  @Post('locks/:id/sync-omnilock')
+  @Post('locks/:id/pull-status-from-omnilock')
   @Version('1')
   @RequireRights('facilities.devices.sync')
   @ApiOperation({
     summary:
-      'Sync one lock from Omnilock (metadata, battery, gateway coverage cache)',
+      'Pull one lock status from Omnilock (metadata, battery, gateway coverage cache)',
   })
   @HttpCode(HttpStatus.OK)
-  async syncLockOmnilock(
+  async pullLockStatusFromOmnilock(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CommonSingleResponseDto<Lock>> {
-    return await this.syncLockOmnilockUseCase.execute({ id });
+    return await this.pullLockStatusFromOmnilockUseCase.execute({ id });
   }
 }

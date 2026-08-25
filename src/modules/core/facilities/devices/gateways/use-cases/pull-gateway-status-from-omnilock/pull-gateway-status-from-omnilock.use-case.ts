@@ -5,28 +5,28 @@ import {
   Scope,
 } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
-import { GatewayOmnilockSyncService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-sync.service';
+import { GatewayOmnilockPullStatusService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-pull-status.service';
 import { GetGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/get-gateway/get-gateway.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { SyncGatewayOmnilockDto } from './sync-gateway-omnilock.dto';
+import { PullGatewayStatusFromOmnilockDto } from './pull-gateway-status-from-omnilock.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class SyncGatewayOmnilockUseCase {
+export class PullGatewayStatusFromOmnilockUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly getGatewayUseCase: GetGatewayUseCase,
-    private readonly gatewayOmnilockSyncService: GatewayOmnilockSyncService,
+    private readonly gatewayOmnilockPullStatusService: GatewayOmnilockPullStatusService,
   ) {}
 
   async execute(
-    syncGatewayOmnilockDto: SyncGatewayOmnilockDto,
+    pullGatewayStatusFromOmnilockDto: PullGatewayStatusFromOmnilockDto,
   ): Promise<{ data: Gateway }> {
-    const { id } = syncGatewayOmnilockDto;
+    const { id } = pullGatewayStatusFromOmnilockDto;
 
     if (!id) {
       throw new BadRequestException(
-        'Gateway id must be provided to sync Omnilock status.',
+        'Gateway id must be provided to pull Omnilock status.',
       );
     }
 
@@ -35,12 +35,15 @@ export class SyncGatewayOmnilockUseCase {
       const response = await this.getGatewayUseCase.execute({ id });
       existingGateway = response.data;
     } catch (error) {
-      this.logger.warn('POST /gateways/:id/sync-omnilock', error.message);
+      this.logger.warn(
+        'POST /gateways/:id/pull-status-from-omnilock',
+        error.message,
+      );
       throw new NotFoundException('Gateway not found.');
     }
 
     const updatedGateway =
-      await this.gatewayOmnilockSyncService.syncGateway(existingGateway);
+      await this.gatewayOmnilockPullStatusService.pullStatus(existingGateway);
 
     return { data: updatedGateway };
   }

@@ -3,15 +3,15 @@ import { resolve } from 'node:path';
 
 const CONTROLLER_PATH = resolve(
   __dirname,
-  'sync-lock-slot-records-omnilock.controller.ts',
+  'pull-lock-slot-records-from-omnilock.controller.ts',
 );
 
-describe('SyncLockSlotRecordsOmnilockController', () => {
-  it('requires audit.openings.list and exposes async POST sync-omnilock', () => {
+describe('PullLockSlotRecordsFromOmnilockController', () => {
+  it('requires audit.openings.list and exposes async POST pull-from-omnilock', () => {
     const source = readFileSync(CONTROLLER_PATH, 'utf8');
 
     expect(source).toContain("@RequireRights('audit.openings.list')");
-    expect(source).toContain("@Post('lock-slot-records/sync-omnilock')");
+    expect(source).toContain("@Post('lock-slot-records/pull-from-omnilock')");
     expect(source).toContain('HttpStatus.ACCEPTED');
     expect(source).toContain('ApiAcceptedResponse');
   });

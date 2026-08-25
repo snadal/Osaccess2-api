@@ -12,9 +12,9 @@ import { GetLockSlotRecordController } from './use-cases/get-lock-slot-record/ge
 import { GetLockSlotRecordUseCase } from './use-cases/get-lock-slot-record/get-lock-slot-record.use-case';
 import { ListLockSlotRecordsController } from './use-cases/list-lock-slot-records/list-lock-slot-records.controller';
 import { ListLockSlotRecordsUseCase } from './use-cases/list-lock-slot-records/list-lock-slot-records.use-case';
-import { SyncLockSlotRecordsOmnilockController } from './use-cases/sync-lock-slot-records-omnilock/sync-lock-slot-records-omnilock.controller';
-import { SyncLockSlotRecordsOmnilockDispatcher } from './use-cases/sync-lock-slot-records-omnilock/sync-lock-slot-records-omnilock.dispatcher';
-import { SyncLockSlotRecordsOmnilockUseCase } from './use-cases/sync-lock-slot-records-omnilock/sync-lock-slot-records-omnilock.use-case';
+import { PullLockSlotRecordsFromOmnilockController } from './use-cases/pull-lock-slot-records-from-omnilock/pull-lock-slot-records-from-omnilock.controller';
+import { PullLockSlotRecordsFromOmnilockDispatcher } from './use-cases/pull-lock-slot-records-from-omnilock/pull-lock-slot-records-from-omnilock.dispatcher';
+import { PullLockSlotRecordsFromOmnilockUseCase } from './use-cases/pull-lock-slot-records-from-omnilock/pull-lock-slot-records-from-omnilock.use-case';
 
 @Module({
   imports: [
@@ -29,20 +29,20 @@ import { SyncLockSlotRecordsOmnilockUseCase } from './use-cases/sync-lock-slot-r
   controllers: [
     GetLockSlotRecordController,
     ListLockSlotRecordsController,
-    SyncLockSlotRecordsOmnilockController,
+    PullLockSlotRecordsFromOmnilockController,
   ],
   providers: [
     CreateLockSlotRecordUseCase,
     GetLockSlotRecordUseCase,
     ListLockSlotRecordsUseCase,
-    SyncLockSlotRecordsOmnilockDispatcher,
-    SyncLockSlotRecordsOmnilockUseCase,
+    PullLockSlotRecordsFromOmnilockDispatcher,
+    PullLockSlotRecordsFromOmnilockUseCase,
   ],
   exports: [
     CreateLockSlotRecordUseCase,
     GetLockSlotRecordUseCase,
     ListLockSlotRecordsUseCase,
-    SyncLockSlotRecordsOmnilockUseCase,
+    PullLockSlotRecordsFromOmnilockUseCase,
   ],
 })
 export class LockSlotRecordsModule {}

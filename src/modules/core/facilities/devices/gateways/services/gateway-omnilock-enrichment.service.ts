@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
-import { GatewayOmnilockSyncService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-sync.service';
+import { GatewayOmnilockPullStatusService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-pull-status.service';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
 import {
   OmnilockGatewayLockItem,
@@ -27,7 +27,7 @@ export interface EnrichGatewaysOmnilockOptions {
 export class GatewayOmnilockEnrichmentService {
   constructor(
     private readonly repositoryService: RepositoryService,
-    private readonly gatewayOmnilockSyncService: GatewayOmnilockSyncService,
+    private readonly gatewayOmnilockPullStatusService: GatewayOmnilockPullStatusService,
   ) {}
 
   async enrichGateways(
@@ -40,18 +40,18 @@ export class GatewayOmnilockEnrichmentService {
 
     if (options.refresh) {
       const credentials =
-        await this.gatewayOmnilockSyncService.resolveCredentials();
+        await this.gatewayOmnilockPullStatusService.resolveCredentials();
       if (!credentials) {
         return;
       }
 
       const omnilockGateways =
-        await this.gatewayOmnilockSyncService.fetchOmnilockGatewayList(
+        await this.gatewayOmnilockPullStatusService.fetchOmnilockGatewayList(
           credentials,
         );
 
       for (const gateway of gateways) {
-        const updated = await this.gatewayOmnilockSyncService.syncGateway(
+        const updated = await this.gatewayOmnilockPullStatusService.pullStatus(
           gateway,
           credentials,
           omnilockGateways,

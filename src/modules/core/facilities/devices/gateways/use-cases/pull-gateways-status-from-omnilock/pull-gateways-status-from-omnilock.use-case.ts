@@ -1,6 +1,6 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Gateway } from 'src/modules/core/facilities/devices/gateways/entities/gateway.entity';
-import { GatewayOmnilockSyncService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-sync.service';
+import { GatewayOmnilockPullStatusService } from 'src/modules/core/facilities/devices/gateways/services/gateway-omnilock-pull-status.service';
 import { OmnilockGatewayListItem } from 'src/modules/core/facilities/devices/gateways/shared/gateway-omnilock-resolve.util';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -8,29 +8,29 @@ import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-export interface SyncGatewaysOmnilockData {
+export interface PullGatewaysStatusFromOmnilockData {
   total: number;
   synced: number;
   skipped: number;
   failed: number;
 }
 
-export interface SyncGatewaysOmnilockOptions {
+export interface PullGatewaysStatusFromOmnilockOptions {
   /** Reuse Omnilock list from pull to avoid a second gateway/list fetch. */
   omnilockGatewayList?: OmnilockGatewayListItem[];
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class SyncGatewaysOmnilockUseCase {
+export class PullGatewaysStatusFromOmnilockUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
-    private readonly gatewayOmnilockSyncService: GatewayOmnilockSyncService,
+    private readonly gatewayOmnilockPullStatusService: GatewayOmnilockPullStatusService,
   ) {}
 
   async execute(
-    options: SyncGatewaysOmnilockOptions = {},
-  ): Promise<CommonSingleResponseDto<SyncGatewaysOmnilockData>> {
+    options: PullGatewaysStatusFromOmnilockOptions = {},
+  ): Promise<CommonSingleResponseDto<PullGatewaysStatusFromOmnilockData>> {
     const gatewayRepository: Repository<Gateway> =
       await this.repositoryService.getRepository(Gateway);
 
@@ -49,7 +49,7 @@ export class SyncGatewaysOmnilockUseCase {
       },
     );
 
-    const result: SyncGatewaysOmnilockData = {
+    const result: PullGatewaysStatusFromOmnilockData = {
       total: gateways.length,
       synced: 0,
       skipped: 0,
@@ -57,14 +57,14 @@ export class SyncGatewaysOmnilockUseCase {
     };
 
     const credentials =
-      await this.gatewayOmnilockSyncService.resolveCredentials();
+      await this.gatewayOmnilockPullStatusService.resolveCredentials();
     if (!credentials) {
       return { data: { ...result, skipped: gateways.length } };
     }
 
     const omnilockGateways =
       options.omnilockGatewayList ??
-      (await this.gatewayOmnilockSyncService.fetchOmnilockGatewayList(
+      (await this.gatewayOmnilockPullStatusService.fetchOmnilockGatewayList(
         credentials,
       ));
 
@@ -74,7 +74,7 @@ export class SyncGatewaysOmnilockUseCase {
 
     for (const gateway of gateways) {
       try {
-        await this.gatewayOmnilockSyncService.syncGateway(
+        await this.gatewayOmnilockPullStatusService.pullStatus(
           gateway,
           credentials,
           omnilockGateways,
@@ -83,8 +83,8 @@ export class SyncGatewaysOmnilockUseCase {
       } catch (error) {
         result.failed += 1;
         this.logger.warn(
-          'SyncGatewaysOmnilockUseCase',
-          `Failed to sync gateway ${gateway.id}: ${JSON.stringify(error)}`,
+          'PullGatewaysStatusFromOmnilockUseCase',
+          `Failed to pull gateway status ${gateway.id}: ${JSON.stringify(error)}`,
         );
       }
     }

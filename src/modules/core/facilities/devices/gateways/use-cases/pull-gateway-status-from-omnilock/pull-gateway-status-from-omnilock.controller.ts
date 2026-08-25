@@ -13,25 +13,26 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import { Gateway } from '../../entities/gateway.entity';
-import { SyncGatewayOmnilockUseCase } from './sync-gateway-omnilock.use-case';
+import { PullGatewayStatusFromOmnilockUseCase } from './pull-gateway-status-from-omnilock.use-case';
 
 @SwaggerDecorator('Core - Gateways')
 @Controller()
-export class SyncGatewayOmnilockController {
+export class PullGatewayStatusFromOmnilockController {
   constructor(
-    private readonly syncGatewayOmnilockUseCase: SyncGatewayOmnilockUseCase,
+    private readonly pullGatewayStatusFromOmnilockUseCase: PullGatewayStatusFromOmnilockUseCase,
   ) {}
 
-  @Post('gateways/:id/sync-omnilock')
+  @Post('gateways/:id/pull-status-from-omnilock')
   @Version('1')
   @RequireRights('facilities.devices.sync')
   @ApiOperation({
-    summary: 'Sync one gateway Omnilock status (online + lock coverage cache)',
+    summary:
+      'Pull one gateway status from Omnilock (online + lock coverage cache)',
   })
   @HttpCode(HttpStatus.OK)
-  async syncGatewayOmnilock(
+  async pullGatewayStatusFromOmnilock(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CommonSingleResponseDto<Gateway>> {
-    return await this.syncGatewayOmnilockUseCase.execute({ id });
+    return await this.pullGatewayStatusFromOmnilockUseCase.execute({ id });
   }
 }
