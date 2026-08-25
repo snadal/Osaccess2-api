@@ -15,3 +15,4 @@ export {
   SkipTenantValidation,
 } from './skip-tenant-validation.decorator';
 export { UpkeyAuth } from './upkey-auth.decorator';
+export { UpkeyGuestAuth } from './upkey-guest-auth.decorator';

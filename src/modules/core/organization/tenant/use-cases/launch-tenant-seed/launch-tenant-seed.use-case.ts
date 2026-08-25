@@ -192,7 +192,10 @@ export class LaunchTenantSeedUseCase {
               includeSensitiveFields: true,
             });
             const adminUserId = existingAdminUser.data.id;
-            const hashedAdminPassword = await bcrypt.hash(adminUserPassword, 10);
+            const hashedAdminPassword = await bcrypt.hash(
+              adminUserPassword,
+              10,
+            );
             await RepositoryUtils.update({
               repository: userRepository,
               criteria: adminUserId,

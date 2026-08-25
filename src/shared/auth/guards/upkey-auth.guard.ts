@@ -4,10 +4,10 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { UPKEY_INTEGRATION_API_KEY } from 'src/config';
 import { resolveRoleName } from 'src/modules/core/iam/iam-privileged-role';
 import { isRootRoleName } from 'src/modules/core/iam/iam-root-protection';
-import { timingSafeEqualString } from 'src/shared/common/utils/timing-safe-equal.util';
+
+import { assertUpkeyApiKey, assertUpkeyTenantId } from './upkey-auth.shared';
 
 /**
  * Upkey integration layer: validates `x-upkey-api-key` matches `UPKEY_INTEGRATION_API_KEY`.
@@ -20,16 +20,8 @@ import { timingSafeEqualString } from 'src/shared/common/utils/timing-safe-equal
 export class UpkeyAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
-    const upkeyApiKey = request.headers['x-upkey-api-key'] as
-      | string
-      | undefined;
-    const tenantId = request.headers['x-tenant-id'] as string | undefined;
 
-    if (!tenantId?.trim()) {
-      throw new UnauthorizedException(
-        'Tenant is required (x-tenant-id header)',
-      );
-    }
+    assertUpkeyTenantId(request);
 
     if (!request.user) {
       throw new UnauthorizedException(
@@ -41,16 +33,7 @@ export class UpkeyAuthGuard implements CanActivate {
       return true;
     }
 
-    if (!upkeyApiKey) {
-      throw new UnauthorizedException(
-        'Upkey API key is required (x-upkey-api-key header)',
-      );
-    }
-
-    if (!timingSafeEqualString(upkeyApiKey, UPKEY_INTEGRATION_API_KEY)) {
-      throw new UnauthorizedException('Invalid Upkey API key');
-    }
-
+    assertUpkeyApiKey(request);
     return true;
   }
 }

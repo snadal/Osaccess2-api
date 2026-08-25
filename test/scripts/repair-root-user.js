@@ -30,8 +30,14 @@ async function resolveDbConfig() {
     };
   }
 
-  const url = `${osadminUrl}/v1/tenants/subdomain/${tenantId}?includeSensitiveFields=true`;
-  const response = await fetch(url);
+  const url = `${osadminUrl}/v1/extensions/osaccess/tenants/subdomain/${tenantId}`;
+  const response = await fetch(url, {
+    headers: {
+      'x-osadmin-api-key':
+        process.env.OSADMIN_INTEGRATION_API_KEY ||
+        'omnitec-osaccess-osadmin-integration-api-key',
+    },
+  });
   if (!response.ok) {
     throw new Error(
       `OSAdmin GET tenant failed (${response.status}). Set DB_* env vars manually.`,

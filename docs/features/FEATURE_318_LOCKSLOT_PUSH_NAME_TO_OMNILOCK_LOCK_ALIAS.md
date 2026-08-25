@@ -96,13 +96,13 @@ POST /v1/lock-slots/push-name-to-omnilock
 }
 ```
 
-| Counter     | Meaning                                                               |
-| ----------- | --------------------------------------------------------------------- |
-| `total`     | Lock slots processed (active, with lock + `externalId`)               |
-| `synced`    | Omnilock rename and/or local `lock.alias` update applied              |
-| `unchanged` | Omnilock alias and local `lock.alias` already matched `lockSlot.name` |
+| Counter     | Meaning                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| `total`     | Lock slots processed (active, with lock + `externalId`)                                                           |
+| `synced`    | Omnilock rename and/or local `lock.alias` update applied                                                          |
+| `unchanged` | Omnilock alias and local `lock.alias` already matched `lockSlot.name`                                             |
 | `skipped`   | No associated lock, invalid `externalId`, or Omnilock lock not accessible for this account (e.g. errcode `20003`) |
-| `failed`    | Unexpected Omnilock or database error for that item                   |
+| `failed`    | Unexpected Omnilock or database error for that item                                                               |
 
 ### Single push
 
@@ -161,12 +161,12 @@ If Omnilock returns lock-access errors (`20001`, `20002`, `20003`, `20004`, `200
 
 ## Related Omnilock features
 
-| Feature             | Direction                                                         | Endpoint                                       |
-| ------------------- | ----------------------------------------------------------------- | ---------------------------------------------- |
-| **Alias push**      | OS Access `lockSlot.name` → Omnilock + `lock.alias`               | `POST /v1/lock-slots/push-name-to-omnilock`    |
-| Lock status pull    | Omnilock → OS Access `Lock` (battery, metadata, gateway coverage) | `POST /v1/locks/pull-status-from-omnilock`     |
-| Gateway status pull | Omnilock → OS Access `Gateway` (online + lock coverage)           | `POST /v1/gateways/pull-status-from-omnilock`  |
-| Gateway inventory   | Omnilock → OS Access (import/list gateways)                       | `POST /v1/gateways/pull-omnilock`              |
+| Feature             | Direction                                                         | Endpoint                                      |
+| ------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
+| **Alias push**      | OS Access `lockSlot.name` → Omnilock + `lock.alias`               | `POST /v1/lock-slots/push-name-to-omnilock`   |
+| Lock status pull    | Omnilock → OS Access `Lock` (battery, metadata, gateway coverage) | `POST /v1/locks/pull-status-from-omnilock`    |
+| Gateway status pull | Omnilock → OS Access `Gateway` (online + lock coverage)           | `POST /v1/gateways/pull-status-from-omnilock` |
+| Gateway inventory   | Omnilock → OS Access (import/list gateways)                       | `POST /v1/gateways/pull-omnilock`             |
 
 Alias push sends names **out**; status pull brings device state **in**. Naming: `push-…-to-omnilock` vs `pull-status-from-omnilock` (inventory gateways stays `pull-omnilock`).
 

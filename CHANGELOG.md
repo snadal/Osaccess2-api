@@ -4,6 +4,10 @@
 
 ### Added
 
+- feature/319. **OSAdmin integration key:** `OSADMIN_INTEGRATION_API_KEY` (mismo patrón que `UPKEY_INTEGRATION_API_KEY`). OS Access la envía en `x-osadmin-api-key` al resolver el tenant. Misma clave en osadmin2-api. Docs: [`docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md`](docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md).
+- feature/319. **Tenant lookup — OSAdmin by id or subdomain:** digits-only (`1`, `001`, `10`) → `GET /v1/extensions/osaccess/tenants/:id`; anything else (`demo`, `retama13`) → subdomain. Pool cache key canonicalizes `001`/`1` to `id:1`. Upkey guest tokens encode the id as 3-char base 36 (`00A` = 10); Upkey must send the decoded decimal in `x-tenant-id` and the reservation code as `:code`.
+- feature/319. **Upkey — user with access:** `GET /v1/extensions/upkey/staff/users/me` (`@UpkeyAuth()`, usuario autenticado) y `GET /v1/extensions/upkey/hotel/guest-reservations/:code` (`@UpkeyGuestAuth()`: `x-tenant-id` + `x-upkey-api-key`, sin JWT). Ambos devuelven `{ user, keys }` con mobile keys activas; `AssembleUserActiveMobileKeysService` en `upkey/shared`. Docs: [`docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md`](docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md).
+- feature/319. **Upkey — `@UpkeyGuestAuth()`:** rutas de huésped sin JWT; `@Public()` + `UpkeyGuestAuthGuard` (`x-tenant-id` + `x-upkey-api-key`).
 - feature/302. **Tenant `migratedAt`:** marca de origen en create/initialize/update. Fecha presente = instancia migrada desde OSA1 (sin admin ni seed de ejemplo); omitida/`null` = instancia nueva (admin + seed). Columna `migrated_at` + migración `Feature302TenantMigratedAt1779800000000`.
 - feature/302. **Root initialize:** `RootInitializeTenantDto.migratedAt` opcional; si viene fecha, salta `LaunchTenantSeedUseCase`, persiste `migratedAt` y marca `isFullInitialized`. Admin name/email solo obligatorios si no hay migración.
 
