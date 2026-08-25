@@ -11,28 +11,28 @@ import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
 import {
-  SyncLocksOmnilockData,
-  SyncLocksOmnilockUseCase,
-} from './sync-locks-omnilock.use-case';
+  PullLocksStatusFromOmnilockData,
+  PullLocksStatusFromOmnilockUseCase,
+} from './pull-locks-status-from-omnilock.use-case';
 
 @SwaggerDecorator('Core - Locks')
 @Controller()
-export class SyncLocksOmnilockController {
+export class PullLocksStatusFromOmnilockController {
   constructor(
-    private readonly syncLocksOmnilockUseCase: SyncLocksOmnilockUseCase,
+    private readonly pullLocksStatusFromOmnilockUseCase: PullLocksStatusFromOmnilockUseCase,
   ) {}
 
-  @Post('locks/sync-omnilock')
+  @Post('locks/pull-status-from-omnilock')
   @Version('1')
   @RequireRights('facilities.devices.sync')
   @ApiOperation({
     summary:
-      'Sync all locks from Omnilock (metadata, battery, gateway coverage cache)',
+      'Pull all locks status from Omnilock (metadata, battery, gateway coverage cache)',
   })
   @HttpCode(HttpStatus.OK)
-  async syncLocksOmnilock(): Promise<
-    CommonSingleResponseDto<SyncLocksOmnilockData>
+  async pullLocksStatusFromOmnilock(): Promise<
+    CommonSingleResponseDto<PullLocksStatusFromOmnilockData>
   > {
-    return await this.syncLocksOmnilockUseCase.execute();
+    return await this.pullLocksStatusFromOmnilockUseCase.execute();
   }
 }

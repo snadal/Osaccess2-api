@@ -13,19 +13,19 @@ import { Repository } from 'typeorm';
 import { LockSlotRecord } from '../../entities/lock-slot-record.entity';
 import { buildLockSlotRecordExternalId } from '../../utils/build-lock-slot-record-external-id.util';
 import { CreateLockSlotRecordUseCase } from '../create-lock-slot-record/create-lock-slot-record.use-case';
-import { SyncLockSlotRecordsOmnilockDispatcher } from './sync-lock-slot-records-omnilock.dispatcher';
+import { PullLockSlotRecordsFromOmnilockDispatcher } from './pull-lock-slot-records-from-omnilock.dispatcher';
 
 const HISTORY_PAGE_SIZE = 100;
 /** Hard cap so a broken Omnilock `pages` value cannot loop forever. */
 const MAX_HISTORY_PAGES = 500;
 
-export interface SyncLockSlotRecordsOmnilockAcceptedData {
+export interface PullLockSlotRecordsFromOmnilockAcceptedData {
   accepted: true;
-  /** True when a sync for this tenant was already running. */
+  /** True when a pull for this tenant was already running. */
   alreadyRunning: boolean;
 }
 
-export interface SyncLockSlotRecordsOmnilockData {
+export interface PullLockSlotRecordsFromOmnilockData {
   locksTotal: number;
   locksSynced: number;
   locksSkipped: number;
@@ -36,33 +36,33 @@ export interface SyncLockSlotRecordsOmnilockData {
 }
 
 /**
- * Enqueues Omnilock `lock/history` sync for all active locks with `externalId`.
+ * Enqueues Omnilock `lock/history` pull for all active locks with `externalId`.
  * HTTP returns immediately; heavy work runs via
- * {@link SyncLockSlotRecordsOmnilockDispatcher} → {@link process}.
+ * {@link PullLockSlotRecordsFromOmnilockDispatcher} → {@link process}.
  */
 @Injectable({ scope: Scope.REQUEST })
-export class SyncLockSlotRecordsOmnilockUseCase {
+export class PullLockSlotRecordsFromOmnilockUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly requestContext: RequestContextService,
     private readonly omnilockListLockHistoryUseCase: OmnilockListLockHistoryUseCase,
     private readonly createLockSlotRecordUseCase: CreateLockSlotRecordUseCase,
-    private readonly dispatcher: SyncLockSlotRecordsOmnilockDispatcher,
+    private readonly dispatcher: PullLockSlotRecordsFromOmnilockDispatcher,
   ) {}
 
   /**
-   * Accept the sync request and schedule background processing.
+   * Accept the pull request and schedule background processing.
    */
   async execute(): Promise<
-    CommonSingleResponseDto<SyncLockSlotRecordsOmnilockAcceptedData>
+    CommonSingleResponseDto<PullLockSlotRecordsFromOmnilockAcceptedData>
   > {
     const tenantId = this.requestContext.tenantId;
     const tenant = this.requestContext.tenant;
 
     if (!tenantId || !tenant) {
       throw new BadRequestException(
-        'Tenant context is required to sync openings from Omnilock.',
+        'Tenant context is required to pull openings from Omnilock.',
       );
     }
 
@@ -73,10 +73,10 @@ export class SyncLockSlotRecordsOmnilockUseCase {
     });
 
     this.logger.debug(
-      'SyncLockSlotRecordsOmnilockUseCase',
+      'PullLockSlotRecordsFromOmnilockUseCase',
       alreadyRunning
-        ? `Sync ACK for tenant ${tenantId}: already running (no new job).`
-        : `Sync ACK for tenant ${tenantId}: accepted and scheduled.`,
+        ? `Pull ACK for tenant ${tenantId}: already running (no new job).`
+        : `Pull ACK for tenant ${tenantId}: accepted and scheduled.`,
     );
 
     return {
@@ -92,7 +92,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
    * Invoked by the dispatcher under a synthetic request context.
    */
   async process(): Promise<
-    CommonSingleResponseDto<SyncLockSlotRecordsOmnilockData>
+    CommonSingleResponseDto<PullLockSlotRecordsFromOmnilockData>
   > {
     const lockRepository: Repository<Lock> =
       await this.repositoryService.getRepository(Lock);
@@ -112,7 +112,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
       logger: this.logger,
     });
 
-    const result: SyncLockSlotRecordsOmnilockData = {
+    const result: PullLockSlotRecordsFromOmnilockData = {
       locksTotal: locks.length,
       locksSynced: 0,
       locksSkipped: 0,
@@ -123,7 +123,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
     };
 
     this.logger.debug(
-      'SyncLockSlotRecordsOmnilockUseCase',
+      'PullLockSlotRecordsFromOmnilockUseCase',
       `process() started: ${locks.length} active lock(s) with externalId.`,
     );
 
@@ -134,7 +134,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
       if (!Number.isFinite(omnilockLockId) || omnilockLockId <= 0) {
         result.locksSkipped += 1;
         this.logger.debug(
-          'SyncLockSlotRecordsOmnilockUseCase',
+          'PullLockSlotRecordsFromOmnilockUseCase',
           `[${progress}] Skipping lock ${lock.id}: invalid externalId "${lock.externalId}".`,
         );
         continue;
@@ -142,7 +142,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
 
       try {
         this.logger.debug(
-          'SyncLockSlotRecordsOmnilockUseCase',
+          'PullLockSlotRecordsFromOmnilockUseCase',
           `[${progress}] Fetching Omnilock history for lock ${lock.id} (externalId ${omnilockLockId}).`,
         );
         const historyItems = await this.fetchAllHistory(omnilockLockId);
@@ -168,7 +168,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
         }
         result.locksSynced += 1;
         this.logger.debug(
-          'SyncLockSlotRecordsOmnilockUseCase',
+          'PullLockSlotRecordsFromOmnilockUseCase',
           `[${progress}] Lock ${lock.id} done: history=${historyItems.length}, created=${created}, skipped=${skipped}, failed=${failed}.`,
         );
       } catch (error) {
@@ -176,14 +176,14 @@ export class SyncLockSlotRecordsOmnilockUseCase {
         const message =
           error instanceof Error ? error.message : 'Unknown Omnilock error.';
         this.logger.warn(
-          'SyncLockSlotRecordsOmnilockUseCase',
+          'PullLockSlotRecordsFromOmnilockUseCase',
           `Failed to sync history for lock ${lock.id} (externalId ${lock.externalId}): ${message}`,
         );
       }
     }
 
     this.logger.debug(
-      'SyncLockSlotRecordsOmnilockUseCase',
+      'PullLockSlotRecordsFromOmnilockUseCase',
       `process() finished: locks ${result.locksSynced}/${result.locksTotal} ` +
         `(skipped=${result.locksSkipped}, failed=${result.locksFailed}); ` +
         `records created=${result.recordsCreated}, skipped=${result.recordsSkipped}, failed=${result.recordsFailed}.`,
@@ -201,7 +201,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
 
     while (pageNo <= totalPages && pageNo <= MAX_HISTORY_PAGES) {
       this.logger.debug(
-        'SyncLockSlotRecordsOmnilockUseCase',
+        'PullLockSlotRecordsFromOmnilockUseCase',
         `Omnilock lock ${omnilockLockId}: fetching history page ${pageNo}` +
           (totalPages > 1 ? `/${totalPages}` : '') +
           '.',
@@ -227,7 +227,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
             : pageNo + 1;
 
       this.logger.debug(
-        'SyncLockSlotRecordsOmnilockUseCase',
+        'PullLockSlotRecordsFromOmnilockUseCase',
         `Omnilock lock ${omnilockLockId}: page ${pageNo} returned ${list.length} item(s) ` +
           `(running total ${all.length}, pages=${totalPages}).`,
       );
@@ -295,7 +295,7 @@ export class SyncLockSlotRecordsOmnilockUseCase {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error.';
       this.logger.warn(
-        'SyncLockSlotRecordsOmnilockUseCase',
+        'PullLockSlotRecordsFromOmnilockUseCase',
         `Failed to process history item for Omnilock lock ${fallbackLockId}: ${message}`,
       );
       return 'failed';

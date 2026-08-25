@@ -1,6 +1,6 @@
-import { SyncLockSlotRecordsOmnilockDispatcher } from './sync-lock-slot-records-omnilock.dispatcher';
+import { PullLockSlotRecordsFromOmnilockDispatcher } from './pull-lock-slot-records-from-omnilock.dispatcher';
 
-describe('SyncLockSlotRecordsOmnilockDispatcher', () => {
+describe('PullLockSlotRecordsFromOmnilockDispatcher', () => {
   const tenant = {
     id: 1,
     subdomain: 'demo',
@@ -19,7 +19,7 @@ describe('SyncLockSlotRecordsOmnilockDispatcher', () => {
       }),
     };
 
-    const dispatcher = new SyncLockSlotRecordsOmnilockDispatcher(
+    const dispatcher = new PullLockSlotRecordsFromOmnilockDispatcher(
       moduleRef as any,
     );
 

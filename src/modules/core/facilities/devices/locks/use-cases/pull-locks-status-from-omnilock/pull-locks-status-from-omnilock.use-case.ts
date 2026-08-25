@@ -1,13 +1,13 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
-import { LockOmnilockSyncService } from 'src/modules/core/facilities/devices/locks/services/lock-omnilock-sync.service';
+import { LockOmnilockPullStatusService } from 'src/modules/core/facilities/devices/locks/services/lock-omnilock-pull-status.service';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
 
-export interface SyncLocksOmnilockData {
+export interface PullLocksStatusFromOmnilockData {
   total: number;
   synced: number;
   skipped: number;
@@ -15,14 +15,16 @@ export interface SyncLocksOmnilockData {
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class SyncLocksOmnilockUseCase {
+export class PullLocksStatusFromOmnilockUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
-    private readonly lockOmnilockSyncService: LockOmnilockSyncService,
+    private readonly lockOmnilockPullStatusService: LockOmnilockPullStatusService,
   ) {}
 
-  async execute(): Promise<CommonSingleResponseDto<SyncLocksOmnilockData>> {
+  async execute(): Promise<
+    CommonSingleResponseDto<PullLocksStatusFromOmnilockData>
+  > {
     // REPOSITORY
 
     const lockRepository: Repository<Lock> =
@@ -47,34 +49,37 @@ export class SyncLocksOmnilockUseCase {
       logger: this.logger,
     });
 
-    const result: SyncLocksOmnilockData = {
+    const result: PullLocksStatusFromOmnilockData = {
       total: locks.length,
       synced: 0,
       skipped: 0,
       failed: 0,
     };
 
-    const credentials = await this.lockOmnilockSyncService.resolveCredentials();
+    const credentials =
+      await this.lockOmnilockPullStatusService.resolveCredentials();
     if (!credentials) {
       return { data: { ...result, skipped: locks.length } };
     }
 
-    // SYNC OMNILOCK STATUS
+    // PULL OMNILOCK STATUS
 
     for (const lock of locks) {
-      if (this.lockOmnilockSyncService.resolveOmnilockLockId(lock) === null) {
+      if (
+        this.lockOmnilockPullStatusService.resolveOmnilockLockId(lock) === null
+      ) {
         result.skipped += 1;
         continue;
       }
 
       try {
-        await this.lockOmnilockSyncService.syncLock(lock, credentials);
+        await this.lockOmnilockPullStatusService.pullStatus(lock, credentials);
         result.synced += 1;
       } catch (error) {
         result.failed += 1;
         this.logger.warn(
-          'SyncLocksOmnilockUseCase',
-          `Failed to sync lock ${lock.id}: ${JSON.stringify(error)}`,
+          'PullLocksStatusFromOmnilockUseCase',
+          `Failed to pull lock status ${lock.id}: ${JSON.stringify(error)}`,
         );
       }
     }

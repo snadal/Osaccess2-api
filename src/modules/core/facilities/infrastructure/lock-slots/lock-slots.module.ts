@@ -19,6 +19,10 @@ import { GetLockSlotController } from './use-cases/get-lock-slot/get-lock-slot.c
 import { GetLockSlotUseCase } from './use-cases/get-lock-slot/get-lock-slot.use-case';
 import { ListLockSlotsController } from './use-cases/list-lock-slots/list-lock-slots.controller';
 import { ListLockSlotsUseCase } from './use-cases/list-lock-slots/list-lock-slots.use-case';
+import { PushLockSlotNameToOmnilockController } from './use-cases/push-lock-slot-name-to-omnilock/push-lock-slot-name-to-omnilock.controller';
+import { PushLockSlotNameToOmnilockUseCase } from './use-cases/push-lock-slot-name-to-omnilock/push-lock-slot-name-to-omnilock.use-case';
+import { PushLockSlotsNameToOmnilockController } from './use-cases/push-lock-slots-name-to-omnilock/push-lock-slots-name-to-omnilock.controller';
+import { PushLockSlotsNameToOmnilockUseCase } from './use-cases/push-lock-slots-name-to-omnilock/push-lock-slots-name-to-omnilock.use-case';
 import { ReconcileLockSlotLockRelationUseCase } from './use-cases/reconcile-lock-slot-lock-relation/reconcile-lock-slot-lock-relation.use-case';
 import { UnlinkLockSlotLockController } from './use-cases/unlink-lock-slot-lock/unlink-lock-slot-lock.controller';
 import { UnlinkLockSlotLockUseCase } from './use-cases/unlink-lock-slot-lock/unlink-lock-slot-lock.use-case';
@@ -45,6 +49,8 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     DeleteLockSlotController,
     UnlinkLockSlotLockController,
     RemoteOpeningLockSlotController,
+    PushLockSlotNameToOmnilockController,
+    PushLockSlotsNameToOmnilockController,
   ],
   providers: [
     ReconcileLockSlotLockRelationUseCase,
@@ -55,6 +61,8 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     DeleteLockSlotUseCase,
     UnlinkLockSlotLockUseCase,
     ExecuteLockSlotRemoteOpeningUseCase,
+    PushLockSlotNameToOmnilockUseCase,
+    PushLockSlotsNameToOmnilockUseCase,
   ],
   exports: [
     ReconcileLockSlotLockRelationUseCase,
@@ -65,6 +73,8 @@ import { UpdateLockSlotUseCase } from './use-cases/update-lock-slot/update-lock-
     DeleteLockSlotUseCase,
     UnlinkLockSlotLockUseCase,
     ExecuteLockSlotRemoteOpeningUseCase,
+    PushLockSlotNameToOmnilockUseCase,
+    PushLockSlotsNameToOmnilockUseCase,
   ],
 })
 export class LockSlotsModule {}

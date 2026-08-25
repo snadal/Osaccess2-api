@@ -17,13 +17,13 @@ interface OmnilockCredentials {
   omnilockMasterAccessToken: string;
 }
 
-export type LockOmnilockSyncPatch = Partial<Lock> & {
+export type LockOmnilockPullStatusPatch = Partial<Lock> & {
   rawGatewayCoverage?: unknown;
   rawGatewayCoverageUpdatedAt?: Date;
 };
 
 @Injectable({ scope: Scope.REQUEST })
-export class LockOmnilockSyncService {
+export class LockOmnilockPullStatusService {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
@@ -32,7 +32,10 @@ export class LockOmnilockSyncService {
     private readonly omnilockGetLockDetailUseCase: OmnilockGetLockDetailUseCase,
   ) {}
 
-  async syncLock(lock: Lock, credentials?: OmnilockCredentials): Promise<Lock> {
+  async pullStatus(
+    lock: Lock,
+    credentials?: OmnilockCredentials,
+  ): Promise<Lock> {
     const resolvedCredentials =
       credentials ?? (await this.resolveCredentials());
     if (!resolvedCredentials) {
@@ -74,8 +77,8 @@ export class LockOmnilockSyncService {
 
       if (!omnilockClientId || !omnilockMasterAccessToken) {
         this.logger.warn(
-          'LockOmnilockSyncService',
-          'Skipping Omnilock sync: missing clientId or token.',
+          'LockOmnilockPullStatusService',
+          'Skipping Omnilock status pull: missing clientId or token.',
         );
         return null;
       }
@@ -83,7 +86,7 @@ export class LockOmnilockSyncService {
       return { omnilockClientId, omnilockMasterAccessToken };
     } catch (error) {
       this.logger.warn(
-        'LockOmnilockSyncService',
+        'LockOmnilockPullStatusService',
         `Failed to resolve Omnilock credentials: ${JSON.stringify(error)}`,
       );
       return null;
@@ -98,8 +101,8 @@ export class LockOmnilockSyncService {
     const omnilockLockId = Number(lock.externalId);
     if (Number.isNaN(omnilockLockId)) {
       this.logger.warn(
-        'LockOmnilockSyncService',
-        `Skipping Omnilock sync for lock ${lock.id}: invalid externalId "${lock.externalId}".`,
+        'LockOmnilockPullStatusService',
+        `Skipping Omnilock status pull for lock ${lock.id}: invalid externalId "${lock.externalId}".`,
       );
       return null;
     }
@@ -111,8 +114,8 @@ export class LockOmnilockSyncService {
     omnilockLockId: number,
     credentials: OmnilockCredentials,
     lock: Lock,
-  ): Promise<LockOmnilockSyncPatch> {
-    const patch: LockOmnilockSyncPatch = {};
+  ): Promise<LockOmnilockPullStatusPatch> {
+    const patch: LockOmnilockPullStatusPatch = {};
     const now = new Date();
 
     try {
@@ -133,7 +136,7 @@ export class LockOmnilockSyncService {
       }
     } catch (error) {
       this.logger.warn(
-        'LockOmnilockSyncService',
+        'LockOmnilockPullStatusService',
         `Failed Omnilock lock/detail for lock ${lock.id}: ${JSON.stringify(error)}`,
       );
     }
@@ -156,7 +159,7 @@ export class LockOmnilockSyncService {
       }
     } catch (error) {
       this.logger.warn(
-        'LockOmnilockSyncService',
+        'LockOmnilockPullStatusService',
         `Failed Omnilock gateway/listByLock for lock ${lock.id}: ${JSON.stringify(error)}`,
       );
     }

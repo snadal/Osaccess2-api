@@ -160,6 +160,10 @@ export class CreateLockUseCase {
     let omnilockInitializeError: string | null = null;
 
     if (manualExternalId) {
+      // Migration / manual link: reuse an existing Omnilock lock ID.
+      // We do NOT call lock/initialize and we do NOT push lockSlot.name to Omnilock.
+      // lock.alias is taken from Omnilock lock/detail below; alias push remains manual
+      // (POST /v1/lock-slots/:id/push-name-to-omnilock or bulk) when you want to align names.
       externalId = manualExternalId;
     } else {
       try {
@@ -259,6 +263,9 @@ export class CreateLockUseCase {
     });
 
     // LINK LOCK SLOT (owning side) + UPDATE INITIALIZATION COUNTER
+    // Only lockId and initializationCounter are updated — lockSlot.name is unchanged,
+    // so UpdateLockSlotUseCase does not trigger alias push to Omnilock (intentional for
+    // manualExternalId / migration flows where Omnilock lockAlias is left as-is).
 
     await this.updateLockSlotUseCase.execute({
       id: lockSlot.id,

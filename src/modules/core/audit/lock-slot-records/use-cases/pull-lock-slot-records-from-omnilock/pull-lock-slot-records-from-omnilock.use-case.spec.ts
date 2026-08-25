@@ -1,4 +1,4 @@
-import { SyncLockSlotRecordsOmnilockUseCase } from './sync-lock-slot-records-omnilock.use-case';
+import { PullLockSlotRecordsFromOmnilockUseCase } from './pull-lock-slot-records-from-omnilock.use-case';
 
 jest.mock('src/shared/common/utils', () => ({
   RepositoryUtils: {
@@ -9,7 +9,7 @@ jest.mock('src/shared/common/utils', () => ({
 
 import { RepositoryUtils } from 'src/shared/common/utils';
 
-describe('SyncLockSlotRecordsOmnilockUseCase', () => {
+describe('PullLockSlotRecordsFromOmnilockUseCase', () => {
   const mockLogger = {
     warn: jest.fn(),
     error: jest.fn(),
@@ -55,7 +55,7 @@ describe('SyncLockSlotRecordsOmnilockUseCase', () => {
       findOne: params.recordFindOne ?? jest.fn().mockResolvedValue(null),
     };
 
-    return new SyncLockSlotRecordsOmnilockUseCase(
+    return new PullLockSlotRecordsFromOmnilockUseCase(
       mockLogger,
       {
         getRepository: jest

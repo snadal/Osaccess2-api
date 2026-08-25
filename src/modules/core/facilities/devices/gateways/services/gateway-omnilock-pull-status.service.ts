@@ -18,7 +18,7 @@ interface OmnilockCredentials {
   omnilockMasterAccessToken: string;
 }
 
-export interface GatewayOmnilockSyncPatch {
+export interface GatewayOmnilockPullStatusPatch {
   isOnline?: boolean | null;
   lastOnlineAt?: Date | null;
   rawLockCoverage?: unknown;
@@ -26,7 +26,7 @@ export interface GatewayOmnilockSyncPatch {
 }
 
 @Injectable({ scope: Scope.REQUEST })
-export class GatewayOmnilockSyncService {
+export class GatewayOmnilockPullStatusService {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
@@ -35,7 +35,7 @@ export class GatewayOmnilockSyncService {
     private readonly omnilockListGatewayLocksUseCase: OmnilockListGatewayLocksUseCase,
   ) {}
 
-  async syncGateway(
+  async pullStatus(
     gateway: Gateway,
     credentials?: OmnilockCredentials,
     omnilockGateways?: OmnilockGatewayListItem[],
@@ -77,7 +77,7 @@ export class GatewayOmnilockSyncService {
       });
     } catch (error) {
       this.logger.warn(
-        'GatewayOmnilockSyncService',
+        'GatewayOmnilockPullStatusService',
         `Failed Omnilock gateway/list: ${JSON.stringify(error)}`,
       );
       return [];
@@ -101,7 +101,7 @@ export class GatewayOmnilockSyncService {
       return { omnilockClientId, omnilockMasterAccessToken };
     } catch (error) {
       this.logger.warn(
-        'GatewayOmnilockSyncService',
+        'GatewayOmnilockPullStatusService',
         `Failed to resolve Omnilock credentials: ${JSON.stringify(error)}`,
       );
       return null;
@@ -112,15 +112,15 @@ export class GatewayOmnilockSyncService {
     gateway: Gateway,
     omnilockGateways: OmnilockGatewayListItem[],
     credentials: OmnilockCredentials,
-  ): Promise<GatewayOmnilockSyncPatch> {
-    const patch: GatewayOmnilockSyncPatch = {};
+  ): Promise<GatewayOmnilockPullStatusPatch> {
+    const patch: GatewayOmnilockPullStatusPatch = {};
     const now = new Date();
 
     const resolved = resolveOmnilockGatewayId(gateway, omnilockGateways);
     if (resolved === null || resolved === undefined) {
       this.logger.warn(
-        'GatewayOmnilockSyncService',
-        `Skipping sync for gateway ${gateway.id}: not found in Omnilock list.`,
+        'GatewayOmnilockPullStatusService',
+        `Skipping pull for gateway ${gateway.id}: not found in Omnilock list.`,
       );
       return patch;
     }
@@ -154,7 +154,7 @@ export class GatewayOmnilockSyncService {
       patch.rawLockCoverageUpdatedAt = now;
     } catch (error) {
       this.logger.warn(
-        'GatewayOmnilockSyncService',
+        'GatewayOmnilockPullStatusService',
         `Failed Omnilock gateway/locks for gateway ${gateway.id}: ${JSON.stringify(error)}`,
       );
     }

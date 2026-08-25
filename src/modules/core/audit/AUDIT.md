@@ -25,7 +25,7 @@ src/modules/core/audit/
         ├── create-lock-slot-record/
         ├── get-lock-slot-record/
         ├── list-lock-slot-records/
-        └── sync-lock-slot-records-omnilock/
+        └── pull-lock-slot-records-from-omnilock/
 ```
 
 ---
@@ -36,11 +36,11 @@ src/modules/core/audit/
 | --------------- | ------------------------------------------------------------------------------------------------- |
 | Entity          | `LockSlotRecord`                                                                                  |
 | Idempotency key | `externalId` = `{omnilockLockId}:{lockDateMs}:{recordType}` via `buildLockSlotRecordExternalId`   |
-| Ingest paths    | Omnilock webhook → `CreateLockSlotRecordUseCase`; manual/backfill sync → `POST .../sync-omnilock` |
+| Ingest paths    | Omnilock webhook → `CreateLockSlotRecordUseCase`; manual/backfill pull → `POST .../pull-from-omnilock` |
 | List/get        | `GET /v1/lock-slot-records`, `GET /v1/lock-slot-records/:id`                                      |
 | List sort       | Default `lockDate DESC` (newest first); client may override `sort` / `order`                      |
 
-`CreateLockSlotRecordUseCase` returns the existing row when `externalId` already exists (safe for webhook retries and sync races). If the existing row is missing `lockSlot` / `key` / `user`, it **backfills** those relations when they can be resolved now (e.g. lock was linked after the first ingest).
+`CreateLockSlotRecordUseCase` returns the existing row when `externalId` already exists (safe for webhook retries and pull races). If the existing row is missing `lockSlot` / `key` / `user`, it **backfills** those relations when they can be resolved now (e.g. lock was linked after the first ingest).
 
 ### Relation resolution (why list can show `lockSlot: null` / `user: null`)
 
@@ -54,12 +54,12 @@ The openings UI reads nested `lockSlot` / `user` from the list API — if the FK
 
 ---
 
-## Sync openings from Omnilock (async, in-process)
+## Pull openings from Omnilock (async, in-process)
 
 ### Endpoint
 
 ```http
-POST /v1/lock-slot-records/sync-omnilock
+POST /v1/lock-slot-records/pull-from-omnilock
 ```
 
 |             |                                                         |
@@ -73,16 +73,16 @@ POST /v1/lock-slot-records/sync-omnilock
 
 ```text
 HTTP POST (tenant + auth)
-  → SyncLockSlotRecordsOmnilockUseCase.execute()
+  → PullLockSlotRecordsFromOmnilockUseCase.execute()
       → capture tenantId + tenant (+ optional traceId)
-      → SyncLockSlotRecordsOmnilockDispatcher.enqueue(...)
+      → PullLockSlotRecordsFromOmnilockDispatcher.enqueue(...)
       → return 202 { accepted, alreadyRunning }   ← response ends here
 
 Dispatcher (singleton, same Node process)
   → if tenant already in runningTenantIds Set → alreadyRunning=true (no second job)
   → else schedule void run():
        ModuleRef + synthetic request (x-tenant-id + request.tenant)
-       → resolve REQUEST-scoped SyncLockSlotRecordsOmnilockUseCase
+       → resolve REQUEST-scoped PullLockSlotRecordsFromOmnilockUseCase
        → process():
             list active locks with externalId
             for each lock: paginate Omnilock GET lock/history
@@ -96,14 +96,14 @@ Dispatcher (singleton, same Node process)
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Is**                                   | In-memory job on the API process: `Set` of running tenant ids + fire-and-forget `Promise`                                                    |
 | **Is not**                               | Redis, Bull, SQS, DB table, or cron                                                                                                          |
-| **Compared to** `AccessProvisioningTask` | Online key provision persists `PENDING` rows for an **external** worker. Openings sync has **no** persisted job and **no** external consumer |
+| **Compared to** `AccessProvisioningTask` | Online key provision persists `PENDING` rows for an **external** worker. Openings pull has **no** persisted job and **no** external consumer |
 
 ### Implications / limits
 
-- Process restart mid-sync → job is lost (no retry from disk).
-- Multiple API replicas → each has its own `Set` (two syncs for the same tenant can overlap across instances).
-- No `GET /job/:id` or progress polling; watch Nest **DEBUG** logs (`SyncLockSlotRecordsOmnilockUseCase` / `SyncLockSlotRecordsOmnilockDispatcher`) for ACK, per-lock progress, history pages, and final INFO summary.
-- Second POST while the same tenant is syncing returns `alreadyRunning: true` (still 202).
+- Process restart mid-pull → job is lost (no retry from disk).
+- Multiple API replicas → each has its own `Set` (two pulls for the same tenant can overlap across instances).
+- No `GET /job/:id` or progress polling; watch Nest **DEBUG** logs (`PullLockSlotRecordsFromOmnilockUseCase` / `PullLockSlotRecordsFromOmnilockDispatcher`) for ACK, per-lock progress, history pages, and final INFO summary.
+- Second POST while the same tenant is pulling returns `alreadyRunning: true` (still 202).
 
 ### Why a synthetic request?
 
@@ -113,17 +113,17 @@ Most Omnilock / repository services are `Scope.REQUEST` and read `RequestContext
 
 | Path                                                   | Role                                                  |
 | ------------------------------------------------------ | ----------------------------------------------------- |
-| `.../sync-lock-slot-records-omnilock.controller.ts`    | `POST`, 202, rights                                   |
-| `.../sync-lock-slot-records-omnilock.use-case.ts`      | `execute()` ACK · `process()` work                    |
-| `.../sync-lock-slot-records-omnilock.dispatcher.ts`    | In-process queue                                      |
+| `.../pull-lock-slot-records-from-omnilock.controller.ts`    | `POST`, 202, rights                                   |
+| `.../pull-lock-slot-records-from-omnilock.use-case.ts`      | `execute()` ACK · `process()` work                    |
+| `.../pull-lock-slot-records-from-omnilock.dispatcher.ts`    | In-process queue                                      |
 | `.../utils/build-lock-slot-record-external-id.util.ts` | Shared `externalId`                                   |
 | Omnilock history                                       | `OmnilockListLockHistoryUseCase` → `GET lock/history` |
 
 ### Tests
 
-- `sync-lock-slot-records-omnilock.use-case.spec.ts`
-- `sync-lock-slot-records-omnilock.dispatcher.spec.ts`
-- `sync-lock-slot-records-omnilock.controller.spec.ts`
+- `pull-lock-slot-records-from-omnilock.use-case.spec.ts`
+- `pull-lock-slot-records-from-omnilock.dispatcher.spec.ts`
+- `pull-lock-slot-records-from-omnilock.controller.spec.ts`
 - `build-lock-slot-record-external-id.util.spec.ts`
 
 ---

@@ -2,16 +2,16 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ContextIdFactory, ModuleRef } from '@nestjs/core';
 import type { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
 
-import { SyncLockSlotRecordsOmnilockUseCase } from './sync-lock-slot-records-omnilock.use-case';
+import { PullLockSlotRecordsFromOmnilockUseCase } from './pull-lock-slot-records-from-omnilock.use-case';
 
-export interface SyncLockSlotRecordsOmnilockJobContext {
+export interface PullLockSlotRecordsFromOmnilockJobContext {
   tenantId: string;
   tenant: Tenant;
   traceId?: string;
 }
 
 /**
- * In-process queue for Omnilock openings sync.
+ * In-process queue for Omnilock openings pull.
  *
  * HTTP handlers return immediately; this singleton schedules REQUEST-scoped
  * processing under a synthetic request context (tenant + x-tenant-id) so
@@ -20,9 +20,9 @@ export interface SyncLockSlotRecordsOmnilockJobContext {
  * One active job per tenant (additional POSTs are acknowledged as alreadyRunning).
  */
 @Injectable()
-export class SyncLockSlotRecordsOmnilockDispatcher {
+export class PullLockSlotRecordsFromOmnilockDispatcher {
   private readonly logger = new Logger(
-    SyncLockSlotRecordsOmnilockDispatcher.name,
+    PullLockSlotRecordsFromOmnilockDispatcher.name,
   );
   private readonly runningTenantIds = new Set<string>();
 
@@ -32,12 +32,12 @@ export class SyncLockSlotRecordsOmnilockDispatcher {
    * Schedules background processing for a tenant.
    * Safe under Node's single-threaded event loop: `has` + `add` run without await.
    *
-   * @returns true when a sync for this tenant was already in progress
+   * @returns true when a pull for this tenant was already in progress
    */
-  enqueue(job: SyncLockSlotRecordsOmnilockJobContext): boolean {
+  enqueue(job: PullLockSlotRecordsFromOmnilockJobContext): boolean {
     if (this.runningTenantIds.has(job.tenantId)) {
       this.logger.debug(
-        `Enqueue skipped for tenant ${job.tenantId}: sync already running` +
+        `Enqueue skipped for tenant ${job.tenantId}: pull already running` +
           (job.traceId ? ` (trace ${job.traceId})` : '') +
           '.',
       );
@@ -56,7 +56,7 @@ export class SyncLockSlotRecordsOmnilockDispatcher {
         const message =
           error instanceof Error ? error.message : 'Unknown error.';
         this.logger.warn(
-          `Background Omnilock openings sync failed for tenant ${job.tenantId}: ${message}`,
+          `Background Omnilock openings pull failed for tenant ${job.tenantId}: ${message}`,
         );
       })
       .finally(() => {
@@ -73,7 +73,9 @@ export class SyncLockSlotRecordsOmnilockDispatcher {
     return this.runningTenantIds.has(tenantId);
   }
 
-  private async run(job: SyncLockSlotRecordsOmnilockJobContext): Promise<void> {
+  private async run(
+    job: PullLockSlotRecordsFromOmnilockJobContext,
+  ): Promise<void> {
     this.logger.debug(
       `Background run starting for tenant ${job.tenantId}` +
         (job.traceId ? ` (trace ${job.traceId})` : '') +
@@ -83,7 +85,7 @@ export class SyncLockSlotRecordsOmnilockDispatcher {
     const fakeRequest = {
       headers: { 'x-tenant-id': job.tenantId },
       query: {},
-      path: '/v1/lock-slot-records/sync-omnilock',
+      path: '/v1/lock-slot-records/pull-from-omnilock',
       tenant: job.tenant,
       traceId: job.traceId,
     };
@@ -92,18 +94,18 @@ export class SyncLockSlotRecordsOmnilockDispatcher {
     this.moduleRef.registerRequestByContextId(fakeRequest, contextId);
 
     const useCase = await this.moduleRef.resolve(
-      SyncLockSlotRecordsOmnilockUseCase,
+      PullLockSlotRecordsFromOmnilockUseCase,
       contextId,
       { strict: false },
     );
 
     this.logger.debug(
-      `Resolved SyncLockSlotRecordsOmnilockUseCase for tenant ${job.tenantId}; calling process().`,
+      `Resolved PullLockSlotRecordsFromOmnilockUseCase for tenant ${job.tenantId}; calling process().`,
     );
 
     const result = await useCase.process();
     this.logger.log(
-      `Background Omnilock openings sync finished for tenant ${job.tenantId}: ` +
+      `Background Omnilock openings pull finished for tenant ${job.tenantId}: ` +
         `locks ${result.data.locksSynced}/${result.data.locksTotal}, ` +
         `created ${result.data.recordsCreated}, skipped ${result.data.recordsSkipped}, ` +
         `failed ${result.data.recordsFailed}`,

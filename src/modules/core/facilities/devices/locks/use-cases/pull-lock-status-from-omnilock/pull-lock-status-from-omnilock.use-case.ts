@@ -5,32 +5,32 @@ import {
   Scope,
 } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
-import { LockOmnilockSyncService } from 'src/modules/core/facilities/devices/locks/services/lock-omnilock-sync.service';
+import { LockOmnilockPullStatusService } from 'src/modules/core/facilities/devices/locks/services/lock-omnilock-pull-status.service';
 import { GetLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/get-lock/get-lock.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
-import { SyncLockOmnilockDto } from './sync-lock-omnilock.dto';
+import { PullLockStatusFromOmnilockDto } from './pull-lock-status-from-omnilock.dto';
 
 @Injectable({ scope: Scope.REQUEST })
-export class SyncLockOmnilockUseCase {
+export class PullLockStatusFromOmnilockUseCase {
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly getLockUseCase: GetLockUseCase,
-    private readonly lockOmnilockSyncService: LockOmnilockSyncService,
+    private readonly lockOmnilockPullStatusService: LockOmnilockPullStatusService,
   ) {}
 
   async execute(
-    syncLockOmnilockDto: SyncLockOmnilockDto,
+    pullLockStatusFromOmnilockDto: PullLockStatusFromOmnilockDto,
   ): Promise<{ data: Lock }> {
     // INPUT DESTRUCTURING
 
-    const { id } = syncLockOmnilockDto;
+    const { id } = pullLockStatusFromOmnilockDto;
 
     // INPUT VALIDATION
 
     if (!id) {
       throw new BadRequestException(
-        'Lock id must be provided to sync Omnilock status.',
+        'Lock id must be provided to pull Omnilock status.',
       );
     }
 
@@ -41,20 +41,23 @@ export class SyncLockOmnilockUseCase {
       const response = await this.getLockUseCase.execute({ id });
       existingLock = response.data;
     } catch (error) {
-      this.logger.warn('POST /locks/:id/sync-omnilock', error.message);
+      this.logger.warn(
+        'POST /locks/:id/pull-status-from-omnilock',
+        error.message,
+      );
       throw new NotFoundException('Lock not found.');
     }
 
     if (!existingLock.externalId) {
       throw new BadRequestException(
-        'Lock does not have an externalId. Cannot sync Omnilock status.',
+        'Lock does not have an externalId. Cannot pull Omnilock status.',
       );
     }
 
-    // SYNC OMNILOCK STATUS
+    // PULL OMNILOCK STATUS
 
     const updatedLock =
-      await this.lockOmnilockSyncService.syncLock(existingLock);
+      await this.lockOmnilockPullStatusService.pullStatus(existingLock);
 
     // RESPONSE
 
