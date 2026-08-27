@@ -10,7 +10,7 @@ import {
   DB_SQL_LOGGING,
   DB_SYNCRONIZE,
 } from 'src/config';
-import { MigrationService } from 'src/database/migration.service';
+import { MigrationService } from 'src/database/use-cases/migration/migration.service';
 import { migrations } from 'src/migrations/migrations';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';

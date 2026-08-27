@@ -180,6 +180,11 @@ export const corsOptions: CorsOptions = {
       'http://localhost:56221',
       'http://127.0.0.1:56221',
       'http://localhost:5173',
+      // migration-api (dev + cloud)
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://migration.osadmin.cloud',
+      'https://migration.osadmin.cloud',
     ];
 
     // Validate domains ending in .localhost:56221
