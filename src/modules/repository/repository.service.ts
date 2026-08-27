@@ -18,6 +18,10 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 import { OSAdminGetTenantBySubdomainUseCase } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain..use-case';
 import { OSAdminGetTenantBySubdomainResponseDto } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain.dto';
+import {
+  resolveXTenantId,
+  tenantDataSourceCacheKey,
+} from './resolve-x-tenant-id.util';
 import { TenantDataSourceRegistry } from './tenant-datasource-registry.service';
 
 const TENANT_POOL_MAX = 3;
@@ -47,10 +51,11 @@ export class RepositoryService {
 
     this.validateTenant();
 
-    const dataSource = await this.registry.acquire(this.tenantId, () =>
+    const cacheKey = tenantDataSourceCacheKey(this.tenantId);
+    const dataSource = await this.registry.acquire(cacheKey, () =>
       this.buildDataSourceOptions(),
     );
-    await this.migrationService.ensureSchemaUpToDate(this.tenantId, dataSource);
+    await this.migrationService.ensureSchemaUpToDate(cacheKey, dataSource);
     return dataSource;
   }
 
@@ -63,9 +68,12 @@ export class RepositoryService {
     let tenant: OSAdminGetTenantBySubdomainResponseDto['data'] | null = null;
 
     try {
-      const response = await this.osadminGetTenantBySubdomainUseCase.execute({
-        subdomain: this.tenantId,
-      });
+      const lookup = resolveXTenantId(this.tenantId);
+      const response = await this.osadminGetTenantBySubdomainUseCase.execute(
+        lookup.kind === 'id'
+          ? { id: lookup.id }
+          : { subdomain: lookup.subdomain },
+      );
       tenant = response.data;
     } catch (error) {
       this.logger.error(

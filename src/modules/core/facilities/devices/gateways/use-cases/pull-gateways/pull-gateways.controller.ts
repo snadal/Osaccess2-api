@@ -19,7 +19,7 @@ export class PullGatewaysController {
   @RequireRights('facilities.devices.sync')
   @ApiOperation({
     summary:
-      'Import gateway catalog from Omnilock (create/update/delete in core) then sync Omnilock status cache for all gateways',
+      'Import gateway catalog from Omnilock (create/update/delete in core) then pull Omnilock status cache for all gateways',
   })
   async pullGateways(): Promise<CommonSingleResponseDto<PullGatewaysData>> {
     return await this.pullGatewaysUseCase.execute();

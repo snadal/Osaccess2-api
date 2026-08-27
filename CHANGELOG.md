@@ -4,6 +4,10 @@
 
 ### Added
 
+- feature/319. **OSAdmin integration key:** `OSADMIN_INTEGRATION_API_KEY` (mismo patrón que `UPKEY_INTEGRATION_API_KEY`). OS Access la envía en `x-osadmin-api-key` al resolver el tenant. Misma clave en osadmin2-api. Docs: [`docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md`](docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md).
+- feature/319. **Tenant lookup — OSAdmin by id or subdomain:** digits-only (`1`, `001`, `10`) → `GET /v1/extensions/osaccess/tenants/:id`; anything else (`demo`, `retama13`) → subdomain. Pool cache key canonicalizes `001`/`1` to `id:1`. Upkey guest tokens encode the id as 3-char base 36 (`00A` = 10); Upkey must send the decoded decimal in `x-tenant-id` and the reservation code as `:code`.
+- feature/319. **Upkey — user with access:** `GET /v1/extensions/upkey/staff/users/me` (`@UpkeyAuth()`, usuario autenticado) y `GET /v1/extensions/upkey/hotel/guest-reservations/:code` (`@UpkeyGuestAuth()`: `x-tenant-id` + `x-upkey-api-key`, sin JWT). Ambos devuelven `{ user, keys }` con mobile keys activas; `AssembleUserActiveMobileKeysService` en `upkey/shared`. Docs: [`docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md`](docs/features/FEATURE_319_UPKEY_USER_WITH_ACCESS.md).
+- feature/319. **Upkey — `@UpkeyGuestAuth()`:** rutas de huésped sin JWT; `@Public()` + `UpkeyGuestAuthGuard` (`x-tenant-id` + `x-upkey-api-key`).
 - feature/302. **Tenant `migratedAt`:** marca de origen en create/initialize/update. Fecha presente = instancia migrada desde OSA1 (sin admin ni seed de ejemplo); omitida/`null` = instancia nueva (admin + seed). Columna `migrated_at` + migración `Feature302TenantMigratedAt1779800000000`.
 - feature/302. **Root initialize:** `RootInitializeTenantDto.migratedAt` opcional; si viene fecha, salta `LaunchTenantSeedUseCase`, persiste `migratedAt` y marca `isFullInitialized`. Admin name/email solo obligatorios si no hay migración.
 
@@ -11,7 +15,17 @@
 
 ### Added
 
+- feature/318. **LockSlots — push name → Omnilock alias:** `POST /v1/lock-slots/push-name-to-omnilock` (bulk) y `POST /v1/lock-slots/:id/push-name-to-omnilock` (single). `PushLockSlotNameToOmnilockUseCase` compara `lockSlot.name` con Omnilock `lockAlias` (`lock/detail`); si difieren, `lock/rename` + actualiza `lock.alias`. Right: `facilities.devices.sync`. Docs: [`docs/features/FEATURE_318_LOCKSLOT_PUSH_NAME_TO_OMNILOCK_LOCK_ALIAS.md`](docs/features/FEATURE_318_LOCKSLOT_PUSH_NAME_TO_OMNILOCK_LOCK_ALIAS.md).
+- feature/318. **LockSlots — push automático al renombrar:** `UpdateLockSlotUseCase` dispara el push cuando cambia `name` (best-effort; no revierte el update si falla Omnilock).
+- feature/318. **Omnilock — `lock/rename` proxy:** `PUT /v1/integrations/omnilock/lock/rename` (`OmnilockRenameLockUseCase`).
+- feature/318. **Push — skip accesos inválidos:** Omnilock `20001`/`20002`/`20003`/`20004`/`20009` (p. ej. `externalId` huérfano / otra cuenta) se cuentan como `skipped`, no `failed`.
+- feature/318. **Create lock — `manualExternalId`:** sin push de alias (migración); el operador alinea nombres con el endpoint push cuando corresponda.
 - feature/299. **Upkey — Omnilock client hotel info:** `GET /v1/extensions/upkey/omnilock/client/hotel-info` (`UpkeyGetOmnilockClientHotelInfoUseCase`) proxy a Omnilock `clients/hotelInfo` con credenciales del tenant. Auth `@UpkeyAuth()`.
+
+### Changed
+
+- feature/318. **Locks / gateways — rename status sync → pull:** endpoints y use cases de estado Omnilock renombrados a `pull-status-from-omnilock` (`PullLockStatusFromOmnilockUseCase`, `PullLocksStatusFromOmnilockUseCase`, `PullGatewayStatusFromOmnilockUseCase`, `PullGatewaysStatusFromOmnilockUseCase`; services `LockOmnilockPullStatusService` / `GatewayOmnilockPullStatusService`). Rutas: `POST /v1/locks/pull-status-from-omnilock`, `POST /v1/locks/:id/pull-status-from-omnilock`, `POST /v1/gateways/pull-status-from-omnilock`, `POST /v1/gateways/:id/pull-status-from-omnilock`. Inventario de gateways sigue en `POST /v1/gateways/pull-omnilock`. Clarifica inbound status vs `push-name-to-omnilock`.
+- feature/318. **Auditoría — rename openings sync → pull:** `POST /v1/lock-slot-records/pull-from-omnilock` (`PullLockSlotRecordsFromOmnilockUseCase` / `PullLockSlotRecordsFromOmnilockDispatcher`); antes `sync-omnilock`. Misma semántica async 202 + `lock/history` en background.
 
 ## [1.5.2] 06/08/2026
 

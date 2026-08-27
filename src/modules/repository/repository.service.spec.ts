@@ -121,9 +121,27 @@ describe('RepositoryService', () => {
 
     expect(ds).toBeDefined();
     expect(registry.acquire).toHaveBeenCalledTimes(1);
-    expect(registry.acquire.mock.calls[0][0]).toBe('tenant-a');
+    expect(registry.acquire.mock.calls[0][0]).toBe('subdomain:tenant-a');
     expect(mockOsadmin.execute).toHaveBeenCalledWith({ subdomain: 'tenant-a' });
-    expect(migrationService.ensureSchemaUpToDate).toHaveBeenCalledTimes(1);
+    expect(migrationService.ensureSchemaUpToDate).toHaveBeenCalledWith(
+      'subdomain:tenant-a',
+      ds,
+    );
+  });
+
+  it('looks up OSAdmin by tenant id when x-tenant-id is digits-only', async () => {
+    const registry = makeRegistry();
+    const svc = new RepositoryService(
+      makeContext('001'),
+      mockOsadmin as any,
+      registry,
+      migrationService,
+    );
+
+    await svc.getDataSource();
+
+    expect(registry.acquire.mock.calls[0][0]).toBe('id:1');
+    expect(mockOsadmin.execute).toHaveBeenCalledWith({ id: 1 });
   });
 
   it('throws ServiceUnavailableException when OSAdmin returns no tenant', async () => {

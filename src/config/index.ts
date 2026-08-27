@@ -72,6 +72,12 @@ const envSchema = z.object({
     .min(1)
     .default('omnitec-osaccess2-upkey-integration-api-key'),
 
+  // OSAdmin integration (x-osadmin-api-key; same value as osadmin2-api)
+  OSADMIN_INTEGRATION_API_KEY: z
+    .string()
+    .min(1)
+    .default('omnitec-osaccess-osadmin-integration-api-key'),
+
   // Auth cookie
   AUTH_COOKIE_NAME: z.string().default('osaccess_at'),
   AUTH_COOKIE_DOMAIN: z.string().default(''),
@@ -127,6 +133,7 @@ export const {
   JWT_SECRET,
   JWT_EXPIRES_IN,
   UPKEY_INTEGRATION_API_KEY,
+  OSADMIN_INTEGRATION_API_KEY,
   AUTH_COOKIE_NAME,
   AUTH_COOKIE_DOMAIN,
   AUTH_COOKIE_SECURE,
@@ -257,7 +264,8 @@ export const swaggerConfig = new DocumentBuilder()
       type: 'apiKey',
       name: 'x-upkey-api-key',
       in: 'header',
-      description: 'Upkey integration API key (@UpkeyAuth routes)',
+      description:
+        'Upkey integration API key (@UpkeyAuth and @UpkeyGuestAuth routes)',
     },
     'x-upkey-api-key',
   )

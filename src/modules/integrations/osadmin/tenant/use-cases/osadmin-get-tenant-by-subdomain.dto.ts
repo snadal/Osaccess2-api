@@ -1,10 +1,16 @@
-import { IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 // GetOSAdminTenantBySubdomainDto
 export class OSAdminGetTenantBySubdomainDto {
   @IsOptional()
   @IsString()
-  subdomain: string;
+  subdomain?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  id?: number;
 }
 
 // export class GetOSAdminTenantBySubdomainResponseDto {

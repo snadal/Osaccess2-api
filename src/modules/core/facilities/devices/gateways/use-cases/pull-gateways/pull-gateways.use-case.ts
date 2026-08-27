@@ -4,7 +4,7 @@ import { coreGatewayMatchesOmnilockList } from 'src/modules/core/facilities/devi
 import { CreateGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/create-gateway/create-gateway.use-case';
 import { DeleteGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/delete-gateway/delete-gateway.use-case';
 import { GetGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/get-gateway/get-gateway.use-case';
-import { SyncGatewaysOmnilockUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/sync-gateways-omnilock/sync-gateways-omnilock.use-case';
+import { PullGatewaysStatusFromOmnilockUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/pull-gateways-status-from-omnilock/pull-gateways-status-from-omnilock.use-case';
 import { UpdateGatewayUseCase } from 'src/modules/core/facilities/devices/gateways/use-cases/update-gateway/update-gateway.use-case';
 import { OmnilockListGatewaysUseCase } from 'src/modules/integrations/omnilock/modules/gateways/use-cases/omnilock-list-gateways/omnilock-list-gateways.use-case';
 import { fetchAllOmnilockGateways } from 'src/modules/integrations/omnilock/shared/omnilock-fetch-all-gateways.util';
@@ -33,7 +33,7 @@ export class PullGatewaysUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
     private readonly omnilockListGatewaysUseCase: OmnilockListGatewaysUseCase,
-    private readonly syncGatewaysOmnilockUseCase: SyncGatewaysOmnilockUseCase,
+    private readonly pullGatewaysStatusFromOmnilockUseCase: PullGatewaysStatusFromOmnilockUseCase,
     private readonly getGatewayUseCase: GetGatewayUseCase,
     private readonly createGatewayUseCase: CreateGatewayUseCase,
     private readonly updateGatewayUseCase: UpdateGatewayUseCase,
@@ -126,9 +126,10 @@ export class PullGatewaysUseCase {
     }
 
     if (omnilockGateways.length > 0) {
-      const statusSync = await this.syncGatewaysOmnilockUseCase.execute({
-        omnilockGatewayList: omnilockGateways,
-      });
+      const statusSync =
+        await this.pullGatewaysStatusFromOmnilockUseCase.execute({
+          omnilockGatewayList: omnilockGateways,
+        });
       result.statusSynced = statusSync.data.synced;
       result.statusSyncFailed = statusSync.data.failed;
     }
