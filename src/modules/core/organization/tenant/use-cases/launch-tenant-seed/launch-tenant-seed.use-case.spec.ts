@@ -62,6 +62,10 @@ function makeUseCase() {
     mockLogger,
     {
       getRepository: jest.fn().mockResolvedValue({}),
+      getDataSource: jest.fn().mockResolvedValue({ query: jest.fn() }),
+    } as any,
+    {
+      removeNonRootUsers: jest.fn().mockResolvedValue(undefined),
     } as any,
     {
       execute: jest.fn().mockResolvedValue({ rootRoleId: 1, adminRoleId: 2 }),

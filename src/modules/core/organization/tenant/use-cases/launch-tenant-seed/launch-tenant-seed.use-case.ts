@@ -5,6 +5,8 @@ import {
   Scope,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { RemigrationService } from 'src/database/use-cases/remigration/remigration.service';
+import { SEED_CARD_READER } from 'src/modules/core/organization/tenant/shared/tenant-seed.constants';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { CreateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/create-access-profile/create-access-profile.use-case';
 import { ListAccessProfilesUseCase } from 'src/modules/core/access/access-profiles/use-cases/list-access-profiles/list-access-profiles.use-case';
@@ -34,10 +36,10 @@ import { LaunchTenantSeedDto } from './launch-tenant-seed.dto';
  * 1. Create Root user (no role yet).
  * 2. Default roles via `CreateDefaultRolesUseCase` (Root, Admin, Operator, Guest).
  * 3. Assign Root role via `UpdateUserUseCase` (user is not immutable until role is set).
- * 4. Create Admin user with Admin role.
+ * 4. Create Admin user with Admin role (skipped on migration; existing Admin is removed).
  * 5. Create tenant settings (Staff, Hotel and email notifications enabled by default).
  * 6. Empty "Master Access" profile assigned to admin only (Root stays immutable).
- * 7. Sample card reader (ACR122 USB).
+ * 7. Sample card reader (ACR122 USB) — skipped on migration.
  */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -47,16 +49,12 @@ export class LaunchTenantSeedUseCase {
   private readonly defaultTenantExtensionSettings =
     TENANT_SEED_SETTINGS_DEFAULTS;
 
-  private readonly seedCardReader = {
-    name: 'Card Reader ACR122',
-    type: 'USB',
-    url: 'http://localhost:8080',
-    isACR: true,
-  } as const;
+  private readonly seedCardReader = SEED_CARD_READER;
 
   constructor(
     private readonly logger: ConsoleLoggerService,
     private readonly repositoryService: RepositoryService,
+    private readonly remigrationService: RemigrationService,
     private readonly createDefaultRolesUseCase: CreateDefaultRolesUseCase,
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
@@ -219,8 +217,10 @@ export class LaunchTenantSeedUseCase {
       } else {
         this.logger.info(
           this.constructor.name,
-          'Migration origin: skipping example admin user.',
+          'Migration origin: skipping example admin user and removing any existing non-Root users (Admin included).',
         );
+        const dataSource = await this.repositoryService.getDataSource();
+        await this.remigrationService.removeNonRootUsers(dataSource);
       }
 
       // 5. Tenant settings (singleton).
