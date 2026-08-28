@@ -9,6 +9,7 @@ import {
 } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { ListAccessKeysUseCase } from 'src/modules/core/access/access-keys/use-cases/list-access-keys/list-access-keys.use-case';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
+import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
@@ -52,47 +53,57 @@ export class AssembleUserActiveMobileKeysService {
   }
 
   /**
-   * `ListAccessKeys` includes `lockSlot` (name) but not nested `lock`.
+   * `ListAccessKeys` includes `lockSlot` but not nested `lock`.
+   * `lockSlot.lockId` is a TypeORM `@RelationId` and is not populated on deferred relation load,
+   * so locks are resolved from lock-slot ids (`lockSlot.id` / `lockSlotId`).
    * `Lock.data` is select:false (master Omnilock lockData) and must be added explicitly.
    */
   private async attachLocksWithMasterData(keys: AccessKey[]): Promise<void> {
-    const lockIds = [
+    const lockSlotIds = [
       ...new Set(
         keys
-          .map(key => key.lockSlot?.lockId ?? key.lockSlot?.lock?.id)
+          .map(key => key.lockSlot?.id ?? key.lockSlotId)
           .filter((id): id is number => id !== null && id !== undefined),
       ),
     ];
 
-    if (lockIds.length === 0) {
+    if (lockSlotIds.length === 0) {
       return;
     }
 
+    const lockSlotRepository =
+      await this.repositoryService.getRepository(LockSlot);
     const lockRepository = await this.repositoryService.getRepository(Lock);
-    const queryBuilder = lockRepository.createQueryBuilder('Lock');
-    queryBuilder.where('Lock.id IN (:...lockIds)', { lockIds });
+
+    const queryBuilder = lockSlotRepository.createQueryBuilder('lockSlot');
+    queryBuilder
+      .where('lockSlot.id IN (:...lockSlotIds)', { lockSlotIds })
+      .leftJoinAndSelect('lockSlot.lock', 'lock');
+
     RepositoryUtils.applySensitiveFields({
       queryBuilder,
       repository: lockRepository,
-      alias: 'Lock',
+      alias: 'lock',
       sensitiveFields: ['data'],
     });
 
-    const locks = await queryBuilder.getMany();
-    const lockById = new Map(locks.map(lock => [lock.id, lock]));
+    const lockSlots = await queryBuilder.getMany();
+    const lockSlotById = new Map(lockSlots.map(slot => [slot.id, slot]));
 
     for (const key of keys) {
-      const lockSlot = key.lockSlot;
-      if (!lockSlot) {
+      const lockSlotId = key.lockSlot?.id ?? key.lockSlotId;
+      if (lockSlotId === null || lockSlotId === undefined) {
         continue;
       }
-      const lockId = lockSlot.lockId ?? lockSlot.lock?.id;
-      if (lockId === null || lockId === undefined) {
+      const loadedLockSlot = lockSlotById.get(lockSlotId);
+      if (!loadedLockSlot) {
         continue;
       }
-      const lock = lockById.get(lockId);
-      if (lock) {
-        lockSlot.lock = lock;
+      if (key.lockSlot) {
+        key.lockSlot.lockId = loadedLockSlot.lockId ?? loadedLockSlot.lock?.id;
+        key.lockSlot.lock = loadedLockSlot.lock ?? null;
+      } else {
+        key.lockSlot = loadedLockSlot;
       }
     }
   }

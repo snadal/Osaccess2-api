@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [1.5.5] 28/08/2026
+
+### Added
+
+- feature/323. **Upkey — Android Digital Asset Links:** `GET /.well-known/assetlinks.json` público (`VERSION_NEUTRAL`, sin tenant ni auth) en `extensions/upkey/well-known`. Statement de App Links de `com.omnitecsystems.upkey2` como array JSON crudo, sin envelope `{ data, meta, traceId }`.
+
+### Fixed
+
+- feature/319. **Upkey — `lockSlot.lock`:** `AssembleUserActiveMobileKeysService` resuelve el lock por `lockSlot.id` (join + `Lock.data`). `lockSlot.lockId` es `@RelationId` y no venía en el list diferido, así que `keys[].lockSlot.lock` salía vacío.
+
 ## [1.5.4] 17/08/2026
 
 ### Added

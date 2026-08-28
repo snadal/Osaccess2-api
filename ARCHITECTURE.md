@@ -189,14 +189,16 @@ DOSAccessService/
 │   │   │   ├── omnilock/          # Extensión Omnilock
 │   │   │   ├── root/              # Funcionalidades administrativas
 │   │   │   ├── session-management/# Gestión de sesión
-│   │   │   └── staff/  # Extensión de personal (rutas bajo `/extensions/staff/`)
-│   │   │       ├── users/
-│   │   │       ├── roles/
-│   │   │       ├── access-credentials/
-│   │   │       ├── access-keys/
-│   │   │       ├── access-policies/
-│   │   │       ├── access-profiles/
-│   │   │       └── access-schedulers/
+│   │   │   ├── staff/  # Extensión de personal (rutas bajo `/extensions/staff/`)
+│   │   │   │   ├── users/
+│   │   │   │   ├── roles/
+│   │   │   │   ├── access-credentials/
+│   │   │   │   ├── access-keys/
+│   │   │   │   ├── access-policies/
+│   │   │   │   ├── access-profiles/
+│   │   │   │   └── access-schedulers/
+│   │   │   └── upkey/  # Extensión Upkey (`/extensions/upkey/*` + `/.well-known`)
+│   │   │       └── well-known/    # GET /.well-known/assetlinks.json
 │   │   │
 │   │   ├── integrations/         # Integraciones con servicios externos
 │   │   │   ├── integrations.module.ts
@@ -428,7 +430,14 @@ Expuesto por `ObservabilityModule` (shared), no versionado.
 **Métricas custom:** `osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds` (labels: `method`, `route`, `status_code`).  
 **Métricas default:** `osaccess2_process_*`, `osaccess2_nodejs_*` (via `collectDefaultMetrics`).
 
-El interceptor HTTP **no** registra peticiones a `/health` ni `/metrics` (evita ruido en scrapes y probes).
+El interceptor HTTP **no** registra peticiones a `/health`, `/metrics` ni `/.well-known` (evita ruido en scrapes, probes y crawlers de App Links).
+
+### 2.2 Upkey Digital Asset Links
+
+Vive en `UpkeyExtensionModule` (`src/modules/extensions/upkey/well-known/`). `VERSION_NEUTRAL` (sin `/v1`).
+
+**Endpoint:** `GET /.well-known/assetlinks.json` — público, sin autenticación ni tenant.  
+**Respuesta:** array JSON crudo de Digital Asset Links (Upkey `com.omnitecsystems.upkey2`). No usa el envelope `{ data, meta, traceId }` porque Google App Links lo exige tal cual.
 
 **Scrape Prometheus (con clave):**
 
@@ -954,6 +963,7 @@ Una vez iniciado el servicio, la documentación Swagger está disponible en:
 - **Exception Filtering**: Captura y formatea todas las excepciones
 - **Performance Monitoring**: Medición de tiempos de respuesta
 - **Health:** `GET /health` (Terminus, sin `/v1`)
+- **Well-Known:** `GET /.well-known/assetlinks.json` (Android Digital Asset Links de Upkey, sin `/v1`)
 - **Prometheus:** `GET /metrics` (`prom-client`, auth opcional con `METRICS_API_KEY`)
 - **Rate Limiting:** `RateLimitModule` global por tenant+usuario/IP
 
