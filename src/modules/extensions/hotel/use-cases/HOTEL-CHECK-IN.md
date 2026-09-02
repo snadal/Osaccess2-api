@@ -93,6 +93,7 @@ npm test -- access-policy-reservation-conflict.util.spec.ts
 - Web flow: `osaccess2-web/src/modules/hotel/README.md`
 - Access credentials: [`ACCESS-CREDENTIALS.md`](../../core/access/ACCESS-CREDENTIALS.md)
 - CardOSAccess UPSM + blackList scenarios: [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md)
+- Performance plan (KEYCARD_OFFLINE encode): [`KEYCARD-OFFLINE-PERF-PLAN.md`](./KEYCARD-OFFLINE-PERF-PLAN.md)
 
 ## KEYCARD_OFFLINE after conflict invalidation
 
