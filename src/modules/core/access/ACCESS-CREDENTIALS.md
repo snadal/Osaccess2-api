@@ -234,7 +234,7 @@ Configure via `tenant.timeZone` (IANA, e.g. `Europe/Madrid`). When unset or `UTC
 4. TT Lock offline PIN: `toTtLockOfflinePasscodeValidityEpochs` → raw UTC instants; PasswordManager reads process-local Date parts (runtime TZ = `Europe/Madrid`)
 5. Email: `formatReservationDateForEmail` → `"10 de julio de 2026, 15:30"` (display only)
 
-**Web UI:** authenticated pages use `useTenantDateTime()` (`osaccess2-web/src/shared/timezone/README.md`); public guest reservation uses `timeZone` from the guest-reservation API response.
+**Web UI:** authenticated pages use `useTenantDateTime()` (`osaccess2-web/src/shared/timezone/README.md`); public guest reservation (`/reservation/:code`) uses `timeZone` from the guest-reservations API response.
 
 **Target AWS flow (external to this API):**
 
@@ -314,7 +314,7 @@ PIN emails use `SendAccessCredentialPinEmailUseCase` (`SEND_PIN_CODES` template)
 
 `KEYCARD_OFFLINE`, `KEYCARD_ONLINE` do not use these email actions.
 
-**Email content:** sent only when **all** keys have `value` + `isRecorded=true` for online paths (offline PIN sends when every key has `value`). `passwordApp` includes room and lock-slot labels when multiple distinct PINs exist. `passcodes` lists each `{ pin, lockSlotId, roomLabel?, lockSlotName? }` for Handlebars loops. `passcodesHtml` is available for unescaped multi-line HTML (`<<&passcodesHtml>>`). STAFF templates also require `recipientName` (resolved from `accessPolicy.owner.name`, email local-part, or `"User"`).
+**Email content:** sent only when **all** keys have `value` + `isRecorded=true` for online paths (offline PIN sends when every key has `value`). `passwordApp` includes room and lock-slot labels when multiple distinct PINs exist. `passcodes` lists each `{ pin, lockSlotId, roomLabel?, lockSlotName? }` for Handlebars loops. `passcodesHtml` is available for unescaped multi-line HTML (`<<&passcodesHtml>>`). STAFF templates also require `recipientName` (resolved from `accessPolicy.owner.name`, email local-part, or `"User"`). HOTEL `SEND_MOBILE_KEYS` may include `upkeyUrl` (`{osaccessServiceUrl}/upkey/hotel/{tenantRef}-{policyCode}`) and `webAppUrl` (`{osaccessWebUrl}/reservation/{tenantRef}-{policyCode}`) when tenant fields are set; STAFF never gets either. See [`FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md`](../../../../docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md).
 
 ### Email template language
 

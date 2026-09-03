@@ -46,7 +46,8 @@ export class HttpMetricsInterceptor implements NestInterceptor {
     return (
       request.path.includes('/metrics') ||
       request.path.includes('/health') ||
-      request.path.includes('/.well-known')
+      request.path.includes('/.well-known') ||
+      request.path.startsWith('/upkey/')
     );
   }
 

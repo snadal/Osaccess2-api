@@ -1,10 +1,23 @@
 # CHANGELOG
 
+## [1.5.6] 03/09/2026
+
+### Added
+
+- feature/360. **Upkey — hotel guest link:** `GET /upkey/hotel/:token` público (`VERSION_NEUTRAL`, sin tenant header). Decodifica `tenantRef`, lee URLs de tienda en `settings` y hace 302 según User-Agent. Docs: [`docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md`](docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md).
+- feature/360. **Tenant `osadminTenantId`:** columna `osadmin_tenant_id`. Se rellena al abrir el DataSource con OSAdmin `data.id` (sin tocar initialize/seed). El encoder del token de huésped usa solo esta columna.
+- feature/360. **Hotel `MOBILE_KEY` email:** `upkeyUrl` (`{osaccessServiceUrl}/upkey/hotel/{token}`) y `webAppUrl` (`{osaccessWebUrl}/reservation/{token}`) en `HOTEL/SEND_MOBILE_KEYS`. STAFF no los recibe.
+
+### Changed
+
+- feature/360. **Upkey — Apple App Site Association:** `paths` de `/v1/upkey/*` a `/upkey/hotel/*`.
+
 ## [1.5.5] 28/08/2026
 
 ### Added
 
 - feature/323. **Upkey — Android Digital Asset Links:** `GET /.well-known/assetlinks.json` público (`VERSION_NEUTRAL`, sin tenant ni auth) en `extensions/upkey/well-known`. Statement de App Links de `com.omnitecsystems.upkey2` como array JSON crudo, sin envelope `{ data, meta, traceId }`.
+- feature/323. **Upkey — Apple App Site Association:** `GET /.well-known/apple-app-site-association` público (`VERSION_NEUTRAL`, sin tenant ni auth). Universal Links de `DG4T69Q983.com.omnitecsystems.upkey2` (`paths`: `/v1/upkey/*`) como JSON crudo.
 
 ### Fixed
 

@@ -14,6 +14,7 @@ import { SkipTenantValidation } from 'src/shared/auth/decorators/skip-tenant-val
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import { ANDROID_ASSET_LINKS } from './android-asset-links';
+import { APPLE_APP_SITE_ASSOCIATION } from './apple-app-site-association';
 
 @SwaggerDecorator('Extensions - Upkey')
 @Controller({ path: '.well-known', version: VERSION_NEUTRAL })
@@ -40,5 +41,28 @@ export class UpkeyGetAndroidAssetLinksController {
   getAndroidAssetLinks(@Res() res: Response): void {
     // @Res() bypasses HttpResponseInterceptor wrapping (arrays would become { data }).
     res.status(HttpStatus.OK).json(ANDROID_ASSET_LINKS);
+  }
+
+  @SkipThrottle()
+  @Public()
+  @SkipTenantValidation()
+  @Get('apple-app-site-association')
+  @HttpCode(HttpStatus.OK)
+  @ApiProduces('application/json')
+  @ApiOperation({
+    summary: 'Apple App Site Association (Upkey)',
+    description:
+      'Public statement for iOS Universal Links of `com.omnitecsystems.upkey2`. ' +
+      'Apple requires GET /.well-known/apple-app-site-association with the raw JSON object ' +
+      '(no `{ data, meta, traceId }` envelope). Paths: `/upkey/hotel/*`.',
+  })
+  @ApiOkResponse({
+    description: 'Apple App Site Association statement',
+    schema: {
+      example: APPLE_APP_SITE_ASSOCIATION,
+    },
+  })
+  getAppleAppSiteAssociation(@Res() res: Response): void {
+    res.status(HttpStatus.OK).json(APPLE_APP_SITE_ASSOCIATION);
   }
 }

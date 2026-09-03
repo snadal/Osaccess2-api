@@ -501,6 +501,66 @@ describe('CreateAccessCredentialUseCase — email routing', () => {
     );
   });
 
+  it('includes upkeyUrl and webAppUrl for Hotel + MOBILE_KEY when tenant urls are set', async () => {
+    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+      accessPolicy: makeAccessPolicy({
+        owner: {
+          id: 1,
+          email: 'owner@test.com',
+          extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+        },
+        code: 'ADKV42A',
+      }),
+      requestTenant: {
+        name: 'Hotel Test',
+        subdomain: 'hotel',
+        osadminTenantId: 10,
+        osaccessServiceUrl: 'https://api.osaccess.cloud',
+        osaccessWebUrl: 'https://hotel.osaccess.cloud',
+      },
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
+      email: 'guest@hotel.com',
+    });
+
+    expect(postEmailTemplateSendUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          upkeyUrl: 'https://api.osaccess.cloud/upkey/hotel/00A-ADKV42A',
+          webAppUrl: 'https://hotel.osaccess.cloud/reservation/00A-ADKV42A',
+        }),
+      }),
+    );
+  });
+
+  it('does not include upkeyUrl or webAppUrl for Staff + MOBILE_KEY', async () => {
+    const { useCase, postEmailTemplateSendUseCase } = makeStubs({
+      requestTenant: {
+        name: 'Hotel Test',
+        subdomain: 'hotel',
+        osadminTenantId: 10,
+        osaccessServiceUrl: 'https://api.osaccess.cloud',
+        osaccessWebUrl: 'https://hotel.osaccess.cloud',
+      },
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...BASE_DTO,
+      type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.MOBILE_KEY,
+      email: 'staff@test.com',
+    });
+
+    const content =
+      postEmailTemplateSendUseCase.execute.mock.calls[0][0].content;
+    expect(content.upkeyUrl).toBeUndefined();
+    expect(content.webAppUrl).toBeUndefined();
+  });
+
   it('does not send email when owner has no extension', async () => {
     const { useCase, selectEmailTemplateAndSendUseCase } = makeStubs({
       accessPolicy: makeAccessPolicy({

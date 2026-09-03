@@ -24,6 +24,7 @@ const mockOsadmin = {
 };
 
 const FAKE_TENANT_DB = {
+  id: 10,
   databaseHost: 'localhost',
   databasePort: '5432',
   databaseUsername: 'user',
@@ -155,5 +156,79 @@ describe('RepositoryService', () => {
     await expect(svc.getDataSource()).rejects.toThrow(
       ServiceUnavailableException,
     );
+  });
+
+  it('persists osadminTenantId when the local column is empty', async () => {
+    const update = jest.fn().mockResolvedValue({ affected: 1 });
+    const ds = {
+      isInitialized: true,
+      initialize: jest.fn(),
+      destroy: jest.fn(),
+      getRepository: jest.fn().mockReturnValue({
+        createQueryBuilder: () => ({
+          andWhere: jest.fn().mockReturnThis(),
+          orderBy: jest.fn().mockReturnThis(),
+          take: jest.fn().mockReturnThis(),
+          getOne: jest.fn().mockResolvedValue({ id: 1, osadminTenantId: null }),
+        }),
+        update,
+      }),
+    };
+    const registry = {
+      acquire: jest.fn(
+        async (_key: string, factory: () => Promise<unknown>) => {
+          await factory();
+          return ds;
+        },
+      ),
+    } as unknown as TenantDataSourceRegistry;
+
+    const svc = new RepositoryService(
+      makeContext('demo'),
+      mockOsadmin as any,
+      registry,
+      migrationService,
+    );
+
+    await svc.getDataSource();
+
+    expect(update).toHaveBeenCalledWith({ id: 1 }, { osadminTenantId: 10 });
+  });
+
+  it('does not update osadminTenantId when it is already set', async () => {
+    const update = jest.fn();
+    const ds = {
+      isInitialized: true,
+      initialize: jest.fn(),
+      destroy: jest.fn(),
+      getRepository: jest.fn().mockReturnValue({
+        createQueryBuilder: () => ({
+          andWhere: jest.fn().mockReturnThis(),
+          orderBy: jest.fn().mockReturnThis(),
+          take: jest.fn().mockReturnThis(),
+          getOne: jest.fn().mockResolvedValue({ id: 1, osadminTenantId: 10 }),
+        }),
+        update,
+      }),
+    };
+    const registry = {
+      acquire: jest.fn(
+        async (_key: string, factory: () => Promise<unknown>) => {
+          await factory();
+          return ds;
+        },
+      ),
+    } as unknown as TenantDataSourceRegistry;
+
+    const svc = new RepositoryService(
+      makeContext('demo'),
+      mockOsadmin as any,
+      registry,
+      migrationService,
+    );
+
+    await svc.getDataSource();
+
+    expect(update).not.toHaveBeenCalled();
   });
 });
