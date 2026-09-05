@@ -198,7 +198,7 @@ DOSAccessService/
 │   │   │   │   ├── access-profiles/
 │   │   │   │   └── access-schedulers/
 │   │   │   └── upkey/  # Extensión Upkey (`/extensions/upkey/*` + `/.well-known`)
-│   │   │       └── well-known/    # GET /.well-known/assetlinks.json
+│   │   │       └── well-known/    # GET /.well-known/assetlinks.json + apple-app-site-association + GET /upkey/hotel/:token
 │   │   │
 │   │   ├── integrations/         # Integraciones con servicios externos
 │   │   │   ├── integrations.module.ts
@@ -430,14 +430,17 @@ Expuesto por `ObservabilityModule` (shared), no versionado.
 **Métricas custom:** `osaccess2_http_requests_total`, `osaccess2_http_request_duration_seconds` (labels: `method`, `route`, `status_code`).  
 **Métricas default:** `osaccess2_process_*`, `osaccess2_nodejs_*` (via `collectDefaultMetrics`).
 
-El interceptor HTTP **no** registra peticiones a `/health`, `/metrics` ni `/.well-known` (evita ruido en scrapes, probes y crawlers de App Links).
+El interceptor HTTP **no** registra peticiones a `/health`, `/metrics`, `/.well-known` ni rutas que empiezan por `/upkey/` (evita ruido en scrapes, probes y crawlers de App Links; no salta `/v1/extensions/upkey/...`).
 
-### 2.2 Upkey Digital Asset Links
+### 2.2 Upkey well-known (App Links / Universal Links)
 
-Vive en `UpkeyExtensionModule` (`src/modules/extensions/upkey/well-known/`). `VERSION_NEUTRAL` (sin `/v1`).
+Vive en `UpkeyExtensionModule` (`src/modules/extensions/upkey/well-known/`). `VERSION_NEUTRAL` (sin `/v1`). Público, sin autenticación ni tenant. JSON crudo (sin envelope `{ data, meta, traceId }`). `GET /upkey/hotel/:token` es 302 a tienda (sin envelope). El segmento `hotel` es el canal; un token staff futuro iría en `/upkey/staff/:token`. Docs: [`FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md`](docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md).
 
-**Endpoint:** `GET /.well-known/assetlinks.json` — público, sin autenticación ni tenant.  
-**Respuesta:** array JSON crudo de Digital Asset Links (Upkey `com.omnitecsystems.upkey2`). No usa el envelope `{ data, meta, traceId }` porque Google App Links lo exige tal cual.
+| Endpoint | Plataforma |
+|----------|------------|
+| `GET /.well-known/assetlinks.json` | Android App Links (`com.omnitecsystems.upkey2`) |
+| `GET /.well-known/apple-app-site-association` | iOS Universal Links (`DG4T69Q983.com.omnitecsystems.upkey2`, paths `/upkey/hotel/*`) |
+| `GET /upkey/hotel/:token` | Fallback 302 a las URLs de tienda del tenant (`settings.ekeyAccessCredentialMovileAppIOSURL` / `AndroidURL`) |
 
 **Scrape Prometheus (con clave):**
 
@@ -963,7 +966,7 @@ Una vez iniciado el servicio, la documentación Swagger está disponible en:
 - **Exception Filtering**: Captura y formatea todas las excepciones
 - **Performance Monitoring**: Medición de tiempos de respuesta
 - **Health:** `GET /health` (Terminus, sin `/v1`)
-- **Well-Known:** `GET /.well-known/assetlinks.json` (Android Digital Asset Links de Upkey, sin `/v1`)
+- **Well-Known:** `GET /.well-known/assetlinks.json`, `GET /.well-known/apple-app-site-association` y `GET /upkey/hotel/:token` (Upkey App Links / Universal Links, sin `/v1`)
 - **Prometheus:** `GET /metrics` (`prom-client`, auth opcional con `METRICS_API_KEY`)
 - **Rate Limiting:** `RateLimitModule` global por tenant+usuario/IP
 
