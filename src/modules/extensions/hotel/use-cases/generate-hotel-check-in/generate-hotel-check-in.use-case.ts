@@ -136,7 +136,11 @@ export class GenerateHotelCheckInUseCase {
     const requestsKeycardOffline = accessCredentialTypes.includes(
       ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
     );
-    if (requestsKeycardOffline && keycardUid?.trim()) {
+    if (
+      requestsKeycardOffline &&
+      keycardUid?.trim() &&
+      generateHotelCheckInDto.skipBlacklistAssert !== true
+    ) {
       await this.resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted(
         {
           spaceIds: spaceIds ?? [],
@@ -299,10 +303,28 @@ export class GenerateHotelCheckInUseCase {
                 : {}),
               ...(type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE &&
               keycardUid?.trim()
-                ? { keycardUid: keycardUid.trim() }
+                ? {
+                    keycardUid: keycardUid.trim(),
+                    skipBlacklistAssert: true,
+                    ...(generateHotelCheckInDto.precomputedUpsm
+                      ? {
+                          precomputedUpsm:
+                            generateHotelCheckInDto.precomputedUpsm,
+                        }
+                      : {}),
+                    ...(generateHotelCheckInDto.recordedCardUid?.trim()
+                      ? {
+                          recordedCardUid:
+                            generateHotelCheckInDto.recordedCardUid.trim(),
+                        }
+                      : {}),
+                  }
                 : {}),
               invalidatePreviousAccessCredentials: false,
               extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
+              ...(generateHotelCheckInDto.acceptStartedAt != null
+                ? { acceptStartedAt: generateHotelCheckInDto.acceptStartedAt }
+                : {}),
             });
           if (accessCredentialResponse?.data) {
             createdAccessCredentials.push(accessCredentialResponse.data);

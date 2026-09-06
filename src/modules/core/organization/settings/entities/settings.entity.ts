@@ -77,6 +77,7 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   HOTEL_CHECK_IN_DEFAULT_RESERVATION_CHECK_IN_TIME = 'hotelCheckInDefaultReservationCheckInTime',
   HOTEL_CHECK_IN_DEFAULT_RESERVATION_CHECK_OUT_TIME = 'hotelCheckInDefaultReservationCheckOutTime',
   HOTEL_CHECK_IN_SHOW_PASSCODES_AFTER_GENERATE = 'hotelCheckInShowPasscodesAfterGenerate',
+  HOTEL_FAST_KEYCARD_RECORDING = 'hotelFastKeycardRecording',
   HOTEL_CHECK_IN_GUEST_DIGITS_FOR_PASSCODE = 'hotelCheckInGuestDigitsForPasscode',
   // STAFF SETTINGS
   STAFF_MEMBER_DIGITS_FOR_PASSCODE = 'staffMemberDigitsForPasscode',
@@ -234,6 +235,15 @@ export class Settings {
     default: true,
   })
   hotelCheckInShowPasscodesAfterGenerate: boolean;
+
+  // When true, hotel check-in prepares UPSM while choosing credentials, then
+  // encodes the physical card before committing the stay.
+  @Column({
+    type: 'boolean',
+    nullable: false,
+    default: false,
+  })
+  hotelFastKeycardRecording: boolean;
 
   @Column({
     type: 'integer',

@@ -136,6 +136,25 @@ function makeStubs({
     execute: keyCreateShouldThrow
       ? jest.fn().mockRejectedValue(new Error('key creation failed'))
       : jest.fn().mockResolvedValue(keyResponse),
+    executeOfflineBatch: jest
+      .fn()
+      .mockImplementation(
+        async ({
+          lockSlots,
+          value,
+          isRecorded,
+        }: {
+          lockSlots: Array<{ id: number }>;
+          value: string;
+          isRecorded: boolean;
+        }) =>
+          lockSlots.map((slot, index) => ({
+            id: 50 + index,
+            lockSlotId: slot.id,
+            value,
+            isRecorded,
+          })),
+      ),
   };
   const postEmailTemplateSendUseCase = {
     execute: emailShouldThrow
@@ -982,14 +1001,19 @@ describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
         skipWarning: true,
       }),
     );
-    expect(createAccessKeyUseCase.execute).toHaveBeenCalledTimes(2);
-    expect(createAccessKeyUseCase.execute).toHaveBeenNthCalledWith(
+    expect(createAccessKeyUseCase.execute).not.toHaveBeenCalled();
+    expect(createAccessKeyUseCase.executeOfflineBatch).toHaveBeenCalledTimes(
       1,
-      expect.objectContaining({ lockSlotId: 10, value: upsmJson }),
     );
-    expect(createAccessKeyUseCase.execute).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ lockSlotId: 11, value: upsmJson }),
+    expect(createAccessKeyUseCase.executeOfflineBatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        value: upsmJson,
+        isRecorded: false,
+        lockSlots: expect.arrayContaining([
+          expect.objectContaining({ id: 10 }),
+          expect.objectContaining({ id: 11 }),
+        ]),
+      }),
     );
   });
 
@@ -1081,6 +1105,107 @@ describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
       },
     });
     expect(RepositoryUtils.save).not.toHaveBeenCalled();
+  });
+
+  it('reuses precomputedUpsm and skips CardUPSM generation', async () => {
+    const upsmJson = JSON.stringify(FULL_UPSM);
+    const { useCase, getCardOsAccessCardUpsmParamsUseCase, createAccessKeyUseCase } =
+      makeStubs({
+        lockSlots: [makeLockSlot(10, 1)],
+      });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...KEYCARD_OFFLINE_DTO,
+      precomputedUpsm: upsmJson,
+    });
+
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).not.toHaveBeenCalled();
+    expect(createAccessKeyUseCase.executeOfflineBatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        value: upsmJson,
+        isRecorded: false,
+      }),
+    );
+  });
+
+  it('creates recorded keys when recordedCardUid is provided', async () => {
+    const upsmJson = JSON.stringify(FULL_UPSM);
+    const { useCase, createAccessKeyUseCase } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...KEYCARD_OFFLINE_DTO,
+      precomputedUpsm: upsmJson,
+      recordedCardUid: 'AABBCCDD',
+    });
+
+    expect(createAccessKeyUseCase.executeOfflineBatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isRecorded: true,
+        value: BigInt('0xAABBCCDD').toString(),
+      }),
+    );
+  });
+
+  it('skips blacklist assert when skipBlacklistAssert is true', async () => {
+    const { useCase, resolveKeycardOfflineBlackListUidsService } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...KEYCARD_OFFLINE_DTO,
+      skipBlacklistAssert: true,
+    });
+
+    expect(
+      resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted,
+    ).not.toHaveBeenCalled();
+    expect(
+      resolveKeycardOfflineBlackListUidsService.resolve,
+    ).toHaveBeenCalled();
+  });
+
+  it('persists confirmationTimeMs from acceptStartedAt', async () => {
+    const now = 1_800_000_000_000;
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(now);
+    const { useCase } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...KEYCARD_OFFLINE_DTO,
+      acceptStartedAt: now - 1420,
+    });
+
+    expect(RepositoryUtils.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({ confirmationTimeMs: 1420 }),
+      }),
+    );
+    nowSpy.mockRestore();
+  });
+
+  it('stores null confirmationTimeMs when acceptStartedAt is invalid', async () => {
+    const { useCase } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute({
+      ...KEYCARD_OFFLINE_DTO,
+      acceptStartedAt: 0,
+    });
+
+    expect(RepositoryUtils.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entity: expect.objectContaining({ confirmationTimeMs: null }),
+      }),
+    );
   });
 });
 

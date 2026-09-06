@@ -2,7 +2,7 @@
 
 Objetivo: bajar el **reloj del usuario** — desde **Send credentials** (abre dialog) hasta chip grabado **y** UI confirmada — hacia **1–2 s de espera máquina tras Accept** (más el tiempo humano eligiendo tipo). Prioridad: **tarjeta física** (`KEYCARD_OFFLINE`).
 
-Estado: **planificación** — ir marcando ítems al avanzar.
+Estado: **implementado (MVP stateless)** — setting `hotelFastKeycardRecording`, PREPARE/COMMIT, encode-first web, batch UPSM/keys. Draft server (§7.4) fuera de esta entrega.
 
 Relacionados:
 
@@ -614,3 +614,62 @@ Alternativa: no tabla nueva y usar `access_policy` con `isDraft` — más acopla
 - Optimizar solo PIN sin tocar el camino tarjeta.
 - Poll UID agresivo con toasts en page sin setting.
 - Contar como éxito solo `cardupsm` sin confirmación UI/commit (el reloj oficial incluye UI confirmada).
+
+---
+
+## 11. Estado real de la implementación (2026-09-06)
+
+Lo que hay en código frente a este plan. No reescribe las secciones 1–10.
+
+### Setting
+
+`hotelFastKeycardRecording` (bool, **default `false`**). Columna `hotel_fast_keycard_recording` (migración `1780000000000`). Formulario Extensions (Hotel) + i18n en/es/de/fr/it. OFF = flujo legacy (UID → `POST /check-in` → assistant). ON = variante C.
+
+### P0 backend
+
+- `ListLockSlotsUseCase`: `includeNestedParents` + **join explícito de `lock`**. El OneToOne diferido no hidrataba `externalId` / `macAddress` / `timezoneOffset` y PREPARE devolvía 422 aunque el lock existiera (`lockId` presente; reconcile no limpiaba porque había `external_id` en BD).
+- `GetCardOsAccessCardUpsmParamsUseCase`: un `listLockSlots` en vez de N× `GetLockSlot`.
+- `GetSettingsUseCase`: cache request-scoped.
+- `CreateAccessCredentialUseCase`: `precomputedUpsm`, `recordedCardUid`, `skipBlacklistAssert`. `KEYCARD_OFFLINE` usa `executeOfflineBatch` (**sigue siendo N `save`**, no INSERT masivo).
+- Índices `access_key`: `idx_access_key_type_recorded` (parcial) y `idx_access_key_access_credential_id`.
+- `UpdateAccessKeyUseCase`: al desactivar por `value`, no desactiva hermanas del mismo `accessCredentialId`.
+
+### API stateless (variante C)
+
+- `POST /v1/extensions/hotel/check-in/prepare` y `/commit` (permiso `hotel.checkin.create`; setting OFF → 422).
+- `precheckinId` **siempre `null`**. **No hay tabla nueva.** Solo columna settings + índices.
+- Hash: `hotel-check-in-prepare.util.ts` (`sha256` de spaces|dates|uid|lockSlotIds|upsm). COMMIT revalida; mismatch → `PREPARE_INPUT_MISMATCH`.
+- COMMIT: `cardEncoded: true`, reenvía generate con `precomputedUpsm` + `recordedCardUid` + `skipBlacklistAssert: true`.
+- `POST /v1/extensions/hotel/access-credentials/prepare` — UPSM de una policy existente.
+
+### Web variante C (check-in)
+
+- Soft UID en page (toast verde una vez).
+- Un PREPARE por UID al abrir Send credentials; watch de la **misma** tarjeta con el dialog abierto; parar el poll UID en `cardupsm` (`uidPollHalted` + `pausePoll`).
+- Poll UID **serializado** (`createSerializedUidReader`); el receiver CardOSAccess reutiliza el UID en caché (evita un segundo `/card/uid` que chocaba con el poll).
+- Encode-first → COMMIT. Si COMMIT falla: `HotelCheckinCommitRetryDialog` (reutiliza el Accept original).
+- Toast de tiempos (`user.clock` / `user.blocking`) **solo cliente** hasta `confirmationTimeMs`.
+
+### Reservas (F-7)
+
+- Soft UID con detalle seleccionado; PREPARE de policy al abrir generate; encode-first + create con `precomputedUpsm` + `recordedCardUid` + `skipBlacklistAssert`.
+- Sin diálogo retry COMMIT ni hash de prepare en el create de reservas.
+
+### `confirmationTimeMs` (esta entrega)
+
+Columna `access_credential.confirmation_time_ms`. El cliente envía `acceptStartedAt` (epoch del Accept). El API guarda `Date.now() - acceptStartedAt` (tope 1–600000 ms). El mismo valor en cada credencial de ese Accept. Fast path incluye `cardupsm`; legacy KEYCARD_OFFLINE **no** llega hasta `errCode=0`. Staff UI no envía el campo. Detalle: [`ACCESS-CREDENTIAL-CONFIRMATION-TIME.md`](../../core/access/ACCESS-CREDENTIAL-CONFIRMATION-TIME.md).
+
+### Problemas / huecos aún abiertos
+
+- `skipBlacklistAssert` es flag **público** en DTOs de create y `POST /check-in` (cualquier cliente puede saltarse blacklist).
+- PREPARE al abrir tragaba 422 (`.catch(() => undefined)`); conflictos/blacklist al open no se muestran.
+- UPSM/UID **stale** si no se re-prepara (check-in compara UID en `waitForReadyPrepare`; reservas peor, sin `inputHash` en create).
+- Reservas: sin retry COMMIT ni hash.
+- Ocupación del check-in fast no invalida `['hotel','availability']` (legacy sí vía `useGenerateHotelCheckin`).
+- `user.clock` / `user.blocking` no se persistían (mitigado en parte por `confirmationTimeMs`; esos toasts siguen siendo solo cliente).
+- Tests de setting / browser incompletos.
+- Hash `JSON.stringify(upsm)` puede dar `PREPARE_INPUT_MISMATCH` falso (orden de keys).
+- COMMIT no re-assert blacklist (hash OK → skip).
+- `PREPARE_NOT_READY` es `Error` genérico.
+- `access_key.recordingTime` no se rellena en `executeOfflineBatch`.
+

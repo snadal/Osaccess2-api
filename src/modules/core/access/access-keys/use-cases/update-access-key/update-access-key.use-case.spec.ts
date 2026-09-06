@@ -278,6 +278,7 @@ describe('UpdateAccessKeyUseCase — deactivates duplicate values', () => {
     const existingKey = makeAccessKey({ id: 1, value: 'old-value' });
     const duplicateKey = makeAccessKey({
       id: 2,
+      accessCredentialId: 99,
       value: 'new-value',
       isActive: true,
     });
@@ -306,6 +307,28 @@ describe('UpdateAccessKeyUseCase — deactivates duplicate values', () => {
     await useCase.execute({ id: 1, value: 'new-value' });
 
     // RepositoryUtils.save should not be called for deactivation (self excluded)
+    expect(RepositoryUtils.save).not.toHaveBeenCalled();
+  });
+
+  it('does not deactivate sibling keys of the same access credential', async () => {
+    const existingKey = makeAccessKey({
+      id: 1,
+      accessCredentialId: 10,
+      value: 'old-value',
+    });
+    const siblingKey = makeAccessKey({
+      id: 2,
+      accessCredentialId: 10,
+      value: 'new-value',
+      isActive: true,
+    });
+    const repo = makeRepository([siblingKey]);
+    const repoService = makeRepositoryService(repo);
+    (RepositoryUtils.update as jest.Mock).mockResolvedValue(undefined);
+
+    const { useCase } = makeUseCase({ existingKey, repoService });
+    await useCase.execute({ id: 1, value: 'new-value' });
+
     expect(RepositoryUtils.save).not.toHaveBeenCalled();
   });
 });

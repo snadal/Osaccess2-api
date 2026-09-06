@@ -254,6 +254,15 @@ export class UpdateSettingsDto {
   hotelCheckInShowPasscodesAfterGenerate?: boolean;
 
   @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hotelFastKeycardRecording?: boolean;
+
+  @ApiProperty({
     type: Number,
     required: false,
   })

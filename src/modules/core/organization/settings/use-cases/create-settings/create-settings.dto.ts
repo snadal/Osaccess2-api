@@ -170,6 +170,12 @@ export class CreateSettingsDto {
   @IsBoolean()
   hotelCheckInShowPasscodesAfterGenerate?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  hotelFastKeycardRecording?: boolean;
+
   @ApiPropertyOptional({ type: Number })
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToNumber(value))

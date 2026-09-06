@@ -558,6 +558,50 @@ export class CreateAccessKeyUseCase {
     return { data: updatedAccessKey };
   }
 
+  /**
+   * Creates KEYCARD_OFFLINE keys for every lock slot without re-loading
+   * credential/slot/settings per row.
+   */
+  async executeOfflineBatch(params: {
+    accessCredential: AccessCredential;
+    lockSlots: Array<{ id: number }>;
+    value: string;
+    isRecorded: boolean;
+    recordedAt?: Date | null;
+  }): Promise<AccessKey[]> {
+    const { accessCredential, lockSlots, value, isRecorded, recordedAt } =
+      params;
+    const keyRepository: Repository<AccessKey> =
+      await this.repositoryService.getRepository(AccessKey);
+    const now = new Date();
+    const created: AccessKey[] = [];
+
+    for (const lockSlot of lockSlots) {
+      const entity = keyRepository.create({
+        accessCredential,
+        lockSlot: { id: lockSlot.id } as LockSlot,
+        type: ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
+        validFrom: accessCredential.validFrom,
+        validTo: accessCredential.validTo,
+        attempts: 1,
+        extension: accessCredential.extension ?? undefined,
+        value,
+        isRecorded,
+        recordedAt: isRecorded ? (recordedAt ?? now) : null,
+      });
+
+      const saved = await RepositoryUtils.save({
+        repository: keyRepository,
+        entity,
+        operation: 'creating',
+        logger: this.logger,
+      });
+      created.push(saved);
+    }
+
+    return created;
+  }
+
   /** UTC epoch strings for persisted queue payloads; Lambda applies tenant timezone before Omnilock. */
   private buildProvisioningDatePayload(accessCredential: AccessCredential): {
     startDate: string;

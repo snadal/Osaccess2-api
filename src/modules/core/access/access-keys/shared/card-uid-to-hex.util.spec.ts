@@ -1,4 +1,4 @@
-import { cardUidValueToHex } from './card-uid-to-hex.util';
+import { cardUidToDecimalString, cardUidValueToHex } from './card-uid-to-hex.util';
 
 describe('cardUidValueToHex', () => {
   it('converts decimal UID to uppercase hex', () => {
@@ -39,5 +39,13 @@ describe('cardUidValueToHex', () => {
 
   it('returns null for whitespace-only values', () => {
     expect(cardUidValueToHex('   ')).toBeNull();
+  });
+});
+
+describe('cardUidToDecimalString', () => {
+  it('converts hex UID to decimal string', () => {
+    expect(cardUidToDecimalString('AABBCCDD')).toBe(
+      BigInt('0xAABBCCDD').toString(),
+    );
   });
 });

@@ -64,12 +64,12 @@ function makeUseCase(
     omnilockHotelData: JSON.stringify({ hotelNumber: 1 }),
   },
 ) {
-  const getLockSlotUseCase = {
-    execute: jest
-      .fn()
-      .mockImplementation(({ id }: { id: number }) =>
-        Promise.resolve({ data: makeLockSlot(id) }),
-      ),
+  const listLockSlotsUseCase = {
+    execute: jest.fn().mockImplementation(({ ids }: { ids: number[] }) =>
+      Promise.resolve({
+        data: ids.map((id: number) => makeLockSlot(id)),
+      }),
+    ),
   };
 
   const requestContext = { tenant };
@@ -77,11 +77,11 @@ function makeUseCase(
   return {
     useCase: new GetCardOsAccessCardUpsmParamsUseCase(
       requestContext as any,
-      getLockSlotUseCase as any,
+      listLockSlotsUseCase as any,
       { execute: jest.fn() } as any,
       mockLogger,
     ),
-    getLockSlotUseCase,
+    listLockSlotsUseCase,
   };
 }
 
@@ -230,7 +230,7 @@ describe('GetCardOsAccessCardUpsmParamsUseCase — entry limit', () => {
   });
 
   it('throws UnprocessableEntityException when list + blackList exceeds 40', async () => {
-    const { useCase, getLockSlotUseCase } = makeUseCase();
+    const { useCase, listLockSlotsUseCase } = makeUseCase();
     const lockSlotIds = Array.from({ length: 25 }, (_, index) => index + 1);
 
     await expect(
@@ -247,12 +247,12 @@ describe('GetCardOsAccessCardUpsmParamsUseCase — entry limit', () => {
       'GetCardOsAccessCardUpsmParamsUseCase',
       expect.stringContaining('CardUPSM entry limit exceeded'),
     );
-    expect(getLockSlotUseCase.execute).not.toHaveBeenCalled();
+    expect(listLockSlotsUseCase.execute).not.toHaveBeenCalled();
     expect(generateCardUpsmParams).not.toHaveBeenCalled();
   });
 
   it('allows exactly 40 combined list and blackList entries', async () => {
-    const { useCase, getLockSlotUseCase } = makeUseCase();
+    const { useCase, listLockSlotsUseCase } = makeUseCase();
     const lockSlotIds = Array.from({ length: 20 }, (_, index) => index + 1);
 
     await useCase.execute({
@@ -263,7 +263,14 @@ describe('GetCardOsAccessCardUpsmParamsUseCase — entry limit', () => {
       ),
     });
 
-    expect(getLockSlotUseCase.execute).toHaveBeenCalledTimes(20);
+    expect(listLockSlotsUseCase.execute).toHaveBeenCalledTimes(1);
+    expect(listLockSlotsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ids: lockSlotIds,
+        includeNestedParents: true,
+        limit: -1,
+      }),
+    );
     expect(generateCardUpsmParams).toHaveBeenCalled();
   });
 });

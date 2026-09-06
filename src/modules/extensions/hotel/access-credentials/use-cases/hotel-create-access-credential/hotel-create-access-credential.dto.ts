@@ -78,4 +78,30 @@ export class HotelCreateAccessCredentialDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   skipWarningForSameAccessKeyCardUID?: boolean;
+
+  @ApiPropertyOptional({ type: String })
+  @IsOptional()
+  @IsString()
+  precomputedUpsm?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsOptional()
+  @IsString()
+  recordedCardUid?: string;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipBlacklistAssert?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Epoch milliseconds of the operator Accept click. Stored as confirmationTimeMs = now - acceptStartedAt (1–600000).',
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  acceptStartedAt?: number;
 }

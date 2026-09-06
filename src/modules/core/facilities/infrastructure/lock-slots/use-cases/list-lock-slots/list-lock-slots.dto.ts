@@ -96,4 +96,14 @@ export class ListLockSlotsDto extends CommonPaginationDto {
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()
   checkLockRelation?: boolean; // Check if exists lock relation, if not throw error
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'Join subSpace → space → floor → building (needed for CardUPSM buildNo/floorNo).',
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  includeNestedParents?: boolean;
 }

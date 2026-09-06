@@ -232,6 +232,21 @@ describe('GenerateHotelCheckInUseCase', () => {
     expect(createAccessPolicyUseCase.execute).not.toHaveBeenCalled();
   });
 
+  it('skips blacklist assertion when skipBlacklistAssert is true', async () => {
+    const assertCardUidNotBlacklisted = jest.fn();
+    const { useCase } = makeUseCase({ assertCardUidNotBlacklisted });
+    const dto = {
+      ...validDto(),
+      accessCredentialTypes: ['KEYCARD_OFFLINE'],
+      keycardUid: '3323628346',
+      skipBlacklistAssert: true,
+    };
+
+    await useCase.execute(dto);
+
+    expect(assertCardUidNotBlacklisted).not.toHaveBeenCalled();
+  });
+
   it('creates keycard credentials without email or phone', async () => {
     const { useCase, createAccessCredentialUseCase } = makeUseCase();
     const dto = {
@@ -353,6 +368,34 @@ describe('GenerateHotelCheckInUseCase', () => {
       expect.objectContaining({
         type: 'PIN_CODE_ONLINE',
         email: 'guest@hotel.com',
+      }),
+    );
+  });
+
+  it('forwards acceptStartedAt to every created credential', async () => {
+    const { useCase, createAccessCredentialUseCase } = makeUseCase();
+    const acceptStartedAt = 1_800_000_000_000;
+    const dto = {
+      ...validDto(),
+      accessCredentialTypes: ['PIN_CODE_ONLINE', 'KEYCARD_OFFLINE'],
+      keycardUid: '3323628346',
+      email: 'guest@hotel.com',
+      acceptStartedAt,
+    };
+
+    await useCase.execute(dto);
+
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledTimes(2);
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'PIN_CODE_ONLINE',
+        acceptStartedAt,
+      }),
+    );
+    expect(createAccessCredentialUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'KEYCARD_OFFLINE',
+        acceptStartedAt,
       }),
     );
   });
