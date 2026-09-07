@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [1.5.7] 07/09/2026
+
+### Added
+
+- feature/366. **Edge incidence reports:** `POST /v1/extensions/edge/incidence-reports` (solo Edge). Auth: `x-api-key` (User.apiKey) o Bearer JWT + `x-tenant-id`. Persiste `incidence_report` y envía email SES a `EDGE_INCIDENCE_REPORT_EMAIL` (default `alexander.faci@omnitecsystems.com`). Si el mail falla, el create no falla.
+- feature/366. **Edge API key:** `GET /v1/extensions/edge/api-key` (JWT + `x-tenant-id`). Devuelve `{ apiKey }` en el contrato que ya usa Edge; si el usuario no tiene clave, genera `osa_*` y la guarda en `User.apiKey`.
+
 ## [1.5.6] 03/09/2026
 
 ### Added
