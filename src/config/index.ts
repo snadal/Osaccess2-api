@@ -100,6 +100,10 @@ const envSchema = z.object({
     .string()
     .default('********************************'),
   AWS_SES_REGION: z.string().default('us-east-1'),
+  EDGE_INCIDENCE_REPORT_EMAIL: z
+    .string()
+    .email()
+    .default('alexander.faci@omnitecsystems.com'),
 });
 
 const _parsed = envSchema.safeParse(process.env);
@@ -147,6 +151,7 @@ export const {
   AWS_SES_ACCESS_KEY_ID,
   AWS_SES_SECRET_ACCESS_KEY,
   AWS_SES_REGION,
+  EDGE_INCIDENCE_REPORT_EMAIL,
 } = env;
 
 // Memory limit in bytes for the health check threshold.
