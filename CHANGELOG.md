@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [1.5.8] 08/09/2026
+
+### Changed
+
+- feature/366. **Edge incidence report email:** el cuerpo del mail separa el mensaje del usuario y el tail de `osaccess-edge.log` cuando Edge lo envía en el `message` (marcador `--- osaccess-edge.log (tail) ---`).
+
 ## [1.5.7] 07/09/2026
 
 ### Added
