@@ -11,12 +11,28 @@ import { Repository } from 'typeorm';
 import { IncidenceReport } from '../../entities/incidence-report.entity';
 import { CreateIncidenceReportDto } from './create-incidence-report.dto';
 
+export const EDGE_LOG_TAIL_MARKER = '--- osaccess-edge.log (tail) ---';
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+export function splitEdgeIncidenceReportMessage(message: string): {
+  body: string;
+  logTail: string | null;
+} {
+  const idx = message.indexOf(EDGE_LOG_TAIL_MARKER);
+  if (idx < 0) {
+    return { body: message, logTail: null };
+  }
+  return {
+    body: message.slice(0, idx).trim(),
+    logTail: message.slice(idx + EDGE_LOG_TAIL_MARKER.length).trim() || null,
+  };
 }
 
 @Injectable({ scope: Scope.REQUEST })
@@ -69,13 +85,22 @@ export class CreateIncidenceReportUseCase {
       report.createdAt instanceof Date
         ? report.createdAt.toISOString()
         : new Date().toISOString();
+    const { body, logTail } = splitEdgeIncidenceReportMessage(
+      report.message ?? '',
+    );
     const subject = `[Edge] Incidence report — ${tenant} — ${report.traceId}`;
+    const logSection = logTail
+      ? `<p><strong>osaccess-edge.log (tail):</strong></p>
+      <pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;">${escapeHtml(logTail)}</pre>`
+      : '';
     const content = `
       <p>OSAccess Edge envió un reporte de incidencia.</p>
       <p><strong>Tenant:</strong> ${escapeHtml(tenant)}<br/>
       <strong>Trace ID:</strong> ${escapeHtml(report.traceId ?? '')}<br/>
       <strong>Fecha:</strong> ${escapeHtml(createdAt)}</p>
-      <pre>${escapeHtml(report.message ?? '')}</pre>
+      <p><strong>Mensaje:</strong></p>
+      <pre style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(body)}</pre>
+      ${logSection}
     `.trim();
 
     try {
