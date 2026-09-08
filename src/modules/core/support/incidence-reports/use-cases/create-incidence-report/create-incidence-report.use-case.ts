@@ -11,14 +11,22 @@ import { Repository } from 'typeorm';
 import { IncidenceReport } from '../../entities/incidence-report.entity';
 import { CreateIncidenceReportDto } from './create-incidence-report.dto';
 
+/**
+ * Marker before the Edge log tail in the report `message`.
+ * Keep in sync with OSAccess-Edge `EDGE_LOG_TAIL_MARKER`.
+ */
 export const EDGE_LOG_TAIL_MARKER = '--- osaccess-edge.log (tail) ---';
+
+/** Defense-in-depth cap for the log section rendered in SES HTML. */
+const MAX_EMAIL_LOG_TAIL_CHARS = 65_000;
 
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export function splitEdgeIncidenceReportMessage(message: string): {
@@ -29,9 +37,16 @@ export function splitEdgeIncidenceReportMessage(message: string): {
   if (idx < 0) {
     return { body: message, logTail: null };
   }
+  let logTail = message.slice(idx + EDGE_LOG_TAIL_MARKER.length).trim();
+  if (!logTail) {
+    return { body: message.slice(0, idx).trim(), logTail: null };
+  }
+  if (logTail.length > MAX_EMAIL_LOG_TAIL_CHARS) {
+    logTail = `${logTail.slice(0, MAX_EMAIL_LOG_TAIL_CHARS)}\n…[truncated]`;
+  }
   return {
     body: message.slice(0, idx).trim(),
-    logTail: message.slice(idx + EDGE_LOG_TAIL_MARKER.length).trim() || null,
+    logTail,
   };
 }
 
