@@ -63,6 +63,7 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     SyncLocksOmnilockUseCase,
   ],
   exports: [
+    LockOmnilockSyncService,
     CreateLockUseCase,
     GetLockParamsUseCase,
     GetLockUseCase,

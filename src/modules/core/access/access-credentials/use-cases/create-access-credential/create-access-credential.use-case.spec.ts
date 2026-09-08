@@ -70,13 +70,24 @@ function makeAccessPolicy(overrides: Partial<any> = {}) {
   };
 }
 
-function makeLockSlot(id: number, lockId: number | null = 1) {
+function makeLockSlot(
+  id: number,
+  lockId: number | null = 1,
+  lockOverrides: Record<string, unknown> = {},
+) {
   return {
     id,
     lockId,
     lock:
       lockId !== null && lockId !== undefined
-        ? { id: lockId, isActive: true, externalId: `lock-ext-${id}` }
+        ? {
+            id: lockId,
+            isActive: true,
+            externalId: `lock-ext-${id}`,
+            macAddress: 'AA:BB:CC:DD:EE:FF',
+            timezoneOffset: 3600,
+            ...lockOverrides,
+          }
         : null,
   };
 }
@@ -213,6 +224,21 @@ function makeStubs({
   const lookupAccessKeyByCardUidService = {
     findByCardUid: jest.fn().mockResolvedValue(null),
   };
+  const lockOmnilockSyncService = {
+    resolveCredentials: jest.fn().mockResolvedValue(null),
+    syncLock: jest.fn().mockImplementation(async (lock: any) => lock),
+  };
+  const getLockUseCase = {
+    execute: jest.fn().mockImplementation(async ({ id }: { id: number }) => ({
+      data: {
+        id,
+        isActive: true,
+        externalId: `lock-ext-${id}`,
+        macAddress: 'AA:BB:CC:DD:EE:FF',
+        timezoneOffset: 3600,
+      },
+    })),
+  };
 
   const repo = {
     create: jest.fn().mockImplementation((dto: any) => ({ ...dto })),
@@ -259,6 +285,8 @@ function makeStubs({
     deleteAccessCredentialUseCase as any,
     getAccessCredentialUseCase as any,
     lookupAccessKeyByCardUidService as any,
+    lockOmnilockSyncService as any,
+    getLockUseCase as any,
   );
 
   return {
@@ -278,6 +306,10 @@ function makeStubs({
     deleteAccessCredentialUseCase,
     getAccessCredentialUseCase,
     lookupAccessKeyByCardUidService,
+    lockOmnilockSyncService,
+    getLockUseCase,
+    repositoryService,
+    repo,
   };
 }
 
@@ -312,6 +344,11 @@ describe('CreateAccessCredentialUseCase — required fields', () => {
       { execute: jest.fn() } as any,
       { execute: jest.fn() } as any,
       { findByCardUid: jest.fn() } as any,
+      {
+        resolveCredentials: jest.fn(),
+        syncLock: jest.fn(),
+      } as any,
+      { execute: jest.fn() } as any,
     );
     await expect(ucNoUser.execute(BASE_DTO)).rejects.toThrow(
       BadRequestException,
@@ -370,9 +407,10 @@ describe('CreateAccessCredentialUseCase — entity loading', () => {
   });
 
   it('accepts lock slots with lockId when lock relation is not hydrated', async () => {
-    const { useCase, getCardOsAccessCardUpsmParamsUseCase } = makeStubs({
-      lockSlots: [{ id: 10, lockId: 1 }],
-    });
+    const { useCase, getCardOsAccessCardUpsmParamsUseCase, getLockUseCase } =
+      makeStubs({
+        lockSlots: [{ id: 10, lockId: 1 }],
+      });
     (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
 
     await useCase.execute({
@@ -381,6 +419,7 @@ describe('CreateAccessCredentialUseCase — entity loading', () => {
       keycardUid: '9998887776',
     });
 
+    expect(getLockUseCase.execute).toHaveBeenCalledWith({ id: 1 });
     expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({ lockSlotIds: [10] }),
     );
@@ -1020,6 +1059,229 @@ describe('CreateAccessCredentialUseCase — KEYCARD_OFFLINE', () => {
         },
       },
     });
+    expect(RepositoryUtils.save).not.toHaveBeenCalled();
+  });
+
+  it('does not persist AccessCredential when UPSM generation fails', async () => {
+    const { useCase, getCardOsAccessCardUpsmParamsUseCase } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    getCardOsAccessCardUpsmParamsUseCase.execute.mockRejectedValue(
+      new UnprocessableEntityException(
+        'LockSlots [10] have missing or invalid lock data',
+      ),
+    );
+
+    await expect(useCase.execute(KEYCARD_OFFLINE_DTO)).rejects.toThrow(
+      UnprocessableEntityException,
+    );
+    expect(RepositoryUtils.save).not.toHaveBeenCalled();
+  });
+
+  it('persists AccessCredential after successful UPSM generation', async () => {
+    const {
+      useCase,
+      getCardOsAccessCardUpsmParamsUseCase,
+      createAccessKeyUseCase,
+      repo,
+    } = makeStubs({
+      lockSlots: [makeLockSlot(10, 1)],
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute(KEYCARD_OFFLINE_DTO);
+
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalled();
+    expect(RepositoryUtils.save).toHaveBeenCalled();
+    expect(repo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keyResult: expect.stringContaining('"useACR"'),
+      }),
+    );
+    expect(createAccessKeyUseCase.execute).toHaveBeenCalled();
+  });
+
+  it('syncs incomplete locks before UPSM and continues when sync fills mac/timezone', async () => {
+    const incompleteSlot = makeLockSlot(10, 7, {
+      macAddress: null,
+      timezoneOffset: null,
+      externalId: '12345',
+    });
+    const {
+      useCase,
+      lockOmnilockSyncService,
+      getCardOsAccessCardUpsmParamsUseCase,
+    } = makeStubs({
+      lockSlots: [incompleteSlot],
+    });
+    lockOmnilockSyncService.resolveCredentials.mockResolvedValue({
+      omnilockClientId: 'client',
+      omnilockMasterAccessToken: 'token',
+    });
+    lockOmnilockSyncService.syncLock.mockResolvedValue({
+      ...incompleteSlot.lock,
+      macAddress: '11:22:33:44:55:66',
+      timezoneOffset: 3600,
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute(KEYCARD_OFFLINE_DTO);
+
+    expect(lockOmnilockSyncService.syncLock).toHaveBeenCalledTimes(1);
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalled();
+    expect(RepositoryUtils.save).toHaveBeenCalled();
+  });
+
+  it('does not persist when Omnilock sync leaves lock incomplete', async () => {
+    const incompleteSlot = makeLockSlot(10, 7, {
+      macAddress: null,
+      timezoneOffset: null,
+      externalId: '999',
+    });
+    const {
+      useCase,
+      lockOmnilockSyncService,
+      getCardOsAccessCardUpsmParamsUseCase,
+    } = makeStubs({
+      lockSlots: [incompleteSlot],
+    });
+    lockOmnilockSyncService.syncLock.mockResolvedValue({
+      ...incompleteSlot.lock,
+      macAddress: null,
+      timezoneOffset: null,
+    });
+
+    await expect(useCase.execute(KEYCARD_OFFLINE_DTO)).rejects.toMatchObject({
+      response: {
+        extensions: {
+          code: 'KEYCARD_OFFLINE_INCOMPLETE_LOCK_DATA',
+          incompleteLocks: [
+            expect.objectContaining({
+              lockSlotId: 10,
+              lockId: 7,
+              externalId: '999',
+              missingMacAddress: true,
+              missingTimezoneOffset: true,
+            }),
+          ],
+        },
+      },
+    });
+    expect(lockOmnilockSyncService.syncLock).toHaveBeenCalled();
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).not.toHaveBeenCalled();
+    expect(RepositoryUtils.save).not.toHaveBeenCalled();
+  });
+
+  it('ignores lockslots without lock and only syncs incomplete locks in scope', async () => {
+    const completeSlot = makeLockSlot(10, 1);
+    const slotWithoutLock = makeLockSlot(11, null);
+    const incompleteSlot = makeLockSlot(12, 8, {
+      macAddress: '',
+      timezoneOffset: undefined,
+      externalId: '888',
+    });
+    const { useCase, lockOmnilockSyncService, listLockSlotsUseCase } =
+      makeStubs({
+        lockSlots: [completeSlot, slotWithoutLock, incompleteSlot],
+      });
+    lockOmnilockSyncService.syncLock.mockResolvedValue({
+      ...incompleteSlot.lock,
+      macAddress: 'AA:BB:CC:DD:EE:11',
+      timezoneOffset: 0,
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute(KEYCARD_OFFLINE_DTO);
+
+    expect(listLockSlotsUseCase.execute).toHaveBeenCalled();
+    expect(lockOmnilockSyncService.syncLock).toHaveBeenCalledTimes(1);
+    expect(lockOmnilockSyncService.syncLock).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 8, externalId: '888' }),
+      undefined,
+    );
+  });
+
+  it('hydrates unhydrated lockId, syncs incomplete lock, then creates KEYCARD_OFFLINE', async () => {
+    const {
+      useCase,
+      getLockUseCase,
+      lockOmnilockSyncService,
+      getCardOsAccessCardUpsmParamsUseCase,
+    } = makeStubs({
+      lockSlots: [{ id: 10, lockId: 42, lock: null }],
+    });
+    getLockUseCase.execute.mockResolvedValue({
+      data: {
+        id: 42,
+        externalId: '77001',
+        macAddress: null,
+        timezoneOffset: null,
+      },
+    });
+    lockOmnilockSyncService.resolveCredentials.mockResolvedValue({
+      omnilockClientId: 'client',
+      omnilockMasterAccessToken: 'token',
+    });
+    lockOmnilockSyncService.syncLock.mockResolvedValue({
+      id: 42,
+      externalId: '77001',
+      macAddress: 'DE:AD:BE:EF:00:01',
+      timezoneOffset: 3600,
+    });
+    (RepositoryUtils.save as jest.Mock).mockResolvedValue({ id: 99, keys: [] });
+
+    await useCase.execute(KEYCARD_OFFLINE_DTO);
+
+    expect(getLockUseCase.execute).toHaveBeenCalledWith({ id: 42 });
+    expect(lockOmnilockSyncService.syncLock).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 42, macAddress: null }),
+      expect.anything(),
+    );
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).toHaveBeenCalled();
+    expect(RepositoryUtils.save).toHaveBeenCalled();
+  });
+
+  it('hydrates unhydrated incomplete lock, sync fails, does not persist AccessCredential', async () => {
+    const {
+      useCase,
+      getLockUseCase,
+      lockOmnilockSyncService,
+      getCardOsAccessCardUpsmParamsUseCase,
+    } = makeStubs({
+      lockSlots: [{ id: 10, lockId: 42 }],
+    });
+    getLockUseCase.execute.mockResolvedValue({
+      data: {
+        id: 42,
+        externalId: '77002',
+        macAddress: null,
+        timezoneOffset: null,
+      },
+    });
+    lockOmnilockSyncService.syncLock.mockResolvedValue({
+      id: 42,
+      externalId: '77002',
+      macAddress: null,
+      timezoneOffset: null,
+    });
+
+    await expect(useCase.execute(KEYCARD_OFFLINE_DTO)).rejects.toMatchObject({
+      response: {
+        extensions: {
+          code: 'KEYCARD_OFFLINE_INCOMPLETE_LOCK_DATA',
+          incompleteLocks: [
+            expect.objectContaining({
+              lockSlotId: 10,
+              lockId: 42,
+              externalId: '77002',
+            }),
+          ],
+        },
+      },
+    });
+    expect(getLockUseCase.execute).toHaveBeenCalledWith({ id: 42 });
+    expect(lockOmnilockSyncService.syncLock).toHaveBeenCalled();
+    expect(getCardOsAccessCardUpsmParamsUseCase.execute).not.toHaveBeenCalled();
     expect(RepositoryUtils.save).not.toHaveBeenCalled();
   });
 });

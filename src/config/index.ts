@@ -43,6 +43,10 @@ const envSchema = z.object({
     .url()
     .default('https://api.osadmin.cloud'),
   OSADMIN_SERVICE_URL_LOCAL: z.string().url().default('http://localhost:56210'),
+  OSADMIN_INTEGRATION_API_KEY: z
+    .string()
+    .min(1)
+    .default('omnitec-osaccess-osadmin-integration-api-key'),
 
   // Database
   DB_SYNCRONIZE: z.enum(['true', 'false']).default('false'),
@@ -117,6 +121,7 @@ export const {
   OSADMIN_SERVICE_ENV,
   OSADMIN_SERVICE_URL_PRODUCTION,
   OSADMIN_SERVICE_URL_LOCAL,
+  OSADMIN_INTEGRATION_API_KEY,
   DB_SYNCRONIZE,
   DB_SQL_LOGGING,
   DB_MIGRATIONS_ENABLED,

@@ -22,7 +22,13 @@ import {
 } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import { GetAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
 import { ValidateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/validate-access-policy/validate-access-policy.use-case';
-import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
+import { LockOmnilockSyncService } from 'src/modules/core/facilities/devices/locks/services/lock-omnilock-sync.service';
+import { GetLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/get-lock/get-lock.use-case';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { GetUserUseCase } from 'src/modules/core/iam/users/use-cases/get-user/get-user.use-case';
@@ -63,6 +69,10 @@ import {
   isKeycardAccessCredentialType,
 } from '../../shared/active-keycard-credentials.util';
 import { throwExistingKeycardCredentialException } from '../../shared/existing-keycard-credential-error.util';
+import {
+  IncompleteLockForKeycardOffline,
+  throwKeycardOfflineIncompleteLockException,
+} from '../../shared/keycard-offline-incomplete-lock-error.util';
 import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
 import { resolveAccessScopeIds } from '../../shared/resolve-access-scope-ids.util';
 import { DeleteAccessCredentialUseCase } from '../delete-access-credential/delete-access-credential.use-case';
@@ -76,11 +86,13 @@ import { CreateAccessCredentialDto } from './create-access-credential.dto';
   2) Validate accessCredential type and tenant extensions.
   3) Validate creator user and accessPolicy ownership.
   4) Validate validFrom and validTo dates.
-  5) Resolve lock slots for the accessPolicy scope.
-  6) Create and persist the AccessCredential.
-  7) Create accessKeys based on type and update the accessCredential.
-  8) Optionally notify user and invalidate previous accessCredentials.
-  9) Return the updated accessCredential.
+  5) Resolve lock slots for the accessPolicy scope (only slots with locks).
+  6) For KEYCARD_OFFLINE: enrich incomplete locks via Omnilock, generate UPSM
+     before persisting — never leave an orphan credential if UPSM fails.
+  7) Create and persist the AccessCredential.
+  8) Create accessKeys based on type and update the accessCredential.
+  9) Optionally notify user and invalidate previous accessCredentials.
+  10) Return the updated accessCredential.
 */
 
 @Injectable({ scope: Scope.REQUEST })
@@ -104,6 +116,8 @@ export class CreateAccessCredentialUseCase {
     private readonly deleteAccessCredentialUseCase: DeleteAccessCredentialUseCase,
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
     private readonly lookupAccessKeyByCardUidService: LookupAccessKeyByCardUidService,
+    private readonly lockOmnilockSyncService: LockOmnilockSyncService,
+    private readonly getLockUseCase: GetLockUseCase,
   ) {}
 
   async execute(
@@ -285,6 +299,26 @@ export class CreateAccessCredentialUseCase {
       }
     }
 
+    // KEYCARD_OFFLINE: enrich + UPSM must succeed before any AccessCredential row exists.
+    let keycardUpsmValue: string | null = null;
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
+      await this.enrichIncompleteLocksForKeycardOffline(lockSlotsWithLock);
+
+      const upsmParams =
+        await this.getCardOsAccessCardUpsmParamsUseCase.execute({
+          lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
+          blackList:
+            keycardOfflineBlackList && keycardOfflineBlackList.length > 0
+              ? keycardOfflineBlackList
+              : undefined,
+          validFrom: accessPolicy.validFrom,
+          validTo: accessPolicy.validTo,
+          allowLockOut: true,
+          skipWarning: true,
+        });
+      keycardUpsmValue = JSON.stringify(upsmParams);
+    }
+
     // Create and save AccessCredential
     const accessCredentialRepository: Repository<AccessCredential> =
       await this.repositoryService.getRepository(AccessCredential);
@@ -307,6 +341,7 @@ export class CreateAccessCredentialUseCase {
       createdBy: userCreator,
       spaces: accessPolicy.spaces,
       subSpaces: accessPolicy.subSpaces,
+      ...(keycardUpsmValue ? { keyResult: keycardUpsmValue } : {}),
     });
 
     const savedAccessCredential = await RepositoryUtils.save({
@@ -315,24 +350,6 @@ export class CreateAccessCredentialUseCase {
       operation: 'creating',
       logger: this.logger,
     });
-
-    let keycardUpsmValue: string | null = null;
-    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
-      const upsmParams =
-        await this.getCardOsAccessCardUpsmParamsUseCase.execute({
-          lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
-          blackList:
-            keycardOfflineBlackList && keycardOfflineBlackList.length > 0
-              ? keycardOfflineBlackList
-              : undefined,
-          validFrom: accessPolicy.validFrom,
-          validTo: accessPolicy.validTo,
-          allowLockOut: true,
-          skipWarning: true,
-        });
-      keycardUpsmValue = JSON.stringify(upsmParams);
-      savedAccessCredential.keyResult = keycardUpsmValue;
-    }
 
     // Create one AccessKey per lock slot; CreateAccessKeyUseCase sets type + value per credential type.
     const keys: AccessKey[] = [];
@@ -368,15 +385,6 @@ export class CreateAccessCredentialUseCase {
       if (refreshedCredential) {
         savedAccessCredential.type = refreshedCredential.type;
       }
-    }
-
-    if (keycardUpsmValue) {
-      await RepositoryUtils.save({
-        repository: accessCredentialRepository,
-        entity: savedAccessCredential,
-        operation: 'updating',
-        logger: this.logger,
-      });
     }
 
     // Email sending
@@ -533,6 +541,126 @@ export class CreateAccessCredentialUseCase {
     }
 
     return { data: savedAccessCredential };
+  }
+
+  private lockNeedsMacOrTimezoneEnrichment(
+    lock: Pick<Lock, 'macAddress' | 'timezoneOffset'> | null | undefined,
+  ): boolean {
+    if (!lock) {
+      return true;
+    }
+    if (!lock.macAddress) {
+      return true;
+    }
+    if (
+      lock.timezoneOffset === null ||
+      lock.timezoneOffset === undefined ||
+      Number.isNaN(Number(lock.timezoneOffset))
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  private describeIncompleteLockForKeycardOffline(
+    lockSlot: LockSlot,
+  ): IncompleteLockForKeycardOffline {
+    const lock = lockSlot.lock;
+    return {
+      lockSlotId: lockSlot.id,
+      lockId: lock?.id ?? lockSlot.lockId ?? null,
+      externalId: lock?.externalId ?? null,
+      missingMacAddress: !lock?.macAddress,
+      missingTimezoneOffset:
+        lock?.timezoneOffset === null ||
+        lock?.timezoneOffset === undefined ||
+        Number.isNaN(Number(lock?.timezoneOffset)),
+    };
+  }
+
+  /**
+   * Loads `lock` on policy lockslots that only have `lockId` set.
+   * Scoped to the provided lockslots (policy), never the whole hotel.
+   */
+  private async hydrateLocksForKeycardOffline(
+    lockSlotsWithLock: LockSlot[],
+  ): Promise<void> {
+    for (const lockSlot of lockSlotsWithLock) {
+      if (lockSlot.lock != null) {
+        continue;
+      }
+      if (lockSlot.lockId == null) {
+        continue;
+      }
+
+      try {
+        const lockResponse = await this.getLockUseCase.execute({
+          id: lockSlot.lockId,
+        });
+        lockSlot.lock = lockResponse.data;
+      } catch (error) {
+        this.logger.warn(
+          'CreateAccessCredentialUseCase',
+          `Failed to hydrate lock ${lockSlot.lockId} for LockSlot ${lockSlot.id}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
+  }
+
+  /**
+   * Syncs only policy lockslots whose locks lack macAddress/timezoneOffset.
+   * Spaces / lockslots without locks are already filtered out before this runs.
+   * Ensures `lock` is hydrated from BD when only lockId is present.
+   */
+  private async enrichIncompleteLocksForKeycardOffline(
+    lockSlotsWithLock: LockSlot[],
+  ): Promise<void> {
+    await this.hydrateLocksForKeycardOffline(lockSlotsWithLock);
+
+    const incompleteBefore = lockSlotsWithLock.filter(
+      lockSlot =>
+        lockSlot.lock != null &&
+        this.lockNeedsMacOrTimezoneEnrichment(lockSlot.lock),
+    );
+
+    if (incompleteBefore.length === 0) {
+      return;
+    }
+
+    const credentials = await this.lockOmnilockSyncService.resolveCredentials();
+
+    for (const lockSlot of incompleteBefore) {
+      if (!lockSlot.lock) {
+        continue;
+      }
+
+      this.logger.debug(
+        'CreateAccessCredentialUseCase',
+        `Re-enriching lock ${lockSlot.lock.id} (externalId=${lockSlot.lock.externalId}) before KEYCARD_OFFLINE UPSM.`,
+      );
+
+      const synced = await this.lockOmnilockSyncService.syncLock(
+        lockSlot.lock,
+        credentials ?? undefined,
+      );
+      lockSlot.lock = synced;
+    }
+
+    const stillIncomplete = lockSlotsWithLock.filter(
+      lockSlot =>
+        lockSlot.lock != null &&
+        this.lockNeedsMacOrTimezoneEnrichment(lockSlot.lock),
+    );
+
+    if (stillIncomplete.length > 0) {
+      throwKeycardOfflineIncompleteLockException(
+        stillIncomplete.map(lockSlot =>
+          this.describeIncompleteLockForKeycardOffline(lockSlot),
+        ),
+      );
+    }
   }
 
   private resolveSubmittedKeycardUid(

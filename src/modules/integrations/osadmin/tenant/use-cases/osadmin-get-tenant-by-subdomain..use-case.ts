@@ -6,7 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
-import { OSADMIN_SERVICE_URL } from 'src/config';
+import { OSADMIN_INTEGRATION_API_KEY, OSADMIN_SERVICE_URL } from 'src/config';
 
 import {
   OSAdminGetTenantBySubdomainDto,
@@ -32,11 +32,15 @@ export class OSAdminGetTenantBySubdomainUseCase {
 
       // URL
 
-      const url = `${OSADMIN_SERVICE_URL}/v1/tenants/subdomain/${subdomain}?includeSensitiveFields=true`;
+      const url = `${OSADMIN_SERVICE_URL}/v1/extensions/osaccess/tenants/subdomain/${subdomain}`;
 
       // EXECUTE REQUEST
 
-      const response = await axios.get(url);
+      const response = await axios.get(url, {
+        headers: {
+          'x-osadmin-api-key': OSADMIN_INTEGRATION_API_KEY,
+        },
+      });
 
       // RESPONSE VALIDATION
 

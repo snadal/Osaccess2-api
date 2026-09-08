@@ -1,6 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { AccessKeysModule } from 'src/modules/core/access/access-keys/access-keys.module';
 import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
+import { LocksModule } from 'src/modules/core/facilities/devices/locks/locks.module';
 import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
 import { FloorsModule } from 'src/modules/core/facilities/infrastructure/floors/floors.module';
 import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock-slots/lock-slots.module';
@@ -38,6 +39,7 @@ import { UpdateAccessCredentialUseCase } from './use-cases/update-access-credent
     SpacesModule,
     SubSpacesModule,
     LockSlotsModule,
+    forwardRef(() => LocksModule),
     AccessPoliciesModule,
     forwardRef(() => AccessKeysModule),
     CardOSAccessModule,
