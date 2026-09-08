@@ -123,4 +123,14 @@ describe('splitEdgeIncidenceReportMessage', () => {
       logTail: null,
     });
   });
+
+  it('truncates an oversized log tail for the email', () => {
+    const huge = 'x'.repeat(70_000);
+    const { logTail } = splitEdgeIncidenceReportMessage(
+      `hello\n\n${EDGE_LOG_TAIL_MARKER}\n${huge}`,
+    );
+    expect(logTail).toBeTruthy();
+    expect(logTail!.length).toBeLessThan(huge.length);
+    expect(logTail!.endsWith('…[truncated]')).toBe(true);
+  });
 });
