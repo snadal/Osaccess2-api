@@ -1,4 +1,11 @@
-import { Body, Controller, HttpCode, Post, UseGuards, Version } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  UseGuards,
+  Version,
+} from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
