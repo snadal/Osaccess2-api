@@ -6,8 +6,9 @@ import {
   Logger,
 } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
-import { OSADMIN_INTEGRATION_API_KEY, OSADMIN_SERVICE_URL } from 'src/config';
+import { OSADMIN_SERVICE_URL } from 'src/config';
 
+import { osadminIntegrationRequestHeaders } from '../../osadmin-integration-api-key.constants';
 import {
   OSAdminGetTenantBySubdomainDto,
   OSAdminGetTenantBySubdomainResponseDto,
@@ -22,24 +23,23 @@ export class OSAdminGetTenantBySubdomainUseCase {
     osadminGetTenantBySubdomainDto: OSAdminGetTenantBySubdomainDto,
   ): Promise<OSAdminGetTenantBySubdomainResponseDto> {
     try {
-      const { subdomain } = osadminGetTenantBySubdomainDto;
+      const { subdomain, id } = osadminGetTenantBySubdomainDto;
 
-      // INPUT VALIDATION
+      // INPUT VALIDATION + URL
 
-      if (!subdomain) {
-        throw new BadRequestException('Subdomain is required');
+      let url: string;
+      if (typeof id === 'number') {
+        url = `${OSADMIN_SERVICE_URL}/v1/extensions/osaccess/tenants/${id}`;
+      } else if (subdomain) {
+        url = `${OSADMIN_SERVICE_URL}/v1/extensions/osaccess/tenants/subdomain/${encodeURIComponent(subdomain)}`;
+      } else {
+        throw new BadRequestException('Tenant id or subdomain is required');
       }
-
-      // URL
-
-      const url = `${OSADMIN_SERVICE_URL}/v1/extensions/osaccess/tenants/subdomain/${subdomain}`;
 
       // EXECUTE REQUEST
 
       const response = await axios.get(url, {
-        headers: {
-          'x-osadmin-api-key': OSADMIN_INTEGRATION_API_KEY,
-        },
+        headers: osadminIntegrationRequestHeaders(),
       });
 
       // RESPONSE VALIDATION

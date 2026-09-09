@@ -14,3 +14,4 @@ export { JwtAuthGuard } from './jwt-auth.guard';
 export { RightsGuard } from './rights.guard';
 export { RolesGuard } from './roles.guard';
 export { UpkeyAuthGuard } from './upkey-auth.guard';
+export { UpkeyGuestAuthGuard } from './upkey-guest-auth.guard';

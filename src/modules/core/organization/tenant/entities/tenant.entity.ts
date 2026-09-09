@@ -28,6 +28,7 @@ export enum TENANT_ENTITY_FIELDS_ENUM {
   TIME_ZONE = 'timeZone',
   OSACCESS_SERVICE_URL = 'osaccessServiceUrl',
   OSACCESS_WEB_URL = 'osaccessWebUrl',
+  OSADMIN_TENANT_ID = 'osadminTenantId',
   OMNILOCK_SERVICE_URL = 'omnilockServiceUrl',
   //OMNILOCK_ID = 'omnilockId', // select: false
   //OMNILOCK_USERNAME = 'omnilockUsername', // select: false
@@ -88,6 +89,10 @@ export class Tenant {
 
   @Column({ nullable: true })
   osaccessWebUrl: string;
+
+  /** OSAdmin tenant PK. Filled when opening the tenant DataSource. Never local `id`. */
+  @Column({ type: 'int', nullable: true })
+  osadminTenantId: number | null;
 
   // OMNILOCK
 

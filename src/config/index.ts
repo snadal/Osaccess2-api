@@ -76,6 +76,12 @@ const envSchema = z.object({
     .min(1)
     .default('omnitec-osaccess2-upkey-integration-api-key'),
 
+  // OSAdmin integration (x-osadmin-api-key; same value as osadmin2-api)
+  OSADMIN_INTEGRATION_API_KEY: z
+    .string()
+    .min(1)
+    .default('omnitec-osaccess-osadmin-integration-api-key'),
+
   // Auth cookie
   AUTH_COOKIE_NAME: z.string().default('osaccess_at'),
   AUTH_COOKIE_DOMAIN: z.string().default(''),
@@ -98,6 +104,10 @@ const envSchema = z.object({
     .string()
     .default('********************************'),
   AWS_SES_REGION: z.string().default('us-east-1'),
+  EDGE_INCIDENCE_REPORT_EMAIL: z
+    .string()
+    .email()
+    .default('alexander.faci@omnitecsystems.com'),
 });
 
 const _parsed = envSchema.safeParse(process.env);
@@ -132,6 +142,7 @@ export const {
   JWT_SECRET,
   JWT_EXPIRES_IN,
   UPKEY_INTEGRATION_API_KEY,
+  OSADMIN_INTEGRATION_API_KEY,
   AUTH_COOKIE_NAME,
   AUTH_COOKIE_DOMAIN,
   AUTH_COOKIE_SECURE,
@@ -145,6 +156,7 @@ export const {
   AWS_SES_ACCESS_KEY_ID,
   AWS_SES_SECRET_ACCESS_KEY,
   AWS_SES_REGION,
+  EDGE_INCIDENCE_REPORT_EMAIL,
 } = env;
 
 // Memory limit in bytes for the health check threshold.
@@ -185,6 +197,11 @@ export const corsOptions: CorsOptions = {
       'http://localhost:56221',
       'http://127.0.0.1:56221',
       'http://localhost:5173',
+      // migration-api (dev + cloud)
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://migration.osadmin.cloud',
+      'https://migration.osadmin.cloud',
     ];
 
     // Validate domains ending in .localhost:56221
@@ -257,7 +274,8 @@ export const swaggerConfig = new DocumentBuilder()
       type: 'apiKey',
       name: 'x-upkey-api-key',
       in: 'header',
-      description: 'Upkey integration API key (@UpkeyAuth routes)',
+      description:
+        'Upkey integration API key (@UpkeyAuth and @UpkeyGuestAuth routes)',
     },
     'x-upkey-api-key',
   )

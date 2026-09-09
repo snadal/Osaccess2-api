@@ -5,6 +5,7 @@ import {
   Scope,
 } from '@nestjs/common';
 import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import { PushLockSlotNameToOmnilockUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/push-lock-slot-name-to-omnilock/push-lock-slot-name-to-omnilock.use-case';
 import { GetSubSpaceUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/get-sub-space/get-sub-space.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -21,6 +22,7 @@ export class UpdateLockSlotUseCase {
     private readonly repositoryService: RepositoryService,
     private readonly getLockSlotUseCase: GetLockSlotUseCase,
     private readonly getSubSpaceUseCase: GetSubSpaceUseCase,
+    private readonly pushLockSlotNameToOmnilockUseCase: PushLockSlotNameToOmnilockUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
 
@@ -138,6 +140,16 @@ export class UpdateLockSlotUseCase {
         .set(lockId ?? null);
     }
 
+    // PUSH LOCK-SLOT NAME TO OMNILOCK WHEN NAME CHANGES
+
+    const lockSlotNameChanged =
+      updateLockSlotDto.name !== undefined &&
+      updateLockSlotDto.name !== existingLockSlot.name;
+
+    if (lockSlotNameChanged) {
+      await this.pushOmnilockLockNameIfNeeded(id);
+    }
+
     // GET UPDATED LOCK SLOT
     const updatedLockSlotResponse = await this.getLockSlotUseCase.execute({
       id,
@@ -149,5 +161,18 @@ export class UpdateLockSlotUseCase {
     return {
       data: updated,
     };
+  }
+
+  private async pushOmnilockLockNameIfNeeded(
+    lockSlotId: number,
+  ): Promise<void> {
+    try {
+      await this.pushLockSlotNameToOmnilockUseCase.execute({ id: lockSlotId });
+    } catch (error) {
+      this.logger.warn(
+        'PUT /lock-slots',
+        `Failed to push lock name to Omnilock for lock slot ${lockSlotId}: ${error.message}`,
+      );
+    }
   }
 }

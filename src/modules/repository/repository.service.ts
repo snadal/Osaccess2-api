@@ -10,14 +10,20 @@ import {
   DB_SQL_LOGGING,
   DB_SYNCRONIZE,
 } from 'src/config';
-import { MigrationService } from 'src/database/migration.service';
+import { MigrationService } from 'src/database/use-cases/migration/migration.service';
 import { migrations } from 'src/migrations/migrations';
+import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
+import { findActiveTenant } from 'src/modules/core/organization/tenant/shared/tenant-singleton.util';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { DataSource, DataSourceOptions, Repository } from 'typeorm';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 import { OSAdminGetTenantBySubdomainUseCase } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain..use-case';
 import { OSAdminGetTenantBySubdomainResponseDto } from '../integrations/osadmin/tenant/use-cases/osadmin-get-tenant-by-subdomain.dto';
+import {
+  resolveXTenantId,
+  tenantDataSourceCacheKey,
+} from './resolve-x-tenant-id.util';
 import { TenantDataSourceRegistry } from './tenant-datasource-registry.service';
 
 const TENANT_POOL_MAX = 3;
@@ -27,15 +33,18 @@ const TENANT_POOL_CONNECTION_TIMEOUT_MS = 5_000;
 @Injectable({ scope: Scope.REQUEST })
 export class RepositoryService {
   private readonly logger = new Logger(RepositoryService.name);
-  private readonly tenantId: string;
+  /** OSAdmin `data.id` from the last lookup in this request (cache miss). */
+  private osadminTenantIdFromOsadmin: number | null = null;
 
   constructor(
     private readonly requestContext: RequestContextService,
     private readonly osadminGetTenantBySubdomainUseCase: OSAdminGetTenantBySubdomainUseCase,
     private readonly registry: TenantDataSourceRegistry,
     private readonly migrationService: MigrationService,
-  ) {
-    this.tenantId = this.requestContext.tenantId || '';
+  ) {}
+
+  private get tenantId(): string {
+    return this.requestContext.tenantId || '';
   }
 
   async getDataSource(): Promise<DataSource> {
@@ -47,10 +56,12 @@ export class RepositoryService {
 
     this.validateTenant();
 
-    const dataSource = await this.registry.acquire(this.tenantId, () =>
+    const cacheKey = tenantDataSourceCacheKey(this.tenantId);
+    const dataSource = await this.registry.acquire(cacheKey, () =>
       this.buildDataSourceOptions(),
     );
-    await this.migrationService.ensureSchemaUpToDate(this.tenantId, dataSource);
+    await this.migrationService.ensureSchemaUpToDate(cacheKey, dataSource);
+    await this.ensureOsadminTenantId(dataSource);
     return dataSource;
   }
 
@@ -63,10 +74,7 @@ export class RepositoryService {
     let tenant: OSAdminGetTenantBySubdomainResponseDto['data'] | null = null;
 
     try {
-      const response = await this.osadminGetTenantBySubdomainUseCase.execute({
-        subdomain: this.tenantId,
-      });
-      tenant = response.data;
+      tenant = await this.fetchOsadminTenant();
     } catch (error) {
       this.logger.error(
         `Failed to fetch tenant for Tenant '${this.tenantId}'`,
@@ -78,6 +86,10 @@ export class RepositoryService {
       throw new ServiceUnavailableException(
         `Failed to fetch tenant for Tenant '${this.tenantId}'`,
       );
+    }
+
+    if (typeof tenant.id === 'number') {
+      this.osadminTenantIdFromOsadmin = tenant.id;
     }
 
     this.logger.log(
@@ -106,6 +118,73 @@ export class RepositoryService {
         connectionTimeoutMillis: TENANT_POOL_CONNECTION_TIMEOUT_MS,
       },
     };
+  }
+
+  /**
+   * Persist OSAdmin tenant id on the local singleton row when missing.
+   * Does not change initialize/seed. Best-effort: never fails the request.
+   */
+  private async ensureOsadminTenantId(dataSource: DataSource): Promise<void> {
+    try {
+      const tenantRepository = dataSource.getRepository(Tenant);
+      const localTenant = await findActiveTenant(tenantRepository);
+      if (!localTenant) {
+        return;
+      }
+
+      if (
+        localTenant.osadminTenantId !== null &&
+        localTenant.osadminTenantId !== undefined
+      ) {
+        this.patchRequestTenantOsadminId(localTenant.osadminTenantId);
+        return;
+      }
+
+      let osadminId = this.osadminTenantIdFromOsadmin;
+      if (osadminId === null) {
+        const osadminTenant = await this.fetchOsadminTenant();
+        osadminId =
+          typeof osadminTenant?.id === 'number' ? osadminTenant.id : null;
+        if (osadminId !== null) {
+          this.osadminTenantIdFromOsadmin = osadminId;
+        }
+      }
+
+      if (osadminId === null) {
+        return;
+      }
+
+      await tenantRepository.update(
+        { id: localTenant.id },
+        { osadminTenantId: osadminId },
+      );
+      this.patchRequestTenantOsadminId(osadminId);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to persist osadminTenantId for Tenant '${this.tenantId}': ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
+  private async fetchOsadminTenant(): Promise<
+    OSAdminGetTenantBySubdomainResponseDto['data'] | null
+  > {
+    const lookup = resolveXTenantId(this.tenantId);
+    const response = await this.osadminGetTenantBySubdomainUseCase.execute(
+      lookup.kind === 'id'
+        ? { id: lookup.id }
+        : { subdomain: lookup.subdomain },
+    );
+    return response.data ?? null;
+  }
+
+  private patchRequestTenantOsadminId(osadminTenantId: number): void {
+    const requestTenant = this.requestContext.tenant;
+    if (requestTenant) {
+      requestTenant.osadminTenantId = osadminTenantId;
+    }
   }
 
   private validateTenant(): void {

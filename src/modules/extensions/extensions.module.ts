@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 // import { AuthModule } from './auth/auth.module'; // Legacy auth module (disabled)
+import { EdgeExtensionModule } from './edge/edge.module';
 import { FacilitiesExtensionModule } from './facilities/facilities.module';
 import { HotelExtensionModule } from './hotel/hotel.module';
 import { IamExtensionModule } from './iam/iam.module';
@@ -14,6 +15,7 @@ import { UpkeyExtensionModule } from './upkey/upkey.module';
   imports: [
     // AuthModule,
     IamExtensionModule,
+    EdgeExtensionModule,
     HotelExtensionModule,
     ObservabilityExtensionModule,
     OmnilockExtensionModule,
@@ -27,6 +29,7 @@ import { UpkeyExtensionModule } from './upkey/upkey.module';
   exports: [
     // AuthModule,
     IamExtensionModule,
+    EdgeExtensionModule,
     HotelExtensionModule,
     ObservabilityExtensionModule,
     OmnilockExtensionModule,

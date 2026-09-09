@@ -160,6 +160,8 @@ export class PullEmailTemplateUseCase {
       passcodes: 'array',
       appUrlIos: 'string',
       appUrlAndroid: 'string',
+      upkeyUrl: 'string',
+      webAppUrl: 'string',
       descripcion: 'string',
       keyboardPwd: 'string',
     };

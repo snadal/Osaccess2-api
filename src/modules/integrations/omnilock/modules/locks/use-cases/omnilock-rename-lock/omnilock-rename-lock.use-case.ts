@@ -1,0 +1,37 @@
+import { Injectable, NotFoundException, Scope } from '@nestjs/common';
+
+import { OmnilockHttpMethodEnum } from '../../../../shared/omnilock-http-client/omnilock-http-client.dto';
+import { OmnilockHttpClientUseCase } from '../../../../shared/omnilock-http-client/omnilock-http-client.use-case';
+import {
+  OmnilockRenameLockDto,
+  OmnilockRenameLockResponseDto,
+} from './omnilock-rename-lock.dto';
+
+@Injectable({ scope: Scope.REQUEST })
+export class OmnilockRenameLockUseCase {
+  constructor(
+    private readonly omnilockHttpClientUseCase: OmnilockHttpClientUseCase,
+  ) {}
+
+  async execute(
+    omnilockRenameLockDto: OmnilockRenameLockDto,
+  ): Promise<{ data: OmnilockRenameLockResponseDto }> {
+    const { ID, name, clientId, token } = omnilockRenameLockDto;
+    if (!ID) {
+      throw new NotFoundException('Missing required field: ID.');
+    }
+
+    return await this.omnilockHttpClientUseCase.execute<OmnilockRenameLockResponseDto>(
+      {
+        method: OmnilockHttpMethodEnum.PUT,
+        pathUrl: 'lock/rename',
+        body: {
+          ID,
+          name,
+        },
+        omnilockClientId: clientId,
+        accessToken: token,
+      },
+    );
+  }
+}

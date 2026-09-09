@@ -24,6 +24,7 @@ const mockOsadmin = {
 };
 
 const FAKE_TENANT_DB = {
+  id: 10,
   databaseHost: 'localhost',
   databasePort: '5432',
   databaseUsername: 'user',
@@ -38,7 +39,7 @@ jest.mock('src/config', () => ({
   DB_MIGRATIONS_TABLE_NAME: 'typeorm_migrations',
 }));
 
-import { type MigrationService } from 'src/database/migration.service';
+import { type MigrationService } from 'src/database/use-cases/migration/migration.service';
 import { type RequestContextService } from 'src/shared/common/request-context/request-context.service';
 
 import { RepositoryService } from './repository.service';
@@ -121,9 +122,27 @@ describe('RepositoryService', () => {
 
     expect(ds).toBeDefined();
     expect(registry.acquire).toHaveBeenCalledTimes(1);
-    expect(registry.acquire.mock.calls[0][0]).toBe('tenant-a');
+    expect(registry.acquire.mock.calls[0][0]).toBe('subdomain:tenant-a');
     expect(mockOsadmin.execute).toHaveBeenCalledWith({ subdomain: 'tenant-a' });
-    expect(migrationService.ensureSchemaUpToDate).toHaveBeenCalledTimes(1);
+    expect(migrationService.ensureSchemaUpToDate).toHaveBeenCalledWith(
+      'subdomain:tenant-a',
+      ds,
+    );
+  });
+
+  it('looks up OSAdmin by tenant id when x-tenant-id is digits-only', async () => {
+    const registry = makeRegistry();
+    const svc = new RepositoryService(
+      makeContext('001'),
+      mockOsadmin as any,
+      registry,
+      migrationService,
+    );
+
+    await svc.getDataSource();
+
+    expect(registry.acquire.mock.calls[0][0]).toBe('id:1');
+    expect(mockOsadmin.execute).toHaveBeenCalledWith({ id: 1 });
   });
 
   it('throws ServiceUnavailableException when OSAdmin returns no tenant', async () => {
@@ -137,5 +156,79 @@ describe('RepositoryService', () => {
     await expect(svc.getDataSource()).rejects.toThrow(
       ServiceUnavailableException,
     );
+  });
+
+  it('persists osadminTenantId when the local column is empty', async () => {
+    const update = jest.fn().mockResolvedValue({ affected: 1 });
+    const ds = {
+      isInitialized: true,
+      initialize: jest.fn(),
+      destroy: jest.fn(),
+      getRepository: jest.fn().mockReturnValue({
+        createQueryBuilder: () => ({
+          andWhere: jest.fn().mockReturnThis(),
+          orderBy: jest.fn().mockReturnThis(),
+          take: jest.fn().mockReturnThis(),
+          getOne: jest.fn().mockResolvedValue({ id: 1, osadminTenantId: null }),
+        }),
+        update,
+      }),
+    };
+    const registry = {
+      acquire: jest.fn(
+        async (_key: string, factory: () => Promise<unknown>) => {
+          await factory();
+          return ds;
+        },
+      ),
+    } as unknown as TenantDataSourceRegistry;
+
+    const svc = new RepositoryService(
+      makeContext('demo'),
+      mockOsadmin as any,
+      registry,
+      migrationService,
+    );
+
+    await svc.getDataSource();
+
+    expect(update).toHaveBeenCalledWith({ id: 1 }, { osadminTenantId: 10 });
+  });
+
+  it('does not update osadminTenantId when it is already set', async () => {
+    const update = jest.fn();
+    const ds = {
+      isInitialized: true,
+      initialize: jest.fn(),
+      destroy: jest.fn(),
+      getRepository: jest.fn().mockReturnValue({
+        createQueryBuilder: () => ({
+          andWhere: jest.fn().mockReturnThis(),
+          orderBy: jest.fn().mockReturnThis(),
+          take: jest.fn().mockReturnThis(),
+          getOne: jest.fn().mockResolvedValue({ id: 1, osadminTenantId: 10 }),
+        }),
+        update,
+      }),
+    };
+    const registry = {
+      acquire: jest.fn(
+        async (_key: string, factory: () => Promise<unknown>) => {
+          await factory();
+          return ds;
+        },
+      ),
+    } as unknown as TenantDataSourceRegistry;
+
+    const svc = new RepositoryService(
+      makeContext('demo'),
+      mockOsadmin as any,
+      registry,
+      migrationService,
+    );
+
+    await svc.getDataSource();
+
+    expect(update).not.toHaveBeenCalled();
   });
 });

@@ -12,10 +12,10 @@ import { ListLocksController } from 'src/modules/core/facilities/devices/locks/u
 import { ListLocksUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/list-locks/list-locks.use-case';
 import { MarkLockInitializationController } from 'src/modules/core/facilities/devices/locks/use-cases/mark-lock-initialization/mark-lock-initialization.controller';
 import { MarkLockInitializationUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/mark-lock-initialization/mark-lock-initialization.use-case';
-import { SyncLockOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock-omnilock/sync-lock-omnilock.controller';
-import { SyncLockOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/sync-lock-omnilock/sync-lock-omnilock.use-case';
-import { SyncLocksOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/sync-locks-omnilock/sync-locks-omnilock.controller';
-import { SyncLocksOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/sync-locks-omnilock/sync-locks-omnilock.use-case';
+import { PullLockStatusFromOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/pull-lock-status-from-omnilock/pull-lock-status-from-omnilock.controller';
+import { PullLockStatusFromOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/pull-lock-status-from-omnilock/pull-lock-status-from-omnilock.use-case';
+import { PullLocksStatusFromOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/pull-locks-status-from-omnilock/pull-locks-status-from-omnilock.controller';
+import { PullLocksStatusFromOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/pull-locks-status-from-omnilock/pull-locks-status-from-omnilock.use-case';
 import { UpdateLockController } from 'src/modules/core/facilities/devices/locks/use-cases/update-lock/update-lock.controller';
 import { UpdateLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/update-lock/update-lock.use-case';
 import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
@@ -26,7 +26,7 @@ import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.modul
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
-import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
+import { LockOmnilockPullStatusService } from './services/lock-omnilock-pull-status.service';
 
 @Module({
   imports: [
@@ -47,11 +47,11 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     UpdateLockController,
     DeleteLockController,
     MarkLockInitializationController,
-    SyncLockOmnilockController,
-    SyncLocksOmnilockController,
+    PullLockStatusFromOmnilockController,
+    PullLocksStatusFromOmnilockController,
   ],
   providers: [
-    LockOmnilockSyncService,
+    LockOmnilockPullStatusService,
     CreateLockUseCase,
     GetLockParamsUseCase,
     GetLockUseCase,
@@ -59,8 +59,8 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     UpdateLockUseCase,
     DeleteLockUseCase,
     MarkLockInitializationUseCase,
-    SyncLockOmnilockUseCase,
-    SyncLocksOmnilockUseCase,
+    PullLockStatusFromOmnilockUseCase,
+    PullLocksStatusFromOmnilockUseCase,
   ],
   exports: [
     LockOmnilockSyncService,
@@ -71,8 +71,8 @@ import { LockOmnilockSyncService } from './services/lock-omnilock-sync.service';
     UpdateLockUseCase,
     DeleteLockUseCase,
     MarkLockInitializationUseCase,
-    SyncLockOmnilockUseCase,
-    SyncLocksOmnilockUseCase,
+    PullLockStatusFromOmnilockUseCase,
+    PullLocksStatusFromOmnilockUseCase,
   ],
 })
 export class LocksModule {}

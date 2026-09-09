@@ -224,6 +224,13 @@ export class RootInitializeTenantUseCase {
         `Error launching seed: ${errorMessage}`,
         error instanceof Error ? error.stack : undefined,
       );
+      throw error instanceof BadRequestException ||
+        error instanceof ConflictException ||
+        error instanceof NotFoundException
+        ? error
+        : new BadRequestException(
+            `Tenant seed failed: ${errorMessage}. Root/admin may be missing.`,
+          );
     }
 
     const seedData = seedResponse?.data;
@@ -235,18 +242,21 @@ export class RootInitializeTenantUseCase {
             seedData?.infrastructure,
         );
 
-    if (seedComplete) {
-      if (isFromMigration) {
-        tenant.migratedAt = migratedAt;
-      }
-      tenant.isFullInitialized = true;
-      await this.updateTenantUseCase.execute(tenant);
-    } else {
+    if (!seedComplete) {
       this.logger.warn(
         this.constructor.name,
         `Seed did not return all required outputs. Tenant will remain partially initialized.`,
       );
+      throw new BadRequestException(
+        'Tenant seed incomplete: missing rootUserPassword and/or infrastructure in seedResponse.',
+      );
     }
+
+    if (isFromMigration) {
+      tenant.migratedAt = migratedAt;
+    }
+    tenant.isFullInitialized = true;
+    await this.updateTenantUseCase.execute(tenant);
 
     this.logger.info(
       this.constructor.name,

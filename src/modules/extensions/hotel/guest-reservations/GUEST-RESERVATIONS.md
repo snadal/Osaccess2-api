@@ -1,6 +1,6 @@
 # Guest reservations (public hotel flow)
 
-Endpoints públicos para que un huésped consulte su reserva (código de check-in) y abra cerraduras de forma remota con la llave móvil asociada.
+Endpoints públicos para que un huésped consulte su reserva (código de la `AccessPolicy`) y abra cerraduras de forma remota con la llave móvil asociada.
 
 ## Rutas HTTP
 
@@ -81,6 +81,10 @@ Registrado en `HotelExtensionModule` junto a check-in, usuarios hotel y CRUD de 
 ## Relación con check-in
 
 El check-in (`generate-hotel-check-in`) crea huésped, política reservada (`isReserved`), credencial móvil y llaves por lock slot. El código impreso o enviado al huésped es el de esa política; el flujo guest-reservations **no autentica al huésped**, solo valida código + pertenencia del lock slot a sus llaves.
+
+## Web (osaccess2-web)
+
+SPA pública: `/reservation` y `/reservation/:code`. El cliente acepta el token Upkey `{tenantRef}-{policyCode}` (`00A-ADKV42A`): llama a estos endpoints con el **código de política** y `x-tenant-id` decimal (`10`). El `webAppUrl` del email abre `/reservation/:code` sin formulario. Enlace de la app (otro host): [`FEATURE_360`](../../../../../docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md) (`GET /upkey/hotel/:token`). UI: [`GUEST-RESERVATION.md`](../../../../../../osaccess2-web/src/modules/hotel/GUEST-RESERVATION.md).
 
 ## Errores habituales
 

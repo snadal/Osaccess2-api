@@ -17,7 +17,7 @@ export class LaunchTenantSeedDto {
   @IsString()
   rootUserEmail: string;
 
-  /** Migration origin: create root/roles/settings, skip example admin and card reader. */
+  /** Migration origin: create root/roles/settings, skip admin/card reader, remove existing Admin. */
   @IsOptional()
   @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
   @IsBoolean()

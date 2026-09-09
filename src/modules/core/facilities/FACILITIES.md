@@ -59,7 +59,7 @@ Nest dependencies may cross **`devices`** and **`infrastructure`** (e.g. lock-sl
 
 ## Related extensions
 
-- The **facilities extension** (`src/modules/extensions/facilities/`, `FacilitiesExtensionModule`) aggregates Nest classes **`DevicesModule`** and **`InfrastructureModule`** that expose **`GET /extensions/facilities/devices`** and **`GET /extensions/facilities/infrastructure`** (aggregated listings). Omnilock gateway pull is **`POST /gateways/pull-omnilock`** on core gateways (`PullGatewaysUseCase`).
+- The **facilities extension** (`src/modules/extensions/facilities/`, `FacilitiesExtensionModule`) aggregates Nest classes **`DevicesModule`** and **`InfrastructureModule`** that expose **`GET /extensions/facilities/devices`** and **`GET /extensions/facilities/infrastructure`** (aggregated listings). Omnilock gateway **inventory** pull is **`POST /gateways/pull-omnilock`** (`PullGatewaysUseCase`). Status-only pulls: **`POST /locks/pull-status-from-omnilock`**, **`POST /locks/:id/pull-status-from-omnilock`**, **`POST /gateways/pull-status-from-omnilock`**, **`POST /gateways/:id/pull-status-from-omnilock`**. LockSlot name push: **`POST /lock-slots/push-name-to-omnilock`**, **`POST /lock-slots/:id/push-name-to-omnilock`**.
 
 ---
 
@@ -77,7 +77,7 @@ Other core groups may use relative imports into `facilities/` depending on file 
 ## Recent noteworthy changes
 
 - **`POST /v1/spaces`**: creates a **DEFAULT** sub-space automatically (`CreateSpaceUseCase` → `CreateSubSpaceUseCase`). Clients should not require a separate sub-space creation step for new rooms or common areas.
-- Omnilock gateway import: **`POST /gateways/pull-omnilock`** (`PullGatewaysUseCase`) lives under core gateways, not under the facilities extension.
+- Omnilock gateway **inventory**: **`POST /gateways/pull-omnilock`** (`PullGatewaysUseCase`) under core gateways (not the facilities extension). Status pull: **`…/pull-status-from-omnilock`**. LockSlot alias push: **`…/push-name-to-omnilock`**.
 
 - **`gateway-slots`** was removed from core; gateways are created and updated without an intermediate slot entity.
 

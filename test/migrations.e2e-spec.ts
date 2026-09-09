@@ -7,7 +7,7 @@ jest.mock('src/config', () => ({
   DB_MIGRATIONS_TABLE_NAME: 'typeorm_migrations',
 }));
 
-import { MigrationService } from 'src/database/migration.service';
+import { MigrationService } from 'src/database/use-cases/migration/migration.service';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { type TenantDataSourceRegistry } from 'src/modules/repository/tenant-datasource-registry.service';
 import { type RequestContextService } from 'src/shared/common/request-context/request-context.service';

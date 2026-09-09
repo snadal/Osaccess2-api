@@ -41,6 +41,11 @@ import { SelectEmailTemplateAndSendUseCase } from 'src/modules/core/notification
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
+import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
+import {
+  buildHotelGuestWebAppUrl,
+  buildUpkeyHotelGuestLinkUrl,
+} from 'src/modules/extensions/upkey/shared/encode-upkey-guest-token.util';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
@@ -487,7 +492,7 @@ export class CreateAccessCredentialUseCase {
                 ? keys[0].value
                 : (value ?? '');
 
-            const emailParams = {
+            const emailParams: Record<string, string | undefined> = {
               hotelName,
               passwordApp: passwordAppValue,
               recipientEmail: emailToSend,
@@ -510,6 +515,24 @@ export class CreateAccessCredentialUseCase {
               appUrlIos,
               appUrlAndroid,
             };
+
+            if (isHotel) {
+              const upkeyUrl = this.buildHotelUpkeyUrl(
+                tenant,
+                accessPolicy.code,
+              );
+              if (upkeyUrl) {
+                emailParams.upkeyUrl = upkeyUrl;
+              }
+
+              const webAppUrl = this.buildHotelWebAppUrl(
+                tenant,
+                accessPolicy.code,
+              );
+              if (webAppUrl) {
+                emailParams.webAppUrl = webAppUrl;
+              }
+            }
 
             await this.postEmailTemplateSendUseCase.execute({
               id: template.id,
@@ -793,6 +816,47 @@ export class CreateAccessCredentialUseCase {
     }
 
     return {};
+  }
+
+  private buildHotelUpkeyUrl(
+    tenant: Tenant | undefined,
+    policyCode: string | null | undefined,
+  ): string | undefined {
+    const osadminTenantId = tenant?.osadminTenantId;
+    const code = policyCode?.trim();
+    if (osadminTenantId === null || osadminTenantId === undefined || !code) {
+      return undefined;
+    }
+
+    try {
+      return buildUpkeyHotelGuestLinkUrl(
+        osadminTenantId,
+        code,
+        tenant?.osaccessServiceUrl,
+      );
+    } catch (error) {
+      this.logger.warn(
+        'CreateAccessCredentialUseCase',
+        `Failed to build upkeyUrl: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return undefined;
+    }
+  }
+
+  private buildHotelWebAppUrl(
+    tenant: Tenant | undefined,
+    policyCode: string | null | undefined,
+  ): string | undefined {
+    const code = policyCode?.trim();
+    if (!code) {
+      return undefined;
+    }
+
+    return buildHotelGuestWebAppUrl(
+      tenant?.osaccessWebUrl,
+      code,
+      tenant?.osadminTenantId,
+    );
   }
 
   /**
