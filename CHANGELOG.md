@@ -1,4 +1,22 @@
-# CHANGELOG
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.5.9] 2026-09-11
+
+### Added
+
+- feature/338. Hotel check-in fast KEYCARD_OFFLINE: `POST /v1/extensions/hotel/check-in/prepare` and `POST /v1/extensions/hotel/check-in/commit` when `hotelFastKeycardRecording` is enabled (stateless UPSM, persist after encode). `POST /v1/extensions/hotel/access-credentials/prepare` for existing reservations.
+- feature/338. `confirmationTimeMs`: check-in and commit accept `acceptStartedAt`; each created credential stores the same `confirmationTimeMs`.
+
+### Changed
+
+- feature/338. Hotel check-in legacy path: when `hotelFastKeycardRecording` is off, `POST /check-in` remains unchanged (UID → persist → encode).
 
 ## [1.5.8] 08/09/2026
 
