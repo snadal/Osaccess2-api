@@ -10,6 +10,8 @@ import { Feature154MoveTenantFieldsToSettings1779600000000 } from './17796000000
 import { Feature154SettingsOperationalDefaults1779700000000 } from './1779700000000-feature_154_settings_operational_defaults';
 import { Feature302TenantMigratedAt1779800000000 } from './1779800000000-feature_302_tenant_migrated_at';
 import { Feature360TenantOsadminTenantId1779900000000 } from './1779900000000-feature_360_tenant_osadmin_tenant_id';
+import { FeatureHotelFastKeycardRecording1780000000000 } from './1780000000000-feature_hotel_fast_keycard_recording';
+import { FeatureAccessCredentialConfirmationTimeMs1780100000000 } from './1780100000000-feature_access_credential_confirmation_time_ms';
 
 /**
  * Migrations registered explicitly so they always load in `nest start` /
@@ -26,4 +28,6 @@ export const migrations: NonNullable<DataSourceOptions['migrations']> = [
   Feature154SettingsOperationalDefaults1779700000000,
   Feature302TenantMigratedAt1779800000000,
   Feature360TenantOsadminTenantId1779900000000,
+  FeatureHotelFastKeycardRecording1780000000000,
+  FeatureAccessCredentialConfirmationTimeMs1780100000000,
 ];

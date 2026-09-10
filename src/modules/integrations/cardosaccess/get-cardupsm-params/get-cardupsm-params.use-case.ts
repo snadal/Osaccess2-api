@@ -19,7 +19,7 @@ import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
 } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
-import { GetLockSlotUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/get-lock-slot/get-lock-slot.use-case';
+import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { GetCardOsAccessCardUpsmParamsDto } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.dto';
@@ -42,7 +42,7 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 export class GetCardOsAccessCardUpsmParamsUseCase {
   constructor(
     private readonly requestContext: RequestContextService,
-    private readonly getLockSlotUseCase: GetLockSlotUseCase,
+    private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly logger: ConsoleLoggerService,
   ) {}
@@ -123,15 +123,23 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         throw new NotFoundException('Tenant not found on request.');
       }
 
-      const lockSlots: LockSlot[] = [];
-      for (const lockSlotId of lockSlotIds) {
-        const lockSlotResponse = await this.getLockSlotUseCase.execute({
-          id: lockSlotId,
-          includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
-          includeNestedParents: true,
-        });
-        lockSlots.push(lockSlotResponse.data);
-      }
+      const lockSlotsResponse = await this.listLockSlotsUseCase.execute({
+        ids: lockSlotIds,
+        includeRelations: [LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK],
+        includeNestedParents: true,
+        checkLockRelation: false,
+        limit: -1,
+      });
+      const lockSlotsById = new Map(
+        (lockSlotsResponse.data ?? []).map(lockSlot => [lockSlot.id, lockSlot]),
+      );
+      const lockSlots: LockSlot[] = lockSlotIds.map(id => {
+        const lockSlot = lockSlotsById.get(id);
+        if (!lockSlot) {
+          throw new NotFoundException(`LockSlot with ID ${id} not found.`);
+        }
+        return lockSlot;
+      });
 
       const invalidLocks = lockSlots.filter(ls => ls.lock === null);
       if (!skipWarning && invalidLocks.length > 0) {

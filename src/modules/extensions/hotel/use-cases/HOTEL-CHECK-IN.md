@@ -7,6 +7,8 @@ Private hotel check-in creates a reserved `AccessPolicy` (`isReserved: true`, `e
 | Method | Path | Permission | Purpose |
 |--------|------|------------|---------|
 | `POST` | `/v1/extensions/hotel/check-in` | `hotel.checkin.create` | Create stay + credentials |
+| `POST` | `/v1/extensions/hotel/check-in/prepare` | `hotel.checkin.create` | Stateless KEYCARD_OFFLINE UPSM (`hotelFastKeycardRecording`) |
+| `POST` | `/v1/extensions/hotel/check-in/commit` | `hotel.checkin.create` | Persist stay after encode using prepared UPSM |
 | `GET` | `/v1/extensions/hotel/check-in/occupancy` | `hotel.checkin.list` | Occupied space ids for a date range |
 
 ### Occupancy
@@ -93,6 +95,7 @@ npm test -- access-policy-reservation-conflict.util.spec.ts
 - Web flow: `osaccess2-web/src/modules/hotel/README.md`
 - Access credentials: [`ACCESS-CREDENTIALS.md`](../../core/access/ACCESS-CREDENTIALS.md)
 - CardOSAccess UPSM + blackList scenarios: [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md)
+- Performance plan (KEYCARD_OFFLINE encode): [`KEYCARD-OFFLINE-PERF-PLAN.md`](./KEYCARD-OFFLINE-PERF-PLAN.md)
 
 ## KEYCARD_OFFLINE after conflict invalidation
 
@@ -109,3 +112,17 @@ When check-in confirms conflict resolution (`invalidateConflictingAccessPolicies
 3. `CardRecordingAssistant` encodes immediately with the pre-read UID — no second reader poll; UPSM is sent to CardOSAccess `POST /card/cardupsm` as returned by the API; on success the UID is persisted on the access key.
 
 See the multi-reservation table and limitation list in [`src/lib/cardosaccess/README.md`](../../../lib/cardosaccess/README.md).
+
+## Fast KEYCARD_OFFLINE (`hotelFastKeycardRecording`)
+
+When the tenant setting is **on**:
+
+1. `POST /v1/extensions/hotel/check-in/prepare` validates spaces/dates/conflicts/blacklist and returns UPSM (`status: ready`) or `awaiting_uid` if the UID is still missing. Nothing is persisted (`precheckinId: null`).
+2. The web client encodes the chip (`cardupsm`) with that UPSM.
+3. `POST /v1/extensions/hotel/check-in/commit` rechecks `inputHash` and calls generate check-in with `precomputedUpsm` + `recordedCardUid` so keys are created already recorded. Response shape matches `POST /check-in`.
+
+When the setting is **off**, only `POST /check-in` is used (legacy UID → persist → encode).
+
+Check-in and COMMIT accept `acceptStartedAt` (epoch ms of Accept). Each created credential stores the same `confirmationTimeMs`. See [`ACCESS-CREDENTIAL-CONFIRMATION-TIME.md`](../../core/access/ACCESS-CREDENTIAL-CONFIRMATION-TIME.md).
+
+`POST /v1/extensions/hotel/access-credentials/prepare` is the same UPSM prepare for an existing reservation policy.

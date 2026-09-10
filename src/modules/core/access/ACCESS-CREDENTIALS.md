@@ -393,5 +393,6 @@ i18n keys: `common.access-credentials.*`, `components.common.generateAccessCrede
 
 - [`ARCHITECTURE.md`](../../../../ARCHITECTURE.md) — staff policies and credential generation (§12)
 - [`GUEST-RESERVATIONS.md`](../../extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md) — `MOBILE_KEY` for guest remote opening
+- [`ACCESS-CREDENTIAL-CONFIRMATION-TIME.md`](./ACCESS-CREDENTIAL-CONFIRMATION-TIME.md) — `confirmationTimeMs` (Accept → persist)
 - [`osaccess2-web/src/modules/staff/README.md`](../../../../../../osaccess2-web/src/modules/staff/README.md) — staff UI flow
 - [`osaccess2-web/src/modules/hotel/README.md`](../../../../../../osaccess2-web/src/modules/hotel/README.md) — hotel check-in UI

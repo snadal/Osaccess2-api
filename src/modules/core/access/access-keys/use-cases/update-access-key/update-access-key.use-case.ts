@@ -140,7 +140,9 @@ export class UpdateAccessKeyUseCase {
 
       // Deactivate all accessKeys with the same value except the current one
       const keysToDeactivate = existingAccessKeysWithSameValue.filter(
-        key => key.id !== id,
+        key =>
+          key.id !== id &&
+          key.accessCredentialId !== existingAccessKey.accessCredentialId,
       );
 
       if (keysToDeactivate.length > 0) {

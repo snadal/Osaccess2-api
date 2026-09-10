@@ -12,6 +12,8 @@ import { GetSettingsDto } from './get-settings.dto';
 
 @Injectable({ scope: Scope.REQUEST })
 export class GetSettingsUseCase {
+  private cachedActiveSettings: Settings | undefined;
+
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
@@ -23,6 +25,12 @@ export class GetSettingsUseCase {
     // INPUT DESTRUCTURING
 
     const { id, includeDeleted, fields, includeRelations } = getSettingsDto;
+
+    const canUseActiveCache =
+      !id && !includeDeleted && !fields?.length && !includeRelations?.length;
+    if (canUseActiveCache && this.cachedActiveSettings) {
+      return { data: this.cachedActiveSettings };
+    }
 
     // REPOSITORY
 
@@ -87,6 +95,11 @@ export class GetSettingsUseCase {
 
     // RESPONSE
 
-    return { data: applySettingsDefaults(settings) };
+    const settingsWithDefaults = applySettingsDefaults(settings);
+    if (canUseActiveCache) {
+      this.cachedActiveSettings = settingsWithDefaults;
+    }
+
+    return { data: settingsWithDefaults };
   }
 }

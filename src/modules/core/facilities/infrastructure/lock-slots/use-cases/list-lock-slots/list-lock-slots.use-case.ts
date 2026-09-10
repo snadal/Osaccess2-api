@@ -8,7 +8,10 @@ import { BUILDING_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infras
 import { ListBuildingsUseCase } from 'src/modules/core/facilities/infrastructure/buildings/use-cases/list-buildings/list-buildings.use-case';
 import { FLOOR_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/floors/entities/floor.entity';
 import { ListFloorsUseCase } from 'src/modules/core/facilities/infrastructure/floors/use-cases/list-floors/list-floors.use-case';
-import { LockSlot } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
+import {
+  LOCK_SLOT_ENTITY_INCLUDE_ENUM,
+  LockSlot,
+} from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ReconcileLockSlotLockRelationUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/reconcile-lock-slot-lock-relation/reconcile-lock-slot-lock-relation.use-case';
 import { ListSubSpacesUseCase } from 'src/modules/core/facilities/infrastructure/sub-spaces/use-cases/list-sub-spaces/list-sub-spaces.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
@@ -50,6 +53,7 @@ export class ListLockSlotsUseCase {
       fields,
       includeRelations,
       checkLockRelation,
+      includeNestedParents,
       page = 1,
       limit = 10,
       sort = COMMON_PAGINATION_SORT_ENUM.ID,
@@ -191,22 +195,41 @@ export class ListLockSlotsUseCase {
       fields,
     });
 
+    // Lock is OneToOne: deferred loadOne() does not hydrate lock columns
+    // (externalId, macAddress, timezoneOffset) when nested parent joins are
+    // present. Join it like GetLockSlot — UPSM needs those fields.
+    const includesLockRelation = includeRelations?.includes(
+      LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK,
+    );
+    const deferredRelations = (includeRelations ?? []).filter(
+      relation => relation !== LOCK_SLOT_ENTITY_INCLUDE_ENUM.LOCK,
+    );
+
     RepositoryUtils.ensureDeferredRelationJoinColumns({
       queryBuilder,
       repository: lockSlotRepository,
       alias: 'lockSlot',
-      relations: includeRelations,
+      relations: deferredRelations,
       fields,
     });
 
-    // INCLUDE RELATIONS (deferred — avoids ambiguous COUNT with lock join)
+    if (includesLockRelation) {
+      queryBuilder.leftJoinAndSelect('lockSlot.lock', 'lock');
+    }
 
     RepositoryUtils.applyRelations({
       queryBuilder,
       repository: lockSlotRepository,
       alias: 'lockSlot',
-      relations: includeRelations,
+      relations: deferredRelations,
     });
+
+    if (includeNestedParents) {
+      queryBuilder.leftJoinAndSelect('lockSlot.subSpace', 'subSpace');
+      queryBuilder.leftJoinAndSelect('subSpace.space', 'space');
+      queryBuilder.leftJoinAndSelect('space.floor', 'floor');
+      queryBuilder.leftJoinAndSelect('floor.building', 'building');
+    }
 
     // SORTING & ORDERING
 

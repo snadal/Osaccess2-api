@@ -141,4 +141,42 @@ export class GenerateHotelCheckInDto {
   @IsOptional()
   @IsString()
   keycardUid?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'UPSM JSON from POST /check-in/prepare. Skips CardUPSM generation on KEYCARD_OFFLINE.',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  precomputedUpsm?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Physical card UID after successful encode. KEYCARD_OFFLINE keys are created already recorded.',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  recordedCardUid?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Skip KEYCARD_OFFLINE blacklist assertion when PREPARE already validated this UID.',
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  skipBlacklistAssert?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Epoch milliseconds of the operator Accept click. Copied to each created credential as confirmationTimeMs.',
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  acceptStartedAt?: number;
 }

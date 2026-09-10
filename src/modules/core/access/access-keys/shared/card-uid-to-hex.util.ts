@@ -17,3 +17,16 @@ export function cardUidValueToHex(
 
   return normalizeCardUidToHex(trimmed);
 }
+
+/** Decimal UID string stored on AccessKey.value after a physical card is encoded. */
+export function cardUidToDecimalString(
+  rawValue: string | null | undefined,
+): string | null {
+  const hex = cardUidValueToHex(rawValue);
+  if (!hex) {
+    const trimmed = rawValue?.trim();
+    return trimmed || null;
+  }
+
+  return BigInt(`0x${hex}`).toString();
+}

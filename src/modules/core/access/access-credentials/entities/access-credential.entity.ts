@@ -62,6 +62,7 @@ export enum ACCESS_CREDENTIAL_ENTITY_FIELDS_ENUM {
   TYPE = 'type',
   VALID_FROM = 'startAt',
   VALID_TO = 'endAt',
+  CONFIRMATION_TIME_MS = 'confirmationTimeMs',
 }
 
 export enum ACCESS_CREDENTIAL_ENTITY_INCLUDE_ENUM {
@@ -209,6 +210,14 @@ export class AccessCredential {
   // In type Card, this is CardOSAccess JSON.
   @Column({ nullable: true })
   keyResult?: string;
+
+  /**
+   * Operator wait from Accept until this credential is persisted (ms).
+   * Client sends `acceptStartedAt`; the API stores Date.now() - acceptStartedAt.
+   * Not access_key.recordingTime (server provisioning of one key).
+   */
+  @Column({ type: 'integer', nullable: true })
+  confirmationTimeMs?: number | null;
 
   // It has sent all the accessKeys to the external system successfully.
   // In type Card, this is true when the card has been recorded successfully.

@@ -9,8 +9,10 @@ import {
   CardUpsmBlackListInputEntry,
   excludeUidsFromBlackList,
 } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
+import { isCardUpsmPayloadJson } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { settingsUseOnlineAccessQueues } from 'src/modules/core/access/access-keys/shared/access-key-online-provisioning.util';
+import { cardUidToDecimalString } from 'src/modules/core/access/access-keys/shared/card-uid-to-hex.util';
 import { cardUidsMatch } from 'src/modules/core/access/access-keys/shared/card-uids-match.util';
 import { LookupAccessKeyByCardUidService } from 'src/modules/core/access/access-keys/shared/lookup-access-key-by-card-uid.service';
 import { ReconcilePinOnlineCredentialTypeService } from 'src/modules/core/access/access-keys/shared/reconcile-pin-online-credential-type.service';
@@ -80,6 +82,7 @@ import {
 } from '../../shared/keycard-offline-incomplete-lock-error.util';
 import { resolveAccessCredentialEmailLanguage } from '../../shared/resolve-access-credential-email-language.util';
 import { resolveAccessScopeIds } from '../../shared/resolve-access-scope-ids.util';
+import { resolveConfirmationTimeMs } from '../../shared/resolve-confirmation-time-ms.util';
 import { DeleteAccessCredentialUseCase } from '../delete-access-credential/delete-access-credential.use-case';
 import { GetAccessCredentialUseCase } from '../get-access-credential/get-access-credential.use-case';
 import { SendAccessCredentialPinEmailUseCase } from '../send-access-credential-pin-email/send-access-credential-pin-email.use-case';
@@ -137,6 +140,10 @@ export class CreateAccessCredentialUseCase {
       phoneNumber = null,
       emailLanguage = null,
       invalidatePreviousAccessCredentials = false,
+      precomputedUpsm = null,
+      recordedCardUid = null,
+      skipBlacklistAssert = false,
+      acceptStartedAt = null,
     } = createAccessCredentialDto;
 
     const {
@@ -283,18 +290,29 @@ export class CreateAccessCredentialUseCase {
         );
       }
 
-      keycardOfflineBlackList =
-        await this.resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted(
-          {
+      if (skipBlacklistAssert) {
+        keycardOfflineBlackList =
+          await this.resolveKeycardOfflineBlackListUidsService.resolve({
             spaceIds: policySpaceIds,
             subSpaceIds: policySubSpaceIds,
             validFrom: accessPolicy.validFrom,
             validTo: accessPolicy.validTo,
             extension: accessPolicy.extension,
-            keycardUid: cardUidForValidation,
-            excludeCardUid: excludeSameCardUidFromBlackList,
-          },
-        );
+          });
+      } else {
+        keycardOfflineBlackList =
+          await this.resolveKeycardOfflineBlackListUidsService.assertCardUidNotBlacklisted(
+            {
+              spaceIds: policySpaceIds,
+              subSpaceIds: policySubSpaceIds,
+              validFrom: accessPolicy.validFrom,
+              validTo: accessPolicy.validTo,
+              extension: accessPolicy.extension,
+              keycardUid: cardUidForValidation,
+              excludeCardUid: excludeSameCardUidFromBlackList,
+            },
+          );
+      }
 
       if (excludeSameCardUidFromBlackList) {
         keycardOfflineBlackList = excludeUidsFromBlackList(
@@ -335,11 +353,16 @@ export class CreateAccessCredentialUseCase {
       value: _value,
       skipWarningForInvalidLockSlots: _skipInvalidLockSlotsFromDto,
       skipWarningForSameAccessKeyCardUID: _skipDuplicateCardUidFromDto,
+      precomputedUpsm: _precomputedUpsm,
+      recordedCardUid: _recordedCardUid,
+      skipBlacklistAssert: _skipBlacklistAssert,
+      acceptStartedAt: _acceptStartedAt,
       ...credentialEntityFields
     } = createAccessCredentialDto;
 
     const createdAccessCredentialModel = accessCredentialRepository.create({
       ...credentialEntityFields,
+      confirmationTimeMs: resolveConfirmationTimeMs(acceptStartedAt),
       accessPolicy,
       validFrom: accessPolicy.validFrom,
       validTo: accessPolicy.validTo,
@@ -356,26 +379,70 @@ export class CreateAccessCredentialUseCase {
       logger: this.logger,
     });
 
-    // Create one AccessKey per lock slot; CreateAccessKeyUseCase sets type + value per credential type.
+    let keycardUpsmValue: string | null = null;
+    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
+      const providedUpsm = this.stringifyPrecomputedUpsm(precomputedUpsm);
+      if (providedUpsm) {
+        keycardUpsmValue = providedUpsm;
+      } else {
+        const upsmParams =
+          await this.getCardOsAccessCardUpsmParamsUseCase.execute({
+            lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
+            blackList:
+              keycardOfflineBlackList && keycardOfflineBlackList.length > 0
+                ? keycardOfflineBlackList
+                : undefined,
+            validFrom: accessPolicy.validFrom,
+            validTo: accessPolicy.validTo,
+            allowLockOut: true,
+            skipWarning: true,
+          });
+        keycardUpsmValue = JSON.stringify(upsmParams);
+      }
+      savedAccessCredential.keyResult = keycardUpsmValue;
+    }
+
     const keys: AccessKey[] = [];
-    for (const lockSlot of lockSlotsWithLock) {
+    if (
+      type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE &&
+      keycardUpsmValue
+    ) {
+      const recordedUid = recordedCardUid?.trim()
+        ? cardUidToDecimalString(recordedCardUid)
+        : null;
+      const isRecorded = Boolean(recordedUid);
       try {
-        const keyResponse = await this.createAccessKeyUseCase.execute({
-          accessCredentialId: savedAccessCredential.id,
-          lockSlotId: lockSlot.id,
-          value:
-            type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE
-              ? keycardUpsmValue
-              : value,
+        const batchKeys = await this.createAccessKeyUseCase.executeOfflineBatch({
+          accessCredential: savedAccessCredential,
+          lockSlots: lockSlotsWithLock,
+          value: recordedUid ?? keycardUpsmValue,
+          isRecorded,
+          recordedAt: isRecorded ? new Date() : null,
         });
-        if (keyResponse.data) {
-          keys.push(keyResponse.data);
-        }
+        keys.push(...batchKeys);
       } catch (error) {
         this.logger.warn(
           'CreateAccessCredentialUseCase',
-          `Failed to create access-key for lock slot ${lockSlot.id}: ${error.message}`,
+          `Failed to create KEYCARD_OFFLINE access-keys: ${error instanceof Error ? error.message : String(error)}`,
         );
+      }
+    } else {
+      for (const lockSlot of lockSlotsWithLock) {
+        try {
+          const keyResponse = await this.createAccessKeyUseCase.execute({
+            accessCredentialId: savedAccessCredential.id,
+            lockSlotId: lockSlot.id,
+            value,
+          });
+          if (keyResponse.data) {
+            keys.push(keyResponse.data);
+          }
+        } catch (error) {
+          this.logger.warn(
+            'CreateAccessCredentialUseCase',
+            `Failed to create access-key for lock slot ${lockSlot.id}: ${error.message}`,
+          );
+        }
       }
     }
     savedAccessCredential.keys = keys;
@@ -701,6 +768,16 @@ export class CreateAccessCredentialUseCase {
     }
 
     return null;
+  }
+
+  private stringifyPrecomputedUpsm(
+    value: string | null | undefined,
+  ): string | null {
+    const trimmed = value?.trim();
+    if (!trimmed || !isCardUpsmPayloadJson(trimmed)) {
+      return null;
+    }
+    return trimmed;
   }
 
   private async loadActiveKeycardCredentialsWithKeys(
