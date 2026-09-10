@@ -130,7 +130,7 @@ describe('splitEdgeIncidenceReportMessage', () => {
       `hello\n\n${EDGE_LOG_TAIL_MARKER}\n${huge}`,
     );
     expect(logTail).toBeTruthy();
-    expect(logTail!.length).toBeLessThan(huge.length);
-    expect(logTail!.endsWith('…[truncated]')).toBe(true);
+    expect(logTail.length).toBeLessThan(huge.length);
+    expect(logTail.endsWith('…[truncated]')).toBe(true);
   });
 });

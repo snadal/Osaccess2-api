@@ -15,7 +15,9 @@ export const REMIGRATE_ALLOWED_ORIGINS = [
 ] as const;
 
 function normalizeOrigin(value: string | undefined): string | null {
-  if (!value?.trim()) return null;
+  if (!value?.trim()) {
+    return null;
+  }
   try {
     const url = new URL(value.trim());
     return `${url.protocol}//${url.host}`;

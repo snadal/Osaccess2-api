@@ -7,19 +7,20 @@ import { ResolveKeycardOfflineBlackListUidsService } from 'src/modules/core/acce
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
+import { EnsureTenantOmnilockHotelDataUseCase } from 'src/modules/core/organization/tenant/use-cases/ensure-tenant-omnilock-hotel-data/ensure-tenant-omnilock-hotel-data.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
 import { buildHotelCheckInPrepareInputHash } from './hotel-check-in-prepare.util';
 import { PrepareHotelCheckInResDto } from './prepare-hotel-check-in/prepare-hotel-check-in.dto';
 
-export type HotelKeycardOfflinePrepareParams = {
+export interface HotelKeycardOfflinePrepareParams {
   spaceIds: number[];
   subSpaceIds: number[];
   validFrom: Date;
   validTo: Date;
   keycardUid?: string | null;
-};
+}
 
 @Injectable({ scope: Scope.REQUEST })
 export class HotelKeycardOfflinePrepareService {
@@ -27,6 +28,7 @@ export class HotelKeycardOfflinePrepareService {
     private readonly logger: ConsoleLoggerService,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
     private readonly resolveKeycardOfflineBlackListUidsService: ResolveKeycardOfflineBlackListUidsService,
+    private readonly ensureTenantOmnilockHotelDataUseCase: EnsureTenantOmnilockHotelDataUseCase,
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
   ) {}
 
@@ -49,7 +51,7 @@ export class HotelKeycardOfflinePrepareService {
     const lockSlotsWithLock =
       allLockSlots?.filter(
         lockSlot =>
-          lockSlot.lockId != null ||
+          (lockSlot.lockId !== null && lockSlot.lockId !== undefined) ||
           (lockSlot.lock !== null && lockSlot.lock !== undefined),
       ) ?? [];
     if (lockSlotsWithLock.length === 0) {
@@ -89,6 +91,8 @@ export class HotelKeycardOfflinePrepareService {
           keycardUid: trimmedUid,
         },
       );
+
+    await this.ensureTenantOmnilockHotelDataUseCase.execute();
 
     const upsm = await this.getCardOsAccessCardUpsmParamsUseCase.execute({
       lockSlotIds,

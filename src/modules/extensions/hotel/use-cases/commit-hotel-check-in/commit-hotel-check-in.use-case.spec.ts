@@ -77,9 +77,7 @@ describe('CommitHotelCheckInUseCase', () => {
     validTo,
     spaceIds: [10],
     keycardUid: 'AABBCCDD',
-    accessCredentialTypes: [
-      ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE,
-    ],
+    accessCredentialTypes: [ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE],
     email: undefined as unknown as string,
     phoneNumber: undefined as unknown as string,
     inputHash: matchingHash,

@@ -117,7 +117,6 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         );
       }
 
-      // Get tenant from request
       const tenant = this.requestContext.tenant;
       if (!tenant) {
         throw new NotFoundException('Tenant not found on request.');

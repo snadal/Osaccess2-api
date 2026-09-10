@@ -11,7 +11,8 @@ export function resolveConfirmationTimeMs(
   nowMs: number = Date.now(),
 ): number | null {
   if (
-    acceptStartedAt == null ||
+    acceptStartedAt === null ||
+    acceptStartedAt === undefined ||
     !Number.isFinite(acceptStartedAt) ||
     acceptStartedAt <= 0
   ) {

@@ -46,7 +46,7 @@ export class CommitHotelCheckInUseCase {
     const types = dto.accessCredentialTypes ?? [];
     if (
       types.includes(ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) &&
-      dto.upsm == null
+      (dto.upsm === null || dto.upsm === undefined)
     ) {
       throw new BadRequestException('upsm from prepare is required.');
     }
@@ -61,8 +61,8 @@ export class CommitHotelCheckInUseCase {
       );
     }
 
-    let spaces: { id: number }[] = [];
-    let subSpaces: { id: number }[] = [];
+    let spaces: Array<{ id: number }> = [];
+    let subSpaces: Array<{ id: number }> = [];
     if (spaceIds?.length) {
       spaces = (await this.listSpacesUseCase.execute({ ids: spaceIds })).data;
     }
@@ -91,7 +91,7 @@ export class CommitHotelCheckInUseCase {
     const lockSlotIds = (allLockSlots ?? [])
       .filter(
         lockSlot =>
-          lockSlot.lockId != null ||
+          (lockSlot.lockId !== null && lockSlot.lockId !== undefined) ||
           (lockSlot.lock !== null && lockSlot.lock !== undefined),
       )
       .map(lockSlot => lockSlot.id);

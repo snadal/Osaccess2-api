@@ -8,8 +8,8 @@ import {
 import {
   CardUpsmBlackListInputEntry,
   excludeUidsFromBlackList,
+  isCardUpsmPayloadJson,
 } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
-import { isCardUpsmPayloadJson } from 'src/lib/cardosaccess/generate-card-upsm-params.lib';
 import { AccessKey } from 'src/modules/core/access/access-keys/entities/access-key.entity';
 import { settingsUseOnlineAccessQueues } from 'src/modules/core/access/access-keys/shared/access-key-online-provisioning.util';
 import { cardUidToDecimalString } from 'src/modules/core/access/access-keys/shared/card-uid-to-hex.util';
@@ -44,6 +44,7 @@ import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organizati
 import { getActiveSettings } from 'src/modules/core/organization/settings/shared/get-active-settings.util';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { Tenant } from 'src/modules/core/organization/tenant/entities/tenant.entity';
+import { EnsureTenantOmnilockHotelDataUseCase } from 'src/modules/core/organization/tenant/use-cases/ensure-tenant-omnilock-hotel-data/ensure-tenant-omnilock-hotel-data.use-case';
 import {
   buildHotelGuestWebAppUrl,
   buildUpkeyHotelGuestLinkUrl,
@@ -117,6 +118,7 @@ export class CreateAccessCredentialUseCase {
     private readonly postEmailTemplateSendUseCase: PostEmailTemplateSendUseCase,
     private readonly getSettingsUseCase: GetSettingsUseCase,
     private readonly selectEmailTemplateAndSendUseCase: SelectEmailTemplateAndSendUseCase,
+    private readonly ensureTenantOmnilockHotelDataUseCase: EnsureTenantOmnilockHotelDataUseCase,
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
     private readonly resolveKeycardOfflineBlackListUidsService: ResolveKeycardOfflineBlackListUidsService,
     private readonly sendAccessCredentialPinEmailUseCase: SendAccessCredentialPinEmailUseCase,
@@ -331,6 +333,8 @@ export class CreateAccessCredentialUseCase {
       if (providedUpsm) {
         keycardUpsmValue = providedUpsm;
       } else {
+        await this.ensureTenantOmnilockHotelDataUseCase.execute();
+
         const upsmParams =
           await this.getCardOsAccessCardUpsmParamsUseCase.execute({
             lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
@@ -394,13 +398,15 @@ export class CreateAccessCredentialUseCase {
         : null;
       const isRecorded = Boolean(recordedUid);
       try {
-        const batchKeys = await this.createAccessKeyUseCase.executeOfflineBatch({
-          accessCredential: savedAccessCredential,
-          lockSlots: lockSlotsWithLock,
-          value: recordedUid ?? keycardUpsmValue,
-          isRecorded,
-          recordedAt: isRecorded ? new Date() : null,
-        });
+        const batchKeys = await this.createAccessKeyUseCase.executeOfflineBatch(
+          {
+            accessCredential: savedAccessCredential,
+            lockSlots: lockSlotsWithLock,
+            value: recordedUid ?? keycardUpsmValue,
+            isRecorded,
+            recordedAt: isRecorded ? new Date() : null,
+          },
+        );
         keys.push(...batchKeys);
       } catch (error) {
         this.logger.warn(
@@ -658,10 +664,10 @@ export class CreateAccessCredentialUseCase {
     lockSlotsWithLock: LockSlot[],
   ): Promise<void> {
     for (const lockSlot of lockSlotsWithLock) {
-      if (lockSlot.lock != null) {
+      if (lockSlot.lock !== null && lockSlot.lock !== undefined) {
         continue;
       }
-      if (lockSlot.lockId == null) {
+      if (lockSlot.lockId === null || lockSlot.lockId === undefined) {
         continue;
       }
 
@@ -693,7 +699,8 @@ export class CreateAccessCredentialUseCase {
 
     const incompleteBefore = lockSlotsWithLock.filter(
       lockSlot =>
-        lockSlot.lock != null &&
+        lockSlot.lock !== null &&
+        lockSlot.lock !== undefined &&
         this.lockNeedsMacOrTimezoneEnrichment(lockSlot.lock),
     );
 
@@ -723,7 +730,8 @@ export class CreateAccessCredentialUseCase {
 
     const stillIncomplete = lockSlotsWithLock.filter(
       lockSlot =>
-        lockSlot.lock != null &&
+        lockSlot.lock !== null &&
+        lockSlot.lock !== undefined &&
         this.lockNeedsMacOrTimezoneEnrichment(lockSlot.lock),
     );
 

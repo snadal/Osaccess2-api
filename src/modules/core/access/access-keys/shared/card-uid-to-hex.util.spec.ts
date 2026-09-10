@@ -1,4 +1,7 @@
-import { cardUidToDecimalString, cardUidValueToHex } from './card-uid-to-hex.util';
+import {
+  cardUidToDecimalString,
+  cardUidValueToHex,
+} from './card-uid-to-hex.util';
 
 describe('cardUidValueToHex', () => {
   it('converts decimal UID to uppercase hex', () => {

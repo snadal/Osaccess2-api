@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.11] 2026-09-11
+
+### Fixed
+
+- fix. KEYCARD_OFFLINE CardUPSM: when `omnilockHotelData` is missing on the tenant, core/extension callers renew it from Omnilock via `EnsureTenantOmnilockHotelDataUseCase` before `GetCardOsAccessCardUpsmParamsUseCase` (hotel check-in prepare, access-credentials prepare, create credential, create keycard offline). Integrations layer stays isolated from core.
+
 ## [1.5.10] 2026-09-11
 
 ### Fixed

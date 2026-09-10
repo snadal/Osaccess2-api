@@ -7,6 +7,7 @@ import { SpacesModule } from 'src/modules/core/facilities/infrastructure/spaces/
 import { SubSpacesModule } from 'src/modules/core/facilities/infrastructure/sub-spaces/sub-spaces.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
+import { TenantModule } from 'src/modules/core/organization/tenant/tenant.module';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
@@ -32,6 +33,7 @@ import { PrepareHotelCheckInUseCase } from './prepare-hotel-check-in/prepare-hot
     SubSpacesModule,
     LockSlotsModule,
     CardOSAccessModule,
+    TenantModule,
     SettingsModule,
     ConsoleLoggerModule,
   ],

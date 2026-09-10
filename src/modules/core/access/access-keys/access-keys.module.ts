@@ -4,6 +4,7 @@ import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/ac
 import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock-slots/lock-slots.module';
 import { UsersModule } from 'src/modules/core/iam/users/users.module';
 import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
+import { TenantModule } from 'src/modules/core/organization/tenant/tenant.module';
 import { AWSModule } from 'src/modules/integrations/aws/aws.module';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { OmnilockModule } from 'src/modules/integrations/omnilock/omnilock.module';
@@ -54,6 +55,7 @@ import { UpdateAccessKeyUseCase } from './use-cases/update-access-key/update-acc
     AWSModule,
     ConsoleLoggerModule,
     SettingsModule,
+    TenantModule,
     AccessPoliciesModule,
     UsersModule,
   ],

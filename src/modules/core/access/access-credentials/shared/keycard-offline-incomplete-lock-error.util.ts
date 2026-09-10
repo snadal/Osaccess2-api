@@ -3,13 +3,13 @@ import { UnprocessableEntityException } from '@nestjs/common';
 export const KEYCARD_OFFLINE_INCOMPLETE_LOCK_ERROR_CODE =
   'KEYCARD_OFFLINE_INCOMPLETE_LOCK_DATA';
 
-export type IncompleteLockForKeycardOffline = {
+export interface IncompleteLockForKeycardOffline {
   lockSlotId: number;
   lockId: number | null;
   externalId: string | null;
   missingMacAddress: boolean;
   missingTimezoneOffset: boolean;
-};
+}
 
 export function throwKeycardOfflineIncompleteLockException(
   incompleteLocks: IncompleteLockForKeycardOffline[],
@@ -17,7 +17,9 @@ export function throwKeycardOfflineIncompleteLockException(
   const lockLabels = incompleteLocks
     .map(lock => {
       const idPart =
-        lock.lockId != null ? `lockId=${lock.lockId}` : 'lockId=null';
+        lock.lockId !== null && lock.lockId !== undefined
+          ? `lockId=${lock.lockId}`
+          : 'lockId=null';
       const extPart = lock.externalId
         ? `externalId=${lock.externalId}`
         : 'externalId=null';

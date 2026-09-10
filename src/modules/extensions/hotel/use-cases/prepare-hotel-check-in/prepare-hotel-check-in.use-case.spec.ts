@@ -1,8 +1,5 @@
 import { UnprocessableEntityException } from '@nestjs/common';
 import { KEYCARD_UID_BLACKLISTED_ERROR_CODE } from 'src/modules/core/access/access-keys/shared/keycard-offline-blacklist-error.util';
-import { CONFLICTING_RESERVATIONS_ERROR_CODE } from 'src/modules/core/access/access-policies/shared/access-policy-reservation-conflict.util';
-
-import { PrepareHotelCheckInUseCase } from './prepare-hotel-check-in.use-case';
 
 jest.mock(
   'src/modules/core/access/access-policies/shared/access-policy-reservation-conflict.util',
@@ -17,7 +14,12 @@ jest.mock(
   },
 );
 
-import { findConflictingReservedAccessPolicies } from 'src/modules/core/access/access-policies/shared/access-policy-reservation-conflict.util';
+import {
+  CONFLICTING_RESERVATIONS_ERROR_CODE,
+  findConflictingReservedAccessPolicies,
+} from 'src/modules/core/access/access-policies/shared/access-policy-reservation-conflict.util';
+
+import { PrepareHotelCheckInUseCase } from './prepare-hotel-check-in.use-case';
 
 const findConflicts = findConflictingReservedAccessPolicies as jest.Mock;
 
@@ -43,9 +45,9 @@ function makeUseCase({
   assertBlacklist = jest.fn().mockResolvedValue([]),
 }: {
   hotelFastKeycardRecording?: boolean;
-  spaces?: { id: number }[];
-  lockSlots?: { id: number; lockId?: number; lock?: unknown }[];
-  conflicts?: { id: number }[];
+  spaces?: Array<{ id: number }>;
+  lockSlots?: Array<{ id: number; lockId?: number; lock?: unknown }>;
+  conflicts?: Array<{ id: number }>;
   upsm?: unknown;
   assertBlacklist?: jest.Mock;
 } = {}) {

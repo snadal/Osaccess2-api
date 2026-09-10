@@ -15,6 +15,7 @@ import { SettingsModule } from '../settings/settings.module';
 // import { CreateTenantController } from './use-cases/create-tenant/create-tenant.controller';
 import { CreateTenantUseCase } from './use-cases/create-tenant/create-tenant.use-case';
 import { EnsureSeedCardReaderUseCase } from './use-cases/ensure-seed-card-reader/ensure-seed-card-reader.use-case';
+import { EnsureTenantOmnilockHotelDataUseCase } from './use-cases/ensure-tenant-omnilock-hotel-data/ensure-tenant-omnilock-hotel-data.use-case';
 import { GetTenantController } from './use-cases/get-tenant/get-tenant.controller';
 import { GetTenantUseCase } from './use-cases/get-tenant/get-tenant.use-case';
 // import { LaunchTenantSeedController } from './use-cases/launch-tenant-seed/launch-tenant-seed.controller';
@@ -52,6 +53,7 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     LaunchTenantSeedUseCase,
     UpdateTenantUseCase,
     RenewTenantOmnilockHotelDataUseCase,
+    EnsureTenantOmnilockHotelDataUseCase,
     RemigrateTenantUseCase,
     EnsureSeedCardReaderUseCase,
   ],
@@ -61,6 +63,7 @@ import { UpdateTenantUseCase } from './use-cases/update-tenant/update-tenant.use
     LaunchTenantSeedUseCase,
     UpdateTenantUseCase,
     RenewTenantOmnilockHotelDataUseCase,
+    EnsureTenantOmnilockHotelDataUseCase,
     RemigrateTenantUseCase,
     EnsureSeedCardReaderUseCase,
     SubSpacesModule,

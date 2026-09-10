@@ -1,8 +1,10 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { RemigrationService } from 'src/database/use-cases/remigration/remigration.service';
-import { EnsureSeedCardReaderUseCase } from 'src/modules/core/organization/tenant/use-cases/ensure-seed-card-reader/ensure-seed-card-reader.use-case';
-import type { EnsureSeedCardReaderAction } from 'src/modules/core/organization/tenant/use-cases/ensure-seed-card-reader/ensure-seed-card-reader.use-case';
 import { CardReader } from 'src/modules/core/facilities/devices/card-readers/entities/card-reader.entity';
+import {
+  type EnsureSeedCardReaderAction,
+  EnsureSeedCardReaderUseCase,
+} from 'src/modules/core/organization/tenant/use-cases/ensure-seed-card-reader/ensure-seed-card-reader.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonSingleResponseDto } from 'src/shared/common/dto/common-response.dto';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -10,13 +12,13 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 
 import { RemigrateTenantDto } from './remigrate-tenant.dto';
 
-type RemigrateTenantResponseData = {
+interface RemigrateTenantResponseData {
   message: string;
   cardReader: {
     action: EnsureSeedCardReaderAction;
     cardReader: CardReader;
   };
-};
+}
 
 @Injectable({ scope: Scope.REQUEST })
 export class RemigrateTenantUseCase {

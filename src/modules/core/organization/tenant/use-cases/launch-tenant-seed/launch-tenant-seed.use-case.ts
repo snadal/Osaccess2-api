@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { RemigrationService } from 'src/database/use-cases/remigration/remigration.service';
-import { SEED_CARD_READER } from 'src/modules/core/organization/tenant/shared/tenant-seed.constants';
 import { AccessProfile } from 'src/modules/core/access/access-profiles/entities/access-profile.entity';
 import { CreateAccessProfileUseCase } from 'src/modules/core/access/access-profiles/use-cases/create-access-profile/create-access-profile.use-case';
 import { ListAccessProfilesUseCase } from 'src/modules/core/access/access-profiles/use-cases/list-access-profiles/list-access-profiles.use-case';
@@ -24,6 +23,7 @@ import { TENANT_SEED_SETTINGS_DEFAULTS } from 'src/modules/core/organization/set
 import { CreateSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/create-settings/create-settings.use-case';
 import { GetSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/get-settings/get-settings.use-case';
 import { UpdateSettingsUseCase } from 'src/modules/core/organization/settings/use-cases/update-settings/update-settings.use-case';
+import { SEED_CARD_READER } from 'src/modules/core/organization/tenant/shared/tenant-seed.constants';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';

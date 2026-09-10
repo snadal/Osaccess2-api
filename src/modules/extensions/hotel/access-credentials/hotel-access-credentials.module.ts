@@ -4,9 +4,10 @@ import { AccessKeysModule } from 'src/modules/core/access/access-keys/access-key
 import { AccessPoliciesModule } from 'src/modules/core/access/access-policies/access-policies.module';
 import { LockSlotsModule } from 'src/modules/core/facilities/infrastructure/lock-slots/lock-slots.module';
 import { SettingsModule } from 'src/modules/core/organization/settings/settings.module';
+import { TenantModule } from 'src/modules/core/organization/tenant/tenant.module';
+import { HotelKeycardOfflinePrepareService } from 'src/modules/extensions/hotel/use-cases/hotel-keycard-offline-prepare.service';
 import { CardOSAccessModule } from 'src/modules/integrations/cardosaccess/cardosaccess.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
-import { HotelKeycardOfflinePrepareService } from 'src/modules/extensions/hotel/use-cases/hotel-keycard-offline-prepare.service';
 
 import { HotelCreateAccessCredentialController } from './use-cases/hotel-create-access-credential/hotel-create-access-credential.controller';
 import { HotelCreateAccessCredentialUseCase } from './use-cases/hotel-create-access-credential/hotel-create-access-credential.use-case';
@@ -31,6 +32,7 @@ import { PrepareHotelAccessCredentialUseCase } from './use-cases/prepare-hotel-a
     SettingsModule,
     LockSlotsModule,
     CardOSAccessModule,
+    TenantModule,
     ConsoleLoggerModule,
   ],
   controllers: [

@@ -73,6 +73,10 @@ function makeUseCase({
       : jest.fn().mockResolvedValue({ data: lockSlots }),
   };
 
+  const ensureTenantOmnilockHotelDataUseCase = {
+    execute: jest.fn().mockResolvedValue(undefined),
+  };
+
   return {
     useCase: new CreateKeycardOfflineUseCase(
       {
@@ -81,6 +85,7 @@ function makeUseCase({
           : jest.fn().mockResolvedValue({ data: accessCredential }),
       } as any,
       listLockSlotsUseCase as any,
+      ensureTenantOmnilockHotelDataUseCase as any,
       getCardOsAccessCardUpsmParamsUseCase as any,
       resolveKeycardOfflineBlackListUidsService as any,
       mockLogger,

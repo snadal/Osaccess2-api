@@ -15,6 +15,7 @@ import { resolveAccessScopeIds } from 'src/modules/core/access/access-credential
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
 import { LOCK_SLOT_ENTITY_INCLUDE_ENUM } from 'src/modules/core/facilities/infrastructure/lock-slots/entities/lock-slot.entity';
 import { ListLockSlotsUseCase } from 'src/modules/core/facilities/infrastructure/lock-slots/use-cases/list-lock-slots/list-lock-slots.use-case';
+import { EnsureTenantOmnilockHotelDataUseCase } from 'src/modules/core/organization/tenant/use-cases/ensure-tenant-omnilock-hotel-data/ensure-tenant-omnilock-hotel-data.use-case';
 import { GetCardOsAccessCardUpsmParamsUseCase } from 'src/modules/integrations/cardosaccess/get-cardupsm-params/get-cardupsm-params.use-case';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 
@@ -35,6 +36,7 @@ export class CreateKeycardOfflineUseCase {
   constructor(
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
     private readonly listLockSlotsUseCase: ListLockSlotsUseCase,
+    private readonly ensureTenantOmnilockHotelDataUseCase: EnsureTenantOmnilockHotelDataUseCase,
     private readonly getCardOsAccessCardUpsmParamsUseCase: GetCardOsAccessCardUpsmParamsUseCase,
     private readonly resolveKeycardOfflineBlackListUidsService: ResolveKeycardOfflineBlackListUidsService,
     private readonly logger: ConsoleLoggerService,
@@ -165,6 +167,8 @@ export class CreateKeycardOfflineUseCase {
     );
 
     try {
+      await this.ensureTenantOmnilockHotelDataUseCase.execute();
+
       const upsmParams =
         await this.getCardOsAccessCardUpsmParamsUseCase.execute({
           lockSlotIds,

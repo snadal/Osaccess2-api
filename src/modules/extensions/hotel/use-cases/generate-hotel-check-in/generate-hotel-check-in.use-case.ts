@@ -322,7 +322,8 @@ export class GenerateHotelCheckInUseCase {
                 : {}),
               invalidatePreviousAccessCredentials: false,
               extension: SETTINGS_ENTITY_EXTENSION_LIST_ENUM.HOTEL,
-              ...(generateHotelCheckInDto.acceptStartedAt != null
+              ...(generateHotelCheckInDto.acceptStartedAt !== null &&
+              generateHotelCheckInDto.acceptStartedAt !== undefined
                 ? { acceptStartedAt: generateHotelCheckInDto.acceptStartedAt }
                 : {}),
             });
