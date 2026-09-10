@@ -63,7 +63,7 @@ import { LockOmnilockPullStatusService } from './services/lock-omnilock-pull-sta
     PullLocksStatusFromOmnilockUseCase,
   ],
   exports: [
-    LockOmnilockSyncService,
+    LockOmnilockPullStatusService,
     CreateLockUseCase,
     GetLockParamsUseCase,
     GetLockUseCase,

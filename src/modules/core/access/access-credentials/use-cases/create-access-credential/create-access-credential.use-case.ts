@@ -23,7 +23,7 @@ import {
 import { GetAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/get-access-policy/get-access-policy.use-case';
 import { ValidateAccessPolicyUseCase } from 'src/modules/core/access/access-policies/use-cases/validate-access-policy/validate-access-policy.use-case';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
-import { LockOmnilockSyncService } from 'src/modules/core/facilities/devices/locks/services/lock-omnilock-sync.service';
+import { LockOmnilockPullStatusService } from 'src/modules/core/facilities/devices/locks/services/lock-omnilock-pull-status.service';
 import { GetLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/get-lock/get-lock.use-case';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
@@ -121,7 +121,7 @@ export class CreateAccessCredentialUseCase {
     private readonly deleteAccessCredentialUseCase: DeleteAccessCredentialUseCase,
     private readonly getAccessCredentialUseCase: GetAccessCredentialUseCase,
     private readonly lookupAccessKeyByCardUidService: LookupAccessKeyByCardUidService,
-    private readonly lockOmnilockSyncService: LockOmnilockSyncService,
+    private readonly lockOmnilockPullStatusService: LockOmnilockPullStatusService,
     private readonly getLockUseCase: GetLockUseCase,
   ) {}
 
@@ -652,7 +652,8 @@ export class CreateAccessCredentialUseCase {
       return;
     }
 
-    const credentials = await this.lockOmnilockSyncService.resolveCredentials();
+    const credentials =
+      await this.lockOmnilockPullStatusService.resolveCredentials();
 
     for (const lockSlot of incompleteBefore) {
       if (!lockSlot.lock) {
@@ -664,7 +665,7 @@ export class CreateAccessCredentialUseCase {
         `Re-enriching lock ${lockSlot.lock.id} (externalId=${lockSlot.lock.externalId}) before KEYCARD_OFFLINE UPSM.`,
       );
 
-      const synced = await this.lockOmnilockSyncService.syncLock(
+      const synced = await this.lockOmnilockPullStatusService.pullStatus(
         lockSlot.lock,
         credentials ?? undefined,
       );
