@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.10] 2026-09-11
+
+### Fixed
+
+- fix. KEYCARD_OFFLINE create: merge duplicate `keycardUpsmValue` blocks from feature/338 merge; `precomputedUpsm` fast path and UPSM-before-persist flow now share a single code path (`keyResult` set on first save).
+
 ## [1.5.9] 2026-09-11
 
 ### Added

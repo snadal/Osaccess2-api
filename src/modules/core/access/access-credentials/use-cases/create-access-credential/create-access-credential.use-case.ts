@@ -327,19 +327,24 @@ export class CreateAccessCredentialUseCase {
     if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
       await this.enrichIncompleteLocksForKeycardOffline(lockSlotsWithLock);
 
-      const upsmParams =
-        await this.getCardOsAccessCardUpsmParamsUseCase.execute({
-          lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
-          blackList:
-            keycardOfflineBlackList && keycardOfflineBlackList.length > 0
-              ? keycardOfflineBlackList
-              : undefined,
-          validFrom: accessPolicy.validFrom,
-          validTo: accessPolicy.validTo,
-          allowLockOut: true,
-          skipWarning: true,
-        });
-      keycardUpsmValue = JSON.stringify(upsmParams);
+      const providedUpsm = this.stringifyPrecomputedUpsm(precomputedUpsm);
+      if (providedUpsm) {
+        keycardUpsmValue = providedUpsm;
+      } else {
+        const upsmParams =
+          await this.getCardOsAccessCardUpsmParamsUseCase.execute({
+            lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
+            blackList:
+              keycardOfflineBlackList && keycardOfflineBlackList.length > 0
+                ? keycardOfflineBlackList
+                : undefined,
+            validFrom: accessPolicy.validFrom,
+            validTo: accessPolicy.validTo,
+            allowLockOut: true,
+            skipWarning: true,
+          });
+        keycardUpsmValue = JSON.stringify(upsmParams);
+      }
     }
 
     // Create and save AccessCredential
@@ -378,29 +383,6 @@ export class CreateAccessCredentialUseCase {
       operation: 'creating',
       logger: this.logger,
     });
-
-    let keycardUpsmValue: string | null = null;
-    if (type === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
-      const providedUpsm = this.stringifyPrecomputedUpsm(precomputedUpsm);
-      if (providedUpsm) {
-        keycardUpsmValue = providedUpsm;
-      } else {
-        const upsmParams =
-          await this.getCardOsAccessCardUpsmParamsUseCase.execute({
-            lockSlotIds: lockSlotsWithLock.map(lockSlot => lockSlot.id),
-            blackList:
-              keycardOfflineBlackList && keycardOfflineBlackList.length > 0
-                ? keycardOfflineBlackList
-                : undefined,
-            validFrom: accessPolicy.validFrom,
-            validTo: accessPolicy.validTo,
-            allowLockOut: true,
-            skipWarning: true,
-          });
-        keycardUpsmValue = JSON.stringify(upsmParams);
-      }
-      savedAccessCredential.keyResult = keycardUpsmValue;
-    }
 
     const keys: AccessKey[] = [];
     if (
