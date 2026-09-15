@@ -27,7 +27,7 @@ export class PullLocksStatusFromOmnilockController {
   @RequireRights('facilities.devices.sync')
   @ApiOperation({
     summary:
-      'Pull all locks status from Omnilock (metadata, battery, gateway coverage cache)',
+      'Pull all locks status from Omnilock (metadata, battery, gateway coverage cache). Removes local locks missing in Omnilock.',
   })
   @HttpCode(HttpStatus.OK)
   async pullLocksStatusFromOmnilock(): Promise<

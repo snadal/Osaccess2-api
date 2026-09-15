@@ -16,6 +16,8 @@ import { PullLockStatusFromOmnilockController } from 'src/modules/core/facilitie
 import { PullLockStatusFromOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/pull-lock-status-from-omnilock/pull-lock-status-from-omnilock.use-case';
 import { PullLocksStatusFromOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/pull-locks-status-from-omnilock/pull-locks-status-from-omnilock.controller';
 import { PullLocksStatusFromOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/pull-locks-status-from-omnilock/pull-locks-status-from-omnilock.use-case';
+import { ReconcileLocksWithOmnilockController } from 'src/modules/core/facilities/devices/locks/use-cases/reconcile-locks-with-omnilock/reconcile-locks-with-omnilock.controller';
+import { ReconcileLocksWithOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/reconcile-locks-with-omnilock/reconcile-locks-with-omnilock.use-case';
 import { UpdateLockController } from 'src/modules/core/facilities/devices/locks/use-cases/update-lock/update-lock.controller';
 import { UpdateLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/update-lock/update-lock.use-case';
 import { BuildingsModule } from 'src/modules/core/facilities/infrastructure/buildings/buildings.module';
@@ -27,6 +29,7 @@ import { RepositoryModule } from 'src/modules/repository/repository.module';
 import { ConsoleLoggerModule } from 'src/shared/logging/console-logger/console-logger.module';
 
 import { LockOmnilockPullStatusService } from './services/lock-omnilock-pull-status.service';
+import { LocksReconcileOnListThrottleService } from './services/locks-reconcile-on-list-throttle.service';
 
 @Module({
   imports: [
@@ -49,9 +52,11 @@ import { LockOmnilockPullStatusService } from './services/lock-omnilock-pull-sta
     MarkLockInitializationController,
     PullLockStatusFromOmnilockController,
     PullLocksStatusFromOmnilockController,
+    ReconcileLocksWithOmnilockController,
   ],
   providers: [
     LockOmnilockPullStatusService,
+    LocksReconcileOnListThrottleService,
     CreateLockUseCase,
     GetLockParamsUseCase,
     GetLockUseCase,
@@ -61,6 +66,7 @@ import { LockOmnilockPullStatusService } from './services/lock-omnilock-pull-sta
     MarkLockInitializationUseCase,
     PullLockStatusFromOmnilockUseCase,
     PullLocksStatusFromOmnilockUseCase,
+    ReconcileLocksWithOmnilockUseCase,
   ],
   exports: [
     LockOmnilockPullStatusService,
@@ -73,6 +79,7 @@ import { LockOmnilockPullStatusService } from './services/lock-omnilock-pull-sta
     MarkLockInitializationUseCase,
     PullLockStatusFromOmnilockUseCase,
     PullLocksStatusFromOmnilockUseCase,
+    ReconcileLocksWithOmnilockUseCase,
   ],
 })
 export class LocksModule {}

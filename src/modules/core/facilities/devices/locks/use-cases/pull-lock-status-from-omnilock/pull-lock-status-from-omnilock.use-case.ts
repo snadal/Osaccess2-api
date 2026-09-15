@@ -11,6 +11,10 @@ import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-
 
 import { PullLockStatusFromOmnilockDto } from './pull-lock-status-from-omnilock.dto';
 
+export type PullLockStatusFromOmnilockData = Lock & {
+  removedBecauseMissingInOmnilock?: boolean;
+};
+
 @Injectable({ scope: Scope.REQUEST })
 export class PullLockStatusFromOmnilockUseCase {
   constructor(
@@ -21,7 +25,7 @@ export class PullLockStatusFromOmnilockUseCase {
 
   async execute(
     pullLockStatusFromOmnilockDto: PullLockStatusFromOmnilockDto,
-  ): Promise<{ data: Lock }> {
+  ): Promise<{ data: PullLockStatusFromOmnilockData }> {
     // INPUT DESTRUCTURING
 
     const { id } = pullLockStatusFromOmnilockDto;
@@ -56,11 +60,24 @@ export class PullLockStatusFromOmnilockUseCase {
 
     // PULL OMNILOCK STATUS
 
-    const updatedLock =
-      await this.lockOmnilockPullStatusService.pullStatus(existingLock);
+    const result =
+      await this.lockOmnilockPullStatusService.pullStatusDetailed(
+        existingLock,
+      );
+
+    if (result.outcome === 'removedBecauseMissingInOmnilock') {
+      return {
+        data: {
+          ...existingLock,
+          isActive: false,
+          deletedAt: new Date(),
+          removedBecauseMissingInOmnilock: true,
+        },
+      };
+    }
 
     // RESPONSE
 
-    return { data: updatedLock };
+    return { data: result.lock };
   }
 }

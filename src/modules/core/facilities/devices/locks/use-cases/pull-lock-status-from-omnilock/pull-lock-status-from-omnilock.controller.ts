@@ -12,8 +12,10 @@ import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorat
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 import { CommonSingleResponseDto } from 'src/shared/common/dto';
 
-import { Lock } from '../../entities/lock.entity';
-import { PullLockStatusFromOmnilockUseCase } from './pull-lock-status-from-omnilock.use-case';
+import {
+  PullLockStatusFromOmnilockData,
+  PullLockStatusFromOmnilockUseCase,
+} from './pull-lock-status-from-omnilock.use-case';
 
 @SwaggerDecorator('Core - Locks')
 @Controller()
@@ -27,12 +29,12 @@ export class PullLockStatusFromOmnilockController {
   @RequireRights('facilities.devices.sync')
   @ApiOperation({
     summary:
-      'Pull one lock status from Omnilock (metadata, battery, gateway coverage cache)',
+      'Pull one lock status from Omnilock (metadata, battery, gateway coverage cache). Removes local lock if missing in Omnilock.',
   })
   @HttpCode(HttpStatus.OK)
   async pullLockStatusFromOmnilock(
     @Param('id', ParseIntPipe) id: number,
-  ): Promise<CommonSingleResponseDto<Lock>> {
+  ): Promise<CommonSingleResponseDto<PullLockStatusFromOmnilockData>> {
     return await this.pullLockStatusFromOmnilockUseCase.execute({ id });
   }
 }

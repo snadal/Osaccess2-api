@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- feature/344. **Locks — reconcile with Omnilock:** `POST /v1/locks/reconcile-with-omnilock` (`dryRun` optional) soft-deletes and unlinks local locks whose `externalId` is missing from Omnilock `lock/list`. Docs: [`docs/features/FEATURE_344_LOCKS_RECONCILE_WITH_OMNILOCK.md`](docs/features/FEATURE_344_LOCKS_RECONCILE_WITH_OMNILOCK.md).
+- feature/344. **Locks — pull-status missing lock:** Omnilock `lock/detail` “invalid/missing lock” → `DeleteLockUseCase` (single + bulk; bulk reports `removed`).
+- feature/344. **Locks — create MAC cleanup:** `POST /v1/locks` soft-deletes other active locks with the same MAC before linking the new one.
+
+### Changed
+
+- feature/344. **TEMPORARY — `GET /v1/locks`:** always runs reconcile best-effort (5 min throttle per tenant) before listing. **Retire in code** per FEATURE doc § Retirada (no env flag).
+
 ## [1.5.12] 2026-09-16
 
 ### Added

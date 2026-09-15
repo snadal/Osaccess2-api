@@ -1,6 +1,8 @@
-import { Injectable, Scope } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
 import { mapOmnilockLockDetailToLockPatch } from 'src/modules/core/facilities/devices/locks/shared/lock-omnilock-detail-map.util';
+import { isOmnilockLockMissingError } from 'src/modules/core/facilities/devices/locks/shared/omnilock-lock-missing.util';
+import { DeleteLockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/delete-lock/delete-lock.use-case';
 import {
   hasCoverageSignal,
   parseRawGatewayCoverage,
@@ -22,6 +24,15 @@ export type LockOmnilockPullStatusPatch = Partial<Lock> & {
   rawGatewayCoverageUpdatedAt?: Date;
 };
 
+export type LockOmnilockPullStatusResult =
+  | { outcome: 'updated'; lock: Lock }
+  | {
+      outcome: 'removedBecauseMissingInOmnilock';
+      lockId: number;
+      externalId: string | null;
+    }
+  | { outcome: 'unchanged'; lock: Lock };
+
 @Injectable({ scope: Scope.REQUEST })
 export class LockOmnilockPullStatusService {
   constructor(
@@ -30,31 +41,62 @@ export class LockOmnilockPullStatusService {
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockListGatewaysByLockUseCase: OmnilockListGatewaysByLockUseCase,
     private readonly omnilockGetLockDetailUseCase: OmnilockGetLockDetailUseCase,
+    @Inject(forwardRef(() => DeleteLockUseCase))
+    private readonly deleteLockUseCase: DeleteLockUseCase,
   ) {}
 
   async pullStatus(
     lock: Lock,
     credentials?: OmnilockCredentials,
   ): Promise<Lock> {
+    const result = await this.pullStatusDetailed(lock, credentials);
+    if (result.outcome === 'removedBecauseMissingInOmnilock') {
+      return { ...lock, isActive: false, deletedAt: new Date() };
+    }
+    return result.lock;
+  }
+
+  async pullStatusDetailed(
+    lock: Lock,
+    credentials?: OmnilockCredentials,
+  ): Promise<LockOmnilockPullStatusResult> {
     const resolvedCredentials =
       credentials ?? (await this.resolveCredentials());
     if (!resolvedCredentials) {
-      return lock;
+      return { outcome: 'unchanged', lock };
     }
 
     const omnilockLockId = this.resolveOmnilockLockId(lock);
     if (omnilockLockId === null) {
-      return lock;
+      return { outcome: 'unchanged', lock };
     }
+
+    let lockMissingInOmnilock = false;
 
     const patch = await this.fetchOmnilockStatusPatch(
       omnilockLockId,
       resolvedCredentials,
       lock,
+      missing => {
+        lockMissingInOmnilock = missing;
+      },
     );
 
+    if (lockMissingInOmnilock) {
+      this.logger.warn(
+        'LockOmnilockPullStatusService',
+        `Omnilock lock missing for local lock ${lock.id} (externalId ${lock.externalId}); soft-deleting and unlinking.`,
+      );
+      await this.deleteLockUseCase.execute({ id: lock.id });
+      return {
+        outcome: 'removedBecauseMissingInOmnilock',
+        lockId: lock.id,
+        externalId: lock.externalId ?? null,
+      };
+    }
+
     if (Object.keys(patch).length === 0) {
-      return lock;
+      return { outcome: 'unchanged', lock };
     }
 
     const lockRepository: Repository<Lock> =
@@ -62,7 +104,7 @@ export class LockOmnilockPullStatusService {
 
     await lockRepository.update(lock.id, patch);
 
-    return { ...lock, ...patch };
+    return { outcome: 'updated', lock: { ...lock, ...patch } };
   }
 
   async resolveCredentials(): Promise<OmnilockCredentials | null> {
@@ -114,6 +156,7 @@ export class LockOmnilockPullStatusService {
     omnilockLockId: number,
     credentials: OmnilockCredentials,
     lock: Lock,
+    onLockMissing?: (missing: boolean) => void,
   ): Promise<LockOmnilockPullStatusPatch> {
     const patch: LockOmnilockPullStatusPatch = {};
     const now = new Date();
@@ -135,6 +178,10 @@ export class LockOmnilockPullStatusService {
         patch.batteryUpdatedAt = now;
       }
     } catch (error) {
+      if (isOmnilockLockMissingError(error)) {
+        onLockMissing?.(true);
+        return {};
+      }
       this.logger.warn(
         'LockOmnilockPullStatusService',
         `Failed Omnilock lock/detail for lock ${lock.id}: ${JSON.stringify(error)}`,

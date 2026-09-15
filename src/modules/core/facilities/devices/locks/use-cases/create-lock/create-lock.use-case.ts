@@ -239,6 +239,12 @@ export class CreateLockUseCase {
       //createdLockModel.hasAccessKeyboard = lockDetails.accessKeyboard === 1;
     }
 
+    // Soft-delete other active locks with the same MAC (reinit of same hardware
+    // on another slot left zombies in plazaaragon: locks 4 and 10).
+    if (createdLockModel.macAddress) {
+      await this.deleteActiveLocksWithSameMac(createdLockModel.macAddress);
+    }
+
     // GET ACCESS_KEY FOR LOCK DATA only when needed:
     // - client didn't provide lockData
     // - manualExternalId was provided (so we can fetch lockData for that lock)
@@ -276,6 +282,39 @@ export class CreateLockUseCase {
     // RESPONSE
 
     return { data: savedLock };
+  }
+
+  private async deleteActiveLocksWithSameMac(macAddress: string): Promise<void> {
+    const normalizedMac = macAddress.trim().toUpperCase();
+    if (!normalizedMac) {
+      return;
+    }
+
+    const lockRepository: Repository<Lock> =
+      await this.repositoryService.getRepository(Lock);
+
+    const duplicates = await lockRepository
+      .createQueryBuilder('Lock')
+      .where('Lock.isActive = :isActive', { isActive: true })
+      .andWhere('UPPER(Lock.macAddress) = :mac', { mac: normalizedMac })
+      .getMany();
+
+    for (const duplicate of duplicates) {
+      this.logger.info(
+        'POST /locks',
+        `Deleting active lock ${duplicate.id} with duplicate MAC ${normalizedMac}.`,
+      );
+      try {
+        await this.deleteLockUseCase.execute({ id: duplicate.id });
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : 'Unknown delete error.';
+        this.logger.warn(
+          'POST /locks',
+          `Failed to delete duplicate-MAC lock ${duplicate.id}: ${message}`,
+        );
+      }
+    }
   }
 
   private resolveOmnilockErrorMessage(error: unknown): string {

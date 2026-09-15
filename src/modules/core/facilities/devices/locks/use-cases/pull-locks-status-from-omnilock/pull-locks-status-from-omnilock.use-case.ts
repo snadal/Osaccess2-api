@@ -12,6 +12,7 @@ export interface PullLocksStatusFromOmnilockData {
   synced: number;
   skipped: number;
   failed: number;
+  removed: number;
 }
 
 @Injectable({ scope: Scope.REQUEST })
@@ -54,6 +55,7 @@ export class PullLocksStatusFromOmnilockUseCase {
       synced: 0,
       skipped: 0,
       failed: 0,
+      removed: 0,
     };
 
     const credentials =
@@ -73,8 +75,18 @@ export class PullLocksStatusFromOmnilockUseCase {
       }
 
       try {
-        await this.lockOmnilockPullStatusService.pullStatus(lock, credentials);
-        result.synced += 1;
+        const pullResult =
+          await this.lockOmnilockPullStatusService.pullStatusDetailed(
+            lock,
+            credentials,
+          );
+        if (pullResult.outcome === 'removedBecauseMissingInOmnilock') {
+          result.removed += 1;
+        } else if (pullResult.outcome === 'updated') {
+          result.synced += 1;
+        } else {
+          result.skipped += 1;
+        }
       } catch (error) {
         result.failed += 1;
         this.logger.warn(

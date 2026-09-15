@@ -122,6 +122,7 @@ export const OMNILOCK_ERROR_CODES = {
     errcode: 20009,
     errmsg: 'invalid lockid',
     description: 'Invalid lock id',
+    i18n: 'Invalid lock id',
   },
   '30001': {
     errcode: 30001,

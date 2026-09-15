@@ -1,11 +1,14 @@
 import { Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
+import { LocksReconcileOnListThrottleService } from 'src/modules/core/facilities/devices/locks/services/locks-reconcile-on-list-throttle.service';
+import { ReconcileLocksWithOmnilockUseCase } from 'src/modules/core/facilities/devices/locks/use-cases/reconcile-locks-with-omnilock/reconcile-locks-with-omnilock.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { CommonListResponseDto } from 'src/shared/common/dto';
 import {
   COMMON_PAGINATION_ORDER_ENUM,
   COMMON_PAGINATION_SORT_ENUM,
 } from 'src/shared/common/dto/common-pagination.dto';
+import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
 import { buildListResponse, RepositoryUtils } from 'src/shared/common/utils';
 import { ConsoleLoggerService } from 'src/shared/logging/console-logger/console-logger.service';
 import { Repository } from 'typeorm';
@@ -17,6 +20,9 @@ export class ListLocksUseCase {
   constructor(
     private readonly repositoryService: RepositoryService,
     private readonly logger: ConsoleLoggerService,
+    private readonly requestContext: RequestContextService,
+    private readonly reconcileLocksWithOmnilockUseCase: ReconcileLocksWithOmnilockUseCase,
+    private readonly locksReconcileOnListThrottleService: LocksReconcileOnListThrottleService,
   ) {}
 
   async execute(
@@ -38,6 +44,10 @@ export class ListLocksUseCase {
       limit = 10,
       page = 1,
     } = listLocksDto;
+
+    // TEMPORARY — feature/344 reconcile-on-list (always on until removed in code)
+    // Remove after cleanup release: see docs/features/FEATURE_344_LOCKS_RECONCILE_WITH_OMNILOCK.md § Retirada
+    await this.maybeReconcileWithOmnilock();
 
     // REPOSITORY
 
@@ -163,5 +173,23 @@ export class ListLocksUseCase {
       sort,
       order,
     });
+  }
+
+  private async maybeReconcileWithOmnilock(): Promise<void> {
+    const tenantKey = this.requestContext.tenantId ?? '_unknown';
+    if (!this.locksReconcileOnListThrottleService.shouldRun(tenantKey)) {
+      return;
+    }
+
+    try {
+      await this.reconcileLocksWithOmnilockUseCase.execute({ dryRun: false });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unknown reconcile error.';
+      this.logger.warn(
+        'ListLocksUseCase',
+        `TEMPORARY reconcile-on-list failed (list continues): ${message}`,
+      );
+    }
   }
 }
