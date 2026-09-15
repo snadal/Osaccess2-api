@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.12] 2026-09-16
+
+### Added
+
+- feature/upk2-316. **Upkey — guest link landing page:** `GET /upkey/hotel/:token` sirve una landing HTML (200 `text/html; charset=utf-8`) con botón "Abrir en Upkey" (custom scheme `upkey://app/{token}`, intento automático silencioso vía iframe + botón manual) y enlaces fijos a las tiendas de Upkey2 (App Store `upkey-2/id6572281374`, Google Play `details?id=com.omnitecsystems.upkey2`).
+
+### Changed
+
+- feature/upk2-316. **Upkey — hotel guest link fallback:** `GET /upkey/hotel/:token` deja de responder 302 y sirve siempre la landing; las URLs de tienda están fijas en código y ya no se leen de settings.
+- feature/upk2-316. **Upkey — Android Digital Asset Links:** `GET /.well-known/assetlinks.json` agrega las huellas SHA-256 release local (`71:98:5A:E7:4F:F3:CA:B2:C2:37:56:45:9F:4E:D7:1B:E7:F9:4F:AF:9D:A3:19:A0:7A:9E:D7:10:11:8D:FC:BD`) y debug (`8C:BB:B2:01:7F:79:A2:43:A7:3E:53:7F:76:66:81:1F:F4:D1:BB:FE:75:4F:E7:36:68:4A:47:9A:9D:DB:22:11`) junto a la de producción (`C6:A8:3C:3D:6F:9E:A3:7A:07:83:43:6F:46:02:59:47:66:C5:C7:61:37:E3:73:53:AF:87:D3:55:C5:3D:70:D9`) para `com.omnitecsystems.upkey2`.
+
 ## [1.5.11] 2026-09-11
 
 ### Fixed
@@ -29,17 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - feature/338. Hotel check-in legacy path: when `hotelFastKeycardRecording` is off, `POST /check-in` remains unchanged (UID → persist → encode).
-
-## [UNRELEASED]
-
-### Added
-
-- feature/upk2-316. **Upkey — guest link landing page:** `GET /upkey/hotel/:token` sirve una landing HTML (200 `text/html; charset=utf-8`) con botón "Abrir en Upkey" (custom scheme `upkey://app/{token}`, intento automático silencioso vía iframe + botón manual) y enlaces fijos a las tiendas de Upkey2 (App Store `upkey-2/id6572281374`, Google Play `details?id=com.omnitecsystems.upkey2`).
-
-### Changed
-
-- feature/upk2-316. **Upkey — hotel guest link fallback:** `GET /upkey/hotel/:token` deja de responder 302 y sirve siempre la landing; las URLs de tienda están fijas en código y ya no se leen de settings.
-- feature/upk2-316. **Upkey — Android Digital Asset Links:** `GET /.well-known/assetlinks.json` agrega las huellas SHA-256 release local (`71:98:5A:E7:4F:F3:CA:B2:C2:37:56:45:9F:4E:D7:1B:E7:F9:4F:AF:9D:A3:19:A0:7A:9E:D7:10:11:8D:FC:BD`) y debug (`8C:BB:B2:01:7F:79:A2:43:A7:3E:53:7F:76:66:81:1F:F4:D1:BB:FE:75:4F:E7:36:68:4A:47:9A:9D:DB:22:11`) junto a la de producción (`C6:A8:3C:3D:6F:9E:A3:7A:07:83:43:6F:46:02:59:47:66:C5:C7:61:37:E3:73:53:AF:87:D3:55:C5:3D:70:D9`) para `com.omnitecsystems.upkey2`.
 
 ## [1.5.8] 08/09/2026
 

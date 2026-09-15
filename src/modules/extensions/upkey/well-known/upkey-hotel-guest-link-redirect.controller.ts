@@ -26,9 +26,7 @@ const UPKEY_ANDROID_STORE_URL =
 @SwaggerDecorator('Extensions - Upkey')
 @Controller({ path: 'upkey/hotel', version: VERSION_NEUTRAL })
 export class UpkeyHotelGuestLinkRedirectController {
-  constructor(
-    @Inject(REQUEST) private readonly request: Request,
-  ) {}
+  constructor(@Inject(REQUEST) private readonly request: Request) {}
 
   @SkipThrottle()
   @Public()
@@ -46,7 +44,9 @@ export class UpkeyHotelGuestLinkRedirectController {
     example: '00A-ADKV42A',
     description: 'Guest token `{tenantRef}-{policyCode}` (FEATURE_319)',
   })
-  @ApiOkResponse({ description: 'Upkey guest link landing with open-in-app button' })
+  @ApiOkResponse({
+    description: 'Upkey guest link landing with open-in-app button',
+  })
   async openGuestLinkPage(
     @Param('token') token: string,
     @Res() res: Response,
