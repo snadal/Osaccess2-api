@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.13] 2026-09-16
+
 ### Added
 
 - feature/344. **Locks — reconcile with Omnilock:** `POST /v1/locks/reconcile-with-omnilock` (`dryRun` optional) soft-deletes and unlinks local locks whose `externalId` is missing from Omnilock `lock/list`. Docs: [`docs/features/FEATURE_344_LOCKS_RECONCILE_WITH_OMNILOCK.md`](docs/features/FEATURE_344_LOCKS_RECONCILE_WITH_OMNILOCK.md).
