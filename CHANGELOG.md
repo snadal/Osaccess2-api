@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.14] 2026-09-16
+
+### Fixed
+
+- **Locks — boot crash:** `LocksReconcileOnListThrottleService` had an untyped constructor param that Nest tried to resolve as a dependency (`UnknownDependenciesException`) on startup. Marked `@Optional()` so the default TTL applies instead of failing DI resolution.
+
 ## [1.5.13] 2026-09-16
 
 ### Added
