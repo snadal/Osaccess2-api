@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 /**
  * TEMPORARY — feature/344 reconcile-on-list (always on until removed in code)
@@ -11,7 +11,7 @@ export class LocksReconcileOnListThrottleService {
   private readonly lastRunByTenant = new Map<string, number>();
   private readonly ttlMs: number;
 
-  constructor(ttlMs = 5 * 60 * 1000) {
+  constructor(@Optional() ttlMs = 5 * 60 * 1000) {
     this.ttlMs = ttlMs;
   }
 
