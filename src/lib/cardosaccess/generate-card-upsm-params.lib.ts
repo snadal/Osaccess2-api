@@ -107,6 +107,12 @@ export interface GenerateCardUpsmParamsInput {
   validFrom: Date;
   validTo: Date;
   allowLockOut: boolean;
+  /**
+   * Reuse a hotelInfo already produced in this request.
+   * getHotelInfo() embeds the current UTC minute, so a second call can sign
+   * a different blob. Edge sync must keep one blob for every lock of a date.
+   */
+  hotelInfo?: string;
 }
 
 // Nota: Validar que si existe building y/o floors, no puede haber lockSlots. (Por Zona/Piso o por Cerradura)
@@ -163,6 +169,7 @@ export function generateCardUpsmParams(
     validFrom,
     validTo,
     allowLockOut,
+    hotelInfo: requestedHotelInfo,
   } = input;
 
   validateDates(validFrom, validTo);
@@ -180,7 +187,9 @@ export function generateCardUpsmParams(
     normalizedBlackList.length,
   );
 
-  const { hotelInfo, icKey } = resolveHotelInfo(tenant);
+  const resolved = resolveHotelInfo(tenant);
+  const hotelInfo = requestedHotelInfo?.trim() || resolved.hotelInfo;
+  const icKey = resolved.icKey;
 
   return {
     useACR: '1',

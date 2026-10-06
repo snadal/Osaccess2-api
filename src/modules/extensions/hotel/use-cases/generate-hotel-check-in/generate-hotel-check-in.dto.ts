@@ -26,14 +26,14 @@ export class GenerateHotelCheckInDto {
   })
   @IsOptional()
   @IsEmail()
-  email: string;
+  email?: string;
 
   @ApiProperty({
     type: String,
   })
   @IsOptional()
   @IsString()
-  phoneNumber: string;
+  phoneNumber?: string;
 
   @ApiPropertyOptional({
     enum: LANG_ENUM,
