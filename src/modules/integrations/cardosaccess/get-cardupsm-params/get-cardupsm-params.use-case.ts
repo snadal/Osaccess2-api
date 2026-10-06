@@ -211,6 +211,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
           buildNo: entry.buildNo,
           floorNo: entry.floorNo,
           mac: entry.mac,
+          startDate: entry.startDate ?? null,
           endDate: entry.endDate,
           allowLockOut: entry.allowLockOut,
           timezoneRawOffset: entry.timezoneRawOffset,

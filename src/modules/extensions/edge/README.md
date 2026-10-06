@@ -39,6 +39,6 @@ El cliente manda `passcode` cuando entregó un PIN. El campo se acepta para que 
 
 ## Lo que este módulo no hace
 
-OSAccess 2 no recibe el tipo de tarjeta. Classic, Ultralight AES y DESFire comparten este camino. El UID de 7 bytes se reduce a 4 al dar de alta en Upkey y al casar la auditoría; el valor guardado sigue siendo el UID completo.
+OSAccess 2 no recibe el tipo de tarjeta. Classic, Ultralight AES y DESFire comparten este camino. La reducción del UID de 7 a 4 bytes no está en estos endpoints: va en `feature/648`. Hasta que esa rama esté desplegada, la reconciliación casa el UID tal como llega.
 
 El cliente `osaccess-edge` publicado responde `EDGE_NOT_YET_AVAILABLE_OSACCESS2` tras un login de OSAccess 2. Cuando se conecte, pedirá `GET /v1/extensions/edge/api-key` y llamará a estos endpoints.
