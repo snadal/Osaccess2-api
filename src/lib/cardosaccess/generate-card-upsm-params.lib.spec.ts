@@ -144,6 +144,20 @@ describe('generateCardUpsmParams — happy path', () => {
     expect(OmnitecEncryptor.encrypt).toHaveBeenCalled();
   });
 
+  it('omits startDate unless useCardOSAccess3GenerateSectorDataV2 is true', () => {
+    const withoutFlag = generateCardUpsmParams(makeInput());
+    expect(withoutFlag.upkeyList[0].list[0]).not.toHaveProperty('startDate');
+
+    const withFlag = generateCardUpsmParams(
+      makeInput({ useCardOSAccess3GenerateSectorDataV2: true }),
+    );
+    const entry = withFlag.upkeyList[0].list[0];
+    expect(entry.startDate).toBe(FUTURE_FROM.getTime());
+    expect(entry.signature).toBe(
+      `enc(HOTELINFO12AA:BB:CC:DD:EE:FF${entry.startDate}${entry.endDate}${entry.allowLockOut}${entry.timezoneRawOffset})`,
+    );
+  });
+
   it('reuses a provided hotelInfo in the header and in each lock signature', () => {
     const result = generateCardUpsmParams(makeInput({ hotelInfo: 'FROZEN' }));
     const entry = result.upkeyList[0].list[0];

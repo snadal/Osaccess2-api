@@ -263,6 +263,15 @@ export class UpdateSettingsDto {
   hotelFastKeycardRecording?: boolean;
 
   @ApiProperty({
+    type: Boolean,
+    required: false,
+  })
+  @IsOptional()
+  @Transform(({ value }) => ClassTransformerUtils.transformToBoolean(value))
+  @IsBoolean()
+  useCardOSAccess3GenerateSectorDataV2?: boolean;
+
+  @ApiProperty({
     type: Number,
     required: false,
   })

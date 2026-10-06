@@ -39,6 +39,8 @@ export interface EdgeSyncRoomInput {
 export interface EdgeOfflineSyncLockRow {
   mac: string;
   passcode: null;
+  /** Present only when useCardOSAccess3GenerateSectorDataV2 is on. */
+  startDate?: number;
   endDate: number;
   allowLockOut: 0 | 1;
   signature: string;

@@ -202,6 +202,8 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         validFrom,
         validTo,
         allowLockOut,
+        useCardOSAccess3GenerateSectorDataV2:
+          activeSettings.useCardOSAccess3GenerateSectorDataV2 === true,
       });
 
       const upkeyEntries =
