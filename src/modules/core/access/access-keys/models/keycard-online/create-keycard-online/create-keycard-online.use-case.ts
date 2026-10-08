@@ -10,6 +10,7 @@ import {
   AccessCredential,
 } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { GetAccessCredentialUseCase } from 'src/modules/core/access/access-credentials/use-cases/get-access-credential/get-access-credential.use-case';
+import { reduceStoredUidTo4Decimal } from 'src/modules/core/access/access-keys/shared/reduce-uid-to-4.util';
 import {
   LOCK_SLOT_ENTITY_INCLUDE_ENUM,
   LockSlot,
@@ -159,15 +160,25 @@ export class CreateKeycardOnlineUseCase {
 
     const { startDate, endDate } = validity;
 
+    let omnilockCardNumber: number;
+    try {
+      omnilockCardNumber = reduceStoredUidTo4Decimal(cardNumber);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : '';
+      throw new BadRequestException(
+        `cardNumber is not a valid card UID. ${detail}`.trim(),
+      );
+    }
+
     this.logger.debug(
       'CreateKeycardOnlineUseCase',
-      `Creating card on Omnilock with lock ID: ${externalId}, card UID: ${cardNumber}`,
+      `Creating card on Omnilock with lock ID: ${externalId}, card UID: ${cardNumber}, cardNumber: ${omnilockCardNumber}`,
     );
 
     try {
       const cardAddResponse = await this.omnilockCreateCardUseCase.execute({
         lockId: parseInt(externalId, 10),
-        cardNumber: parseInt(cardNumber, 10),
+        cardNumber: omnilockCardNumber,
         cardName: `${tenant.subdomain}-user-${ownerUser.id}`,
         startDate: startDate.toString(),
         endDate: endDate.toString(),

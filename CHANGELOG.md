@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- feature/648. **UID de 7 a 4 bytes:** el alta online, la búsqueda por UID y la auditoría IC usan la forma de 4 bytes (criterio AF170). `AccessKey.value` sigue siendo el UID completo. Un UID Classic de 4 bytes no cambia.
+
 ## [1.5.14] 2026-09-16
 
 ### Fixed

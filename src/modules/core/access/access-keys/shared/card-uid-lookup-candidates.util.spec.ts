@@ -24,4 +24,16 @@ describe('buildCardUidLookupCandidates', () => {
       expect.arrayContaining(['3A8B1AC6', '982194886']),
     );
   });
+
+  it('includes the 4-byte reduction of a 7-byte decimal UID', () => {
+    const candidates = buildCardUidLookupCandidates('1144738493519206');
+
+    expect(candidates).toEqual(
+      expect.arrayContaining([
+        '33486688',
+        '33486688'.toLowerCase(),
+        '860382856',
+      ]),
+    );
+  });
 });
