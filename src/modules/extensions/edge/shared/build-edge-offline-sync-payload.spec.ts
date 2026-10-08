@@ -101,6 +101,38 @@ describe('buildEdgeOfflineSyncPayload', () => {
     );
   });
 
+  it('adds startDate to the lock row only when the V2 flag is on', () => {
+    const input = {
+      dates: [OPEN_DATE],
+      timeZone: 'UTC',
+      timezoneRawOffset: 0,
+      hotelName: null,
+      cardEncoderSectors: 'SECTORS',
+      omnilockHotelData: '{}',
+      locks: [lock()],
+      rooms: [],
+    };
+
+    const off = buildEdgeOfflineSyncPayload(input, NOW);
+    expect(off.accessByDate[OPEN_DATE].locks[0]).not.toHaveProperty(
+      'startDate',
+    );
+
+    const on = buildEdgeOfflineSyncPayload(
+      { ...input, useCardOSAccess3GenerateSectorDataV2: true },
+      NOW,
+    );
+    const row = on.accessByDate[OPEN_DATE].locks[0];
+    const startDate = Date.parse('2030-06-14T00:00:00.000Z');
+    const endDate = Date.parse('2030-06-15T12:00:00.000Z');
+
+    expect(row.startDate).toBe(startDate);
+    expect(row.endDate).toBe(endDate);
+    expect(row.signature).toBe(
+      `enc(HOTELINFO23${row.mac}${startDate}${endDate}10)`,
+    );
+  });
+
   it('keeps a past checkout date with an empty lock list when another date is still open', () => {
     const payload = buildEdgeOfflineSyncPayload(
       {

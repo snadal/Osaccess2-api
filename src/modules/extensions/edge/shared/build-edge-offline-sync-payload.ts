@@ -26,6 +26,8 @@ export interface BuildEdgeOfflineSyncPayloadInput {
   hotelName: string | null;
   cardEncoderSectors: string;
   omnilockHotelData: string | object;
+  /** OSAccess 1 `useCardOSAccess3GenerateSectorDataV2`. Default false. */
+  useCardOSAccess3GenerateSectorDataV2?: boolean;
   locks: EdgeSyncLockInput[];
   rooms: EdgeSyncRoomInput[];
 }
@@ -160,6 +162,8 @@ export function buildEdgeOfflineSyncPayload(
             validTo: window.validTo,
             allowLockOut: !batch[0].isPrivate,
             hotelInfo: sharedHotelInfo,
+            useCardOSAccess3GenerateSectorDataV2:
+              input.useCardOSAccess3GenerateSectorDataV2 === true,
           });
           header ??= upsm;
           sharedHotelInfo ??= upsm.hotelInfo;
@@ -167,6 +171,9 @@ export function buildEdgeOfflineSyncPayload(
             signedByMac.set(entry.mac, {
               mac: entry.mac,
               passcode: null,
+              ...(entry.startDate !== undefined
+                ? { startDate: entry.startDate }
+                : {}),
               endDate: entry.endDate,
               allowLockOut: entry.allowLockOut,
               signature: entry.signature,

@@ -12,6 +12,7 @@ import { Feature302TenantMigratedAt1779800000000 } from './1779800000000-feature
 import { Feature360TenantOsadminTenantId1779900000000 } from './1779900000000-feature_360_tenant_osadmin_tenant_id';
 import { FeatureHotelFastKeycardRecording1780000000000 } from './1780000000000-feature_hotel_fast_keycard_recording';
 import { FeatureAccessCredentialConfirmationTimeMs1780100000000 } from './1780100000000-feature_access_credential_confirmation_time_ms';
+import { Feature650CardOsaccess3SectorDataV21780200000000 } from './1780200000000-feature_650_cardosaccess3_sector_data_v2';
 
 /**
  * Migrations registered explicitly so they always load in `nest start` /
@@ -30,4 +31,5 @@ export const migrations: NonNullable<DataSourceOptions['migrations']> = [
   Feature360TenantOsadminTenantId1779900000000,
   FeatureHotelFastKeycardRecording1780000000000,
   FeatureAccessCredentialConfirmationTimeMs1780100000000,
+  Feature650CardOsaccess3SectorDataV21780200000000,
 ];

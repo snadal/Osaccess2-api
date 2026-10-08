@@ -202,6 +202,8 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
         validFrom,
         validTo,
         allowLockOut,
+        useCardOSAccess3GenerateSectorDataV2:
+          activeSettings.useCardOSAccess3GenerateSectorDataV2 === true,
       });
 
       const upkeyEntries =
@@ -209,6 +211,7 @@ export class GetCardOsAccessCardUpsmParamsUseCase {
           buildNo: entry.buildNo,
           floorNo: entry.floorNo,
           mac: entry.mac,
+          startDate: entry.startDate ?? null,
           endDate: entry.endDate,
           allowLockOut: entry.allowLockOut,
           timezoneRawOffset: entry.timezoneRawOffset,

@@ -121,6 +121,39 @@ describe('mapEdgeHotelSnapshot', () => {
     expect(snapshot.timezoneOffsetConflict).toEqual([7_200_000, 3_600_000]);
   });
 
+  it('skips a lock on an inactive space, floor or building', () => {
+    const snapshot = mapEdgeHotelSnapshot([
+      slot(),
+      slot({
+        id: 2,
+        lock: {
+          externalId: 'ext-2',
+          macAddress: 'AA:BB:CC:DD:01:02',
+          timezoneOffset: 7_200_000,
+        },
+        space: { id: 11, code: 102, isActive: false },
+      }),
+      slot({
+        id: 3,
+        lock: {
+          externalId: 'ext-3',
+          macAddress: 'AA:BB:CC:DD:01:03',
+          timezoneOffset: 7_200_000,
+        },
+        space: {
+          id: 12,
+          code: 103,
+          floor: { floorNo: 1, isActive: false, building: { buildNo: 2 } },
+        },
+      }),
+    ]);
+
+    expect(snapshot.locks.map(lock => lock.macAddress)).toEqual([
+      'AA:BB:CC:DD:01:01',
+    ]);
+    expect(snapshot.rooms.map(room => room.id)).toEqual([10]);
+  });
+
   it('rejects a hotel with no signable lock', () => {
     expect(() =>
       mapEdgeHotelSnapshot([

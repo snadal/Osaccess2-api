@@ -26,6 +26,8 @@ export interface EdgeLockSlotSource {
       name?: string | null;
       description?: string | null;
       isPrivate?: boolean;
+      isActive?: boolean;
+      deletedAt?: Date | null;
       spaceGroups?: Array<{
         name: string;
         isActive?: boolean;
@@ -33,11 +35,19 @@ export interface EdgeLockSlotSource {
         spaces?: Array<{
           id: number;
           type: string;
+          isActive?: boolean;
+          deletedAt?: Date | null;
         }>;
       }>;
       floor?: {
         floorNo?: number | null;
-        building?: { buildNo?: number | null } | null;
+        isActive?: boolean;
+        deletedAt?: Date | null;
+        building?: {
+          buildNo?: number | null;
+          isActive?: boolean;
+          deletedAt?: Date | null;
+        } | null;
       } | null;
     } | null;
   } | null;
@@ -63,6 +73,13 @@ export function spaceCodeOf(space: {
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isOperational(entity: {
+  isActive?: boolean;
+  deletedAt?: Date | null;
+} | null | undefined): boolean {
+  return !!entity && entity.isActive !== false && !entity.deletedAt;
 }
 
 /**
@@ -111,6 +128,13 @@ export function mapEdgeHotelSnapshot(
       continue;
     }
     if (space.type !== ROOM && space.type !== COMMON_AREA) {
+      continue;
+    }
+    if (
+      !isOperational(space) ||
+      !isOperational(space.floor) ||
+      !isOperational(space.floor?.building)
+    ) {
       continue;
     }
 
@@ -183,7 +207,10 @@ export function mapEdgeHotelSnapshot(
         const lockMacs = [
           ...new Set(
             (group.spaces ?? [])
-              .filter(member => member.type === COMMON_AREA)
+              .filter(
+                member =>
+                  member.type === COMMON_AREA && isOperational(member),
+              )
               .flatMap(member => macsBySpaceId.get(String(member.id)) ?? []),
           ),
         ];

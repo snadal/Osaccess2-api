@@ -78,6 +78,7 @@ export enum EXTENSION_SETTINGS_ENTITY_FIELDS_ENUM {
   HOTEL_CHECK_IN_DEFAULT_RESERVATION_CHECK_OUT_TIME = 'hotelCheckInDefaultReservationCheckOutTime',
   HOTEL_CHECK_IN_SHOW_PASSCODES_AFTER_GENERATE = 'hotelCheckInShowPasscodesAfterGenerate',
   HOTEL_FAST_KEYCARD_RECORDING = 'hotelFastKeycardRecording',
+  USE_CARD_OSACCESS3_GENERATE_SECTOR_DATA_V2 = 'useCardOSAccess3GenerateSectorDataV2',
   HOTEL_CHECK_IN_GUEST_DIGITS_FOR_PASSCODE = 'hotelCheckInGuestDigitsForPasscode',
   // STAFF SETTINGS
   STAFF_MEMBER_DIGITS_FOR_PASSCODE = 'staffMemberDigitsForPasscode',
@@ -244,6 +245,16 @@ export class Settings {
     default: false,
   })
   hotelFastKeycardRecording: boolean;
+
+  // When true, card payloads include startDate and CardOSAccess3 encodes with
+  // GenerateSectorData_V2. Same flag as OSAccess 1. Requires new lock firmware.
+  @Column({
+    name: 'use_card_osaccess3_generate_sector_data_v2',
+    type: 'boolean',
+    nullable: false,
+    default: false,
+  })
+  useCardOSAccess3GenerateSectorDataV2: boolean;
 
   @Column({
     type: 'integer',

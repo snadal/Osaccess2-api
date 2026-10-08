@@ -65,6 +65,12 @@ export interface CardUpsmLockListEntry {
   buildNo: number;
   floorNo: number;
   mac: string;
+  /**
+   * Stay start (device epoch ms). Only present when
+   * `useCardOSAccess3GenerateSectorDataV2` is true. CardOSAccess3 treats its
+   * presence as firmware V2 and encodes with GenerateSectorData_V2.
+   */
+  startDate?: number;
   endDate: number;
   allowLockOut: 0 | 1;
   timezoneRawOffset: number;
@@ -107,6 +113,12 @@ export interface GenerateCardUpsmParamsInput {
   validFrom: Date;
   validTo: Date;
   allowLockOut: boolean;
+  /**
+   * Same flag as OSAccess 1 `config.useCardOSAccess3GenerateSectorDataV2`.
+   * When true, each lock row includes `startDate` (from `validFrom`) before
+   * `endDate` and the signature covers it. Default false: no `startDate`.
+   */
+  useCardOSAccess3GenerateSectorDataV2?: boolean;
   /**
    * Reuse a hotelInfo already produced in this request.
    * getHotelInfo() embeds the current UTC minute, so a second call can sign
@@ -169,6 +181,7 @@ export function generateCardUpsmParams(
     validFrom,
     validTo,
     allowLockOut,
+    useCardOSAccess3GenerateSectorDataV2,
     hotelInfo: requestedHotelInfo,
   } = input;
 
@@ -204,11 +217,13 @@ export function generateCardUpsmParams(
     upkeyList: buildUpkeyList(
       lockSlots,
       hotelInfo,
+      validFrom,
       validTo,
       allowLockOut ? 1 : 0,
       cardEncoderSectors,
       tenant.timeZone,
       normalizedBlackList,
+      useCardOSAccess3GenerateSectorDataV2 === true,
     ),
   };
 }
@@ -556,12 +571,22 @@ function resolveHotelInfo(tenant: CardUpsmTenant): {
 function buildUpkeyList(
   lockSlots: CardUpsmLockSlot[],
   hotelInfo: string,
+  validFrom: Date,
   validTo: Date,
   allowLockOut: 0 | 1,
   cardEncoderSectors: string,
-  timeZone?: string | null,
-  blackList: CardUpsmBlackListInputEntry[] = [],
+  timeZone: string | null | undefined,
+  blackList: CardUpsmBlackListInputEntry[],
+  includeStartDate: boolean,
 ): CardUpsmUpkeyListEntry[] {
+  let listStartDate: number | null = null;
+  if (includeStartDate) {
+    listStartDate = toExternalServiceEpochMs(validFrom, timeZone);
+    if (listStartDate === null) {
+      throw new CardUpsmParamsError('validFrom must be a valid date.');
+    }
+  }
+
   const listEndDate = toExternalServiceEpochMs(validTo, timeZone);
   if (listEndDate === null) {
     throw new CardUpsmParamsError('validTo must be a valid date.');
@@ -574,11 +599,14 @@ function buildUpkeyList(
       const buildNo = subSpace.space.floor.building.buildNo;
       const floorNo = subSpace.space.floor.floorNo;
 
+      // Field order before `signature` is what CardOSAccess concatenates.
+      // startDate sits between mac and endDate, and only when the V2 flag is on.
       return {
         hotelInfo,
         buildNo,
         floorNo,
         mac: lock.macAddress,
+        ...(listStartDate !== null ? { startDate: listStartDate } : {}),
         endDate: listEndDate,
         allowLockOut,
         timezoneRawOffset: lock.timezoneOffset,
@@ -587,6 +615,7 @@ function buildUpkeyList(
             buildNo +
             floorNo +
             lock.macAddress +
+            (listStartDate !== null ? String(listStartDate) : '') +
             listEndDate +
             allowLockOut +
             lock.timezoneOffset,

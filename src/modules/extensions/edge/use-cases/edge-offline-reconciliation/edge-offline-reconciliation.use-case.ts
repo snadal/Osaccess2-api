@@ -203,7 +203,7 @@ export class EdgeOfflineReconciliationUseCase {
   private async loadRooms(): Promise<Space[]> {
     const spaceRepository = await this.repositoryService.getRepository(Space);
     return spaceRepository.find({
-      where: { type: SPACE_ENTITY_TYPE_ENUM.ROOM },
+      where: { type: SPACE_ENTITY_TYPE_ENUM.ROOM, isActive: true },
     });
   }
 

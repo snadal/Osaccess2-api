@@ -11,7 +11,7 @@ Cada fecha pedida es un checkout. La ventana firmada va de las 00:00 locales del
 La firma sale de `generateCardUpsmParams`, el mismo encoder del check-in de hotel:
 
 - Cabecera y sectores: una vez por respuesta.
-- Cada cerradura: `hotelInfo`, `buildNo`, `floorNo`, `mac`, `endDate`, `allowLockOut`, `timezoneRawOffset`. Sin `startDate`: el contrato de Edge lo deja opcional y emitirlo cambia la grabación de todas las tarjetas a MIFARE V2 (decisión pendiente en TA-41 / #363).
+- Cada cerradura: `hotelInfo`, `buildNo`, `floorNo`, `mac`, `endDate`, `allowLockOut`, `timezoneRawOffset`. `startDate` solo si el ajuste `useCardOSAccess3GenerateSectorDataV2` está en true (el mismo flag que OSAccess 1, por defecto false). Con el flag apagado CardOSAccess3 no usa GenerateSectorData_V2.
 - `uidBase`: `useACR` + `hotelInfo` + `upkeySectors`. Sirve para `POST /card/uid`.
 
 `hotelInfo` lleva el minuto UTC en que se genera. El cliente pega un solo `hotelInfo` en todas las cerraduras de una fecha, así que las llamadas siguientes reutilizan el de la primera. Las cerraduras se firman en lotes de 40, separadas por `allowLockOut` (habitación privada = 0).
@@ -39,6 +39,6 @@ El cliente manda `passcode` cuando entregó un PIN. El campo se acepta para que 
 
 ## Lo que este módulo no hace
 
-OSAccess 2 no recibe el tipo de tarjeta. Classic, Ultralight AES y DESFire comparten este camino. El UID de 7 bytes se reduce a 4 al dar de alta en Upkey y al casar la auditoría; el valor guardado sigue siendo el UID completo.
+OSAccess 2 no recibe el tipo de tarjeta. Classic, Ultralight AES y DESFire comparten este camino. La reducción del UID de 7 a 4 bytes no está en estos endpoints: va en `feature/648`. Hasta que esa rama esté desplegada, la reconciliación casa el UID tal como llega.
 
 El cliente `osaccess-edge` publicado responde `EDGE_NOT_YET_AVAILABLE_OSACCESS2` tras un login de OSAccess 2. Cuando se conecte, pedirá `GET /v1/extensions/edge/api-key` y llamará a estos endpoints.

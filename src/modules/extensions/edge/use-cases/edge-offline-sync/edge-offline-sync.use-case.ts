@@ -73,6 +73,8 @@ export class EdgeOfflineSyncUseCase {
         hotelName: tenant.name || tenant.subdomain || null,
         cardEncoderSectors,
         omnilockHotelData: tenant.omnilockHotelData,
+        useCardOSAccess3GenerateSectorDataV2:
+          settings?.useCardOSAccess3GenerateSectorDataV2 === true,
         locks: snapshot.locks,
         rooms: snapshot.rooms,
       });
