@@ -144,6 +144,16 @@ describe('generateCardUpsmParams — happy path', () => {
     expect(OmnitecEncryptor.encrypt).toHaveBeenCalled();
   });
 
+  it('reuses a provided hotelInfo in the header and in each lock signature', () => {
+    const result = generateCardUpsmParams(makeInput({ hotelInfo: 'FROZEN' }));
+    const entry = result.upkeyList[0].list[0];
+
+    expect(result.hotelInfo).toBe('FROZEN');
+    expect(entry.hotelInfo).toBe('FROZEN');
+    expect(result.signature).toBe('enc(1FROZENSECTORSenc(ICKEY))');
+    expect(entry.signature).toContain('FROZEN');
+  });
+
   it('does not include blackList when blackList is omitted', () => {
     const result = generateCardUpsmParams(makeInput());
     expect(result.upkeyList[0].blackList).toBeUndefined();
