@@ -5,6 +5,7 @@ import {
   ACCESS_KEY_ENTITY_INCLUDE_ENUM,
   AccessKey,
 } from 'src/modules/core/access/access-keys/entities/access-key.entity';
+import { LookupAccessKeyByCardUidService } from 'src/modules/core/access/access-keys/shared/lookup-access-key-by-card-uid.service';
 import { GetAccessKeyUseCase } from 'src/modules/core/access/access-keys/use-cases/get-access-key/get-access-key.use-case';
 import {
   Lock,
@@ -30,6 +31,7 @@ export class CreateLockSlotRecordUseCase {
     private readonly logger: ConsoleLoggerService,
     private readonly getLockUseCase: GetLockUseCase,
     private readonly getAccessKeyUseCase: GetAccessKeyUseCase,
+    private readonly lookupAccessKeyByCardUidService: LookupAccessKeyByCardUidService,
     private readonly getUserUseCase: GetUserUseCase,
   ) {}
 
@@ -196,6 +198,14 @@ export class CreateLockSlotRecordUseCase {
   ): Promise<AccessKey | null> {
     if (!keyType || !keyboardPwd || keyboardPwd === '0') {
       return null;
+    }
+
+    if (keyType === ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE) {
+      // Lock history reports the 4-byte UID. Stored DESFire / Ultralight AES
+      // values stay at 7 bytes; lookup reduces them (AF170).
+      return this.lookupAccessKeyByCardUidService.findByCardUid({
+        cardUid: keyboardPwd,
+      });
     }
 
     const pinCodeTypes = [

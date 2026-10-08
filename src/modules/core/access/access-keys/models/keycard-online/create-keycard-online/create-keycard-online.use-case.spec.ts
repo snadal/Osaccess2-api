@@ -140,4 +140,48 @@ describe('CreateKeycardOnlineUseCase', () => {
     );
     expect(result.data).toEqual({ cardId: 5555 });
   });
+
+  it('sends Upkey the 4-byte reduction of a 7-byte UID', async () => {
+    const omnilockCreateCardUseCase = {
+      execute: jest.fn().mockResolvedValue({ data: { cardId: 5555 } }),
+    };
+    const useCase = new CreateKeycardOnlineUseCase(
+      { tenant: { subdomain: 'hotel' } } as any,
+      {
+        execute: jest.fn().mockResolvedValue({
+          data: {
+            id: 5,
+            validFrom: VALID_FROM,
+            validTo: VALID_TO,
+            accessPolicy: { ownerId: 2 },
+          },
+        }),
+      } as any,
+      { execute: jest.fn().mockResolvedValue({ data: { id: 2 } }) } as any,
+      {
+        execute: jest.fn().mockResolvedValue({
+          data: {
+            id: 99,
+            isActive: true,
+            lockId: 7,
+            lock: { id: 7, externalId: '12345' },
+          },
+        }),
+      } as any,
+      omnilockCreateCardUseCase as any,
+      mockLogger,
+    );
+
+    await useCase.execute({
+      accessCredentialId: 5,
+      lockSlotId: 99,
+      cardNumber: '1144738493519206',
+    });
+
+    expect(omnilockCreateCardUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cardNumber: 860382856,
+      }),
+    );
+  });
 });
