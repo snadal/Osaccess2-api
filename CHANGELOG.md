@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- feature/650. **startDate solo con el flag V2:** `useCardOSAccess3GenerateSectorDataV2`, apagado por defecto, con migración. En true, la grabación de hotel y el sync de Edge incluyen `startDate`. Hace falta el interruptor de osaccess2-web `feature/650`.
+
+### Changed
+
+- feature/650. **Edge offline-sync:** no firma un espacio, planta o edificio inactivo.
+
 ## [1.5.14] 2026-09-16
 
 ### Fixed
