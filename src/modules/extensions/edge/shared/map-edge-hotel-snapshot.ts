@@ -75,10 +75,15 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
-function isOperational(entity: {
-  isActive?: boolean;
-  deletedAt?: Date | null;
-} | null | undefined): boolean {
+function isOperational(
+  entity:
+    | {
+        isActive?: boolean;
+        deletedAt?: Date | null;
+      }
+    | null
+    | undefined,
+): boolean {
   return !!entity && entity.isActive !== false && !entity.deletedAt;
 }
 
@@ -208,8 +213,7 @@ export function mapEdgeHotelSnapshot(
           ...new Set(
             (group.spaces ?? [])
               .filter(
-                member =>
-                  member.type === COMMON_AREA && isOperational(member),
+                member => member.type === COMMON_AREA && isOperational(member),
               )
               .flatMap(member => macsBySpaceId.get(String(member.id)) ?? []),
           ),

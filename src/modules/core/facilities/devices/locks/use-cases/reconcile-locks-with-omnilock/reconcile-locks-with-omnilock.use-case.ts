@@ -59,11 +59,10 @@ export class ReconcileLocksWithOmnilockUseCase {
     queryBuilder.andWhere('Lock.externalId IS NOT NULL');
     queryBuilder.andWhere("TRIM(Lock.externalId) <> ''");
 
-    const [localLocks] =
-      await RepositoryUtils.getEntitiesByQueryBuilder<Lock>({
-        queryBuilder,
-        logger: this.logger,
-      });
+    const [localLocks] = await RepositoryUtils.getEntitiesByQueryBuilder<Lock>({
+      queryBuilder,
+      logger: this.logger,
+    });
 
     let credentials: {
       omnilockClientId: string;

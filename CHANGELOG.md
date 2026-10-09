@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.15] 2026-10-09
+
 ### Added
 
 - feature/649. **Edge offline-sync y offline-reconciliation:** `POST /v1/extensions/edge/offline-sync` y `POST /v1/extensions/edge/offline-reconciliation` (misma auth que incidence-reports). El sync no envía `startDate`. El PIN del cliente se acepta y no se guarda.

@@ -61,9 +61,7 @@ export class PullLockStatusFromOmnilockUseCase {
     // PULL OMNILOCK STATUS
 
     const result =
-      await this.lockOmnilockPullStatusService.pullStatusDetailed(
-        existingLock,
-      );
+      await this.lockOmnilockPullStatusService.pullStatusDetailed(existingLock);
 
     if (result.outcome === 'removedBecauseMissingInOmnilock') {
       return {

@@ -94,7 +94,11 @@ describe('ReconcileLocksWithOmnilockUseCase', () => {
     });
     (fetchAllOmnilockLocks as jest.Mock).mockResolvedValue([
       { lockId: 8318744, lockMac: '5F:63:8A:2E:63:21', lockAlias: 'kept' },
-      { lockId: 8318745, lockMac: 'C1:ED:E7:27:D1:70', lockAlias: 'only-remote' },
+      {
+        lockId: 8318745,
+        lockMac: 'C1:ED:E7:27:D1:70',
+        lockAlias: 'only-remote',
+      },
     ]);
   });
 

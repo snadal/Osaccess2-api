@@ -284,7 +284,9 @@ export class CreateLockUseCase {
     return { data: savedLock };
   }
 
-  private async deleteActiveLocksWithSameMac(macAddress: string): Promise<void> {
+  private async deleteActiveLocksWithSameMac(
+    macAddress: string,
+  ): Promise<void> {
     const normalizedMac = macAddress.trim().toUpperCase();
     if (!normalizedMac) {
       return;

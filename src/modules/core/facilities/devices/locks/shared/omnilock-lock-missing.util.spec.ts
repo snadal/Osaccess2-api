@@ -1,4 +1,5 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+
 import { isOmnilockLockMissingError } from './omnilock-lock-missing.util';
 
 describe('isOmnilockLockMissingError', () => {
