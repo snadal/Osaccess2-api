@@ -3,7 +3,10 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 
-import { EdgeOfflineReconciliationUseCase } from './edge-offline-reconciliation.use-case';
+import {
+  EdgeOfflineReconciliationUseCase,
+  isEdgeCodeUniqueViolation,
+} from './edge-offline-reconciliation.use-case';
 
 function buildUseCase(options?: {
   existingPolicy?: { id: number } | null;
@@ -139,6 +142,59 @@ describe('EdgeOfflineReconciliationUseCase', () => {
 
     expect(result.processed.cardEvents).toBe(0);
     expect(generate).not.toHaveBeenCalled();
+  });
+
+  it('treats a concurrent insert of the same edge code as already applied', async () => {
+    const violation = {
+      driverError: {
+        code: '23505',
+        constraint: 'UQ_access_policies_edge_code',
+      },
+    };
+    expect(isEdgeCodeUniqueViolation(violation)).toBe(true);
+    expect(isEdgeCodeUniqueViolation(new Error('other'))).toBe(false);
+
+    const { useCase, generate } = buildUseCase();
+    generate.mockRejectedValueOnce(violation);
+
+    const result = await useCase.execute({
+      passcodeEvents: [
+        {
+          roomCode: '101',
+          date: '2026-10-20',
+          recordedAt: '2026-10-19T13:22:00.000Z',
+        },
+        {
+          roomCode: '101',
+          date: '2026-10-20',
+          recordedAt: '2026-10-19T13:23:00.000Z',
+        },
+      ],
+    });
+
+    expect(result.processed.passcodeEvents).toBe(1);
+    expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not swallow a unique violation on another constraint', async () => {
+    const { useCase, generate } = buildUseCase();
+    const violation = {
+      driverError: { code: '23505', constraint: 'other_constraint' },
+    };
+    generate.mockRejectedValueOnce(violation);
+
+    await expect(
+      useCase.execute({
+        passcodeEvents: [
+          {
+            roomCode: '101',
+            date: '2026-10-20',
+            recordedAt: '2026-10-19T13:22:00.000Z',
+          },
+        ],
+      }),
+    ).rejects.toBe(violation);
+    expect(generate).toHaveBeenCalledTimes(1);
   });
 
   it('stops the batch when the room does not exist', async () => {
