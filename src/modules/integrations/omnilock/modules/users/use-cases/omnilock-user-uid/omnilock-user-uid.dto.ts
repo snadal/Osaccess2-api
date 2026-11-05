@@ -6,6 +6,7 @@ import { OmnilockHttpClientResponseDto } from '../../../../shared/omnilock-http-
 export class OmnilockUserUidDto {
   @ApiPropertyOptional({
     description: 'Omnilock client ID',
+    example: '1234567890',
   })
   @IsOptional()
   @IsString()
@@ -13,13 +14,15 @@ export class OmnilockUserUidDto {
 
   @ApiPropertyOptional({
     description: 'Omnilock client secret',
+    example: '1234567890',
   })
   @IsOptional()
   @IsString()
   clientSecret?: string;
 
   @ApiPropertyOptional({
-    description: 'Omnilock token',
+    description: 'Omnilock access token',
+    example: '1234567890',
   })
   @IsOptional()
   @IsString()
@@ -28,12 +31,12 @@ export class OmnilockUserUidDto {
 
 export interface OmnilockUserUidResponseDto
   extends OmnilockHttpClientResponseDto {
-  uid?: string;
+  uid?: number;
 }
 
 // Success response example:
 /*
 {
-  "uid": "1234567890"
+  "uid": 15175773
 }
 */

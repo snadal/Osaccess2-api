@@ -434,7 +434,7 @@ El interceptor HTTP **no** registra peticiones a `/health`, `/metrics`, `/.well-
 
 ### 2.2 Upkey well-known (App Links / Universal Links)
 
-Vive en `UpkeyExtensionModule` (`src/modules/extensions/upkey/well-known/`). `VERSION_NEUTRAL` (sin `/v1`). Público, sin autenticación ni tenant. JSON crudo (sin envelope `{ data, meta, traceId }`). `GET /upkey/hotel/:token` es 302 a tienda (sin envelope). El segmento `hotel` es el canal; un token staff futuro iría en `/upkey/staff/:token`. Docs: [`FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md`](docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md).
+Vive en `UpkeyExtensionModule` (`src/modules/extensions/upkey/well-known/`). `VERSION_NEUTRAL` (sin `/v1`). Público, sin autenticación ni tenant. JSON crudo (sin envelope `{ data, meta, traceId }`). `GET /upkey/hotel/:token` es 302 a tienda (sin envelope). El segmento `hotel` es el canal; un token staff futuro iría en `/upkey/staff/:token`. Docs: [`FEATURE_360.md`](changes/FEATURE_360.md).
 
 | Endpoint | Plataforma |
 |----------|------------|

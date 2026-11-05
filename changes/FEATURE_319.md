@@ -131,7 +131,7 @@ Staff = **two** calls (login + `/me`). Staff may send subdomain (`demo`) or deci
 
 Do **not** put `00A` in `x-tenant-id`: that is not digits-only, so OS Access would treat it as a subdomain. `010` is also ambiguous (decimal 10 vs base-36 36) — another reason the header is always the decoded integer.
 
-The hotel `MOBILE_KEY` email can wrap this token in a Universal Link (`https://api.osaccess.cloud/upkey/hotel/00A-XKV98C`). See [`FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md`](FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md).
+The hotel `MOBILE_KEY` email can wrap this token in a Universal Link (`https://api.osaccess.cloud/upkey/hotel/00A-XKV98C`). See [`FEATURE_360.md`](FEATURE_360.md).
 
 ---
 

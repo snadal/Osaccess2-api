@@ -98,7 +98,7 @@ AppModule
 
 Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para documentación técnica completa.
 
-Flujo público de reserva huésped (código + apertura remota): [guest-reservations/GUEST-RESERVATIONS.md](./src/modules/extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md). Enlace de la app Upkey: [`FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md`](./docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md) (`GET /upkey/hotel/:token`).
+Flujo público de reserva huésped (código + apertura remota): [guest-reservations/GUEST-RESERVATIONS.md](./src/modules/extensions/hotel/guest-reservations/GUEST-RESERVATIONS.md). Enlace de la app Upkey: [`FEATURE_360.md`](./changes/FEATURE_360.md) (`GET /upkey/hotel/:token`).
 
 #### **Core Module** (`src/modules/core/`)
 

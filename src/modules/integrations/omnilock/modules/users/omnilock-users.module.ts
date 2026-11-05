@@ -10,11 +10,6 @@ import { OmnilockUserUidUseCase } from './use-cases/omnilock-user-uid/omnilock-u
 
 @Module({
   imports: [OmnilockSharedModule],
-  // controllers: [
-  //   OmnilockCreateUserController,
-  //   OmnilockDeleteUserController,
-  //   OmnilockUserUidController,
-  // ],
   controllers: [],
   providers: [
     OmnilockCreateUserUseCase,

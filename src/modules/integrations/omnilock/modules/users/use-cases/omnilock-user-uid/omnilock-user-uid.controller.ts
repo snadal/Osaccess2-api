@@ -1,4 +1,6 @@
 import { Controller, Get, Query, Version } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { RequireRights } from 'src/shared/auth/decorators/require-rights.decorator';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import {
@@ -16,6 +18,12 @@ export class OmnilockUserUidController {
 
   @Get('integrations/omnilock/user/uid')
   @Version('1')
+  @RequireRights('debugTools.omnilock.list')
+  @ApiOperation({
+    summary: 'Get Omnilock user uid (Root only)',
+    description:
+      'Proxies Omnilock GET user/uid. Query: optional `clientId`, `clientSecret`, `token`. Uses tenant credentials when omitted.',
+  })
   async omnilockUserUid(
     @Query() omnilockUserUidDto: OmnilockUserUidDto,
   ): Promise<{ data: OmnilockUserUidResponseDto }> {

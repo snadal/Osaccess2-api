@@ -99,7 +99,7 @@ Code markers:
 
 ```ts
 // TEMPORARY — feature/344 reconcile-on-list (always on until removed in code)
-// Remove after cleanup release: see docs/features/FEATURE_344_LOCKS_RECONCILE_WITH_OMNILOCK.md § Retirada
+// Remove after cleanup release: see changes/FEATURE_344.md § Retirada
 ```
 
 ### Retirada (siguiente release / parque limpio)

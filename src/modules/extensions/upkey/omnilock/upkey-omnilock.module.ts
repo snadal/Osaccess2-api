@@ -5,6 +5,7 @@ import { UpkeyOmnilockClientsModule } from './clients/upkey-omnilock-clients.mod
 import { UpkeyOmnilockGatewaysModule } from './gateways/upkey-omnilock-gateways.module';
 import { UpkeyOmnilockLocksModule } from './locks/upkey-omnilock-locks.module';
 import { UpkeyOmnilockPasswordsModule } from './passwords/upkey-omnilock-passwords.module';
+import { UpkeyOmnilockUsersModule } from './users/upkey-omnilock-users.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { UpkeyOmnilockPasswordsModule } from './passwords/upkey-omnilock-passwor
     UpkeyOmnilockGatewaysModule,
     UpkeyOmnilockCardsModule,
     UpkeyOmnilockClientsModule,
+    UpkeyOmnilockUsersModule,
   ],
   exports: [
     UpkeyOmnilockLocksModule,
@@ -20,6 +22,7 @@ import { UpkeyOmnilockPasswordsModule } from './passwords/upkey-omnilock-passwor
     UpkeyOmnilockGatewaysModule,
     UpkeyOmnilockCardsModule,
     UpkeyOmnilockClientsModule,
+    UpkeyOmnilockUsersModule,
   ],
 })
 export class UpkeyOmnilockModule {}

@@ -84,7 +84,7 @@ El check-in (`generate-hotel-check-in`) crea huésped, política reservada (`isR
 
 ## Web (osaccess2-web)
 
-SPA pública: `/reservation` y `/reservation/:code`. El cliente acepta el token Upkey `{tenantRef}-{policyCode}` (`00A-ADKV42A`): llama a estos endpoints con el **código de política** y `x-tenant-id` decimal (`10`). El `webAppUrl` del email abre `/reservation/:code` sin formulario. Enlace de la app (otro host): [`FEATURE_360`](../../../../../docs/features/FEATURE_360_UPKEY_HOTEL_GUEST_LINK.md) (`GET /upkey/hotel/:token`). UI: [`GUEST-RESERVATION.md`](../../../../../../osaccess2-web/src/modules/hotel/GUEST-RESERVATION.md).
+SPA pública: `/reservation` y `/reservation/:code`. El cliente acepta el token Upkey `{tenantRef}-{policyCode}` (`00A-ADKV42A`): llama a estos endpoints con el **código de política** y `x-tenant-id` decimal (`10`). El `webAppUrl` del email abre `/reservation/:code` sin formulario. Enlace de la app (otro host): [`FEATURE_360`](../../../../../changes/FEATURE_360.md) (`GET /upkey/hotel/:token`). UI: [`GUEST-RESERVATION.md`](../../../../../../osaccess2-web/src/modules/hotel/GUEST-RESERVATION.md).
 
 ## Errores habituales
 
