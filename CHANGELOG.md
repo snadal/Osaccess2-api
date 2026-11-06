@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - redmine/808. **Upkey — UID de usuario Omnilock:** `GET /v1/extensions/upkey/omnilock/user/uid` (`@UpkeyAuth()`). Login del tenant y proxy a Omnilock `GET /api/user/uid`. La respuesta es `{ data: { uid } }`, con `uid` numérico. El controlador de integraciones no se registra. Decisiones: [`changes/REDMINE_808.md`](changes/REDMINE_808.md).
+- redmine/808. **Upkey — contraseña MD5 del solicitante:** `GET /v1/extensions/upkey/users/me/password` (`@UpkeyAuth()`). Devuelve el MD5 hex de `user.omnilockPassword`. No hay ruta en integraciones y no sale el texto plano. Decisiones: [`changes/REDMINE_808.md`](changes/REDMINE_808.md).
 
 ## [1.5.15] 2026-10-09
 
