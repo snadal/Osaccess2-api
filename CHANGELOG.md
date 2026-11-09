@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- feature/763. **Edge, clave única de reconciliación:** índice único de `access_policies.code` cuando empieza por `edge:`, con migración. Una inserción concurrente de la misma clave cuenta como ya aplicada. Un evento con habitación desconocida sigue respondiendo 422; el cliente osaccess-edge (CardOSAccess 3.0.135) parte el lote y sigue con el resto.
+- feature/763. **Edge, clave única de reconciliación:** índice único de `access_policy.code` cuando empieza por `edge:`, con migración. Una inserción concurrente de la misma clave cuenta como ya aplicada. Un evento con habitación desconocida sigue respondiendo 422; el cliente osaccess-edge (CardOSAccess 3.0.135) parte el lote y sigue con el resto.
 
 ## [1.5.17] 2026-11-11
 

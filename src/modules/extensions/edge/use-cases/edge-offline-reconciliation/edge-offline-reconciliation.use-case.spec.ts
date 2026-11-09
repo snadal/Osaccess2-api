@@ -148,7 +148,7 @@ describe('EdgeOfflineReconciliationUseCase', () => {
     const violation = {
       driverError: {
         code: '23505',
-        constraint: 'UQ_access_policies_edge_code',
+        constraint: 'UQ_access_policy_edge_code',
       },
     };
     expect(isEdgeCodeUniqueViolation(violation)).toBe(true);

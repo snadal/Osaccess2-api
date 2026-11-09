@@ -65,7 +65,7 @@ export enum ACCESS_POLICY_ENTITY_INCLUDE_ENUM {
 
 /** Live edge reconciliation keys. Other reservation codes stay nullable and non-unique. */
 export const EDGE_ACCESS_POLICY_CODE_UNIQUE_INDEX =
-  'UQ_access_policies_edge_code';
+  'UQ_access_policy_edge_code';
 
 @Index(EDGE_ACCESS_POLICY_CODE_UNIQUE_INDEX, ['code'], {
   unique: true,
