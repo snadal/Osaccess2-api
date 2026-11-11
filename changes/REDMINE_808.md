@@ -10,11 +10,11 @@ El caso de uso de Omnilock ya existía y no estaba publicado. Sigue así. Quien 
 
 | Método y camino | Quién lo llama |
 | --- | --- |
-| `GET /v1/extensions/upkey/omnilock/user/uid` | Upkey. Misma auth que el resto de esa extensión: `x-tenant-id`, JWT o `x-api-key`, y `x-upkey-api-key` |
-| `GET /v1/extensions/upkey/users/me/password` | Upkey. La misma auth. Solo el usuario que llama |
+| `GET /v1/extensions/upkey/omnilock/user/uid` | Upkey. `x-tenant-id` y `x-upkey-api-key`. Sin JWT ni `x-api-key` de usuario |
+| `GET /v1/extensions/upkey/omnilock/user/password` | Upkey. La misma auth. MD5 de la contraseña maestra del tenant |
 | `GET /v1/integrations/omnilock/user/uid` | Nadie. El controlador existe y el módulo lo deja comentado, igual que el alta y el borrado de usuario |
 
-Upkey no manda query. El login del tenant aporta `clientId`, `clientSecret` y `token`.
+Upkey no manda query ni token de usuario. Las dos respuestas son las de la cuenta maestra de esa instancia: el mismo `uid` y el mismo MD5 para cualquier llamada de ese tenant.
 
 ## Cómo sale la llamada
 
@@ -26,11 +26,11 @@ OSAccess envuelve el cuerpo de RentAndPass. `uid` es número.
 { "data": { "uid": 15175773 } }
 ```
 
-## Contraseña del solicitante
+## Contraseña maestra
 
-`GET /v1/extensions/upkey/users/me/password` no llama a RentAndPass. Lee `omnilockPassword` del usuario autenticado y devuelve su MD5 en hex. La contraseña de OSAccess no sirve: está en bcrypt y no se puede pasar a MD5.
+`GET /v1/extensions/upkey/omnilock/user/password` no llama a RentAndPass. Lee `omnilockPassword` del tenant (la cuenta maestra) y devuelve su MD5 en hex. No usa la contraseña del usuario del token ni el hash bcrypt de OSAccess.
 
-Hace falta la misma auth de Upkey. Sin `omnilockPassword`, la respuesta es 422. El texto plano no sale.
+Sin contraseña maestra en el tenant, la respuesta es 400. El texto plano no sale. `GET /v1/extensions/upkey/users/me/password` ya no existe.
 
 ```json
 { "data": { "password": "e10adc3949ba59abbe56e057f20f883e" } }
@@ -45,5 +45,7 @@ Ese valor es el MD5 de `123456`.
 | Registrar el controlador de `integrations/omnilock/user/uid` | Publica el proxy fuera de Upkey. El módulo lo deja comentado a propósito |
 | Pedir `clientId`, `clientSecret` o `token` a Upkey | Esas tres salen del tenant. Upkey no las conoce |
 | Tratar `uid` como texto | RentAndPass lo manda como número |
-| Devolver `omnilockPassword` en claro, o el hash bcrypt de OSAccess | La ruta de contraseña solo sale el MD5 hex de `omnilockPassword` |
-| Publicar la contraseña en `integrations/omnilock` | No hay controlador ahí. Solo Upkey, y solo del usuario autenticado |
+| Devolver la contraseña del usuario del token, o el hash bcrypt de OSAccess | Las dos rutas usan la cuenta maestra del tenant |
+| Pedir JWT o `x-api-key` de usuario | Basta `x-tenant-id` y `x-upkey-api-key` |
+| Devolver la contraseña maestra en claro | Solo sale el MD5 hex |
+| Publicar la contraseña en `integrations/omnilock` | No hay controlador ahí. Solo Upkey |

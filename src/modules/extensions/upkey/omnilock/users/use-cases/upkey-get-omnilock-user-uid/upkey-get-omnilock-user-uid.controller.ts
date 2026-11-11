@@ -1,12 +1,12 @@
 import { Controller, Get, Version } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { UpkeyAuth } from 'src/shared/auth/decorators';
+import { UpkeyGuestAuth } from 'src/shared/auth/decorators';
 import { SwaggerDecorator } from 'src/shared/common/decorators/swagger.decorator';
 
 import type { UpkeyGetOmnilockUserUidResponseDto } from './upkey-get-omnilock-user-uid.dto';
 import { UpkeyGetOmnilockUserUidUseCase } from './upkey-get-omnilock-user-uid.use-case';
 
-@UpkeyAuth()
+@UpkeyGuestAuth()
 @SwaggerDecorator('Extensions - Upkey')
 @Controller()
 export class UpkeyGetOmnilockUserUidController {
@@ -17,9 +17,9 @@ export class UpkeyGetOmnilockUserUidController {
   @Version('1')
   @Get('extensions/upkey/omnilock/user/uid')
   @ApiOperation({
-    summary: 'Get Omnilock user uid',
+    summary: 'Get the tenant Omnilock master uid',
     description:
-      'Proxies Omnilock GET user/uid using tenant credentials. Requires `x-tenant-id`, user JWT or `x-api-key`, and Upkey `x-upkey-api-key`.',
+      'Proxies Omnilock GET user/uid with the tenant master account. The uid does not depend on a user token. Requires `x-tenant-id` and `x-upkey-api-key`.',
   })
   async upkeyGetOmnilockUserUid(): Promise<{
     data: UpkeyGetOmnilockUserUidResponseDto;
