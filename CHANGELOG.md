@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.17] 2026-11-11
+
 ### Changed
 
 - redmine/808. **Upkey — UID y contraseña de la cuenta maestra:** `GET /v1/extensions/upkey/omnilock/user/uid` y `GET /v1/extensions/upkey/omnilock/user/password` (`@UpkeyGuestAuth()`). Auth: `x-tenant-id` y `x-upkey-api-key`, sin JWT. El `uid` y el MD5 son los del master del tenant, iguales para cualquier llamada de esa instancia. Desaparece `GET /v1/extensions/upkey/users/me/password`. Decisiones: [`changes/REDMINE_808.md`](changes/REDMINE_808.md).
