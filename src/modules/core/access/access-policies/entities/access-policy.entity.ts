@@ -9,6 +9,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinTable,
   ManyToMany,
   ManyToOne,
@@ -62,6 +63,14 @@ export enum ACCESS_POLICY_ENTITY_INCLUDE_ENUM {
   SUB_SPACES = 'subSpaces',
 }
 
+/** Live edge reconciliation keys. Other reservation codes stay nullable and non-unique. */
+export const EDGE_ACCESS_POLICY_CODE_UNIQUE_INDEX =
+  'UQ_access_policy_edge_code';
+
+@Index(EDGE_ACCESS_POLICY_CODE_UNIQUE_INDEX, ['code'], {
+  unique: true,
+  where: `"code" LIKE 'edge:%'`,
+})
 @Entity()
 export class AccessPolicy {
   /* PRIMARY COLUMNS */

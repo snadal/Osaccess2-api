@@ -6,7 +6,10 @@ import {
 } from '@nestjs/common';
 import { ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM } from 'src/modules/core/access/access-credentials/entities/access-credential.entity';
 import { LookupAccessKeyByCardUidService } from 'src/modules/core/access/access-keys/shared/lookup-access-key-by-card-uid.service';
-import { AccessPolicy } from 'src/modules/core/access/access-policies/entities/access-policy.entity';
+import {
+  AccessPolicy,
+  EDGE_ACCESS_POLICY_CODE_UNIQUE_INDEX,
+} from 'src/modules/core/access/access-policies/entities/access-policy.entity';
 import {
   Space,
   SPACE_ENTITY_TYPE_ENUM,
@@ -33,6 +36,16 @@ import {
  * the KEYCARD_OFFLINE credential shape so the physical uid can be stored.
  * It is not a sector payload and must not be sent back to the encoder.
  */
+export function isEdgeCodeUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const driver = (error as { driverError?: { code?: string; constraint?: string } })
+    .driverError;
+  return (
+    driver?.code === '23505' &&
+    driver.constraint === EDGE_ACCESS_POLICY_CODE_UNIQUE_INDEX
+  );
+}
+
 const EDGE_RECORDED_CARD_UPSM = JSON.stringify({
   useACR: '1',
   cHotel: null,
@@ -173,29 +186,38 @@ export class EdgeOfflineReconciliationUseCase {
       throw error;
     }
 
-    await this.generateHotelCheckInUseCase.execute({
-      userCreatorId,
-      validFrom: window.validFrom,
-      validTo: window.validTo,
-      spaceIds: [space.id],
-      code: externalId,
-      skipWarningForInvalidLockSlots: true,
-      skipWarningForConflictingAccessPolicies: true,
-      // Edge already handed the PIN to the guest. PIN_CODE_OFFLINE would
-      // mint a different one and email it. The received passcode is not stored.
-      accessCredentialTypes:
-        kind === 'card'
-          ? [ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE]
-          : [],
-      ...(kind === 'card' && uid
-        ? {
-            keycardUid: uid,
-            recordedCardUid: uid,
-            precomputedUpsm: EDGE_RECORDED_CARD_UPSM,
-            skipBlacklistAssert: true,
-          }
-        : {}),
-    });
+    try {
+      await this.generateHotelCheckInUseCase.execute({
+        userCreatorId,
+        validFrom: window.validFrom,
+        validTo: window.validTo,
+        spaceIds: [space.id],
+        code: externalId,
+        skipWarningForInvalidLockSlots: true,
+        skipWarningForConflictingAccessPolicies: true,
+        // Edge already handed the PIN to the guest. PIN_CODE_OFFLINE would
+        // mint a different one and email it. The received passcode is not stored.
+        accessCredentialTypes:
+          kind === 'card'
+            ? [ACCESS_CREDENTIAL_ENTITY_TYPE_ENUM.KEYCARD_OFFLINE]
+            : [],
+        ...(kind === 'card' && uid
+          ? {
+              keycardUid: uid,
+              recordedCardUid: uid,
+              precomputedUpsm: EDGE_RECORDED_CARD_UPSM,
+              skipBlacklistAssert: true,
+            }
+          : {}),
+      });
+    } catch (error) {
+      if (!isEdgeCodeUniqueViolation(error)) throw error;
+      this.logger.warn(
+        'POST /extensions/edge/offline-reconciliation',
+        `skipped.alreadyApplied ${externalId}`,
+      );
+      return false;
+    }
 
     return true;
   }
