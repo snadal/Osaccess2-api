@@ -38,8 +38,9 @@ import {
  */
 export function isEdgeCodeUniqueViolation(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
-  const driver = (error as { driverError?: { code?: string; constraint?: string } })
-    .driverError;
+  const driver = (
+    error as { driverError?: { code?: string; constraint?: string } }
+  ).driverError;
   return (
     driver?.code === '23505' &&
     driver.constraint === EDGE_ACCESS_POLICY_CODE_UNIQUE_INDEX
