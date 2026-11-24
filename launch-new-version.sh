@@ -88,9 +88,10 @@ trap 'echo "launch-new-version: stopped at line $LINENO" >&2' ERR
 
 say "found .env"
 
+# Solo cambios trackeados. .env está en .gitignore: no se toca y Git no corta el script.
 stashed=0
-if [[ -n "$(git status --porcelain -- . ':(exclude).env' ':(exclude).env.*')" ]]; then
-  git stash push --include-untracked --message "launch-new-version" -- . ':(exclude).env' ':(exclude).env.*'
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+  git stash push --message "launch-new-version"
   stashed=1
   say "stashed local changes"
 else
