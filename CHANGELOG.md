@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.19] 2026-11-24
+
+### Fixed
+
+- bugfix/894. **Locks — pull-status-from-omnilock 500:** quitado `@Inject(forwardRef(() => DeleteLockUseCase))` en `LockOmnilockPullStatusService`. El `forwardRef` innecesario rompía la DI del logger (`this.logger` undefined) al resolver credenciales Omnilock.
+
 ## [1.5.18] 2026-11-24
 
 ### Fixed
