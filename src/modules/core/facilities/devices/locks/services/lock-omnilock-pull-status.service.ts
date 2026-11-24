@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
+import { Injectable, Scope } from '@nestjs/common';
 import { Lock } from 'src/modules/core/facilities/devices/locks/entities/lock.entity';
 import { mapOmnilockLockDetailToLockPatch } from 'src/modules/core/facilities/devices/locks/shared/lock-omnilock-detail-map.util';
 import { isOmnilockLockMissingError } from 'src/modules/core/facilities/devices/locks/shared/omnilock-lock-missing.util';
@@ -41,7 +41,6 @@ export class LockOmnilockPullStatusService {
     private readonly omnilockGetCredentialsUseCase: OmnilockGetCredentialsUseCase,
     private readonly omnilockListGatewaysByLockUseCase: OmnilockListGatewaysByLockUseCase,
     private readonly omnilockGetLockDetailUseCase: OmnilockGetLockDetailUseCase,
-    @Inject(forwardRef(() => DeleteLockUseCase))
     private readonly deleteLockUseCase: DeleteLockUseCase,
   ) {}
 
