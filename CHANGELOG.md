@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- feature/906. **Edge, quien puede grabar el check-in:** `GET /v1/extensions/edge/encode-users`, solo `x-api-key`. Devuelve el hash bcrypt de quien tiene `hotel.checkin.create` o `*`. La reconciliación usa `operatorUserId` si ese usuario puede grabar.
+
 ## [1.5.19] 2026-11-24
 
 ### Fixed

@@ -13,6 +13,8 @@ import { EdgeOfflineSyncController } from './use-cases/edge-offline-sync/edge-of
 import { EdgeOfflineSyncUseCase } from './use-cases/edge-offline-sync/edge-offline-sync.use-case';
 import { GetEdgeApiKeyController } from './use-cases/get-edge-api-key/get-edge-api-key.controller';
 import { GetEdgeApiKeyUseCase } from './use-cases/get-edge-api-key/get-edge-api-key.use-case';
+import { GetEdgeEncodeUsersController } from './use-cases/get-edge-encode-users/get-edge-encode-users.controller';
+import { GetEdgeEncodeUsersUseCase } from './use-cases/get-edge-encode-users/get-edge-encode-users.use-case';
 
 @Module({
   imports: [
@@ -26,11 +28,13 @@ import { GetEdgeApiKeyUseCase } from './use-cases/get-edge-api-key/get-edge-api-
   controllers: [
     CreateEdgeIncidenceReportController,
     GetEdgeApiKeyController,
+    GetEdgeEncodeUsersController,
     EdgeOfflineSyncController,
     EdgeOfflineReconciliationController,
   ],
   providers: [
     GetEdgeApiKeyUseCase,
+    GetEdgeEncodeUsersUseCase,
     EdgeOfflineSyncUseCase,
     EdgeOfflineReconciliationUseCase,
   ],

@@ -14,12 +14,14 @@ import {
   Space,
   SPACE_ENTITY_TYPE_ENUM,
 } from 'src/modules/core/facilities/infrastructure/spaces/entities/space.entity';
+import { User } from 'src/modules/core/iam/users/entities/user.entity';
 import { SETTINGS_ENTITY_EXTENSION_LIST_ENUM } from 'src/modules/core/organization/settings/entities/settings.entity';
 import {
   edgeCheckoutWindow,
   EdgeCheckoutWindowError,
 } from 'src/modules/extensions/edge/shared/edge-checkout-window.util';
 import { spaceCodeOf } from 'src/modules/extensions/edge/shared/map-edge-hotel-snapshot';
+import { roleCanEncodeCards } from 'src/modules/extensions/edge/shared/select-edge-encode-users';
 import { GenerateHotelCheckInUseCase } from 'src/modules/extensions/hotel/use-cases/generate-hotel-check-in/generate-hotel-check-in.use-case';
 import { RepositoryService } from 'src/modules/repository/repository.service';
 import { RequestContextService } from 'src/shared/common/request-context/request-context.service';
@@ -70,8 +72,8 @@ export class EdgeOfflineReconciliationUseCase {
   async execute(
     dto: EdgeOfflineReconciliationDto,
   ): Promise<EdgeOfflineReconciliationResult> {
-    const userCreatorId = this.requestContext.currentUser?.id;
-    if (!userCreatorId) {
+    const apiKeyUserId = this.requestContext.currentUser?.id;
+    if (!apiKeyUserId) {
       throw new UnauthorizedException('Authentication is required');
     }
 
@@ -84,7 +86,7 @@ export class EdgeOfflineReconciliationUseCase {
       const created = await this.recordStay({
         event,
         kind: 'passcode',
-        userCreatorId,
+        userCreatorId: await this.resolveCreatorId(event, apiKeyUserId),
         timeZone,
         rooms,
       });
@@ -104,7 +106,7 @@ export class EdgeOfflineReconciliationUseCase {
       const created = await this.recordStay({
         event,
         kind: 'card',
-        userCreatorId,
+        userCreatorId: await this.resolveCreatorId(event, apiKeyUserId),
         timeZone,
         rooms,
       });
@@ -221,6 +223,68 @@ export class EdgeOfflineReconciliationUseCase {
     }
 
     return true;
+  }
+
+  /**
+   * The API key belongs to whoever last signed in online. The stay is attributed
+   * to the person who encoded when that user can still record a check-in.
+   */
+  private async resolveCreatorId(
+    event: EdgeOfflineReconciliationEventDto,
+    fallbackUserId: number,
+  ): Promise<number> {
+    const rawId = event.operatorUserId?.trim() ?? '';
+    const login = event.operatorLogin?.trim() ?? '';
+    const operatorId = /^\d+$/.test(rawId) ? Number(rawId) : NaN;
+    if (!Number.isInteger(operatorId) && !login) return fallbackUserId;
+
+    const operator = await this.findEncodeOperator(
+      Number.isInteger(operatorId) ? operatorId : undefined,
+      login,
+    );
+    if (!operator) {
+      this.logger.warn(
+        'POST /extensions/edge/offline-reconciliation',
+        `operator ignored id=${rawId || '-'}; using api key user ${fallbackUserId}`,
+      );
+      return fallbackUserId;
+    }
+    return operator;
+  }
+
+  private async findEncodeOperator(
+    operatorId: number | undefined,
+    login: string,
+  ): Promise<number | null> {
+    const userRepository = await this.repositoryService.getRepository(User);
+    const load = async (
+      apply: (query: ReturnType<typeof userRepository.createQueryBuilder>) => void,
+    ): Promise<User | null> => {
+      const query = userRepository
+        .createQueryBuilder('user')
+        .leftJoinAndSelect('user.role', 'role')
+        .where('user.isActive = :isActive', { isActive: true })
+        .andWhere('user.deletedAt IS NULL');
+      apply(query);
+      return query.getOne();
+    };
+    const accept = (user: User | null): number | null =>
+      user && roleCanEncodeCards(user.role?.rights) ? user.id : null;
+
+    if (operatorId !== undefined) {
+      const byId = accept(
+        await load(query => {
+          query.andWhere('user.id = :id', { id: operatorId });
+        }),
+      );
+      if (byId) return byId;
+    }
+    if (!login) return null;
+    return accept(
+      await load(query => {
+        query.andWhere('LOWER(user.email) = LOWER(:login)', { login });
+      }),
+    );
   }
 
   private async loadRooms(): Promise<Space[]> {
