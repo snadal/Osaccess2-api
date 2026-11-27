@@ -43,6 +43,22 @@ export class EdgeOfflineReconciliationEventDto {
   @IsOptional()
   @IsString()
   passcode?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'OSAccess user id of the person who encoded. Used as the stay author when that user can record a check-in. Otherwise the API key user is the author.',
+  })
+  @IsOptional()
+  @IsString()
+  operatorUserId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Login (email) of the person who encoded. Used when operatorUserId is missing or no longer valid.',
+  })
+  @IsOptional()
+  @IsString()
+  operatorLogin?: string;
 }
 
 export class EdgeOfflineReconciliationDto {
